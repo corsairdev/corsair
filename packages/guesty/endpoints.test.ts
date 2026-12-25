@@ -244,6 +244,10 @@ it.each([
 	'tasks.createWithExpenses',
 	'ownerDocuments.setSharing',
 	'accountCustomFields.replaceAll',
+	'descriptions.update',
+	'rooms.updateBeds',
+	'virtualTours.update',
+	'photos.reorder',
 	'photos.addByUrl',
 	'tasks.update',
 	'guests.update',
@@ -251,6 +255,105 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'calendar.update',
+		{
+			id: '1',
+			body: { startDate: '2027-03-01', endDate: '2027-03-02', price: 0 },
+		},
+		'body.price',
+	],
+	[
+		'calendar.update',
+		{
+			id: '1',
+			body: { startDate: '2027-03-01', endDate: '2027-03-02', minNights: -1 },
+		},
+		'body.minNights',
+	],
+	[
+		'calendar.update',
+		{ id: '1', body: { startDate: '2027-03-01', endDate: '2027-03-02' } },
+		'body',
+	],
+	[
+		'calendar.update',
+		{
+			id: '1',
+			body: {
+				startDate: '2027-03-01',
+				endDate: '2027-03-02',
+				price: 90,
+				isBasePrice: true,
+			},
+		},
+		'body',
+	],
+	[
+		'calendar.update',
+		{
+			id: '1',
+			body: { startDate: '2027-03-01', endDate: '2027-02-01', price: 90 },
+		},
+		'body',
+	],
+	['calendar.updateMany', { body: [] }, 'body'],
+	[
+		'ratePlans.updateCalendar',
+		{ ratePlanId: '1', listingId: '2', body: [] },
+		'body',
+	],
+	[
+		'rooms.updateBeds',
+		{ spaceId: '1', body: { beds: { QUEEN_BED: 1 } } },
+		'body.beds',
+	],
+	[
+		'reservations.updateGuestCount',
+		{
+			reservationId: '1',
+			body: { guestsCount: 3, numberOfGuests: { numberOfAdults: 3 } },
+		},
+		'body.numberOfGuests',
+	],
+	['virtualTours.update', { propertyId: '1', body: { url: '' } }, 'body.url'],
+	['listings.updateDetails', { id: '1', body: { houseManual: 'Hi' } }, 'body'],
+	[
+		'accountCustomFields.replaceAll',
+		{ id: '1', body: { customFields: [] } },
+		'body.customFields',
+	],
+	[
+		'ownerships.replaceForListing',
+		{ listingId: '1', body: {} },
+		'body.ownerships',
+	],
+	[
+		'paymentMethods.create',
+		{
+			body: { guestId: '1', paymentProviderId: '2', confirmationCode: 'GY-1' },
+		},
+		'body._id',
+	],
+	[
+		'payments.create',
+		{
+			body: {
+				reservationId: '1',
+				paymentMethodId: '2',
+				amount: 5,
+				isAuthorizationHold: true,
+				isSecurityDeposit: true,
+				releaseAuthorizationHold: { shouldTriggerAt: '2027-03-01T10:00:00Z' },
+			},
+		},
+		'body.isSecurityDeposit',
+	],
+	[
+		'conversations.sendMessage',
+		{ conversationId: '1', body: { module: { type: 'sms' }, body: ' ' } },
+		'body.body',
+	],
 	['payments.refund', { paymentId: '1', body: { amount: 0 } }, 'body.amount'],
 	[
 		'webhooks.create',
@@ -306,11 +409,18 @@ it.each<[string, Json, string]>([
 	expect(spy).not.toHaveBeenCalled();
 });
 
-it('takes any readable answer where the reply says nothing', async () => {
+it('takes only the answer of a finished change where the reply says nothing', async () => {
 	const change = cases.find((c) => byId[c.id]!.empty)!;
 	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
+	}
+	// Readable, but not the answer of a finished change.
+	for (const body of ['false', '0', '"Failed"', '[]', '{"status":"error"}']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'accepted ' + change.id + ', but its reply was unexpected',
+		);
 	}
 	for (const body of ['<html>', '{"id":']) {
 		mock().mockResolvedValueOnce(new Response(body));
@@ -470,4 +580,70 @@ it('shows only the host of a saved address', async () => {
 	expect(
 		await call('importedCalendars.get', { importedCalendarId: '1' }),
 	).toMatchObject({ url: 'https://example.org/***' });
+});
+it('leaves the key of a payment processor out of every reply', async () => {
+	// The reply in Guesty's guide, shortened.
+	const provider = {
+		_id: '641bd04546d2a5002bd8c9d1',
+		paymentProcessorKey: 'GUESTY_PAYMENTS',
+		apiKey: 'private',
+		paymentProviderId: '689e9c9232bad3f435482fb3',
+	};
+	const payload = {
+		stripe_user_id: 'acct_1',
+		access_token: 'private',
+		refresh_token: 'private',
+	};
+	const pms = {
+		paymentProcessing: { paymentProviders: { stripe: { payload } } },
+	};
+	const spy = mock();
+	for (const [id, args, body] of [
+		['paymentProviders.getForListing', { listingId: '1' }, provider],
+		['paymentProviders.get', { providerId: '1' }, provider],
+		['paymentProviders.getDefault', {}, { data: [provider] }],
+		['paymentMethods.get', { paymentMethodId: '1' }, { _id: '1', payload }],
+		['listings.get', { id: '1' }, { _id: '1', pms }],
+	] as const) {
+		spy.mockResolvedValueOnce(Response.json(body));
+		const text = JSON.stringify(await call(id, args));
+		expect(text).toMatch(/GUESTY_PAYMENTS|acct_1/);
+		expect(text).not.toContain('private');
+	}
+});
+it('says why a payment is refused', async () => {
+	const pay = () => refusal(cases.find((c) => c.id === 'payments.charge')!);
+	const spy = mock();
+	const answer = (status: number, data: string) =>
+		spy.mockResolvedValueOnce(
+			Response.json({ error: { message: 'x', status, data } }, { status }),
+		);
+	answer(422, 'Payment is not chargeable');
+	expect((await pay()).message).toContain('Payment is not chargeable.');
+	answer(402, 'Card of Sam ending 4242 declined');
+	const { message } = await pay();
+	expect(message).toContain('The payment cannot proceed');
+	expect(message).not.toMatch(/Sam|plan/);
+});
+it('recalculates a price only when asked to', async () => {
+	const spy = mock().mockImplementation(async () => Response.json({}));
+	const sent = async (body: Json) => {
+		await call('reservations.updateDates', { reservationId: '1', body }).catch(
+			() => undefined,
+		);
+		return JSON.parse(String(spy.mock.calls.at(-1)![1]?.body));
+	};
+	const times = { plannedArrival: '16:00' };
+	expect(await sent(times)).toEqual({ ...times, applyRecalculation: false });
+	expect(await sent({ ...times, applyRecalculation: true })).toEqual({
+		...times,
+		applyRecalculation: true,
+	});
+});
+it('takes ok for an answer, with or without quotes', async () => {
+	const change = cases.find((c) => c.id === 'calendar.update')!;
+	for (const body of ['ok', '"ok"', 'OK\n']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect(await call(change.id, change.args)).toBeNull();
+	}
 });

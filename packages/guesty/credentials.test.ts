@@ -200,3 +200,37 @@ it.each<{ key?: string; clientId?: string }>([
 	await expect(app.guesty.api.account.get({})).rejects.toThrow('auth-missing');
 	expect(spy).not.toHaveBeenCalled();
 });
+it('takes a 401 about the dates for a refused booking, not a bad token', async () => {
+	const clock = jest.spyOn(Date, 'now');
+	const start = 1_800_000_000_000;
+	clock.mockReturnValue(start);
+	const app = createCorsair({
+		plugins: [guesty({ key: 'secret-g', clientId: 'client-g' })],
+	});
+	mock();
+	await app.guesty.api.account.get({});
+	// Old enough that a refused token would be replaced.
+	clock.mockReturnValue(start + 7_200_000);
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({ message: 'Dates are not available' }, { status: 401 }),
+		);
+	spy.mockClear();
+	const error = await app.guesty.api.reservations
+		.updateDates({
+			reservationId: '1',
+			body: { checkInDateLocalized: '2027-03-01' },
+		})
+		.catch((e) => e);
+	expect(error).toMatchObject({ status: 422 });
+	expect(error.message).toContain(
+		'the dates are taken or outside the stay rules',
+	);
+	expect(spy).toHaveBeenCalledTimes(1);
+	// Any other route reports the 401, and makes no new token for it either.
+	expect(await app.guesty.api.account.get({}).catch((e) => e)).toMatchObject({
+		status: 401,
+	});
+	expect(tokenCalls(spy)).toHaveLength(0);
+});

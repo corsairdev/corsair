@@ -13,9 +13,9 @@ Part of the [Guesty API reference](/plugins/guesty/api), which lists every opera
 
 `rooms.create`
 
-Add a room with its beds to a listing.
+Add a room with its beds to a listing. Guests see it on the booking channels.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.guesty.api.rooms.create({
@@ -378,14 +378,30 @@ await corsair.guesty.api.rooms.listRoomTypes({});
 
 `rooms.updateBeds`
 
-Change the beds of a room.
+Set the beds of a room. Give the number of every type, 0 for none, because Guesty counts a missing one as 0. Guests see it on the booking channels.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.guesty.api.rooms.updateBeds({
 	spaceId: '6287a21df5dbf500360254d0',
-	body: {},
+	body: {
+		beds: {
+			KING_BED: 1,
+			QUEEN_BED: 1,
+			DOUBLE_BED: 1,
+			SINGLE_BED: 1,
+			SOFA_BED: 1,
+			AIR_MATTRESS: 1,
+			BUNK_BED: 1,
+		},
+		other: {
+			FLOOR_MATTRESS: 1,
+			WATER_BED: 1,
+			TODDLER_BED: 1,
+			CRIB: 1,
+		},
+	},
 });
 ```
 
@@ -401,20 +417,20 @@ await corsair.guesty.api.rooms.updateBeds({
 
 ```text
 {
-  beds?: {
-    KING_BED?: number,
-    QUEEN_BED?: number,
-    DOUBLE_BED?: number,
-    SINGLE_BED?: number,
-    SOFA_BED?: number,
-    AIR_MATTRESS?: number,
-    BUNK_BED?: number
+  beds: {
+    KING_BED: number,
+    QUEEN_BED: number,
+    DOUBLE_BED: number,
+    SINGLE_BED: number,
+    SOFA_BED: number,
+    AIR_MATTRESS: number,
+    BUNK_BED: number
   },
-  other?: {
-    FLOOR_MATTRESS?: number,
-    WATER_BED?: number,
-    TODDLER_BED?: number,
-    CRIB?: number
+  other: {
+    FLOOR_MATTRESS: number,
+    WATER_BED: number,
+    TODDLER_BED: number,
+    CRIB: number
   }
 }
 ```
@@ -481,9 +497,9 @@ await corsair.guesty.api.rooms.updateBeds({
 
 `rooms.updateDetails`
 
-Change the name or type of a room.
+Change the name or type of a room. Guests see it on the booking channels.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.guesty.api.rooms.updateDetails({

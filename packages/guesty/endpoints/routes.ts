@@ -878,7 +878,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/marketing/fields/{id}/upsert',
 		query: ['language'],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Write the title and descriptions of a listing in one language. Guests see them on the booking channels.',
 	},
@@ -1253,7 +1253,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the nickname, tags, descriptions, house manual, parking, Wi-Fi and cleaning notes of a listing. descriptions.update changes its title. Only the fields you send change, and a list you send replaces the old one. Send publicDescription whole.',
+			'Change the nickname, tags, trash days, Wi-Fi and cleaning notes of a listing. Texts for guests are in listings.update and descriptions.update. Only the fields you send change, and a list you send replaces the old one.',
 	},
 	'listings.update': {
 		method: 'PUT',
@@ -1261,7 +1261,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the set-up of a listing: size, type, address, check-in times, sub-units, and whether it is active. Prices are in financials.update, texts in descriptions.update. Only the fields you send change, and a list you send replaces the old one.',
+			'Change the set-up of a listing: size, type, address, check-in times, sub-units, the texts guests see, and whether it is active. Prices are in financials.update, the title in descriptions.update. Only the fields you send change, but a list or a publicDescription you send replaces the old one.',
 	},
 	'listings.delete': {
 		method: 'DELETE',
@@ -1524,7 +1524,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Set who owns a listing and their shares. The list you send replaces the old one.',
+			'Set who owns a listing and their shares. The list you send replaces the old one, so owners you leave out lose the listing.',
 	},
 	'ownerCapital.get': {
 		method: 'GET',
@@ -1657,7 +1657,8 @@ export const routes = {
 		path: '/payments',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Creates a payment on a reservation.',
+		description:
+			"Charge the guest's card for a reservation. Without shouldBePaidAt the money is taken at once. Read status in the reply: a payment can come back as failed.",
 	},
 	'payments.update': {
 		method: 'PATCH',
@@ -1681,7 +1682,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Captures funds from an authorization hold and returns the new capture payment. The hold and the other reservation payments are available from GET /payments.',
+			'Take the money held by an authorization hold. It returns the new payment. Read status in the reply: a payment can come back as failed.',
 	},
 	'payments.cancel': {
 		method: 'POST',
@@ -1787,8 +1788,9 @@ export const routes = {
 		method: 'POST',
 		path: '/properties-api/property-photos/property-photos/{propertyId}/{photoId}',
 		query: [],
-		riskLevel: 'write',
-		description: 'Change the caption of a photo.',
+		riskLevel: 'destructive',
+		description:
+			'Change the caption of a photo. Guests see it on the booking channels.',
 	},
 	'photos.replace': {
 		method: 'POST',
@@ -1802,9 +1804,9 @@ export const routes = {
 		method: 'POST',
 		path: '/properties-api/property-photos/property-photos/{propertyId}/order',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Alter the order of the existing property photos. All listed photos will be placed first, and the rest will be placed at the end.',
+			'Change the order of the photos of a property. The photos you name come first, the rest after them. Guests see it on the booking channels.',
 	},
 	'photos.delete': {
 		method: 'DELETE',
@@ -2086,7 +2088,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			"Change the status of a reservation, such as confirm or cancel it. The account's automations may message the guest.",
+			"Change the status of a reservation, such as confirm or cancel it. Cancel a booking from a channel in that channel's own extranet, except Vrbo: canceling it here can leave the guest with a valid booking there. The account's automations may message the guest.",
 	},
 	'reservations.updateDates': {
 		method: 'PUT',
@@ -2094,7 +2096,7 @@ export const routes = {
 		query: ['mergeAccommodationFarePriceComponents', 'applyGuestFacingMerges'],
 		riskLevel: 'destructive',
 		description:
-			'Change the check-in or check-out date and time for a specific reservation. Modifying the date will automatically trigger a financial recalculation, regardless of the applyRecalculation flag.',
+			'Change the check-in or check-out of a reservation. New dates always recalculate its price. New times alone do so only with applyRecalculation. Guesty overwrites a change to a booking from a channel with the next update from that channel, so make it there.',
 	},
 	'reservations.updateGuestCount': {
 		method: 'PUT',
@@ -2102,14 +2104,15 @@ export const routes = {
 		query: ['mergeAccommodationFarePriceComponents', 'applyGuestFacingMerges'],
 		riskLevel: 'destructive',
 		description:
-			'Update the reservation guest count, including the guest breakdown object (adults, children, infants, pets, etc.). Financial recalculation is automatically applied.',
+			'Change how many guests a reservation has. Guesty recalculates its price. Guesty overwrites a change to a booking from a channel with the next update from that channel, so make it there.',
 	},
 	'reservations.relocate': {
 		method: 'PUT',
 		path: '/reservations-v3/{reservationId}/relocate',
 		query: ['mergeAccommodationFarePriceComponents', 'applyGuestFacingMerges'],
 		riskLevel: 'destructive',
-		description: 'Move a reservation to another listing. The price can change.',
+		description:
+			'Move a reservation to another listing. The price can change. Guesty overwrites a change to a booking from a channel with the next update from that channel, so make it there.',
 	},
 	'reservations.createMidStay': {
 		method: 'POST',
@@ -2124,7 +2127,7 @@ export const routes = {
 		query: ['mergeAccommodationFarePriceComponents', 'applyGuestFacingMerges'],
 		riskLevel: 'destructive',
 		description:
-			"Change a reservation's source and point of sale parameters and choose whether to recalculate financials.",
+			'Change the source and point of sale of a reservation. Its price is recalculated only with applyRecalculation.',
 	},
 	'reservations.updateGuestStay': {
 		method: 'PUT',
@@ -2211,7 +2214,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			"Request cancellation of a channel reservation with a reason and message to the guest and channel. The reservation must be from a channel and in 'confirmed' status to be cancelled.",
+			'Ask Airbnb to cancel a confirmed reservation, with a reason and a message to the guest. Guesty takes this for Airbnb reservations only.',
 	},
 	'reservations.listLogs': {
 		method: 'GET',
@@ -2540,22 +2543,25 @@ export const routes = {
 		method: 'POST',
 		path: '/properties/spaces/unit-type/{unitTypeId}/add',
 		query: [],
-		riskLevel: 'write',
-		description: 'Add a room with its beds to a listing.',
+		riskLevel: 'destructive',
+		description:
+			'Add a room with its beds to a listing. Guests see it on the booking channels.',
 	},
 	'rooms.updateDetails': {
 		method: 'PATCH',
 		path: '/properties/spaces/space/{spaceId}/details',
 		query: [],
-		riskLevel: 'write',
-		description: 'Change the name or type of a room.',
+		riskLevel: 'destructive',
+		description:
+			'Change the name or type of a room. Guests see it on the booking channels.',
 	},
 	'rooms.updateBeds': {
 		method: 'POST',
 		path: '/properties/spaces/space/{spaceId}/edit',
 		query: [],
-		riskLevel: 'write',
-		description: 'Change the beds of a room.',
+		riskLevel: 'destructive',
+		description:
+			'Set the beds of a room. Give the number of every type, 0 for none, because Guesty counts a missing one as 0. Guests see it on the booking channels.',
 	},
 	'rooms.delete': {
 		method: 'POST',
@@ -2868,15 +2874,17 @@ export const routes = {
 		method: 'POST',
 		path: '/properties-api/property-media/virtual-tour/{propertyId}',
 		query: [],
-		riskLevel: 'write',
-		description: 'Add the link of a virtual tour to a property.',
+		riskLevel: 'destructive',
+		description:
+			'Add the link of a virtual tour to a property. Guests see it on the booking channels.',
 	},
 	'virtualTours.update': {
 		method: 'PUT',
 		path: '/properties-api/property-media/virtual-tour/{propertyId}',
 		query: [],
-		riskLevel: 'write',
-		description: "Change the link of a property's virtual tour.",
+		riskLevel: 'destructive',
+		description:
+			"Change the link of a property's virtual tour. Guests see it on the booking channels.",
 	},
 	'virtualTours.delete': {
 		method: 'DELETE',
@@ -2984,7 +2992,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create an owner charge for the provided listing. This will apply to all owners unless you include a given ownerId. Not idempotent: each call creates a new charge; verify whether it was created before retrying after a timeout. Needs a paid Guesty add-on.',
+			'Charge the owners of a listing. Without ownerId every owner of it is charged. Each call makes a new charge, so check before you repeat one. Needs a paid Guesty add-on.',
 	},
 	'accounting.createExpense': {
 		method: 'POST',

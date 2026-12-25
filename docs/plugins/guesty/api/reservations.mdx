@@ -929,7 +929,7 @@ await corsair.guesty.api.reservations.preApprove({ reservationId: '5f92cbf10cf21
 
 `reservations.relocate`
 
-Move a reservation to another listing. The price can change.
+Move a reservation to another listing. The price can change. Guesty overwrites a change to a booking from a channel with the next update from that channel, so make it there.
 
 **Risk:** `destructive`
 
@@ -1037,7 +1037,7 @@ await corsair.guesty.api.reservations.relocate({
 
 `reservations.requestCancellation`
 
-Request cancellation of a channel reservation with a reason and message to the guest and channel. The reservation must be from a channel and in 'confirmed' status to be cancelled.
+Ask Airbnb to cancel a confirmed reservation, with a reason and a message to the guest. Guesty takes this for Airbnb reservations only.
 
 **Risk:** `destructive`
 
@@ -1434,7 +1434,7 @@ await corsair.guesty.api.reservations.updateConfirmationCode({
 
 `reservations.updateDates`
 
-Change the check-in or check-out date and time for a specific reservation. Modifying the date will automatically trigger a financial recalculation, regardless of the applyRecalculation flag.
+Change the check-in or check-out of a reservation. New dates always recalculate its price. New times alone do so only with applyRecalculation. Guesty overwrites a change to a booking from a channel with the next update from that channel, so make it there.
 
 **Risk:** `destructive`
 
@@ -1474,7 +1474,7 @@ await corsair.guesty.api.reservations.updateDates({
     blockDay?: boolean,
     addAdditionalFee?: boolean
   },
-  applyRecalculation?: boolean
+  applyRecalculation: boolean
 }
 ```
 </Accordion>
@@ -1554,7 +1554,7 @@ await corsair.guesty.api.reservations.updateDates({
 
 `reservations.updateGuestCount`
 
-Update the reservation guest count, including the guest breakdown object (adults, children, infants, pets, etc.). Financial recalculation is automatically applied.
+Change how many guests a reservation has. Guesty recalculates its price. Guesty overwrites a change to a booking from a channel with the next update from that channel, so make it there.
 
 **Risk:** `destructive`
 
@@ -1584,9 +1584,9 @@ await corsair.guesty.api.reservations.updateGuestCount({
   ignoreBlocks?: boolean,
   guestsCount: number,
   numberOfGuests?: {
-    numberOfChildren?: number,
-    numberOfInfants?: number,
-    numberOfPets?: number,
+    numberOfChildren: number,
+    numberOfInfants: number,
+    numberOfPets: number,
     numberOfAdults: number
   }
 }
@@ -1779,7 +1779,7 @@ await corsair.guesty.api.reservations.updateNotes({
 
 `reservations.updateSource`
 
-Change a reservation's source and point of sale parameters and choose whether to recalculate financials.
+Change the source and point of sale of a reservation. Its price is recalculated only with applyRecalculation.
 
 **Risk:** `destructive`
 
@@ -1806,7 +1806,7 @@ await corsair.guesty.api.reservations.updateSource({
 {
   source: string,
   pointOfSale?: string,
-  applyRecalculation?: boolean
+  applyRecalculation: boolean
 }
 ```
 </Accordion>
@@ -1885,7 +1885,7 @@ await corsair.guesty.api.reservations.updateSource({
 
 `reservations.updateStatus`
 
-Change the status of a reservation, such as confirm or cancel it. The account's automations may message the guest.
+Change the status of a reservation, such as confirm or cancel it. Cancel a booking from a channel in that channel's own extranet, except Vrbo: canceling it here can leave the guest with a valid booking there. The account's automations may message the guest.
 
 **Risk:** `destructive`
 

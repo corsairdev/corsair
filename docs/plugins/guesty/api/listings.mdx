@@ -24,6 +24,7 @@ await corsair.guesty.api.listings.create({
 		title: 'Example listing title',
 		prices: {},
 		terms: { minNights: 1, maxNights: 45 },
+		timezone: 'UTC',
 		pictures: [{}],
 		type: 'SINGLE',
 		nickname: 'Nickname',
@@ -43,6 +44,8 @@ await corsair.guesty.api.listings.create({
 ```text
 {
   address: {
+    zipcode?: string,
+    state?: string,
     full?: string,
     lng?: number,
     lat?: number,
@@ -73,10 +76,10 @@ await corsair.guesty.api.listings.create({
     maxNights?: number,
     cancellation?: string
   },
-  timezone?: string,
-  propertyType?: Aparthotel | Apartment | Barn | Bed & Breakfast | Boat | Boutique hotel | Bungalow | Cabin | Camper/RV | Casa particular (Cuba) | Castle | Cave | Chalet | Condominium | Cottage | Cycladic house (Greece) | Dammuso | Dome house | Dorm | Earth house | Farm stay | Guest suite | Guesthouse | Heritage hotel (India) | Holiday home | Hostel | Hotel | House | Houseboat | Hut | Igloo | In-law | Inn | Island | Lighthouse | Loft | Minsu | Nature lodge | Other | Parking Space | Pension (South Korea) | Plane | Resort | Rv | Ryokan (Japan) | Serviced apartment | Shepherds hut | Studio | Tent | Timeshare | Tiny house | Tipi | Townhouse | Train | Treehouse | Trullo (Italy) | Vacation home | Villa | Windmill | Yurt,
-  roomType?: Entire home/apt | Private room | Shared room,
-  otaRoomType?: Apartment | Bed in dormitory | Bungalow | Chalet | Dormitory room | Double | Family | Holiday home | Mobile home | Quadruple | Single | Studio | Suite | Tent | Triple | Twin | Villa,
+  timezone: string,
+  propertyType?: Aparthotel | Apartment | Barn | Bed & Breakfast | Boat | Boutique hotel | Bungalow | Cabin | Camper/RV | Casa particular (Cuba) | Castle | Cave | Chalet | Condominium | Cottage | Cycladic house (Greece) | Dammuso | Dome house | Dorm | Earth house | Farm stay | Guest suite | Guesthouse | Heritage hotel (India) | Holiday home | Hostel | Hotel | House | Houseboat | Hut | Igloo | In-law | Inn | Island | Lighthouse | Loft | Minsu | Nature lodge | Other | Parking Space | Pension (South Korea) | Plane | Resort | Rv | Ryokan (Japan) | Serviced apartment | Shepherds hut | Studio | Tent | Timeshare | Tiny house | Tipi | Townhouse | Train | Treehouse | Trullo (Italy) | Vacation home | Villa | Windmill | Yurt | <enum>,
+  roomType?: Entire home/apt | Private room | Shared room | <enum>,
+  otaRoomType?: Apartment | Bed in dormitory | Bungalow | Chalet | Dormitory room | Double | Family | Holiday home | Mobile home | Quadruple | Single | Studio | Suite | Tent | Triple | Twin | Villa | <enum>,
   pictures: {
     regular?: string,
     thumbnail?: string,
@@ -89,7 +92,7 @@ await corsair.guesty.api.listings.create({
   }[],
   defaultCheckInTime?: string,
   defaultCheckOutTime?: string,
-  type: SINGLE | MTL,
+  type: SINGLE | MTL | <enum>,
   tags?: string[],
   pms?: {
     active?: boolean,
@@ -147,7 +150,8 @@ await corsair.guesty.api.listings.create({
   manageSubunitPictures?: boolean,
   isListed?: boolean,
   numberOfChildrenToCreate?: number,
-  isTest?: boolean
+  isTest?: boolean,
+  areaSquareFeet?: number
 }
 ```
 </Accordion>
@@ -1450,7 +1454,7 @@ await corsair.guesty.api.listings.listTags({});
 
 `listings.update`
 
-Change the set-up of a listing: size, type, address, check-in times, sub-units, and whether it is active. Prices are in financials.update, texts in descriptions.update. Only the fields you send change, and a list you send replaces the old one.
+Change the set-up of a listing: size, type, address, check-in times, sub-units, the texts guests see, and whether it is active. Prices are in financials.update, the title in descriptions.update. Only the fields you send change, but a list or a publicDescription you send replaces the old one.
 
 **Risk:** `destructive`
 
@@ -1499,6 +1503,26 @@ await corsair.guesty.api.listings.update({
       autoList?: {
         active?: boolean,
         config?: string[]
+      },
+      hooks?: {
+        active?: boolean
+      },
+      answeringMachine?: {
+        active?: boolean
+      },
+      calendarSmartRules?: {
+        active?: boolean
+      },
+      autoReviews?: {
+        active?: boolean
+      },
+      autoPricing?: {
+        active?: boolean
+      },
+      homeAutomation?: {
+        buzzer?: {
+          active?: boolean
+        }
       }
     },
     inbox?: {
@@ -1506,7 +1530,8 @@ await corsair.guesty.api.listings.update({
     },
     cleaningStatus?: {
       value?: clean | waitingForInspection | dirty | unknown,
-      updatedAt?: string
+      updatedAt?: string,
+      active?: boolean
     },
     paymentProcessing?: {
       active?: boolean,
@@ -1554,7 +1579,24 @@ await corsair.guesty.api.listings.update({
     defaultCleaningTime?: string,
     instructions?: string
   },
-  isTest?: boolean
+  isTest?: boolean,
+  active?: boolean,
+  receptionistsService?: {
+    active?: boolean
+  },
+  postBookingService?: {
+    monitorReservations?: boolean,
+    manualWork?: boolean,
+    findServiceProvider?: boolean,
+    handleEmergencies?: boolean,
+    reservationTask?: boolean
+  },
+  isListed?: boolean,
+  title?: string,
+  terms?: {
+    minNights?: number,
+    maxNights?: number
+  }
 }
 ```
 </Accordion>
@@ -2285,7 +2327,7 @@ await corsair.guesty.api.listings.updateAvailabilitySettings({
 
 `listings.updateDetails`
 
-Change the nickname, tags, descriptions, house manual, parking, Wi-Fi and cleaning notes of a listing. descriptions.update changes its title. Only the fields you send change, and a list you send replaces the old one. Send publicDescription whole.
+Change the nickname, tags, trash days, Wi-Fi and cleaning notes of a listing. Texts for guests are in listings.update and descriptions.update. Only the fields you send change, and a list you send replaces the old one.
 
 **Risk:** `write`
 
@@ -2310,19 +2352,6 @@ await corsair.guesty.api.listings.updateDetails({
 {
   tags?: string[],
   nickname?: string,
-  publicDescription?: {
-    summary?: string,
-    space?: string,
-    access?: string,
-    interactionWithGuests?: string,
-    neighborhood?: string,
-    transit?: string,
-    notes?: string,
-    houseRules?: string
-  },
-  hostName?: string,
-  houseManual?: string,
-  parkingInstructions?: string,
   trashCollectedOn?: string,
   wifiName?: string,
   wifiPassword?: string,

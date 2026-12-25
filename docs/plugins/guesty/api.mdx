@@ -39,7 +39,7 @@ Reference: [Accounting](/plugins/guesty/api/accounting)
 | [`accounting.createExpense`](/plugins/guesty/api/accounting#createexpense) | `destructive` | Create a PMC expense (PMC pays the vendor). |
 | [`accounting.createExpenseForListing`](/plugins/guesty/api/accounting#createexpenseforlisting) | `destructive` | Create a PMC expense for a listing (PMC pays the vendor). |
 | [`accounting.createOwnerCharge`](/plugins/guesty/api/accounting#createownercharge) | `destructive` | Create charge for provided owner. |
-| [`accounting.createOwnerChargeForListing`](/plugins/guesty/api/accounting#createownerchargeforlisting) | `destructive` | Create an owner charge for the provided listing. |
+| [`accounting.createOwnerChargeForListing`](/plugins/guesty/api/accounting#createownerchargeforlisting) | `destructive` | Charge the owners of a listing. |
 | [`accounting.getDisbursement`](/plugins/guesty/api/accounting#getdisbursement) | `read` | Returns an account-scoped disbursement. |
 | [`accounting.listCategories`](/plugins/guesty/api/accounting#listcategories) | `read` | Lists categories, both predefined by Guesty® and created by users, sorted by name from A to Z. |
 | [`accounting.listDisbursements`](/plugins/guesty/api/accounting#listdisbursements) | `read` | Returns account-scoped disbursements with filtering, sorting, and offset pagination. |
@@ -225,7 +225,7 @@ Reference: [Descriptions](/plugins/guesty/api/descriptions)
 | [`descriptions.listLanguages`](/plugins/guesty/api/descriptions#listlanguages) | `read` | List the languages that descriptions can have. |
 | [`descriptions.listListingLanguages`](/plugins/guesty/api/descriptions#listlistinglanguages) | `read` | [Beta] List the languages of a listing. |
 | [`descriptions.setListingLanguages`](/plugins/guesty/api/descriptions#setlistinglanguages) | `destructive` | [Beta] Set the languages of a listing. |
-| [`descriptions.update`](/plugins/guesty/api/descriptions#update) | `write` | Write the title and descriptions of a listing in one language. |
+| [`descriptions.update`](/plugins/guesty/api/descriptions#update) | `destructive` | Write the title and descriptions of a listing in one language. |
 
 ## Description Sets
 
@@ -421,9 +421,9 @@ Reference: [Listings](/plugins/guesty/api/listings)
 | [`listings.list`](/plugins/guesty/api/listings#list) | `read` | Retrieve the listings on your account as a paginated result set carrying results, fields and limit. |
 | [`listings.listCities`](/plugins/guesty/api/listings#listcities) | `read` | List the cities your listings are located in. |
 | [`listings.listTags`](/plugins/guesty/api/listings#listtags) | `read` | List the tags used across your listings. |
-| [`listings.update`](/plugins/guesty/api/listings#update) | `destructive` | Change the set-up of a listing: size, type, address, check-in times, sub-units, and whether it is active. |
+| [`listings.update`](/plugins/guesty/api/listings#update) | `destructive` | Change the set-up of a listing: size, type, address, check-in times, sub-units, the texts guests see, and whether it is active. |
 | [`listings.updateAvailabilitySettings`](/plugins/guesty/api/listings#updateavailabilitysettings) | `destructive` | Update how a listing's calendar behaves: whether dates are open or blocked by default, the minimum nights required at different times of… |
-| [`listings.updateDetails`](/plugins/guesty/api/listings#updatedetails) | `write` | Change the nickname, tags, descriptions, house manual, parking, Wi-Fi and cleaning notes of a listing. |
+| [`listings.updateDetails`](/plugins/guesty/api/listings#updatedetails) | `write` | Change the nickname, tags, trash days, Wi-Fi and cleaning notes of a listing. |
 
 ## Owner Capital
 
@@ -540,9 +540,9 @@ Reference: [Payments](/plugins/guesty/api/payments)
 | Operation | Risk | Summary |
 |-----------|------|---------|
 | [`payments.cancel`](/plugins/guesty/api/payments#cancel) | `destructive` | Cancels a payment in status PENDING or PENDING_AUTH, or a succeeded recorded payment. |
-| [`payments.capture`](/plugins/guesty/api/payments#capture) | `destructive` | Captures funds from an authorization hold and returns the new capture payment. |
+| [`payments.capture`](/plugins/guesty/api/payments#capture) | `destructive` | Take the money held by an authorization hold. |
 | [`payments.charge`](/plugins/guesty/api/payments#charge) | `destructive` | Charges a payment now. |
-| [`payments.create`](/plugins/guesty/api/payments#create) | `destructive` | Creates a payment on a reservation. |
+| [`payments.create`](/plugins/guesty/api/payments#create) | `destructive` | Charge the guest's card for a reservation. |
 | [`payments.get`](/plugins/guesty/api/payments#get) | `read` | Returns a single payment by ID. |
 | [`payments.list`](/plugins/guesty/api/payments#list) | `read` | Returns every payment on the given reservation, including authorization holds and their capture payments, plus reservation payment summary… |
 | [`payments.recordChargeback`](/plugins/guesty/api/payments#recordchargeback) | `destructive` | Records a chargeback on a succeeded processor payment and returns that payment. |
@@ -558,9 +558,9 @@ Reference: [Photos](/plugins/guesty/api/photos)
 | [`photos.addByUrl`](/plugins/guesty/api/photos#addbyurl) | `destructive` | Add photos to a property from public links. |
 | [`photos.delete`](/plugins/guesty/api/photos#delete) | `destructive` | Delete a photo of a property. |
 | [`photos.list`](/plugins/guesty/api/photos#list) | `read` | List the photos of a property. |
-| [`photos.reorder`](/plugins/guesty/api/photos#reorder) | `write` | Alter the order of the existing property photos. |
+| [`photos.reorder`](/plugins/guesty/api/photos#reorder) | `destructive` | Change the order of the photos of a property. |
 | [`photos.replace`](/plugins/guesty/api/photos#replace) | `destructive` | Replace a photo with another one from a public link. |
-| [`photos.updateCaption`](/plugins/guesty/api/photos#updatecaption) | `write` | Change the caption of a photo. |
+| [`photos.updateCaption`](/plugins/guesty/api/photos#updatecaption) | `destructive` | Change the caption of a photo. |
 | [`photos.upload`](/plugins/guesty/api/photos#upload) | `destructive` | Upload a photo to a property. |
 
 ## Price Adjustments
@@ -692,17 +692,17 @@ Reference: [Reservations](/plugins/guesty/api/reservations)
 | [`reservations.lockProperty`](/plugins/guesty/api/reservations#lockproperty) | `write` | Locks the reservation property against listing/unit changes. |
 | [`reservations.preApprove`](/plugins/guesty/api/reservations#preapprove) | `destructive` | Pre-approve a channel reservation that is in 'inquiry' status. |
 | [`reservations.relocate`](/plugins/guesty/api/reservations#relocate) | `destructive` | Move a reservation to another listing. |
-| [`reservations.requestCancellation`](/plugins/guesty/api/reservations#requestcancellation) | `destructive` | Request cancellation of a channel reservation with a reason and message to the guest and channel. |
+| [`reservations.requestCancellation`](/plugins/guesty/api/reservations#requestcancellation) | `destructive` | Ask Airbnb to cancel a confirmed reservation, with a reason and a message to the guest. |
 | [`reservations.search`](/plugins/guesty/api/reservations#search) | `read` | Find reservations by dates, status, listing, source or confirmation code. |
 | [`reservations.unassignGuest`](/plugins/guesty/api/reservations#unassignguest) | `write` | Unassign a single guest entity from a reservation. |
 | [`reservations.unlockProperty`](/plugins/guesty/api/reservations#unlockproperty) | `write` | Unlocks the reservation property so listing/unit changes are allowed again. |
 | [`reservations.updateBookingDate`](/plugins/guesty/api/reservations#updatebookingdate) | `write` | Update the real-world booking date for a reservation. |
 | [`reservations.updateConfirmationCode`](/plugins/guesty/api/reservations#updateconfirmationcode) | `write` | Change the confirmation code of a reservation. |
-| [`reservations.updateDates`](/plugins/guesty/api/reservations#updatedates) | `destructive` | Change the check-in or check-out date and time for a specific reservation. |
-| [`reservations.updateGuestCount`](/plugins/guesty/api/reservations#updateguestcount) | `destructive` | Update the reservation guest count, including the guest breakdown object (adults, children, infants, pets, etc.). |
+| [`reservations.updateDates`](/plugins/guesty/api/reservations#updatedates) | `destructive` | Change the check-in or check-out of a reservation. |
+| [`reservations.updateGuestCount`](/plugins/guesty/api/reservations#updateguestcount) | `destructive` | Change how many guests a reservation has. |
 | [`reservations.updateGuestStay`](/plugins/guesty/api/reservations#updategueststay) | `write` | Mark the guests as checked in, checked out or not shown up. |
 | [`reservations.updateNotes`](/plugins/guesty/api/reservations#updatenotes) | `destructive` | Change the notes of a reservation, with the key code and special requests. |
-| [`reservations.updateSource`](/plugins/guesty/api/reservations#updatesource) | `destructive` | Change a reservation's source and point of sale parameters and choose whether to recalculate financials. |
+| [`reservations.updateSource`](/plugins/guesty/api/reservations#updatesource) | `destructive` | Change the source and point of sale of a reservation. |
 | [`reservations.updateStatus`](/plugins/guesty/api/reservations#updatestatus) | `destructive` | Change the status of a reservation, such as confirm or cancel it. |
 | [`reservations.updateTravelInformation`](/plugins/guesty/api/reservations#updatetravelinformation) | `write` | Change how the guests travel, why they come, and whether someone else booked for them. |
 
@@ -737,14 +737,14 @@ Reference: [Rooms](/plugins/guesty/api/rooms)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`rooms.create`](/plugins/guesty/api/rooms#create) | `write` | Add a room with its beds to a listing. |
+| [`rooms.create`](/plugins/guesty/api/rooms#create) | `destructive` | Add a room with its beds to a listing. |
 | [`rooms.delete`](/plugins/guesty/api/rooms#delete) | `destructive` | Remove a room from its listing. |
 | [`rooms.listBedTypes`](/plugins/guesty/api/rooms#listbedtypes) | `read` | List the bed types. |
 | [`rooms.listForComplex`](/plugins/guesty/api/rooms#listforcomplex) | `read` | List the rooms and beds of a complex. |
 | [`rooms.listForListing`](/plugins/guesty/api/rooms#listforlisting) | `read` | List the rooms and beds of a listing. |
 | [`rooms.listRoomTypes`](/plugins/guesty/api/rooms#listroomtypes) | `read` | List the room types. |
-| [`rooms.updateBeds`](/plugins/guesty/api/rooms#updatebeds) | `write` | Change the beds of a room. |
-| [`rooms.updateDetails`](/plugins/guesty/api/rooms#updatedetails) | `write` | Change the name or type of a room. |
+| [`rooms.updateBeds`](/plugins/guesty/api/rooms#updatebeds) | `destructive` | Set the beds of a room. |
+| [`rooms.updateDetails`](/plugins/guesty/api/rooms#updatedetails) | `destructive` | Change the name or type of a room. |
 
 ## Saved Replies
 
@@ -836,10 +836,10 @@ Reference: [Virtual Tours](/plugins/guesty/api/virtual-tours)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`virtualTours.create`](/plugins/guesty/api/virtual-tours#create) | `write` | Add the link of a virtual tour to a property. |
+| [`virtualTours.create`](/plugins/guesty/api/virtual-tours#create) | `destructive` | Add the link of a virtual tour to a property. |
 | [`virtualTours.delete`](/plugins/guesty/api/virtual-tours#delete) | `destructive` | Remove the virtual tour of a property. |
 | [`virtualTours.get`](/plugins/guesty/api/virtual-tours#get) | `read` | Read the link of a property's virtual tour. |
-| [`virtualTours.update`](/plugins/guesty/api/virtual-tours#update) | `write` | Change the link of a property's virtual tour. |
+| [`virtualTours.update`](/plugins/guesty/api/virtual-tours#update) | `destructive` | Change the link of a property's virtual tour. |
 
 ## Webhooks
 

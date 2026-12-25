@@ -37,6 +37,25 @@ const email = z.string().regex(/^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/);
 const address = z
 	.string()
 	.refine((v) => !v.includes('***'), 'Send the real address');
+// Dates in order, a change to make, and no price or minimum stay beside its reset.
+const sound = (v: {
+	startDate: string;
+	endDate: string;
+	price?: number;
+	isBasePrice?: boolean;
+	minNights?: number;
+	isBaseMinNights?: boolean;
+}) =>
+	v.startDate <= v.endDate &&
+	!(v.isBasePrice && v.price !== undefined) &&
+	!(v.isBaseMinNights && v.minNights !== undefined) &&
+	Object.entries(v).some(
+		([name, value]) =>
+			value !== undefined &&
+			!['listingId', 'startDate', 'endDate', 'useChildValues'].includes(name),
+	);
+const soundText =
+	'Give the dates in order and at least one change, without a price or minimum stay next to its own reset';
 const outFetchRequest = z.looseObject({
 	fetchAllListings: z.boolean().nullish(),
 	externalListingIds: z.array(z.string()).nullish(),
@@ -1164,7 +1183,7 @@ const outPost = z.looseObject({
 const inCreatePost = z.strictObject({
 	module: z.strictObject({
 		type: z
-			.string()
+			.enum(['sms', 'email', 'note', 'log', 'whatsapp', 'airbnb2', 'platform'])
 			.describe(
 				'`sms`, `email`, `note`, `log`, `whatsapp`, `airbnb2`, `platform`',
 			),
@@ -1172,7 +1191,7 @@ const inCreatePost = z.strictObject({
 		cc: z.union([z.array(z.json()), z.string()]).optional(),
 		bcc: z.union([z.array(z.json()), z.string()]).optional(),
 	}),
-	body: z.string().describe('The message itself'),
+	body: z.string().regex(/\S/).describe('The message itself'),
 });
 const outDescriptionSet = z.looseObject({
 	id: reference.nullish(),
@@ -2357,57 +2376,6 @@ const outRatePlan = z.looseObject({
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
-const inRatePlanId = z.strictObject({
-	name: z.string().describe('Rate plan name.'),
-	description: z.string().optional().describe('Describe the rate plan.'),
-	type: z.enum(['independent']).describe('Rate plan type.'),
-	pricingModel: z
-		.enum(['nightly_rate'])
-		.nullable()
-		.optional()
-		.describe('The pricing model.'),
-	cancellationPolicy: z
-		.enum([
-			'strict',
-			'strict_60',
-			'strict_90',
-			'super_strict',
-			'moderate',
-			'semi_moderate',
-			'semi_flexible',
-			'firm',
-			'flex',
-			'free',
-			'special',
-			'direct_reservation_long_stay',
-		])
-		.nullable()
-		.optional()
-		.describe('The rate plan cancellation policy.'),
-	cancellationFee: z
-		.union([z.literal(100), z.literal(50), z.literal(0)])
-		.nullable()
-		.optional()
-		.describe('The rate plan cancellation fee.'),
-	channelSync: z
-		.array(z.enum(['bookingCom', 'manual_reservations', 'booking_engine']))
-		.optional()
-		.describe('The channel to which the rate plan applies.'),
-	mealPlans: z
-		.array(z.enum(['breakfast', 'lunch', 'dinner', 'all_inclusive']))
-		.optional()
-		.describe('Rate plan meal plans.'),
-	availabilityRules: z
-		.strictObject({
-			advanceNotice: z.number().optional().describe('advance notice'),
-			bookingWindow: z.number().optional().describe('booking window'),
-		})
-		.optional()
-		.describe('Rate plan availability rules.n'),
-	active: z
-		.boolean()
-		.describe('Indicates whether the rate plan is active or not.'),
-});
 const outSeasonal = z.looseObject({
 	_id: z.union([z.json(), z.string()]).nullish(),
 	name: z.string().nullish(),
@@ -2789,15 +2757,6 @@ const outSpace = z.looseObject({
 		})
 		.nullish(),
 });
-const inBed = z.strictObject({
-	KING_BED: z.number().min(0).optional(),
-	QUEEN_BED: z.number().min(0).optional(),
-	DOUBLE_BED: z.number().min(0).optional(),
-	SINGLE_BED: z.number().min(0).optional(),
-	SOFA_BED: z.number().min(0).optional(),
-	AIR_MATTRESS: z.number().min(0).optional(),
-	BUNK_BED: z.number().min(0).optional(),
-});
 const outAttachment = z.looseObject({
 	_id: reference.nullish(),
 	url: z.string().nullish(),
@@ -2937,7 +2896,9 @@ const inAttachment4 = z.strictObject({
 	client: z
 		.string()
 		.optional()
-		.describe('Add any additional information needed to define the task.'),
+		.describe(
+			'Left out, it becomes "cbt". Add any additional information needed to define the task.',
+		),
 	mimetyoe: z.string().optional(),
 });
 const outChannelOverride = z.looseObject({
@@ -3369,151 +3330,6 @@ const outAttachment6 = z.looseObject({
 	originalFilename: z.string().nullish(),
 	originalExtension: z.string().nullish(),
 });
-const inOwnerCharge = z.strictObject({
-	name: z.string().describe('Charge name. Max length is 255 characters'),
-	category: z
-		.enum([
-			'advertising',
-			'cleaning',
-			'damage_waiver',
-			'electricity',
-			'furniture_appliances',
-			'gas',
-			'internet',
-			'lock_automation',
-			'management',
-			'mortgage',
-			'pest_control',
-			'pool_cleaning',
-			'property_taxes',
-			'repairs_maintenance',
-			'supplies_purchases',
-			'other_misc',
-			'taxes_paid',
-			'telephone',
-			'television',
-			'trash',
-			'water_septic',
-			'guest_cleaning',
-			'owner_cleaning',
-			'channel_commission',
-			'payment_charge',
-			'pet_fee',
-			'startup_fee',
-			'fotoshoot',
-			'vat',
-			'gst',
-			'insurance',
-			'monitoring_surveillance',
-			'garden_maintenance',
-			'jacuzzi_maintenance',
-			'sauna_maintenance',
-			'photoshoot',
-			'bank_fees',
-			'sta_licensing',
-			'security',
-			'laundry',
-			'listing_fee',
-			'gardening',
-			'guest_compensation',
-			'home_improvement',
-			'other_expenses',
-			'other_income',
-			'other_services_ops_assistants',
-			'painting',
-			'plumbing',
-			'refund',
-			'refund_security_deposit',
-			'rubbish_removal_service',
-			'set_up_fee',
-			'strata_rates',
-			'security_deposit',
-		])
-		.optional()
-		.describe('Charge category'),
-	categoryId: identifier
-		.optional()
-		.describe(
-			'You can get your Category ID [here](/reference/categoriescontroller_getcategories)',
-		),
-	description: z
-		.string()
-		.describe('Charge description. Max length is 255 characters'),
-	amount: z.number().describe('Charge amount, account currency will be used'),
-	recognitionDate: day.describe(
-		'Charge recognition date in the account timezone. ISO 8601 Date format (year-month-day)',
-	),
-	ownerId: identifier.describe(
-		'You can get your owner ID [here](/reference/get_owners)',
-	),
-	listingId: identifier
-		.optional()
-		.describe('You can get your listing ID [here](/reference/get_listings)'),
-	revenueShare: z
-		.strictObject({
-			shareSplit: z
-				.number()
-				.describe(
-					'A share split is a floating point number that represents the percentage. For example, - `0.5` means that the share is 50% between PMC and Vendor - `0.1` means that the share is 10% Vendor and 90% PMC - `0` means that the revenue goes 100% PMC',
-				),
-			vendorId: identifier.describe(
-				'You can get your vendor ID [here](/reference/vendorscontroller_getall)',
-			),
-		})
-		.optional()
-		.describe(
-			'If revenue share is not defined, the default split will be 100% attributed to the PMC',
-		),
-	vatOCConfig: z
-		.strictObject({
-			name: z.string().describe('VAT name'),
-			description: z.string().describe('VAT description'),
-			percent: z.number().describe('VAT percentage. Example: 0.01 is 1%'),
-			categoryCode: z
-				.enum(['vat', 'gst'])
-				.optional()
-				.describe('VAT category type. Ignored when `categoryId` is provided'),
-			categoryId: identifier
-				.optional()
-				.describe(
-					'VAT category ID. Takes precedence over `categoryCode`, which is ignored when this is provided',
-				),
-			categoryName: z
-				.string()
-				.optional()
-				.describe('VAT category display name.'),
-		})
-		.optional()
-		.describe('Charge VAT configuration'),
-	referenceId: identifier
-		.optional()
-		.describe(
-			'A unique identifier that serves as a reference to an external object. This ID can be used to link the current resource to a related entity in another system',
-		),
-	attachments: z
-		.array(
-			z.strictObject({
-				url: z
-					.string()
-					.describe(
-						'URL to CDN where attachment is stored. Max length is 2048 characters',
-					),
-				urlThumbnail: z
-					.string()
-					.describe(
-						'URL to CDN where attachment thumbnail is stored. Max length is 2048 characters',
-					),
-				extension: z
-					.string()
-					.describe('Attachment file extension. Max length is 10 characters'),
-				fileName: z
-					.string()
-					.describe('Attachment file name. Max length is 255 characters'),
-			}),
-		)
-		.optional()
-		.describe('Add attachments to charge'),
-});
 const outNriComposition2 = z.looseObject({
 	id: reference.nullish(),
 	label: z.string().nullish(),
@@ -3801,12 +3617,14 @@ const inSplit = z.strictObject({
 		.boolean()
 		.optional()
 		.describe(
-			'When true, owner payout for this split stays in the reservation calendar year.',
+			'Left out, it becomes false. When true, owner payout for this split stays in the reservation calendar year.',
 		),
 	isCancellationSplit: z
 		.boolean()
 		.optional()
-		.describe('When true, this split applies to cancelled reservations.'),
+		.describe(
+			'Left out, it becomes false. When true, this split applies to cancelled reservations.',
+		),
 	pmcMarkupAmount: z
 		.string()
 		.nullable()
@@ -4285,7 +4103,7 @@ const inBusinessModel = z.strictObject({
 		.boolean()
 		.optional()
 		.describe(
-			'Whether GST and VAT on the accommodation fare are included in net rental income. Ignored (stored as false) when `nriCalculationBasis` is `GROSS`.',
+			'Left out, it becomes false. Whether GST and VAT on the accommodation fare are included in net rental income. Ignored (stored as false) when `nriCalculationBasis` is `GROSS`.',
 		),
 	minimumPmcCommission: z
 		.string()
@@ -4461,7 +4279,7 @@ const accountCustomFieldsReplaceAllInput = z.strictObject({
 					),
 				}),
 			)
-			.optional()
+			.min(1)
 			.describe(
 				'**IMPORTANT NOTE:** every existing custom field must be included, not only the ones you are changing. In practice only `options`, `isPublic` and `isRequired` can be modified — `key`, `type` and `object` are immutable and are read from the stored field.',
 			),
@@ -6430,67 +6248,8 @@ const calendarListForListingsInput = z.strictObject({
 });
 const calendarUpdateInput = z.strictObject({
 	id: segment.describe('Listing ID'),
-	body: z.strictObject({
-		startDate: day.describe(
-			'First day affected by changes (format: YYYY-MM-DD)',
-		),
-		endDate: day.describe('Last date affected by changes (format: YYYY-MM-DD)'),
-		status: z
-			.enum(['available', 'unavailable'])
-			.optional()
-			.describe('New status, enum: available, unavailable.'),
-		price: z
-			.number()
-			.optional()
-			.describe("New price, in the listing's currency."),
-		isBasePrice: z
-			.union([z.boolean(), z.string()])
-			.optional()
-			.describe(
-				"Whether to reset prices for the range to the listing's base price",
-			),
-		minNights: z.number().int().optional().describe('New min nights value'),
-		isBaseMinNights: z
-			.union([z.boolean(), z.string()])
-			.optional()
-			.describe(
-				"Whether to reset min nights for the range to the listing's base min nights",
-			),
-		note: z.string().optional().describe('Note to add to those dates.'),
-		cta: z
-			.union([z.boolean(), z.string()])
-			.optional()
-			.describe('Set Closed To Arrival for the date range.'),
-		ctd: z
-			.union([z.boolean(), z.string()])
-			.optional()
-			.describe('Set Closed To Departure for the date range.'),
-		useChildValues: z
-			.union([z.boolean(), z.string()])
-			.optional()
-			.describe('Accept changes to minNights on sub-unit'),
-		blockReason: z
-			.enum([
-				'Owner block',
-				'Offboarded',
-				'Migrated unit block',
-				'Maintenance',
-				'Onboarding',
-				'Emergency out of order',
-				'Do not sell',
-				'Deactivated',
-				'Other',
-			])
-			.optional()
-			.describe(
-				'Reason for blocking, enum: Owner block, Offboarded, Migrated unit block, Maintenance, Onboarding, Emergency out of order, Do not sell, Deactivated, Other.',
-			),
-	}),
-});
-const calendarUpdateManyInput = z.strictObject({
-	body: z.array(
-		z.strictObject({
-			listingId: identifier.describe('The listing id to update'),
+	body: z
+		.strictObject({
 			startDate: day.describe(
 				'First day affected by changes (format: YYYY-MM-DD)',
 			),
@@ -6503,32 +6262,111 @@ const calendarUpdateManyInput = z.strictObject({
 				.describe('New status, enum: available, unavailable.'),
 			price: z
 				.number()
+				.positive()
 				.optional()
 				.describe("New price, in the listing's currency."),
 			isBasePrice: z
-				.union([z.boolean(), z.string()])
+				.boolean()
 				.optional()
 				.describe(
 					"Whether to reset prices for the range to the listing's base price",
 				),
-			minNights: z.number().int().optional().describe('New min nights value'),
+			minNights: z
+				.number()
+				.int()
+				.min(1)
+				.optional()
+				.describe('New min nights value'),
 			isBaseMinNights: z
-				.union([z.boolean(), z.string()])
+				.boolean()
 				.optional()
 				.describe(
 					"Whether to reset min nights for the range to the listing's base min nights",
 				),
 			note: z.string().optional().describe('Note to add to those dates.'),
 			cta: z
-				.union([z.boolean(), z.string()])
+				.boolean()
 				.optional()
 				.describe('Set Closed To Arrival for the date range.'),
 			ctd: z
-				.union([z.boolean(), z.string()])
+				.boolean()
 				.optional()
 				.describe('Set Closed To Departure for the date range.'),
-		}),
-	),
+			useChildValues: z
+				.boolean()
+				.optional()
+				.describe('Accept changes to minNights on sub-unit'),
+			blockReason: z
+				.enum([
+					'Owner block',
+					'Offboarded',
+					'Migrated unit block',
+					'Maintenance',
+					'Onboarding',
+					'Emergency out of order',
+					'Do not sell',
+					'Deactivated',
+					'Other',
+				])
+				.optional()
+				.describe(
+					'Reason for blocking, enum: Owner block, Offboarded, Migrated unit block, Maintenance, Onboarding, Emergency out of order, Do not sell, Deactivated, Other.',
+				),
+		})
+		.refine(sound, soundText),
+});
+const calendarUpdateManyInput = z.strictObject({
+	body: z
+		.array(
+			z
+				.strictObject({
+					listingId: identifier.describe('The listing id to update'),
+					startDate: day.describe(
+						'First day affected by changes (format: YYYY-MM-DD)',
+					),
+					endDate: day.describe(
+						'Last date affected by changes (format: YYYY-MM-DD)',
+					),
+					status: z
+						.enum(['available', 'unavailable'])
+						.optional()
+						.describe('New status, enum: available, unavailable.'),
+					price: z
+						.number()
+						.positive()
+						.optional()
+						.describe("New price, in the listing's currency."),
+					isBasePrice: z
+						.boolean()
+						.optional()
+						.describe(
+							"Whether to reset prices for the range to the listing's base price",
+						),
+					minNights: z
+						.number()
+						.int()
+						.min(1)
+						.optional()
+						.describe('New min nights value'),
+					isBaseMinNights: z
+						.boolean()
+						.optional()
+						.describe(
+							"Whether to reset min nights for the range to the listing's base min nights",
+						),
+					note: z.string().optional().describe('Note to add to those dates.'),
+					cta: z
+						.boolean()
+						.optional()
+						.describe('Set Closed To Arrival for the date range.'),
+					ctd: z
+						.boolean()
+						.optional()
+						.describe('Set Closed To Departure for the date range.'),
+				})
+				.refine(sound, soundText),
+		)
+		.min(1),
 });
 const calendarListBlockLogsInput = z.strictObject({
 	listingId: identifier
@@ -9581,6 +9419,8 @@ const listingsCreateInput = z.strictObject({
 	body: z.strictObject({
 		address: z
 			.strictObject({
+				zipcode: z.string().optional(),
+				state: z.string().optional(),
 				full: z.string().optional().describe('full address'),
 				lng: z.number().optional(),
 				lat: z.number().optional(),
@@ -9698,8 +9538,9 @@ const listingsCreateInput = z.strictObject({
 			),
 		timezone: z
 			.string()
-			.optional()
-			.describe('IANA timezone identifier for the listing.'),
+			.describe(
+				'IANA time zone of the listing. Guesty would set Asia/Jerusalem without one.',
+			),
 		propertyType: z
 			.enum([
 				'Aparthotel',
@@ -9762,13 +9603,14 @@ const listingsCreateInput = z.strictObject({
 				'Villa',
 				'Windmill',
 				'Yurt',
+				'<enum>',
 			])
 			.optional()
 			.describe(
 				'Describes the kind of property where your guest will stay (e.g., Apartment, House, Villa, Boat, Tent, etc.). Corresponds to the Property type in the UI',
 			),
 		roomType: z
-			.enum(['Entire home/apt', 'Private room', 'Shared room'])
+			.enum(['Entire home/apt', 'Private room', 'Shared room', '<enum>'])
 			.optional()
 			.describe(
 				'Indicates the level of privacy your guest will have during their stay (e.g., Entire home/apt, Private room, or Shared room). Corresponds to the Listing type in the UI',
@@ -9792,6 +9634,7 @@ const listingsCreateInput = z.strictObject({
 				'Triple',
 				'Twin',
 				'Villa',
+				'<enum>',
 			])
 			.optional()
 			.describe(
@@ -9810,7 +9653,7 @@ const listingsCreateInput = z.strictObject({
 			.describe(
 				'Default check-out time for reservations at this listing, in HH:mm format.',
 			),
-		type: z.enum(['SINGLE', 'MTL']).describe('Listing type'),
+		type: z.enum(['SINGLE', 'MTL', '<enum>']).describe('Listing type'),
 		tags: z
 			.array(z.string())
 			.optional()
@@ -9871,7 +9714,7 @@ const listingsCreateInput = z.strictObject({
 				]),
 			)
 			.optional()
-			.describe('Owners assigned to the listing'),
+			.describe('Left out, it becomes empty. Owners assigned to the listing'),
 		nickname: z
 			.string()
 			.describe('Listing nickname. Must be 1-20 characters long.'),
@@ -9957,6 +9800,7 @@ const listingsCreateInput = z.strictObject({
 			.describe(
 				"Marks the listing as a test property. Test property titles must include the 'Test_' prefix. Only SINGLE-type listings can be selected.",
 			),
+		areaSquareFeet: z.number().optional(),
 	}),
 });
 const listingsUpdateDetailsInput = z.strictObject({
@@ -9967,31 +9811,6 @@ const listingsUpdateDetailsInput = z.strictObject({
 			.optional()
 			.describe('Array of free-text tags associated with the listing.'),
 		nickname: z.string().optional().describe('Listing nickname.'),
-		publicDescription: z
-			.strictObject({
-				summary: z.string().optional(),
-				space: z.string().optional(),
-				access: z.string().optional(),
-				interactionWithGuests: z.string().optional(),
-				neighborhood: z.string().optional(),
-				transit: z.string().optional(),
-				notes: z.string().optional(),
-				houseRules: z.string().optional(),
-			})
-			.optional()
-			.describe('Public-facing description sections for the listing.'),
-		hostName: z
-			.string()
-			.optional()
-			.describe('Name of the host displayed to guests.'),
-		houseManual: z
-			.string()
-			.optional()
-			.describe('House manual text shown to guests.'),
-		parkingInstructions: z
-			.string()
-			.optional()
-			.describe('Parking instructions shown to guests.'),
 		trashCollectedOn: z
 			.string()
 			.optional()
@@ -10182,6 +10001,28 @@ const listingsUpdateInput = z.strictObject({
 								config: z.array(z.string()).optional(),
 							})
 							.optional(),
+						hooks: z
+							.strictObject({ active: z.boolean().optional() })
+							.optional(),
+						answeringMachine: z
+							.strictObject({ active: z.boolean().optional() })
+							.optional(),
+						calendarSmartRules: z
+							.strictObject({ active: z.boolean().optional() })
+							.optional(),
+						autoReviews: z
+							.strictObject({ active: z.boolean().optional() })
+							.optional(),
+						autoPricing: z
+							.strictObject({ active: z.boolean().optional() })
+							.optional(),
+						homeAutomation: z
+							.strictObject({
+								buzzer: z
+									.strictObject({ active: z.boolean().optional() })
+									.optional(),
+							})
+							.optional(),
 					})
 					.optional(),
 				inbox: z
@@ -10197,6 +10038,7 @@ const listingsUpdateInput = z.strictObject({
 							.describe(
 								'The date and time when the cleaning status was last updated.',
 							),
+						active: z.boolean().optional(),
 					})
 					.optional(),
 				paymentProcessing: z
@@ -10275,6 +10117,27 @@ const listingsUpdateInput = z.strictObject({
 			.describe(
 				"Marks the listing as a test property. Test property titles must include the 'Test_' prefix. Only SINGLE-type listings can be selected.",
 			),
+		active: z.boolean().optional(),
+		receptionistsService: z
+			.strictObject({ active: z.boolean().optional() })
+			.optional(),
+		postBookingService: z
+			.strictObject({
+				monitorReservations: z.boolean().optional(),
+				manualWork: z.boolean().optional(),
+				findServiceProvider: z.boolean().optional(),
+				handleEmergencies: z.boolean().optional(),
+				reservationTask: z.boolean().optional(),
+			})
+			.optional(),
+		isListed: z.boolean().optional(),
+		title: z.string().optional(),
+		terms: z
+			.strictObject({
+				minNights: z.number().optional(),
+				maxNights: z.number().optional(),
+			})
+			.optional(),
 	}),
 });
 const listingsDeleteInput = z.strictObject({
@@ -10874,7 +10737,7 @@ const ownershipsReplaceForListingInput = z.strictObject({
 					share: z.number().min(0).describe('Owner share in percentage'),
 				}),
 			)
-			.optional()
+			.min(1)
 			.describe('ownerships list'),
 	}),
 });
@@ -10929,36 +10792,41 @@ const paymentMethodsGetInput = z.strictObject({
 	paymentMethodId: segment.describe('Guesty payment method id'),
 });
 const paymentMethodsCreateInput = z.strictObject({
-	body: z.strictObject({
-		guestId: identifier.describe(
-			'Guesty guest id of the guest who owns the payment method',
+	body: z
+		.strictObject({
+			guestId: identifier.describe(
+				'Guesty guest id of the guest who owns the payment method',
+			),
+			_id: identifier
+				.optional()
+				.describe(
+					'Payment method id returned by GuestyPay tokenization. Send exactly one of `_id` or `stripeCardToken`.',
+				),
+			paymentProviderId: identifier.describe(
+				'Provider used when the card was tokenized',
+			),
+			stripeCardToken: z
+				.string()
+				.optional()
+				.describe(
+					'Token returned by direct tokenization with Stripe (`pm_…` or `tok_…`), for Stripe providers only. Send exactly one of `_id` or `stripeCardToken`.',
+				),
+			confirmationCode: z
+				.string()
+				.describe(
+					'Booking confirmation code of the reservation this payment method is added for (for example `GY-123456`). It links the payment method to that reservation.',
+				),
+			reuse: z
+				.boolean()
+				.optional()
+				.describe(
+					'Left out, it becomes false. Whether the payment method can be reused for other reservations belonging to the same guest',
+				),
+		})
+		.refine(
+			(v) => (v._id === undefined) !== (v.stripeCardToken === undefined),
+			{ path: ['_id'], message: 'Send either _id or stripeCardToken' },
 		),
-		_id: identifier
-			.optional()
-			.describe(
-				'Payment method id returned by GuestyPay tokenization. Send exactly one of `_id` or `stripeCardToken`.',
-			),
-		paymentProviderId: identifier.describe(
-			'Provider used when the card was tokenized',
-		),
-		stripeCardToken: z
-			.string()
-			.optional()
-			.describe(
-				'Token returned by direct tokenization with Stripe (`pm_…` or `tok_…`), for Stripe providers only. Send exactly one of `_id` or `stripeCardToken`.',
-			),
-		confirmationCode: z
-			.string()
-			.describe(
-				'Booking confirmation code of the reservation this payment method is added for (for example `GY-123456`). It links the payment method to that reservation.',
-			),
-		reuse: z
-			.boolean()
-			.optional()
-			.describe(
-				'Whether the payment method can be reused for other reservations belonging to the same guest',
-			),
-	}),
 });
 const paymentProvidersGetDefaultInput = z.strictObject({});
 const paymentProvidersGetInput = z.strictObject({ providerId: segment });
@@ -10995,46 +10863,55 @@ const paymentsGetInput = z.strictObject({
 	paymentId: segment.describe('Guesty payment id'),
 });
 const paymentsCreateInput = z.strictObject({
-	body: z.strictObject({
-		reservationId: identifier.describe('Guesty reservation id'),
-		paymentMethodId: identifier.describe(
-			'Guesty payment method id. Recorded payment methods must use the recorded-payment endpoints.',
-		),
-		amount: z
-			.number()
-			.min(1)
-			.describe(
-				'Amount to charge, in the reservation currency. Must be at least 1. Cannot exceed the reservation balance unless `isSecurityDeposit` is true.',
+	body: z
+		.strictObject({
+			reservationId: identifier.describe('Guesty reservation id'),
+			paymentMethodId: identifier.describe(
+				'Guesty payment method id. Recorded payment methods must use the recorded-payment endpoints.',
 			),
-		shouldBePaidAt: moment
-			.optional()
-			.describe(
-				'When to charge. Must not be in the past. Omit to charge immediately. Format: `YYYY-MM-DDTHH:mm:ss.SSSZ`.',
-			),
-		isAuthorizationHold: z
-			.boolean()
-			.optional()
-			.describe(
-				'When true, creates an authorization hold instead of a charge. Cannot be true together with `isSecurityDeposit`. Capture a non-deposit hold with `POST /payments/{paymentId}/capture`.',
-			),
-		isSecurityDeposit: z
-			.boolean()
-			.optional()
-			.describe(
-				'When true, creates a security deposit authorization hold. Requires `releaseAuthorizationHold`, released at `releaseAuthorizationHold.shouldTriggerAt`. Cannot be true together with `isAuthorizationHold`.',
-			),
-		releaseAuthorizationHold: z
-			.strictObject({
-				shouldTriggerAt: moment.describe(
-					'When to release the security deposit authorization hold. Must not be in the past. Format: `YYYY-MM-DDTHH:mm:ss.SSSZ`.',
+			amount: z
+				.number()
+				.min(1)
+				.describe(
+					'Amount to charge, in the reservation currency. Must be at least 1. Cannot exceed the reservation balance unless `isSecurityDeposit` is true.',
 				),
-			})
-			.optional()
-			.describe(
-				'Release schedule for a security deposit. Required when isSecurityDeposit is true.',
-			),
-		note: z.string().optional().describe('Note stored on the payment'),
-	}),
+			shouldBePaidAt: moment
+				.optional()
+				.describe(
+					'When to charge. Must not be in the past. Omit to charge immediately. Format: `YYYY-MM-DDTHH:mm:ss.SSSZ`.',
+				),
+			isAuthorizationHold: z
+				.boolean()
+				.optional()
+				.describe(
+					'When true, creates an authorization hold instead of a charge. Cannot be true together with `isSecurityDeposit`. Capture a non-deposit hold with `POST /payments/{paymentId}/capture`.',
+				),
+			isSecurityDeposit: z
+				.boolean()
+				.optional()
+				.describe(
+					'When true, creates a security deposit authorization hold. Requires `releaseAuthorizationHold`, released at `releaseAuthorizationHold.shouldTriggerAt`. Cannot be true together with `isAuthorizationHold`.',
+				),
+			releaseAuthorizationHold: z
+				.strictObject({
+					shouldTriggerAt: moment.describe(
+						'When to release the security deposit authorization hold. Must not be in the past. Format: `YYYY-MM-DDTHH:mm:ss.SSSZ`.',
+					),
+				})
+				.optional()
+				.describe(
+					'Release schedule for a security deposit. Required when isSecurityDeposit is true.',
+				),
+			note: z.string().optional().describe('Note stored on the payment'),
+		})
+		.refine((v) => !v.isAuthorizationHold || !v.isSecurityDeposit, {
+			path: ['isSecurityDeposit'],
+			message: 'Choose a hold or a security deposit, not both',
+		})
+		.refine((v) => !v.isSecurityDeposit || v.releaseAuthorizationHold, {
+			path: ['releaseAuthorizationHold'],
+			message: 'Say when to release the deposit',
+		}),
 });
 const paymentsUpdateInput = z.strictObject({
 	paymentId: segment.describe('Guesty payment id'),
@@ -11845,7 +11722,9 @@ const ratePlansCreateInput = z.strictObject({
 		channelSync: z
 			.array(z.enum(['bookingCom', 'manual_reservations', 'booking_engine']))
 			.optional()
-			.describe('The channel to which the rate plan applies.'),
+			.describe(
+				'Left out, it becomes empty. The channel to which the rate plan applies.',
+			),
 		mealPlans: z
 			.array(z.enum(['breakfast', 'lunch', 'dinner', 'all_inclusive']))
 			.optional()
@@ -11861,7 +11740,59 @@ const ratePlansCreateInput = z.strictObject({
 });
 const ratePlansUpdateInput = z.strictObject({
 	ratePlanId: segment.describe('The rate plan ID.'),
-	body: inRatePlanId,
+	body: z.strictObject({
+		name: z.string().describe('Rate plan name.'),
+		description: z.string().optional().describe('Describe the rate plan.'),
+		type: z.enum(['independent']).describe('Rate plan type.'),
+		pricingModel: z
+			.enum(['nightly_rate'])
+			.nullable()
+			.optional()
+			.describe('The pricing model.'),
+		cancellationPolicy: z
+			.enum([
+				'strict',
+				'strict_60',
+				'strict_90',
+				'super_strict',
+				'moderate',
+				'semi_moderate',
+				'semi_flexible',
+				'firm',
+				'flex',
+				'free',
+				'special',
+				'direct_reservation_long_stay',
+			])
+			.nullable()
+			.optional()
+			.describe('The rate plan cancellation policy.'),
+		cancellationFee: z
+			.union([z.literal(100), z.literal(50), z.literal(0)])
+			.nullable()
+			.optional()
+			.describe('The rate plan cancellation fee.'),
+		channelSync: z
+			.array(z.enum(['bookingCom', 'manual_reservations', 'booking_engine']))
+			.optional()
+			.describe(
+				'Left out, it becomes empty. The channel to which the rate plan applies.',
+			),
+		mealPlans: z
+			.array(z.enum(['breakfast', 'lunch', 'dinner', 'all_inclusive']))
+			.optional()
+			.describe('Rate plan meal plans.'),
+		availabilityRules: z
+			.strictObject({
+				advanceNotice: z.number().optional().describe('advance notice'),
+				bookingWindow: z.number().optional().describe('booking window'),
+			})
+			.optional()
+			.describe('Rate plan availability rules.n'),
+		active: z
+			.boolean()
+			.describe('Indicates whether the rate plan is active or not.'),
+	}),
 });
 const ratePlansDeleteInput = z.strictObject({
 	ratePlanId: segment.describe('The rate plan ID.'),
@@ -11883,22 +11814,42 @@ const ratePlansGetCalendarInput = z.strictObject({
 const ratePlansUpdateCalendarInput = z.strictObject({
 	ratePlanId: segment.describe('Rate plan ID.'),
 	listingId: segment.describe('Property ID.'),
-	body: z.array(
-		z.strictObject({
-			startDate: z.string().describe('Period start date'),
-			endDate: z.string().describe('Period end date'),
-			price: z.number().optional().describe('Price for the period.'),
-			minNights: z.number().optional().describe('Minimum stay length.'),
-			maxNights: z.number().optional().describe('Maximum stay length.'),
-			allotment: z
-				.number()
-				.optional()
-				.describe('Actual availability at the property.'),
-			cta: z.boolean().optional().describe('Closed to check-in.'),
-			ctd: z.boolean().optional().describe('Closed to check-out.'),
-			closed: z.boolean().optional().describe('is closed'),
-		}),
-	),
+	body: z
+		.array(
+			z
+				.strictObject({
+					startDate: z.union([day, moment]).describe('Period start date'),
+					endDate: z.union([day, moment]).describe('Period end date'),
+					price: z
+						.number()
+						.positive()
+						.optional()
+						.describe('Price for the period.'),
+					minNights: z
+						.number()
+						.int()
+						.min(1)
+						.optional()
+						.describe('Minimum stay length.'),
+					maxNights: z
+						.number()
+						.int()
+						.min(1)
+						.optional()
+						.describe('Maximum stay length.'),
+					allotment: z
+						.number()
+						.int()
+						.min(0)
+						.optional()
+						.describe('Actual availability at the property.'),
+					cta: z.boolean().optional().describe('Closed to check-in.'),
+					ctd: z.boolean().optional().describe('Closed to check-out.'),
+					closed: z.boolean().optional().describe('is closed'),
+				})
+				.refine(sound, soundText),
+		)
+		.min(1),
 });
 const rateStrategiesListInput = z.strictObject({});
 const rateStrategiesGetForListingInput = z.strictObject({
@@ -12135,25 +12086,25 @@ const reservationsCreateInput = z.strictObject({
 			.boolean()
 			.optional()
 			.describe(
-				'Apply account promotions setup (if toggled off (false), do not take promotions when creating a reservation)',
+				'Left out, it becomes true. Apply account promotions setup (if toggled off (false), do not take promotions when creating a reservation)',
 			),
 		ignoreCalendar: z
 			.boolean()
 			.optional()
 			.describe(
-				'The system will check calendar availability and decline (401) if unavailable unless this flag is set to true',
+				'Left out, it becomes false. The system will check calendar availability and decline (401) if unavailable unless this flag is set to true',
 			),
 		ignoreTerms: z
 			.boolean()
 			.optional()
 			.describe(
-				'The system will ensure the reservation accords with the terms (min, max nights, any other terms) of the property and will decline(401) if it is. To override, set this flag to true',
+				'Left out, it becomes false. The system will ensure the reservation accords with the terms (min, max nights, any other terms) of the property and will decline(401) if it is. To override, set this flag to true',
 			),
 		ignoreBlocks: z
 			.boolean()
 			.optional()
 			.describe(
-				'Set this flag to true to ignore existing flexible blocks (advance notice, preparation time, etc)',
+				'Left out, it becomes false. Set this flag to true to ignore existing flexible blocks (advance notice, preparation time, etc)',
 			),
 		confirmedAt: moment
 			.optional()
@@ -12224,7 +12175,7 @@ const reservationsCreateFromQuoteInput = z.strictObject({
 			])
 			.optional()
 			.describe(
-				'It can be -1 (no limit), 0.17 (10 minutes), 0.25 (15 minutes), 0.5 (30 minutes), or 24/48/72 hours when the reservation is a booking request that reserves dates (i.e., status = “reserved”)',
+				'How many hours the dates stay held while the status is reserved: 0.17 is 10 minutes, 0.25 is 15, 0.5 is 30. -1 has no limit, and Guesty uses it when this is left out.',
 			),
 		guestId: identifier
 			.optional()
@@ -12386,18 +12337,20 @@ const reservationsUpdateDatesInput = z.strictObject({
 			.boolean()
 			.optional()
 			.describe(
-				'The system will check calendar availability and decline if unavailable unless this flag is set to true',
+				'Left out, it becomes false. The system will check calendar availability and decline if unavailable unless this flag is set to true',
 			),
 		ignoreTerms: z
 			.boolean()
 			.optional()
 			.describe(
-				'The system will ensure the reservation accords with the terms (min, max nights, any other terms) of the property and will decline if it does not. To override, set this flag to true',
+				'Left out, it becomes false. The system will ensure the reservation accords with the terms (min, max nights, any other terms) of the property and will decline if it does not. To override, set this flag to true',
 			),
 		ignoreBlocks: z
 			.boolean()
 			.optional()
-			.describe('Set this flag to true to ignore existing flexible blocks'),
+			.describe(
+				'Left out, it becomes false. Set this flag to true to ignore existing flexible blocks',
+			),
 		checkInDateLocalized: day
 			.optional()
 			.describe(
@@ -12452,9 +12405,9 @@ const reservationsUpdateDatesInput = z.strictObject({
 			),
 		applyRecalculation: z
 			.boolean()
-			.optional()
+			.default(false)
 			.describe(
-				'Should the update trigger a financial recalculation? E.g., true or false. Note that altering the date will automatically apply recalculation, regardless of your choice',
+				'Send true to recalculate the price when only the times change. New dates always recalculate it. False unless you send true.',
 			),
 	}),
 });
@@ -12477,30 +12430,34 @@ const reservationsUpdateGuestCountInput = z.strictObject({
 			.boolean()
 			.optional()
 			.describe(
-				'The system will check calendar availability and decline if unavailable unless this flag is set to true',
+				'Left out, it becomes false. The system will check calendar availability and decline if unavailable unless this flag is set to true',
 			),
 		ignoreTerms: z
 			.boolean()
 			.optional()
 			.describe(
-				'The system will ensure the reservation accords with the terms (min, max nights, any other terms) of the property and will decline if it does not. To override, set this flag to true',
+				'Left out, it becomes false. The system will ensure the reservation accords with the terms (min, max nights, any other terms) of the property and will decline if it does not. To override, set this flag to true',
 			),
 		ignoreBlocks: z
 			.boolean()
 			.optional()
-			.describe('Set this flag to true to ignore existing flexible blocks'),
+			.describe(
+				'Left out, it becomes false. Set this flag to true to ignore existing flexible blocks',
+			),
 		guestsCount: z
 			.number()
 			.describe('The number of guests is to be included in the reservation'),
 		numberOfGuests: z
 			.strictObject({
-				numberOfChildren: z.number().optional().describe('Number of children'),
-				numberOfInfants: z.number().optional().describe('Number of infants'),
-				numberOfPets: z.number().optional().describe('Number of pets'),
+				numberOfChildren: z.number().describe('Number of children'),
+				numberOfInfants: z.number().describe('Number of infants'),
+				numberOfPets: z.number().describe('Number of pets'),
 				numberOfAdults: z.number().describe('Number of adults'),
 			})
 			.optional()
-			.describe('Object. Contains the breakdown of the guests'),
+			.describe(
+				'Everyone in the booking. Guesty counts a group you leave out as 0, so all four are needed.',
+			),
 	}),
 });
 const reservationsRelocateInput = z.strictObject({
@@ -12522,18 +12479,20 @@ const reservationsRelocateInput = z.strictObject({
 			.boolean()
 			.optional()
 			.describe(
-				'The system will check calendar availability and decline if unavailable unless this flag is set to true',
+				'Left out, it becomes false. The system will check calendar availability and decline if unavailable unless this flag is set to true',
 			),
 		ignoreTerms: z
 			.boolean()
 			.optional()
 			.describe(
-				'The system will ensure the reservation accords with the terms (min, max nights, any other terms) of the property and will decline if it does not. To override, set this flag to true',
+				'Left out, it becomes false. The system will ensure the reservation accords with the terms (min, max nights, any other terms) of the property and will decline if it does not. To override, set this flag to true',
 			),
 		ignoreBlocks: z
 			.boolean()
 			.optional()
-			.describe('Set this flag to true to ignore existing flexible blocks'),
+			.describe(
+				'Left out, it becomes false. Set this flag to true to ignore existing flexible blocks',
+			),
 		listingId: identifier.describe('Listing ID for the reservation'),
 	}),
 });
@@ -12565,8 +12524,10 @@ const reservationsUpdateSourceInput = z.strictObject({
 		pointOfSale: z.string().optional().describe('Define the point of sale'),
 		applyRecalculation: z
 			.boolean()
-			.optional()
-			.describe('Should the update trigger a financial recalculation'),
+			.default(false)
+			.describe(
+				'Send true to recalculate the price. False unless you send true.',
+			),
 	}),
 });
 const reservationsUpdateGuestStayInput = z.strictObject({
@@ -13184,13 +13145,63 @@ const roomsCreateInput = z.strictObject({
 				"Type of space. Note: 'SHARED_SPACE' is shown on channels as 'Living room'.",
 			),
 		airbnb_room_id: identifier.optional(),
-		beds: inBed.optional(),
+		beds: z
+			.strictObject({
+				KING_BED: z
+					.number()
+					.min(0)
+					.optional()
+					.describe('Left out, it becomes 0.'),
+				QUEEN_BED: z
+					.number()
+					.min(0)
+					.optional()
+					.describe('Left out, it becomes 0.'),
+				DOUBLE_BED: z
+					.number()
+					.min(0)
+					.optional()
+					.describe('Left out, it becomes 0.'),
+				SINGLE_BED: z
+					.number()
+					.min(0)
+					.optional()
+					.describe('Left out, it becomes 0.'),
+				SOFA_BED: z
+					.number()
+					.min(0)
+					.optional()
+					.describe('Left out, it becomes 0.'),
+				AIR_MATTRESS: z
+					.number()
+					.min(0)
+					.optional()
+					.describe('Left out, it becomes 0.'),
+				BUNK_BED: z
+					.number()
+					.min(0)
+					.optional()
+					.describe('Left out, it becomes 0.'),
+			})
+			.optional(),
 		other: z
 			.strictObject({
-				FLOOR_MATTRESS: z.number().min(0).optional(),
-				WATER_BED: z.number().min(0).optional(),
-				TODDLER_BED: z.number().min(0).optional(),
-				CRIB: z.number().min(0).optional(),
+				FLOOR_MATTRESS: z
+					.number()
+					.min(0)
+					.optional()
+					.describe('Left out, it becomes 0.'),
+				WATER_BED: z
+					.number()
+					.min(0)
+					.optional()
+					.describe('Left out, it becomes 0.'),
+				TODDLER_BED: z
+					.number()
+					.min(0)
+					.optional()
+					.describe('Left out, it becomes 0.'),
+				CRIB: z.number().min(0).optional().describe('Left out, it becomes 0.'),
 			})
 			.optional(),
 	}),
@@ -13211,15 +13222,21 @@ const roomsUpdateDetailsInput = z.strictObject({
 const roomsUpdateBedsInput = z.strictObject({
 	spaceId: segment.describe('spaceId to edit'),
 	body: z.strictObject({
-		beds: inBed.optional(),
-		other: z
-			.strictObject({
-				FLOOR_MATTRESS: z.number().min(0).optional(),
-				WATER_BED: z.number().min(0).optional(),
-				TODDLER_BED: z.number().min(0).optional(),
-				CRIB: z.number().min(0).optional(),
-			})
-			.optional(),
+		beds: z.strictObject({
+			KING_BED: z.number().min(0),
+			QUEEN_BED: z.number().min(0),
+			DOUBLE_BED: z.number().min(0),
+			SINGLE_BED: z.number().min(0),
+			SOFA_BED: z.number().min(0),
+			AIR_MATTRESS: z.number().min(0),
+			BUNK_BED: z.number().min(0),
+		}),
+		other: z.strictObject({
+			FLOOR_MATTRESS: z.number().min(0),
+			WATER_BED: z.number().min(0),
+			TODDLER_BED: z.number().min(0),
+			CRIB: z.number().min(0),
+		}),
 	}),
 });
 const roomsDeleteInput = z.strictObject({
@@ -13468,7 +13485,7 @@ const tasksCreateInput = z.strictObject({
 		priority: z
 			.union([z.enum(['medium', 'high', 'low']), z.number()])
 			.optional()
-			.describe('Priority value'),
+			.describe('Left out, it becomes "medium". Priority value'),
 		type: z
 			.enum([
 				'cleaning',
@@ -13562,7 +13579,7 @@ const tasksCreateWithExpensesInput = z.strictObject({
 		priority: z
 			.union([z.enum(['medium', 'high', 'low']), z.number()])
 			.optional()
-			.describe('Priority value'),
+			.describe('Left out, it becomes "medium". Priority value'),
 		type: z
 			.enum([
 				'cleaning',
@@ -13733,7 +13750,7 @@ const tasksUpdateInput = z.strictObject({
 		priority: z
 			.union([z.enum(['medium', 'high', 'low']), z.number()])
 			.optional()
-			.describe('Priority value'),
+			.describe('Left out, it becomes "medium". Priority value'),
 		type: z
 			.enum([
 				'cleaning',
@@ -14837,7 +14854,7 @@ const usersAssignScopeInput = z.strictObject({
 				.boolean()
 				.optional()
 				.describe(
-					'Assign all properties to this user. If used, do not provide listingIds.',
+					'Left out, it becomes false. Assign all properties to this user. If used, do not provide listingIds.',
 				),
 			listingIds: z
 				.array(z.string())
@@ -14960,8 +14977,9 @@ const virtualToursCreateInput = z.strictObject({
 	body: z.strictObject({
 		url: z
 			.string()
+			.regex(/^https:\/\/\S+$/)
 			.describe(
-				'The virtual tour URL (HTTPS only). Send empty string to remove the URL.',
+				'The link, starting with https://. Use virtualTours.delete to remove it.',
 			),
 	}),
 });
@@ -14970,8 +14988,9 @@ const virtualToursUpdateInput = z.strictObject({
 	body: z.strictObject({
 		url: z
 			.string()
+			.regex(/^https:\/\/\S+$/)
 			.describe(
-				'The virtual tour URL (HTTPS only). Send empty string to remove the URL.',
+				'The link, starting with https://. Use virtualTours.delete to remove it.',
 			),
 	}),
 });
@@ -15448,10 +15467,302 @@ const accountingSearchAllJournalEntriesInput = z.strictObject({
 		),
 });
 const accountingCreateOwnerChargeInput = z.strictObject({
-	body: inOwnerCharge,
+	body: z.strictObject({
+		name: z.string().describe('Charge name. Max length is 255 characters'),
+		category: z
+			.enum([
+				'advertising',
+				'cleaning',
+				'damage_waiver',
+				'electricity',
+				'furniture_appliances',
+				'gas',
+				'internet',
+				'lock_automation',
+				'management',
+				'mortgage',
+				'pest_control',
+				'pool_cleaning',
+				'property_taxes',
+				'repairs_maintenance',
+				'supplies_purchases',
+				'other_misc',
+				'taxes_paid',
+				'telephone',
+				'television',
+				'trash',
+				'water_septic',
+				'guest_cleaning',
+				'owner_cleaning',
+				'channel_commission',
+				'payment_charge',
+				'pet_fee',
+				'startup_fee',
+				'fotoshoot',
+				'vat',
+				'gst',
+				'insurance',
+				'monitoring_surveillance',
+				'garden_maintenance',
+				'jacuzzi_maintenance',
+				'sauna_maintenance',
+				'photoshoot',
+				'bank_fees',
+				'sta_licensing',
+				'security',
+				'laundry',
+				'listing_fee',
+				'gardening',
+				'guest_compensation',
+				'home_improvement',
+				'other_expenses',
+				'other_income',
+				'other_services_ops_assistants',
+				'painting',
+				'plumbing',
+				'refund',
+				'refund_security_deposit',
+				'rubbish_removal_service',
+				'set_up_fee',
+				'strata_rates',
+				'security_deposit',
+			])
+			.optional()
+			.describe('Charge category'),
+		categoryId: identifier
+			.optional()
+			.describe(
+				'You can get your Category ID [here](/reference/categoriescontroller_getcategories)',
+			),
+		description: z
+			.string()
+			.describe('Charge description. Max length is 255 characters'),
+		amount: z.number().describe('Charge amount, account currency will be used'),
+		recognitionDate: day.describe(
+			'Charge recognition date in the account timezone. ISO 8601 Date format (year-month-day)',
+		),
+		ownerId: identifier.describe(
+			'You can get your owner ID [here](/reference/get_owners)',
+		),
+		listingId: identifier
+			.optional()
+			.describe('You can get your listing ID [here](/reference/get_listings)'),
+		revenueShare: z
+			.strictObject({
+				shareSplit: z
+					.number()
+					.describe(
+						'A share split is a floating point number that represents the percentage. For example, - `0.5` means that the share is 50% between PMC and Vendor - `0.1` means that the share is 10% Vendor and 90% PMC - `0` means that the revenue goes 100% PMC',
+					),
+				vendorId: identifier.describe(
+					'You can get your vendor ID [here](/reference/vendorscontroller_getall)',
+				),
+			})
+			.optional()
+			.describe(
+				'If revenue share is not defined, the default split will be 100% attributed to the PMC',
+			),
+		vatOCConfig: z
+			.strictObject({
+				name: z.string().describe('VAT name'),
+				description: z.string().describe('VAT description'),
+				percent: z.number().describe('VAT percentage. Example: 0.01 is 1%'),
+				categoryCode: z
+					.enum(['vat', 'gst'])
+					.optional()
+					.describe(
+						'Left out, it becomes "vat". VAT category type. Ignored when `categoryId` is provided',
+					),
+				categoryId: identifier
+					.optional()
+					.describe(
+						'VAT category ID. Takes precedence over `categoryCode`, which is ignored when this is provided',
+					),
+				categoryName: z
+					.string()
+					.optional()
+					.describe('VAT category display name.'),
+			})
+			.optional()
+			.describe('Charge VAT configuration'),
+		referenceId: identifier
+			.optional()
+			.describe(
+				'A unique identifier that serves as a reference to an external object. This ID can be used to link the current resource to a related entity in another system',
+			),
+		attachments: z
+			.array(
+				z.strictObject({
+					url: z
+						.string()
+						.describe(
+							'URL to CDN where attachment is stored. Max length is 2048 characters',
+						),
+					urlThumbnail: z
+						.string()
+						.describe(
+							'URL to CDN where attachment thumbnail is stored. Max length is 2048 characters',
+						),
+					extension: z
+						.string()
+						.describe('Attachment file extension. Max length is 10 characters'),
+					fileName: z
+						.string()
+						.describe('Attachment file name. Max length is 255 characters'),
+				}),
+			)
+			.optional()
+			.describe('Add attachments to charge'),
+	}),
 });
 const accountingCreateOwnerChargeForListingInput = z.strictObject({
-	body: inOwnerCharge.partial({ ownerId: true }),
+	body: z.strictObject({
+		name: z.string().describe('Charge name. Max length is 255 characters'),
+		category: z
+			.enum([
+				'advertising',
+				'cleaning',
+				'damage_waiver',
+				'electricity',
+				'furniture_appliances',
+				'gas',
+				'internet',
+				'lock_automation',
+				'management',
+				'mortgage',
+				'pest_control',
+				'pool_cleaning',
+				'property_taxes',
+				'repairs_maintenance',
+				'supplies_purchases',
+				'other_misc',
+				'taxes_paid',
+				'telephone',
+				'television',
+				'trash',
+				'water_septic',
+				'guest_cleaning',
+				'owner_cleaning',
+				'channel_commission',
+				'payment_charge',
+				'pet_fee',
+				'startup_fee',
+				'fotoshoot',
+				'vat',
+				'gst',
+				'insurance',
+				'monitoring_surveillance',
+				'garden_maintenance',
+				'jacuzzi_maintenance',
+				'sauna_maintenance',
+				'photoshoot',
+				'bank_fees',
+				'sta_licensing',
+				'security',
+				'laundry',
+				'listing_fee',
+				'gardening',
+				'guest_compensation',
+				'home_improvement',
+				'other_expenses',
+				'other_income',
+				'other_services_ops_assistants',
+				'painting',
+				'plumbing',
+				'refund',
+				'refund_security_deposit',
+				'rubbish_removal_service',
+				'set_up_fee',
+				'strata_rates',
+				'security_deposit',
+			])
+			.optional()
+			.describe('Charge category'),
+		categoryId: identifier
+			.optional()
+			.describe(
+				'You can get your Category ID [here](/reference/categoriescontroller_getcategories)',
+			),
+		description: z
+			.string()
+			.describe('Charge description. Max length is 255 characters'),
+		amount: z.number().describe('Charge amount, account currency will be used'),
+		recognitionDate: day.describe(
+			'Charge recognition date in the account timezone. ISO 8601 Date format (year-month-day)',
+		),
+		ownerId: identifier
+			.optional()
+			.describe('Without it, every owner of the listing is charged.'),
+		listingId: identifier.describe(
+			'You can get your listing ID [here](/reference/get_listings)',
+		),
+		revenueShare: z
+			.strictObject({
+				shareSplit: z
+					.number()
+					.describe(
+						'A share split is a floating point number that represents the percentage. For example, - `0.5` means that the share is 50% between PMC and Vendor - `0.1` means that the share is 10% Vendor and 90% PMC - `0` means that the revenue goes 100% PMC',
+					),
+				vendorId: identifier.describe(
+					'You can get your vendor ID [here](/reference/vendorscontroller_getall)',
+				),
+			})
+			.optional()
+			.describe(
+				'If revenue share is not defined, the default split will be 100% attributed to the PMC',
+			),
+		vatOCConfig: z
+			.strictObject({
+				name: z.string().describe('VAT name'),
+				description: z.string().describe('VAT description'),
+				percent: z.number().describe('VAT percentage. Example: 0.01 is 1%'),
+				categoryCode: z
+					.enum(['vat', 'gst'])
+					.optional()
+					.describe(
+						'Left out, it becomes "vat". VAT category type. Ignored when `categoryId` is provided',
+					),
+				categoryId: identifier
+					.optional()
+					.describe(
+						'VAT category ID. Takes precedence over `categoryCode`, which is ignored when this is provided',
+					),
+				categoryName: z
+					.string()
+					.optional()
+					.describe('VAT category display name.'),
+			})
+			.optional()
+			.describe('Charge VAT configuration'),
+		referenceId: identifier
+			.optional()
+			.describe(
+				'A unique identifier that serves as a reference to an external object. This ID can be used to link the current resource to a related entity in another system',
+			),
+		attachments: z
+			.array(
+				z.strictObject({
+					url: z
+						.string()
+						.describe(
+							'URL to CDN where attachment is stored. Max length is 2048 characters',
+						),
+					urlThumbnail: z
+						.string()
+						.describe(
+							'URL to CDN where attachment thumbnail is stored. Max length is 2048 characters',
+						),
+					extension: z
+						.string()
+						.describe('Attachment file extension. Max length is 10 characters'),
+					fileName: z
+						.string()
+						.describe('Attachment file name. Max length is 255 characters'),
+				}),
+			)
+			.optional()
+			.describe('Add attachments to charge'),
+	}),
 });
 const accountingCreateExpenseInput = z.strictObject({
 	body: z.strictObject({

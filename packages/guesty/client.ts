@@ -84,6 +84,46 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// What a change with nothing to report may answer: nothing, true, or a record that
+// shows no failure. Anything else is not taken for success.
+function isDone(value: Unchecked) {
+	if (value === null || value === true) return true;
+	if (typeof value !== 'object' || Array.isArray(value)) return false;
+	return !['status', 'state', 'result', 'ok', 'success'].some((name) => {
+		const said: Unchecked = Reflect.get(value, name);
+		return (
+			said === false ||
+			Number(said) >= 400 ||
+			/^false$|err|fail|denied|refus|reject|invalid/i.test(String(said))
+		);
+	});
+}
+// Guesty also answers 401 when the dates of a booking are taken or its terms don't
+// allow the stay. Only these replies are about the token, and only they are worth
+// a new one.
+const SIGNED_OUT = 'Sign-in refused';
+const signedOut = (value: Unchecked) =>
+	errorCode(value) === 'UNAUTHORIZED' ||
+	(value !== null &&
+		typeof value === 'object' &&
+		'message' in value &&
+		value.message === 'Not Authorized');
+const BOOKS =
+	/^(quotes\.create(Many)?|reservations\.(create|createFromQuote|updateDates|updateGuestCount|relocate))$/;
+// Why a payment can't go on, such as "Payment is not chargeable". Text with a number,
+// a name or an address in it stays out.
+function paymentReason(id: string, value: Unchecked) {
+	if (!/^(payments|recordedPayments|paymentMethods)\./.test(id)) return '';
+	const error =
+		value && typeof value === 'object' && 'error' in value
+			? value.error
+			: undefined;
+	const said =
+		error && typeof error === 'object' && 'data' in error ? error.data : '';
+	return typeof said === 'string' && /^Payment( [a-z]+){1,8}\.?$/.test(said)
+		? '. ' + said.replace(/\.$/, '')
+		: '';
+}
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -202,27 +242,41 @@ export async function send(
 	try {
 		if (route.binary && response.ok) value = bytes;
 		else if (route.accept && response.ok) value = text;
-		// Some changes are answered with a bare OK instead of JSON.
-		else if (text.trim() && !(route.empty && /^ok$/i.test(text.trim())))
-			value = JSON.parse(text);
+		// Some changes are answered with ok, bare or in quotes.
+		else if (route.empty && /^\s*"?ok"?\s*$/i.test(text)) value = true;
+		else if (text.trim()) value = JSON.parse(text);
 	} catch {
 		malformed = true;
 	}
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
-		const status = refused ? innerStatus(value) : response.status;
+		const signIn = response.status === 401 && signedOut(value);
+		const taken = response.status === 401 && !signIn && BOOKS.test(id);
+		const status = refused ? innerStatus(value) : taken ? 422 : response.status;
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
+			{
+				status,
+				ok: false,
+				statusText: signIn ? SIGNED_OUT : 'Request failed',
+				url: id,
+				body: {},
+			},
 			'Guesty ' +
 				id +
 				' failed with ' +
 				status +
 				'. ' +
-				(reasons[status] ??
+				((taken
+					? 'Guesty refused the booking: the dates are taken or outside the stay rules'
+					: status === 402 && id.startsWith('payment')
+						? 'The payment cannot proceed'
+						: undefined) ??
+					reasons[status] ??
 					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
 				shortCode(errorCode(value), key) +
 				refusedFields(value) +
+				paymentReason(id, value) +
 				'.' +
 				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response.headers) },
@@ -237,7 +291,13 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) return null;
+	if (route.empty) {
+		if (!isDone(value))
+			throw new Error(
+				'Guesty accepted ' + id + ', but its reply was unexpected.' + warning,
+			);
+		return null;
+	}
 	return value;
 }
 
@@ -270,41 +330,59 @@ export async function sendAuthorized(
 	try {
 		return await run(token);
 	} catch (error) {
-		if (!(error instanceof ApiError) || error.status !== 401) throw error;
+		if (!(error instanceof ApiError) || error.statusText !== SIGNED_OUT)
+			throw error;
 		const newer = await accessToken(ctx, token);
 		if (!newer) throw error;
 		return run(newer);
 	}
 }
 
-// The path and the query of a saved address can hold a key, so replies show only
-// its host. Every input refuses that form.
+// The login, the path and the query of a saved address can hold a key, so replies
+// show only its host. Every input refuses that form.
 function hideAddress(record: object, field: string) {
 	const address: Unchecked = Reflect.get(record, field);
 	if (typeof address !== 'string' || !address) return;
-	const host = /^\w+:\/\/[^/?#@]+/.exec(address)?.[0] ?? '';
-	Reflect.set(record, field, host + '/***');
+	const url = URL.canParse(address) ? new URL(address) : undefined;
+	Reflect.set(
+		record,
+		field,
+		(url?.host ? url.protocol + '//' + url.host : '') + '/***',
+	);
 }
 
 // Guesty returns the tokens of connected channels, such as Airbnb, inside each
-// integration of a listing or account. They never leave the plugin.
+// integration of a listing or account, and the key of a payment processor beside
+// its settings. They never leave the plugin.
+const SECRET =
+	/^(api_?key|secret_?key|client_?secret|access_?token|refresh_?token)$/i;
+function dropSecrets(value: Unchecked) {
+	if (!value || typeof value !== 'object') return;
+	for (const [name, part] of Object.entries(value))
+		if (SECRET.test(name)) Reflect.deleteProperty(value, name);
+		else dropSecrets(part);
+}
 function withoutSignIns(id: string, value: Unchecked) {
 	const objects = (item: Unchecked): Fields[] =>
 		(Array.isArray(item) ? item : [item]).filter(
 			(v) => v && typeof v === 'object' && !Array.isArray(v),
 		);
+	if (/^payment(Provider|Method)s\./.test(id)) dropSecrets(value);
+	const records = objects(value).flatMap((reply) => [
+		reply,
+		...objects(reply.results),
+	]);
 	if (/^(webhooks|importedCalendars)\./.test(id))
-		for (const reply of objects(value))
-			for (const record of [reply, ...objects(reply.results)])
-				hideAddress(record, 'url');
+		for (const record of records) hideAddress(record, 'url');
 	if (!/^(listings|integrations)\./.test(id)) return value;
-	for (const reply of objects(value))
-		for (const record of [reply, ...objects(reply.results)])
-			for (const integration of [record, ...objects(record.integrations)]) {
-				Reflect.deleteProperty(integration, 'newIntegrationBackup');
-				for (const channel of Object.values(integration))
-					for (const part of objects(channel))
-						Reflect.deleteProperty(part, 'credentials');
-			}
+	for (const record of records) {
+		for (const pms of objects(record.pms)) dropSecrets(pms.paymentProcessing);
+		for (const integration of [record, ...objects(record.integrations)]) {
+			Reflect.deleteProperty(integration, 'newIntegrationBackup');
+			for (const channel of Object.values(integration))
+				for (const part of objects(channel))
+					Reflect.deleteProperty(part, 'credentials');
+		}
+	}
 	return value;
 }
