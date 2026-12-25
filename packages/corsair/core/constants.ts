@@ -797,6 +797,7 @@ export const BaseProviders = [
 	'tawkto',
 	'teamupcalendar',
 	'tidio',
+	'tradier',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -2651,6 +2652,7 @@ export const ProviderDisplayNames = {
 	tawkto: 'tawk.to',
 	teamupcalendar: 'Teamup Calendar',
 	tidio: 'Tidio',
+	tradier: 'Tradier',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -4512,6 +4514,7 @@ export type AllProviders =
 	| 'tawkto'
 	| 'teamupcalendar'
 	| 'tidio'
+	| 'tradier'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'

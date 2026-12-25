@@ -1,0 +1,378 @@
+displayName: Tradier
+domain: tradier.com
+description: 'Trade US stocks, ETFs and options in a Tradier brokerage account: check and place orders, watch positions,
+  balances and gains, and read quotes, option chains and price history.'
+category: finance
+readmeAuthLine: 'People sign in with Tradier through your own app. Tradier gives apps only to partners: write to
+  sales@tradier.com, then register the redirect URL and copy the client ID and client secret from the partner portal.
+  Corsair stores each sign-in, so `createCorsair` also needs a `database` and a `kek`, and each person connects
+  before the first call: see the [quick start](https://docs.corsair.dev/quick-start) and the [OAuth guide](https://docs.corsair.dev/concepts/oauth-process).'
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: 'Tradier gives apps to partners only: write to sales@tradier.com. Register the redirect URL shown here
+    in the partner portal, then copy the client ID and client secret.'
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for tradier. Until both are enabled,
+    use your own OAuth app.
+overviewNote: 'People sign in with Tradier through your own app. Tradier gives apps only to partners: write to sales@tradier.com,
+  then register the redirect URL and copy the client ID and client secret from the partner portal.
+
+
+  Every order here is real and uses real money. The sign-in works only for live accounts, so there is no paper trading.
+  Each place operation has a preview operation that checks the same order and gives its cost without placing it.
+
+
+  An answer with an order ID means that Tradier received the order. It can still be rejected, so read `orders.get`
+  afterwards. After a lost answer look in `orders.list` before you try again: nothing in Tradier''s reference stops
+  the same order from going in twice. A `tag` of your own helps to find it.
+
+
+  Tradier gives market data to its customers for trading at Tradier. It does not allow other uses, such as showing
+  it to other people or research without trading.
+
+
+  An access token lasts 24 hours. Only partners that Tradier approved for it get a refresh token. Without one, people
+  sign in again each day. Limits are 120 calls a minute, and 60 for orders.
+
+
+  [Tradier API reference](https://docs.tradier.com/brokerage-api/overview)'
+examples:
+  read:
+    path: orders.previewEquity
+    title: Check what an order would cost
+    args:
+      account_id: VA000001
+      symbol: AAPL
+      side: buy
+      quantity: 1
+      type: limit
+      duration: day
+      price: 129.5
+  write:
+    path: watchlists.create
+    title: Make a watchlist
+    args:
+      name: My watchlist
+      symbols:
+      - AAPL
+      - IBM
+apiExamples:
+  account.getProfile:
+    args: {}
+  account.getBalances:
+    args:
+      account_id: VA000001
+  account.listBalanceHistory:
+    args:
+      account_id: VA000001
+      period: WEEK
+  account.listHistory:
+    args:
+      account_id: VA000001
+  account.listGainLoss:
+    args:
+      account_id: VA000001
+  positions.list:
+    args:
+      account_id: VA000001
+  positionGroups.list:
+    args:
+      account_id: VA000001
+  positionGroups.create:
+    args:
+      account_id: VA000001
+      label: Big Tech
+      symbols:
+      - AAPL
+      - MSFT
+  positionGroups.update:
+    args:
+      account_id: VA000001
+      position_group_id: 2
+      label: Medical
+      symbols:
+      - MRK
+      - PFE
+  positionGroups.delete:
+    args:
+      account_id: VA000001
+      position_group_id: 2
+  orders.list:
+    args:
+      account_id: VA000001
+  orders.previewEquity:
+    args:
+      account_id: VA000001
+      symbol: AAPL
+      side: buy
+      quantity: 1
+      type: limit
+      duration: day
+      price: 129.5
+  orders.placeEquity:
+    args:
+      account_id: VA000001
+      symbol: AAPL
+      side: buy
+      quantity: 1
+      type: limit
+      duration: day
+      price: 129.5
+  orders.previewOption:
+    args:
+      account_id: VA000001
+      symbol: AAPL
+      option_symbol: AAPL261218C00125000
+      side: buy_to_open
+      quantity: 1
+      type: limit
+      duration: day
+      price: 129.5
+  orders.placeOption:
+    args:
+      account_id: VA000001
+      symbol: AAPL
+      option_symbol: AAPL261218C00125000
+      side: buy_to_open
+      quantity: 1
+      type: limit
+      duration: day
+      price: 129.5
+  orders.previewMultileg:
+    args:
+      account_id: VA000001
+      symbol: AAPL
+      type: debit
+      duration: day
+      legs:
+      - side: buy_to_open
+        quantity: 1
+        option_symbol: AAPL261218C00125000
+      - side: sell_to_open
+        quantity: 1
+        option_symbol: AAPL261218C00130000
+      price: 1.5
+  orders.placeMultileg:
+    args:
+      account_id: VA000001
+      symbol: AAPL
+      type: debit
+      duration: day
+      legs:
+      - side: buy_to_open
+        quantity: 1
+        option_symbol: AAPL261218C00125000
+      - side: sell_to_open
+        quantity: 1
+        option_symbol: AAPL261218C00130000
+      price: 1.5
+  orders.previewCombo:
+    args:
+      account_id: VA000001
+      symbol: AAPL
+      type: debit
+      duration: day
+      equity:
+        side: buy
+        quantity: 100
+      options:
+      - side: sell_to_open
+        quantity: 1
+        option_symbol: AAPL261218C00125000
+      price: 1.5
+  orders.placeCombo:
+    args:
+      account_id: VA000001
+      symbol: AAPL
+      type: debit
+      duration: day
+      equity:
+        side: buy
+        quantity: 100
+      options:
+      - side: sell_to_open
+        quantity: 1
+        option_symbol: AAPL261218C00125000
+      price: 1.5
+  orders.previewOco:
+    args:
+      account_id: VA000001
+      duration: day
+      legs:
+      - symbol: AAPL
+        side: sell
+        quantity: 10
+        type: limit
+        price: 150
+      - symbol: AAPL
+        side: sell
+        quantity: 10
+        type: stop
+        stop: 120
+  orders.placeOco:
+    args:
+      account_id: VA000001
+      duration: day
+      legs:
+      - symbol: AAPL
+        side: sell
+        quantity: 10
+        type: limit
+        price: 150
+      - symbol: AAPL
+        side: sell
+        quantity: 10
+        type: stop
+        stop: 120
+  orders.previewOto:
+    args:
+      account_id: VA000001
+      duration: day
+      legs:
+      - symbol: AAPL
+        side: buy
+        quantity: 10
+        type: limit
+        price: 130
+      - symbol: AAPL
+        side: sell
+        quantity: 10
+        type: stop
+        stop: 120
+  orders.placeOto:
+    args:
+      account_id: VA000001
+      duration: day
+      legs:
+      - symbol: AAPL
+        side: buy
+        quantity: 10
+        type: limit
+        price: 130
+      - symbol: AAPL
+        side: sell
+        quantity: 10
+        type: stop
+        stop: 120
+  orders.previewOtoco:
+    args:
+      account_id: VA000001
+      duration: day
+      legs:
+      - symbol: AAPL
+        side: buy
+        quantity: 10
+        type: limit
+        price: 130
+      - symbol: AAPL
+        side: sell
+        quantity: 10
+        type: limit
+        price: 150
+      - symbol: AAPL
+        side: sell
+        quantity: 10
+        type: stop
+        stop: 120
+  orders.placeOtoco:
+    args:
+      account_id: VA000001
+      duration: day
+      legs:
+      - symbol: AAPL
+        side: buy
+        quantity: 10
+        type: limit
+        price: 130
+      - symbol: AAPL
+        side: sell
+        quantity: 10
+        type: limit
+        price: 150
+      - symbol: AAPL
+        side: sell
+        quantity: 10
+        type: stop
+        stop: 120
+  orders.get:
+    args:
+      account_id: VA000001
+      order_id: 123456
+  orders.change:
+    args:
+      account_id: VA000001
+      order_id: 123456
+      price: 128
+      type: limit
+  orders.cancel:
+    args:
+      account_id: VA000001
+      order_id: 123456
+  quotes.list:
+    args:
+      symbols:
+      - AAPL
+      - SPY
+  quotes.listMany:
+    args:
+      symbols:
+      - AAPL
+      - SPY
+      - MSFT
+  options.listChain:
+    args:
+      symbol: AAPL
+      expiration: '2026-12-18'
+  options.listStrikes:
+    args:
+      symbol: AAPL
+      expiration: '2026-12-18'
+  options.listExpirations:
+    args:
+      symbol: AAPL
+  options.lookupSymbols:
+    args:
+      underlying: AAPL
+  prices.listHistory:
+    args:
+      symbol: AAPL
+  prices.listTimeSales:
+    args:
+      symbol: AAPL
+      interval: 15min
+  securities.search:
+    args:
+      q: apple
+  securities.lookup:
+    args:
+      q: AAPL
+  securities.listEasyToBorrow:
+    args: {}
+  market.getClock:
+    args: {}
+  market.getCalendar:
+    args: {}
+  watchlists.list:
+    args: {}
+  watchlists.create:
+    args:
+      name: My watchlist
+  watchlists.get:
+    args:
+      watchlist_id: my_watchlist
+  watchlists.update:
+    args:
+      watchlist_id: my_watchlist
+      name: My watchlist
+  watchlists.delete:
+    args:
+      watchlist_id: my_watchlist
+  watchlists.addSymbols:
+    args:
+      watchlist_id: my_watchlist
+      symbols:
+      - SPY
+      - NFLX
+  watchlists.removeSymbol:
+    args:
+      watchlist_id: my_watchlist
+      symbol: SPY

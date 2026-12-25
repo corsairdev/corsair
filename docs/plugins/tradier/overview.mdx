@@ -1,0 +1,163 @@
+---
+title: "Tradier plugin"
+sidebarTitle: "Overview"
+description: "Trade US stocks, ETFs and options in a Tradier brokerage account: check and place orders, watch positions, balances and gains, and read quotes, option chains and price history."
+---
+
+Use **Tradier** through Corsair: one client, typed API calls.
+
+People sign in with Tradier through your own app. Tradier gives apps only to partners: write to sales@tradier.com, then register the redirect URL and copy the client ID and client secret from the partner portal.
+
+Every order here is real and uses real money. The sign-in works only for live accounts, so there is no paper trading. Each place operation has a preview operation that checks the same order and gives its cost without placing it.
+
+An answer with an order ID means that Tradier received the order. It can still be rejected, so read `orders.get` afterwards. After a lost answer look in `orders.list` before you try again: nothing in Tradier's reference stops the same order from going in twice. A `tag` of your own helps to find it.
+
+Tradier gives market data to its customers for trading at Tradier. It does not allow other uses, such as showing it to other people or research without trading.
+
+An access token lasts 24 hours. Only partners that Tradier approved for it get a refresh token. Without one, people sign in again each day. Limits are 120 calls a minute, and 60 for orders.
+
+[Tradier API reference](https://docs.tradier.com/brokerage-api/overview)
+
+**What you get:**
+
+- 48 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/tradier better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/tradier better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/tradier better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/tradier better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { tradier } from '@corsair-dev/tradier';
+
+export const corsair = createCorsair({
+	plugins: [
+		tradier(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Tradier gives apps to partners only: write to sales@tradier.com. Register the redirect URL shown here in the partner portal, then copy the client ID and client secret.
+
+```ts
+tradier()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for tradier. Until both are enabled, use your own OAuth app.
+
+```ts
+tradier({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'tradier',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check what an order would cost**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tradier.api.orders.previewEquity({
+	account_id: 'VA000001',
+	symbol: 'AAPL',
+	side: 'buy',
+	quantity: 1,
+	type: 'limit',
+	duration: 'day',
+	price: 129.5,
+});
+```
+
+
+**Make a watchlist**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tradier.api.watchlists.create({
+	name: 'My watchlist',
+	symbols: ['AAPL', 'IBM'],
+});
+```
+
+
+See the full list on the [API](/plugins/tradier/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/tradier/api">
+    Every `tradier.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

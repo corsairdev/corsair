@@ -1,0 +1,297 @@
+---
+title: "Tradier API: Account"
+sidebarTitle: "Account"
+description: "Tradier API reference for Account: 5 `tradier.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tradier API reference](/plugins/tradier/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBalances
+
+`account.getBalances`
+
+Get the money in an account: total value, cash, buying power and open profit or loss.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.account.getBalances({ account_id: 'VA000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balances` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="balances full type">
+
+```text
+{
+  option_short_value?: number | string | null,
+  total_equity?: number | string | null,
+  account_number?: string | number | null,
+  account_type?: string | number | null,
+  close_pl?: number | string | null,
+  current_requirement?: number | string | null,
+  equity?: number | string | null,
+  long_market_value?: number | string | null,
+  market_value?: number | string | null,
+  open_pl?: number | string | null,
+  option_long_value?: number | string | null,
+  option_requirement?: number | string | null,
+  pending_orders_count?: number | string | null,
+  short_market_value?: number | string | null,
+  stock_long_value?: number | string | null,
+  total_cash?: number | string | null,
+  uncleared_funds?: number | string | null,
+  pending_cash?: number | string | null,
+  margin?: {
+    fed_call?: number | string | null,
+    maintenance_call?: number | string | null,
+    option_buying_power?: number | string | null,
+    stock_buying_power?: number | string | null,
+    stock_short_value?: number | string | null,
+    sweep?: number | string | null
+  } | null,
+  cash?: {
+    cash_available?: number | string | null,
+    sweep?: number | string | null,
+    unsettled_funds?: number | string | null
+  } | null,
+  pdt?: {
+    fed_call?: number | string | null,
+    maintenance_call?: number | string | null,
+    option_buying_power?: number | string | null,
+    stock_buying_power?: number | string | null,
+    stock_short_value?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfile
+
+`account.getProfile`
+
+Get the person who signed in and their accounts. Everything else needs an account number from here.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.account.getProfile({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  account?: {
+    account_number?: string | number | null,
+    classification?: string | number | null,
+    date_created?: string | number | null,
+    day_trader?: boolean | number | string | null,
+    option_level?: number | string | null,
+    status?: string | number | null,
+    type?: string | number | null,
+    last_update_date?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBalanceHistory
+
+`account.listBalanceHistory`
+
+See how the value of an account changed over a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.account.listBalanceHistory({ account_id: 'VA000001', period: 'WEEK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `period` | `WEEK \| MONTH \| YEAR \| YEAR_5 \| YEAR_10 \| YTD \| ALL` | Yes | How far back |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `historical_balances` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="historical_balances full type">
+
+```text
+{
+  balances?: {
+    balance?: {
+      date?: string | number | null,
+      value?: number | string | null
+    }[] | null
+  } | null,
+  delta?: number | string | null,
+  delta_percent?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGainLoss
+
+`account.listGainLoss`
+
+List closed positions with their cost, proceeds and realized gain or loss.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.account.listGainLoss({ account_id: 'VA000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `page` | `number` | No | Page, from 1 |
+| `limit` | `number` | No | Positions on a page |
+| `sortBy` | `closedate \| opendate \| symbol \| gainloss` | No | Sort by |
+| `sort` | `asc \| desc` | No | Order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gainloss` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="gainloss full type">
+
+```text
+{
+  closed_position?: {
+    close_date?: string | number | null,
+    cost?: number | string | null,
+    gain_loss?: number | string | null,
+    gain_loss_percent?: number | string | null,
+    open_date?: string | number | null,
+    proceeds?: number | string | null,
+    quantity?: number | string | null,
+    symbol?: string | number | null,
+    term?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`account.listHistory`
+
+List what happened in an account in the last three years: trades, transfers, dividends and fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.account.listHistory({ account_id: 'VA000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `page` | `number` | No | Page, from 1 |
+| `limit` | `number` | No | Events on a page, 25 if left out |
+| `type` | `trade \| option \| ach \| wire \| dividend \| fee \| tax \| journal \| check \| transfer \| adjustment` | No | Kind of event |
+| `start` | `string` | No | First day |
+| `end` | `string` | No | Last day |
+| `symbol` | `string` | No | Only this symbol |
+| `exact_match` | `boolean` | No | Match the symbol exactly |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  event?: {
+    date?: string | number | null,
+    type?: string | number | null,
+    symbol?: string | number | null,
+    quantity?: number | string | null,
+    price?: number | string | null,
+    amount?: number | string | null,
+    description?: string | number | null,
+    commission?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
