@@ -337,14 +337,16 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				Object(field).value = values[name];
 			}
 			const { version_token } = flow;
+			if (typeof version_token !== 'string')
+				throw new Error(
+					'The server did not tell the version of the flow, so a change by somebody else could be lost. Nothing was changed.',
+				);
 			return head(
 				await call(
 					id,
 					{ flow_id, data: flow.data },
 					// The server then refuses the change when somebody else was faster.
-					typeof version_token === 'string'
-						? { headers: { 'If-Match': `"${version_token}"` } }
-						: {},
+					{ headers: { 'If-Match': `"${version_token}"` } },
 				),
 			);
 		}
@@ -436,12 +438,30 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		case 'messages.delete':
 			return call(id, { body: args.message_ids }, { route: { whole: true } });
 		case 'flows.create':
+			for (const { id: at, fields } of components(args))
+				for (const [name, field] of Object.entries(fields)) {
+					const { password, load_from_db, value } = Object(field);
+					if (
+						typeof value === 'string' &&
+						value &&
+						!load_from_db &&
+						isSetting([name, field]) &&
+						(password || SECRET.test(name))
+					)
+						throw new Error(
+							`${name} in ${at} holds a secret, which can only be set in Langflow. Nothing was saved. flows.export gives a flow without its secrets.`,
+						);
+				}
+			return head(await call(id, args));
 		case 'flows.update':
 		case 'flows.setAccess':
 		case 'flows.setMcp':
 			return head(await call(id, args));
 	}
-	return clean(await call(id, args));
+	const reply = await call(id, args);
+	// A file goes out as it is.
+	const { reply: kind }: Route = table[id];
+	return kind === 'file' ? reply : clean(reply);
 }
 
 /** The server takes a time in the past, calls the schedule active and never runs it. */

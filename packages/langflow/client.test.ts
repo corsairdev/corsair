@@ -146,6 +146,66 @@ test('shows a flow without its secrets', async () => {
 	});
 });
 
+test('gives a downloaded file as it is', async () => {
+	const text = 'https://sam:word@example.org';
+	replies = [new Response(text, { headers: { 'content-type': 'text/csv' } })];
+	expect(
+		await send(options, 'datasets.exportCsv', { dataset_id: F }),
+	).toMatchObject({ text, byteLength: text.length });
+});
+
+test('saves no secret in a new flow, but the name of a variable', async () => {
+	const args = {
+		name: 'Echo',
+		data: flow('sk-private', 'https://h.example/x').data,
+	};
+	const error = await failure(send(options, 'flows.create', args));
+	expect(error.message).toContain('api_key in Model-1 holds a secret');
+	expect(error.message).not.toContain('private');
+	expect(calls).toHaveLength(0);
+	replies = [json({ id: F })];
+	await send(options, 'flows.create', { ...args, data: safe.data });
+	expect(calls[0]).toMatchObject({ method: 'POST', body: { data: safe.data } });
+});
+
+test('changes no flow without knowing its version', async () => {
+	replies = [json({ ...own, version_token: undefined }), json(safe)];
+	const args = {
+		flow_id: F,
+		component_id: 'Out-1',
+		values: { sender_name: 'Bot' },
+	};
+	expect(
+		(await failure(send(options, 'flows.updateComponent', args))).message,
+	).toContain('Nothing was changed');
+	expect(calls).toHaveLength(2);
+});
+
+test('deletes messages by their ids', async () => {
+	await send(options, 'messages.delete', { message_ids: [F] });
+	expect(calls).toMatchObject([{ method: 'DELETE', body: [F] }]);
+});
+
+test.each(['a/b', '..', 'a\\b'])(
+	'refuses %s as a session that no later call could name',
+	(session) => {
+		expect(
+			inputs['sessions.rename'].safeParse({
+				old_session_id: 'a',
+				new_session_id: session,
+			}).success,
+		).toBe(false);
+		for (const id of ['runs.run', 'runs.start'] as const)
+			expect(
+				inputs[id].safeParse({
+					flow_id: F,
+					input_value: 'a',
+					session_id: session,
+				}).success,
+			).toBe(false);
+	},
+);
+
 test('changes one setting and keeps the others, secrets too', async () => {
 	replies = [json(own), json(safe), json(own)];
 	const args = {

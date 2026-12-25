@@ -288,7 +288,13 @@ export const langflowEndpointInputSchemas = {
 	}),
 	'sessions.rename': z.strictObject({
 		old_session_id: segment.describe('Chat, from sessions.list'),
-		new_session_id: z.string().min(1).describe('Its new session'),
+		new_session_id: z
+			.string()
+			.regex(
+				/^(?!\.{1,2}$)[^\\/\u0000-\u001f\u007f]+$/,
+				'Give a text without slashes',
+			)
+			.describe('Its new session'),
 	}),
 	'sessions.delete': z.strictObject({
 		session_id: segment.describe('Only this chat, from sessions.list'),
@@ -956,7 +962,10 @@ export const langflowEndpointInputSchemas = {
 		input_value: z.string().min(1).describe('What to say to the flow'),
 		session_id: z
 			.string()
-			.min(1)
+			.regex(
+				/^(?!\.{1,2}$)[^\\/\u0000-\u001f\u007f]+$/,
+				'Give a text without slashes',
+			)
 			.optional()
 			.describe(
 				'Chat this belongs to. Any text you choose. Runs with the same one share their memory. Left out, all runs of the flow share one chat',
@@ -978,7 +987,10 @@ export const langflowEndpointInputSchemas = {
 		input_value: z.string().min(1).describe('What to say to the flow'),
 		session_id: z
 			.string()
-			.min(1)
+			.regex(
+				/^(?!\.{1,2}$)[^\\/\u0000-\u001f\u007f]+$/,
+				'Give a text without slashes',
+			)
 			.optional()
 			.describe(
 				'Chat this belongs to. Any text you choose. Runs with the same one share their memory. Left out, all runs of the flow share one chat',
@@ -1307,41 +1319,24 @@ export const langflowEndpointOutputSchemas = {
 		detail: text.nullish(),
 		request_id: text.nullish(),
 	}),
-	'flows.listBuilds': z.record(
-		z.string(),
-		z.looseObject({
-			'ChatInput-aaaaa': z
-				.array(
-					z.looseObject({
-						timestamp: text.nullish(),
-						id: text.nullish(),
-						data: map.nullish(),
-						artifacts: map.nullish(),
-						params: text.nullish(),
-						valid: flag.nullish(),
-						flow_id: text.nullish(),
-						job_id: text.nullish(),
-						build_id: text.nullish(),
-					}),
-				)
-				.nullish(),
-			'LanguageModel-ddddd': z
-				.array(
-					z.looseObject({
-						timestamp: text.nullish(),
-						id: text.nullish(),
-						data: map.nullish(),
-						artifacts: map.nullish(),
-						params: text.nullish(),
-						valid: flag.nullish(),
-						flow_id: text.nullish(),
-						job_id: text.nullish(),
-						build_id: text.nullish(),
-					}),
-				)
-				.nullish(),
-		}),
-	),
+	'flows.listBuilds': z.looseObject({
+		vertex_builds: z.record(
+			z.string(),
+			z.array(
+				z.looseObject({
+					timestamp: text.nullish(),
+					id: text.nullish(),
+					data: map.nullish(),
+					artifacts: map.nullish(),
+					params: text.nullish(),
+					valid: flag.nullish(),
+					flow_id: text.nullish(),
+					job_id: text.nullish(),
+					build_id: text.nullish(),
+				}),
+			),
+		),
+	}),
 	'flows.deleteBuilds': z.null(),
 	'sessions.list': z.array(id),
 	'messages.list': z.array(
@@ -2070,6 +2065,7 @@ export const langflowEndpointOutputSchemas = {
 		globals: z.record(z.string(), id).nullish(),
 		outputs: z.record(z.string(), open).nullish(),
 		human_request: map.nullish(),
+		error: text.nullish(),
 	}),
 	'runs.run': z.looseObject({
 		flow_id: text.nullish(),
