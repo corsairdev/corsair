@@ -319,6 +319,13 @@ function show(id: Id, reply: unknown): unknown {
 					list(jobs, 'imports').map((job) => ({
 						...job,
 						url: hideUrl(job.url),
+						// The reason repeats the address.
+						...(typeof job.error_message === 'string' && {
+							error_message: job.error_message.replace(
+								/\b[a-z][a-z0-9+.-]{0,30}:\/\/[^\s"'<>()]+/gi,
+								(found) => String(hideUrl(found)),
+							),
+						}),
 					})),
 				]),
 			);
@@ -602,7 +609,8 @@ const filled = (args: Loose) =>
 
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, organization, email, key } = JSON.parse(resolved);
-	if (JSON.stringify(args).includes(HIDDEN))
+	// Records and queries can hold this text, an address and its headers cannot.
+	if (JSON.stringify([args.url, args.headers]).includes(HIDDEN))
 		throw new Error(
 			`${HIDDEN} stands for a value this plugin does not show, so it cannot be saved.`,
 		);

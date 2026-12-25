@@ -853,7 +853,7 @@ export const openobserveEndpointInputSchemas = {
 			method: z
 				.enum(['post', 'put', 'get'])
 				.optional()
-				.describe('HTTP method. Left out, post'),
+				.describe('HTTP method. Left out, it stays as it is'),
 			headers: z
 				.record(z.string().min(1), z.string())
 				.optional()

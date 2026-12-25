@@ -258,6 +258,61 @@ test('hides the secrets of a destination', async () => {
 	]);
 });
 
+test('hides the address of an import in its error too', async () => {
+	const job = {
+		id: '1',
+		table_name: 'shops',
+		url: 'https://files.example.org/a.csv?key=querysecret',
+		status: 'failed',
+	};
+	replies = [
+		json({
+			shops: [{ ...job, error_message: `Failed: error for url (${job.url})` }],
+		}),
+	];
+	const shown = await send(options, 'enrichmentTables.listImports', {});
+	expect(JSON.stringify(shown)).not.toContain('querysecret');
+	expect(shown).toMatchObject({
+		shops: [
+			{
+				error_message:
+					'Failed: error for url (https://files.example.org/[hidden])',
+			},
+		],
+	});
+});
+
+test('records and queries can hold the text of a hidden value', async () => {
+	replies = [
+		json({ code: 200, status: [{ name: 'shop', successful: 1, failed: 0 }] }),
+	];
+	await send(options, 'logs.add', {
+		stream_name: 'shop',
+		records: [{ message: 'password=[hidden]' }],
+	});
+	expect(sent()).toEqual([{ message: 'password=[hidden]' }]);
+});
+
+test('the password is not repeated from a hint of the server', async () => {
+	const key = 'madeUpKey42';
+	replies = [
+		json(
+			{
+				code: 20004,
+				message: "unknown field 'x'",
+				hint: `valid fields: level, ${key}`,
+			},
+			400,
+		),
+	];
+	const args = { sql: 'SELECT x FROM shop', start_time: FROM, end_time: TO };
+	const { message } = await failure(
+		send(JSON.stringify({ ...JSON.parse(options), key }), 'search.run', args),
+	);
+	expect(message).toContain('failed (400');
+	expect(message).not.toContain(key);
+});
+
 test('a hidden value is not saved', async () => {
 	await expect(
 		send(options, 'alertDestinations.update', {
