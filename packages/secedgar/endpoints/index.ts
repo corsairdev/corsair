@@ -24,11 +24,16 @@ import {
 } from './shape';
 
 const words = z.string().trim().min(1);
+// companies.find gives the CIK as a number, the SEC's own pages as text with zeros in front.
 const cik = z
-	.string()
-	.trim()
-	.regex(/^(?:CIK)?\d{1,10}$/i, 'use a CIK such as 320193')
-	.transform((id) => id.replace(/^CIK/i, '').padStart(10, '0'));
+	.union([
+		z
+			.string()
+			.trim()
+			.regex(/^(?:CIK)?\d{1,10}$/i, 'use a CIK such as 320193'),
+		z.number().int().min(1).max(9_999_999_999),
+	])
+	.transform((id) => String(id).replace(/^CIK/i, '').padStart(10, '0'));
 
 const operations = {
 	'companies.find': operation(

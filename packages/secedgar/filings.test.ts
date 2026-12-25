@@ -189,3 +189,11 @@ it('puts an exact ticker first and says how many there are', async () => {
 		companies: [{ cik: 2, ticker: 'A', title: 'Agilent' }],
 	});
 });
+it.each([320193, '320193', 'CIK0000320193'])(
+	'takes the CIK %p',
+	async (cik) => {
+		const sent = answer({ cik: '320193', name: 'Apple Inc.' });
+		await api.companies.get({ cik });
+		expect(address(sent).pathname).toBe('/submissions/CIK0000320193.json');
+	},
+);
