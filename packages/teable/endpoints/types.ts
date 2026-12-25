@@ -7,10 +7,11 @@ import { z } from 'zod';
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
 const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
+// One part of a path. Anything that could lead to another route is refused, also
+// when it is encoded already. The client encodes the rest once.
 export const segment = identifier.refine(
 	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
+		!/^\.{1,2}$/.test(String(v)) && !/[\\/%?#\s\x00-\x1f\x7f]/.test(String(v)),
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
@@ -24,7 +25,9 @@ const exists = (v: string) => {
 };
 const moment = z
 	.string()
-	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?$/)
+	.regex(
+		/^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)?$/,
+	)
 	.refine(
 		(v) => exists(v) && !Number.isNaN(Date.parse(v)),
 		'Use a date that exists',
@@ -263,7 +266,10 @@ const comment = z
 const some = <T extends z.ZodRawShape>(shape: T) =>
 	z
 		.strictObject(shape)
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field');
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		);
 export const record = z.looseObject({
 	id: z.string(),
 	name: z.string().nullish(),
@@ -322,7 +328,13 @@ export const teableEndpointInputSchemas = {
 	'bases.listCollaborators': z.strictObject({
 		baseId: segment,
 		skip: skip,
-		take: z.number().int().min(1).max(100).optional(),
+		take: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('How many to return. The default is 50.'),
 		search: z.string().optional(),
 		type: z.enum(['user', 'department']).optional(),
 		includeSystem: z.boolean().optional().describe('Include bot users.'),
@@ -331,7 +343,13 @@ export const teableEndpointInputSchemas = {
 		baseId: segment,
 		search: z.string().optional(),
 		skip: skip,
-		take: z.number().int().min(1).max(100).optional(),
+		take: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('How many to return. The default is 50.'),
 	}),
 	'bases.getPermissions': z.strictObject({ baseId: segment }),
 	'nodes.list': z.strictObject({ baseId: segment }),
@@ -571,7 +589,11 @@ export const teableEndpointInputSchemas = {
 					'A new password of at least 6 characters. null removes it, and then anyone with the link can open the view.',
 				),
 			submit: z
-				.strictObject({ requireLogin: z.boolean().optional() })
+				.strictObject({
+					requireLogin: z
+						.boolean()
+						.describe('Form view: whether people have to sign in to send it.'),
+				})
 				.optional(),
 		}),
 	}),
@@ -582,6 +604,7 @@ export const teableEndpointInputSchemas = {
 		tableId: segment,
 		projection: z
 			.array(z.string().min(1))
+			.min(1)
 			.optional()
 			.describe('Only these fields, named as fieldKeyType says.'),
 		cellFormat: z.enum(['json', 'text']).optional(),
@@ -594,6 +617,7 @@ export const teableEndpointInputSchemas = {
 		orderBy: sortBy.optional(),
 		selectedRecordIds: z
 			.array(z.string().min(1))
+			.min(1)
 			.optional()
 			.describe('Only these records.'),
 		take: z
@@ -614,7 +638,7 @@ export const teableEndpointInputSchemas = {
 	'records.get': z.strictObject({
 		tableId: segment,
 		recordId: segment,
-		projection: z.array(z.string().min(1)).optional(),
+		projection: z.array(z.string().min(1)).min(1).optional(),
 		cellFormat: z.enum(['json', 'text']).optional(),
 		fieldKeyType: keyType,
 	}),
@@ -704,9 +728,10 @@ export const teableEndpointInputSchemas = {
 		recordId: segment,
 		startDate: day_time,
 		endDate: day_time,
-		fieldIds: z.array(z.string().min(1)).optional(),
+		fieldIds: z.array(z.string().min(1)).min(1).optional(),
 		createdByIds: z
 			.array(z.string().min(1))
+			.min(1)
 			.optional()
 			.describe('Changes by these users.'),
 		cursor: z.string().optional(),
@@ -715,9 +740,10 @@ export const teableEndpointInputSchemas = {
 		tableId: segment,
 		startDate: day_time,
 		endDate: day_time,
-		fieldIds: z.array(z.string().min(1)).optional(),
+		fieldIds: z.array(z.string().min(1)).min(1).optional(),
 		createdByIds: z
 			.array(z.string().min(1))
+			.min(1)
 			.optional()
 			.describe('Changes by these users.'),
 		cursor: z.string().optional(),
@@ -726,7 +752,13 @@ export const teableEndpointInputSchemas = {
 		tableId: segment,
 		fieldId: z.string().min(1),
 		skip: skip,
-		take: z.number().int().min(1).optional(),
+		take: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('How many to return. The default is 50.'),
 		search: z.string().optional(),
 	}),
 	'records.delete': z.strictObject({ tableId: segment, recordId: segment }),
@@ -772,7 +804,13 @@ export const teableEndpointInputSchemas = {
 	'comments.list': z.strictObject({
 		tableId: segment,
 		recordId: segment,
-		take: z.number().int().min(1).max(100).optional(),
+		take: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('How many to return. The default is 20.'),
 		cursor: z.string().optional(),
 		direction: z.enum(['forward', 'backward']).optional(),
 	}),
@@ -819,13 +857,27 @@ export const teableEndpointInputSchemas = {
 		resourceId: z.string().min(1).describe('Project or table ID.'),
 		resourceType: z.enum(['base', 'table']),
 		cursor: z.string().optional(),
-		pageSize: z.number().int().min(1).max(100).optional(),
+		pageSize: z
+			.number()
+			.int()
+			.min(1)
+			.max(20)
+			.optional()
+			.describe('How many to return. The default is 20.'),
 	}),
 	'trash.listRecords': z.strictObject({
 		trashId: segment,
 		tableId: z.string().min(1),
 		cursor: z.string().optional(),
-		take: z.number().int().min(1).max(100).optional(),
+		take: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe(
+				'How many to return. Teable does not name its default, so send it.',
+			),
 	}),
 	'trash.restore': z.strictObject({
 		trashId: segment,
@@ -861,7 +913,15 @@ export const teableEndpointInputSchemas = {
 			.enum(['success', 'failed', 'running', 'canceled', 'pending'])
 			.optional(),
 		skip: skip,
-		take: z.number().int().min(1).max(100).optional(),
+		take: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe(
+				'How many to return. Teable does not name its default, so send it.',
+			),
 		createdTimeStart: day_time,
 		createdTimeEnd: day_time,
 		cursor: z.string().optional(),
@@ -897,7 +957,15 @@ export const teableEndpointInputSchemas = {
 			.optional(),
 		createdTimeStart: day_time,
 		createdTimeEnd: day_time,
-		take: z.number().int().min(1).max(100).optional(),
+		take: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe(
+				'How many to return. Teable does not name its default, so send it.',
+			),
 		cursor: z.string().optional(),
 	}),
 	'routines.getRun': z.strictObject({
@@ -924,13 +992,25 @@ export const teableEndpointInputSchemas = {
 				'app',
 			])
 			.optional(),
-		pageSize: z.number().int().min(1).max(100).optional(),
+		pageSize: z
+			.number()
+			.int()
+			.min(1)
+			.max(50)
+			.optional()
+			.describe('How many to return. The default is 10.'),
 		cursor: z.string().optional(),
 	}),
 	'spaces.listCollaborators': z.strictObject({
 		spaceId: segment,
 		skip: skip,
-		take: z.number().int().min(1).max(100).optional(),
+		take: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('How many to return. The default is 50.'),
 		search: z.string().optional(),
 		type: z.enum(['user', 'department']).optional(),
 	}),
@@ -2510,9 +2590,7 @@ export const teableEndpointOutputSchemas = {
 			createdTime: z.string().nullish(),
 			testedTime: z.string().nullish(),
 			spent: numeric.nullish(),
-			inputRaw: z.json().nullish(),
 			outputRaw: z.json().nullish(),
-			inputVariables: z.json().nullish(),
 			outputVariables: z.json().nullish(),
 			errorMsg: z.json().nullish(),
 		}),

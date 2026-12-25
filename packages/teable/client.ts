@@ -311,7 +311,11 @@ async function keepShare(key: string, args: Fields) {
 	const kept: Fields = { ...saved };
 	for (const [name, value] of Object.entries({ ...sent, password }))
 		if (value === null) delete kept[name];
-		else if (value !== undefined) kept[name] = value;
+		else if (value !== undefined)
+			kept[name] =
+				typeof value === 'object'
+					? { ...(kept[name] as object | undefined), ...value }
+					: value;
 	return { ...args, body: kept };
 }
 export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>

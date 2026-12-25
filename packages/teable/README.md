@@ -125,7 +125,7 @@ pnpm add @corsair-dev/teable
 | `views.setSort` | `teable.api.views.setSort` | `write` | Replace the sort of a view. null removes it. |
 | `views.share` | `teable.api.views.share` | `destructive` | Make a public link for a view. Anyone with the link can see its records. The page is https://app.teable.ai/share/ followed by the shareId and /view. OAuth apps cannot ask for this right, so it needs a personal access token. |
 | `views.unshare` | `teable.api.views.unshare` | `destructive` | Turn off the public link of a view. OAuth apps cannot ask for this right, so it needs a personal access token. |
-| `views.updateShare` | `teable.api.views.updateShare` | `destructive` | Change what the public link of a view allows. Settings you leave out stay, the password too: the plugin reads them first, because Teable would clear them. includeHiddenField shows hidden fields to anyone with the link. Without a password, anyone with the link can open it. OAuth apps cannot ask for this right, so it needs a personal access token. |
+| `views.updateShare` | `teable.api.views.updateShare` | `destructive` | Change what the public link of a view allows. Settings you leave out stay, the password too: the plugin reads them first, because Teable would clear them. Teable can not refuse an outdated change, so two changes at the same moment can undo each other: make one at a time, and look at the result with views.get when others work on the link. includeHiddenField shows hidden fields to anyone with the link. Without a password, anyone with the link can open it. OAuth apps cannot ask for this right, so it needs a personal access token. |
 
 ## Auth
 

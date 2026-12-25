@@ -118,12 +118,40 @@ it('refuses a malformed token before a request and never repeats it', async () =
 });
 it('keeps path values inside their segment', async () => {
 	const spy = mock();
-	const c = cases.find((x) => /\{/.test(byId[x.id]!.path))!;
-	const field = /\{(\w+)\}/.exec(byId[c.id]!.path)![1]!;
-	for (const bad of ['..', 'a/b', 'a\\b', ''])
-		await expect(call(c.id, { ...c.args, [field]: bad })).rejects.toThrow(
-			field,
-		);
+	const bad = [
+		...['', '.', '..', '%2e%2e', '%252e%252e', '%2E.', 'a/b', '../a', 'a\\b'],
+		...['a%2Fb', 'a%252Fb', 'a%5Cb', 'a?b=1', 'a#b', ' ', 'a\tb', 'a\nb', ' a'],
+	];
+	const paths: [string, Json, string][] = [
+		...cases.map((c): [string, Json, string] => [
+			c.id,
+			c.args,
+			byId[c.id]!.path,
+		]),
+		// These have a file of their own.
+		...([
+			[
+				'records.uploadAttachment',
+				{
+					tableId: 'tblR8kT2pVqXyZ1aBcD',
+					recordId: 'recR8kT2pVqXyZ1aBcD',
+					fieldId: 'fldR8kT2pVqXyZ1aBcD',
+					file: 'https://example.org/photo.jpg',
+				},
+				'/table/{tableId}/record/{recordId}/{fieldId}/uploadAttachment',
+			],
+		] as [string, Json, string][]),
+	];
+	let checked = 0;
+	for (const [id, args, path] of paths)
+		for (const [, field] of path.matchAll(/\{(\w+)\}/g))
+			for (const value of bad) {
+				checked++;
+				await expect(call(id, { ...args, [field!]: value })).rejects.toThrow(
+					'input at ' + field,
+				);
+			}
+	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
 it('names an unknown field without sending it', async () => {
@@ -600,6 +628,31 @@ it.each<[string, Json, string]>([
 		{ tableId: 'tblR8kT2pVqXyZ1aBcD', viewId: 'viw1', body: {} },
 		'body',
 	],
+	[
+		'views.updateShare',
+		{ tableId: 'tblR8kT2pVqXyZ1aBcD', viewId: 'viw1', body: { submit: {} } },
+		'body.submit.requireLogin',
+	],
+	[
+		'records.list',
+		{ tableId: 'tblR8kT2pVqXyZ1aBcD', selectedRecordIds: [] },
+		'selectedRecordIds',
+	],
+	[
+		'records.list',
+		{ tableId: 'tblR8kT2pVqXyZ1aBcD', projection: [] },
+		'projection',
+	],
+	[
+		'records.get',
+		{ tableId: 'tblR8kT2pVqXyZ1aBcD', recordId: 'rec1', projection: [] },
+		'projection',
+	],
+	[
+		'records.listHistory',
+		{ tableId: 'tblR8kT2pVqXyZ1aBcD', createdByIds: [] },
+		'createdByIds',
+	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
 	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
@@ -689,6 +742,14 @@ describe('changing a public link', () => {
 		expect(set.sent.password).toBe('new-password');
 		const { sent } = await change({ password: null }, shared('viw1'));
 		expect(sent).toEqual({ includeRecords: true, allowCopy: true });
+	});
+	it('keeps what a group of settings has beside the one that changes', async () => {
+		const submit = { requireLogin: true, note: 'a' };
+		const view = { id: 'viw1', shareMeta: { password: hash, submit } };
+		const { sent } = await change({ submit: { requireLogin: false } }, view);
+		expect(sent.submit).toEqual({ requireLogin: false, note: 'a' });
+		const other = await change({ allowCopy: true }, view);
+		expect(other.sent.submit).toEqual(submit);
 	});
 	it('takes a link without settings', async () => {
 		const { sent } = await change({ allowCopy: true }, { id: 'viw1' });
