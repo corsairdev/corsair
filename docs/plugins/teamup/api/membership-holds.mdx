@@ -1,0 +1,231 @@
+---
+title: "TeamUp API: Membership Holds"
+sidebarTitle: "Membership Holds"
+description: "TeamUp API reference for Membership Holds: 3 `teamup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [TeamUp API reference](/plugins/teamup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`membershipHolds.get`
+
+Read one pause of a membership.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.membershipHolds.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `object` | `JsonValue \| null` | No | — |
+| `customer_membership` | `number \| string \| object \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `days_to_add` | `number \| string \| null` | No | — |
+| `prorate_usage` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer_membership full type">
+
+```text
+number | string | {
+  id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentResolution
+
+`membershipHolds.getPaymentResolution`
+
+Read what happens to the payments of a membership after a pause.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.membershipHolds.getPaymentResolution({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prorate_strategy` | `string \| null` | No | — |
+| `start_billing_period` | `object \| null` | No | — |
+| `reactivation_billing_period` | `object \| null` | No | — |
+| `resolution` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="start_billing_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  original_price?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  inactive_period?: {
+    start_date?: string | null,
+    end_date?: string | null
+  } | null,
+  ratio?: {
+    unavailable_units?: number | string | null,
+    total_units?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactivation_billing_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  original_price?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  active_period?: {
+    start_date?: string | null,
+    end_date?: string | null
+  } | null,
+  ratio?: {
+    available_units?: number | string | null,
+    total_units?: number | string | null
+  } | null,
+  already_paid_price?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resolution full type">
+
+```text
+{
+  type?: string | null,
+  amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  is_customized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`membershipHolds.list`
+
+List pauses of memberships.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.membershipHolds.list({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  object?: JsonValue | null,
+  customer_membership?: number | string | {
+    id?: number | string | null
+  } | null,
+  active?: boolean | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  days_to_add?: number | string | null,
+  prorate_usage?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
