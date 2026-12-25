@@ -1,6 +1,7 @@
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
 import { edit, names } from './env';
+import { HIDDEN, hide, refuseMarks, secretName } from './hide';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
 
@@ -22,6 +23,10 @@ export function server(raw: string) {
 		(url.protocol !== 'https:' && !local)
 	)
 		throw new Error('Invalid server URL');
+	if (/^(?:app\.)?dokploy\.com$/.test(url.hostname))
+		throw new Error(
+			'Invalid server URL: dokploy.com is the hosted Dokploy, and its terms do not allow this use. Give the address of your own Dokploy server.',
+		);
 	return (
 		url.origin +
 		url.pathname
@@ -36,6 +41,14 @@ type Id = keyof typeof routes;
 
 // What the server says in words, and what it means here.
 const SAYS: readonly [says: RegExp, meaning: string][] = [
+	[
+		/already been sent/i,
+		'there is an open or expired invitation for this address, withdraw it first with members.revokeInvitation',
+	],
+	[
+		/being deployed/i,
+		'it is being deployed right now, wait until that is done or cancel it',
+	],
 	[/Rate limit/i, 'too many requests with this key, wait before the next one'],
 	[/read-only/i, 'this key can only read, make one that can also write'],
 	[
@@ -87,69 +100,41 @@ function problem(_status: number, body: unknown): Problem {
 	};
 }
 
-const HIDDEN = '[hidden]';
-// The same names the server hides in its own audit log, without the ids.
-const SECRET =
-	/(pass(word|phrase|wd)?|secret|token|api_?key|access_?key|private_?key|authorization|cookie|credentials?|webhook_?url|connection_?string|dsn|otp|backup_?codes|compose_?file|docker_?compose|traefik_?config|additional_?flags|extra_?config|encryption_?key|certificate_?data)$|^(key|content|headers|script)$/i;
 const VARIABLES = /^(preview)?_?(env|build_?args|build_?secrets)$/i;
-const ID = /(Id|Ids)$/;
-const COMMAND =
-	/^(command|cmd|args|entrypoint|errorMessage|error|description|title)$/i;
+/** Fields that are hidden whole, because a secret can stand anywhere in them. */
+const WHOLE =
+	/^(composeFile|dockerCompose|traefikConfig|additionalFlags|extraConfig|certificateData|content|script|headers)$/i;
+/** An id or the name of an image is no secret, whatever letters are in it. */
+const PLAIN = /Ids?$|^(dockerImage|image|appName|containerId)$/;
 
-/** Takes logins and queries out of addresses, and secrets out of the text of a command. */
-const redact = (text: string) =>
-	text
-		.replace(
-			/-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]{0,40}PRIVATE KEY-----|$)/g,
-			HIDDEN,
-		)
-		.replace(/\b([a-z][a-z0-9+.-]{0,30}:\/\/)[^\s/@]+@/gi, `$1${HIDDEN}@`)
-		.replace(/(\bBearer\s+)\S+/gi, `$1${HIDDEN}`)
-		// A name is read once from its start, so that a long log takes no longer than its length.
-		// A quoted value can go over several lines.
-		.replace(
-			/(?<![\w-])([\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|(?:api|access|private)[-_]?key)[\w-]{0,200}(?:\\?["'])?\s*[=:]\s*)(\\["'].*?\\["']|"(?:\\[\s\S]|[^"\\]){0,4000}"|'(?:\\[\s\S]|[^'\\]){0,4000}'|"(?:\\.|[^"\\\n])*|'(?:\\.|[^'\\\n])*|[^\s"']+)/gi,
-			`$1${HIDDEN}`,
-		)
-		.replace(
-			/(--[\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|key)[\w-]{0,200}\s+)(\\["'].*?\\["']|"(?:\\[\s\S]|[^"\\]){0,4000}"|'(?:\\[\s\S]|[^'\\]){0,4000}'|"(?:\\.|[^"\\\n])*|'(?:\\.|[^'\\\n])*|\S+)/gi,
-			`$1${HIDDEN}`,
-		);
-const address = (text: string) => {
-	try {
-		const url = new URL(text);
-		url.username = '';
-		url.password = '';
-		url.search = '';
-		url.hash = '';
-		return String(url);
-	} catch {
-		return HIDDEN;
-	}
-};
-
-/** Leaves the secrets out of a reply. Of environment variables only the names stay. */
+/** Goes through a reply and its hidden version side by side. */
 // Replies have passed no schema yet, so anything can come in.
-function clean(value: unknown, name = ''): unknown {
-	if (VARIABLES.test(name) && typeof value === 'string') return names(value);
-	if (value === null || value === undefined || value === '') return value;
-	if (SECRET.test(name) && !ID.test(name) && typeof value !== 'boolean')
-		return Array.isArray(value) ? value.map(() => HIDDEN) : HIDDEN;
-	if (Array.isArray(value)) return value.map((item) => clean(item, name));
-	if (typeof value === 'string') {
-		if (name === 'endpoint')
-			return URL.canParse(value) ? new URL(value).origin : HIDDEN;
-		if (COMMAND.test(name)) return redact(value);
-		return /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? address(value) : value;
+function shape(raw: unknown, safe: unknown, name = ''): unknown {
+	if (raw === null || raw === undefined || raw === '') {
+		return VARIABLES.test(name) && raw === '' ? [] : raw;
 	}
-	if (typeof value !== 'object') return value;
+	if (typeof raw === 'string') {
+		if (VARIABLES.test(name)) return names(raw);
+		if (WHOLE.test(name)) return HIDDEN;
+		// The path of such an address can be its secret.
+		if (name === 'endpoint')
+			return URL.canParse(raw) ? new URL(raw).origin : HIDDEN;
+		return PLAIN.test(name) && !secretName(name) ? raw : safe;
+	}
+	if (WHOLE.test(name))
+		return Array.isArray(raw) ? raw.map(() => HIDDEN) : HIDDEN;
+	if (typeof raw !== 'object' || typeof safe !== 'object' || !safe) return safe;
+	if (Array.isArray(raw))
+		return raw.map((item, n) => shape(item, Object(safe)[n], name));
 	return Object.fromEntries(
-		Object.entries(value)
+		Object.entries(raw)
 			// A rollback keeps the whole application with all its secrets.
 			.filter(([key]) => key !== 'fullContext')
-			.map(([key, item]) => [key, clean(item, key)]),
+			.map(([key, item]) => [key, shape(item, Object(safe)[key], key)]),
 	);
 }
+/** Leaves the secrets out of a reply. Of environment variables only the names stay. */
+const clean = (reply: unknown) => shape(reply, hide(reply));
 
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
@@ -158,20 +143,6 @@ function pick(value: unknown, fields: readonly string[]) {
 		Object.entries(Object(value)).filter(([name]) => fields.includes(name)),
 	);
 }
-
-const NAMED =
-	'-{0,2}[\\w-]*(?:pass(?:word|wd|phrase)?|secret|token|key)[\\w-]*';
-const OPTION = new RegExp(`^${NAMED}$`, 'i');
-const ASSIGNED = new RegExp(`^(${NAMED}=)[^]+$`, 'i');
-/** The parts of a command in one line. A part behind a name such as --password is hidden whole. */
-const commandOf = (parts: readonly unknown[]) =>
-	parts
-		.map((part, n) =>
-			OPTION.test(String(parts[n - 1] ?? ''))
-				? HIDDEN
-				: redact(String(part).replace(ASSIGNED, `$1${HIDDEN}`)),
-		)
-		.join(' ');
 
 /** One container as Docker describes it, without its labels, which can hold logins. */
 // Docker's answer has passed no schema yet.
@@ -191,7 +162,9 @@ function container(raw: unknown) {
 			'Restarting',
 		]),
 		health: Object(Object(State).Health).Status,
-		command: Array.isArray(Cmd) ? commandOf(Cmd) : undefined,
+		command: Array.isArray(Cmd)
+			? [hide(Cmd, 'command')].flat().join(' ')
+			: undefined,
 		workingDir: WorkingDir,
 		variables: (Array.isArray(Env) ? Env : []).map(
 			(entry) => String(entry).split('=')[0],
@@ -219,7 +192,7 @@ function show(id: Id, reply: unknown): unknown {
 		case 'compose.readLogs':
 		case 'databases.readLogs':
 		case 'deployments.readLogs':
-			return typeof reply === 'string' ? redact(reply) : reply;
+			return hide(reply);
 		case 'compose.readFile':
 			return { composeFile: Object(reply).composeFile };
 		case 'members.invite':
@@ -288,7 +261,88 @@ const EVENTS = [
 ];
 
 /** The containers Dokploy itself consists of. */
-const OWN = /^\/?dokploy(-(postgres|redis|traefik|monitoring))?(\.|$)/;
+const OWN =
+	/^\/?dokploy(-(postgres|redis|traefik(-next|-previous)?|monitoring|vector|forward-auth|agent|cadvisor))?(\.|$)/;
+const OWN_IMAGE = /(^|\/)dokploy\/(dokploy|monitoring|agent)([:@]|$)/;
+/** Their volumes, under the names of today and of earlier versions. */
+const OWN_VOLUME =
+	/^(dokploy(-(postgres|redis|docker-config|postgres-database))?|redis-data-volume)$/;
+
+/** What a copy of a service would share with the original, or take from it. */
+// The record has passed no schema yet.
+function shared(type: string, record: Loose): string[] {
+	const {
+		appName,
+		domains,
+		ports,
+		mounts,
+		externalPort,
+		composeFile,
+		command,
+	} = record;
+	// A list that is not there could not be read.
+	const some = (list: unknown) => !Array.isArray(list) || list.length > 0;
+	const found: string[] = [];
+	const own = String(appName);
+	for (const mount of Array.isArray(mounts) ? mounts : [undefined]) {
+		const { type: kind, volumeName } = Object(mount);
+		// Dokploy gives a volume a new name only when it begins with the name of the service.
+		const renamed =
+			kind === 'volume' &&
+			(volumeName === own || String(volumeName).startsWith(`${own}-`));
+		if (kind !== 'file' && !renamed)
+			found.push(
+				kind === 'volume'
+					? `the volume ${volumeName}`
+					: 'a folder of the server',
+			);
+	}
+	if (KINDS.includes(type)) {
+		if (externalPort !== null) found.push('an external port');
+		return found;
+	}
+	if (some(domains)) found.push('domains');
+	if (
+		record.sourceType === 'github' &&
+		(record.autoDeploy !== false || record.isPreviewDeploymentsActive === true)
+	)
+		found.push('automatic deploys from GitHub');
+	if (type === 'application') {
+		if (some(ports)) found.push('published ports');
+		return found;
+	}
+	if (command) found.push('a start command of its own');
+	if (record.sourceType !== 'raw' || typeof composeFile !== 'string')
+		found.push(
+			'a compose file in a repository, which cannot be checked from here',
+		);
+	else found.push(...sharedInFile(composeFile));
+	return found;
+}
+/** The parts of a compose file that reach out of the service. Each place that looks like one counts. */
+function sharedInFile(file: string) {
+	const key = (words: string) =>
+		new RegExp(`(^|[\\s{,"'])(${words})["']?\\s*:`, 'm');
+	return (
+		[
+			[key('ports|network_mode'), 'published ports'],
+			[
+				key('external|name|container_name|volumes_from|extends|include'),
+				'fixed names or parts from elsewhere',
+			],
+			// - /srv/shop:/data, and source: /srv/shop
+			[
+				/(^|[\s"'[,])(\/|~|\$|\.\.?\/\S*\.\.)[^\s"',\]]*:\s*["']?[/$]/m,
+				'folders of the server',
+			],
+			[
+				/(^|[\s{,"'])(source|device|file|env_file|path)["']?\s*:\s*["']?(\/|~|\$|\.\.?\/\S*\.\.)/m,
+				'folders of the server',
+			],
+			[/traefik\./, 'routes in its labels'],
+		] as const
+	).flatMap(([pattern, what]) => (pattern.test(file) ? [what] : []));
+}
 
 /** The databases operations are one route per kind of database. */
 function database(
@@ -312,10 +366,7 @@ function database(
 
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, key } = JSON.parse(resolved);
-	if (JSON.stringify(args).includes(HIDDEN))
-		throw new Error(
-			`${HIDDEN} stands for a value this plugin does not show, so it cannot be saved.`,
-		);
+	refuseMarks(args);
 	const target = {
 		base: server(baseUrl),
 		headers: { 'x-api-key': key },
@@ -344,6 +395,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	};
 	const finish = async (sent: Loose, path?: string) => {
 		const reply = await call(id, sent, path);
+		if (id === 'members.invite' && Object(reply).role !== args.role)
+			throw new Error(
+				`Dokploy ${id}: the invitation has another role. Check the outcome before retrying.`,
+			);
 		// Some routes answer false when they could not do it.
 		if (reply === false)
 			throw new Error(
@@ -361,17 +416,70 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 		return show(id, reply);
 	};
-	/** The server answers the same whether a backup worked or not, so its last run is read. */
-	const outcome = async (type: string, record: unknown) => {
+	const newest = async (type: string, record: unknown) => {
 		const runs = await call('deployments.listByType', { id: record, type });
-		const { status, deploymentId } = Object(
-			Array.isArray(runs) ? runs[0] : undefined,
-		);
-		if (status !== 'done')
+		if (!Array.isArray(runs))
+			throw new Error('The earlier runs could not be read.');
+		return Object(runs[0]) as Loose;
+	};
+	/** The server answers the same whether a backup worked or not, so the run it added is read. */
+	const backUp = async (type: string, record: unknown, path?: string) => {
+		const before = await newest(type, record).catch(() => {
 			throw new Error(
-				`Dokploy ${id}: the backup ${status === 'error' ? 'failed' : 'did not say that it is done'}. deployments.listByType and deployments.readLogs show why.`,
+				'The earlier runs could not be read, so no backup was started.',
+			);
+		});
+		await finish(args, path);
+		const { status, deploymentId } = await newest(type, record).catch(
+			(): Loose => ({}),
+		);
+		const added =
+			typeof deploymentId === 'string' && deploymentId !== before.deploymentId;
+		if (!added || status !== 'done')
+			throw new Error(
+				`Dokploy ${id}: the backup ${added && status === 'error' ? 'failed' : 'did not say that it is done'}. deployments.listByType and deployments.readLogs show why.`,
 			);
 		return { status, deploymentId };
+	};
+	/** Whether Docker is set to run copies of a service, on any machine of the swarm. The status in Dokploy is only the result of the last deploy. */
+	const runs = async (record: Loose) => {
+		const { appName, serverId } = record;
+		const tasks = await call(
+			'containers.listByService',
+			{ appName, ...(typeof serverId === 'string' && { serverId }) },
+			'/api/docker.getServiceContainersByAppName',
+		).catch(() => undefined);
+		if (typeof appName !== 'string' || !Array.isArray(tasks))
+			throw new Error(
+				'Whether it runs already could not be read, so nothing was started. The person who made the key needs the right to see Docker.',
+			);
+		return tasks.some((task) =>
+			['running', 'ready'].includes(String(Object(task).state)),
+		);
+	};
+	/** Dokploy saves a volume backup also when none of its runs can work. */
+	const canWork = async (
+		{ serviceType, serviceName, turnOff }: Loose,
+		record: unknown,
+	) => {
+		const type = String(serviceType);
+		if (turnOff === true && type === 'compose' && !serviceName)
+			throw new Error(
+				'To stop a compose service during the backup, Dokploy needs its serviceName. Nothing was saved.',
+			);
+		if (!KINDS.includes(type)) return;
+		if (turnOff === true)
+			throw new Error(
+				'Dokploy can stop only applications and compose services during a volume backup, so every run of this one would fail. Nothing was saved. For a database use backups.create.',
+			);
+		const { serverId } = await current('databases.get', `${type}Id`, {
+			type,
+			databaseId: record,
+		});
+		if (serverId)
+			throw new Error(
+				'Dokploy looks for the volume of a database only on its own machine, and this one is on a remote server, so every run would fail. Nothing was saved. Use backups.create.',
+			);
 	};
 	/** Dokploy would share its own address with an application. */
 	const elsewhere = (host: unknown) => {
@@ -388,6 +496,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		case 'databases.setVariables':
 			return setVariables(id, args, current, call);
 		case 'projects.delete': {
+			// Someone else gets the project without the services they cannot see.
+			const { role } = Object(await call('members.list', {}, '/api/user.get'));
+			if (role !== 'owner' && role !== 'admin')
+				throw new Error(
+					'Only the key of an owner or admin sees every service in a project, so nothing was deleted.',
+				);
 			const { environments } = await current('projects.get', 'projectId');
 			if (!Array.isArray(environments))
 				throw new Error(
@@ -419,10 +533,78 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			});
 			return finish({ ...args, appName });
 		}
+		case 'projects.duplicate': {
+			// The input schema has checked the list.
+			for (const { id: record, type } of (args.selectedServices ?? []) as {
+				id: string;
+				type: string;
+			}[]) {
+				const [name, field, look]: [Id, string, Loose] = KINDS.includes(type)
+					? ['databases.get', `${type}Id`, { type, databaseId: record }]
+					: [
+							type === 'compose' ? 'compose.get' : 'applications.get',
+							`${type}Id`,
+							{ [`${type}Id`]: record },
+						];
+				const now = await current(name, field, look);
+				if (now.environmentId !== args.sourceEnvironmentId)
+					throw new Error(
+						`The ${type} service ${now.name} is not in this environment, so nothing was copied.`,
+					);
+				const found = [...new Set(shared(type, now))];
+				if (found.length)
+					throw new Error(
+						`${now.name} (${record}) has ${found.join(', ')}. The copy would take these over from the original or share them with it, so nothing was copied. Copy it in Dokploy, or leave it out.`,
+					);
+			}
+			break;
+		}
+		case 'compose.listServices':
+			// The other type fetches the repository again, over the files of the running containers.
+			return finish(args, '/api/compose.loadServices?type=cache');
+		case 'compose.delete': {
+			const { composeType } = await current('compose.get', 'composeId');
+			if (args.deleteVolumes === true && composeType !== 'docker-compose')
+				throw new Error(
+					'Dokploy does not delete the volumes of a stack, so nothing was deleted. Delete it with deleteVolumes false, then delete its volumes on the server.',
+				);
+			break;
+		}
+		case 'rollbacks.run': {
+			const { applicationId, acceptMissing, rollbackId } = args;
+			const { mounts, args: parts } = await current(
+				'applications.get',
+				'applicationId',
+			);
+			const all = await call('deployments.listByApplication', {
+				applicationId,
+			});
+			if (
+				!Array.isArray(all) ||
+				!all.some((item) => Object(item).rollbackId === rollbackId)
+			)
+				throw new Error(
+					'This application has no deployment with this rollbackId, so nothing was changed.',
+				);
+			const missing = [
+				...(Array.isArray(mounts) &&
+				!mounts.some((mount) => Object(mount).type === 'file')
+					? []
+					: ['its files from Dokploy (mounts of the type file)']),
+				...(Array.isArray(parts) && parts.length
+					? ['the arguments of its command']
+					: []),
+			];
+			if (missing.length && acceptMissing !== true)
+				throw new Error(
+					`Dokploy starts an earlier version without ${missing.join(' and ')}, so nothing was changed. Set acceptMissing to true if it can run without them.`,
+				);
+			return finish({ rollbackId });
+		}
 		// A start sets the number of copies to one, so a service that runs is left alone.
 		case 'applications.start': {
 			const now = await current('applications.get', 'applicationId');
-			if (now.applicationStatus !== 'done') break;
+			if (!(await runs(now))) break;
 			return {
 				...pick(clean(now), ['applicationId', 'name', 'appName']),
 				changed: false,
@@ -433,11 +615,40 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				type: args.type,
 				databaseId: args.databaseId,
 			});
-			if (now.applicationStatus !== 'done') break;
+			if (!(await runs(now))) break;
 			return {
 				...pick(clean(now), [`${args.type}Id`, 'name', 'appName']),
 				changed: false,
 			};
+		}
+		case 'databases.setRunOptions':
+			if (
+				args.type === 'redis' &&
+				args.command &&
+				!/(^|\s)--requirepass\s+[^\s-]/.test(String(args.command))
+			)
+				throw new Error(
+					'Dokploy sets the password of Redis only in its own start command, so this one would run without a password. Nothing was changed. Put --requirepass with a password in the command, or leave it out.',
+				);
+			break;
+		case 'mounts.create':
+		case 'mounts.update':
+			if (OWN_VOLUME.test(String(args.volumeName)))
+				throw new Error(
+					'This volume holds the data of Dokploy itself, so nothing was changed.',
+				);
+			break;
+		case 'members.setRole': {
+			await finish(args);
+			const all = await call('members.list', {});
+			const now = (Array.isArray(all) ? all : []).find(
+				(item) => Object(item).id === args.memberId,
+			);
+			if (Object(now).role !== args.role)
+				throw new Error(
+					`Dokploy ${id}: the member does not have this role now. Check the outcome before retrying.`,
+				);
+			return true;
 		}
 		case 'applications.setBuild':
 			return finish({
@@ -484,7 +695,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'There is no such container on this server, so nothing was changed.',
 				);
-			if (OWN.test(Name) || /^dokploy\/dokploy([:@]|$)/.test(Image))
+			if (OWN.test(Name) || OWN_IMAGE.test(Image))
 				throw new Error(
 					'This container belongs to Dokploy itself, so nothing was changed. Do it on the server.',
 				);
@@ -543,9 +754,17 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				...args,
 			});
 		}
-		case 'volumeBackups.update':
+		case 'volumeBackups.create':
+			await canWork(args, args.serviceId);
+			break;
+		case 'volumeBackups.update': {
+			const now = await current('volumeBackups.get', 'volumeBackupId');
+			const next = { ...now, ...args };
+			// Switching one off is always possible.
+			if (args.enabled !== false)
+				await canWork(next, now[`${now.serviceType}Id`]);
 			return finish({
-				...pick(await current('volumeBackups.get', 'volumeBackupId'), [
+				...pick(now, [
 					'name',
 					'volumeName',
 					'prefix',
@@ -554,6 +773,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				]),
 				...args,
 			});
+		}
 		case 'backups.run': {
 			const { databaseType, composeId } = await current(
 				'backups.get',
@@ -571,12 +791,14 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'This plugin cannot run a backup of this kind. Run it in Dokploy.',
 				);
-			await finish(args, `/api/backup.manualBackup${route}`);
-			return outcome('backup', args.backupId);
+			return backUp(
+				'backup',
+				args.backupId,
+				`/api/backup.manualBackup${route}`,
+			);
 		}
 		case 'volumeBackups.run':
-			await finish(args);
-			return outcome('volumeBackup', args.volumeBackupId);
+			return backUp('volumeBackup', args.volumeBackupId);
 		case 'members.revokeInvitation': {
 			const all = await call('members.listInvitations', {});
 			const wanted = String(args.email).toLowerCase();

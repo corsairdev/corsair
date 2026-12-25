@@ -78,7 +78,7 @@ await corsair.dokploy.api.projects.create({ name: 'shop' });
 
 `projects.delete`
 
-Deletes an empty project. One that still has services is refused, because Dokploy would forget them while their containers keep running.
+Deletes an empty project. It takes the key of an owner or admin, because others do not see every service. One that still has services is refused, because Dokploy would forget them while their containers keep running.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -114,9 +114,9 @@ await corsair.dokploy.api.projects.delete({ projectId: 'BtM4MerpA8yHsP058lHZw' }
 
 `projects.duplicate`
 
-Copies chosen services with their settings and environment variables into a new project or environment. Data is not copied and nothing is deployed.
+Copies chosen services with their settings and environment variables into a new project. Nothing is deployed, and data, schedules and the variables of the project are not copied. A database keeps its backup schedules, which run for the copy too. Refused, by name: a service with domains, published ports, automatic deploys from GitHub, or a volume or folder that the copy would share, and a compose service from a repository.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.dokploy.api.projects.duplicate({ sourceEnvironmentId: '3vdVV3mK5BImX9k_jXB3R', name: 'shop' });
@@ -126,11 +126,10 @@ await corsair.dokploy.api.projects.duplicate({ sourceEnvironmentId: '3vdVV3mK5BI
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sourceEnvironmentId` | `string` | Yes | Environment to copy, from environments.list |
-| `name` | `string` | Yes | Name of the new project, or of the new environment |
+| `sourceEnvironmentId` | `string` | Yes | Environment the services are in, from environments.list |
+| `name` | `string` | Yes | Name of the new project |
 | `description` | `string` | No | What it is for |
 | `selectedServices` | `object[]` | No | Services to copy. Left out, nothing but the empty project is made |
-| `duplicateInSameProject` | `boolean` | No | true makes a new environment in the same project, false a new project |
 
 <AccordionGroup>
 <Accordion title="selectedServices full type">
@@ -138,7 +137,7 @@ await corsair.dokploy.api.projects.duplicate({ sourceEnvironmentId: '3vdVV3mK5BI
 ```text
 {
   id: string,
-  type: application | compose | libsql | mariadb | mongo | mysql | postgres | redis
+  type: application | compose | mariadb | mongo | mysql | postgres | redis
 }[]
 ```
 </Accordion>
@@ -189,7 +188,6 @@ await corsair.dokploy.api.projects.get({ projectId: 'BtM4MerpA8yHsP058lHZw' });
 |------|------|----------|-------------|
 | `projectId` | `string \| number \| null` | No | — |
 | `name` | `string \| number \| null` | No | — |
-| `description` | `string \| number \| null` | No | — |
 | `createdAt` | `string \| number \| null` | No | — |
 | `organizationId` | `string \| number \| null` | No | — |
 | `env` | `(string \| number)[] \| null` | No | — |
@@ -210,7 +208,14 @@ await corsair.dokploy.api.projects.get({ projectId: 'BtM4MerpA8yHsP058lHZw' });
   projectId?: string | number | null,
   assignedTo?: string | number | null,
   isDefault?: boolean | number | string | null,
-  applications?: JsonValue[] | null,
+  applications?: {
+    name?: string | number | null,
+    appName?: string | number | null,
+    createdAt?: string | number | null,
+    applicationStatus?: string | number | null,
+    applicationId?: string | number | null,
+    description?: string | number | null
+  }[] | null,
   compose?: JsonValue[] | null,
   libsql?: JsonValue[] | null,
   mariadb?: JsonValue[] | null,
@@ -251,7 +256,6 @@ await corsair.dokploy.api.projects.list({});
 {
   projectId?: string | number | null,
   name?: string | number | null,
-  description?: string | number | null,
   createdAt?: string | number | null,
   organizationId?: string | number | null,
   env?: (string | number)[] | null,
@@ -269,11 +273,16 @@ await corsair.dokploy.api.projects.list({});
     mongo?: JsonValue[] | null,
     mysql?: JsonValue[] | null,
     postgres?: JsonValue[] | null,
-    redis?: JsonValue[] | null,
+    redis?: {
+      redisId?: string | number | null,
+      name?: string | number | null,
+      applicationStatus?: string | number | null
+    }[] | null,
     compose?: JsonValue[] | null,
     libsql?: JsonValue[] | null
   }[] | null,
-  projectTags?: JsonValue[] | null
+  projectTags?: JsonValue[] | null,
+  description?: string | number | null
 }[]
 ```
 </Accordion>

@@ -91,3 +91,13 @@ test.each(["'", '"', '`'])(
 		expect(edit(changed, { X: 'old' }, [])).toBe(`X=old # note ${quote}\nY=1`);
 	},
 );
+
+test('changes many variables without delay', () => {
+	const many = Array.from({ length: 5000 }, (_, n) => `A${n}=${n}`);
+	const set = Object.fromEntries(many.map((_, n) => [`A${n}`, 'x']));
+	const started = Date.now();
+	expect(edit(many.join('\n'), set, [])).toBe(
+		many.map((_, n) => `A${n}=x`).join('\n'),
+	);
+	expect(Date.now() - started).toBeLessThan(1000);
+});

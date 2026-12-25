@@ -92,7 +92,13 @@ export function edit(
 		at = end;
 		if (value !== undefined && last.get(name) === start) {
 			// A comment behind the value stays, and a quote in it must not become part of the value.
-			result += line(name, value, source.slice(end), found.slice(n + 1));
+			// A look at the next variable is enough here: the whole text is read again at the end.
+			result += line(
+				name,
+				value,
+				source.slice(end, found[n + 1]?.end),
+				found.slice(n + 1, n + 2),
+			);
 			kept.push({ name, value });
 			left.delete(name);
 		} else {

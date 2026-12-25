@@ -13,7 +13,7 @@ Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every ope
 
 `databases.changePassword`
 
-Changes the password of the database user in the running database. Apps with the old one can no longer sign in. In MySQL and MariaDB the root user stays as it is.
+Changes the password of the database user in the running database. Apps with the old one can no longer sign in. In MySQL and MariaDB the root user stays as it is. For Redis run databases.deploy afterwards: until then a restart brings the old password back.
 
 **Risk:** `destructive`
 
@@ -364,7 +364,7 @@ await corsair.dokploy.api.databases.delete({ type: 'postgres', databaseId: 'f4Rm
 | `environment` | `object \| null` | No | — |
 | `mounts` | `object[] \| null` | No | — |
 | `backups` | `JsonValue[] \| null` | No | — |
-| `mysqlId` | `string \| number \| null` | No | — |
+| `mariadbId` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="environment full type">
@@ -401,7 +401,7 @@ await corsair.dokploy.api.databases.delete({ type: 'postgres', databaseId: 'f4Rm
   volumeName?: string | number | null,
   serviceType?: string | number | null,
   mountPath?: string | number | null,
-  mysqlId?: string | number | null
+  mariadbId?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -443,8 +443,6 @@ await corsair.dokploy.api.databases.deploy({ type: 'postgres', databaseId: 'f4Rm
 | `databaseUser` | `string \| number \| null` | No | — |
 | `databasePassword` | `string \| number \| null` | No | — |
 | `dockerImage` | `string \| number \| null` | No | — |
-| `env` | `(string \| number)[] \| null` | No | — |
-| `memoryLimit` | `string \| number \| null` | No | — |
 | `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
 | `applicationStatus` | `string \| number \| null` | No | — |
 | `replicas` | `number \| string \| null` | No | — |
@@ -456,6 +454,7 @@ await corsair.dokploy.api.databases.deploy({ type: 'postgres', databaseId: 'f4Rm
 | `environment` | `object \| null` | No | — |
 | `mounts` | `object[] \| null` | No | — |
 | `backups` | `JsonValue[] \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="environment full type">
@@ -473,7 +472,6 @@ await corsair.dokploy.api.databases.deploy({ type: 'postgres', databaseId: 'f4Rm
   project?: {
     projectId?: string | number | null,
     name?: string | number | null,
-    description?: string | number | null,
     createdAt?: string | number | null,
     organizationId?: string | number | null,
     env?: (string | number)[] | null,
@@ -547,6 +545,10 @@ await corsair.dokploy.api.databases.get({ type: 'postgres', databaseId: 'f4Rm1Zy
 | `environment` | `object \| null` | No | — |
 | `mounts` | `object[] \| null` | No | — |
 | `backups` | `object[] \| null` | No | — |
+| `mysqlId` | `string \| number \| null` | No | — |
+| `mariadbId` | `string \| number \| null` | No | — |
+| `mongoId` | `string \| number \| null` | No | — |
+| `redisId` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="environment full type">
@@ -678,7 +680,7 @@ await corsair.dokploy.api.databases.move({ type: 'postgres', databaseId: 'f4Rm1Z
 
 `databases.readLogs`
 
-Reads the last lines the database wrote, with any secret it wrote.
+Reads the last lines the database wrote, without the secrets that can be recognised.
 
 **Risk:** `read`
 
@@ -707,7 +709,7 @@ await corsair.dokploy.api.databases.readLogs({ type: 'postgres', databaseId: 'f4
 
 `databases.rebuild`
 
-DELETES ALL DATA of the database and starts it again empty. Dokploy calls this a rebuild.
+DELETES ALL DATA of the database and starts it again empty. Every volume it has in Dokploy goes, also an extra or shared one. Dokploy calls this a rebuild.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -733,7 +735,7 @@ await corsair.dokploy.api.databases.rebuild({ type: 'postgres', databaseId: 'f4R
 
 `databases.restart`
 
-Stops the database and starts it again. The data stays.
+Stops the database and starts it again. One that is stopped starts. The data stays.
 
 **Risk:** `destructive`
 
@@ -800,7 +802,11 @@ await corsair.dokploy.api.databases.search({ type: 'postgres' });
   environmentId?: string | number | null,
   applicationStatus?: string | number | null,
   createdAt?: string | number | null,
-  mysqlId?: string | number | null
+  mariadbId?: string | number | null,
+  postgresId?: string | number | null,
+  mysqlId?: string | number | null,
+  mongoId?: string | number | null,
+  redisId?: string | number | null
 }[]
 ```
 </Accordion>
@@ -907,7 +913,7 @@ await corsair.dokploy.api.databases.setExternalPort({ type: 'postgres', database
 
 `databases.setRunOptions`
 
-Changes the image, command, memory or CPU of a database. It counts from the next databases.deploy. Fields left out stay.
+Changes the image, command, memory or CPU of a database. It counts from the next databases.deploy. Fields left out stay. A Redis command without --requirepass is refused, because the database would run without a password.
 
 **Risk:** `destructive`
 
@@ -922,7 +928,7 @@ await corsair.dokploy.api.databases.setRunOptions({ type: 'postgres', databaseId
 | `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
 | `databaseId` | `string` | Yes | Database, from databases.search |
 | `dockerImage` | `string` | No | Docker image and version. A newer main version may not read the data of the old one |
-| `command` | `string \| null` | No | Command to start with, in place of the one of the image. null uses the one of the image |
+| `command` | `string \| null` | No | Command to start with, in place of the entrypoint of the image, split at every space. The official images need their entrypoint first, as in the example. For Redis it has to hold --requirepass with a password. null uses the one of the image |
 | `memoryLimit` | `string \| null` | No | Most memory it can use, in bytes as text. null means no limit |
 | `memoryReservation` | `string \| null` | No | Memory kept free for it, in bytes as text. null keeps none |
 | `cpuLimit` | `string \| null` | No | Most CPU it can use, as text in billionths of one processor, so 1000000000 is one. null means no limit |
@@ -976,7 +982,7 @@ await corsair.dokploy.api.databases.setVariables({
 
 `databases.start`
 
-Starts a stopped database. One that runs stays as it is, and changed is false.
+Starts a stopped database. One that Docker already runs stays as it is, and changed is false.
 
 **Risk:** `destructive`
 

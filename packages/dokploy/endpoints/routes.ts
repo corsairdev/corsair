@@ -33,7 +33,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes the application for good: its container, code, routing, previews and deployment logs. Its domains stop working. Volumes stay on the server. Dokploy does not tell when a part of the clean-up fails: containers.list shows what still runs.',
+			'Deletes the application for good: its container, code, files, routing, previews, schedules, volume backup schedules and deployment logs. Its domains stop working. Volumes stay on the server. Dokploy does not tell when a part of the clean-up fails: containers.list shows what still runs.',
 	},
 	'applications.stop': {
 		method: 'POST',
@@ -49,7 +49,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Starts a stopped application with one copy, also when it had more. One that runs stays as it is, and changed is false.',
+			'Starts a stopped application with one copy, also when it had more. One that Docker already runs stays as it is, and changed is false.',
 	},
 	'applications.redeploy': {
 		method: 'POST',
@@ -177,7 +177,7 @@ export const routes = {
 		query: ['applicationId', 'tail', 'since', 'search'],
 		riskLevel: 'read',
 		description:
-			'Reads the last lines the application wrote, with any secret it wrote.',
+			'Reads the last lines the application wrote, without the secrets that can be recognised.',
 	},
 	'backups.create': {
 		method: 'POST',
@@ -226,7 +226,8 @@ export const routes = {
 		path: '/api/backup.listBackupFiles',
 		query: ['destinationId', 'search', 'serverId'],
 		riskLevel: 'read',
-		description: 'Lists the files and folders in a storage under a path.',
+		description:
+			'Lists the files and folders in a storage under a path. Only the first 100 are given, so a file that is not in the list can still be there: look in a deeper folder.',
 	},
 	'compose.create': {
 		method: 'POST',
@@ -307,7 +308,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes the compose service for good: its containers, files and deployment logs. With deleteVolumes its data goes too. Dokploy does not tell when a part of the clean-up fails: containers.list shows what still runs.',
+			'Deletes the compose service for good: its containers, its folder with everything in ../files, and its deployment logs. Its Docker volumes go only with deleteVolumes. Dokploy does not tell when a part of the clean-up fails: containers.list shows what still runs.',
 	},
 	'compose.cancelQueued': {
 		method: 'POST',
@@ -328,10 +329,10 @@ export const routes = {
 	'compose.listServices': {
 		method: 'GET',
 		path: '/api/compose.loadServices',
-		query: ['composeId', 'type'],
+		query: ['composeId'],
 		riskLevel: 'read',
 		description:
-			'Lists the services in the compose file as it was fetched last.',
+			'Lists the services in the compose file as it was fetched last. It does not fetch the repository again.',
 	},
 	'compose.deploy': {
 		method: 'POST',
@@ -410,7 +411,7 @@ export const routes = {
 		query: ['composeId', 'containerId', 'tail', 'since', 'search'],
 		riskLevel: 'read',
 		description:
-			'Reads the last lines one container of the compose service wrote, with any secret it wrote.',
+			'Reads the last lines one container of the compose service wrote, without the secrets that can be recognised.',
 	},
 	'deployments.listByApplication': {
 		method: 'GET',
@@ -455,7 +456,7 @@ export const routes = {
 		query: ['deploymentId', 'tail'],
 		riskLevel: 'read',
 		description:
-			'Reads the last lines of the log of one deployment, which show why a build failed.',
+			'Reads the last lines of the log of one deployment, which show why a build failed, with secrets it could not recognise.',
 	},
 	'destinations.create': {
 		method: 'POST',
@@ -503,7 +504,8 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Starts a stopped container.',
+		description:
+			'Starts a stopped container. Containers of Dokploy itself are refused.',
 	},
 	'containers.stop': {
 		method: 'POST',
@@ -646,7 +648,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Gives a service a volume, a file or a folder of the server. It counts from the next deploy.',
+			'Gives a service a volume, a file or a folder of the server. The file is written at once, the service gets the mount at its next deploy. The volumes of Dokploy itself are refused.',
 	},
 	'mounts.delete': {
 		method: 'POST',
@@ -655,7 +657,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Takes a mount away from the next deploy on. A file is deleted, a volume stays on the server with its data.',
+			'Takes a mount away. A file is deleted on the server at once. A volume stays on the server with its data, but from the next deploy on the service comes up without it.',
 	},
 	'mounts.update': {
 		method: 'POST',
@@ -663,7 +665,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a mount. Fields left out stay. It counts from the next deploy.',
+			'Changes a mount. Fields left out stay. The text of a file changes at once, also for the running service, the rest at the next deploy. With a new path or volume the service comes up without its data.',
 	},
 	'mounts.list': {
 		method: 'GET',
@@ -759,7 +761,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Starts a stopped database. One that runs stays as it is, and changed is false.',
+			'Starts a stopped database. One that Docker already runs stays as it is, and changed is false.',
 	},
 	'databases.stop': {
 		method: 'POST',
@@ -807,7 +809,8 @@ export const routes = {
 		path: '/api/postgres.reload',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Stops the database and starts it again. The data stays.',
+		description:
+			'Stops the database and starts it again. One that is stopped starts. The data stays.',
 	},
 	'databases.update': {
 		method: 'POST',
@@ -822,7 +825,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the image, command, memory or CPU of a database. It counts from the next databases.deploy. Fields left out stay.',
+			'Changes the image, command, memory or CPU of a database. It counts from the next databases.deploy. Fields left out stay. A Redis command without --requirepass is refused, because the database would run without a password.',
 	},
 	'databases.changePassword': {
 		method: 'POST',
@@ -830,7 +833,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the password of the database user in the running database. Apps with the old one can no longer sign in. In MySQL and MariaDB the root user stays as it is.',
+			'Changes the password of the database user in the running database. Apps with the old one can no longer sign in. In MySQL and MariaDB the root user stays as it is. For Redis run databases.deploy afterwards: until then a restart brings the old password back.',
 	},
 	'databases.move': {
 		method: 'POST',
@@ -847,7 +850,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'DELETES ALL DATA of the database and starts it again empty. Dokploy calls this a rebuild.',
+			'DELETES ALL DATA of the database and starts it again empty. Every volume it has in Dokploy goes, also an extra or shared one. Dokploy calls this a rebuild.',
 	},
 	'databases.search': {
 		method: 'GET',
@@ -872,7 +875,7 @@ export const routes = {
 		query: ['tail', 'since', 'search', 'type', 'databaseId'],
 		riskLevel: 'read',
 		description:
-			'Reads the last lines the database wrote, with any secret it wrote.',
+			'Reads the last lines the database wrote, without the secrets that can be recognised.',
 	},
 	'previews.list': {
 		method: 'GET',
@@ -890,7 +893,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a preview with its container, domain and logs. The pull request stays.',
+			'Deletes a preview with its container, volumes, domain and logs. The pull request stays.',
 	},
 	'previews.redeploy': {
 		method: 'POST',
@@ -930,7 +933,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes an empty project. One that still has services is refused, because Dokploy would forget them while their containers keep running.',
+			'Deletes an empty project. It takes the key of an owner or admin, because others do not see every service. One that still has services is refused, because Dokploy would forget them while their containers keep running.',
 	},
 	'projects.update': {
 		method: 'POST',
@@ -951,9 +954,9 @@ export const routes = {
 		method: 'POST',
 		path: '/api/project.duplicate',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Copies chosen services with their settings and environment variables into a new project or environment. Data is not copied and nothing is deployed.',
+			'Copies chosen services with their settings and environment variables into a new project. Nothing is deployed, and data, schedules and the variables of the project are not copied. A database keeps its backup schedules, which run for the copy too. Refused, by name: a service with domains, published ports, automatic deploys from GitHub, or a volume or folder that the copy would share, and a compose service from a repository.',
 	},
 	'redirects.create': {
 		method: 'POST',
@@ -1056,7 +1059,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes every stopped container on the whole server, also those Dokploy did not make.',
+			'Deletes every stopped container on the whole server, also those Dokploy did not make. When the router of Dokploy is stopped, Dokploy skips it and still says yes.',
 	},
 	'maintenance.cleanBuildCache': {
 		method: 'POST',
@@ -1156,7 +1159,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the role of a member. An admin can manage everything, other members too.',
+			'Changes the role of a member, and reads it again. An admin can manage everything, other members too.',
 	},
 	'schedules.create': {
 		method: 'POST',
@@ -1213,7 +1216,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Puts the application back to the version of an earlier deployment, at once. What the container kept outside of the mounts set in Dokploy is lost. Variables and settings go back with it for that run.',
+			'Puts the application back to the version of an earlier deployment, at once, with the variables, settings and number of copies it had then, so one that is stopped starts. What the container kept outside of the mounts set in Dokploy is lost. Dokploy leaves out files (mounts of the type file) and arguments: an app that has them is refused unless acceptMissing is true.',
 	},
 	'volumeBackups.list': {
 		method: 'GET',
@@ -1228,7 +1231,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Saves a schedule that copies a volume to a storage again and again. With turnOff the service stops each time.',
+			'Saves a schedule that copies a volume to a storage again and again. With turnOff the service stops each time. Backups that Dokploy saves but can never run are refused: turnOff for a database, and a database on a remote server.',
 	},
 	'volumeBackups.get': {
 		method: 'GET',

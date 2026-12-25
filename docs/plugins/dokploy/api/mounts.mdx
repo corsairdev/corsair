@@ -13,7 +13,7 @@ Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every ope
 
 `mounts.create`
 
-Gives a service a volume, a file or a folder of the server. It counts from the next deploy.
+Gives a service a volume, a file or a folder of the server. The file is written at once, the service gets the mount at its next deploy. The volumes of Dokploy itself are refused.
 
 **Risk:** `destructive`
 
@@ -62,7 +62,7 @@ await corsair.dokploy.api.mounts.create({
 
 `mounts.delete`
 
-Takes a mount away from the next deploy on. A file is deleted, a volume stays on the server with its data.
+Takes a mount away. A file is deleted on the server at once. A volume stays on the server with its data, but from the next deploy on the service comes up without it.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -141,7 +141,7 @@ await corsair.dokploy.api.mounts.list({ serviceType: 'application', serviceId: '
 
 `mounts.update`
 
-Changes a mount. Fields left out stay. It counts from the next deploy.
+Changes a mount. Fields left out stay. The text of a file changes at once, also for the running service, the rest at the next deploy. With a new path or volume the service comes up without its data.
 
 **Risk:** `destructive`
 
@@ -154,8 +154,8 @@ await corsair.dokploy.api.mounts.update({ mountId: 'm6Tj0FgUi4OcSa8HlDx2K', moun
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `mountId` | `string` | Yes | Mount, from mounts.list |
-| `mountPath` | `string` | No | New path in the container |
-| `volumeName` | `string` | No | New volume. The data of the old one is not copied |
+| `mountPath` | `string` | No | New path in the container. The service no longer finds its data at the old path |
+| `volumeName` | `string` | No | New volume. The data stays in the old one, so the service starts with what is in the new one |
 | `filePath` | `string` | No | New name of the file |
 | `content` | `string` | No | The whole new text of the file |
 

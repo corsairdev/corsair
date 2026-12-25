@@ -65,6 +65,8 @@ test.each([
 	'https://dokploy.example.org\\@evil.example',
 	'ftp://dokploy.example.org',
 	'https://',
+	'https://app.dokploy.com/dashboard',
+	'app.dokploy.com',
 ])('refuses the server address %s', (raw) => {
 	expect(() => server(raw)).toThrow('Invalid server URL');
 });
@@ -133,6 +135,21 @@ test('no secret of an application comes back', async () => {
 			},
 			composeFile: 'PW: hunter2',
 			additionalFlags: ['--pw=hunter2'],
+			args: ['--requirepass', 'hunter2', '--port', '80'],
+			healthCheckSwarm: {
+				Test: [
+					'CMD-SHELL',
+					'curl -H "Authorization: Bearer hunter2" http://localhost',
+				],
+				Retries: 3,
+			},
+			labelsSwarm: {
+				'traefik.http.middlewares.a.basicauth.users':
+					'kim:$apr1$abc$hunter2hunter2',
+			},
+			previewLabels: ['API_TOKEN=hunter2'],
+			dockerImage: 'acme/token-service:1.2',
+			title: 'uses token=hunter2',
 			previewBuildArgs: '',
 		}),
 	];
@@ -146,7 +163,9 @@ test('no secret of an application comes back', async () => {
 		buildSecrets: null,
 		additionalFlags: ['[hidden]'],
 		previewBuildArgs: [],
-		customGitUrl: 'https://git.example.org/a.git',
+		customGitUrl: 'https://[hidden]@git.example.org/a.git?token=[hidden]',
+		args: ['--requirepass', '[hidden]', '--port', '80'],
+		dockerImage: 'acme/token-service:1.2',
 		security: [{ username: 'kim', password: '[hidden]' }],
 		mounts: [{ filePath: 'a.conf', content: '[hidden]' }],
 		server: { sshKey: { publicKey: 'ssh-ed25519 AAAA' } },
@@ -170,6 +189,7 @@ test('of a notification only the host of its address comes back', async () => {
 				},
 			},
 			{ telegram: { botToken: 'hunter2', chatId: '5' } },
+			{ pushover: { userKey: 'hunter2', apiToken: 'hunter2' } },
 		]),
 	];
 	const list = await send(options, 'notifications.list', {});
@@ -178,6 +198,7 @@ test('of a notification only the host of its address comes back', async () => {
 		{ slack: { slackId: 's1', channel: '#a' } },
 		{ custom: { endpoint: 'https://h.example' } },
 		{ telegram: { chatId: '5' } },
+		{ pushover: { userKey: '[hidden]' } },
 	]);
 });
 
@@ -266,7 +287,7 @@ test('a secret of several words is hidden whole in the command of a container', 
 	];
 	expect(
 		await send(options, 'containers.get', { containerId: 'c1' }),
-	).toMatchObject({ command: 'sh -c run --token [hidden]' });
+	).toMatchObject({ command: 'sh -c run --token "[hidden]"' });
 	const { command } = Object(
 		await send(options, 'containers.get', { containerId: 'c1' }),
 	);
@@ -274,13 +295,13 @@ test('a secret of several words is hidden whole in the command of a container', 
 });
 
 test.each([
-	['PASSWORD="made\nup" ok', 'PASSWORD=[hidden] ok'],
-	["--token 'made\nup' ok", '--token [hidden] ok'],
+	['PASSWORD="made\nup" ok', 'PASSWORD="[hidden]" ok'],
+	["--token 'made\nup' ok", "--token '[hidden]' ok"],
 	[
 		`password${' '.repeat(40)}= made ok`,
 		`password${' '.repeat(40)}= [hidden] ok`,
 	],
-	['PASSWORD="made\nnext line', 'PASSWORD=[hidden]\nnext line'],
+	['PASSWORD="made\nnext line', 'PASSWORD="[hidden]'],
 ])('hides the whole value in %j', async (log, shown) => {
 	replies = [json(log)];
 	expect(
@@ -302,7 +323,7 @@ test('a hidden value is never saved', async () => {
 			command: 'run --token [hidden]',
 		}),
 	);
-	expect(error.message).toContain('cannot be saved');
+	expect(error.message).toContain('Nothing was changed');
 	expect(calls).toHaveLength(0);
 });
 
@@ -388,12 +409,28 @@ test.each([
 const none = { applications: [], compose: [], postgres: [] };
 test('deletes only a project without services', async () => {
 	const args = { projectId: 'p1' };
-	replies = [json({ ...args, environments: [none, none] }), json({ ...args })];
+	const admin = { role: 'admin' };
+	replies = [
+		json(admin),
+		json({ ...args, environments: [none, none] }),
+		json({ ...args }),
+	];
 	await send(options, 'projects.delete', args);
 	expect(paths()).toEqual([
+		'GET user.get',
 		'GET project.one?projectId=p1',
 		'POST project.remove',
 	]);
+
+	// Others get the project without the services they cannot see.
+	for (const reply of [{ role: 'member' }, {}, null]) {
+		calls = [];
+		replies = [json(reply)];
+		expect(
+			(await failure(send(options, 'projects.delete', args))).message,
+		).toContain('owner or admin');
+		expect(calls).toHaveLength(1);
+	}
 
 	for (const reply of [
 		{ ...args, environments: [none, { ...none, redis: [{ redisId: 'r1' }] }] },
@@ -403,10 +440,10 @@ test('deletes only a project without services', async () => {
 		null,
 	]) {
 		calls = [];
-		replies = [json(reply)];
+		replies = [json(admin), json(reply)];
 		const error = await failure(send(options, 'projects.delete', args));
 		expect(error.message).toMatch(/othing was|could not be read/);
-		expect(calls).toHaveLength(1);
+		expect(calls).toHaveLength(2);
 	}
 });
 
@@ -521,6 +558,7 @@ test.each([
 		{ volumeBackupId: 'v1', prefix: 'b/' },
 		{
 			volumeBackupId: 'v1',
+			serviceType: 'application',
 			name: 'n',
 			volumeName: 'vol',
 			prefix: 'a/',
@@ -636,6 +674,48 @@ test.each([
 		{ Name: '/main', Config: { Image: 'dokploy/dokploy' } },
 		'Dokploy itself',
 	],
+	[
+		'containers.start',
+		{ containerId: 'c1' },
+		{ Name: '/main', Config: { Image: 'docker.io/dokploy/dokploy:v0.32.0' } },
+		'Dokploy itself',
+	],
+	[
+		'containers.stop',
+		{ containerId: 'c1' },
+		{ Name: '/dokploy-traefik-previous', Config: { Image: 'traefik:v3' } },
+		'Dokploy itself',
+	],
+	[
+		'containers.stop',
+		{ containerId: 'c1' },
+		{ Name: '/dokploy-forward-auth', Config: { Image: 'x' } },
+		'Dokploy itself',
+	],
+	[
+		'compose.delete',
+		{ composeId: 'c1', deleteVolumes: true },
+		{ composeId: 'c1', composeType: 'stack' },
+		'volumes of a stack',
+	],
+	[
+		'volumeBackups.update',
+		{ volumeBackupId: 'v1', turnOff: true },
+		{ volumeBackupId: 'v1', serviceType: 'postgres', postgresId: 'p1' },
+		'would fail',
+	],
+	[
+		'volumeBackups.update',
+		{ volumeBackupId: 'v1', turnOff: true },
+		{ volumeBackupId: 'v1', serviceType: 'compose', serviceName: null },
+		'serviceName',
+	],
+	[
+		'volumeBackups.create',
+		{ serviceType: 'mysql', serviceId: 'm1', turnOff: false },
+		{ mysqlId: 'm1', serverId: 's1' },
+		'remote server',
+	],
 	['containers.stop', { containerId: 'c1' }, null, 'no such container'],
 ] as const)(
 	'%s leaves the server itself alone',
@@ -700,14 +780,13 @@ test.each([
 	},
 );
 
-test('a backup is done only when its last run says so', async () => {
+test('a backup is done only when the run it added says so', async () => {
+	const old = { status: 'done', deploymentId: 'd1' };
 	replies = [
 		json({ backupId: 'b1', databaseType: 'mysql' }),
+		json([old]),
 		json(true),
-		json([
-			{ status: 'done', deploymentId: 'd2' },
-			{ status: 'error', deploymentId: 'd1' },
-		]),
+		json([{ status: 'done', deploymentId: 'd2' }, old]),
 	];
 	expect(await send(options, 'backups.run', { backupId: 'b1' })).toEqual({
 		status: 'done',
@@ -715,18 +794,25 @@ test('a backup is done only when its last run says so', async () => {
 	});
 	expect(paths()).toEqual([
 		'GET backup.one?backupId=b1',
+		'GET deployment.allByType?id=b1&type=backup',
 		'POST backup.manualBackupMySql',
 		'GET deployment.allByType?id=b1&type=backup',
 	]);
 
-	for (const runs of [[{ status: 'error' }], [], null]) {
-		replies = [empty(), json(runs)];
+	// The last one is a run from before.
+	for (const runs of [
+		[{ status: 'error', deploymentId: 'd2' }, old],
+		[old],
+		[],
+		null,
+	]) {
+		replies = [json([old]), empty(), json(runs)];
 		const error = await failure(
 			send(options, 'volumeBackups.run', { volumeBackupId: 'v1' }),
 		);
 		expect(error.message).toContain('the backup');
 	}
-	replies = [json(false)];
+	replies = [json([]), json(false)];
 	expect(
 		(
 			await failure(
@@ -734,6 +820,294 @@ test('a backup is done only when its last run says so', async () => {
 			)
 		).message,
 	).toContain('did not work');
+	replies = [json(null)];
+	expect(
+		(
+			await failure(
+				send(options, 'volumeBackups.run', { volumeBackupId: 'v1' }),
+			)
+		).message,
+	).toContain('no backup was started');
+});
+
+const plain = {
+	environmentId: 'e1',
+	appName: 'web-1',
+	name: 'Web',
+	mounts: [{ type: 'volume', volumeName: 'web-1-data' }, { type: 'file' }],
+};
+const web = {
+	...plain,
+	applicationId: 'a1',
+	domains: [],
+	ports: [],
+	sourceType: 'docker',
+	autoDeploy: true,
+};
+const stack = {
+	...plain,
+	composeId: 'c1',
+	domains: [],
+	sourceType: 'raw',
+	command: '',
+};
+const file =
+	'services:\n  web:\n    image: nginx:1.29\n    command: /bin/run http://x/y\n    volumes:\n      - keep:/data\n      - ../files/a:/a\nvolumes:\n  keep: {}\n';
+const orders = { ...plain, postgresId: 'p1', externalPort: null };
+const copy = (type: string, id: string) => ({
+	sourceEnvironmentId: 'e1',
+	name: 'Copy',
+	selectedServices: [{ type, id }],
+});
+
+test('copies services that share nothing with the original', async () => {
+	const made = { environmentId: 'e9', name: 'production' };
+	const args = {
+		sourceEnvironmentId: 'e1',
+		name: 'Copy',
+		selectedServices: [
+			...copy('application', 'a1').selectedServices,
+			...copy('compose', 'c1').selectedServices,
+			...copy('postgres', 'p1').selectedServices,
+		],
+	};
+	expect(inputs['projects.duplicate'].safeParse(args).error).toBeUndefined();
+	replies = [
+		json(web),
+		json({ ...stack, composeFile: file }),
+		json(orders),
+		json(made),
+	];
+	expect(await send(options, 'projects.duplicate', args)).toEqual(made);
+	expect(paths()).toEqual([
+		'GET application.one?applicationId=a1',
+		'GET compose.one?composeId=c1',
+		'GET postgres.one?postgresId=p1',
+		'POST project.duplicate',
+	]);
+	expect(calls[3]?.body).toEqual({ ...args, includeServices: true });
+});
+
+test.each([
+	[
+		'application',
+		'a1',
+		{ ...web, domains: [{ host: 'a.example' }] },
+		'domains',
+	],
+	['application', 'a1', { ...web, domains: undefined }, 'domains'],
+	[
+		'application',
+		'a1',
+		{ ...web, ports: [{ publishedPort: 81 }] },
+		'published ports',
+	],
+	['application', 'a1', { ...web, sourceType: 'github' }, 'automatic deploys'],
+	[
+		'application',
+		'a1',
+		{
+			...web,
+			sourceType: 'github',
+			autoDeploy: false,
+			isPreviewDeploymentsActive: true,
+		},
+		'automatic deploys',
+	],
+	[
+		'application',
+		'a1',
+		{ ...web, mounts: [{ type: 'volume', volumeName: 'web-12' }] },
+		'the volume web-12',
+	],
+	[
+		'application',
+		'a1',
+		{ ...web, mounts: [{ type: 'bind', hostPath: '/srv' }] },
+		'a folder of the server',
+	],
+	['application', 'a1', { ...web, mounts: null }, 'a folder of the server'],
+	[
+		'application',
+		'a1',
+		{ ...web, environmentId: 'e2' },
+		'not in this environment',
+	],
+	['postgres', 'p1', { ...orders, externalPort: 5433 }, 'an external port'],
+	[
+		'postgres',
+		'p1',
+		{ ...orders, mounts: [{ type: 'volume', volumeName: 'shared' }] },
+		'the volume shared',
+	],
+	[
+		'compose',
+		'c1',
+		{ ...stack, composeFile: file, domains: [{ host: 'a.example' }] },
+		'domains',
+	],
+	[
+		'compose',
+		'c1',
+		{ ...stack, composeFile: file, command: 'compose -p shop up' },
+		'command of its own',
+	],
+	[
+		'compose',
+		'c1',
+		{ ...stack, sourceType: 'git', composeFile: '' },
+		'in a repository',
+	],
+	...[
+		'    ports: ["80:80"]',
+		"    'ports':\n      - 80:80",
+		'    network_mode: host',
+		'    volumes:\n      - /srv/a:/a',
+		'    volumes: ["/srv/a:/a"]',
+		'    volumes:\n      - ~/a:/a',
+		'    volumes:\n      - ../../x:/a',
+		'    volumes:\n      - ${DIR}/a:/a',
+		'    volumes:\n      - type: bind\n        source: /srv/a',
+		'    container_name: shop',
+		'volumes:\n  keep:\n    external: true',
+		'volumes:\n  keep:\n    name: shop',
+		'    labels:\n      - traefik.http.routers.a.rule=Host(`a.example`)',
+	].map((more) => [
+		'compose',
+		'c1',
+		{ ...stack, composeFile: `${file}${more}\n` },
+		'',
+	]),
+] as [string, string, Record<string, unknown>, string][])(
+	'does not copy %s %s with %j',
+	async (type, id, record, words) => {
+		replies = [json(record)];
+		const error = await failure(
+			send(options, 'projects.duplicate', copy(type, id)),
+		);
+		expect(error.message).toContain('nothing was copied');
+		expect(error.message).toContain(words);
+		expect(calls).toHaveLength(1);
+	},
+);
+
+test('deletes the volumes of a compose service, but not those of a stack', async () => {
+	for (const [composeType, deleteVolumes] of [
+		['docker-compose', true],
+		['stack', false],
+	] as const) {
+		calls = [];
+		replies = [
+			json({ composeId: 'c1', composeType }),
+			json({ composeId: 'c1' }),
+		];
+		await send(options, 'compose.delete', { composeId: 'c1', deleteVolumes });
+		expect(calls[1]).toMatchObject({
+			url: 'compose.delete',
+			body: { composeId: 'c1', deleteVolumes },
+		});
+	}
+});
+
+test('a rollback that leaves something out needs a yes', async () => {
+	const args = { applicationId: 'a1', rollbackId: 'b1' };
+	const list = [{ rollbackId: null }, { rollbackId: 'b1' }];
+	replies = [
+		json({ applicationId: 'a1', mounts: [{ type: 'volume' }], args: null }),
+		json(list),
+		empty(),
+	];
+	expect(await send(options, 'rollbacks.run', args)).toBeNull();
+	expect(calls[2]).toMatchObject({
+		url: 'rollback.rollback',
+		body: { rollbackId: 'b1' },
+	});
+
+	for (const [record, words] of [
+		[{ mounts: [{ type: 'file' }], args: [] }, 'type file'],
+		[{ mounts: [], args: ['--port'] }, 'arguments'],
+		[{}, 'type file'],
+	] as const) {
+		calls = [];
+		replies = [json({ applicationId: 'a1', ...record }), json(list)];
+		expect(
+			(await failure(send(options, 'rollbacks.run', args))).message,
+		).toContain(words);
+		expect(calls).toHaveLength(2);
+		replies = [json({ applicationId: 'a1', ...record }), json(list), empty()];
+		await send(options, 'rollbacks.run', { ...args, acceptMissing: true });
+	}
+	replies = [
+		json({ applicationId: 'a1', mounts: [], args: null }),
+		json([{ rollbackId: 'b2' }]),
+	];
+	expect(
+		(await failure(send(options, 'rollbacks.run', args))).message,
+	).toContain('no deployment with this rollbackId');
+});
+
+test('Redis does not get a command that leaves it without a password', async () => {
+	const args = { type: 'redis', databaseId: 'r1' };
+	for (const command of [
+		'redis-server --maxmemory 256mb',
+		'redis-server --requirepass',
+		'redis-server --requirepass --port 1',
+	])
+		expect(
+			(
+				await failure(
+					send(options, 'databases.setRunOptions', { ...args, command }),
+				)
+			).message,
+		).toContain('without a password');
+	expect(calls).toHaveLength(0);
+	for (const command of ['redis-server --requirepass made-up', null]) {
+		replies = [json({ redisId: 'r1' })];
+		await send(options, 'databases.setRunOptions', { ...args, command });
+	}
+});
+
+test('the volumes of Dokploy itself are not mounted', async () => {
+	for (const volumeName of ['dokploy', 'dokploy-postgres', 'dokploy-redis'])
+		for (const [id, more] of [
+			['mounts.create', { type: 'volume' }],
+			['mounts.update', { mountId: 'm1' }],
+		] as const)
+			expect(
+				(await failure(send(options, id, { ...more, volumeName }))).message,
+			).toContain('Dokploy itself');
+	expect(calls).toHaveLength(0);
+});
+
+test('a role counts only when the member has it', async () => {
+	const args = { memberId: 'm1', role: 'member' };
+	replies = [
+		json(true),
+		json([
+			{ id: 'm2', role: 'member' },
+			{ id: 'm1', role: 'member' },
+		]),
+	];
+	expect(await send(options, 'members.setRole', args)).toBe(true);
+	for (const list of [[{ id: 'm1', role: 'admin' }], [], null]) {
+		replies = [json(true), json(list)];
+		expect(
+			(await failure(send(options, 'members.setRole', args))).message,
+		).toContain('does not have this role');
+	}
+	replies = [
+		json({ status: 'pending', email: 'kim@example.org', role: 'admin' }),
+	];
+	expect(
+		(
+			await failure(
+				send(options, 'members.invite', {
+					email: 'kim@example.org',
+					role: 'member',
+				}),
+			)
+		).message,
+	).toContain('another role');
 });
 
 test('an answer of false is not a success', async () => {
@@ -870,16 +1244,29 @@ test.each([
 		{ mysqlId: 'm1', name: 'Shop', appName: 'db-1' },
 	],
 ] as const)('%s leaves a service that runs alone', async (id, args, record) => {
-	replies = [json({ ...record, applicationStatus: 'done' })];
-	expect(await send(options, id, args)).toEqual({ ...record, changed: false });
-	expect(calls).toHaveLength(1);
+	// The status in Dokploy says how the last deploy went, not whether the service runs.
 	replies = [
-		json({ ...record, applicationStatus: 'idle' }),
-		json({ ...record, applicationStatus: 'idle' }),
+		json({ ...record, applicationStatus: 'error' }),
+		json([{ state: 'shutdown' }, { state: 'running' }]),
 	];
-	// The state in the reply is the one from before the start.
+	expect(await send(options, id, args)).toEqual({ ...record, changed: false });
+	expect(calls).toHaveLength(2);
+	expect(calls[1]?.url).toBe(
+		`docker.getServiceContainersByAppName?appName=${record.appName}`,
+	);
+
+	replies = [
+		json({ ...record, applicationStatus: 'done' }),
+		json([{ state: 'shutdown' }]),
+		json({ ...record, applicationStatus: 'done' }),
+	];
 	expect(await send(options, id, args)).toEqual(record);
-	expect(calls).toHaveLength(3);
+	expect(calls).toHaveLength(5);
+
+	replies = [json(record), json({ message: 'x' }, 403)];
+	expect((await failure(send(options, id, args))).message).toContain(
+		'nothing was started',
+	);
 });
 
 test('a database change is done only when the reply shows that database', async () => {
@@ -1001,7 +1388,13 @@ test.each([
 		'volumeBackups.update',
 		{ volumeBackupId: 'v1', enabled: true },
 		[
-			{ volumeBackupId: 'v1', name: 'n', volumeName: 'data', ...times },
+			{
+				volumeBackupId: 'v1',
+				serviceType: 'application',
+				name: 'n',
+				volumeName: 'data',
+				...times,
+			},
 			{ volumeBackupId: 'v1' },
 		],
 		{ volumeBackupId: 'v1' },
@@ -1009,10 +1402,55 @@ test.each([
 	[
 		'backups.run',
 		{ backupId: 'b1' },
-		[{ backupId: 'b1', databaseType: 'mysql' }, true, runs],
+		[{ backupId: 'b1', databaseType: 'mysql' }, [], true, runs],
 		runs[0],
 	],
-	['volumeBackups.run', { volumeBackupId: 'v1' }, [null, runs], runs[0]],
+	['volumeBackups.run', { volumeBackupId: 'v1' }, [[], null, runs], runs[0]],
+	[
+		'volumeBackups.create',
+		{
+			serviceType: 'postgres',
+			serviceId: 'p1',
+			name: 'n',
+			volumeName: 'data',
+			prefix: '/',
+			cronExpression: '@daily',
+			destinationId: 'd1',
+			enabled: true,
+			turnOff: false,
+			keepLatestCount: 3,
+		},
+		[{ postgresId: 'p1', serverId: null }, { volumeBackupId: 'v1' }],
+		{ volumeBackupId: 'v1' },
+	],
+	[
+		'projects.duplicate',
+		{ sourceEnvironmentId: 'e1', name: 'Copy' },
+		[{ environmentId: 'e9' }],
+		{ environmentId: 'e9' },
+	],
+	[
+		'compose.delete',
+		{ composeId: 'c1', deleteVolumes: true },
+		[{ composeId: 'c1', composeType: 'docker-compose' }, { composeId: 'c1' }],
+		{ composeId: 'c1' },
+	],
+	[
+		'rollbacks.run',
+		{ applicationId: 'a1', rollbackId: 'b1' },
+		[
+			{ applicationId: 'a1', mounts: [], args: null },
+			[{ rollbackId: 'b1' }],
+			null,
+		],
+		null,
+	],
+	[
+		'members.setRole',
+		{ memberId: 'm1', role: 'admin' },
+		[true, [{ id: 'm1', role: 'admin' }]],
+		true,
+	],
 	[
 		'databases.restart',
 		{ type: 'mysql', databaseId: 'm1' },
@@ -1044,4 +1482,19 @@ test('hides secrets in a very long text without delay', async () => {
 	);
 	expect(Date.now() - started).toBeLessThan(3000);
 	expect(shown.endsWith('token=[hidden]')).toBe(true);
+});
+
+test('reads a very long part of a command without delay', async () => {
+	replies = [
+		json({
+			Id: 'c1',
+			Config: { Cmd: [`${'key'.repeat(16_000)}!`, '--password', 'made up'] },
+		}),
+	];
+	const started = Date.now();
+	const { command } = Object(
+		await send(options, 'containers.get', { containerId: 'c1' }),
+	);
+	expect(Date.now() - started).toBeLessThan(500);
+	expect(command.endsWith('--password [hidden]')).toBe(true);
 });

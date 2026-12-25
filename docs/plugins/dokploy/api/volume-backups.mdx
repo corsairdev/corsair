@@ -13,7 +13,7 @@ Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every ope
 
 `volumeBackups.create`
 
-Saves a schedule that copies a volume to a storage again and again. With turnOff the service stops each time.
+Saves a schedule that copies a volume to a storage again and again. With turnOff the service stops each time. Backups that Dokploy saves but can never run are refused: turnOff for a database, and a database on a remote server.
 
 **Risk:** `destructive`
 
@@ -40,12 +40,12 @@ await corsair.dokploy.api.volumeBackups.create({
 | `serviceId` | `string` | Yes | Id of that service |
 | `name` | `string` | Yes | Name |
 | `volumeName` | `string` | Yes | Volume to save, from mounts.list |
-| `serviceName` | `string` | No | Service in the compose file, for a compose service |
+| `serviceName` | `string` | No | Service in the compose file that turnOff stops, for a compose service |
 | `prefix` | `string` | Yes | Folder in the storage |
 | `cronExpression` | `string` | Yes | When it runs, in cron form |
 | `destinationId` | `string` | Yes | Storage for the files, from destinations.list |
 | `enabled` | `boolean` | Yes | false saves it without starting it |
-| `turnOff` | `boolean` | Yes | Stop the service while its volume is saved |
+| `turnOff` | `boolean` | Yes | Stop the service while its volume is saved. Works for applications, and for compose services with a serviceName. Refused for databases |
 | `keepLatestCount` | `number \| null` | Yes | How many files to keep. After each run older ones are deleted from the storage. null keeps all |
 
 
@@ -296,7 +296,7 @@ await corsair.dokploy.api.volumeBackups.update({ volumeBackupId: 'm6Tj0FgUi4OcSa
 | `cronExpression` | `string` | No | New times, in cron form |
 | `destinationId` | `string` | No | Storage for the files, from destinations.list |
 | `enabled` | `boolean` | No | false stops it without deleting it |
-| `turnOff` | `boolean` | No | Stop the service while its volume is saved |
+| `turnOff` | `boolean` | No | Stop the service while its volume is saved. Works for applications, and for compose services with a serviceName. Refused for databases |
 | `keepLatestCount` | `number \| null` | No | How many files to keep. After each run older ones are deleted from the storage. null keeps all |
 
 

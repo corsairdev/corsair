@@ -182,7 +182,7 @@ await corsair.dokploy.api.compose.createFromTemplate({ environmentId: '3vdVV3mK5
 
 `compose.delete`
 
-Deletes the compose service for good: its containers, files and deployment logs. With deleteVolumes its data goes too. Dokploy does not tell when a part of the clean-up fails: containers.list shows what still runs.
+Deletes the compose service for good: its containers, its folder with everything in ../files, and its deployment logs. Its Docker volumes go only with deleteVolumes. Dokploy does not tell when a part of the clean-up fails: containers.list shows what still runs.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -195,7 +195,7 @@ await corsair.dokploy.api.compose.delete({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B', d
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `composeId` | `string` | Yes | Compose service, from compose.search |
-| `deleteVolumes` | `boolean` | Yes | true deletes the data in its volumes too, false leaves the volumes on the server |
+| `deleteVolumes` | `boolean` | Yes | true deletes its Docker volumes with their data too, and is refused for a stack, whose volumes Dokploy never deletes. false leaves the Docker volumes on the server. The files next to the compose file, such as ../files, are deleted either way |
 
 
 
@@ -288,7 +288,7 @@ await corsair.dokploy.api.compose.delete({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B', d
   path?: string | number | null,
   serviceName?: string | number | null,
   domainType?: string | number | null,
-  uniqueConfigKey?: number | string | null,
+  uniqueConfigKey?: string | number | null,
   createdAt?: string | number | null,
   composeId?: string | number | null,
   certificateType?: string | number | null,
@@ -367,7 +367,6 @@ await corsair.dokploy.api.compose.get({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
 | `composeId` | `string \| number \| null` | No | — |
 | `name` | `string \| number \| null` | No | — |
 | `appName` | `string \| number \| null` | No | — |
-| `env` | `(string \| number)[] \| null` | No | — |
 | `composeFile` | `string \| number \| null` | No | — |
 | `refreshToken` | `string \| number \| null` | No | — |
 | `sourceType` | `string \| number \| null` | No | — |
@@ -390,7 +389,7 @@ await corsair.dokploy.api.compose.get({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
 | `createdAt` | `string \| number \| null` | No | — |
 | `serviceNetworks` | `JsonValue[] \| null` | No | — |
 | `environment` | `object \| null` | No | — |
-| `deployments` | `JsonValue[] \| null` | No | — |
+| `deployments` | `object[] \| null` | No | — |
 | `mounts` | `JsonValue[] \| null` | No | — |
 | `domains` | `JsonValue[] \| null` | No | — |
 | `backups` | `JsonValue[] \| null` | No | — |
@@ -412,13 +411,29 @@ await corsair.dokploy.api.compose.get({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
   project?: {
     projectId?: string | number | null,
     name?: string | number | null,
-    description?: string | number | null,
     createdAt?: string | number | null,
     organizationId?: string | number | null,
     env?: (string | number)[] | null,
     assignedTo?: string | number | null
   } | null
 } | null
+```
+</Accordion>
+
+<Accordion title="deployments full type">
+
+```text
+{
+  deploymentId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  logPath?: string | number | null,
+  composeId?: string | number | null,
+  createdAt?: string | number | null,
+  startedAt?: string | number | null,
+  finishedAt?: string | number | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -431,7 +446,7 @@ await corsair.dokploy.api.compose.get({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
 
 `compose.listServices`
 
-Lists the services in the compose file as it was fetched last.
+Lists the services in the compose file as it was fetched last. It does not fetch the repository again.
 
 **Risk:** `read`
 
@@ -444,7 +459,6 @@ await corsair.dokploy.api.compose.listServices({ composeId: 'p7Hs2KdQe8VfXu5JtNc
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `composeId` | `string` | Yes | Compose service, from compose.search |
-| `type` | `cache \| fetch` | No | cache reads the file as it was fetched last, fetch gets it from the repository again. Left out, cache |
 
 
 
@@ -578,7 +592,7 @@ await corsair.dokploy.api.compose.readFile({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' 
 
 `compose.readLogs`
 
-Reads the last lines one container of the compose service wrote, with any secret it wrote.
+Reads the last lines one container of the compose service wrote, without the secrets that can be recognised.
 
 **Risk:** `read`
 

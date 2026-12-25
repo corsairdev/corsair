@@ -132,7 +132,7 @@ await corsair.dokploy.api.applications.create({ name: 'shop', environmentId: '3v
 
 `applications.delete`
 
-Deletes the application for good: its container, code, routing, previews and deployment logs. Its domains stop working. Volumes stay on the server. Dokploy does not tell when a part of the clean-up fails: containers.list shows what still runs.
+Deletes the application for good: its container, code, files, routing, previews, schedules, volume backup schedules and deployment logs. Its domains stop working. Volumes stay on the server. Dokploy does not tell when a part of the clean-up fails: containers.list shows what still runs.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -439,7 +439,7 @@ await corsair.dokploy.api.applications.get({ applicationId: 'kQ3v9sLmZx0aTn4RwYb
   regex?: string | number | null,
   replacement?: string | number | null,
   permanent?: boolean | number | string | null,
-  uniqueConfigKey?: number | string | null,
+  uniqueConfigKey?: string | number | null,
   createdAt?: string | number | null,
   applicationId?: string | number | null
 }[] | null
@@ -554,7 +554,7 @@ await corsair.dokploy.api.applications.move({ applicationId: 'kQ3v9sLmZx0aTn4RwY
 
 `applications.readLogs`
 
-Reads the last lines the application wrote, with any secret it wrote.
+Reads the last lines the application wrote, without the secrets that can be recognised.
 
 **Risk:** `read`
 
@@ -850,7 +850,7 @@ await corsair.dokploy.api.applications.setRunOptions({ applicationId: 'kQ3v9sLmZ
 |------|------|----------|-------------|
 | `applicationId` | `string` | Yes | Application, from applications.search |
 | `replicas` | `number` | No | How many copies run. 0 runs none |
-| `command` | `string \| null` | No | Command to start with, in place of the one of the image. null uses the one of the image |
+| `command` | `string \| null` | No | Command to start with, in place of the entrypoint of the image. It is split at every space, and quotes do not count: put parts with spaces in args. null uses the one of the image |
 | `args` | `string[] \| null` | No | Arguments of the command. null means none |
 | `memoryLimit` | `string \| null` | No | Most memory it can use, in bytes as text. null means no limit |
 | `memoryReservation` | `string \| null` | No | Memory kept free for it, in bytes as text. null keeps none |
@@ -909,45 +909,12 @@ await corsair.dokploy.api.applications.setVariables({
 
 `applications.start`
 
-Starts a stopped application with one copy, also when it had more. One that runs stays as it is, and changed is false.
+Starts a stopped application with one copy, also when it had more. One that Docker already runs stays as it is, and changed is false.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.dokploy.api.applications.start({ applicationId: 'kQ3v9sLmZx0aTn4RwYb1C' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `applicationId` | `string` | Yes | Application, from applications.search |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `applicationId` | `string \| number` | Yes | — |
-| `name` | `string \| number \| null` | No | — |
-| `appName` | `string \| number \| null` | No | — |
-| `changed` | `boolean \| number \| string \| null` | No | — |
-
-
-
----
-
-## stop
-
-`applications.stop`
-
-Stops the application. People get an error until it is started. What the container kept outside of the mounts set in Dokploy is lost. Dokploy says yes also when Docker could not stop it: containers.listByService shows it.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.dokploy.api.applications.stop({ applicationId: 'kQ3v9sLmZx0aTn4RwYb1C' });
 ```
 
 **Input**
@@ -1012,6 +979,7 @@ await corsair.dokploy.api.applications.stop({ applicationId: 'kQ3v9sLmZx0aTn4RwY
 | `security` | `JsonValue[] \| null` | No | — |
 | `ports` | `object[] \| null` | No | — |
 | `previewDeployments` | `JsonValue[] \| null` | No | — |
+| `changed` | `boolean \| number \| string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="environment full type">
@@ -1083,6 +1051,161 @@ await corsair.dokploy.api.applications.stop({ applicationId: 'kQ3v9sLmZx0aTn4RwY
   protocol?: string | number | null,
   applicationId?: string | number | null
 }[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`applications.stop`
+
+Stops the application. People get an error until it is started. What the container kept outside of the mounts set in Dokploy is lost. Dokploy says yes also when Docker could not stop it: containers.listByService shows it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.applications.stop({ applicationId: 'kQ3v9sLmZx0aTn4RwYb1C' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | Application, from applications.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `previewPort` | `number \| string \| null` | No | — |
+| `previewHttps` | `boolean \| number \| string \| null` | No | — |
+| `previewPath` | `string \| number \| null` | No | — |
+| `previewCertificateType` | `string \| number \| null` | No | — |
+| `previewLimit` | `number \| string \| null` | No | — |
+| `previewForwardAuthEnabled` | `boolean \| number \| string \| null` | No | — |
+| `isPreviewDeploymentsActive` | `boolean \| number \| string \| null` | No | — |
+| `previewRequireCollaboratorPermissions` | `boolean \| number \| string \| null` | No | — |
+| `previewIsolatedVolumes` | `boolean \| number \| string \| null` | No | — |
+| `rollbackActive` | `boolean \| number \| string \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `refreshToken` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `cleanCache` | `boolean \| number \| string \| null` | No | — |
+| `buildPath` | `string \| number \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `autoDeploy` | `boolean \| number \| string \| null` | No | — |
+| `gitlabBuildPath` | `string \| number \| null` | No | — |
+| `giteaBuildPath` | `string \| number \| null` | No | — |
+| `bitbucketBuildPath` | `string \| number \| null` | No | — |
+| `azureDevopsBuildPath` | `string \| number \| null` | No | — |
+| `enableSubmodules` | `boolean \| number \| string \| null` | No | — |
+| `dockerfile` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `buildType` | `string \| number \| null` | No | — |
+| `railpackVersion` | `string \| number \| null` | No | — |
+| `herokuVersion` | `string \| number \| null` | No | — |
+| `createEnvFile` | `boolean \| number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `domains` | `JsonValue[] \| null` | No | — |
+| `deployments` | `object[] \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `redirects` | `JsonValue[] \| null` | No | — |
+| `security` | `JsonValue[] \| null` | No | — |
+| `ports` | `JsonValue[] \| null` | No | — |
+| `previewDeployments` | `JsonValue[] \| null` | No | — |
+| `args` | `(string \| number)[] \| null` | No | — |
+| `customGitUrl` | `string \| number \| null` | No | — |
+| `customGitBranch` | `string \| number \| null` | No | — |
+| `customGitBuildPath` | `string \| number \| null` | No | — |
+| `rollbackRegistryId` | `string \| number \| null` | No | — |
+| `rollbackRegistry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  environmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  env?: (string | number)[] | null,
+  projectId?: string | number | null,
+  assignedTo?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  project?: {
+    projectId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    organizationId?: string | number | null,
+    env?: (string | number)[] | null,
+    assignedTo?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deployments full type">
+
+```text
+{
+  deploymentId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  logPath?: string | number | null,
+  applicationId?: string | number | null,
+  createdAt?: string | number | null,
+  startedAt?: string | number | null,
+  finishedAt?: string | number | null,
+  rollbackId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  mountId?: string | number | null,
+  type?: string | number | null,
+  filePath?: string | number | null,
+  content?: string | number | null,
+  serviceType?: string | number | null,
+  mountPath?: string | number | null,
+  applicationId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rollbackRegistry full type">
+
+```text
+{
+  registryId?: string | number | null,
+  registryName?: string | number | null,
+  username?: string | number | null,
+  registryUrl?: string | number | null,
+  createdAt?: string | number | null,
+  registryType?: string | number | null,
+  organizationId?: string | number | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
