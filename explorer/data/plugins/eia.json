@@ -1,0 +1,1064 @@
+{
+  "id": "eia",
+  "displayName": "EIA Open Data",
+  "description": "Read U.S. energy statistics: electricity prices and generation, oil and gas prices, forecasts and hundreds of other data sets.",
+  "npmPackageName": "@corsair-dev/eia",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "EIA API key"
+      }
+    },
+    "check": {
+      "op": "datasets.browse",
+      "args": {
+        "route": "electricity"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "eia.api.datasets.browse",
+      "shortPath": "datasets.browse",
+      "description": "Look around the tree of data sets. A branch lists the routes below it. A data set lists its columns with their units, its filters (facets), its frequencies and its first and last period, which datasets.getData needs. endPeriod shows whether a data set is still updated.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "route",
+            "optional": true,
+            "type": "string | \"\"",
+            "description": "Route, such as electricity or electricity/retail-sales. Left out, the top of the tree comes back. Defaults to \"\"."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "routes",
+            "optional": true,
+            "type": "{ id: string, name?: string | null, description?: string | null }[] | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "{ id: string, description?: string | null, query?: string | null, format?: string | null }[] | null"
+          },
+          {
+            "key": "facets",
+            "optional": true,
+            "type": "{ id: string, description?: string | null }[] | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, { alias?: string | null, units?: string | null } | never[]> | never[] | null"
+          },
+          {
+            "key": "startPeriod",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "endPeriod",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "defaultDateFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "defaultFrequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eia.api.datasets.getData",
+      "shortPath": "datasets.getData",
+      "description": "Read rows of any data set. Look up its columns, filters and frequencies with datasets.browse first. Without filters, totals and their parts come together, such as a country and its states, so do not add the rows up.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "route",
+            "optional": false,
+            "type": "string",
+            "description": "Route of the data set, such as electricity/retail-sales."
+          },
+          {
+            "key": "columns",
+            "optional": false,
+            "type": "string[]",
+            "description": "Columns to return, such as price. Most data sets have one column named value."
+          },
+          {
+            "key": "facets",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Filters, as the ID of the facet and a list of its values. Capitals count, and a value that does not exist gives an empty list. datasets.listFacetValues has the values."
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string",
+            "description": "How often, such as annual, monthly, weekly, daily or hourly. The data set has a default. Needed with start or end."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "First period, in the form of the frequency: 2024 for annual, 2024-Q1 for quarterly, 2024-01 for monthly, 2024-01-15 for weekly and daily, 2024-01-15T00 for hourly."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Last period, in the same form."
+          },
+          {
+            "key": "newest_first",
+            "optional": true,
+            "type": "boolean",
+            "description": "Newest period first. This is the default."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows, up to 5000. The default is 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to skip, for the next page. `total` says how many there are."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ period: string | number }[]"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eia.api.datasets.listFacetValues",
+      "shortPath": "datasets.listFacetValues",
+      "description": "List the values that a filter of a data set takes, such as every sector or region.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "route",
+            "optional": false,
+            "type": "string",
+            "description": "Route of the data set, such as electricity/retail-sales."
+          },
+          {
+            "key": "facet",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the filter, from datasets.browse."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalFacets",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "facets",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, alias?: string | null }[]"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eia.api.electricity.listDemandBySubregion",
+      "shortPath": "electricity.listDemandBySubregion",
+      "description": "List the electricity demand of the parts of a grid operator, hour by hour, in megawatthours. Hours are in UTC.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operators",
+            "optional": true,
+            "type": "string[]",
+            "description": "Codes of grid operators, such as CISO."
+          },
+          {
+            "key": "subregions",
+            "optional": true,
+            "type": "string[]",
+            "description": "Codes of the parts, such as PGAE. Codes count capitals, and EIA answers one it does not know with an empty list."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "First period, in the form of the frequency: 2024 for annual, 2024-Q1 for quarterly, 2024-01 for monthly, 2024-01-15 for weekly and daily, 2024-01-15T00 for hourly."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Last period, in the same form."
+          },
+          {
+            "key": "newest_first",
+            "optional": true,
+            "type": "boolean",
+            "description": "Newest period first. This is the default."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows, up to 5000. The default is 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to skip, for the next page. `total` says how many there are."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ period: string | number }[]"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eia.api.electricity.listGenerationByFuel",
+      "shortPath": "electricity.listGenerationByFuel",
+      "description": "List how much electricity each grid operator made from each fuel, hour by hour, in megawatthours. Hours are in UTC. Grid operators, regions and the whole country (US48) come in one list, so name operators before you add rows up.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operators",
+            "optional": true,
+            "type": "string[]",
+            "description": "Codes of grid operators or regions, such as CISO, MIDA or US48. datasets.listFacetValues has them all. Codes count capitals, and EIA answers one it does not know with an empty list."
+          },
+          {
+            "key": "fuels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Codes of fuels: SUN solar, WND wind, WAT hydro, NUC nuclear, NG natural gas, COL coal, OIL petroleum, GEO geothermal, BAT batteries, PS pumped storage, OTH other. There are more: datasets.listFacetValues with route electricity/rto/fuel-type-data and facet fueltype has them all."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "First period, in the form of the frequency: 2024 for annual, 2024-Q1 for quarterly, 2024-01 for monthly, 2024-01-15 for weekly and daily, 2024-01-15T00 for hourly."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Last period, in the same form."
+          },
+          {
+            "key": "newest_first",
+            "optional": true,
+            "type": "boolean",
+            "description": "Newest period first. This is the default."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows, up to 5000. The default is 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to skip, for the next page. `total` says how many there are."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ period: string | number }[]"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eia.api.electricity.listRetailSales",
+      "shortPath": "electricity.listRetailSales",
+      "description": "List the price, revenue, sales and number of customers of electricity by state and sector. Without filters, states, groups of states, the whole country (US) and all sectors together (ALL) come in one list, so name states and sectors before you add rows up. Values come with their unit in the same row.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "states",
+            "optional": true,
+            "type": "string[]",
+            "description": "Two-letter codes of states, such as CO, US for the country, or a group of states such as MTN."
+          },
+          {
+            "key": "sectors",
+            "optional": true,
+            "type": "string[]",
+            "description": "RES residential, COM commercial, IND industrial, TRA transportation, OTH other or ALL."
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "(price | revenue | sales | customers)[]",
+            "description": "Only these columns. Defaults to [\"price\",\"revenue\",\"sales\",\"customers\"]."
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "monthly | quarterly | annual",
+            "description": "How often. The default is monthly."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "First period, in the form of the frequency: 2024 for annual, 2024-Q1 for quarterly, 2024-01 for monthly, 2024-01-15 for weekly and daily, 2024-01-15T00 for hourly."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Last period, in the same form."
+          },
+          {
+            "key": "newest_first",
+            "optional": true,
+            "type": "boolean",
+            "description": "Newest period first. This is the default."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows, up to 5000. The default is 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to skip, for the next page. `total` says how many there are."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ period: string | number }[]"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eia.api.international.list",
+      "shortPath": "international.list",
+      "description": "List energy statistics of countries. The same figure comes once for each unit, and groups of countries come together with countries, so name units and countries before you add rows up.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countries",
+            "optional": true,
+            "type": "string[]",
+            "description": "Codes of countries, such as ARE. Codes count capitals, and EIA answers one it does not know with an empty list."
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of products. 55 is crude oil and other liquids."
+          },
+          {
+            "key": "activities",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of activities, such as production or consumption."
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "string[]",
+            "description": "Codes of units. Values come in several units, so name one."
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "monthly | quarterly | annual",
+            "description": "How often. The default is annual."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "First period, in the form of the frequency: 2024 for annual, 2024-Q1 for quarterly, 2024-01 for monthly, 2024-01-15 for weekly and daily, 2024-01-15T00 for hourly."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Last period, in the same form."
+          },
+          {
+            "key": "newest_first",
+            "optional": true,
+            "type": "boolean",
+            "description": "Newest period first. This is the default."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows, up to 5000. The default is 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to skip, for the next page. `total` says how many there are."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ period: string | number }[]"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eia.api.naturalGas.listPrices",
+      "shortPath": "naturalGas.listPrices",
+      "description": "List the spot price of natural gas at Henry Hub, or past prices of futures contracts. EIA has no prices of futures after April 5, 2024. Only the spot price, series RNGWHHD, goes on. Values come with their unit in the same row.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "series",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of the series. RNGWHHD is the Henry Hub spot price and the default. RNGC1 to RNGC4 are futures contracts, which end on April 5, 2024: RNGC1 is the next one to expire, RNGC2 the one after it."
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "daily | weekly | monthly | annual",
+            "description": "How often. The default is daily."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "First period, in the form of the frequency: 2024 for annual, 2024-Q1 for quarterly, 2024-01 for monthly, 2024-01-15 for weekly and daily, 2024-01-15T00 for hourly."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Last period, in the same form."
+          },
+          {
+            "key": "newest_first",
+            "optional": true,
+            "type": "boolean",
+            "description": "Newest period first. This is the default."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows, up to 5000. The default is 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to skip, for the next page. `total` says how many there are."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ period: string | number }[]"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eia.api.outlook.listShortTerm",
+      "shortPath": "outlook.listShortTerm",
+      "description": "List the Short-Term Energy Outlook of EIA: past values and the forecast. Rows do not say which is which. Newest first starts with the last month of the forecast, up to two years ahead, so set end to the present month for past values. Values come with their unit in the same row.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "series",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of the series, such as PAPR_OPEC for the petroleum supply of OPEC. datasets.listFacetValues with route steo and facet seriesId has them all. Codes count capitals, and EIA answers one it does not know with an empty list."
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "monthly | quarterly | annual",
+            "description": "How often. The default is monthly."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "First period, in the form of the frequency: 2024 for annual, 2024-Q1 for quarterly, 2024-01 for monthly, 2024-01-15 for weekly and daily, 2024-01-15T00 for hourly."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Last period, in the same form."
+          },
+          {
+            "key": "newest_first",
+            "optional": true,
+            "type": "boolean",
+            "description": "Newest period first. This is the default."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows, up to 5000. The default is 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to skip, for the next page. `total` says how many there are."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ period: string | number }[]"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eia.api.petroleum.listSpotPrices",
+      "shortPath": "petroleum.listSpotPrices",
+      "description": "List spot prices of crude oil and fuels, such as WTI crude. Without series, all products come in one list. Values come with their unit in the same row.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "series",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of the series. RWTC is WTI crude at Cushing, RBRTE is Brent crude. datasets.listFacetValues has the rest. Codes count capitals, and EIA answers one it does not know with an empty list."
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "daily | weekly | monthly | annual",
+            "description": "How often. The default is daily."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "First period, in the form of the frequency: 2024 for annual, 2024-Q1 for quarterly, 2024-01 for monthly, 2024-01-15 for weekly and daily, 2024-01-15T00 for hourly."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Last period, in the same form."
+          },
+          {
+            "key": "newest_first",
+            "optional": true,
+            "type": "boolean",
+            "description": "Newest period first. This is the default."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows, up to 5000. The default is 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to skip, for the next page. `total` says how many there are."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ period: string | number }[]"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eia.api.series.get",
+      "shortPath": "series.get",
+      "description": "Read a series by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D, up to 5000 rows a page. The rows come in the order EIA gives them, so look at `period` for the newest. EIA warns that such an ID can return more or fewer rows than expected.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "series_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the series."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows a page, up to 5000. The default is 5000."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to skip, for the next page. `total` in the reply says how many rows there are."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ period: string | number }[]"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "apiVersion",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

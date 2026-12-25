@@ -1,0 +1,1107 @@
+{
+  "id": "fathomanalytics",
+  "displayName": "Fathom Analytics",
+  "description": "Website analytics with Fathom Analytics: read the traffic and event reports of your websites, and manage sites, milestones and event currencies.",
+  "npmPackageName": "@corsair-dev/fathomanalytics",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 19,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "analytics",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API token",
+        "placeholder": "From Settings > API"
+      }
+    },
+    "check": {
+      "op": "account.getToken"
+    }
+  },
+  "api": [
+    {
+      "path": "fathomanalytics.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the name and email address of the account the token belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.account.getToken",
+      "shortPath": "account.getToken",
+      "description": "Get the name, permissions and expiry date of the API token in use. The token itself is not in the reply.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "abilities",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "last_used_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.events.list",
+      "shortPath": "events.list",
+      "description": "List the events a site has tracked, by name, up to 1000 a page. currency is null when the event uses the default of the site.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the last item of a page, for the page after it."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the first item of a page, for the page before it, which comes in reverse order. Not together with starting_after."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | number | null, name?: string | number | null, currency?: string | number | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.events.resetCurrency",
+      "shortPath": "events.resetCurrency",
+      "description": "Remove the currency set for an event, so it has the default of the site again. The data of the event stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the event, as in events.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.events.setCurrency",
+      "shortPath": "events.setCurrency",
+      "description": "Set the currency for the values of an event. It can be set before the event is tracked for the first time.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the event, as in events.list."
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "dollar | pound | euro | yuan | peso | shekel | yen | won | hryvnia | franc | rupee | integer | none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.milestones.create",
+      "shortPath": "milestones.create",
+      "description": "Mark a date in the reports of a site.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the milestone."
+          },
+          {
+            "key": "milestone_date",
+            "optional": false,
+            "type": "string",
+            "description": "The day, such as 2024-01-15."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "milestone_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.milestones.delete",
+      "shortPath": "milestones.delete",
+      "description": "Delete a milestone. Fathom cannot undo this.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          },
+          {
+            "key": "milestone_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the milestone, from milestones.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.milestones.get",
+      "shortPath": "milestones.get",
+      "description": "Get one milestone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          },
+          {
+            "key": "milestone_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the milestone, from milestones.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "milestone_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.milestones.list",
+      "shortPath": "milestones.list",
+      "description": "List the milestones of a site, the dates marked in its reports. The oldest comes first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, 10 without it."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "The id of the last item of a page, for the page after it."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "The id of the first item of a page, for the page before it, which comes in reverse order. Not together with starting_after."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, object?: string | number | null, name?: string | number | null, milestone_date?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.milestones.update",
+      "shortPath": "milestones.update",
+      "description": "Change a milestone. Fathom needs both the name and the date, so give the one that stays as well.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          },
+          {
+            "key": "milestone_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the milestone, from milestones.list."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the milestone."
+          },
+          {
+            "key": "milestone_date",
+            "optional": false,
+            "type": "string",
+            "description": "The day, such as 2024-01-15."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "milestone_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.reports.currentVisitors",
+      "shortPath": "reports.currentVisitors",
+      "description": "Count the people on a site right now. detailed also gives the top 150 pages and the top 150 sources. Each call counts as a pageview of your plan. So do not ask again and again.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list."
+          },
+          {
+            "key": "detailed",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "{ hostname?: string | number | null, pathname?: string | number | null, total?: number | string | null }[] | null"
+          },
+          {
+            "key": "referrers",
+            "optional": true,
+            "type": "{ referrer_hostname?: string | number | null, referrer_pathname?: string | number | null, total?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.reports.events",
+      "shortPath": "reports.events",
+      "description": "Report how often an event happened on a site, in total or grouped by page, source, campaign, country, device or date. Numbers come as texts, and value is in cents. Each call counts as a pageview of your plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list."
+          },
+          {
+            "key": "entity_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the event, from events.list."
+          },
+          {
+            "key": "aggregates",
+            "optional": false,
+            "type": "(conversions | unique_conversions | value)[]",
+            "description": "What to count."
+          },
+          {
+            "key": "field_grouping",
+            "optional": true,
+            "type": "(hostname | pathname | entry_page | exit_page | referrer_hostname | referrer_pathname | referrer_source | ai_source | ref | utm_campaign | utm_source | utm_medium | utm_content | utm_term | browser | country_code | city | state | region | device_type | operating_system | keyword)[]",
+            "description": "One row for each value of these fields. With ai_source alone, visits that did not come from an AI tool are left out."
+          },
+          {
+            "key": "date_grouping",
+            "optional": true,
+            "type": "hour | day | month | year",
+            "description": "One row for each of these periods. hour needs date_from and works for up to 7 days."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string",
+            "description": "A field of the report and a direction, such as conversions:desc. With date_grouping also timestamp:asc."
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start. Without it, from the first visit on record. Such as 2026-04-01 15:31:00, in the timezone of the site."
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "End, now without it. Such as 2026-04-01 15:31:00, in the timezone of the site."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows, at most 1000. Without it, a report with field_grouping has 500, and one without field_grouping has them all. There are no further pages, so narrow the dates or filters when a report is full."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ property: domain | hostname | pathname | entry_page | exit_page | referrer_hostname | referrer_pathname | referrer_source | ai_source | ref | utm_campaign | utm_source | utm_medium | utm_content | utm_term | browser | country_code | city | state | region | device_type | operating_system, operator: is | is not | is like | is not like | matching | not matching, value: string }[]",
+            "description": "Conditions that rows have to meet."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string | number | null>[]"
+      }
+    },
+    {
+      "path": "fathomanalytics.api.reports.traffic",
+      "shortPath": "reports.traffic",
+      "description": "Report the visits of a site, in total or grouped by page, source, campaign, country, device or date. Numbers come as texts. visits and uniques are the same number, the unique visitors. Right for dates from March 2021. Each call counts as a pageview of your plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list."
+          },
+          {
+            "key": "aggregates",
+            "optional": false,
+            "type": "(visits | uniques | pageviews | avg_duration | bounce_rate)[]",
+            "description": "What to count."
+          },
+          {
+            "key": "field_grouping",
+            "optional": true,
+            "type": "(hostname | pathname | entry_page | exit_page | referrer_hostname | referrer_pathname | referrer_source | ai_source | ref | utm_campaign | utm_source | utm_medium | utm_content | utm_term | browser | country_code | city | state | region | device_type | operating_system | keyword)[]",
+            "description": "One row for each value of these fields. With ai_source alone, visits that did not come from an AI tool are left out."
+          },
+          {
+            "key": "date_grouping",
+            "optional": true,
+            "type": "hour | day | month | year",
+            "description": "One row for each of these periods. hour needs date_from and works for up to 7 days."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string",
+            "description": "A field of the report and a direction, such as pageviews:desc. With date_grouping also timestamp:asc."
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start. Without it, from the first visit on record. Such as 2026-04-01 15:31:00, in the timezone of the site."
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "End, now without it. Such as 2026-04-01 15:31:00, in the timezone of the site."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows, at most 1000. Without it, a report with field_grouping has 500, and one without field_grouping has them all. There are no further pages, so narrow the dates or filters when a report is full."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ property: domain | hostname | pathname | entry_page | exit_page | referrer_hostname | referrer_pathname | referrer_source | ai_source | ref | utm_campaign | utm_source | utm_medium | utm_content | utm_term | browser | country_code | city | state | region | device_type | operating_system, operator: is | is not | is like | is not like | matching | not matching, value: string }[]",
+            "description": "Conditions that rows have to meet."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string | number | null>[]"
+      }
+    },
+    {
+      "path": "fathomanalytics.api.sites.create",
+      "shortPath": "sites.create",
+      "description": "Create a site. Its dashboard is private to the account, see sites.setSharing. Without a timezone it gets the one of the account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the site. It does not have to match its address."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Timezone of its reports, such as America/New_York."
+          },
+          {
+            "key": "multi_domain",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the site tracks several domains. true needs multi_domain_option."
+          },
+          {
+            "key": "multi_domain_option",
+            "optional": true,
+            "type": "combined | separate",
+            "description": "Whether reports show all domains together or each one by itself."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sharing",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.sites.delete",
+      "shortPath": "sites.delete",
+      "description": "Delete a site. Fathom cannot undo this, and the site id in your tracking code stops working. It needs a token with full access.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.sites.get",
+      "shortPath": "sites.get",
+      "description": "Get one site.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sharing",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.sites.list",
+      "shortPath": "sites.list",
+      "description": "List the sites of the account, oldest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, 10 without it."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "The id of the last item of a page, for the page after it."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "The id of the first item of a page, for the page before it, which comes in reverse order. Not together with starting_after."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, object?: string | number | null, name?: string | number | null, sharing?: string | number | null, created_at?: string | number | null, timezone?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.sites.setSharing",
+      "shortPath": "sites.setSharing",
+      "description": "Set who can see the dashboard of a site: only the account (none), anyone with the password (private) or everyone (public).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          },
+          {
+            "key": "sharing",
+            "optional": false,
+            "type": "none | private | public"
+          },
+          {
+            "key": "share_password",
+            "optional": true,
+            "type": "string",
+            "description": "Password for the dashboard. private needs it, and it replaces the one before. Fathom does not say whether it stays stored after none or public."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sharing",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fathomanalytics.api.sites.update",
+      "shortPath": "sites.update",
+      "description": "Change the name, the timezone or the domains of a site. What is not given stays. A new timezone moves the hours and days in its reports.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the site, from sites.list. It is the one in your tracking code."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the site. It does not have to match its address."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Timezone of its reports, such as America/New_York."
+          },
+          {
+            "key": "multi_domain",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the site tracks several domains. true needs multi_domain_option."
+          },
+          {
+            "key": "multi_domain_option",
+            "optional": true,
+            "type": "combined | separate",
+            "description": "Whether reports show all domains together or each one by itself."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sharing",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
