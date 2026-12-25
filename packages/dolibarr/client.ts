@@ -26,6 +26,10 @@ const REASONS: readonly [RegExp, string][] = [
 		'the record is no draft any more',
 	],
 	[
+		/only a validated|only canceled/i,
+		'the state of the record does not allow this',
+	],
+	[
 		/payment higher|higher than remain/i,
 		'the payment is higher than what is left to pay',
 	],
@@ -150,6 +154,92 @@ const given = (values: Loose) =>
 		Object.entries(values).filter(([, value]) => value !== undefined),
 	);
 
+/** The states a record is in once each change is made, by the numbers Dolibarr has for them. */
+const DONE: Partial<Record<Id, readonly number[]>> = {
+	'proposals.validate': [1],
+	'proposals.setToDraft': [0],
+	'proposals.setInvoiced': [4],
+	'orders.validate': [1],
+	'orders.setToDraft': [0],
+	'orders.reopen': [1],
+	'orders.close': [3],
+	'orders.setInvoiced': [1],
+	'invoices.validate': [1],
+	'invoices.setToDraft': [0],
+	'invoices.markPaid': [2],
+	'invoices.markUnpaid': [1],
+	'supplierInvoices.validate': [1],
+	'supplierInvoices.setToDraft': [0],
+	'supplierInvoices.markPaid': [2],
+	'supplierInvoices.markUnpaid': [1],
+	// Some servers approve an order along with it.
+	'supplierOrders.validate': [1, 2],
+	// One that needs two approvals stays validated after the first.
+	'supplierOrders.approve': [1, 2],
+	'supplierOrders.markOrdered': [3],
+	'shipments.validate': [1],
+	'shipments.close': [2],
+	'contracts.validate': [1],
+	'interventions.validate': [1],
+	'interventions.setToDraft': [0],
+	'interventions.close': [3],
+	'projects.validate': [1],
+	'expenseReports.validate': [2],
+	'expenseReports.approve': [5],
+	'expenseReports.refuse': [99],
+	'expenseReports.setToDraft': [0],
+	'expenseReports.cancel': [4],
+	'expenseReports.markPaid': [6],
+	'leave.validate': [2],
+	'leave.approve': [3],
+	'leave.refuse': [5],
+	'leave.cancel': [4],
+	'leave.reopen': [2],
+	'articles.validate': [1],
+	'articles.cancel': [9],
+};
+
+const goalOf = (id: Id, args: Loose) =>
+	id === 'proposals.close' ? [args.outcome === 'signed' ? 2 : 3] : DONE[id];
+
+/** The state of a record as far as a change is about it. */
+function stateOf(id: Id, record: unknown) {
+	const { status, statut, billed } = Object(record);
+	return id === 'orders.setInvoiced' ? billed : (status ?? statut);
+}
+
+/**
+ * Dolibarr says "nothing done" both when a record is as asked for and when its state does not
+ * allow the change, and it sometimes says that all went well when nothing changed.
+ */
+function checked(ask: Ask, id: Id, args: Loose): Ask {
+	const goal = goalOf(id, args);
+	return async (name, route, values) => {
+		const reply = await ask(name, route, values);
+		if (route.gives !== 'change' || !goal) {
+			if (reply === SAME) throw unchanged(id);
+			return reply;
+		}
+		if (reply === false) throw unchanged(id);
+		const seen = stateOf(id, reply);
+		const read = () =>
+			look(ask, id, routes[`${id.split('.')[0]}.get` as Id].path, args);
+		const state =
+			seen ??
+			stateOf(
+				id,
+				// The change was made, so a user who may not read the record gets no error for it.
+				await (reply === SAME ? read() : read().catch(() => undefined)),
+			);
+		const reached = goal.some((one) => same(one, state));
+		if (reply === SAME ? !reached : !reached && state !== undefined)
+			throw unchanged(id);
+		return seen === undefined && reply !== SAME && id !== 'orders.setInvoiced'
+			? { ...Object(reply), status: state }
+			: reply;
+	};
+}
+
 // ---- What a reply becomes --------------------------------------------------
 
 function created(id: Id, reply: unknown) {
@@ -163,15 +253,15 @@ function created(id: Id, reply: unknown) {
 }
 
 function changed(id: Id, route: Route, reply: unknown) {
-	if (reply === SAME) {
-		if (route.gives === 'change') return { changed: false };
-		throw unchanged(id);
-	}
+	// Only gets here when the record is as asked for already.
+	if (reply === SAME) return { changed: false };
 	if (reply === false) throw unchanged(id);
 	if (route.gives !== 'change') return { changed: true };
 	const { ref, status, statut, success } = Object(reply);
 	// Such as "Order validated (Ref=CO2612-0001)".
-	const named = /\(Ref=([^)]+)\)/.exec(String(Object(success).message))?.[1];
+	const named = /\(Ref=(\(PROV\d+\)|[^)]+)\)/.exec(
+		String(Object(success).message),
+	)?.[1];
 	const state = Number(status ?? statut ?? Number.NaN);
 	return given({
 		changed: true,
@@ -204,7 +294,7 @@ function finish(id: Id, route: Route, reply: unknown): unknown {
 		case 'id':
 			return created(id, reply);
 		case 'record':
-			if (reply === false || reply === SAME) throw unchanged(id);
+			if (reply === false) throw unchanged(id);
 			return tidy(route.kind ?? 'dictionary', reply);
 		default:
 			return changed(id, route, reply);
@@ -622,7 +712,36 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 			: [];
 		return finish(id, route, { ...report, lines });
 	},
+	// Dolibarr insists on this field, and takes 0 for none.
+	'interventions.create': (ask, args, id) =>
+		plain(ask, { ...args, fk_project: args.fk_project ?? 0 }, id),
 	'supplierOrders.create': (ask, args, id) => plain(ask, inOrder(args), id),
+	'supplierOrders.update': async (ask, args, id) => {
+		// Dolibarr does not read this field, and empties it when it is not sent.
+		if (args.ref_ext === undefined) {
+			const held = await look(
+				ask,
+				id,
+				'/supplierorders',
+				{
+					sqlfilters: `(t.rowid:=:${args.id}) and (t.ref_ext:!=:'')`,
+					limit: 1,
+				},
+				['sqlfilters', 'limit'],
+			);
+			if (!Array.isArray(held))
+				throw new Error(
+					`Dolibarr ${id}: the server did not say if ref_ext is in use. Nothing was changed.`,
+				);
+			if (held.length)
+				throw refusal(
+					id,
+					409,
+					'this order has a reference of another system, ref_ext, which Dolibarr does not show and would empty. Give ref_ext, or null to empty it. Nothing was changed',
+				);
+		}
+		return plain(ask, args, id);
+	},
 	// Dolibarr asks for the state, and a new article is always a draft.
 	'articles.create': (ask, args, id) => plain(ask, { ...args, status: 0 }, id),
 	'categories.create': (ask, args, id) =>
@@ -752,10 +871,17 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 		const { paymentid, date, close, ...rest } = args;
 		// Dolibarr books more than is left to pay without a word, so that is checked here.
 		const invoice = Object(await look(ask, id, '/supplierinvoices/{id}', args));
-		const paid = rowsOf(
-			await look(ask, id, '/supplierinvoices/{id}/payments', args),
-		).reduce((sum, one) => sum + Number(one.amount), 0);
-		const left = Number(invoice.total_ttc) - paid;
+		const booked = await look(ask, id, '/supplierinvoices/{id}/payments', args);
+		const left = Array.isArray(booked)
+			? booked.reduce(
+					(rest, one) => rest - Number(Object(one).amount ?? Number.NaN),
+					Number(invoice.total_ttc ?? Number.NaN),
+				)
+			: Number.NaN;
+		if (!Number.isFinite(left))
+			throw new Error(
+				`Dolibarr ${id}: the server did not say what is left to pay. Nothing was changed.`,
+			);
 		if (Number(args.amount) > left + 0.005)
 			throw refusal(
 				id,
@@ -767,7 +893,7 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 		const version = String(Object(status.success).dolibarr_version);
 		if (
 			Number(args.amount) < Number(invoice.total_ttc) - 0.005 &&
-			(Number.parseInt(version, 10) < 24 || version === '24.0.0')
+			(!(Number.parseInt(version, 10) >= 24) || version === '24.0.0')
 		)
 			throw refusal(
 				id,
@@ -1038,7 +1164,11 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 				overwriteifexists: 0,
 			},
 		);
-		return { name: String(name) };
+		if (typeof name !== 'string' || !name)
+			throw new Error(
+				`Dolibarr ${id}: the server did not say that the file was saved. Check the outcome before retrying.`,
+			);
+		return { name };
 	},
 	'documents.buildPdf': async (ask, args, id) => {
 		const { path, pdf } = filesOf(args.record);
@@ -1069,7 +1199,7 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 const MAX_UPLOAD = 10 * MB;
 
 export async function send(resolved: string, id: Id, args: Loose) {
-	const ask = connect(resolved);
+	const ask = checked(connect(resolved), id, args);
 	const route: Route = routes[id];
 	const own = SPECIAL[id];
 	if (own) return own(ask, args, id);

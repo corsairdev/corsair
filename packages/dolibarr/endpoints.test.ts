@@ -476,7 +476,7 @@ const LISTS: readonly Id[] = [
 	'documents.list',
 	'articles.list',
 ];
-// Checked in their own test file.
+// Their calls are checked in client.test.ts.
 const UNSENT: readonly string[] = [
 	'setup.getVersion',
 	'setup.listModules',
@@ -507,6 +507,7 @@ const UNSENT: readonly string[] = [
 	'supplierInvoices.deleteLine',
 	'supplierInvoices.addPayment',
 	'supplierOrders.create',
+	'supplierOrders.update',
 	'supplierOrders.markOrdered',
 	'supplierOrders.receive',
 	'shipments.create',
@@ -514,6 +515,7 @@ const UNSENT: readonly string[] = [
 	'contracts.deleteLine',
 	'contracts.activateLine',
 	'contracts.deactivateLine',
+	'interventions.create',
 	'interventions.updateLine',
 	'interventions.deleteLine',
 	'tasks.addTime',

@@ -293,7 +293,7 @@ export async function run(
 	const file = route.reply === 'file';
 	let bytes: Buffer;
 	try {
-		bytes = await read(response, (file ? 20 : 25) * MB);
+		bytes = await read(response, (file ? 20 : 28) * MB);
 	} catch (error) {
 		throw new Error(
 			`Dolibarr ${id}: ${error instanceof TooLarge ? 'the answer is too large to read' : 'the answer broke off'}.${warning}`,

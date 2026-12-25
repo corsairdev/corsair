@@ -1018,7 +1018,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('user')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment",
 			),
 		sort: names('user').optional().describe('Field to sort by'),
 		order: z
@@ -1047,7 +1047,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('group')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment",
 			),
 		sort: names('group').optional().describe('Field to sort by'),
 		order: z
@@ -1153,7 +1153,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('thirdparty')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. client: 0 no customer, 1 customer, 2 prospect, 3 both',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. client: 0 no customer, 1 customer, 2 prospect, 3 both",
 			),
 		sort: names('thirdparty').optional().describe('Field to sort by'),
 		order: z
@@ -1181,8 +1181,7 @@ export const dolibarrEndpointInputSchemas = {
 		name: z.string().min(1).describe('Name'),
 		name_alias: z.string().optional().describe('Other name, such as a brand'),
 		client: z
-			.number()
-			.int()
+			.literal([0, 1, 2, 3])
 			.optional()
 			.describe(
 				'0 no customer, 1 customer, 2 prospect, 3 customer and prospect',
@@ -1291,8 +1290,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Other name, such as a brand. null empties it'),
 			client: z
-				.number()
-				.int()
+				.literal([0, 1, 2, 3])
 				.optional()
 				.describe(
 					'0 no customer, 1 customer, 2 prospect, 3 customer and prospect',
@@ -1499,7 +1497,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('contact')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment",
 			),
 		sort: names('contact').optional().describe('Field to sort by'),
 		order: z
@@ -1686,7 +1684,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('product')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. type: 0 product, 1 service. status: for sale',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. type: 0 product, 1 service. status: for sale",
 			),
 		sort: names('product').optional().describe('Field to sort by'),
 		order: z
@@ -1751,15 +1749,13 @@ export const dolibarrEndpointInputSchemas = {
 				),
 			weight: z.number().min(0).optional().describe('Weight, in weight_units'),
 			weight_units: z
-				.number()
-				.int()
+				.literal([3, 0, -3, -6, 98, 99])
 				.optional()
 				.describe(
 					'Unit of the weight: 3 tonnes, 0 kilograms, -3 grams, -6 milligrams, 98 ounces, 99 pounds',
 				),
 			finished: z
-				.number()
-				.int()
+				.literal([0, 1])
 				.optional()
 				.describe('0 raw material, 1 finished product'),
 			duration_value: z
@@ -1792,7 +1788,7 @@ export const dolibarrEndpointInputSchemas = {
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 				),
-			type: z.number().int().describe('0 product, 1 service'),
+			type: z.literal([0, 1]).describe('0 product, 1 service'),
 		})
 		.refine(
 			(value) =>
@@ -1879,15 +1875,13 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Weight, in weight_units. null empties it'),
 			weight_units: z
-				.number()
-				.int()
+				.literal([3, 0, -3, -6, 98, 99])
 				.optional()
 				.describe(
 					'Unit of the weight: 3 tonnes, 0 kilograms, -3 grams, -6 milligrams, 98 ounces, 99 pounds',
 				),
 			finished: z
-				.number()
-				.int()
+				.literal([0, 1])
 				.optional()
 				.describe('0 raw material, 1 finished product'),
 			duration_value: z
@@ -1930,7 +1924,7 @@ export const dolibarrEndpointInputSchemas = {
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 				),
-			type: z.number().int().optional().describe('0 product, 1 service'),
+			type: z.literal([0, 1]).optional().describe('0 product, 1 service'),
 		})
 		.refine(
 			({ id: _0, ...rest }) =>
@@ -2009,7 +2003,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('warehouse')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 closed, 1 open, 2 open inside the company only',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 closed, 1 open, 2 open inside the company only",
 			),
 		sort: names('warehouse').optional().describe('Field to sort by'),
 		order: z
@@ -2046,8 +2040,7 @@ export const dolibarrEndpointInputSchemas = {
 		phone: z.string().optional().describe('Phone number. Spaces are removed'),
 		fax: z.string().optional().describe('Fax number'),
 		status: z
-			.number()
-			.int()
+			.literal([0, 1, 2])
 			.optional()
 			.describe(
 				'0 closed, 1 open for everything, 2 open for moves inside the company only. A new one is open unless you say so',
@@ -2111,8 +2104,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Fax number. null empties it'),
 			status: z
-				.number()
-				.int()
+				.literal([0, 1, 2])
 				.optional()
 				.describe(
 					'0 closed, 1 open for everything, 2 open for moves inside the company only. A new one is open unless you say so',
@@ -2159,7 +2151,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('stockMovement')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. qty: negative for goods going out',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. qty: negative for goods going out",
 			),
 		sort: names('stockMovement').optional().describe('Field to sort by'),
 		order: z
@@ -2206,7 +2198,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('proposal')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 signed, 3 refused, 4 invoiced',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 signed, 3 refused, 4 invoiced",
 			),
 		sort: names('proposal').optional().describe('Field to sort by'),
 		order: z
@@ -2306,8 +2298,7 @@ export const dolibarrEndpointInputSchemas = {
 						.optional()
 						.describe('Discount in percent'),
 					product_type: z
-						.number()
-						.int()
+						.literal([0, 1])
 						.optional()
 						.describe(
 							'For a line without a product: 0 goods, 1 service. Left out, 0',
@@ -2448,8 +2439,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Discount in percent'),
 			product_type: z
-				.number()
-				.int()
+				.literal([0, 1])
 				.optional()
 				.describe(
 					'For a line without a product: 0 goods, 1 service. Left out, 0',
@@ -2559,7 +2549,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('order')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: -1 cancelled, 0 draft, 1 validated, 2 being shipped, 3 delivered',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: -1 cancelled, 0 draft, 1 validated, 2 being shipped, 3 delivered",
 			),
 		sort: names('order').optional().describe('Field to sort by'),
 		order: z
@@ -2665,8 +2655,7 @@ export const dolibarrEndpointInputSchemas = {
 						.optional()
 						.describe('Discount in percent'),
 					product_type: z
-						.number()
-						.int()
+						.literal([0, 1])
 						.optional()
 						.describe(
 							'For a line without a product: 0 goods, 1 service. Left out, 0',
@@ -2814,8 +2803,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Discount in percent'),
 			product_type: z
-				.number()
-				.int()
+				.literal([0, 1])
 				.optional()
 				.describe(
 					'For a line without a product: 0 goods, 1 service. Left out, 0',
@@ -2932,7 +2920,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('invoice')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 closed, 3 abandoned. paye: paid. type: 0 standard, 1 replacement, 2 credit note, 3 deposit, 5 progress invoice',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 closed, 3 abandoned. paye: paid. type: 0 standard, 1 replacement, 2 credit note, 3 deposit, 5 progress invoice",
 			),
 		sort: names('invoice').optional().describe('Field to sort by'),
 		order: z
@@ -2959,8 +2947,7 @@ export const dolibarrEndpointInputSchemas = {
 		),
 		date: z.iso.date().describe('Day of the invoice'),
 		type: z
-			.number()
-			.int()
+			.literal([0, 3])
 			.optional()
 			.describe('0 standard, 3 deposit. Left out, 0'),
 		date_lim_reglement: z.iso
@@ -3027,8 +3014,7 @@ export const dolibarrEndpointInputSchemas = {
 						.optional()
 						.describe('Discount in percent'),
 					product_type: z
-						.number()
-						.int()
+						.literal([0, 1])
 						.optional()
 						.describe(
 							'For a line without a product: 0 goods, 1 service. Left out, 0',
@@ -3070,7 +3056,7 @@ export const dolibarrEndpointInputSchemas = {
 				.date()
 				.optional()
 				.describe(
-					'Day it is due. Left out, Dolibarr works it out from the payment terms',
+					'Day it is due. Left out, it stays, unless the payment terms change',
 				),
 			date_pointoftax: z.iso
 				.date()
@@ -3150,8 +3136,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Discount in percent'),
 			product_type: z
-				.number()
-				.int()
+				.literal([0, 1])
 				.optional()
 				.describe(
 					'For a line without a product: 0 goods, 1 service. Left out, 0',
@@ -3310,7 +3295,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('supplierInvoice')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 closed, 3 abandoned. paye: paid',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 closed, 3 abandoned. paye: paid",
 			),
 		sort: names('supplierInvoice').optional().describe('Field to sort by'),
 		order: z
@@ -3385,8 +3370,7 @@ export const dolibarrEndpointInputSchemas = {
 						.optional()
 						.describe('Discount in percent'),
 					product_type: z
-						.number()
-						.int()
+						.literal([0, 1])
 						.optional()
 						.describe(
 							'For a line without a product: 0 goods, 1 service. Left out, 0',
@@ -3503,8 +3487,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Discount in percent'),
 			product_type: z
-				.number()
-				.int()
+				.literal([0, 1])
 				.optional()
 				.describe(
 					'For a line without a product: 0 goods, 1 service. Left out, 0',
@@ -3649,7 +3632,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('supplierOrder')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 approved, 3 ordered, 4 partly received, 5 received, 6 and 7 cancelled, 9 refused',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 approved, 3 ordered, 4 partly received, 5 received, 6 and 7 cancelled, 9 refused",
 			),
 		sort: names('supplierOrder').optional().describe('Field to sort by'),
 		order: z
@@ -3727,8 +3710,7 @@ export const dolibarrEndpointInputSchemas = {
 						.optional()
 						.describe('Discount in percent'),
 					product_type: z
-						.number()
-						.int()
+						.literal([0, 1])
 						.optional()
 						.describe(
 							'For a line without a product: 0 goods, 1 service. Left out, 0',
@@ -3809,6 +3791,11 @@ export const dolibarrEndpointInputSchemas = {
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 				),
+			ref_ext: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Reference in another system. null empties it'),
 		})
 		.refine(
 			({ id: _0, ...rest }) =>
@@ -3840,8 +3827,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Discount in percent'),
 			product_type: z
-				.number()
-				.int()
+				.literal([0, 1])
 				.optional()
 				.describe(
 					'For a line without a product: 0 goods, 1 service. Left out, 0',
@@ -3940,7 +3926,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('shipment')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: -1 cancelled, 0 draft, 1 validated, 2 closed, 3 on its way',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: -1 cancelled, 0 draft, 1 validated, 2 closed, 3 on its way",
 			),
 		sort: names('shipment').optional().describe('Field to sort by'),
 		order: z
@@ -3998,8 +3984,7 @@ export const dolibarrEndpointInputSchemas = {
 			.optional()
 			.describe('Weight, in weight_units'),
 		weight_units: z
-			.number()
-			.int()
+			.literal([3, 0, -3, -6, 98, 99])
 			.optional()
 			.describe(
 				'Unit of the weight: 3 tonnes, 0 kilograms, -3 grams, -6 milligrams, 98 ounces, 99 pounds',
@@ -4008,8 +3993,7 @@ export const dolibarrEndpointInputSchemas = {
 		trueWidth: z.number().min(0).optional().describe('Width, in size_units'),
 		trueDepth: z.number().min(0).optional().describe('Depth, in size_units'),
 		size_units: z
-			.number()
-			.int()
+			.literal([0, -1, -2, -3, 98, 99])
 			.optional()
 			.describe(
 				'Unit of the sizes: 0 metres, -1 decimetres, -2 centimetres, -3 millimetres, 98 feet, 99 inches',
@@ -4062,8 +4046,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Weight, in weight_units. null empties it'),
 			weight_units: z
-				.number()
-				.int()
+				.literal([3, 0, -3, -6, 98, 99])
 				.optional()
 				.describe(
 					'Unit of the weight: 3 tonnes, 0 kilograms, -3 grams, -6 milligrams, 98 ounces, 99 pounds',
@@ -4087,8 +4070,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Depth, in size_units. null empties it'),
 			size_units: z
-				.number()
-				.int()
+				.literal([0, -1, -2, -3, 98, 99])
 				.optional()
 				.describe(
 					'Unit of the sizes: 0 metres, -1 decimetres, -2 centimetres, -3 millimetres, 98 feet, 99 inches',
@@ -4131,7 +4113,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('contract')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 closed',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 closed",
 			),
 		sort: names('contract').optional().describe('Field to sort by'),
 		order: z
@@ -4378,7 +4360,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('intervention')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 invoiced, 3 done',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 invoiced, 3 done",
 			),
 		sort: names('intervention').optional().describe('Field to sort by'),
 		order: z
@@ -4494,7 +4476,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('project')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 open, 2 closed',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 open, 2 closed",
 			),
 		sort: names('project').optional().describe('Field to sort by'),
 		order: z
@@ -4669,8 +4651,7 @@ export const dolibarrEndpointInputSchemas = {
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 				),
 			status: z
-				.number()
-				.int()
+				.literal([1, 2])
 				.optional()
 				.describe('1 open, 2 closed. projects.validate opens a draft'),
 		})
@@ -4696,7 +4677,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('timeEntry')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment",
 			),
 		sort: names('timeEntry').optional().describe('Field to sort by'),
 		order: z
@@ -4721,7 +4702,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('task')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 going on, 3 closed, 4 moved, 9 cancelled',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 going on, 3 closed, 4 moved, 9 cancelled",
 			),
 		sort: names('task').optional().describe('Field to sort by'),
 		order: z
@@ -4990,7 +4971,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('ticket')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 not read, 1 read, 2 assigned, 3 in progress, 5 needs more information, 7 on hold, 8 solved, 9 cancelled',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 not read, 1 read, 2 assigned, 3 in progress, 5 needs more information, 7 on hold, 8 solved, 9 cancelled",
 			),
 		sort: names('ticket').optional().describe('Field to sort by'),
 		order: z
@@ -5115,8 +5096,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Email address of the person who asked. null empties it'),
 			status: z
-				.number()
-				.int()
+				.literal([0, 1, 2, 3, 5, 7, 8, 9])
 				.optional()
 				.describe(
 					'0 not read, 1 read, 2 assigned, 3 in progress, 5 needs more information, 7 on hold, 8 solved, 9 cancelled',
@@ -5162,7 +5142,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('event')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. percentage: -1 not a to-do, 0 to do, 1 to 99 going on, 100 done',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. percentage: -1 not a to-do, 0 to do, 1 to 99 going on, 100 done",
 			),
 		sort: names('event').optional().describe('Field to sort by'),
 		order: z
@@ -5337,7 +5317,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('bankAccount')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 open, 1 closed. type: 0 savings, 1 current, 2 cash',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 open, 1 closed. type: 0 savings, 1 current, 2 cash",
 			),
 		sort: names('bankAccount').optional().describe('Field to sort by'),
 		order: z
@@ -5372,7 +5352,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('bankLine')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment",
 			),
 	}),
 	'bankAccounts.addLine': z.strictObject({
@@ -5424,7 +5404,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('expenseReport')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 2 handed in, 4 cancelled, 5 approved, 6 paid, 99 refused',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 2 handed in, 4 cancelled, 5 approved, 6 paid, 99 refused",
 			),
 		sort: names('expenseReport').optional().describe('Field to sort by'),
 		order: z
@@ -5583,7 +5563,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('leave')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 1 draft, 2 handed in, 3 approved, 4 cancelled, 5 refused',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 1 draft, 2 handed in, 3 approved, 4 cancelled, 5 refused",
 			),
 		sort: names('leave').optional().describe('Field to sort by'),
 		order: z
@@ -5613,8 +5593,7 @@ export const dolibarrEndpointInputSchemas = {
 			date_debut: z.iso.date().describe('First day'),
 			date_fin: z.iso.date().describe('Last day'),
 			halfday: z
-				.number()
-				.int()
+				.literal([0, -1, 1, 2])
 				.optional()
 				.describe(
 					'0 whole days, -1 starts in the afternoon, 1 ends at noon, 2 both. Left out, 0',
@@ -5643,11 +5622,10 @@ export const dolibarrEndpointInputSchemas = {
 			date_debut: z.iso.date().optional().describe('First day'),
 			date_fin: z.iso.date().optional().describe('Last day'),
 			halfday: z
-				.number()
-				.int()
+				.literal([0, -1, 1, 2])
 				.optional()
 				.describe(
-					'0 whole days, -1 starts in the afternoon, 1 ends at noon, 2 both. Left out, 0',
+					'0 whole days, -1 starts in the afternoon, 1 ends at noon, 2 both',
 				),
 			description: z
 				.string()
@@ -5685,7 +5663,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('member')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: -2 excluded, -1 draft, 0 ended, 1 active',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: -2 excluded, -1 draft, 0 ended, 1 active",
 			),
 		sort: names('member').optional().describe('Field to sort by'),
 		order: z
@@ -5926,7 +5904,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('memberType')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment",
 			),
 		sort: names('memberType').optional().describe('Field to sort by'),
 		order: z
@@ -5951,7 +5929,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('category')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. type: 0 product, 1 supplier, 2 customer, 3 member, 4 contact, 6 project',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. type: 0 product, 1 supplier, 2 customer, 3 member, 4 contact, 6 project",
 			),
 		sort: names('category').optional().describe('Field to sort by'),
 		order: z
@@ -6209,7 +6187,7 @@ export const dolibarrEndpointInputSchemas = {
 		filter: filters('article')
 			.optional()
 			.describe(
-				'Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 published, 9 withdrawn',
+				"Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 published, 9 withdrawn",
 			),
 		sort: names('article').optional().describe('Field to sort by'),
 		order: z

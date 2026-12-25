@@ -38,7 +38,7 @@ await corsair.dolibarr.api.supplierOrders.addLine({
 | `subprice` | `number` | Yes | Price of one without tax |
 | `tva_tx` | `number` | Yes | VAT rate in percent |
 | `remise_percent` | `number` | No | Discount in percent |
-| `product_type` | `number` | No | For a line without a product: 0 goods, 1 service. Left out, 0 |
+| `product_type` | `0 \| 1` | No | For a line without a product: 0 goods, 1 service. Left out, 0 |
 | `date_start` | `string` | No | First day or time of a service |
 | `date_end` | `string` | No | Last day or time of a service |
 | `fk_unit` | `number` | No | Id of the unit, from setup.listDictionary with units |
@@ -129,7 +129,7 @@ await corsair.dolibarr.api.supplierOrders.create({ socid: 12 });
   subprice: number,
   tva_tx: number,
   remise_percent?: number,
-  product_type?: number,
+  product_type?: 0 | 1,
   date_start?: string,
   date_end?: string,
   fk_unit?: number,
@@ -280,7 +280,7 @@ await corsair.dolibarr.api.supplierOrders.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 approved, 3 ordered, 4 partly received, 5 received, 6 and 7 cancelled, 9 refused |
+| `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 approved, 3 ordered, 4 partly received, 5 received, 6 and 7 cancelled, 9 refused |
 | `sort` | `id \| ref \| socid \| ref_supplier \| fk_project \| status \| billed \| date_commande \| delivery_date \| total_ht \| total_tva \| total_ttc \| multicurrency_code \| cond_reglement_id \| mode_reglement_id \| fk_account \| note_public \| note_private \| date_creation \| user_author_id` | No | Field to sort by |
 | `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
 | `limit` | `number` | No | Records on one page. Left out, 100 |
@@ -470,7 +470,7 @@ await corsair.dolibarr.api.supplierOrders.receive({
 
 `supplierOrders.update`
 
-Changes a purchase order. Fields left out stay. A reference of another system on it, ref_ext, is lost.
+Changes a purchase order. Fields left out stay. Dolibarr does not show ref_ext, the reference of another system on it, so an order that has one is only changed when you give ref_ext too.
 
 **Risk:** `write`
 
@@ -492,6 +492,7 @@ await corsair.dolibarr.api.supplierOrders.update({ id: 7, ref_supplier: 'AB-41' 
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
 | `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `ref_ext` | `string \| null` | No | Reference in another system. null empties it |
 
 
 

@@ -21,6 +21,8 @@ export function server(raw: string) {
 	)
 		throw new Error('Invalid server URL');
 	const folder = url.pathname
+		// The API explorer. What is before it is the installation, whatever its name.
+		.replace(/\/api\/index\.php(?:\/.*)?$/, '')
 		.replace(PAGES, '')
 		.replace(/\/+$/, '')
 		.replace(/\/api$/, '');

@@ -4,7 +4,7 @@ Run your own Dolibarr ERP and CRM: look up customers, contacts, products and sto
 
 ## Connect
 
-An administrator first switches the API on in Dolibarr under Home > Setup > Modules ("API / Web services (REST server)"). Then open the user Corsair should act as, choose Modify, generate a key in the field "Key for API" and save. The server address is the one you open Dolibarr at, such as https://erp.example.org. Corsair has to reach it over HTTPS from the internet.
+An administrator first switches the API on in Dolibarr under Home > Setup > Modules ("API / Web services (REST server)"). Then open the user Corsair should act as, choose Modify, generate a key in the field "Key for API" and save. The server address is the one you open Dolibarr at, such as https://erp.example.org. Corsair has to reach it over HTTPS, from the internet unless you run Corsair yourself.
 
 Install `@corsair-dev/dolibarr` next to `corsair`. Keep credentials on your server.
 

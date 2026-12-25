@@ -67,8 +67,6 @@ test.each([
 
 test('a change that did nothing is no success', async () => {
 	replies = [new Response(null, { status: 304 })];
-	expect(await act('orders.validate', { id: 7 })).toEqual({ changed: false });
-	replies = [new Response(null, { status: 304 })];
 	expect(
 		(await failure(act('proposals.update', { id: 7, note_public: 'x' })))
 			.message,
@@ -81,6 +79,93 @@ test('a change that did nothing is no success', async () => {
 	expect(
 		(await failure(act('articles.create', { question: 'Q' }))).message,
 	).toContain('did not say that it was saved');
+});
+
+// Dolibarr answers 304 to both, so the state of the record tells them apart.
+test.each<
+	[
+		Id,
+		Record<string, unknown>,
+		Record<string, unknown>,
+		Record<string, unknown>,
+	]
+>([
+	['orders.validate', {}, { status: '1' }, { status: '-1' }],
+	[
+		'orders.setInvoiced',
+		{},
+		{ status: 1, billed: '1' },
+		{ status: 1, billed: '0' },
+	],
+	['interventions.setToDraft', {}, { statut: 0 }, { statut: 3 }],
+	['proposals.close', { outcome: 'signed' }, { status: '2' }, { status: '3' }],
+])('%s: nothing to do, or not possible', async (id, args, done, other) => {
+	const nothing = () => new Response(null, { status: 304 });
+	replies = [nothing(), json(done)];
+	expect(await act(id, { id: 7, ...args })).toEqual({ changed: false });
+	expect(calls[1]?.call).toBe(`GET /${id.split('.')[0]}/7`);
+	replies = [nothing(), json(other)];
+	expect((await failure(act(id, { id: 7, ...args }))).message).toContain(
+		'changed nothing',
+	);
+	// Some also give the record as it was, as if all went well.
+	replies = [json(other)];
+	expect((await failure(act(id, { id: 7, ...args }))).message).toContain(
+		'changed nothing',
+	);
+	replies = [json(done)];
+	expect(await act(id, { id: 7, ...args })).toMatchObject({ changed: true });
+});
+
+test('a reply without a state is checked against the record', async () => {
+	const done = () =>
+		json({ success: { code: 200, message: 'Order validated (Ref=PO1)' } });
+	replies = [done(), json({ status: '1' })];
+	expect(await act('supplierOrders.validate', { id: 7 })).toEqual({
+		changed: true,
+		ref: 'PO1',
+		status: 1,
+	});
+	expect(calls[1]?.call).toBe('GET /supplierorders/7');
+	replies = [done(), json({ status: '3' })];
+	expect(
+		(await failure(act('supplierOrders.validate', { id: 7 }))).message,
+	).toContain('changed nothing');
+	// The change was made, whether or not the user may read the record.
+	replies = [done(), refused(403, 'no')];
+	expect(await act('supplierOrders.validate', { id: 7 })).toEqual({
+		changed: true,
+		ref: 'PO1',
+	});
+	replies = [new Response(null, { status: 304 }), refused(403, 'no')];
+	await failure(act('orders.validate', { id: 7 }));
+});
+
+test('a purchase order does not lose its reference of another system', async () => {
+	replies = [json([]), json({ id: 7 })];
+	await act('supplierOrders.update', { id: 7, note_public: 'x' });
+	expect(calls[0]?.call).toBe(
+		"GET /supplierorders?sqlfilters=(t.rowid:=:7)+and+(t.ref_ext:!=:'')&limit=1",
+	);
+	expect(calls[1]).toMatchObject({
+		call: 'PUT /supplierorders/7',
+		body: { note_public: 'x' },
+	});
+	for (const reply of [json([{ id: '7' }]), json({})]) {
+		calls = [];
+		replies = [reply];
+		const error = await failure(
+			act('supplierOrders.update', { id: 7, note_public: 'x' }),
+		);
+		expect(error.message).toContain('Nothing was changed');
+		expect(calls).toHaveLength(1);
+	}
+	calls = [];
+	replies = [json({ id: 7 })];
+	await act('supplierOrders.update', { id: 7, ref_ext: null });
+	expect(calls).toEqual([
+		{ call: 'PUT /supplierorders/7', body: { ref_ext: null } },
+	]);
 });
 
 test('a list without matches is empty', async () => {
@@ -213,6 +298,15 @@ describe('payments', () => {
 			expect(calls.every((one) => one.call.startsWith('GET'))).toBe(true);
 		},
 	);
+	test.each([
+		['no list of payments', { total_ttc: '100.00' }, {}],
+		['a payment without an amount', { total_ttc: '100.00' }, [{}]],
+		['no total', {}, []],
+	])('pays nothing when the server gives %s', async (_, invoice, payments) => {
+		replies = [json(invoice), json(payments)];
+		expect((await failure(pay(70))).message).toContain('what is left to pay');
+		expect(calls).toHaveLength(2);
+	});
 	test('pays a part of a purchase invoice', async () => {
 		before('24.0.4');
 		expect(await pay(70)).toEqual({ id: 12 });
@@ -325,6 +419,17 @@ describe('files', () => {
 			overwriteifexists: 0,
 		});
 	});
+	test('an upload without a name in the reply is no success', async () => {
+		replies = [json({ id: 7, ref: 'CO1' }), json(false)];
+		const error = await failure(
+			act('documents.upload', {
+				record: 'order',
+				id: 7,
+				file: { filename: 'note.txt', base64: 'aGk=' },
+			}),
+		);
+		expect(error.message).toContain('did not say that the file was saved');
+	});
 	test('makes the PDF of an expense report with a template that exists', async () => {
 		replies = [json({ id: 7, ref: 'ER1' }), json({ content: 'JVBERg==' })];
 		await act('documents.buildPdf', { record: 'expenseReport', id: 7 });
@@ -333,6 +438,333 @@ describe('files', () => {
 			doctemplate: 'standard_expensereport',
 		});
 	});
+});
+
+// The operations that ask twice, or change what they send or get, with every call they make.
+const line = {
+	id: '9',
+	desc: 'Chairs',
+	description: 'Chairs',
+	qty: '2',
+	tva_tx: '19.000',
+	subprice: '40',
+	pu_ht: '40',
+	fk_product: '3',
+};
+const day = at('2026-12-24T10:30:00Z');
+test.each<
+	[Id, Record<string, unknown>, unknown[], [string, unknown?][], unknown]
+>([
+	[
+		'setup.listModules',
+		{},
+		[['api', 'facture']],
+		[['GET /setup/modules']],
+		{ items: ['api', 'facture'] },
+	],
+	[
+		'setup.listCustomFields',
+		{ elementtype: 'societe' },
+		[{ societe: { region: { label: 'Region', type: 'varchar', param: '' } } }],
+		[['GET /setup/extrafields?elementtype=societe']],
+		{ items: [{ name: 'region', label: 'Region', type: 'varchar' }] },
+	],
+	[
+		'thirdparties.getOutstanding',
+		{ id: 7, kind: 'invoices', mode: 'customer' },
+		[{ opened: '12.50', refsopened: { 4: 'FA1' } }],
+		[['GET /thirdparties/7/outstandinginvoices?mode=customer']],
+		{ amount: 12.5, open: [{ id: 4, ref: 'FA1' }] },
+	],
+	[
+		'products.create',
+		{ ref: 'P1', price: 5 },
+		[3],
+		[['POST /products', { ref: 'P1', price: 5, price_base_type: 'HT' }]],
+		{ id: 3 },
+	],
+	[
+		'products.getStock',
+		{ id: 7 },
+		[
+			{
+				stock_reel: '5',
+				stock_theorique: 4,
+				stock_warehouses: { 2: { real: '5' } },
+			},
+		],
+		[['GET /products/7/stock']],
+		{
+			stock_reel: 5,
+			stock_theorique: 4,
+			warehouses: [{ warehouse_id: 2, stock: 5 }],
+		},
+	],
+	[
+		'products.setPurchasePrice',
+		{ id: 7, supplier_id: 2, qty: 1, price: 30, tva_tx: 19 },
+		[6],
+		[
+			[
+				'POST /products/7/purchase_prices',
+				{
+					fourn_id: 2,
+					buyprice: 30,
+					qty: 1,
+					tva_tx: 19,
+					price_base_type: 'HT',
+					multicurrency_buyprice: 30,
+				},
+			],
+		],
+		{ changed: true },
+	],
+	[
+		'warehouses.create',
+		{ label: 'Main' },
+		[3],
+		[['POST /warehouses', { label: 'Main', statut: 1 }]],
+		{ id: 3 },
+	],
+	[
+		'warehouses.update',
+		{ id: 7, status: 0, fk_parent: null },
+		[{ id: 7 }],
+		[['PUT /warehouses/7', { statut: 0, fk_parent: 0 }]],
+		{ id: 7 },
+	],
+	[
+		'proposals.updateLine',
+		{ id: 7, lineid: 9, qty: 3 },
+		[{ lines: [line] }, true],
+		[
+			['GET /proposals/7'],
+			['PUT /proposals/7/lines/9', { qty: 3, desc: 'Chairs', subprice: '40' }],
+		],
+		{ changed: true },
+	],
+	[
+		'proposals.deleteLine',
+		{ id: 7, lineid: 9 },
+		[{ lines: [line] }, {}],
+		[['GET /proposals/7'], ['DELETE /proposals/7/lines/9']],
+		{ changed: true },
+	],
+	[
+		'orders.update',
+		{ id: 7, date: '2026-12-24' },
+		[{ id: 7 }],
+		[['PUT /orders/7', { date_commande: day }]],
+		{ id: 7 },
+	],
+	[
+		'orders.deleteLine',
+		{ id: 7, lineid: 9 },
+		[{ lines: [line] }, {}],
+		[['GET /orders/7'], ['DELETE /orders/7/lines/9']],
+		{ changed: true },
+	],
+	[
+		'invoices.update',
+		{ id: 7, ref_client: 'PO-1' },
+		[{ id: 7 }],
+		[['PUT /invoices/7', { ref_customer: 'PO-1' }]],
+		{ id: 7 },
+	],
+	[
+		'invoices.updateLine',
+		{ id: 7, lineid: 9, qty: 3 },
+		[{ lines: [line] }, {}],
+		[
+			['GET /invoices/7'],
+			['PUT /invoices/7/lines/9', { qty: 3, desc: 'Chairs' }],
+		],
+		{ changed: true },
+	],
+	[
+		'supplierInvoices.updateLine',
+		{ id: 7, lineid: 9, qty: 3 },
+		[{ lines: [line] }, {}],
+		[
+			['GET /supplierinvoices/7'],
+			[
+				'PUT /supplierinvoices/7/lines/9',
+				{ qty: 3, description: 'Chairs', pu_ht: '40', fk_product: '3' },
+			],
+		],
+		{ changed: true },
+	],
+	[
+		'supplierInvoices.deleteLine',
+		{ id: 7, lineid: 9 },
+		[{ lines: [line] }, {}],
+		[['GET /supplierinvoices/7'], ['DELETE /supplierinvoices/7/lines/9']],
+		{ changed: true },
+	],
+	[
+		'supplierOrders.markOrdered',
+		{ id: 7, date: '2026-12-24', method: 2 },
+		[{ status: '3' }],
+		[['POST /supplierorders/7/makeorder', { date: day, method: 2 }]],
+		{ changed: true },
+	],
+	[
+		'shipments.create',
+		{
+			socid: 1,
+			order_id: 7,
+			trueWeight: 2,
+			lines: [{ origin_line_id: 9, entrepot_id: 1, qty: 2 }],
+		},
+		[3],
+		[
+			[
+				'POST /shipments',
+				{
+					origin_id: 7,
+					origin_type: 'commande',
+					weight: 2,
+					lines: [
+						{
+							origin_line_id: 9,
+							entrepot_id: 1,
+							qty: 2,
+							origin_type: 'commande',
+						},
+					],
+				},
+			],
+		],
+		{ id: 3 },
+	],
+	[
+		'contracts.deleteLine',
+		{ id: 7, lineid: 9 },
+		[{ lines: [line] }, {}],
+		[['GET /contracts/7'], ['DELETE /contracts/7/lines/9']],
+		{ changed: true },
+	],
+	[
+		'contracts.deactivateLine',
+		{ id: 7, lineid: 9, datestart: '2026-12-24T10:30:00Z' },
+		[{ lines: [line] }, {}],
+		[
+			['GET /contracts/7'],
+			['PUT /contracts/7/lines/9/unactivate', { datestart: day }],
+		],
+		{ changed: true },
+	],
+	[
+		'interventions.create',
+		{ socid: 1, description: 'Repair' },
+		[3],
+		[
+			[
+				'POST /interventions',
+				{ socid: 1, description: 'Repair', fk_project: 0 },
+			],
+		],
+		{ id: 3 },
+	],
+	[
+		'interventions.updateLine',
+		{ id: 7, lineid: 9, description: 'Fixed' },
+		[{ lines: [line] }, {}],
+		[
+			['GET /interventions/7'],
+			['PUT /interventions/7/lines/9', { description: 'Fixed' }],
+		],
+		{ changed: true },
+	],
+	[
+		'interventions.deleteLine',
+		{ id: 7, lineid: 9 },
+		[{ lines: [line] }, {}],
+		[['GET /interventions/7'], ['DELETE /interventions/7/lines/9']],
+		{ changed: true },
+	],
+	[
+		'tasks.addTime',
+		{ id: 7, time: '2026-12-24T09:00:00Z', duration: 60 },
+		[{ success: { code: 200 } }],
+		[
+			[
+				'POST /tasks/7/addtimespent',
+				{ date: '2026-12-24 09:00:00', duration: 60 },
+			],
+		],
+		{ changed: true },
+	],
+	[
+		'tasks.deleteTime',
+		{ id: 7, timespent_id: 2 },
+		[{ success: { code: 200 } }],
+		[['DELETE /tasks/7/timespent/2']],
+		{ changed: true },
+	],
+	[
+		'recordContacts.list',
+		{ record: 'supplierOrder', id: 7 },
+		[[people('external')]],
+		[['GET /supplierorders/7/contacts?source=all']],
+		{ items: [{ contact_id: 5, role: 'BILLING', source: 'external' }] },
+	],
+	[
+		'events.update',
+		{ id: 7, type_code: 'AC_TEL' },
+		[{ id: 7, type_code: 'AC_RDV' }],
+		[['PUT /agendaevents/7', { type_code: 'AC_TEL' }]],
+		{ id: 7, type_code: 'AC_TEL' },
+	],
+	[
+		'bankAccounts.listLines',
+		{ id: 7 },
+		[[{ id: '4' }]],
+		[['GET /bankaccounts/7/lines']],
+		{ items: [{ id: 4 }] },
+	],
+	[
+		'expenseReports.get',
+		{ id: 7 },
+		[{ id: 7, lines: [{ rowid: 9 }] }, [{ rowid: 9, fk_project: '3' }]],
+		[['GET /expensereports/7'], ['GET /expensereports/7/lines']],
+		{ id: 7, lines: [{ fk_project: 3 }] },
+	],
+	[
+		'expenseReports.deleteLine',
+		{ id: 7, lineid: 9 },
+		[[{ rowid: 9 }], {}],
+		[['GET /expensereports/7/lines'], ['DELETE /expensereports/7/lines/9']],
+		{ changed: true },
+	],
+	[
+		'categories.update',
+		{ id: 7, fk_parent: null },
+		[{ id: 7 }],
+		[['PUT /categories/7', { fk_parent: 0 }]],
+		{ id: 7 },
+	],
+	[
+		'categories.listRecords',
+		{ id: 7, type: 'customer' },
+		[[{ id: '4', name: 'Nord' }]],
+		[['GET /categories/7/objects?type=customer']],
+		{ items: [{ id: 4, name: 'Nord' }] },
+	],
+	[
+		'documents.list',
+		{ record: 'order', id: 7 },
+		[[{ name: 'CO1.pdf', type: 'file' }]],
+		[['GET /documents?modulepart=commande&id=7&limit=1000']],
+		{ items: [{ name: 'CO1.pdf' }] },
+	],
+])('%s', async (id, args, given, expected, result) => {
+	replies = given.map((one) => json(one));
+	expect(await act(id, args)).toMatchObject(Object(result));
+	expect(calls).toMatchObject(
+		expected.map(([call, body]) => (body ? { call, body } : { call })),
+	);
+	expect(calls).toHaveLength(expected.length);
 });
 
 test('gives a new customer a code, and leaves the code of a known one', async () => {

@@ -976,7 +976,7 @@ export const routes = {
 		kind: 'supplierOrder',
 		riskLevel: 'write',
 		description:
-			'Changes a purchase order. Fields left out stay. A reference of another system on it, ref_ext, is lost.',
+			'Changes a purchase order. Fields left out stay. Dolibarr does not show ref_ext, the reference of another system on it, so an order that has one is only changed when you give ref_ext too.',
 	},
 	'supplierOrders.delete': {
 		method: 'DELETE',
