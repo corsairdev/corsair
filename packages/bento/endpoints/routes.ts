@@ -291,9 +291,9 @@ export const routes = {
 		body: 'json',
 		site: true,
 		wrap: 'email_template',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the subject, text or preview of an email template. What you leave out stays. A sequence or workflow that is running sends the new text from then on.',
+			'Change the subject, text or preview of an email template. What you leave out stays. A sequence, workflow or scheduled broadcast that uses it sends the new text from then on.',
 	},
 	'subscribers.requestDeletion': {
 		method: 'POST',
@@ -614,7 +614,7 @@ export const routes = {
 		wrap: 'broadcast',
 		riskLevel: 'write',
 		description:
-			'Change the name, subject or text of a broadcast that has not started. What you leave out stays.',
+			'Change the name, subject or text of a draft broadcast. What you leave out stays. It looks at the broadcast first and refuses one that is not a draft: use broadcasts.update for a scheduled one.',
 	},
 	'broadcasts.update': {
 		method: 'PATCH',
@@ -624,7 +624,7 @@ export const routes = {
 		wrap: 'broadcast',
 		riskLevel: 'destructive',
 		description:
-			'Change the audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Tags you send take the place of those there. What you leave out stays.',
+			'Change the text, audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Tags you send take the place of those there. What you leave out stays.',
 	},
 	'workflows.get': {
 		method: 'GET',

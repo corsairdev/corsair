@@ -103,22 +103,32 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		throw new Error(
 			'*** stands for a part of an address that this plugin does not show. Give the whole address, or leave it out to keep it.',
 		);
-	const route: Route = routes[id];
-	const reply = await run(
-		id,
-		route,
-		{
-			base: 'https://app.bentonow.com',
-			headers: {
-				Authorization: `Basic ${Buffer.from(`${publishableKey}:${secretKey}`).toString('base64')}`,
-				// Bento turns away calls that do not say what sends them.
-				'User-Agent': 'corsair-bento',
+	const call = (id: Id, args: Loose) => {
+		const route: Route = routes[id];
+		return run(
+			id,
+			route,
+			{
+				base: 'https://app.bentonow.com',
+				headers: {
+					Authorization: `Basic ${Buffer.from(`${publishableKey}:${secretKey}`).toString('base64')}`,
+					// Bento turns away calls that do not say what sends them.
+					'User-Agent': 'corsair-bento',
+				},
+				query: route.site ? { site_uuid: siteUuid } : undefined,
+				secrets: [publishableKey, secretKey],
 			},
-			query: route.site ? { site_uuid: siteUuid } : undefined,
-			secrets: [publishableKey, secretKey],
-		},
-		prepare(id, args),
-		problem,
-	);
-	return clean(id, reply);
+			prepare(id, args),
+			problem,
+		);
+	};
+	if (id === 'broadcasts.updateContent') {
+		// Someone approved the text of a scheduled broadcast, so this call may not change it.
+		const { data } = Object(await call('broadcasts.get', { id: args.id }));
+		if (Object(Object(data).attributes).status !== 'draft')
+			throw new Error(
+				'Bento broadcasts.updateContent: this broadcast is not a draft. Nothing was changed. Use broadcasts.update for a scheduled one.',
+			);
+	}
+	return clean(id, await call(id, args));
 }

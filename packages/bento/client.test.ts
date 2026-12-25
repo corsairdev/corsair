@@ -141,6 +141,35 @@ test('a draft cannot go out, and only broadcasts.schedule approves', async () =>
 	});
 });
 
+test('changes the text of a draft only', async () => {
+	const change = () =>
+		failed(api.broadcasts.updateContent({ id: 7, subject: 'New' }));
+	for (const status of ['scheduled', 'sending', 'sent', undefined]) {
+		mock.mockClear();
+		reply({ data: { id: '7', type: 'broadcast', attributes: { status } } });
+		const error = await change();
+		expect(error.message).toContain('Nothing was changed');
+		expect(mock).toHaveBeenCalledTimes(1);
+		expect(mock.mock.calls[0]![1]!.method).toBe('GET');
+	}
+	// A read that fails or says nothing stops the change too.
+	mock.mockClear();
+	reply({}, 404);
+	expect(await change()).toMatchObject({ status: 404 });
+	expect(mock).toHaveBeenCalledTimes(1);
+	mock.mockClear();
+	reply({ data: { id: '7', attributes: { status: 'draft' } } });
+	reply({ data: { id: '7', attributes: { subject: 'New' } } });
+	await api.broadcasts.updateContent({ id: 7, subject: 'New' });
+	expect(mock.mock.calls.map(([, init]) => init!.method)).toEqual([
+		'GET',
+		'PATCH',
+	]);
+	expect(url().pathname).toBe('/api/v1/fetch/broadcasts/7');
+	expect(url().search).toBe('?site_uuid=site');
+	expect(body()).toEqual({ broadcast: { subject: 'New' } });
+});
+
 test('returns what worked when only some records were refused', async () => {
 	const partial = {
 		results: 1,

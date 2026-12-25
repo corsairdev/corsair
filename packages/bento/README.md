@@ -25,8 +25,8 @@ pnpm add @corsair-dev/bento
 | `broadcasts.get` | `bento.api.broadcasts.get` | `read` | Get one broadcast with its text, audience and results. |
 | `broadcasts.list` | `bento.api.broadcasts.list` | `read` | List broadcasts with a status, 10 at a time. Sent ones when status is left out. |
 | `broadcasts.schedule` | `bento.api.broadcasts.schedule` | `destructive` | Create up to 15 broadcasts that are approved and go out at send_at. Without a segment or tags they go to every subscriber. The reply names those that were refused. |
-| `broadcasts.update` | `bento.api.broadcasts.update` | `destructive` | Change the audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Tags you send take the place of those there. What you leave out stays. |
-| `broadcasts.updateContent` | `bento.api.broadcasts.updateContent` | `write` | Change the name, subject or text of a broadcast that has not started. What you leave out stays. |
+| `broadcasts.update` | `bento.api.broadcasts.update` | `destructive` | Change the text, audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Tags you send take the place of those there. What you leave out stays. |
+| `broadcasts.updateContent` | `bento.api.broadcasts.updateContent` | `write` | Change the name, subject or text of a draft broadcast. What you leave out stays. It looks at the broadcast first and refuses one that is not a draft: use broadcasts.update for a scheduled one. |
 | `chat.addNote` | `bento.api.chat.addNote` | `write` | Add a private note to a conversation. The customer does not get it. |
 | `chat.getConversation` | `bento.api.chat.getConversation` | `read` | Get a conversation with its latest messages. |
 | `chat.getOverview` | `bento.api.chat.getOverview` | `read` | Count open and unanswered conversations, by teammate. |
@@ -99,7 +99,7 @@ pnpm add @corsair-dev/bento
 | `teams.listMembers` | `bento.api.teams.listMembers` | `read` | List the members of a team. |
 | `teams.update` | `bento.api.teams.update` | `write` | Rename a team. |
 | `templates.get` | `bento.api.templates.get` | `read` | Get one email template. |
-| `templates.update` | `bento.api.templates.update` | `write` | Change the subject, text or preview of an email template. What you leave out stays. A sequence or workflow that is running sends the new text from then on. |
+| `templates.update` | `bento.api.templates.update` | `destructive` | Change the subject, text or preview of an email template. What you leave out stays. A sequence, workflow or scheduled broadcast that uses it sends the new text from then on. |
 | `workflows.get` | `bento.api.workflows.get` | `read` | Get a workflow with its triggers and steps. |
 | `workflows.getProposal` | `bento.api.workflows.getProposal` | `read` | Get one proposal, to see whether a person accepted it. It is gone after 7 days. |
 | `workflows.getStats` | `bento.api.workflows.getStats` | `read` | Get how many people entered each step of a workflow, and the results of its emails. |

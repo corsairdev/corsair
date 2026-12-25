@@ -1176,6 +1176,11 @@ export const bentoEndpointInputSchemas = {
 	'broadcasts.update': z
 		.strictObject({
 			id: segment,
+			name: z.string().optional(),
+			subject: z.string().optional(),
+			inbox_snippet: z.string().optional(),
+			content: z.string().optional(),
+			type: z.enum(['plain', 'raw']).optional(),
 			author_id: id.optional().describe('ID of the sender, from authors.list.'),
 			segment_id: id
 				.nullable()
