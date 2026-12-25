@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 const SECURITY_CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'November 23, 2026';
+const LAST_UPDATED = 'December 25, 2026';
 const ENVELOPE_ENCRYPTION_URL =
 	'https://en.wikipedia.org/wiki/Hybrid_cryptosystem#Envelope_encryption';
 const ENCRYPTION_SOURCE_URL = `${GITHUB_URL}/blob/main/packages/corsair/core/auth/encryption.ts`;
@@ -44,7 +44,7 @@ const SUMMARY = [
 const MODES = [
 	{ mode: 'Read', allows: 'Reads only. Writes are refused.' },
 	{
-		mode: 'Cautious (default)',
+		mode: 'Cautious',
 		allows:
 			'Writes go through. Destructive actions, such as a delete, need your approval.',
 	},
@@ -52,7 +52,7 @@ const MODES = [
 		mode: 'Strict',
 		allows: 'Every write needs your approval. Destructive actions are refused.',
 	},
-	{ mode: 'Open', allows: 'Everything, without asking.' },
+	{ mode: 'Open (default)', allows: 'Everything, without asking.' },
 ] as const;
 
 const strong = 'font-medium text-foreground';
@@ -295,6 +295,14 @@ export default function SecurityPage() {
 						</tbody>
 					</table>
 				</div>
+				<p>
+					A new account&apos;s first link starts in Open, so a delete runs at
+					once. To approve deletes first, set the link to Cautious at{' '}
+					<a href={`${APP_URL}/me`} className={legalLinkClassName}>
+						{APP_URL.replace('https://', '')}/me
+					</a>
+					.
+				</p>
 				<p>
 					When an action needs approval, you get a link that shows exactly what
 					will run and with which arguments. One approval covers that action

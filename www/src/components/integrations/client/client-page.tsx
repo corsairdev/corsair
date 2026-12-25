@@ -26,6 +26,7 @@ import {
 } from '@/lib/client-pages';
 import type { IntegrationRiskLevel } from '@/lib/integration-page.types';
 import { escapeJsonLd } from '@/lib/integration-seo';
+import { STARTS_OPEN } from '@/lib/link-modes';
 import { CHATGPT_LISTING_URL, hubMcpConnectUrl } from '@/lib/site-links';
 
 // The page text holds a little HTML (<b>, <code>, <a>) written and checked
@@ -58,8 +59,9 @@ const RANK: Record<IntegrationRiskLevel, number> = {
 };
 const SIGNAL: Record<IntegrationRiskLevel, string> = {
 	read: 'runs in every mode',
-	write: 'runs in Cautious, asks first in Strict',
-	destructive: 'asks first in Cautious, refused in Strict and Read',
+	write: 'runs in Open and Cautious, asks first in Strict',
+	destructive:
+		'runs in Open, asks first in Cautious, refused in Strict and Read',
 };
 type Outcome = 'no' | 'ask' | 'go';
 // Strictest first, so "asks you first" moves down the table in one direction.
@@ -71,8 +73,8 @@ const MODES: {
 }[] = [
 	{ mode: 'Read', write: 'no', destructive: 'no' },
 	{ mode: 'Strict', write: 'ask', destructive: 'no' },
-	{ mode: 'Cautious', isDefault: true, write: 'go', destructive: 'ask' },
-	{ mode: 'Open', write: 'go', destructive: 'go' },
+	{ mode: 'Cautious', write: 'go', destructive: 'ask' },
+	{ mode: 'Open', isDefault: true, write: 'go', destructive: 'go' },
 ];
 const OUTCOME: Record<Outcome, { text: string; className: string }> = {
 	no: { text: 'Refused', className: 'text-[var(--read-muted)]' },
@@ -258,6 +260,11 @@ export function ClientPage({
 							className="reading-lede reading-rich"
 							dangerouslySetInnerHTML={html(pair.hero)}
 						/>
+						{kinds.length ? (
+							<p className="reading-note mt-3">
+								{STARTS_OPEN} <a href="#approval">Choose when it asks</a>
+							</p>
+						) : null}
 						<p className="reading-facts">
 							<span>
 								{app.stats.total} {N} tools
@@ -329,7 +336,8 @@ export function ClientPage({
 					</p>
 				</ReadingSection>
 
-				{/* The notes stand on their own; the table needs a write example. */}
+				{/* The notes stand on their own and describe Cautious mode; the table
+				    needs a write example. */}
 				<ReadingSection
 					id="approval"
 					title={`What ${C} may do on its own`}
@@ -391,7 +399,7 @@ export function ClientPage({
 					<p
 						className="reading-copy reading-rich"
 						dangerouslySetInnerHTML={html(
-							`${pair.approvalNote} ${fill(client.approvalHow)}`,
+							`${app.approval.destructive ? '<b>In Cautious mode:</b> ' : ''}${pair.approvalNote} ${fill(client.approvalHow)}`,
 						)}
 					/>
 				</ReadingSection>

@@ -63,7 +63,7 @@ const CORSAIR = {
 	skills:
 		'Skills kept in your own GitHub repo, which agents load on any path not in Read mode; routines that run on a schedule or when something happens.',
 	approvals:
-		'A mode per path: Read, Cautious (the default: deletes wait for your approval), Strict (every write waits) or Open.',
+		'A mode per path: Read, Cautious (deletes wait for your approval), Strict (every write waits) or Open (nothing waits), where a new link starts.',
 	open: "Runs on the Corsair SDK, open source under Apache 2.0; the hosted service is Corsair's.",
 };
 
@@ -82,7 +82,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		answer:
 			"Corsair is an open-source alternative to Composio: its TypeScript SDK, app packages and MCP package for 1,000+ apps are licensed under Apache 2.0, and its hosted MCP gateway is an optional service on top. Composio's SDK is open source too (MIT), so the main difference is where it runs: Corsair stores credentials in your own database and can run without any hosted service.",
 		intro:
-			"Composio For You is Composio's MCP server and CLI for people working in their own accounts, and it's where Rube's users were pointed when Rube shut down on 16 May 2026. Like Corsair it is one URL your agents share. It lists more apps and lets a small team start free. Corsair comes with its own files and memories, runs routines, and holds deletes for your approval on every plan.",
+			"Composio For You is Composio's MCP server and CLI for people working in their own accounts, and it's where Rube's users were pointed when Rube shut down on 16 May 2026. Like Corsair it is one URL your agents share. It lists more apps and lets a small team start free. Corsair comes with its own files and memories, runs routines, and can hold deletes for your approval on every plan.",
 		rows: [
 			{
 				label: 'What it is',
@@ -292,7 +292,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		pickCorsair: [
 			'Your agent makes a lot of calls: app actions are unlimited on Corsair Free, while Zapier Free has 100 tasks a month, 1 per call, from 5 January 2027.',
 			'You want files, memories and Postgres built in.',
-			'Deletes should wait for your approval by default, path by path.',
+			'You want to choose, path by path, whether deletes wait for your approval.',
 			'You want your apps synced so one search covers all of them.',
 		],
 		faq: [
@@ -325,7 +325,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		metaDescription:
 			"Corsair and Pipedream's free MCP server side by side: apps, tool count, approvals, skills, routines and built-in apps, with sources.",
 		intro:
-			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 11 or fewer however many apps are connected, holds deletes for approval, and adds skills, routines and its own files and memories.",
+			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 11 or fewer however many apps are connected, can hold deletes for approval, and adds skills, routines and its own files and memories.",
 		rows: [
 			{
 				label: 'What it is',

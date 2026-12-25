@@ -63,6 +63,7 @@ export async function IntegrationDetailPage({
 		...(APP_FAQS[integration.id] ?? []),
 		...catalogFaqs,
 		...integrationMcpFaqs(
+			integration.id,
 			integration.displayName,
 			countToolsByRisk(integration.operations),
 		),

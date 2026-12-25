@@ -17,6 +17,7 @@ import type {
 	IntegrationAuthType,
 	IntegrationCatalogEntry,
 } from '@/lib/integrations-catalog.types';
+import { nameApprovalMode } from '@/lib/link-modes';
 
 function humanizeToken(value: string): string {
 	return value
@@ -52,7 +53,9 @@ function groupEndpoints(
 		const action: IntegrationCapabilityAction = {
 			id: endpoint.shortPath,
 			label: endpoint.name,
-			description: endpoint.description ?? undefined,
+			description: endpoint.description
+				? nameApprovalMode(endpoint.description)
+				: undefined,
 			riskLevel: parseRiskLevel(endpoint.riskLevel),
 			popular: popularIds.has(endpoint.shortPath),
 		};

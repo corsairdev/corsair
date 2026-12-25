@@ -208,7 +208,7 @@ export function IntegrationMcpSetup({
 					<p>
 						Your client opens Corsair to sign in. Pick a link: the apps your
 						agent can use and a mode that decides what it may do without asking.{' '}
-						{integrationApprovalSummary(displayName, risk)}
+						{integrationApprovalSummary(id, displayName, risk)}
 					</p>
 				</Step>
 			</ol>
