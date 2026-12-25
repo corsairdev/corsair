@@ -1,0 +1,242 @@
+---
+title: "Paperless-ngx API: Users"
+sidebarTitle: "Users"
+description: "Paperless-ngx API reference for Users: 5 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Adds a user without a password. An administrator sets one in Paperless-ngx.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.users.create({ username: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Name to sign in with |
+| `email` | `string` | No | Email address |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `is_active` | `boolean` | No | false makes a user who cannot sign in |
+| `is_staff` | `boolean` | No | true opens the administration site |
+| `is_superuser` | `boolean` | No | true gives every permission |
+| `groups` | `(string \| number)[]` | No | Groups of the user |
+| `user_permissions` | `string[]` | No | Permissions of the user alone, such as view_document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `username` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `date_joined` | `string \| number \| null` | No | — |
+| `is_staff` | `boolean \| number \| string \| null` | No | — |
+| `is_active` | `boolean \| number \| string \| null` | No | — |
+| `is_superuser` | `boolean \| number \| string \| null` | No | — |
+| `groups` | `(number \| string)[] \| null` | No | — |
+| `user_permissions` | `(string \| number)[] \| null` | No | — |
+| `inherited_permissions` | `(string \| number)[] \| null` | No | — |
+| `is_mfa_enabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Deletes a user. What they owned stays without an owner, so every user of the server can see it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.users.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the user |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`users.get`
+
+Gives one user with their permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.users.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `username` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `date_joined` | `string \| number \| null` | No | — |
+| `is_staff` | `boolean \| number \| string \| null` | No | — |
+| `is_active` | `boolean \| number \| string \| null` | No | — |
+| `is_superuser` | `boolean \| number \| string \| null` | No | — |
+| `groups` | `(number \| string)[] \| null` | No | — |
+| `user_permissions` | `(string \| number)[] \| null` | No | — |
+| `inherited_permissions` | `(string \| number)[] \| null` | No | — |
+| `is_mfa_enabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists the users.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+| `username__icontains` | `string` | No | Part of the username, in any case |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  username?: string | number | null,
+  email?: string | number | null,
+  password?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  date_joined?: string | number | null,
+  is_staff?: boolean | number | string | null,
+  is_active?: boolean | number | string | null,
+  is_superuser?: boolean | number | string | null,
+  groups?: (number | string)[] | null,
+  user_permissions?: (string | number)[] | null,
+  inherited_permissions?: (string | number)[] | null,
+  is_mfa_enabled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Changes a user, what they may do and whether they can sign in. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.users.update({ id: 25, username: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the user |
+| `username` | `string` | No | Name to sign in with |
+| `email` | `string` | No | Email address |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `is_active` | `boolean` | No | false makes a user who cannot sign in |
+| `is_staff` | `boolean` | No | true opens the administration site |
+| `is_superuser` | `boolean` | No | true gives every permission |
+| `groups` | `(string \| number)[]` | No | All groups of the user. Ones left out are taken away |
+| `user_permissions` | `string[]` | No | All permissions of the user alone. Ones left out are taken away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `username` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `date_joined` | `string \| number \| null` | No | — |
+| `is_staff` | `boolean \| number \| string \| null` | No | — |
+| `is_active` | `boolean \| number \| string \| null` | No | — |
+| `is_superuser` | `boolean \| number \| string \| null` | No | — |
+| `groups` | `(number \| string)[] \| null` | No | — |
+| `user_permissions` | `(string \| number)[] \| null` | No | — |
+| `inherited_permissions` | `(string \| number)[] \| null` | No | — |
+| `is_mfa_enabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

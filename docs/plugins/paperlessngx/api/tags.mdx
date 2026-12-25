@@ -1,0 +1,242 @@
+---
+title: "Paperless-ngx API: Tags"
+sidebarTitle: "Tags"
+description: "Paperless-ngx API reference for Tags: 5 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Adds a tag. A tag with a match is put on new documents by itself. A tag under another one brings its parent along.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.tags.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `color` | `string` | No | Color such as #a6cee3 |
+| `match` | `string` | No | What new documents have to contain to get it by themselves, read as matching_algorithm says |
+| `matching_algorithm` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | 0 None, 1 Any word, 2 All words, 3 Exact match, 4 Regular expression, 5 Fuzzy word, 6 Automatic |
+| `is_insensitive` | `boolean` | No | true ignores upper and lower case |
+| `is_inbox_tag` | `boolean` | No | Marks this tag as an inbox tag: All newly consumed documents will be tagged with inbox tags. |
+| `parent` | `number \| null` | No | Tag it belongs under, or null for none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `text_color` | `string \| number \| null` | No | — |
+| `match` | `string \| number \| null` | No | — |
+| `matching_algorithm` | `number \| string \| null` | No | — |
+| `is_insensitive` | `boolean \| number \| string \| null` | No | — |
+| `is_inbox_tag` | `boolean \| number \| string \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `parent` | `number \| string \| null` | No | — |
+| `children` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Deletes a tag. Every document loses the tag, and the tags under it are deleted too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.tags.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the tag |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tags.get`
+
+Gives one tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.tags.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the tag |
+| `full_perms` | `boolean` | No | Also give who may see and change the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `text_color` | `string \| number \| null` | No | — |
+| `match` | `string \| number \| null` | No | — |
+| `matching_algorithm` | `number \| string \| null` | No | — |
+| `is_insensitive` | `boolean \| number \| string \| null` | No | — |
+| `is_inbox_tag` | `boolean \| number \| string \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `parent` | `number \| string \| null` | No | — |
+| `children` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Lists the tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_perms` | `boolean` | No | Also give who may see and change the record |
+| `id__in` | `(number \| string)[]` | No | Only these ids |
+| `is_root` | `boolean` | No | true for tags without a parent |
+| `name__icontains` | `string` | No | Part of the name, in any case |
+| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  text_color?: string | number | null,
+  match?: string | number | null,
+  matching_algorithm?: number | string | null,
+  is_insensitive?: boolean | number | string | null,
+  is_inbox_tag?: boolean | number | string | null,
+  document_count?: number | string | null,
+  owner?: number | string | null,
+  user_can_change?: boolean | number | string | null,
+  parent?: number | string | null,
+  children?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Changes a tag. Fields left out stay. A tag with a match is put on new documents by itself. A tag under another one brings its parent along.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.tags.update({ id: 25, name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the tag |
+| `name` | `string` | No | Name |
+| `color` | `string` | No | Color such as #a6cee3 |
+| `match` | `string` | No | What new documents have to contain to get it by themselves, read as matching_algorithm says |
+| `matching_algorithm` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | 0 None, 1 Any word, 2 All words, 3 Exact match, 4 Regular expression, 5 Fuzzy word, 6 Automatic |
+| `is_insensitive` | `boolean` | No | true ignores upper and lower case |
+| `is_inbox_tag` | `boolean` | No | Marks this tag as an inbox tag: All newly consumed documents will be tagged with inbox tags. |
+| `parent` | `number \| null` | No | Tag it belongs under, or null for none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `text_color` | `string \| number \| null` | No | — |
+| `match` | `string \| number \| null` | No | — |
+| `matching_algorithm` | `number \| string \| null` | No | — |
+| `is_insensitive` | `boolean \| number \| string \| null` | No | — |
+| `is_inbox_tag` | `boolean \| number \| string \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `parent` | `number \| string \| null` | No | — |
+| `children` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+

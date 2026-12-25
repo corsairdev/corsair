@@ -1,0 +1,187 @@
+---
+title: "Paperless-ngx API: Groups"
+sidebarTitle: "Groups"
+description: "Paperless-ngx API reference for Groups: 5 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+Adds a group of users with permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.groups.create({
+	name: 'Accounting',
+	permissions: ['view_document', 'change_document'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `permissions` | `string[]` | Yes | Every permission of the group, such as view_document. groups.get shows the names |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `permissions` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Deletes a group. Its members lose the permissions they had through it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.groups.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the group |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`groups.get`
+
+Gives one group with its permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.groups.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `permissions` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Lists the groups with their permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name__icontains` | `string` | No | Part of the name, in any case |
+| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  permissions?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Changes a group. Its members get and lose the permissions at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.groups.update({ id: 25, name: 'Accounting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the group |
+| `name` | `string` | No | Name |
+| `permissions` | `string[]` | No | Every permission of the group. Ones left out are taken away from its members |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `permissions` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,341 @@
+---
+title: "Paperless-ngx API: Tasks"
+sidebarTitle: "Tasks"
+description: "Paperless-ngx API reference for Tasks: 7 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acknowledge
+
+`tasks.acknowledge`
+
+Marks finished tasks as seen, so they leave the list in the web interface.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.tasks.acknowledge({
+	tasks: [7],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `(string \| number)[]` | Yes | Ids of the tasks, from tasks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `number \| string` | Yes | — |
+
+
+
+---
+
+## countByStatus
+
+`tasks.countByStatus`
+
+Counts the tasks by state.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.tasks.countByStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `all` | `number \| string \| null` | No | — |
+| `needs_attention` | `number \| string \| null` | No | — |
+| `in_progress` | `number \| string \| null` | No | — |
+| `completed` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Gives one background task by its number, not its task_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.tasks.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `task_type` | `string \| number \| null` | No | — |
+| `task_type_display` | `string \| number \| null` | No | — |
+| `trigger_source` | `string \| number \| null` | No | — |
+| `trigger_source_display` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_display` | `string \| number \| null` | No | — |
+| `date_created` | `string \| number \| null` | No | — |
+| `date_started` | `string \| number \| null` | No | — |
+| `date_done` | `string \| number \| null` | No | — |
+| `duration_seconds` | `number \| string \| null` | No | — |
+| `wait_time_seconds` | `number \| string \| null` | No | — |
+| `input_data` | `JsonValue \| null` | No | — |
+| `result_data` | `JsonValue \| null` | No | — |
+| `related_document_ids` | `(string \| number)[] \| null` | No | — |
+| `acknowledged` | `boolean \| number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Lists background tasks, newest first. An upload or change is found by its task_id, and result_data holds the document or the reason it failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean` | No | Acknowledged |
+| `date_created_after` | `string` | No | Created After |
+| `date_created_before` | `string` | No | Created Before |
+| `is_complete` | `boolean` | No | Is Complete |
+| `name` | `string` | No | Name |
+| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `owner` | `number` | No | — |
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+| `result` | `string` | No | Result |
+| `status` | `(failure \| pending \| revoked \| started \| success)[]` | No | — |
+| `task_id` | `string \| number` | No | Filter tasks by Celery UUID |
+| `task_type` | `(apply_ai_suggestions \| build_share_link \| bulk_delete \| bulk_update \| check_workflows \| consume_file \| empty_trash \| index_optimize \| llm_index \| mail_fetch \| reprocess_document \| sanity_check \| train_classifier)[]` | No | — |
+| `trigger_source` | `(api_upload \| email_consume \| folder_consume \| manual \| scheduled \| system \| web_ui)[]` | No | Trigger Source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  task_type?: string | number | null,
+  task_type_display?: string | number | null,
+  trigger_source?: string | number | null,
+  trigger_source_display?: string | number | null,
+  status?: string | number | null,
+  status_display?: string | number | null,
+  date_created?: string | number | null,
+  date_started?: string | number | null,
+  date_done?: string | number | null,
+  duration_seconds?: number | string | null,
+  wait_time_seconds?: number | string | null,
+  input_data?: JsonValue | null,
+  result_data?: JsonValue | null,
+  related_document_ids?: (string | number)[] | null,
+  acknowledged?: boolean | number | string | null,
+  owner?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActive
+
+`tasks.listActive`
+
+Lists up to 50 tasks that wait or run.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.tasks.listActive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean` | No | Acknowledged |
+| `date_created_after` | `string` | No | Created After |
+| `date_created_before` | `string` | No | Created Before |
+| `is_complete` | `boolean` | No | Is Complete |
+| `name` | `string` | No | Name |
+| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `owner` | `number` | No | — |
+| `result` | `string` | No | Result |
+| `status` | `(failure \| pending \| revoked \| started \| success)[]` | No | — |
+| `task_type` | `(apply_ai_suggestions \| build_share_link \| bulk_delete \| bulk_update \| check_workflows \| consume_file \| empty_trash \| index_optimize \| llm_index \| mail_fetch \| reprocess_document \| sanity_check \| train_classifier)[]` | No | — |
+| `trigger_source` | `(api_upload \| email_consume \| folder_consume \| manual \| scheduled \| system \| web_ui)[]` | No | Trigger Source |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  task_type?: string | number | null,
+  task_type_display?: string | number | null,
+  trigger_source?: string | number | null,
+  trigger_source_display?: string | number | null,
+  status?: string | number | null,
+  status_display?: string | number | null,
+  date_created?: string | number | null,
+  date_started?: string | number | null,
+  date_done?: string | number | null,
+  duration_seconds?: number | string | null,
+  wait_time_seconds?: number | string | null,
+  input_data?: JsonValue | null,
+  result_data?: JsonValue | null,
+  related_document_ids?: (string | number)[] | null,
+  acknowledged?: boolean | number | string | null,
+  owner?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## run
+
+`tasks.run`
+
+Starts a task of the server now: learning from the documents, checking the files, or renewing the AI index. For superusers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.tasks.run({ task_type: 'train_classifier' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `train_classifier \| sanity_check \| llm_index` | Yes | What to run |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## summarize
+
+`tasks.summarize`
+
+Counts the tasks of the last days by kind and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.tasks.summarize({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean` | No | Acknowledged |
+| `date_created_after` | `string` | No | Created After |
+| `date_created_before` | `string` | No | Created Before |
+| `days` | `number` | No | Number of days to include in aggregation (default 30, min 1, max 365) |
+| `is_complete` | `boolean` | No | Is Complete |
+| `name` | `string` | No | Name |
+| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `owner` | `number` | No | — |
+| `result` | `string` | No | Result |
+| `status` | `(failure \| pending \| revoked \| started \| success)[]` | No | — |
+| `task_type` | `(apply_ai_suggestions \| build_share_link \| bulk_delete \| bulk_update \| check_workflows \| consume_file \| empty_trash \| index_optimize \| llm_index \| mail_fetch \| reprocess_document \| sanity_check \| train_classifier)[]` | No | — |
+| `trigger_source` | `(api_upload \| email_consume \| folder_consume \| manual \| scheduled \| system \| web_ui)[]` | No | Trigger Source |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  task_type?: string | number | null,
+  total_count?: number | string | null,
+  pending_count?: number | string | null,
+  success_count?: number | string | null,
+  failure_count?: number | string | null,
+  avg_duration_seconds?: number | string | null,
+  avg_wait_time_seconds?: number | string | null,
+  last_run?: string | number | null,
+  last_success?: string | number | null,
+  last_failure?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

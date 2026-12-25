@@ -1,0 +1,207 @@
+---
+title: "Paperless-ngx API: Trash"
+sidebarTitle: "Trash"
+description: "Paperless-ngx API reference for Trash: 4 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`trash.delete`
+
+Deletes documents in the trash for good, with their files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.trash.delete({
+	documents: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Documents in the trash, from trash.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `doc_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## empty
+
+`trash.empty`
+
+Deletes every document in the trash for good, with its files, as far as this user may.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.trash.empty({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `doc_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## list
+
+`trash.list`
+
+Lists the documents in the trash.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.trash.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  correspondent?: number | string | null,
+  document_type?: number | string | null,
+  storage_path?: number | string | null,
+  title?: string | number | null,
+  content?: string | number | null,
+  tags?: (number | string)[] | null,
+  created?: string | number | null,
+  created_date?: string | number | null,
+  modified?: string | number | null,
+  added?: string | number | null,
+  deleted_at?: string | number | null,
+  archive_serial_number?: number | string | null,
+  original_file_name?: string | number | null,
+  archived_file_name?: string | number | null,
+  duplicate_documents?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    deleted_at?: string | number | null
+  }[] | null,
+  owner?: number | string | null,
+  permissions?: {
+    view?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null,
+    change?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null
+  } | null,
+  user_can_change?: boolean | number | string | null,
+  is_shared_by_requester?: boolean | number | string | null,
+  notes?: {
+    id?: string | number | null,
+    note?: string | number | null,
+    format?: string | number | null,
+    created?: string | number | null,
+    user?: {
+      id?: string | number | null,
+      username?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null
+    } | null
+  }[] | null,
+  custom_fields?: {
+    value?: string | number | number | string | Record<string, JsonValue> | null,
+    field?: number | string | null
+  }[] | null,
+  page_count?: number | string | null,
+  mime_type?: string | number | null,
+  root_document?: number | string | null,
+  versions?: {
+    id?: string | number | null,
+    added?: string | number | null,
+    version_index?: number | string | null,
+    version_label?: string | number | null,
+    checksum?: string | number | null,
+    is_root?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`trash.restore`
+
+Brings documents back from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.trash.restore({
+	documents: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Documents in the trash, from trash.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `doc_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+

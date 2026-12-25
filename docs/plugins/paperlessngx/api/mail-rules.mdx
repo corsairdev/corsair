@@ -1,0 +1,451 @@
+---
+title: "Paperless-ngx API: Mail Rules"
+sidebarTitle: "Mail Rules"
+description: "Paperless-ngx API reference for Mail Rules: 8 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailRules.create`
+
+Adds a mail rule. A rule that is on takes in matching mail by itself, and its action marks, moves or deletes that mail in the mailbox. action 1 deletes it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.mailRules.create({ name: 'Example', account: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `account` | `number` | Yes | Mailbox, from mailAccounts.list |
+| `enabled` | `boolean` | No | false keeps it without using it |
+| `folder` | `string` | No | Subfolders must be separated by a delimiter, often a dot ('.') or slash ('/'), but it varies by mail server. |
+| `filter_from` | `string \| null` | No | Part of the sender |
+| `filter_to` | `string \| null` | No | Part of the recipient |
+| `filter_subject` | `string \| null` | No | Part of the subject |
+| `filter_body` | `string \| null` | No | Part of the text |
+| `filter_attachment_filename_include` | `string \| null` | No | Only files with this name. Wildcards such as ".pdf" or "invoice" are allowed |
+| `filter_attachment_filename_exclude` | `string \| null` | No | No files with this name. Wildcards such as ".pdf" or "invoice" are allowed |
+| `maximum_age` | `number` | No | Specified in days. |
+| `action` | `1 \| 2 \| 3 \| 4 \| 5` | No | 1 Delete, 2 Move to specified folder, 3 Mark as read, don't process read mails, 4 Flag the mail, don't process flagged mails, 5 Tag the mail with specified tag, don't process tagged mails |
+| `action_parameter` | `string \| null` | No | The folder for action 2, or the tag for action 5 |
+| `assign_title_from` | `1 \| 2 \| 3` | No | 1 Use subject as title, 2 Use attachment filename as title, 3 Do not assign title from rule |
+| `assign_tags` | `number[]` | No | — |
+| `assign_correspondent_from` | `1 \| 2 \| 3 \| 4` | No | 1 Do not assign a correspondent, 2 Use mail address, 3 Use name (or mail address if not available), 4 Use correspondent selected below |
+| `assign_correspondent` | `number \| null` | No | — |
+| `assign_document_type` | `number \| null` | No | — |
+| `assign_owner_from_rule` | `boolean` | No | true gives the documents the owner of the rule |
+| `order` | `number` | No | Lower numbers go first |
+| `attachment_type` | `1 \| 2` | No | Inline attachments include embedded images, so it's best to combine this option with a filename filter.1 Only process attachments., 2 Process all files, including 'inline' attachments. |
+| `consumption_scope` | `1 \| 2 \| 3` | No | 1 Only process attachments., 2 Process full Mail (with embedded attachments in file) as .eml, 3 Process full Mail (with embedded attachments in file) as .eml + process attachments as separate documents |
+| `pdf_layout` | `0 \| 1 \| 2 \| 3 \| 4` | No | 0 System default, 1 Text, then HTML, 2 HTML, then text, 3 HTML only, 4 Text only |
+| `stop_processing` | `boolean` | No | true uses no further rule on a mail this one took documents from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `account` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `folder` | `string \| number \| null` | No | — |
+| `filter_from` | `string \| number \| null` | No | — |
+| `filter_to` | `string \| number \| null` | No | — |
+| `filter_subject` | `string \| number \| null` | No | — |
+| `filter_body` | `string \| number \| null` | No | — |
+| `filter_attachment_filename_include` | `string \| number \| null` | No | — |
+| `filter_attachment_filename_exclude` | `string \| number \| null` | No | — |
+| `maximum_age` | `number \| string \| null` | No | — |
+| `action` | `number \| string \| null` | No | — |
+| `action_parameter` | `string \| number \| null` | No | — |
+| `assign_title_from` | `number \| string \| null` | No | — |
+| `assign_tags` | `(number \| string)[] \| null` | No | — |
+| `assign_correspondent_from` | `number \| string \| null` | No | — |
+| `assign_correspondent` | `number \| string \| null` | No | — |
+| `assign_document_type` | `number \| string \| null` | No | — |
+| `assign_owner_from_rule` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `attachment_type` | `number \| string \| null` | No | — |
+| `consumption_scope` | `number \| string \| null` | No | — |
+| `pdf_layout` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `stop_processing` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`mailRules.delete`
+
+Deletes a mail rule. Documents it brought in stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.mailRules.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the mail rule |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteProcessedMail
+
+`mailRules.deleteProcessedMail`
+
+Deletes records of handled mail. The rules may take in that mail again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.mailRules.deleteProcessedMail({
+	mail_ids: [4],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mail_ids` | `(string \| number)[]` | Yes | Ids of the records, from mailRules.listProcessedMail |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `deleted_mail_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## get
+
+`mailRules.get`
+
+Gives one mail rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.mailRules.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the mail rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `account` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `folder` | `string \| number \| null` | No | — |
+| `filter_from` | `string \| number \| null` | No | — |
+| `filter_to` | `string \| number \| null` | No | — |
+| `filter_subject` | `string \| number \| null` | No | — |
+| `filter_body` | `string \| number \| null` | No | — |
+| `filter_attachment_filename_include` | `string \| number \| null` | No | — |
+| `filter_attachment_filename_exclude` | `string \| number \| null` | No | — |
+| `maximum_age` | `number \| string \| null` | No | — |
+| `action` | `number \| string \| null` | No | — |
+| `action_parameter` | `string \| number \| null` | No | — |
+| `assign_title_from` | `number \| string \| null` | No | — |
+| `assign_tags` | `(number \| string)[] \| null` | No | — |
+| `assign_correspondent_from` | `number \| string \| null` | No | — |
+| `assign_correspondent` | `number \| string \| null` | No | — |
+| `assign_document_type` | `number \| string \| null` | No | — |
+| `assign_owner_from_rule` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `attachment_type` | `number \| string \| null` | No | — |
+| `consumption_scope` | `number \| string \| null` | No | — |
+| `pdf_layout` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `stop_processing` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getProcessedMail
+
+`mailRules.getProcessedMail`
+
+Gives one mail the rules have handled.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.mailRules.getProcessedMail({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the processed mail |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `owner` | `number \| string \| null` | No | — |
+| `rule` | `number \| string \| null` | No | — |
+| `folder` | `string \| number \| null` | No | — |
+| `uid` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `received` | `string \| number \| null` | No | — |
+| `processed` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`mailRules.list`
+
+Lists the mail rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.mailRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  account?: number | string | null,
+  enabled?: boolean | number | string | null,
+  folder?: string | number | null,
+  filter_from?: string | number | null,
+  filter_to?: string | number | null,
+  filter_subject?: string | number | null,
+  filter_body?: string | number | null,
+  filter_attachment_filename_include?: string | number | null,
+  filter_attachment_filename_exclude?: string | number | null,
+  maximum_age?: number | string | null,
+  action?: number | string | null,
+  action_parameter?: string | number | null,
+  assign_title_from?: number | string | null,
+  assign_tags?: (number | string)[] | null,
+  assign_correspondent_from?: number | string | null,
+  assign_correspondent?: number | string | null,
+  assign_document_type?: number | string | null,
+  assign_owner_from_rule?: boolean | number | string | null,
+  order?: number | string | null,
+  attachment_type?: number | string | null,
+  consumption_scope?: number | string | null,
+  pdf_layout?: number | string | null,
+  owner?: number | string | null,
+  user_can_change?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProcessedMail
+
+`mailRules.listProcessedMail`
+
+Lists the mail the rules have handled.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.mailRules.listProcessedMail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+| `rule` | `number` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  owner?: number | string | null,
+  rule?: number | string | null,
+  folder?: string | number | null,
+  uid?: string | number | null,
+  subject?: string | number | null,
+  received?: string | number | null,
+  processed?: string | number | null,
+  status?: string | number | null,
+  error?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`mailRules.update`
+
+Changes a mail rule. Fields left out stay. A rule that is on takes in matching mail by itself, and its action marks, moves or deletes that mail in the mailbox. action 1 deletes it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.mailRules.update({ id: 25, name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the mail rule |
+| `name` | `string` | No | Name |
+| `account` | `number` | No | Mailbox, from mailAccounts.list |
+| `enabled` | `boolean` | No | false keeps it without using it |
+| `folder` | `string` | No | Subfolders must be separated by a delimiter, often a dot ('.') or slash ('/'), but it varies by mail server. |
+| `filter_from` | `string \| null` | No | Part of the sender |
+| `filter_to` | `string \| null` | No | Part of the recipient |
+| `filter_subject` | `string \| null` | No | Part of the subject |
+| `filter_body` | `string \| null` | No | Part of the text |
+| `filter_attachment_filename_include` | `string \| null` | No | Only files with this name. Wildcards such as ".pdf" or "invoice" are allowed |
+| `filter_attachment_filename_exclude` | `string \| null` | No | No files with this name. Wildcards such as ".pdf" or "invoice" are allowed |
+| `maximum_age` | `number` | No | Specified in days. |
+| `action` | `1 \| 2 \| 3 \| 4 \| 5` | No | 1 Delete, 2 Move to specified folder, 3 Mark as read, don't process read mails, 4 Flag the mail, don't process flagged mails, 5 Tag the mail with specified tag, don't process tagged mails |
+| `action_parameter` | `string \| null` | No | The folder for action 2, or the tag for action 5 |
+| `assign_title_from` | `1 \| 2 \| 3` | No | 1 Use subject as title, 2 Use attachment filename as title, 3 Do not assign title from rule |
+| `assign_tags` | `number[]` | No | — |
+| `assign_correspondent_from` | `1 \| 2 \| 3 \| 4` | No | 1 Do not assign a correspondent, 2 Use mail address, 3 Use name (or mail address if not available), 4 Use correspondent selected below |
+| `assign_correspondent` | `number \| null` | No | — |
+| `assign_document_type` | `number \| null` | No | — |
+| `assign_owner_from_rule` | `boolean` | No | true gives the documents the owner of the rule |
+| `order` | `number` | No | Lower numbers go first |
+| `attachment_type` | `1 \| 2` | No | Inline attachments include embedded images, so it's best to combine this option with a filename filter.1 Only process attachments., 2 Process all files, including 'inline' attachments. |
+| `consumption_scope` | `1 \| 2 \| 3` | No | 1 Only process attachments., 2 Process full Mail (with embedded attachments in file) as .eml, 3 Process full Mail (with embedded attachments in file) as .eml + process attachments as separate documents |
+| `pdf_layout` | `0 \| 1 \| 2 \| 3 \| 4` | No | 0 System default, 1 Text, then HTML, 2 HTML, then text, 3 HTML only, 4 Text only |
+| `stop_processing` | `boolean` | No | true uses no further rule on a mail this one took documents from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `account` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `folder` | `string \| number \| null` | No | — |
+| `filter_from` | `string \| number \| null` | No | — |
+| `filter_to` | `string \| number \| null` | No | — |
+| `filter_subject` | `string \| number \| null` | No | — |
+| `filter_body` | `string \| number \| null` | No | — |
+| `filter_attachment_filename_include` | `string \| number \| null` | No | — |
+| `filter_attachment_filename_exclude` | `string \| number \| null` | No | — |
+| `maximum_age` | `number \| string \| null` | No | — |
+| `action` | `number \| string \| null` | No | — |
+| `action_parameter` | `string \| number \| null` | No | — |
+| `assign_title_from` | `number \| string \| null` | No | — |
+| `assign_tags` | `(number \| string)[] \| null` | No | — |
+| `assign_correspondent_from` | `number \| string \| null` | No | — |
+| `assign_correspondent` | `number \| string \| null` | No | — |
+| `assign_document_type` | `number \| string \| null` | No | — |
+| `assign_owner_from_rule` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `attachment_type` | `number \| string \| null` | No | — |
+| `consumption_scope` | `number \| string \| null` | No | — |
+| `pdf_layout` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `stop_processing` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

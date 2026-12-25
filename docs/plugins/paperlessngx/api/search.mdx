@@ -1,0 +1,474 @@
+---
+title: "Paperless-ngx API: Search"
+sidebarTitle: "Search"
+description: "Paperless-ngx API reference for Search: 2 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## all
+
+`search.all`
+
+Finds documents, tags, correspondents, types, mail rules, workflows and other records with these words, a few of each.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.search.all({ query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `db_only` | `boolean` | No | Search only the database |
+| `query` | `string` | Yes | Words to look for, at least 3 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `documents` | `object[]` | Yes | — |
+| `saved_views` | `object[]` | Yes | — |
+| `tags` | `object[]` | Yes | — |
+| `correspondents` | `object[]` | Yes | — |
+| `document_types` | `object[]` | Yes | — |
+| `storage_paths` | `object[]` | Yes | — |
+| `users` | `object[]` | Yes | — |
+| `groups` | `object[]` | Yes | — |
+| `mail_rules` | `object[]` | Yes | — |
+| `mail_accounts` | `object[]` | Yes | — |
+| `workflows` | `object[]` | Yes | — |
+| `custom_fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: string | number | null,
+  correspondent?: number | string | null,
+  document_type?: number | string | null,
+  storage_path?: number | string | null,
+  title?: string | number | null,
+  content?: string | number | null,
+  tags?: (number | string)[] | null,
+  created?: string | number | null,
+  created_date?: string | number | null,
+  modified?: string | number | null,
+  added?: string | number | null,
+  deleted_at?: string | number | null,
+  archive_serial_number?: number | string | null,
+  original_file_name?: string | number | null,
+  archived_file_name?: string | number | null,
+  duplicate_documents?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    deleted_at?: string | number | null
+  }[] | null,
+  owner?: number | string | null,
+  permissions?: {
+    view?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null,
+    change?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null
+  } | null,
+  user_can_change?: boolean | number | string | null,
+  is_shared_by_requester?: boolean | number | string | null,
+  notes?: {
+    id?: string | number | null,
+    note?: string | number | null,
+    format?: string | number | null,
+    created?: string | number | null,
+    user?: {
+      id?: string | number | null,
+      username?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null
+    } | null
+  }[] | null,
+  custom_fields?: {
+    value?: string | number | number | string | Record<string, JsonValue> | null,
+    field?: number | string | null
+  }[] | null,
+  page_count?: number | string | null,
+  mime_type?: string | number | null,
+  root_document?: number | string | null,
+  versions?: {
+    id?: string | number | null,
+    added?: string | number | null,
+    version_index?: number | string | null,
+    version_label?: string | number | null,
+    checksum?: string | number | null,
+    is_root?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="saved_views full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  icon?: string | number | null,
+  sort_field?: string | number | null,
+  sort_reverse?: boolean | number | string | null,
+  filter_rules?: {
+    rule_type?: number | string | null,
+    value?: string | number | null
+  }[] | null,
+  page_size?: number | string | null,
+  display_mode?: string | number | number | string | null,
+  display_fields?: (string | number)[] | null,
+  owner?: number | string | null,
+  permissions?: {
+    view?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null,
+    change?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null
+  } | null,
+  user_can_change?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  text_color?: string | number | null,
+  match?: string | number | null,
+  matching_algorithm?: number | string | null,
+  is_insensitive?: boolean | number | string | null,
+  is_inbox_tag?: boolean | number | string | null,
+  document_count?: number | string | null,
+  owner?: number | string | null,
+  user_can_change?: boolean | number | string | null,
+  parent?: number | string | null,
+  children?: (number | string)[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="correspondents full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  name?: string | number | null,
+  match?: string | number | null,
+  matching_algorithm?: number | string | null,
+  is_insensitive?: boolean | number | string | null,
+  document_count?: number | string | null,
+  last_correspondence?: string | number | null,
+  owner?: number | string | null,
+  permissions?: {
+    view?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null,
+    change?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null
+  } | null,
+  user_can_change?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="document_types full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  name?: string | number | null,
+  match?: string | number | null,
+  matching_algorithm?: number | string | null,
+  is_insensitive?: boolean | number | string | null,
+  document_count?: number | string | null,
+  owner?: number | string | null,
+  permissions?: {
+    view?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null,
+    change?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null
+  } | null,
+  user_can_change?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="storage_paths full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  name?: string | number | null,
+  path?: string | number | null,
+  match?: string | number | null,
+  matching_algorithm?: number | string | null,
+  is_insensitive?: boolean | number | string | null,
+  document_count?: number | string | null,
+  owner?: number | string | null,
+  user_can_change?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | number | null,
+  username?: string | number | null,
+  email?: string | number | null,
+  password?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  date_joined?: string | number | null,
+  is_staff?: boolean | number | string | null,
+  is_active?: boolean | number | string | null,
+  is_superuser?: boolean | number | string | null,
+  groups?: (number | string)[] | null,
+  user_permissions?: (string | number)[] | null,
+  inherited_permissions?: (string | number)[] | null,
+  is_mfa_enabled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  permissions?: (string | number)[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mail_rules full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  account?: number | string | null,
+  enabled?: boolean | number | string | null,
+  folder?: string | number | null,
+  filter_from?: string | number | null,
+  filter_to?: string | number | null,
+  filter_subject?: string | number | null,
+  filter_body?: string | number | null,
+  filter_attachment_filename_include?: string | number | null,
+  filter_attachment_filename_exclude?: string | number | null,
+  maximum_age?: number | string | null,
+  action?: number | string | null,
+  action_parameter?: string | number | null,
+  assign_title_from?: number | string | null,
+  assign_tags?: (number | string)[] | null,
+  assign_correspondent_from?: number | string | null,
+  assign_correspondent?: number | string | null,
+  assign_document_type?: number | string | null,
+  assign_owner_from_rule?: boolean | number | string | null,
+  order?: number | string | null,
+  attachment_type?: number | string | null,
+  consumption_scope?: number | string | null,
+  pdf_layout?: number | string | null,
+  owner?: number | string | null,
+  user_can_change?: boolean | number | string | null,
+  stop_processing?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mail_accounts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  imap_server?: string | number | null,
+  imap_port?: number | string | null,
+  imap_security?: number | string | null,
+  username?: string | number | null,
+  password?: string | number | null,
+  character_set?: string | number | null,
+  is_token?: boolean | number | string | null,
+  owner?: number | string | null,
+  user_can_change?: boolean | number | string | null,
+  account_type?: number | string | null,
+  expiration?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="workflows full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  order?: number | string | null,
+  enabled?: boolean | number | string | null,
+  triggers?: {
+    id?: string | number | null,
+    sources?: (number | string)[] | null,
+    type?: number | string | null,
+    filter_path?: string | number | null,
+    filter_filename?: string | number | null,
+    filter_mailrule?: number | string | null,
+    matching_algorithm?: number | string | null,
+    match?: string | number | null,
+    is_insensitive?: boolean | number | string | null,
+    filter_has_tags?: (number | string)[] | null,
+    filter_has_all_tags?: (number | string)[] | null,
+    filter_has_not_tags?: (number | string)[] | null,
+    filter_custom_field_query?: string | number | null,
+    filter_has_any_correspondents?: (number | string)[] | null,
+    filter_has_not_correspondents?: (number | string)[] | null,
+    filter_has_any_document_types?: (number | string)[] | null,
+    filter_has_not_document_types?: (number | string)[] | null,
+    filter_has_any_storage_paths?: (number | string)[] | null,
+    filter_has_not_storage_paths?: (number | string)[] | null,
+    filter_has_correspondent?: number | string | null,
+    filter_has_document_type?: number | string | null,
+    filter_has_storage_path?: number | string | null,
+    schedule_offset_days?: number | string | null,
+    schedule_is_recurring?: boolean | number | string | null,
+    schedule_recurring_interval_days?: number | string | null,
+    schedule_date_field?: string | number | null,
+    schedule_date_custom_field?: number | string | null
+  }[] | null,
+  actions?: {
+    id?: string | number | null,
+    type?: number | string | null,
+    assign_title?: string | number | null,
+    assign_tags?: (number | string)[] | null,
+    assign_correspondent?: number | string | null,
+    assign_document_type?: number | string | null,
+    assign_storage_path?: number | string | null,
+    assign_owner?: number | string | null,
+    assign_view_users?: (number | string)[] | null,
+    assign_view_groups?: (number | string)[] | null,
+    assign_change_users?: (number | string)[] | null,
+    assign_change_groups?: (number | string)[] | null,
+    assign_custom_fields?: (number | string)[] | null,
+    assign_custom_fields_values?: JsonValue | null,
+    remove_all_tags?: boolean | number | string | null,
+    remove_tags?: (number | string)[] | null,
+    remove_all_correspondents?: boolean | number | string | null,
+    remove_correspondents?: (number | string)[] | null,
+    remove_all_document_types?: boolean | number | string | null,
+    remove_document_types?: (number | string)[] | null,
+    remove_all_storage_paths?: boolean | number | string | null,
+    remove_storage_paths?: (number | string)[] | null,
+    remove_custom_fields?: (number | string)[] | null,
+    remove_all_custom_fields?: boolean | number | string | null,
+    remove_all_owners?: boolean | number | string | null,
+    remove_owners?: (number | string)[] | null,
+    remove_all_permissions?: boolean | number | string | null,
+    remove_view_users?: (number | string)[] | null,
+    remove_view_groups?: (number | string)[] | null,
+    remove_change_users?: (number | string)[] | null,
+    remove_change_groups?: (number | string)[] | null,
+    email?: {
+      id?: string | number | null,
+      subject?: string | number | null,
+      body?: string | number | null,
+      to?: string | number | null,
+      include_document?: boolean | number | string | null
+    } | null,
+    webhook?: {
+      id?: string | number | null,
+      url?: string | number | null,
+      use_params?: boolean | number | string | null,
+      as_json?: boolean | number | string | null,
+      params?: Record<string, string | number> | null,
+      body?: string | number | null,
+      headers?: Record<string, string | number> | null,
+      include_document?: boolean | number | string | null
+    } | null,
+    passwords?: JsonValue | null,
+    ai_suggestion_fields?: JsonValue | null,
+    ai_create_missing?: boolean | number | string | null,
+    ai_overwrite_existing?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  data_type?: string | number | null,
+  extra_data?: JsonValue | null,
+  document_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## autocomplete
+
+`search.autocomplete`
+
+Gives words from the documents that start with these letters.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.search.autocomplete({ term: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of completions to return |
+| `term` | `string` | Yes | Term to search for |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+

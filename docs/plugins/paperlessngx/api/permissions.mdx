@@ -1,0 +1,53 @@
+---
+title: "Paperless-ngx API: Permissions"
+sidebarTitle: "Permissions"
+description: "Paperless-ngx API reference for Permissions: 1 `paperlessngx.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## setForObjects
+
+`permissions.setForObjects`
+
+Sets who owns tags, correspondents, document types or storage paths and who may see and change them. Without merge, users and groups left out of a list that is given lose their access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.permissions.setForObjects({
+	object_type: 'tags',
+	objects: [4],
+	merge: true,
+	view_users: [2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_type` | `tags \| correspondents \| document_types \| storage_paths` | Yes | Kind of record |
+| `objects` | `(string \| number)[]` | Yes | Ids of the records |
+| `owner` | `string \| number \| null` | No | User who owns it. null leaves it without an owner, and then every user of the server can see it. Left out, the owner stays |
+| `view_users` | `(string \| number)[]` | No | Users who may see it |
+| `view_groups` | `(string \| number)[]` | No | Groups that may see it |
+| `change_users` | `(string \| number)[]` | No | Users who may change it |
+| `change_groups` | `(string \| number)[]` | No | Groups that may change it |
+| `merge` | `boolean` | Yes | true keeps the access people have now and adds this. false replaces all of it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number` | Yes | — |
+
+
+
+---
+

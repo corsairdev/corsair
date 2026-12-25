@@ -1,0 +1,282 @@
+---
+title: "Paperless-ngx API: Document Types"
+sidebarTitle: "Document Types"
+description: "Paperless-ngx API reference for Document Types: 5 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`documentTypes.create`
+
+Adds a document type. With a match, new documents get it by themselves.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documentTypes.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `match` | `string` | No | What new documents have to contain to get it by themselves, read as matching_algorithm says |
+| `matching_algorithm` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | 0 None, 1 Any word, 2 All words, 3 Exact match, 4 Regular expression, 5 Fuzzy word, 6 Automatic |
+| `is_insensitive` | `boolean` | No | true ignores upper and lower case |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `match` | `string \| number \| null` | No | — |
+| `matching_algorithm` | `number \| string \| null` | No | — |
+| `is_insensitive` | `boolean \| number \| string \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  view?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null,
+  change?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documentTypes.delete`
+
+Deletes a document type. Documents of it stay without a type.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.documentTypes.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document type |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`documentTypes.get`
+
+Gives one document type.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documentTypes.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document type |
+| `full_perms` | `boolean` | No | Also give who may see and change the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `match` | `string \| number \| null` | No | — |
+| `matching_algorithm` | `number \| string \| null` | No | — |
+| `is_insensitive` | `boolean \| number \| string \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  view?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null,
+  change?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documentTypes.list`
+
+Lists the document types.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documentTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_perms` | `boolean` | No | Also give who may see and change the record |
+| `id__in` | `(number \| string)[]` | No | Only these ids |
+| `name__icontains` | `string` | No | Part of the name, in any case |
+| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  name?: string | number | null,
+  match?: string | number | null,
+  matching_algorithm?: number | string | null,
+  is_insensitive?: boolean | number | string | null,
+  document_count?: number | string | null,
+  owner?: number | string | null,
+  permissions?: {
+    view?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null,
+    change?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null
+  } | null,
+  user_can_change?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documentTypes.update`
+
+Changes a document type. Fields left out stay. With a match, new documents get it by themselves.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documentTypes.update({ id: 25, name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document type |
+| `name` | `string` | No | Name |
+| `match` | `string` | No | What new documents have to contain to get it by themselves, read as matching_algorithm says |
+| `matching_algorithm` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | 0 None, 1 Any word, 2 All words, 3 Exact match, 4 Regular expression, 5 Fuzzy word, 6 Automatic |
+| `is_insensitive` | `boolean` | No | true ignores upper and lower case |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `match` | `string \| number \| null` | No | — |
+| `matching_algorithm` | `number \| string \| null` | No | — |
+| `is_insensitive` | `boolean \| number \| string \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  view?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null,
+  change?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

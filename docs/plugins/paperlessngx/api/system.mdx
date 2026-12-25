@@ -1,0 +1,217 @@
+---
+title: "Paperless-ngx API: System"
+sidebarTitle: "System"
+description: "Paperless-ngx API reference for System: 4 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getLog
+
+`system.getLog`
+
+Gives the lines of one log file.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.system.getLog({ id: 'celery' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Name of the log, from system.listLogs |
+| `limit` | `number` | No | Return only the last N entries from the log file |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## getStatistics
+
+`system.getStatistics`
+
+Gives the number of documents, tags and other records, and the size of the inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.system.getStatistics({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents_total` | `number \| string \| null` | No | — |
+| `documents_inbox` | `number \| string \| null` | No | — |
+| `inbox_tag` | `number \| string \| null` | No | — |
+| `inbox_tags` | `(number \| string)[] \| null` | Yes | — |
+| `document_file_type_counts` | `object[]` | Yes | — |
+| `character_count` | `number \| string \| null` | No | — |
+| `tag_count` | `number \| string \| null` | No | — |
+| `correspondent_count` | `number \| string \| null` | No | — |
+| `document_type_count` | `number \| string \| null` | No | — |
+| `storage_path_count` | `number \| string \| null` | No | — |
+| `current_asn` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document_file_type_counts full type">
+
+```text
+{
+  mime_type?: string | number | null,
+  mime_type_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`system.getStatus`
+
+Gives the version and the health of the server. For administrators.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.system.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pngx_version` | `string \| number \| null` | No | — |
+| `server_os` | `string \| number \| null` | No | — |
+| `install_type` | `string \| number \| null` | No | — |
+| `storage` | `object \| null` | No | — |
+| `database` | `object \| null` | No | — |
+| `tasks` | `object \| null` | No | — |
+| `index` | `object \| null` | No | — |
+| `classifier` | `object \| null` | No | — |
+| `sanity_check` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  total?: number | string | null,
+  available?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="database full type">
+
+```text
+{
+  type?: string | number | null,
+  url?: string | number | null,
+  status?: string | number | null,
+  error?: string | number | null,
+  migration_status?: {
+    latest_migration?: string | number | null,
+    unapplied_migrations?: (string | number)[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  redis_url?: string | number | null,
+  redis_status?: string | number | null,
+  redis_error?: string | number | null,
+  celery_status?: string | number | null,
+  summary?: {
+    days?: number | string | null,
+    total_count?: number | string | null,
+    pending_count?: number | string | null,
+    success_count?: number | string | null,
+    failure_count?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="index full type">
+
+```text
+{
+  status?: string | number | null,
+  error?: string | number | null,
+  last_modified?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="classifier full type">
+
+```text
+{
+  status?: string | number | null,
+  error?: string | number | null,
+  last_trained?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sanity_check full type">
+
+```text
+{
+  status?: string | number | null,
+  error?: string | number | null,
+  last_run?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`system.listLogs`
+
+Lists the log files of the server. For administrators.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.system.listLogs({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+

@@ -1,0 +1,313 @@
+---
+title: "Paperless-ngx API: Mail Accounts"
+sidebarTitle: "Mail Accounts"
+description: "Paperless-ngx API reference for Mail Accounts: 7 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailAccounts.create`
+
+Adds a mailbox with its login. Nothing is read from it until a mail rule uses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.mailAccounts.create({
+	name: 'Example',
+	imap_server: 'example',
+	imap_port: 25,
+	username: 'example',
+	password: 'mail-secret',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `imap_server` | `string` | Yes | Address of the mail server |
+| `imap_port` | `number` | Yes | Port, such as 993 |
+| `imap_security` | `1 \| 2 \| 3` | No | 1 No encryption, 2 Use SSL, 3 Use STARTTLS |
+| `username` | `string` | Yes | Name to sign in with |
+| `password` | `string` | Yes | Password, or the access token when is_token is true |
+| `character_set` | `string` | No | The character set to use when communicating with the mail server, such as 'UTF-8' or 'US-ASCII'. |
+| `is_token` | `boolean` | No | true when the password is an access token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `imap_server` | `string \| number \| null` | No | — |
+| `imap_port` | `number \| string \| null` | No | — |
+| `imap_security` | `number \| string \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `character_set` | `string \| number \| null` | No | — |
+| `is_token` | `boolean \| number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `account_type` | `number \| string \| null` | No | — |
+| `expiration` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`mailAccounts.delete`
+
+Deletes a mailbox from Paperless-ngx with its rules. The mail itself stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.mailAccounts.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the mail account |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`mailAccounts.get`
+
+Gives one mailbox. Its password comes back as **********.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.mailAccounts.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the mail account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `imap_server` | `string \| number \| null` | No | — |
+| `imap_port` | `number \| string \| null` | No | — |
+| `imap_security` | `number \| string \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `character_set` | `string \| number \| null` | No | — |
+| `is_token` | `boolean \| number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `account_type` | `number \| string \| null` | No | — |
+| `expiration` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`mailAccounts.list`
+
+Lists the mailboxes Paperless-ngx reads. Passwords come back as **********.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.mailAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  imap_server?: string | number | null,
+  imap_port?: number | string | null,
+  imap_security?: number | string | null,
+  username?: string | number | null,
+  password?: string | number | null,
+  character_set?: string | number | null,
+  is_token?: boolean | number | string | null,
+  owner?: number | string | null,
+  user_can_change?: boolean | number | string | null,
+  account_type?: number | string | null,
+  expiration?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process
+
+`mailAccounts.process`
+
+Reads a mailbox now by its rules, which can also move, mark or delete the mail. Runs in the background.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.mailAccounts.process({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the mail account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number` | Yes | — |
+
+
+
+---
+
+## test
+
+`mailAccounts.test`
+
+Tries to sign in to a mailbox with these settings. Saves nothing.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.mailAccounts.test({
+	name: 'Example',
+	imap_server: 'example',
+	imap_port: 25,
+	username: 'example',
+	password: 'mail-secret',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `imap_server` | `string` | Yes | Address of the mail server |
+| `imap_port` | `number` | Yes | Port, such as 993 |
+| `imap_security` | `1 \| 2 \| 3` | No | 1 No encryption, 2 Use SSL, 3 Use STARTTLS |
+| `username` | `string` | Yes | Name to sign in with |
+| `password` | `string` | Yes | Password, or the access token when is_token is true |
+| `character_set` | `string` | No | The character set to use when communicating with the mail server, such as 'UTF-8' or 'US-ASCII'. |
+| `is_token` | `boolean` | No | true when the password is an access token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`mailAccounts.update`
+
+Changes how a mailbox is reached. Fields left out stay, the password too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.mailAccounts.update({ id: 25, name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the mail account |
+| `name` | `string` | No | Name |
+| `imap_server` | `string` | No | Address of the mail server |
+| `imap_port` | `number` | No | Port, such as 993 |
+| `imap_security` | `1 \| 2 \| 3` | No | 1 No encryption, 2 Use SSL, 3 Use STARTTLS |
+| `username` | `string` | No | Name to sign in with |
+| `password` | `string` | No | Password, or the access token when is_token is true |
+| `character_set` | `string` | No | The character set to use when communicating with the mail server, such as 'UTF-8' or 'US-ASCII'. |
+| `is_token` | `boolean` | No | true when the password is an access token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `imap_server` | `string \| number \| null` | No | — |
+| `imap_port` | `number \| string \| null` | No | — |
+| `imap_security` | `number \| string \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `character_set` | `string \| number \| null` | No | — |
+| `is_token` | `boolean \| number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `account_type` | `number \| string \| null` | No | — |
+| `expiration` | `string \| number \| null` | No | — |
+
+
+
+---
+

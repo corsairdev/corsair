@@ -1,0 +1,208 @@
+---
+title: "Paperless-ngx API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Paperless-ngx API reference for Custom Fields: 5 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Adds a custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.customFields.create({ name: 'Due date', data_type: 'monetary' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `data_type` | `date \| string \| url \| boolean \| integer \| float \| monetary \| documentlink \| select \| longtext` | Yes | Kind of value. It cannot be changed later |
+| `select_options` | `string[]` | No | For a select field, its options |
+| `default_currency` | `string` | No | For a money field, the currency to start with |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `data_type` | `string \| number \| null` | No | — |
+| `extra_data` | `JsonValue \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Deletes a custom field with its value on every document.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.customFields.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the custom field |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`customFields.get`
+
+Gives one custom field, with the options of a select field.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.customFields.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the custom field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `data_type` | `string \| number \| null` | No | — |
+| `extra_data` | `JsonValue \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+Lists the custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id__in` | `(number \| string)[]` | No | Only these ids |
+| `name__icontains` | `string` | No | Part of the name, in any case |
+| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  data_type?: string | number | null,
+  extra_data?: JsonValue | null,
+  document_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Renames a custom field or changes its options. For a select field, give all options that should stay each time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.customFields.update({ id: 25, name: 'Due date' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the custom field |
+| `name` | `string` | No | Name |
+| `select_options` | `object[]` | No | For a select field, all options it should have. One that is left out disappears from every document that has it |
+| `default_currency` | `string` | No | For a money field, the currency to start with |
+
+<AccordionGroup>
+<Accordion title="select_options full type">
+
+```text
+{
+  id?: string | number,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `data_type` | `string \| number \| null` | No | — |
+| `extra_data` | `JsonValue \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+
+
+
+---
+

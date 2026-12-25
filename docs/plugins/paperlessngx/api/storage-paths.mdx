@@ -1,0 +1,248 @@
+---
+title: "Paperless-ngx API: Storage Paths"
+sidebarTitle: "Storage Paths"
+description: "Paperless-ngx API reference for Storage Paths: 6 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`storagePaths.create`
+
+Adds a storage path.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.storagePaths.create({ name: 'Example', path: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `path` | `string` | Yes | Where files go, such as &#123;&#123; created_year &#125;&#125;/&#123;&#123; correspondent &#125;&#125;/&#123;&#123; title &#125;&#125; |
+| `match` | `string` | No | What new documents have to contain to get it by themselves, read as matching_algorithm says |
+| `matching_algorithm` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | 0 None, 1 Any word, 2 All words, 3 Exact match, 4 Regular expression, 5 Fuzzy word, 6 Automatic |
+| `is_insensitive` | `boolean` | No | true ignores upper and lower case |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `match` | `string \| number \| null` | No | — |
+| `matching_algorithm` | `number \| string \| null` | No | — |
+| `is_insensitive` | `boolean \| number \| string \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`storagePaths.delete`
+
+Deletes a storage path. Documents of it stay, and their files are moved.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.storagePaths.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the storage path |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`storagePaths.get`
+
+Gives one storage path.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.storagePaths.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the storage path |
+| `full_perms` | `boolean` | No | Also give who may see and change the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `match` | `string \| number \| null` | No | — |
+| `matching_algorithm` | `number \| string \| null` | No | — |
+| `is_insensitive` | `boolean \| number \| string \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`storagePaths.list`
+
+Lists the storage paths.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.storagePaths.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_perms` | `boolean` | No | Also give who may see and change the record |
+| `id__in` | `(number \| string)[]` | No | Only these ids |
+| `name__icontains` | `string` | No | Part of the name, in any case |
+| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+| `path__icontains` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  name?: string | number | null,
+  path?: string | number | null,
+  match?: string | number | null,
+  matching_algorithm?: number | string | null,
+  is_insensitive?: boolean | number | string | null,
+  document_count?: number | string | null,
+  owner?: number | string | null,
+  user_can_change?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`storagePaths.test`
+
+Shows the file name a path would give a document. Saves nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.storagePaths.test({ path: 'example', document: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Where files go, such as &#123;&#123; created_year &#125;&#125;/&#123;&#123; correspondent &#125;&#125;/&#123;&#123; title &#125;&#125; |
+| `document` | `number` | Yes | Id of the document |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## update
+
+`storagePaths.update`
+
+Changes a storage path. Fields left out stay. A new path moves the files of every document that has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.storagePaths.update({ id: 25, name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the storage path |
+| `name` | `string` | No | Name |
+| `path` | `string` | No | Where files go, such as &#123;&#123; created_year &#125;&#125;/&#123;&#123; correspondent &#125;&#125;/&#123;&#123; title &#125;&#125; |
+| `match` | `string` | No | What new documents have to contain to get it by themselves, read as matching_algorithm says |
+| `matching_algorithm` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | 0 None, 1 Any word, 2 All words, 3 Exact match, 4 Regular expression, 5 Fuzzy word, 6 Automatic |
+| `is_insensitive` | `boolean` | No | true ignores upper and lower case |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `match` | `string \| number \| null` | No | — |
+| `matching_algorithm` | `number \| string \| null` | No | — |
+| `is_insensitive` | `boolean \| number \| string \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

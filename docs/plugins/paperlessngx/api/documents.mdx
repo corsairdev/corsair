@@ -1,0 +1,2016 @@
+---
+title: "Paperless-ngx API: Documents"
+sidebarTitle: "Documents"
+description: "Paperless-ngx API reference for Documents: 40 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`documents.addNote`
+
+Adds a note to a document. Everyone who can see the document can read it. Gives all its notes.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.addNote({ id: 25, note: 'Paid on 3 December' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+| `note` | `string` | Yes | The note |
+| `format` | `plain \| markdown` | No | How the note is shown |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  note?: string | number | null,
+  format?: string | number | null,
+  created?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    username?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addVersion
+
+`documents.addVersion`
+
+Uploads a new file for a document. It becomes the current version, and the earlier ones stay. The reply is the id of the task that reads it.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.addVersion({
+	id: 25,
+	document: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+| `document` | `string \| object` | Yes | The new file |
+| `version_label` | `string` | No | Name of the version |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## countSelection
+
+`documents.countSelection`
+
+Counts the tags, correspondents, types, storage paths and custom fields that documents have.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.countSelection({
+	documents: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selected_correspondents` | `object[]` | Yes | — |
+| `selected_tags` | `object[]` | Yes | — |
+| `selected_document_types` | `object[]` | Yes | — |
+| `selected_storage_paths` | `object[]` | Yes | — |
+| `selected_custom_fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="selected_correspondents full type">
+
+```text
+{
+  id?: string | number | null,
+  document_count?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="selected_tags full type">
+
+```text
+{
+  id?: string | number | null,
+  document_count?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="selected_document_types full type">
+
+```text
+{
+  id?: string | number | null,
+  document_count?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="selected_storage_paths full type">
+
+```text
+{
+  id?: string | number | null,
+  document_count?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="selected_custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  document_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Moves documents with all their versions to the trash. trash.restore brings them back until the trash is emptied, which the server does by itself after a while. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.documents.delete({
+	documents: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deleteNote
+
+`documents.deleteNote`
+
+Deletes one note. Gives the notes that are left.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.documents.deleteNote({ document_id: 12, id: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| number` | Yes | Id of the document |
+| `id` | `string \| number` | Yes | Id of the note, from documents.listNotes |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  note?: string | number | null,
+  format?: string | number | null,
+  created?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    username?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteVersion
+
+`documents.deleteVersion`
+
+Deletes a version of a document. The first version cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.documents.deleteVersion({ id: 25, version_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+| `version_id` | `string \| number` | Yes | Id of the version, from documents.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `current_version_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## download
+
+`documents.download`
+
+Gives the file of a document: the archived PDF, or the original.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.download({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+| `original` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## downloadMany
+
+`documents.downloadMany`
+
+Gives documents as one zip file.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.downloadMany({
+	documents: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `content` | `archive \| originals \| both` | No | Which files |
+| `compression` | `none \| deflated \| bzip2 \| lzma` | No | Compression of the zip file |
+| `follow_formatting` | `boolean` | No | true names the files by their storage path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## editPdf
+
+`documents.editPdf`
+
+Reorders, turns, splits or leaves out pages of a PDF. The file it had stays as an earlier version or as the source document. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.editPdf({
+	documents: [12],
+	operations: [{ page: 1, rotate: 90, doc: 0 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | The one document to edit |
+| `operations` | `object[]` | Yes | The pages to keep, in order. Pages left out are not in the result |
+| `update_document` | `boolean` | No | true adds the result as a new version of the document, false makes new documents |
+| `include_metadata` | `boolean` | No | false leaves the details of the source out of new documents |
+| `source_mode` | `latest_version \| explicit_selection` | No | latest_version works on the newest version of each document, explicit_selection on exactly the ones given |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  page: number,
+  rotate?: number,
+  doc?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## email
+
+`documents.email`
+
+Emails documents as attachments from the server, all in one message. It goes out at once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.documents.email({
+	documents: [12],
+	addresses: ['sam@example.org'],
+	subject: 'Your invoice',
+	message: 'The invoice is attached.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `addresses` | `string[]` | Yes | Who gets it |
+| `subject` | `string` | Yes | Subject |
+| `message` | `string` | Yes | Text of the email |
+| `use_archive_version` | `boolean` | No | false attaches the original file instead of the archived PDF |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Gives one document with its text, details, notes, custom fields and versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+| `fields` | `string[]` | No | Only these fields of each document, such as id and title |
+| `full_perms` | `boolean` | No | Also give who may see and change the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `correspondent` | `number \| string \| null` | No | — |
+| `document_type` | `number \| string \| null` | No | — |
+| `storage_path` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `tags` | `(number \| string)[] \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `created_date` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `added` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `archive_serial_number` | `number \| string \| null` | No | — |
+| `original_file_name` | `string \| number \| null` | No | — |
+| `archived_file_name` | `string \| number \| null` | No | — |
+| `duplicate_documents` | `object[] \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `is_shared_by_requester` | `boolean \| number \| string \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `mime_type` | `string \| number \| null` | No | — |
+| `root_document` | `number \| string \| null` | No | — |
+| `versions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="duplicate_documents full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  deleted_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  view?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null,
+  change?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | number | null,
+  note?: string | number | null,
+  format?: string | number | null,
+  created?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    username?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  value?: string | number | number | string | Record<string, JsonValue> | null,
+  field?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  id?: string | number | null,
+  added?: string | number | null,
+  version_index?: number | string | null,
+  version_label?: string | number | null,
+  checksum?: string | number | null,
+  is_root?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAiSuggestions
+
+`documents.getAiSuggestions`
+
+Suggests a title and details with the AI model the server is set up with, which can cost money. Changes nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.getAiSuggestions({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| number \| null` | No | — |
+| `correspondents` | `(number \| string)[]` | Yes | — |
+| `suggested_correspondents` | `(string \| number)[]` | Yes | — |
+| `tags` | `(number \| string)[]` | Yes | — |
+| `suggested_tags` | `(string \| number)[]` | Yes | — |
+| `document_types` | `(number \| string)[]` | Yes | — |
+| `suggested_document_types` | `(string \| number)[]` | Yes | — |
+| `storage_paths` | `(number \| string)[]` | Yes | — |
+| `suggested_storage_paths` | `(string \| number)[]` | Yes | — |
+| `dates` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## getMetadata
+
+`documents.getMetadata`
+
+Gives the checksums, sizes, file names, language and barcodes of a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.getMetadata({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `original_checksum` | `string \| number \| null` | No | — |
+| `original_size` | `number \| string \| null` | No | — |
+| `original_mime_type` | `string \| number \| null` | No | — |
+| `media_filename` | `string \| number \| null` | No | — |
+| `has_archive_version` | `boolean \| number \| string \| null` | No | — |
+| `original_metadata` | `object[]` | Yes | — |
+| `archive_checksum` | `string \| number \| null` | No | — |
+| `archive_media_filename` | `string \| number \| null` | No | — |
+| `original_filename` | `string \| number \| null` | No | — |
+| `archive_size` | `number \| string \| null` | No | — |
+| `archive_metadata` | `object[] \| null` | No | — |
+| `lang` | `string \| number \| null` | No | — |
+| `barcodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="original_metadata full type">
+
+```text
+{
+  namespace?: string | number | null,
+  prefix?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="archive_metadata full type">
+
+```text
+{
+  namespace?: string | number | null,
+  prefix?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="barcodes full type">
+
+```text
+{
+  page?: number | string | null,
+  value?: string | number | null,
+  format?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNextArchiveNumber
+
+`documents.getNextArchiveNumber`
+
+Gives the next free number for a paper original.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.getNextArchiveNumber({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `number \| string`
+
+
+---
+
+## getRoot
+
+`documents.getRoot`
+
+Gives the document a version belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.getRoot({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `root_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## getSuggestions
+
+`documents.getSuggestions`
+
+Suggests a correspondent, type, tags, storage path and dates from what the server has learned. Changes nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.getSuggestions({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correspondents` | `(number \| string)[]` | Yes | — |
+| `tags` | `(number \| string)[]` | Yes | — |
+| `document_types` | `(number \| string)[]` | Yes | — |
+| `storage_paths` | `(number \| string)[]` | Yes | — |
+| `dates` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## getThumbnail
+
+`documents.getThumbnail`
+
+Gives a small picture of the first page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.getThumbnail({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## listHistory
+
+`documents.listHistory`
+
+Lists the changes made to a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.listHistory({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  timestamp?: string | number | null,
+  action?: string | number | null,
+  changes?: JsonValue | null,
+  actor?: {
+    id?: string | number | null,
+    username?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNotes
+
+`documents.listNotes`
+
+Lists the notes on a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.listNotes({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  note?: string | number | null,
+  format?: string | number | null,
+  created?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    username?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShareLinks
+
+`documents.listShareLinks`
+
+Lists the public links to a document that still work.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.listShareLinks({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | number | null,
+  expiration?: string | number | null,
+  slug?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## merge
+
+`documents.merge`
+
+Joins documents into a new one. The sources stay; delete them with documents.delete once the task is done. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.merge({
+	documents: [12, 13],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Documents in the order of the new file, at least two |
+| `metadata_document_id` | `string \| number \| null` | No | Document whose title, tags and other details the new one gets |
+| `archive_fallback` | `boolean` | No | true uses the archived PDF of a file that is not a PDF or image |
+| `source_mode` | `latest_version \| explicit_selection` | No | latest_version works on the newest version of each document, explicit_selection on exactly the ones given |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## mergeAsVersions
+
+`documents.mergeAsVersions`
+
+Makes documents into versions of another one. They are no longer documents of their own, and their own title, tags and other details are lost. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.documents.mergeAsVersions({
+	documents: [12, 13],
+	root_document_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Documents to join, the root one included |
+| `root_document_id` | `string \| number` | Yes | Document that stays and gets the others as versions |
+| `version_label` | `string` | No | Name of the version, only with two documents |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## modifyTags
+
+`documents.modifyTags`
+
+Puts tags on documents and takes others off. The parents of a tag are put on with it, and its children are taken off with it. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.modifyTags({
+	documents: [12],
+	add_tags: [4],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `add_tags` | `(string \| number)[]` | No | Tags to put on |
+| `remove_tags` | `(string \| number)[]` | No | Tags to take off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## preview
+
+`documents.preview`
+
+Gives the file of a document as the browser shows it.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.preview({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## removeCustomFields
+
+`documents.removeCustomFields`
+
+Takes custom fields off documents. Their values are lost. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.documents.removeCustomFields({
+	documents: [12],
+	fields: [2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `fields` | `(string \| number)[]` | Yes | Custom fields to take off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## removePassword
+
+`documents.removePassword`
+
+Makes PDFs that open without a password. The files with the password stay. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.removePassword({
+	documents: [12],
+	password: 'open-sesame',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `password` | `string` | Yes | Password of the PDF |
+| `update_document` | `boolean` | No | true adds the result as a new version, false makes new documents |
+| `include_metadata` | `boolean` | No | false leaves the details of the source out of new documents |
+| `source_mode` | `latest_version \| explicit_selection` | No | latest_version works on the newest version of each document, explicit_selection on exactly the ones given |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## renameVersion
+
+`documents.renameVersion`
+
+Names a version of a document.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.renameVersion({ id: 25, version_id: 25, version_label: 'Signed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+| `version_id` | `string \| number` | Yes | Id of the version, from documents.get |
+| `version_label` | `string` | Yes | Name of the version. Empty text removes it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `added` | `string \| number \| null` | No | — |
+| `version_label` | `string \| number \| null` | No | — |
+| `checksum` | `string \| number \| null` | No | — |
+| `version_index` | `number \| string \| null` | No | — |
+| `is_root` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## reprocess
+
+`documents.reprocess`
+
+Reads documents again and replaces their stored text and archived PDF. Text changed by hand is lost. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.documents.reprocess({
+	documents: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `remote_ocr` | `boolean` | No | true sends the files to the remote OCR service the server is set up with, which can cost money |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## rotate
+
+`documents.rotate`
+
+Turns every page of documents and saves the result as a new version of each. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.rotate({
+	documents: [12],
+	degrees: 90,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `degrees` | `90 \| 180 \| 270` | Yes | Degrees clockwise |
+| `source_mode` | `latest_version \| explicit_selection` | No | latest_version works on the newest version of each document, explicit_selection on exactly the ones given |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## runWorkflow
+
+`documents.runWorkflow`
+
+Runs one workflow on documents. It can change or delete them, send email and call other addresses, as it is set up. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.documents.runWorkflow({
+	documents: [12],
+	workflow: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `workflow` | `string \| number` | Yes | Workflow with a manual trigger, from workflows.list |
+| `filter_documents` | `boolean` | No | true skips documents the filters of the trigger do not match. This is the default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## runZoneOcr
+
+`documents.runZoneOcr`
+
+Reads the zones of an OCR template and writes the values into the title, number, date or custom fields of documents, over what is there. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.documents.runZoneOcr({
+	documents: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `template` | `string \| number \| null` | No | OCR template, or leave it out for every one that matches |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`documents.search`
+
+Finds documents by their text, tags, sender, type, dates or custom fields. Gives the newest first unless ordering says otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.documents.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added__date__gte` | `string` | No | Added on or after this day |
+| `added__date__lte` | `string` | No | Added on or before this day |
+| `archive_serial_number` | `number` | No | Number of the paper original |
+| `correspondent__id__in` | `(number \| string)[]` | No | With one of these correspondents |
+| `correspondent__isnull` | `boolean` | No | true for documents without a correspondent |
+| `created__date__gte` | `string` | No | Dated on or after this day |
+| `created__date__lte` | `string` | No | Dated on or before this day |
+| `custom_field_query` | `string` | No | Filter on custom fields as JSON text, such as ["due", "range", ["today", "in 30 days"]] or ["paid", "exact", true] |
+| `document_type__id__in` | `(number \| string)[]` | No | With one of these document types |
+| `document_type__isnull` | `boolean` | No | true for documents without a type |
+| `fields` | `string[]` | No | Only these fields of each document, such as id and title |
+| `full_perms` | `boolean` | No | Also give who may see and change the record |
+| `has_duplicates` | `boolean` | No | true for documents that have a duplicate |
+| `id__in` | `(number \| string)[]` | No | Only these ids |
+| `is_in_inbox` | `boolean` | No | true for documents with an inbox tag |
+| `is_tagged` | `boolean` | No | false for documents without a tag |
+| `mime_type` | `string` | No | — |
+| `modified__date__gte` | `string` | No | Changed on or after this day |
+| `modified__date__lte` | `string` | No | Changed on or before this day |
+| `ordering` | `string` | No | Field to sort by, with - in front for the other way round, such as -created |
+| `owner__id__in` | `(number \| string)[]` | No | Owned by one of these users |
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page |
+| `query` | `string` | No | Search in the query language of Paperless-ngx, such as tag:unpaid type:invoice |
+| `storage_path__id__in` | `(number \| string)[]` | No | With one of these storage paths |
+| `tags__id__all` | `(number \| string)[]` | No | With all of these tags |
+| `tags__id__in` | `(number \| string)[]` | No | With at least one of these tags |
+| `tags__id__none` | `(number \| string)[]` | No | With none of these tags |
+| `text` | `string` | No | Words in the title or the text |
+| `title_search` | `string` | No | Words in the title |
+| `more_like_id` | `string \| number` | No | Documents like this one |
+| `truncate_content` | `boolean` | No | false gives the whole text of each document. By default only its first 550 characters come back |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  correspondent?: number | string | null,
+  document_type?: number | string | null,
+  storage_path?: number | string | null,
+  title?: string | number | null,
+  content?: string | number | null,
+  tags?: (number | string)[] | null,
+  created?: string | number | null,
+  created_date?: string | number | null,
+  modified?: string | number | null,
+  added?: string | number | null,
+  deleted_at?: string | number | null,
+  archive_serial_number?: number | string | null,
+  original_file_name?: string | number | null,
+  archived_file_name?: string | number | null,
+  duplicate_documents?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    deleted_at?: string | number | null
+  }[] | null,
+  owner?: number | string | null,
+  permissions?: {
+    view?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null,
+    change?: {
+      users?: (number | string)[] | null,
+      groups?: (number | string)[] | null
+    } | null
+  } | null,
+  user_can_change?: boolean | number | string | null,
+  is_shared_by_requester?: boolean | number | string | null,
+  notes?: {
+    id?: string | number | null,
+    note?: string | number | null,
+    format?: string | number | null,
+    created?: string | number | null,
+    user?: {
+      id?: string | number | null,
+      username?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null
+    } | null
+  }[] | null,
+  custom_fields?: {
+    value?: string | number | number | string | Record<string, JsonValue> | null,
+    field?: number | string | null
+  }[] | null,
+  page_count?: number | string | null,
+  mime_type?: string | number | null,
+  root_document?: number | string | null,
+  versions?: {
+    id?: string | number | null,
+    added?: string | number | null,
+    version_index?: number | string | null,
+    version_label?: string | number | null,
+    checksum?: string | number | null,
+    is_root?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setContent
+
+`documents.setContent`
+
+Replaces the text that Paperless-ngx keeps for searching a document. The text read from the file is lost until the document is processed again. Workflows of the server may run on it, and they can send email.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.documents.setContent({ id: 25, content: 'Invoice 4711, total 120.00 EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+| `content` | `string` | Yes | The whole new text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `correspondent` | `number \| string \| null` | No | — |
+| `document_type` | `number \| string \| null` | No | — |
+| `storage_path` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `tags` | `(number \| string)[] \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `created_date` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `added` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `archive_serial_number` | `number \| string \| null` | No | — |
+| `original_file_name` | `string \| number \| null` | No | — |
+| `archived_file_name` | `string \| number \| null` | No | — |
+| `duplicate_documents` | `object[] \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `is_shared_by_requester` | `boolean \| number \| string \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `mime_type` | `string \| number \| null` | No | — |
+| `root_document` | `number \| string \| null` | No | — |
+| `versions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="duplicate_documents full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  deleted_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  view?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null,
+  change?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | number | null,
+  note?: string | number | null,
+  format?: string | number | null,
+  created?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    username?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  value?: string | number | number | string | Record<string, JsonValue> | null,
+  field?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  id?: string | number | null,
+  added?: string | number | null,
+  version_index?: number | string | null,
+  version_label?: string | number | null,
+  checksum?: string | number | null,
+  is_root?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCorrespondent
+
+`documents.setCorrespondent`
+
+Sets the correspondent of documents. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.setCorrespondent({
+	documents: [12],
+	correspondent: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `correspondent` | `string \| number \| null` | Yes | Correspondent, or null for none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setCustomFields
+
+`documents.setCustomFields`
+
+Sets custom fields of documents. A value that is there already is replaced. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.setCustomFields({
+	documents: [12],
+	fields: [{ field: 2, value: 'EUR120.00' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `fields` | `object[]` | Yes | Fields to set |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field: string | number,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setDocumentType
+
+`documents.setDocumentType`
+
+Sets the type of documents. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.setDocumentType({
+	documents: [12],
+	document_type: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `document_type` | `string \| number \| null` | Yes | Document type, or null for none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setPermissions
+
+`documents.setPermissions`
+
+Sets who owns documents and who may see and change them. The owner is always set; with merge true only documents without one get it. Without merge, users and groups left out of a list that is given lose their access. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.documents.setPermissions({
+	documents: [12],
+	owner: 2,
+	merge: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `owner` | `string \| number \| null` | Yes | User who owns it. null leaves it without an owner, and then every user of the server can see it |
+| `view_users` | `(string \| number)[]` | No | Users who may see it |
+| `view_groups` | `(string \| number)[]` | No | Groups that may see it |
+| `change_users` | `(string \| number)[]` | No | Users who may change it |
+| `change_groups` | `(string \| number)[]` | No | Groups that may change it |
+| `merge` | `boolean` | Yes | true keeps the access people have now and adds this. false replaces all of it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setStoragePath
+
+`documents.setStoragePath`
+
+Sets the storage path of documents. Their files are moved to match. Runs in the background; tasks.list with the task_id says how it went.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.setStoragePath({
+	documents: [12],
+	storage_path: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `(string \| number)[]` | Yes | Ids of the documents, from documents.search |
+| `storage_path` | `string \| number \| null` | Yes | Storage path, or null for none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Changes the details of a document. Fields left out stay. Tags, custom fields, text and access have their own operations. Workflows of the server may run on it, and they can send email.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.update({ id: 25, title: 'Invoice 4711' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the document |
+| `title` | `string` | No | Title |
+| `correspondent` | `string \| number \| null` | No | Correspondent, or null for none |
+| `document_type` | `string \| number \| null` | No | Document type, or null for none |
+| `storage_path` | `string \| number \| null` | No | Storage path, or null for none. The file is renamed to match |
+| `created` | `string` | No | Date of the document |
+| `archive_serial_number` | `number \| null` | No | Number of the paper original, or null for none |
+| `remove_inbox_tags` | `boolean` | No | true takes the inbox tags off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `correspondent` | `number \| string \| null` | No | — |
+| `document_type` | `number \| string \| null` | No | — |
+| `storage_path` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `tags` | `(number \| string)[] \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `created_date` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `added` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `archive_serial_number` | `number \| string \| null` | No | — |
+| `original_file_name` | `string \| number \| null` | No | — |
+| `archived_file_name` | `string \| number \| null` | No | — |
+| `duplicate_documents` | `object[] \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `user_can_change` | `boolean \| number \| string \| null` | No | — |
+| `is_shared_by_requester` | `boolean \| number \| string \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `mime_type` | `string \| number \| null` | No | — |
+| `root_document` | `number \| string \| null` | No | — |
+| `versions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="duplicate_documents full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  deleted_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  view?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null,
+  change?: {
+    users?: (number | string)[] | null,
+    groups?: (number | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | number | null,
+  note?: string | number | null,
+  format?: string | number | null,
+  created?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    username?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  value?: string | number | number | string | Record<string, JsonValue> | null,
+  field?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  id?: string | number | null,
+  added?: string | number | null,
+  version_index?: number | string | null,
+  version_label?: string | number | null,
+  checksum?: string | number | null,
+  is_root?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`documents.upload`
+
+Uploads a file as a new document. The reply is the id of the task that reads it: tasks.list with that task_id gives the id of the document. A file that is there already is refused by the task. Workflows of the server may run on it, and they can send email.
+
+**Risk:** `write`
+
+```ts
+await corsair.paperlessngx.api.documents.upload({
+	document: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `string \| object` | Yes | The file |
+| `title` | `string` | No | Title. Left out, the file name is used |
+| `created` | `string` | No | Date of the document |
+| `correspondent` | `string \| number` | No | Correspondent |
+| `document_type` | `string \| number` | No | Document type |
+| `storage_path` | `string \| number` | No | Storage path |
+| `tags` | `(string \| number)[]` | No | Tags |
+| `archive_serial_number` | `number` | No | Number of the paper original |
+| `fields` | `object[]` | No | Custom fields to set |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  field: string | number,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
