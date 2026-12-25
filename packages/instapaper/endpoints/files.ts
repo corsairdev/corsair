@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { FileInputSchema, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
-import { send } from '../client';
+import { send, withReconnect } from '../client';
 import type { InstapaperContext } from '../index';
 import type { Route } from './routes';
 import { instapaperEndpointOutputSchemas as outputs } from './types';
@@ -77,7 +77,11 @@ export const uploadFile: CorsairEndpoint<
 	if (archived !== undefined) body.append('archived', archived ? '1' : '0');
 	if (tags)
 		body.append('tags', JSON.stringify(tags.map((tag) => ({ name: tag }))));
-	const reply = output.safeParse(await send(ctx.key, name, { body }, route));
+	const reply = output.safeParse(
+		await withReconnect(ctx, 'write', () =>
+			send(ctx.key, name, { body }, route),
+		),
+	);
 	if (!reply.success)
 		throw new Error(
 			'Instapaper accepted ' +

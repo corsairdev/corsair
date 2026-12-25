@@ -122,19 +122,19 @@ export function instapaper<const T extends InstapaperPluginOptions>(
 			if (options.authType === 'managed' || ctx.authType === 'managed') {
 				if (ctx.authType !== 'managed' || !ctx.keys)
 					throw new AuthMissingError('instapaper', 'managed');
-				return pack(await resolveManagedAccessToken(ctx, 'instapaper'));
+				const token = await resolveManagedAccessToken(ctx, 'instapaper');
+				return pack(token);
 			}
 			if (options.authType === 'oauth_2' || ctx.authType === 'oauth_2') {
 				if (ctx.authType !== 'oauth_2' || !ctx.keys)
 					throw new AuthMissingError('instapaper', 'oauth_2');
 				// Instapaper's tokens don't expire and have no refresh token.
-				return pack(
-					await getOAuthAccessToken(ctx, {
-						plugin: 'instapaper',
-						tokenUrl,
-						tokenAuthMethod: 'body',
-					}),
-				);
+				const token = await getOAuthAccessToken(ctx, {
+					plugin: 'instapaper',
+					tokenUrl,
+					tokenAuthMethod: 'body',
+				});
+				return pack(token);
 			}
 			// Without a database there is no stored auth type, only the options.
 			if (options.authType !== 'api_key')

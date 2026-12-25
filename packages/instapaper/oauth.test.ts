@@ -113,6 +113,11 @@ it.each(['managed', 'oauth_2'] as const)(
 			expect(await account.api.account.get({})).toEqual(me);
 			await expect(account.api.account.get({})).rejects.toThrow();
 			expect(sent).toEqual(Array(3).fill('Bearer forever'));
+			// A refused write asks the same, and isn't sent twice.
+			await expect(
+				account.api.tags.create({ body: { name: 'Recipes' } }),
+			).rejects.toThrow(/auth-missing|reconnect/i);
+			expect(sent).toHaveLength(4);
 		} finally {
 			db.cleanup();
 		}

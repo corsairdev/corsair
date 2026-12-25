@@ -10,7 +10,7 @@ type Id = keyof typeof routes;
 type Fields = Record<string, Unchecked>;
 const MAX_REPLY = 32 * 1024 * 1024;
 
-function retryAfter(headers: Headers) {
+export function retryAfter(headers: Headers) {
 	const value = headers.get('retry-after');
 	if (!value) return;
 	const ms = /^\d+$/.test(value)
@@ -226,15 +226,21 @@ export async function send(
 	try {
 		bytes = await readBody(response);
 	} catch {
-		throw new Error('Instapaper ' + id + ' connection failed.' + warning);
+		if (response.ok)
+			throw new Error('Instapaper ' + id + ' connection failed.' + warning);
+		// An error keeps its status and its wait, even when its text can't be read.
+		bytes = Buffer.alloc(0);
 	}
-	if (!bytes)
-		throw new Error(
-			'Instapaper ' +
-				id +
-				' reply is over 32 MB, which is more than this can read.' +
-				warning,
-		);
+	if (!bytes) {
+		if (response.ok)
+			throw new Error(
+				'Instapaper ' +
+					id +
+					' reply is over 32 MB, which is more than this can read.' +
+					warning,
+			);
+		bytes = Buffer.alloc(0);
+	}
 	const text = route.binary && response.ok ? '' : bytes.toString('utf8');
 	let value: Unchecked = null;
 	let malformed = false;
@@ -279,5 +285,29 @@ export async function send(
 	return value;
 }
 
-export const sendAuthorized = (ctx: { key: string }, id: Id, args: Fields) =>
-	send(ctx.key, id, args, routes[id]);
+type Caller = { key: string; _refreshAuth?: () => Promise<string> };
+/**
+ * Core asks the person to connect again when a read answers 401, and leaves
+ * writes to the plugin. Instapaper has no refresh token, so nothing is resent.
+ */
+export async function withReconnect<T>(
+	ctx: Caller,
+	riskLevel: Route['riskLevel'],
+	run: () => Promise<T>,
+): Promise<T> {
+	try {
+		return await run();
+	} catch (error) {
+		if (
+			riskLevel !== 'read' &&
+			error instanceof ApiError &&
+			error.status === 401
+		)
+			await ctx._refreshAuth?.();
+		throw error;
+	}
+}
+export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
+	withReconnect(ctx, routes[id].riskLevel, () =>
+		send(ctx.key, id, args, routes[id]),
+	);
