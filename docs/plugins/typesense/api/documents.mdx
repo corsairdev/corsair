@@ -170,7 +170,7 @@ await corsair.typesense.api.documents.import({
 
 `documents.remove`
 
-Delete one document. Documents in other collections that reference it are deleted too, unless their reference field has cascade_delete false. This can't be undone.
+Delete one document. Documents in other collections that reference it are deleted too, unless their reference field has cascade_delete false or they still reference another document. This can't be undone.
 
 **Risk:** `destructive`
 
@@ -197,7 +197,7 @@ await corsair.typesense.api.documents.remove({ collectionName: 'products', docum
 
 `documents.removeMany`
 
-Delete every document that matches filter_by. Documents in other collections that reference them are deleted too, unless their reference field has cascade_delete false. This can't be undone. Check the match with documents.search first.
+Delete every document that matches filter_by. Documents in other collections that reference them are deleted too, unless their reference field has cascade_delete false or they still reference another document. This can't be undone. Check the match with documents.search first.
 
 **Risk:** `destructive`
 
@@ -504,7 +504,7 @@ await corsair.typesense.api.documents.search({
 
 `documents.searchMany`
 
-Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results. With union true the hits come back as one list, and page, per_page, limit and offset beside body move through it.
+Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results. With union true the hits come back as one list, and page, per_page, limit and offset beside body move through it. More than 50 searches need limit_multi_searches beside body. For an answer in words, put q, conversation true and conversation_model_id beside body.
 
 **Risk:** `read`
 
@@ -520,10 +520,15 @@ await corsair.typesense.api.documents.searchMany({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `q` | `string` | No | The query text to search for in the collection. Use * as the search string to return all documents. This is typically useful when used in conjunction with filter_by. |
 | `page` | `number` | No | Results from this specific page number would be fetched. |
 | `per_page` | `number` | No | Number of results to fetch per page. Default: 10 |
 | `limit` | `number` | No | Number of hits to fetch. Can be used as an alternative to the per_page parameter. Default: 10. |
 | `offset` | `number` | No | Identifies the starting point to return hits from a result set. Can be used as an alternative to the page parameter. |
+| `conversation` | `boolean` | No | Enable conversational search. |
+| `conversation_model_id` | `string \| number` | No | The Id of Conversation Model to be used. |
+| `conversation_id` | `string \| number` | No | The Id of a previous conversation to continue, this tells Typesense to include prior context when communicating with the LLM. |
+| `limit_multi_searches` | `number` | No | Maximum number of searches the request may contain. A value embedded in a scoped API key overrides it. Only read from the query string. Default: 50. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -614,12 +619,7 @@ await corsair.typesense.api.documents.searchMany({
     facet_sample_threshold?: number,
     facet_sample_slope?: number,
     voice_query?: string,
-    conversation?: boolean,
-    conversation_model_id?: string | number,
-    conversation_id?: string | number,
-    conversation_stream?: boolean,
     collection?: string,
-    limit_multi_searches?: number,
     validate_field_names?: boolean,
     diversity_lambda?: number
   }[]

@@ -1,14 +1,26 @@
 import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
-const identifier = z.union([z.string().min(1), z.number()]);
+// JavaScript rounds whole numbers above 2^53, and a rounded ID is the ID of something else. Those have to come as text.
+const identifier = z.union([z.string().min(1), z.number().int()]);
+// An ID is one part of the address. It is checked here and encoded once, so nothing in it can lead to another address.
+const safePart = (value: string | number) =>
+	!/^\.{1,2}$|[/\\%?#]|[^\S ]|^ | $|[\x00-\x1f\x7f]/.test(String(value));
 const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
+	(value) => safePart(value) && !String(value).includes(' '),
 );
+// A name the customer chose can hold a space.
+const ownKey = identifier.refine(safePart);
+const recordId = z.union([z.string().min(1), z.number()]);
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
+// id:* matches every document. A name in backquotes is one value, whatever is in it, unless it is only a star.
+function narrow(filter: string) {
+	const plain = filter.replace(/`([^`]*)`/g, (_, value: string) =>
+		value.trim() === '*' ? '*' : 'x',
+	);
+	return !/(?:^|[\s:=(\[,|&])\*(?=[\s)\],|&]|$)/.test(plain);
+}
 // Typesense shows a saved key as at most five characters and asterisks. Saving that back would overwrite the real one.
 function unmasked(value: object | null): boolean {
 	return Object.entries(value ?? {}).every(([name, item]) =>
@@ -831,36 +843,11 @@ const multiSearchCollectionParametersInput = z.strictObject({
 		.string()
 		.optional()
 		.describe('The base64 encoded audio file in 16 khz 16-bit WAV format.'),
-	conversation: z
-		.boolean()
-		.optional()
-		.describe('Enable conversational search.'),
-	conversation_model_id: identifier
-		.optional()
-		.describe('The Id of Conversation Model to be used.'),
-	conversation_id: identifier
-		.optional()
-		.describe(
-			'The Id of a previous conversation to continue, this tells Typesense to include prior context when communicating with the LLM.',
-		),
-	conversation_stream: z
-		.boolean()
-		.optional()
-		.describe(
-			'When `conversation` is true, streams the response as server-sent events. Only read from the query string.',
-		),
 	collection: z
 		.string()
 		.optional()
 		.describe(
 			"The collection to search in. In the query string, it applies to each search that doesn't name its own.",
-		),
-	limit_multi_searches: z
-		.number()
-		.int()
-		.optional()
-		.describe(
-			'Maximum number of searches the request may contain. A value embedded in a scoped API key overrides it. Only read from the query string. Default: 50.',
 		),
 	validate_field_names: z
 		.boolean()
@@ -1337,12 +1324,7 @@ const multiSearchCollectionParametersRecord = z.looseObject({
 	facet_sample_threshold: z.union([z.number(), z.string()]).nullish(),
 	facet_sample_slope: z.union([z.number(), z.string()]).nullish(),
 	voice_query: z.string().nullish(),
-	conversation: z.boolean().nullish(),
-	conversation_model_id: anyId.nullish(),
-	conversation_id: anyId.nullish(),
-	conversation_stream: z.boolean().nullish(),
 	collection: z.string().nullish(),
-	limit_multi_searches: z.union([z.number(), z.string()]).nullish(),
 	validate_field_names: z.boolean().nullish(),
 	diversity_lambda: z.union([z.number(), z.string()]).nullish(),
 });
@@ -1989,7 +1971,7 @@ export const typesenseEndpointInputSchemas = {
 			),
 	}),
 	'collections.get': z.strictObject({
-		collectionName: segment.describe('The name of the collection to retrieve'),
+		collectionName: ownKey.describe('The name of the collection to retrieve'),
 	}),
 	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'collections.create': z.strictObject({
@@ -2065,7 +2047,7 @@ export const typesenseEndpointInputSchemas = {
 	}),
 	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'collections.update': z.strictObject({
-		collectionName: segment.describe('The name of the collection to update'),
+		collectionName: ownKey.describe('The name of the collection to update'),
 		body: z
 			.strictObject({
 				fields: z
@@ -2101,7 +2083,7 @@ export const typesenseEndpointInputSchemas = {
 			),
 	}),
 	'collections.remove': z.strictObject({
-		collectionName: segment.describe('The name of the collection to delete'),
+		collectionName: ownKey.describe('The name of the collection to delete'),
 		compact_store: z
 			.boolean()
 			.optional()
@@ -2111,7 +2093,7 @@ export const typesenseEndpointInputSchemas = {
 	}),
 	'collections.listSchemaChanges': z.strictObject({}),
 	'documents.search': z.strictObject({
-		collectionName: segment.describe(
+		collectionName: ownKey.describe(
 			'The name of the collection to search for the document under',
 		),
 		q: z
@@ -2624,6 +2606,12 @@ export const typesenseEndpointInputSchemas = {
 			),
 	}),
 	'documents.searchMany': z.strictObject({
+		q: z
+			.string()
+			.optional()
+			.describe(
+				'The query text to search for in the collection. Use * as the search string to return all documents. This is typically useful when used in conjunction with filter_by.',
+			),
 		page: z
 			.number()
 			.int()
@@ -2648,6 +2636,25 @@ export const typesenseEndpointInputSchemas = {
 			.describe(
 				'Identifies the starting point to return hits from a result set. Can be used as an alternative to the page parameter.',
 			),
+		conversation: z
+			.boolean()
+			.optional()
+			.describe('Enable conversational search.'),
+		conversation_model_id: identifier
+			.optional()
+			.describe('The Id of Conversation Model to be used.'),
+		conversation_id: identifier
+			.optional()
+			.describe(
+				'The Id of a previous conversation to continue, this tells Typesense to include prior context when communicating with the LLM.',
+			),
+		limit_multi_searches: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'Maximum number of searches the request may contain. A value embedded in a scoped API key overrides it. Only read from the query string. Default: 50.',
+			),
 		body: z.strictObject({
 			union: z
 				.boolean()
@@ -2665,10 +2672,10 @@ export const typesenseEndpointInputSchemas = {
 		}),
 	}),
 	'documents.get': z.strictObject({
-		collectionName: segment.describe(
+		collectionName: ownKey.describe(
 			'The name of the collection to search for the document under',
 		),
-		documentId: segment.describe('The Document ID'),
+		documentId: ownKey.describe('The Document ID'),
 		include_fields: z
 			.string()
 			.optional()
@@ -2683,7 +2690,7 @@ export const typesenseEndpointInputSchemas = {
 			),
 	}),
 	'documents.export': z.strictObject({
-		collectionName: segment.describe('The name of the collection'),
+		collectionName: ownKey.describe('The name of the collection'),
 		filter_by: z
 			.string()
 			.optional()
@@ -2712,7 +2719,7 @@ export const typesenseEndpointInputSchemas = {
 	}),
 	// Open JSON in body: the API leaves the shape to the customer or does not document it.
 	'documents.create': z.strictObject({
-		collectionName: segment.describe(
+		collectionName: ownKey.describe(
 			'The name of the collection to add the document to',
 		),
 		dirty_values: z
@@ -2741,10 +2748,10 @@ export const typesenseEndpointInputSchemas = {
 	}),
 	// Open JSON in body: the API leaves the shape to the customer or does not document it.
 	'documents.update': z.strictObject({
-		collectionName: segment.describe(
+		collectionName: ownKey.describe(
 			'The name of the collection to search for the document under',
 		),
-		documentId: segment.describe('The Document ID'),
+		documentId: ownKey.describe('The Document ID'),
 		dirty_values: z
 			.enum(['coerce_or_reject', 'coerce_or_drop', 'drop', 'reject'])
 			.optional()
@@ -2753,7 +2760,7 @@ export const typesenseEndpointInputSchemas = {
 	}),
 	// Open JSON in body: the API leaves the shape to the customer or does not document it.
 	'documents.import': z.strictObject({
-		collectionName: segment.describe('The name of the collection'),
+		collectionName: ownKey.describe('The name of the collection'),
 		batch_size: z.number().int().optional(),
 		return_id: z
 			.boolean()
@@ -2790,7 +2797,7 @@ export const typesenseEndpointInputSchemas = {
 	}),
 	// Open JSON in body: the API leaves the shape to the customer or does not document it.
 	'documents.updateMany': z.strictObject({
-		collectionName: segment.describe(
+		collectionName: ownKey.describe(
 			'The name of the collection to update documents in',
 		),
 		filter_by: z
@@ -2803,10 +2810,10 @@ export const typesenseEndpointInputSchemas = {
 		body: z.record(z.string(), z.json()),
 	}),
 	'documents.remove': z.strictObject({
-		collectionName: segment.describe(
+		collectionName: ownKey.describe(
 			'The name of the collection to search for the document under',
 		),
-		documentId: segment.describe('The Document ID'),
+		documentId: ownKey.describe('The Document ID'),
 		ignore_not_found: z
 			.boolean()
 			.optional()
@@ -2815,7 +2822,7 @@ export const typesenseEndpointInputSchemas = {
 			),
 	}),
 	'documents.removeMany': z.strictObject({
-		collectionName: segment.describe(
+		collectionName: ownKey.describe(
 			'The name of the collection to delete documents from',
 		),
 		filter_by: z
@@ -2823,7 +2830,7 @@ export const typesenseEndpointInputSchemas = {
 			.trim()
 			.min(1)
 			.refine(
-				(filter) => !/(?:^|[\s:=(\[,`])\*(?=[\s)\],`]|$)/.test(filter),
+				narrow,
 				'A bare * matches every document. Name a real condition, or use collections.remove.',
 			)
 			.describe(
@@ -2839,10 +2846,10 @@ export const typesenseEndpointInputSchemas = {
 	}),
 	'aliases.list': z.strictObject({}),
 	'aliases.get': z.strictObject({
-		aliasName: segment.describe('The name of the alias to retrieve'),
+		aliasName: ownKey.describe('The name of the alias to retrieve'),
 	}),
 	'aliases.save': z.strictObject({
-		aliasName: segment.describe('The name of the alias to create/update'),
+		aliasName: ownKey.describe('The name of the alias to create/update'),
 		body: z.strictObject({
 			collection_name: z
 				.string()
@@ -2850,14 +2857,14 @@ export const typesenseEndpointInputSchemas = {
 		}),
 	}),
 	'aliases.remove': z.strictObject({
-		aliasName: segment.describe('The name of the alias to delete'),
+		aliasName: ownKey.describe('The name of the alias to delete'),
 	}),
 	'synonyms.list': z.strictObject({}),
 	'synonyms.get': z.strictObject({
-		synonymSetName: segment.describe('The name of the synonym set to retrieve'),
+		synonymSetName: ownKey.describe('The name of the synonym set to retrieve'),
 	}),
 	'synonyms.save': z.strictObject({
-		synonymSetName: segment.describe(
+		synonymSetName: ownKey.describe(
 			'The name of the synonym set to create/update',
 		),
 		body: z.strictObject({
@@ -2865,20 +2872,20 @@ export const typesenseEndpointInputSchemas = {
 		}),
 	}),
 	'synonyms.remove': z.strictObject({
-		synonymSetName: segment.describe('The name of the synonym set to delete'),
+		synonymSetName: ownKey.describe('The name of the synonym set to delete'),
 	}),
 	'synonyms.listItems': z.strictObject({
-		synonymSetName: segment.describe(
+		synonymSetName: ownKey.describe(
 			'The name of the synonym set to retrieve items for',
 		),
 	}),
 	'synonyms.getItem': z.strictObject({
-		synonymSetName: segment.describe('The name of the synonym set'),
-		itemId: segment.describe('The id of the synonym item to retrieve'),
+		synonymSetName: ownKey.describe('The name of the synonym set'),
+		itemId: ownKey.describe('The id of the synonym item to retrieve'),
 	}),
 	'synonyms.saveItem': z.strictObject({
-		synonymSetName: segment.describe('The name of the synonym set'),
-		itemId: segment.describe('The id of the synonym item to upsert'),
+		synonymSetName: ownKey.describe('The name of the synonym set'),
+		itemId: ownKey.describe('The id of the synonym item to upsert'),
 		body: z.strictObject({
 			synonyms: z
 				.array(z.string())
@@ -2904,17 +2911,17 @@ export const typesenseEndpointInputSchemas = {
 		}),
 	}),
 	'synonyms.removeItem': z.strictObject({
-		synonymSetName: segment.describe('The name of the synonym set'),
-		itemId: segment.describe('The id of the synonym item to delete'),
+		synonymSetName: ownKey.describe('The name of the synonym set'),
+		itemId: ownKey.describe('The id of the synonym item to delete'),
 	}),
 	'curations.list': z.strictObject({}),
 	'curations.get': z.strictObject({
-		curationSetName: segment.describe(
+		curationSetName: ownKey.describe(
 			'The name of the curation set to retrieve',
 		),
 	}),
 	'curations.save': z.strictObject({
-		curationSetName: segment.describe(
+		curationSetName: ownKey.describe(
 			'The name of the curation set to create/update',
 		),
 		body: z.strictObject({
@@ -2928,21 +2935,21 @@ export const typesenseEndpointInputSchemas = {
 		}),
 	}),
 	'curations.remove': z.strictObject({
-		curationSetName: segment.describe('The name of the curation set to delete'),
+		curationSetName: ownKey.describe('The name of the curation set to delete'),
 	}),
 	'curations.listItems': z.strictObject({
-		curationSetName: segment.describe(
+		curationSetName: ownKey.describe(
 			'The name of the curation set to retrieve items for',
 		),
 	}),
 	'curations.getItem': z.strictObject({
-		curationSetName: segment.describe('The name of the curation set'),
-		itemId: segment.describe('The id of the curation item to retrieve'),
+		curationSetName: ownKey.describe('The name of the curation set'),
+		itemId: ownKey.describe('The id of the curation item to retrieve'),
 	}),
 	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'curations.saveItem': z.strictObject({
-		curationSetName: segment.describe('The name of the curation set'),
-		itemId: segment.describe('The id of the curation item to upsert'),
+		curationSetName: ownKey.describe('The name of the curation set'),
+		itemId: ownKey.describe('The id of the curation item to upsert'),
 		body: z.strictObject({
 			rule: curationRuleInput,
 			includes: z
@@ -3046,29 +3053,29 @@ export const typesenseEndpointInputSchemas = {
 		}),
 	}),
 	'curations.removeItem': z.strictObject({
-		curationSetName: segment.describe('The name of the curation set'),
-		itemId: segment.describe('The id of the curation item to delete'),
+		curationSetName: ownKey.describe('The name of the curation set'),
+		itemId: ownKey.describe('The id of the curation item to delete'),
 	}),
 	'stopwords.list': z.strictObject({}),
 	'stopwords.get': z.strictObject({
-		setId: segment.describe('The ID of the stopwords set to retrieve.'),
+		setId: ownKey.describe('The ID of the stopwords set to retrieve.'),
 	}),
 	'stopwords.save': z.strictObject({
-		setId: segment.describe('The ID of the stopwords set to upsert.'),
+		setId: ownKey.describe('The ID of the stopwords set to upsert.'),
 		body: z.strictObject({
 			stopwords: z.array(z.string()),
 			locale: z.string().optional(),
 		}),
 	}),
 	'stopwords.remove': z.strictObject({
-		setId: segment.describe('The ID of the stopwords set to delete.'),
+		setId: ownKey.describe('The ID of the stopwords set to delete.'),
 	}),
 	'presets.list': z.strictObject({}),
 	'presets.get': z.strictObject({
-		presetId: segment.describe('The ID of the preset to retrieve.'),
+		presetId: ownKey.describe('The ID of the preset to retrieve.'),
 	}),
 	'presets.save': z.strictObject({
-		presetId: segment.describe('The name of the preset set to upsert.'),
+		presetId: ownKey.describe('The name of the preset set to upsert.'),
 		body: z.strictObject({
 			value: z.union([
 				searchParametersInput,
@@ -3077,11 +3084,11 @@ export const typesenseEndpointInputSchemas = {
 		}),
 	}),
 	'presets.remove': z.strictObject({
-		presetId: segment.describe('The ID of the preset to delete.'),
+		presetId: ownKey.describe('The ID of the preset to delete.'),
 	}),
 	'stemming.list': z.strictObject({}),
 	'stemming.get': z.strictObject({
-		dictionaryId: segment.describe('The ID of the dictionary to retrieve'),
+		dictionaryId: ownKey.describe('The ID of the dictionary to retrieve'),
 	}),
 	'stemming.import': z.strictObject({
 		id: identifier.describe('The ID to assign to the dictionary'),
@@ -3131,7 +3138,7 @@ export const typesenseEndpointInputSchemas = {
 		rule_tag: z.string().optional().describe('Filter rules by rule_tag'),
 	}),
 	'analytics.getRule': z.strictObject({
-		ruleName: segment.describe('The name of the analytics rule to retrieve'),
+		ruleName: ownKey.describe('The name of the analytics rule to retrieve'),
 	}),
 	'analytics.createRules': z.strictObject({
 		body: z.union([
@@ -3140,7 +3147,7 @@ export const typesenseEndpointInputSchemas = {
 		]),
 	}),
 	'analytics.saveRule': z.strictObject({
-		ruleName: segment.describe('The name of the analytics rule to upsert'),
+		ruleName: ownKey.describe('The name of the analytics rule to upsert'),
 		body: z
 			.strictObject({
 				name: z.string().optional(),
@@ -3178,7 +3185,7 @@ export const typesenseEndpointInputSchemas = {
 			),
 	}),
 	'analytics.removeRule': z.strictObject({
-		ruleName: segment.describe('The name of the analytics rule to delete'),
+		ruleName: ownKey.describe('The name of the analytics rule to delete'),
 	}),
 	'analytics.createEvent': z.strictObject({
 		body: z.strictObject({
@@ -3208,7 +3215,7 @@ export const typesenseEndpointInputSchemas = {
 	'analytics.flush': z.strictObject({}),
 	'conversationModels.list': z.strictObject({}),
 	'conversationModels.get': z.strictObject({
-		modelId: segment.describe('The id of the conversation model to retrieve'),
+		modelId: ownKey.describe('The id of the conversation model to retrieve'),
 	}),
 	'conversationModels.create': z.strictObject({
 		body: z
@@ -3279,7 +3286,7 @@ export const typesenseEndpointInputSchemas = {
 			}),
 	}),
 	'conversationModels.update': z.strictObject({
-		modelId: segment.describe('The id of the conversation model to update'),
+		modelId: ownKey.describe('The id of the conversation model to update'),
 		body: z
 			.strictObject({
 				model_name: z
@@ -3350,11 +3357,11 @@ export const typesenseEndpointInputSchemas = {
 			),
 	}),
 	'conversationModels.remove': z.strictObject({
-		modelId: segment.describe('The id of the conversation model to delete'),
+		modelId: ownKey.describe('The id of the conversation model to delete'),
 	}),
 	'searchModels.list': z.strictObject({}),
 	'searchModels.get': z.strictObject({
-		modelId: segment.describe('The ID of the NL search model to retrieve'),
+		modelId: ownKey.describe('The ID of the NL search model to retrieve'),
 	}),
 	'searchModels.create': z.strictObject({
 		body: z
@@ -3457,7 +3464,7 @@ export const typesenseEndpointInputSchemas = {
 			}),
 	}),
 	'searchModels.update': z.strictObject({
-		modelId: segment.describe('The ID of the NL search model to update'),
+		modelId: ownKey.describe('The ID of the NL search model to update'),
 		body: z
 			.strictObject({
 				model_name: z
@@ -3559,7 +3566,7 @@ export const typesenseEndpointInputSchemas = {
 			),
 	}),
 	'searchModels.remove': z.strictObject({
-		modelId: segment.describe('The ID of the NL search model to delete'),
+		modelId: ownKey.describe('The ID of the NL search model to delete'),
 	}),
 	'server.getHealth': z.strictObject({}),
 	'server.getMetrics': z.strictObject({}),
@@ -3692,7 +3699,7 @@ export const typesenseEndpointOutputSchemas = {
 	'documents.import': z.array(
 		z.looseObject({
 			success: z.boolean(),
-			id: identifier.nullish(),
+			id: recordId.nullish(),
 			error: z.string().nullish(),
 			code: z.number().nullish(),
 			document: z.json().nullish(),
@@ -3731,16 +3738,16 @@ export const typesenseEndpointOutputSchemas = {
 		root: z.string().nullish(),
 		locale: z.string().nullish(),
 		symbols_to_index: z.array(z.string().nullable()).nullish(),
-		id: identifier,
+		id: recordId,
 	}),
 	'synonyms.saveItem': z.looseObject({
 		synonyms: z.array(z.string().nullable()).nullish(),
 		root: z.string().nullish(),
 		locale: z.string().nullish(),
 		symbols_to_index: z.array(z.string().nullable()).nullish(),
-		id: identifier,
+		id: recordId,
 	}),
-	'synonyms.removeItem': z.looseObject({ id: identifier }),
+	'synonyms.removeItem': z.looseObject({ id: recordId }),
 	'curations.list': z.array(curationSetSchemaRecord),
 	'curations.get': z.looseObject({
 		name: z.string().nullish(),
@@ -3756,7 +3763,7 @@ export const typesenseEndpointOutputSchemas = {
 	'curations.listItems': z.array(curationItemSchemaRecord),
 	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'curations.getItem': z.looseObject({
-		id: identifier,
+		id: recordId,
 		rule: curationRuleRecord.nullish(),
 		includes: z.array(curationIncludeRecord).nullish(),
 		excludes: z.array(curationExcludeRecord).nullish(),
@@ -3785,7 +3792,7 @@ export const typesenseEndpointOutputSchemas = {
 	}),
 	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'curations.saveItem': z.looseObject({
-		id: identifier,
+		id: recordId,
 		rule: curationRuleRecord.nullish(),
 		includes: z.array(curationIncludeRecord).nullish(),
 		excludes: z.array(curationExcludeRecord).nullish(),
@@ -3812,7 +3819,7 @@ export const typesenseEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'curations.removeItem': z.looseObject({ id: identifier }),
+	'curations.removeItem': z.looseObject({ id: recordId }),
 	'stopwords.list': z.looseObject({
 		stopwords: z.array(stopwordsSetSchemaRecord),
 	}),
@@ -3820,11 +3827,11 @@ export const typesenseEndpointOutputSchemas = {
 		stopwords: stopwordsSetSchemaRecord.nullish(),
 	}),
 	'stopwords.save': z.looseObject({
-		id: identifier,
+		id: recordId,
 		stopwords: z.array(z.string().nullable()),
 		locale: z.string().nullish(),
 	}),
-	'stopwords.remove': z.looseObject({ id: identifier }),
+	'stopwords.remove': z.looseObject({ id: recordId }),
 	'presets.list': z.looseObject({ presets: z.array(presetSchemaRecord) }),
 	'presets.get': z.looseObject({
 		name: z.string().nullish(),
@@ -3843,7 +3850,7 @@ export const typesenseEndpointOutputSchemas = {
 		dictionaries: z.array(z.string().nullable()).nullish(),
 	}),
 	'stemming.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		words: z
 			.array(
 				z.looseObject({
@@ -3863,7 +3870,7 @@ export const typesenseEndpointOutputSchemas = {
 	),
 	'keys.list': z.looseObject({ keys: z.array(apiKeyRecord) }),
 	'keys.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		value_prefix: z.string().nullish(),
 		value: z.string().nullish(),
 		description: z.string().nullish(),
@@ -3873,7 +3880,7 @@ export const typesenseEndpointOutputSchemas = {
 		autodelete: z.boolean().nullish(),
 	}),
 	'keys.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		value_prefix: z.string().nullish(),
 		value: z.string().nullish(),
 		description: z.string().nullish(),
@@ -3882,7 +3889,7 @@ export const typesenseEndpointOutputSchemas = {
 		expires_at: z.union([z.number(), z.string()]).nullish(),
 		autodelete: z.boolean().nullish(),
 	}),
-	'keys.remove': z.looseObject({ id: identifier }),
+	'keys.remove': z.looseObject({ id: recordId }),
 	'analytics.listRules': z.array(analyticsRuleRecord),
 	'analytics.getRule': z.looseObject({
 		name: z.string().nullish(),
@@ -3974,7 +3981,7 @@ export const typesenseEndpointOutputSchemas = {
 	'analytics.flush': z.looseObject({ ok: z.boolean().nullish() }),
 	'conversationModels.list': z.array(conversationModelSchemaRecord),
 	'conversationModels.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		model_name: z.string().nullish(),
 		max_bytes: z.union([z.number(), z.string()]).nullish(),
 		history_collection: z.string().nullish(),
@@ -3988,7 +3995,7 @@ export const typesenseEndpointOutputSchemas = {
 		url: z.string().nullish(),
 	}),
 	'conversationModels.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		model_name: z.string().nullish(),
 		max_bytes: z.union([z.number(), z.string()]).nullish(),
 		history_collection: z.string().nullish(),
@@ -4002,7 +4009,7 @@ export const typesenseEndpointOutputSchemas = {
 		url: z.string().nullish(),
 	}),
 	'conversationModels.update': z.looseObject({
-		id: identifier,
+		id: recordId,
 		model_name: z.string().nullish(),
 		max_bytes: z.union([z.number(), z.string()]).nullish(),
 		history_collection: z.string().nullish(),
@@ -4016,7 +4023,7 @@ export const typesenseEndpointOutputSchemas = {
 		url: z.string().nullish(),
 	}),
 	'conversationModels.remove': z.looseObject({
-		id: identifier,
+		id: recordId,
 		model_name: z.string().nullish(),
 		max_bytes: z.union([z.number(), z.string()]).nullish(),
 		history_collection: z.string().nullish(),
@@ -4031,7 +4038,7 @@ export const typesenseEndpointOutputSchemas = {
 	}),
 	'searchModels.list': z.array(nLSearchModelSchemaRecord),
 	'searchModels.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		model_name: z.string().nullish(),
 		api_key: z.string().nullish(),
 		api_url: z.string().nullish(),
@@ -4060,7 +4067,7 @@ export const typesenseEndpointOutputSchemas = {
 		account_id: anyId.nullish(),
 	}),
 	'searchModels.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		model_name: z.string().nullish(),
 		api_key: z.string().nullish(),
 		api_url: z.string().nullish(),
@@ -4089,7 +4096,7 @@ export const typesenseEndpointOutputSchemas = {
 		account_id: anyId.nullish(),
 	}),
 	'searchModels.update': z.looseObject({
-		id: identifier,
+		id: recordId,
 		model_name: z.string().nullish(),
 		api_key: z.string().nullish(),
 		api_url: z.string().nullish(),
@@ -4117,7 +4124,7 @@ export const typesenseEndpointOutputSchemas = {
 		max_output_tokens: z.union([z.number(), z.string()]).nullish(),
 		account_id: anyId.nullish(),
 	}),
-	'searchModels.remove': z.looseObject({ id: identifier }),
+	'searchModels.remove': z.looseObject({ id: recordId }),
 	'server.getHealth': z.looseObject({ ok: z.boolean().nullish() }),
 	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'server.getMetrics': z.record(z.string(), z.json()),

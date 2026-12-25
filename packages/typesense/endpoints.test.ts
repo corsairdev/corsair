@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { typesenseEndpointSchemas as schemas, typesense } from './index';
 
 type Id = keyof typeof schemas;
@@ -226,6 +227,9 @@ it('refuses a delete that a bare * would spread to every document', async () => 
 		'(id:=*)',
 		'price:>1 || id: *',
 		'id:[*]',
+		'id:*||price:>1',
+		'price:>1&&(id:*)',
+		'id:=`*`',
 	])
 		await expect(
 			call('documents.removeMany', { collectionName: 'products', filter_by }),
@@ -249,6 +253,12 @@ it('refuses a delete that a bare * would spread to every document', async () => 
 		schemas['documents.removeMany'].input.safeParse({
 			collectionName: 'products',
 			filter_by: 'name:Rain*',
+		}).success,
+	).toBe(true);
+	expect(
+		schemas['documents.removeMany'].input.safeParse({
+			collectionName: 'products',
+			filter_by: 'id:=`sale * 2026`',
 		}).success,
 	).toBe(true);
 });
@@ -368,6 +378,43 @@ it('reads one merged list from a union search, and pages through it', async () =
 		'https://xyz.a1.typesense.net/multi_search?page=2&per_page=1',
 	);
 });
+it('sends the options of a multi search where the server reads them', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ results: [] }));
+	await call('documents.searchMany', {
+		limit_multi_searches: 60,
+		q: 'jackets',
+		conversation: true,
+		conversation_model_id: 'assistant',
+		body: { searches: [{ collection: 'products', query_by: 'name' }] },
+	});
+	const sent = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	expect(Object.fromEntries(sent)).toEqual({
+		limit_multi_searches: '60',
+		q: 'jackets',
+		conversation: 'true',
+		conversation_model_id: 'assistant',
+	});
+	for (const option of [
+		'limit_multi_searches',
+		'conversation',
+		'conversation_stream',
+	])
+		await expect(
+			call('documents.searchMany', {
+				body: {
+					searches: [
+						{
+							collection: 'products',
+							q: 'x',
+							[option]: option === 'limit_multi_searches' ? 60 : true,
+						},
+					],
+				},
+			}),
+		).rejects.toThrow('Invalid Typesense');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
 it('does not take a blank reply for a finished import', async () => {
 	const mock = intercept();
 	mock.mockResolvedValueOnce(new Response(''));
@@ -438,4 +485,70 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 		await expect(reply(t, '[[]]')).rejects.toThrow(
 			/ accepted .+Check the outcome before retrying/,
 		);
+});
+
+it('refuses an ID that could reach another address, whatever way it is written', async () => {
+	const mock = intercept();
+	let checked = 0;
+	for (const t of wire)
+		for (const [, name] of routes[t.id].path.matchAll(/\{([\w-]+)\}/g)) {
+			if (!name || !(name in t.args)) continue;
+			checked++;
+			for (const bad of [
+				'',
+				'.',
+				'..',
+				'%2e%2e',
+				'%252e%252e',
+				'%2E.',
+				'a/b',
+				'../a',
+				'a\\b',
+				'a%2Fb',
+				'a%252Fb',
+				'a%5Cb',
+				'a?b=1',
+				'a#b',
+				' ',
+				'a\tb',
+				'a\nb',
+				' a',
+			])
+				await expect(call(t.id, { ...t.args, [name]: bad })).rejects.toThrow(
+					'Invalid ',
+				);
+		}
+	expect(checked).toBeGreaterThan(20);
+	expect(mock).not.toHaveBeenCalled();
+});
+it("never names the customer's own keys in an error", async () => {
+	// The fixtures mix records and lists, so each is walked as a tree.
+	const spoil = (node: unknown, at: string[] = []): object[][] =>
+		node && typeof node === 'object'
+			? [
+					[{ at }],
+					...Object.entries(node).flatMap(([key, item]) =>
+						spoil(item, [...at, key]),
+					),
+				]
+			: [];
+	const mock = intercept();
+	let checked = 0;
+	for (const t of wire)
+		for (const [spot] of spoil(t.args)) {
+			const args = structuredClone(t.args);
+			const { at } = spot as { at: string[] };
+			let node: object = args;
+			for (const key of at) node = Reflect.get(node, key);
+			// No JSON value, so an open field refuses it as well.
+			Reflect.set(node, 'alice@example.org', Symbol('bad'));
+			checked++;
+			const said = await call(t.id, args).then(
+				() => '',
+				(err: Error) => err.message,
+			);
+			expect(said).not.toContain('alice');
+		}
+	expect(checked).toBeGreaterThan(wire.length);
+	mock.mockRestore();
 });

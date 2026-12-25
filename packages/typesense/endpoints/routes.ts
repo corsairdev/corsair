@@ -147,9 +147,19 @@ export const routes = {
 	'documents.searchMany': {
 		method: 'POST',
 		path: '/multi_search',
-		query: ['page', 'per_page', 'limit', 'offset'],
+		query: [
+			'q',
+			'page',
+			'per_page',
+			'limit',
+			'offset',
+			'conversation',
+			'conversation_model_id',
+			'conversation_id',
+			'limit_multi_searches',
+		],
 		description:
-			'Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results. With union true the hits come back as one list, and page, per_page, limit and offset beside body move through it.',
+			'Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results. With union true the hits come back as one list, and page, per_page, limit and offset beside body move through it. More than 50 searches need limit_multi_searches beside body. For an answer in words, put q, conversation true and conversation_model_id beside body.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -226,7 +236,7 @@ export const routes = {
 		path: '/collections/{collectionName}/documents/{documentId}',
 		query: ['ignore_not_found'],
 		description:
-			"Delete one document. Documents in other collections that reference it are deleted too, unless their reference field has cascade_delete false. This can't be undone.",
+			"Delete one document. Documents in other collections that reference it are deleted too, unless their reference field has cascade_delete false or they still reference another document. This can't be undone.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -235,7 +245,7 @@ export const routes = {
 		path: '/collections/{collectionName}/documents',
 		query: ['filter_by', 'batch_size'],
 		description:
-			"Delete every document that matches filter_by. Documents in other collections that reference them are deleted too, unless their reference field has cascade_delete false. This can't be undone. Check the match with documents.search first.",
+			"Delete every document that matches filter_by. Documents in other collections that reference them are deleted too, unless their reference field has cascade_delete false or they still reference another document. This can't be undone. Check the match with documents.search first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -326,7 +336,7 @@ export const routes = {
 		path: '/synonym_sets/{synonymSetName}/items/{itemId}',
 		query: [],
 		description:
-			'Add one synonym item, or replace the one with this ID as a whole. Live searches change at once.',
+			'Add one synonym item, or replace the one with this ID as a whole. Searches that use the set change at once.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -391,7 +401,7 @@ export const routes = {
 		path: '/curation_sets/{curationSetName}/items/{itemId}',
 		query: [],
 		description:
-			'Add one curation rule, or replace the one with this ID as a whole. Live searches change at once.',
+			'Add one curation rule, or replace the one with this ID as a whole. Searches that use the set change at once.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
