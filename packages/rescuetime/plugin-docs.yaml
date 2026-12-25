@@ -1,0 +1,645 @@
+displayName: RescueTime
+domain: rescuetime.com
+description: Read how you spend your time in RescueTime, start focus sessions, log offline time and keep timesheets, goals
+  and alerts.
+category: analytics
+readmeAuthLine: In RescueTime, open the API key management page (rescuetime.com/anapi/manage) and create a key. Choose a normal
+  API key. An AI agents (MCP) key is read-only and made for the RescueTime MCP server.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+  check:
+    op: users.me
+overviewNote: 'In RescueTime, open the API key management page (rescuetime.com/anapi/manage) and create a key. Choose a normal
+  API key. An AI agents (MCP) key is read-only and made for the RescueTime MCP server.
+
+
+  `data.query` answers most questions about logged time, such as hours per category per day. `dailySummaries.list` is quicker
+  for whole days. Free accounts sync every 30 minutes, paid ones every 3.
+
+
+  Durations are in seconds, with these exceptions: `focusSessions.listStarted` and the block of an alert (`is_blocking`) are
+  in minutes, the limit of an alert (`amount`) is in hours, and `dailySummaries.listFeed` gives hours. Send times as ISO 8601
+  with a time zone, such as 2026-04-15T09:00:00-07:00. Only the period of a list and the start of new extra work, focus sessions
+  and events also take Unix seconds. Entries for extra work, offline time and project time have a key made of their start
+  time and name: pass the `id` you got back unchanged.
+
+
+  To name what a goal or alert measures, use a taxonomy and an item in it. `taxonomies.list` has the kinds, and `categories.list`,
+  `overviews.list` and `productivities.list` have the items.
+
+
+  In an organization, projects, tasks and clients you create belong to the organization unless you send `personal` as true.
+  Lists show your personal ones unless you ask for `include_teams`.
+
+
+  Highlights, alerts and focus sessions need a paid plan. RescueTime allows 60 requests a minute and 1,000 an hour for each
+  key.
+
+
+  [API reference](https://www.rescuetime.com/api-docs)'
+examples:
+  read:
+    path: users.me
+    title: Check the connection
+    args: {}
+apiExamples:
+  users.me:
+    args: {}
+  users.update:
+    args:
+      id: 123
+      body:
+        user:
+          time_zone: America/New_York
+          week_start_day: 1
+  users.getSettings:
+    args:
+      setting_id: 44
+  users.updateSettings:
+    args:
+      body:
+        settings:
+        - - 44
+          - '1'
+  users.listIgnoredActivities:
+    args: {}
+  users.ignoreActivity:
+    args:
+      body:
+        name: slack
+  users.ignoreAndDeleteActivity:
+    args:
+      body:
+        name: slack
+  users.unignoreActivity:
+    args:
+      body:
+        id: 123
+  accounts.get:
+    args: {}
+  accounts.update:
+    args:
+      id: 456
+      body:
+        account:
+          window_titles_enabled: false
+  accounts.startRecording:
+    args:
+      id: 456
+      body:
+        account:
+          window_titles_enabled: true
+  accounts.setBeta:
+    args:
+      body:
+        opt: in
+  organizations.get:
+    args: {}
+  organizations.listTeams:
+    args: {}
+  organizations.listManagedTeams:
+    args: {}
+  organizations.listManagedUsers:
+    args: {}
+  organizations.listTeamMembers:
+    args:
+      team_id: 101
+  extraWork.list:
+    args:
+      date: '2026-04-15'
+  extraWork.create:
+    args:
+      body:
+        labeled_time_extra_work:
+          name: Team Standup
+          start_time: '2026-04-15T09:00:00-07:00'
+          duration: 1800
+  extraWork.update:
+    args:
+      id: 1700000000.0,Client Meeting
+      body:
+        labeled_time_extra_work:
+          duration: 2700
+  extraWork.remove:
+    args:
+      id: 1700000000.0,Client Meeting
+  offlineTime.list:
+    args:
+      kind: focus
+      date: '2026-04-15'
+  offlineTime.get:
+    args:
+      kind: meeting
+      id: 1776268800.0,Client Review
+  offlineTime.add:
+    args:
+      kind: meeting
+      start_time: '2026-04-15T14:00:00-07:00'
+      duration: 5400
+      name: Client Review
+  offlineTime.update:
+    args:
+      kind: focus
+      id: 1776268800.0,Client Review
+      duration: 3600
+  offlineTime.remove:
+    args:
+      kind: focus
+      id: 1776268800.0,Client Review
+  timeline.getDay:
+    args:
+      date: '2026-04-15'
+  timeline.removeRange:
+    args:
+      body:
+        start_time: '2026-04-15T00:00:00-07:00'
+        end_time: '2026-04-15T23:59:59-07:00'
+  dailySummaries.list:
+    args:
+      start_date: '2026-04-01'
+      end_date: '2026-04-15'
+  focus.startSession:
+    args:
+      body:
+        duration: 3600
+        label_name: Morning focus
+  focus.startStrictSession:
+    args:
+      body:
+        duration: 3600
+        label_name: Morning focus
+  focus.startZone:
+    args:
+      body:
+        duration: 1800
+  focus.extendSession:
+    args:
+      body:
+        new_duration: 5400
+  focus.stopSession:
+    args: {}
+  focus.clear:
+    args: {}
+  focus.getState:
+    args: {}
+  focus.countBuddies:
+    args: {}
+  focusSessions.list:
+    args:
+      date: '2026-04-15'
+  focusSessions.create:
+    args:
+      body:
+        labeled_time_focus_session:
+          start_time: '2026-04-15T09:00:00-07:00'
+          duration: 3600
+          name: Morning focus
+  focusSessions.update:
+    args:
+      id: 1700000000
+      body:
+        labeled_time_focus_session:
+          duration: 3000
+  focusSessions.complete:
+    args:
+      body:
+        id: 1700000000
+        completed: true
+  focusSessions.setDistractions:
+    args:
+      body:
+        id: 1700000000
+        mobile_distractions: 2
+  focusSessions.setLocation:
+    args:
+      body:
+        id: 1700000000
+        location_name: Library
+  focusSessions.remove:
+    args:
+      id: 1700000000
+  projects.list:
+    args:
+      include_teams: true
+  projects.get:
+    args:
+      id: 789
+  projects.create:
+    args:
+      body:
+        v2_project:
+          name: Mobile App
+          timesheets_client_id: 456
+          billable: true
+        personal: true
+  projects.update:
+    args:
+      id: 789
+      body:
+        v2_project:
+          name: Mobile App 2
+  projects.archive:
+    args:
+      id: 789
+  projects.restore:
+    args:
+      id: 789
+  projects.remove:
+    args:
+      id: 789
+  projects.assignTeams:
+    args:
+      id: 789
+      body:
+        team_ids:
+        - 101
+        - 102
+  projects.assignUsers:
+    args:
+      id: 789
+      body:
+        user_ids:
+        - 101
+        - 102
+  tasks.list:
+    args:
+      include_teams: true
+  tasks.get:
+    args:
+      id: 55
+  tasks.create:
+    args:
+      body:
+        task:
+          name: Design
+          billable: true
+          rate: 90
+        personal: true
+  tasks.update:
+    args:
+      id: 55
+      body:
+        task:
+          name: Design 2
+  tasks.archive:
+    args:
+      id: 55
+  tasks.restore:
+    args:
+      id: 55
+  tasks.remove:
+    args:
+      id: 55
+  tasks.assignTeams:
+    args:
+      id: 55
+      body:
+        team_ids:
+        - 101
+        - 102
+  tasks.assignUsers:
+    args:
+      id: 55
+      body:
+        user_ids:
+        - 101
+        - 102
+  clients.list:
+    args:
+      include_teams: true
+  clients.get:
+    args:
+      id: 456
+  clients.create:
+    args:
+      body:
+        timesheets_client:
+          name: Acme Corp
+          billable: true
+          rate: 150
+        personal: true
+  clients.update:
+    args:
+      id: 456
+      body:
+        timesheets_client:
+          name: Acme Corp 2
+  clients.archive:
+    args:
+      id: 456
+  clients.restore:
+    args:
+      id: 456
+  clients.remove:
+    args:
+      id: 456
+  clients.assignTeams:
+    args:
+      id: 456
+      body:
+        team_ids:
+        - 101
+        - 102
+  clients.assignUsers:
+    args:
+      id: 456
+      body:
+        user_ids:
+        - 101
+        - 102
+  projects.addTask:
+    args:
+      id: 789
+      body:
+        task_id: 55
+  projects.createTask:
+    args:
+      id: 789
+      body:
+        task:
+          name: Design
+  projects.removeTask:
+    args:
+      id: 789
+      body:
+        task_id: 55
+  projects.removeClient:
+    args:
+      id: 789
+  tasks.linkProject:
+    args:
+      id: 55
+      body:
+        project_id: 789
+  tasks.unlinkProject:
+    args:
+      id: 55
+      body:
+        v2_project_id: 789
+  clients.linkProject:
+    args:
+      id: 456
+      body:
+        project_id: 789
+  projectTimes.list:
+    args:
+      date: '2026-04-15'
+  projectTimes.create:
+    args:
+      body:
+        project_id: 789
+        task_id: 55
+        start_time: '2026-04-15T09:00:00-07:00'
+        end_time: '2026-04-15T10:00:00-07:00'
+  projectTimes.replace:
+    args:
+      body:
+        original_project_id: 789
+        original_start_time: '2026-04-15T09:00:00-07:00'
+        project_id: 789
+        start_time: '2026-04-15T09:00:00-07:00'
+        end_time: '2026-04-15T10:30:00-07:00'
+        comment: Kickoff
+  projectTimes.merge:
+    args:
+      body:
+        project_id: 789
+        start_time: '2026-04-15T09:00:00-07:00'
+        merge_start_time: '2026-04-15T10:00:00-07:00'
+        merge_end_time: '2026-04-15T11:00:00-07:00'
+  projectTimes.split:
+    args:
+      body:
+        project_id: 789
+        start_time: '2026-04-15T09:00:00-07:00'
+        end_time: '2026-04-15T12:00:00-07:00'
+        split_project_id: 790
+        split_start_time: '2026-04-15T10:00:00-07:00'
+        split_end_time: '2026-04-15T10:30:00-07:00'
+  projectTimes.remove:
+    args:
+      id: 1776268800.0,789:55
+  projectTimes.listUnreviewedDays:
+    args: {}
+  projectTimes.removeDrafts:
+    args:
+      date: '2026-04-15'
+  finalizedDays.list:
+    args: {}
+  finalizedDays.listRange:
+    args:
+      start_date: '2026-04-01'
+      end_date: '2026-04-30'
+  finalizedDays.set:
+    args:
+      body:
+        date: '2026-04-15'
+        finalized: true
+  calendar.listEvents:
+    args:
+      date: '2026-04-15'
+  calendar.listMeetings:
+    args:
+      date: '2026-04-15'
+  calendar.getEvent:
+    args:
+      id: 31
+  categories.list:
+    args: {}
+  categories.get:
+    args:
+      id: 4
+  overviews.list:
+    args: {}
+  overviews.get:
+    args:
+      id: 4
+  taxonomies.list:
+    args: {}
+  taxonomies.get:
+    args:
+      id: 4
+  taxonomies.getTree:
+    args: {}
+  productivities.list:
+    args: {}
+  deviceTypes.list:
+    args: {}
+  overrides.list:
+    args: {}
+  overrides.get:
+    args:
+      id: 9
+  overrides.set:
+    args:
+      body:
+        profile_entity:
+          entity_id: 4521
+          sub_entity_id: -1
+          score: 2
+  overrides.update:
+    args:
+      id: 9
+      body:
+        profile_entity:
+          score: 1
+  overrides.remove:
+    args:
+      id: 9
+  alerts.list:
+    args: {}
+  alerts.create:
+    args:
+      body:
+        alert:
+          taxonomy_id: 4
+          taxon_id: 2
+          amount: 0.5
+          is_blocking: 0
+          via_client: true
+          via_email: false
+          message: 30 min of distractions
+  alerts.createBlocking:
+    args:
+      body:
+        alert:
+          taxonomy_id: 4
+          taxon_id: 2
+          amount: 0.5
+          is_blocking: 30
+          via_client: true
+          via_email: false
+          message: 30 min of distractions
+  alerts.updateBlocking:
+    args:
+      id: 123
+      body:
+        alert:
+          is_blocking: -1
+  alerts.update:
+    args:
+      id: 123
+      body:
+        alert:
+          amount: 1
+  alerts.remove:
+    args:
+      id: 123
+  goals.list:
+    args: {}
+  goals.create:
+    args:
+      body:
+        goal:
+          taxonomy_id: 1
+          taxon_id: 1
+          is_more: true
+          amount_seconds: 14400
+  goals.update:
+    args:
+      id: 456
+      body:
+        goal:
+          amount_seconds: 10800
+  goals.remove:
+    args:
+      id: 456
+  schedules.list:
+    args: {}
+  schedules.create:
+    args:
+      body:
+        schedule:
+          name: Work Hours
+          schedule_times:
+          - day: 1
+            start_hour: 9
+            end_hour: 17
+          - day: 2
+            start_hour: 9
+            end_hour: 17
+  schedules.update:
+    args:
+      id: 17
+      body:
+        schedule:
+          name: Office Hours
+  schedules.remove:
+    args:
+      id: 17
+  notifications.list:
+    args:
+      filter: unread
+  notifications.count:
+    args: {}
+  notifications.get:
+    args:
+      id: 123
+  notifications.create:
+    args:
+      body:
+        web_notification:
+          content:
+            subject: Heads up
+            body: Your week-in-review is ready.
+  notifications.mark:
+    args:
+      id: 123
+      body:
+        web_notification:
+          read_at: '2026-04-15T12:00:00Z'
+  notifications.remove:
+    args:
+      id: 123
+  devices.list:
+    args:
+      active_since: '2026-03-01T00:00:00Z'
+  devices.get:
+    args:
+      id: 77
+  events.list:
+    args:
+      event_description: focus_session_started
+  events.get:
+    args:
+      id: 5
+  events.create:
+    args:
+      body:
+        user_client_event:
+          event_description: custom_milestone
+          details:
+            description: Phase 1 complete
+  events.update:
+    args:
+      id: 5
+      body:
+        user_client_event:
+          duration: 600
+  data.query:
+    args:
+      perspective: interval
+      restrict_kind: productivity
+      resolution_time: hour
+      restrict_begin: '2020-01-01'
+      restrict_end: '2020-01-01'
+  dailySummaries.listFeed:
+    args: {}
+  alerts.listTriggered:
+    args:
+      alert_id: 12345
+  highlights.list:
+    args: {}
+  highlights.create:
+    args:
+      highlight_date: '2020-01-01'
+      description: Shipped the release
+      source: check-in
+  focusSessions.listStarted:
+    args: {}
+  focusSessions.listEnded:
+    args: {}
