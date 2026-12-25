@@ -2,11 +2,29 @@ displayName: Roboflow
 description: Read workspaces, projects, versions and trained models, create projects, upload images, and run model inference on the serverless host with Roboflow.
 domain: roboflow.com
 recommendedAuth: api_key
+authInstructions:
+  managed: Sign in with Roboflow through Corsair Hub and pick the workspace to share, with no key to paste. It works once Hub
+    offers Roboflow sign-in. Until then, use an API key or your own OAuth app.
+  oauth_2: 'In Roboflow, open Workspace Settings > Developer and click Create OAuth App. Add your callback URL, keep
+    `client_secret_post`, choose Unlisted if other workspaces will sign in, and allow the scopes `openid`, `profile`, `email`,
+    `workspace:read`, `project:read`, `project:create`, `project:update`, `version:read`, `version:update`, `image:create`
+    and `model:infer`. Roboflow shows the secret once.'
 connect:
   check:
     op: account.get
 overviewNote: |
-  Find your key under **Account, Roboflow Keys**, or in the workspace settings. It goes in `Authorization: Bearer`, which the docs call the recommended transport; the `api_key` query parameter still works but puts the key in URLs and logs, so the plugin never uses it.
+  Connect with an API key or by signing in with Roboflow. Each connection uses one of the two, never both.
+
+  | | API key | Sign-in |
+  | --- | --- | --- |
+  | Workspaces, projects, versions, models, image upload | Yes | Yes, in the workspace you pick and as far as your role allows |
+  | `infer` | Yes | No. The plugin refuses it and says to use an API key |
+  | Webhooks | None | None |
+  | How long it lasts | Until you revoke it | It renews by itself. After 30 days without a call, sign in again |
+
+  A workspace can block outside OAuth apps in its settings. If sign-in fails, ask a workspace admin to allow it, or use an API key.
+
+  **API key.** Find your key under **Account, Roboflow Keys**, or in the workspace settings. It goes in `Authorization: Bearer`, which the docs call the recommended transport; the `api_key` query parameter still works but puts the key in URLs and logs, so the plugin never uses it.
 
   **Two hosts, two contracts:**
 
