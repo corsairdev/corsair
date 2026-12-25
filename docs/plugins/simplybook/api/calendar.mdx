@@ -1,0 +1,123 @@
+---
+title: "SimplyBook.me API: Calendar"
+sidebarTitle: "Calendar"
+description: "SimplyBook.me API reference for Calendar: 1 `simplybook.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SimplyBook.me API reference](/plugins/simplybook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`calendar.get`
+
+Get the calendar by day, week, provider or service, with bookings, notes, breaks and blocked times.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.calendar.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page in list |
+| `on_page` | `number` | No | Items per page |
+| `mode` | `day \| week \| provider \| service` | No | Mode. can be enum['day','week','provider','service'] |
+| `upcoming_only` | `boolean` | No | Return upcoming bookings only |
+| `status` | `confirmed \| confirmed_pending \| pending \| canceled` | No | Booking status. can be enum['confirmed','confirmed_pending','pending','canceled'] |
+| `services` | `(string \| number)[]` | No | Array of service ids to filter by services |
+| `providers` | `(string \| number)[]` | No | Array of provider ids to filter by providers |
+| `client_id` | `string \| number` | No | Client id to filter by |
+| `date_from` | `string` | No | Filter by date from (YYYY-MM-DD format) |
+| `date_to` | `string` | No | Filter by date to (YYYY-MM-DD format) |
+| `search` | `string` | No | Search string (by code, client data) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `columns` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  date?: string | number | null,
+  type?: string | number | null,
+  from?: string | number | null,
+  to?: string | number | null,
+  is_day_off?: boolean | number | string | null,
+  is_special_day?: boolean | number | string | null,
+  breaktimes?: {
+    from?: string | number | null,
+    to?: string | number | null
+  }[] | null,
+  blocked?: {
+    from?: string | number | null,
+    to?: string | number | null
+  }[] | null,
+  bookings?: {
+    id?: string | number | null,
+    service_name?: string | number | null,
+    service_id?: string | number | null,
+    provider_name?: string | number | null,
+    provider_color?: string | number | null,
+    provider_id?: string | number | null,
+    client_name?: string | number | null,
+    client_email?: string | number | null,
+    client_phone?: string | number | null,
+    client_id?: string | number | null,
+    from?: string | number | null,
+    to?: string | number | null,
+    status?: string | number | null,
+    invoice_id?: string | number | null,
+    invoice_status?: string | number | null,
+    invoice_payment_received?: boolean | number | string | null,
+    user_status?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      color?: string | number | null,
+      is_default?: boolean | number | string | null
+    } | JsonValue[] | null,
+    duration?: number | string | null
+  }[] | null,
+  notes?: {
+    id?: string | number | null,
+    note?: string | number | null,
+    note_type?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      is_default?: boolean | number | string | null,
+      position?: number | string | null
+    } | JsonValue[] | null,
+    time_blocked?: boolean | number | string | null,
+    service_name?: string | number | null,
+    service_id?: string | number | null,
+    provider_name?: string | number | null,
+    provider_id?: string | number | null,
+    from?: string | number | null,
+    to?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
