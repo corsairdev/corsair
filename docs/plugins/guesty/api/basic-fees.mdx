@@ -1,0 +1,368 @@
+---
+title: "Guesty API: Basic Fees"
+sidebarTitle: "Basic Fees"
+description: "Guesty API reference for Basic Fees: 5 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`basicFees.delete`
+
+[Beta] Deletes basic fee configuration (cleaning fee) for a listing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.basicFees.delete({ listingId: '5f8d0d55b54764421b7156c9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string` | Yes | Listing id (for example `5f8d0d55b54764421b7156c9`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `cleaningFee` | `object \| null` | No | — |
+| `channelConfigurations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cleaningFee full type">
+
+```text
+{
+  value?: {
+    _id?: number | string | null,
+    multiplier?: string | null,
+    formula?: number | string | null,
+    valueType?: string | null
+  } | null,
+  occupantTypes?: string[] | null,
+  lastUpdated?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channelConfigurations full type">
+
+```text
+{
+  cleaningFee?: {
+    value?: {
+      _id?: number | string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      valueType?: string | null
+    } | null,
+    occupantTypes?: string[] | null,
+    lastUpdated?: string | null
+  } | null,
+  channel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`basicFees.get`
+
+[Beta] Returns basic fee configuration (cleaning fee) for a single listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.basicFees.get({ listingId: '5f8d0d55b54764421b7156c9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string` | Yes | Listing id (for example `5f8d0d55b54764421b7156c9`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `cleaningFee` | `object \| null` | No | — |
+| `channelConfigurations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cleaningFee full type">
+
+```text
+{
+  value?: {
+    _id?: number | string | null,
+    multiplier?: string | null,
+    formula?: number | string | null,
+    valueType?: string | null
+  } | null,
+  occupantTypes?: string[] | null,
+  lastUpdated?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channelConfigurations full type">
+
+```text
+{
+  cleaningFee?: {
+    value?: {
+      _id?: number | string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      valueType?: string | null
+    } | null,
+    occupantTypes?: string[] | null,
+    lastUpdated?: string | null
+  } | null,
+  channel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForChannel
+
+`basicFees.getForChannel`
+
+[Beta] Returns the effective cleaning fee for that channel (channel override if present, else listing default). When basic fees are configured for the listing but have neither a listing default nor a channel override, responds 200 without cleaningFee (field omitted).
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.basicFees.getForChannel({ listingId: '5f8d0d55b54764421b7156c9', channel: 'airbnb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string` | Yes | Listing id (for example `5f8d0d55b54764421b7156c9`). |
+| `channel` | `number \| string` | Yes | OTA (for example `airbnb2`, `bookingCom`, `homeaway2`) or Guesty Distribution Hub (GDH) channel to resolve the listing cleaning fee for. Same values as channel overrides on PUT. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cleaningFee` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cleaningFee full type">
+
+```text
+{
+  value?: {
+    _id?: number | string | null,
+    multiplier?: string | null,
+    formula?: number | string | null,
+    valueType?: string | null
+  } | null,
+  occupantTypes?: string[] | null,
+  lastUpdated?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`basicFees.list`
+
+[Beta] Returns basic fee configuration (cleaning fee) for the given listing IDs. Listing IDs with no basic fees configured are omitted from the 200 array (not 404). Pass listing IDs as repeated query parameters or a single comma-separated value (maximum 50).
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.basicFees.list({
+	listingIds: ['5f8d0d55b54764421b7156c9', '5f8d0d55b54764421b7156ca'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingIds` | `string[]` | Yes | Listing IDs to fetch (maximum 50 per request; for more, split into batches of up to 50). Listing IDs with no basic fees configured are omitted from the 200 array (not 404). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  listingId?: number | string | null,
+  accountId?: number | string | null,
+  cleaningFee?: {
+    value?: {
+      _id?: number | string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      valueType?: string | null
+    } | null,
+    occupantTypes?: string[] | null,
+    lastUpdated?: string | null
+  } | null,
+  channelConfigurations?: {
+    cleaningFee?: {
+      value?: {
+        _id?: number | string | null,
+        multiplier?: string | null,
+        formula?: number | string | null,
+        valueType?: string | null
+      } | null,
+      occupantTypes?: string[] | null,
+      lastUpdated?: string | null
+    } | null,
+    channel?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`basicFees.replace`
+
+[Beta] Creates the listing basic fees if none exist, or replaces them if they do. Replaces stored listing-default cleaningFee only when cleaningFee is sent; omitting it keeps the stored default. This PUT cannot clear only the listing default while keeping overrides — use DELETE on the listing to remove all basic fees for that listing. channelConfigurations is required: send [] to store no overrides (clears existing). When shouldUpdateSubUnits is true, child listings are overwritten with the same payload (not a merge of each child's previous settings).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.basicFees.replace({
+	listingId: '5f8d0d55b54764421b7156c9',
+	body: {
+		channelConfigurations: [{ channel: 'airbnb2' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string` | Yes | Listing id (for example `5f8d0d55b54764421b7156c9`). |
+| `shouldUpdateSubUnits` | `boolean` | No | When `true`, overwrites child listings with the same payload as this request (not a merge of each child's previous settings). Example: `false`. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cleaningFee?: {
+    value: {
+      multiplier: PER_STAY | PER_GUEST | PER_NIGHT | PER_GUEST_PER_NIGHT,
+      formula: number,
+      valueType: PERCENTAGE | FIXED
+    },
+    occupantTypes?: (guest | owner | owner-guest)[] | null
+  },
+  channelConfigurations: {
+    cleaningFee?: {
+      value: {
+        multiplier: PER_STAY | PER_GUEST | PER_NIGHT | PER_GUEST_PER_NIGHT,
+        formula: number,
+        valueType: PERCENTAGE | FIXED
+      },
+      occupantTypes?: (guest | owner | owner-guest)[] | null
+    },
+    channel: airbnb2 | bookingCom | homeaway2 | aabode | alephStay | alohacamp | amaSelections | allogio | altoVita | alluraDirect | angells | anystaysCom | avantiFloridaVillas | awaze | beachguide | belVilla | bluegroundNestpick | bnbFinder | boarding | bookingPalGcm | bookripe | boutiquehomeCom | bydays | byndhomesCom | bynd | capitalOne | casago | cityReference | cockpit | cocoonr | check24 | crewDogs | cuddlyNest | desVu | dormis | easyReserve | ecbyo | emeraldCoast | etravel | feratel | findRentals | flato | floridaPanhandleCom | floridaRentals | flowOne | furnishedFinder | gensDeConfiance | getawayGoGo | glampingHub | golfhom | golivly | gonesto | googleVacationRentals | got2Go | groupRentals | guestSmiles | hawaiianIslandsCom | helloLanding | hiSite | holidaySwap | holidu | homesVillasByMarriott | homeToGo | hopper | hostelworld | hotelbeds | hotelsCombined | houfy | housingAnywhere | houseStay | housingPanda | HVN | hyperguest | inntopia | invenioHomes | jet2 | keyCo | lakeCom | leaderstay | lively | livianaCo | livily | livjaza | luxico | luxuryEscapes | maeva | makeMyTrip | mirai | mrMrsSmith | muchosol | mysaGlobal | nesto | netAffinity | nezt | nuitee | ohStay | oliversTravels | onefinestay | onsStay | papVacances | perDiemPads | plumGuide | priceTravelCom | radius | rakutenStayInc | reconline | rentalsCombined | rentalEscapes | rentalz | renters | reserva | revato | roibos | roomly | roveTravel | sabreSynxis | silverdoor | situCom | skiCom | skyesCottages | smilingHouse | smokyMountainCom | snowbird | soujourn | spacestCom | square | stay | staythereAi | stayHvn | stayLonger | stayOne | staySense | stugaCa | szallas | theDyrt | theMaimonGroup | theQuintessCollection | topVillas | torontoBoutiqueApartments | traveloka | travelStaytion | travelWithAspectCom | travina | tripco | tripCom | tripCom2 | traum | tropicalEscape | trustedStays | tuiVillas | unwindLuxury | vacasa | vacationFinder | vacationRenter | vacayHome | vacayMyWay | viajesElCorteIngles | vidle | villaFinder | villaway | villaTracker | vivreStays | vrboLite | wander | weski | weChalet | whimstay | yourIdealOffice | zaaer
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `cleaningFee` | `object \| null` | No | — |
+| `channelConfigurations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cleaningFee full type">
+
+```text
+{
+  value?: {
+    _id?: number | string | null,
+    multiplier?: string | null,
+    formula?: number | string | null,
+    valueType?: string | null
+  } | null,
+  occupantTypes?: string[] | null,
+  lastUpdated?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channelConfigurations full type">
+
+```text
+{
+  cleaningFee?: {
+    value?: {
+      _id?: number | string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      valueType?: string | null
+    } | null,
+    occupantTypes?: string[] | null,
+    lastUpdated?: string | null
+  } | null,
+  channel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

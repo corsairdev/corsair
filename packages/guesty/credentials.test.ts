@@ -1,0 +1,180 @@
+import { randomBytes } from 'node:crypto';
+import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { accessToken } from './auth';
+import { guesty } from './index';
+
+const TOKEN = 'https://open-api.guesty.com/oauth2/token';
+let issued = 0;
+// Guesty's token route and one read, as its authentication page shows them.
+const mock = (refused: string[] = []) =>
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+		if (String(url) === TOKEN)
+			return Response.json({
+				token_type: 'Bearer',
+				expires_in: 86400,
+				access_token: 'token-' + ++issued,
+				scope: 'open-api',
+			});
+		const token = new Headers(init?.headers).get('Authorization') ?? '';
+		return refused.includes(token.replace('Bearer ', ''))
+			? Response.json({ message: 'Not Authorized' }, { status: 401 })
+			: Response.json({ _id: '1', name: 'Acme Stays' });
+	});
+const tokenCalls = (spy: ReturnType<typeof mock>) =>
+	spy.mock.calls.filter(([url]) => String(url) === TOKEN);
+const used = (spy: ReturnType<typeof mock>) =>
+	new Headers(spy.mock.calls.at(-1)![1]?.headers).get('Authorization');
+
+async function account(options: Parameters<typeof guesty>[0] = {}) {
+	const db = createTestDatabase();
+	await createIntegrationAndAccount(db.db, 'guesty', 'default');
+	const kek = randomBytes(32).toString('base64');
+	const app = createCorsair({
+		plugins: [guesty(options)],
+		database: db.db,
+		kek,
+	});
+	await app.keys.guesty.issue_new_dek();
+	await app.guesty.keys.issue_new_dek();
+	return { app, cleanup: db.cleanup };
+}
+
+it('makes one token, keeps it with the account and shares it', async () => {
+	const spy = mock();
+	const { app, cleanup } = await account();
+	try {
+		await app.guesty.keys.set_api_key('secret-a');
+		await app.guesty.keys.set_client_id('client-a');
+		await Promise.all([
+			app.guesty.api.account.get({}),
+			app.guesty.api.account.get({}),
+		]);
+		expect(tokenCalls(spy)).toHaveLength(1);
+		const [, init] = tokenCalls(spy)[0]!;
+		expect(init?.method).toBe('POST');
+		expect(Object.fromEntries(new URLSearchParams(String(init?.body)))).toEqual(
+			{
+				grant_type: 'client_credentials',
+				scope: 'open-api',
+				client_id: 'client-a',
+				client_secret: 'secret-a',
+			},
+		);
+		const saved = JSON.parse((await app.guesty.keys.get_refresh_token())!);
+		expect(used(spy)).toBe('Bearer ' + saved.token);
+		expect(saved.until - saved.since).toBe(86_400_000);
+	} finally {
+		cleanup();
+	}
+});
+it('uses a token that another process saved', async () => {
+	const spy = mock();
+	const { app, cleanup } = await account();
+	try {
+		await app.guesty.keys.set_api_key('secret-b');
+		await app.guesty.keys.set_client_id('client-b');
+		await app.guesty.api.account.get({});
+		const saved = await app.guesty.keys.get_refresh_token();
+		// A second copy of the module has nothing in memory, like a new process.
+		let other: typeof import('./auth') | undefined;
+		jest.isolateModules(() => {
+			other = require('./auth');
+		});
+		const key = JSON.stringify({
+			clientId: 'client-b',
+			clientSecret: 'secret-b',
+			saved,
+		});
+		expect(await other!.accessToken({ key })).toBe(JSON.parse(saved!).token);
+		expect(tokenCalls(spy)).toHaveLength(1);
+	} finally {
+		cleanup();
+	}
+});
+it('reads the ID and the secret from the options one by one', async () => {
+	const spy = mock();
+	const { app, cleanup } = await account({
+		key: 'option',
+		clientId: 'client-c',
+	});
+	try {
+		await app.guesty.keys.set_api_key('secret-c');
+		await app.guesty.api.account.get({});
+		const body = new URLSearchParams(String(tokenCalls(spy)[0]![1]?.body));
+		expect(body.get('client_id')).toBe('client-c');
+		expect(body.get('client_secret')).toBe('secret-c');
+	} finally {
+		cleanup();
+	}
+});
+it('replaces an old token once when Guesty refuses it', async () => {
+	const clock = jest.spyOn(Date, 'now');
+	const start = 1_800_000_000_000;
+	clock.mockReturnValue(start);
+	const key = JSON.stringify({
+		clientId: 'client-d',
+		clientSecret: 'secret-d',
+	});
+	const spy = mock();
+	const first = await accessToken({ key });
+	// Two minutes old: a new one would be refused as well, so none is made.
+	clock.mockReturnValue(start + 120_000);
+	expect(await accessToken({ key }, first)).toBeUndefined();
+	expect(tokenCalls(spy)).toHaveLength(1);
+	clock.mockReturnValue(start + 7_200_000);
+	const second = await accessToken({ key }, first);
+	expect(second).not.toBe(first);
+	expect(tokenCalls(spy)).toHaveLength(2);
+	// It ends a day later, and is replaced before that.
+	clock.mockReturnValue(start + 7_200_000 + 86_400_000 - 60_000);
+	expect(await accessToken({ key })).not.toBe(second);
+});
+it('sends a refused call once more with the new token', async () => {
+	const clock = jest.spyOn(Date, 'now');
+	const start = 1_800_000_000_000;
+	clock.mockReturnValue(start);
+	const spy = mock();
+	const app = createCorsair({
+		plugins: [guesty({ key: 'secret-e', clientId: 'client-e' })],
+	});
+	await app.guesty.api.account.get({});
+	const old = used(spy)!.replace('Bearer ', '');
+	clock.mockReturnValue(start + 7_200_000);
+	spy.mockRestore();
+	const next = mock([old]);
+	expect(await app.guesty.api.account.get({})).toMatchObject({ _id: '1' });
+	expect(used(next)).not.toBe('Bearer ' + old);
+	expect(tokenCalls(next)).toHaveLength(1);
+});
+it.each([
+	[400, { error: 'invalid_client' }, 401, 'Check the client ID'],
+	[401, { error: 'access_denied' }, 401, 'Check the client ID'],
+	[429, {}, 429, 'five tokens in 24 hours'],
+	[503, {}, 503, 'Try again later'],
+])('reports a sign-in answer of %i', async (status, body, seen, text) => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json(body, { status, headers: { 'ratelimit-reset': '74699' } }),
+		);
+	const app = createCorsair({
+		plugins: [guesty({ key: 'secret-' + status, clientId: 'private-id' })],
+	});
+	const error = await app.guesty.api.account.get({}).catch((e) => e);
+	expect(error).toMatchObject({ status: seen, retryAfter: 74_699_000 });
+	expect(error.message).toContain(text);
+	expect(error.message).not.toMatch(/secret-|private-id/);
+});
+it.each<{ key?: string; clientId?: string }>([
+	{},
+	{ key: 'secret' },
+	{ clientId: 'client' },
+	{ key: 'bad key', clientId: 'client' },
+	{ key: 'secret', clientId: 'bad\nid' },
+])('refuses %j before a request', async (options) => {
+	const spy = mock();
+	const app = createCorsair({ plugins: [guesty(options)] });
+	await expect(app.guesty.api.account.get({})).rejects.toThrow('auth-missing');
+	expect(spy).not.toHaveBeenCalled();
+});

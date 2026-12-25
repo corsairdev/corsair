@@ -720,6 +720,7 @@ export const BaseProviders = [
 	'groqcloud',
 	'growthbook',
 	'gtmetrix',
+	'guesty',
 	'gumroad',
 	'guru',
 	'gusto',
@@ -2550,6 +2551,7 @@ export const ProviderDisplayNames = {
 	groqcloud: 'GroqCloud',
 	growthbook: 'GrowthBook',
 	gtmetrix: 'GTmetrix',
+	guesty: 'Guesty',
 	gumroad: 'Gumroad',
 	guru: 'Guru',
 	gusto: 'Gusto',
@@ -4387,6 +4389,7 @@ export type AllProviders =
 	| 'groqcloud'
 	| 'growthbook'
 	| 'gtmetrix'
+	| 'guesty'
 	| 'gumroad'
 	| 'guru'
 	| 'gusto'

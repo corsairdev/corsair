@@ -1,0 +1,480 @@
+---
+title: "Guesty API: Views"
+sidebarTitle: "Views"
+description: "Guesty API reference for Views: 6 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`views.create`
+
+Create a saved view for a section. title and section are both required. The new view is owned by the authenticated user and scoped to their account. Returns the created view. Use 'Update view' to set fields and filters.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.views.create({
+	body: { title: 'Example Listing', section: 'listings' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  section: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `fields` | `string \| null` | No | — |
+| `sort` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `scheduledEmails` | `object[] \| null` | No | — |
+| `shares` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field?: string | null,
+  operator?: string | null,
+  value?: string | null,
+  context?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scheduledEmails full type">
+
+```text
+{
+  days?: (number | string)[] | null,
+  recipient?: string | null,
+  hour?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shares full type">
+
+```text
+{
+  contactId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`views.delete`
+
+Delete one of your account's saved views. You must be the view's owner, or hold permission to manage all views, otherwise the request returns 403. Guesty's predefined views cannot be deleted and return 400. Deleting a view also revokes any report access previously shared from it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.views.delete({ id: '5fa02fa358d2db673e17bc2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | View ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`views.get`
+
+Retrieve a single saved view by its ID. Guesty's predefined views are available to any caller; a view belonging to another account returns 403, and an unknown ID returns 404. Use fields to limit the properties returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.views.get({ id: '5fa02fa358d2db673e17bc2d', fields: 'title address' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | View ID |
+| `fields` | `string` | No | Selection of fields, separated by space |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `fields` | `string \| null` | No | — |
+| `sort` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `scheduledEmails` | `object[] \| null` | No | — |
+| `shares` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field?: string | null,
+  operator?: string | null,
+  value?: string | null,
+  context?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scheduledEmails full type">
+
+```text
+{
+  days?: (number | string)[] | null,
+  recipient?: string | null,
+  hour?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shares full type">
+
+```text
+{
+  contactId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`views.list`
+
+Retrieve all your saved listing or reservation views. The section query parameter is required; a request without it is rejected with 400. Results combine your account's own views with Guesty's predefined ones, and are paginated — limit defaults to 25 and is capped at 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.views.list({ section: 'listings', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `string` | Yes | One of listings, reservations |
+| `fields` | `string` | No | Selection of fields, separated by space. When null retrieves all object. |
+| `limit` | `number` | No | Pagination |
+| `skip` | `number` | No | Pagination |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: number | string | null,
+  accountId?: number | string | null,
+  title?: string | null,
+  filters?: {
+    field?: string | null,
+    operator?: string | null,
+    value?: string | null,
+    context?: string | null
+  }[] | null,
+  fields?: string | null,
+  sort?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  scheduledEmails?: {
+    days?: (number | string)[] | null,
+    recipient?: string | null,
+    hour?: number | string | null
+  }[] | null,
+  shares?: {
+    contactId?: number | string | null
+  }[] | null
+}[] | {
+  results: {
+    _id?: number | string | null,
+    accountId?: number | string | null,
+    title?: string | null,
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: string | null,
+      context?: string | null
+    }[] | null,
+    fields?: string | null,
+    sort?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    scheduledEmails?: {
+      days?: (number | string)[] | null,
+      recipient?: string | null,
+      hour?: number | string | null
+    }[] | null,
+    shares?: {
+      contactId?: number | string | null
+    }[] | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`views.update`
+
+Apply a partial update to one of your account's saved views. Only the fields you send are changed, except arrays such as filters and columns, which are replaced wholesale rather than merged. Guesty's predefined views cannot be modified and return 400. Returns the updated view.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.views.update({
+	id: '5fa02fa358d2db673e17bc2d',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | View ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  filters?: {
+    field: string,
+    operator: string,
+    value: string,
+    context?: string
+  }[],
+  fields?: string,
+  sort?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `fields` | `string \| null` | No | — |
+| `sort` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `scheduledEmails` | `object[] \| null` | No | — |
+| `shares` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field?: string | null,
+  operator?: string | null,
+  value?: string | null,
+  context?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scheduledEmails full type">
+
+```text
+{
+  days?: (number | string)[] | null,
+  recipient?: string | null,
+  hour?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shares full type">
+
+```text
+{
+  contactId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSharing
+
+`views.updateSharing`
+
+Change a saved view, including who it is shared with and who gets it by email on a schedule. Each list you send replaces the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.views.updateSharing({
+	id: '5fa02fa358d2db673e17bc2d',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | View ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  filters?: {
+    field: string,
+    operator: string,
+    value: string,
+    context?: string
+  }[],
+  fields?: string,
+  sort?: string,
+  scheduledEmails?: {
+    days?: number[],
+    recipient?: string,
+    hour: number
+  }[],
+  shares?: {
+    contactId?: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `fields` | `string \| null` | No | — |
+| `sort` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `scheduledEmails` | `object[] \| null` | No | — |
+| `shares` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field?: string | null,
+  operator?: string | null,
+  value?: string | null,
+  context?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scheduledEmails full type">
+
+```text
+{
+  days?: (number | string)[] | null,
+  recipient?: string | null,
+  hour?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shares full type">
+
+```text
+{
+  contactId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

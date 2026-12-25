@@ -1,0 +1,431 @@
+---
+title: "Guesty API: Saved Replies"
+sidebarTitle: "Saved Replies"
+description: "Guesty API reference for Saved Replies: 6 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`savedReplies.create`
+
+Create a saved reply for your account. question and answer are required. Leave listingsIds empty to make the reply account-wide, or list the listings it should apply to. Returns the created saved reply.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.savedReplies.create({
+	body: { question: 'Mirror, mirror, on the wall, Who in this land is fairest of all?', answer: 'not you?' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  question: string,
+  answer: string,
+  applyWhenHasBooking?: boolean,
+  applyWhenNoBooking?: boolean,
+  isAbstract?: boolean,
+  type?: user | guest | contact | review,
+  language?: en | fr | es | it | ru | ja | zh,
+  excludeListingIds?: string[],
+  listingsIds?: string[],
+  folder?: string,
+  tags?: string[],
+  filters?: {
+    _id?: number | string,
+    field?: string,
+    operator?: string,
+    value?: string[]
+  } | JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question` | `string \| null` | No | — |
+| `answer` | `string \| null` | No | — |
+| `applyWhenHasBooking` | `boolean \| null` | No | — |
+| `applyWhenNoBooking` | `boolean \| null` | No | — |
+| `isAbstract` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `excludeListingIds` | `string[] \| null` | No | — |
+| `listingsIds` | `string[] \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `filters` | `object \| JsonValue[] \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  _id?: number | string | null,
+  field?: string | null,
+  operator?: string | null,
+  value?: string[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`savedReplies.delete`
+
+Delete a saved reply, returning the plain-text body ok. If the reply also applies to listings outside the ones you manage, it is not deleted — instead it is detached from your listings and kept for the others, and the response is the updated saved reply rather than ok.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.savedReplies.delete({ replyId: '61642b0c8eb305002d9014a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyId` | `number \| string` | Yes | Saved Reply Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`savedReplies.get`
+
+Retrieve a single saved reply by its ID. When fields is supplied, _id and accountId are always included in the response alongside the fields you request.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.savedReplies.get({ replyId: '61643c7e8eb305002d90151f', fields: 'question answer folder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyId` | `number \| string` | Yes | Saved reply Id |
+| `fields` | `string` | No | Selection of fields, separated by space. See response schema to get the list of fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v` | `number \| string \| null` | No | — |
+| `question` | `string \| null` | No | — |
+| `answer` | `string \| null` | No | — |
+| `applyWhenHasBooking` | `boolean \| null` | No | — |
+| `applyWhenNoBooking` | `boolean \| null` | No | — |
+| `isAbstract` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `excludeListingIds` | `string[] \| null` | No | — |
+| `listingsIds` | `string[] \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `filters` | `object \| JsonValue[] \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  _id?: number | string | null,
+  field?: string | null,
+  operator?: string | null,
+  value?: string[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`savedReplies.list`
+
+Retrieve your account's saved replies as a paginated result set with results, count, limit and skip. Saved replies are account-wide unless you pass listingId, which returns the ones applying to that listing. limit defaults to 25 and is capped at 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.savedReplies.list({
+	limit: 25,
+	listingId: '531968414930a7f09b075800',
+	accountId: '531968414930a7f09b075800',
+	returnDefault: true,
+	fields: 'createdAt',
+	sort: 'createdAt',
+	q: 'TV',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Pagination limit, max: 100 |
+| `skip` | `number` | No | How many results should be skipped to get to the current page |
+| `listingId` | `number \| string` | No | Limit results to a specific listing |
+| `accountId` | `number \| string` | No | Limit results to a specific account |
+| `returnDefault` | `boolean` | No | To get Guesty defaults SRs |
+| `fields` | `string` | No | Selection of fields, separated by space. See response schema to get list of fields |
+| `sort` | `string` | No | Field to sort by. Prepend - for DESC. |
+| `q` | `string` | No | Search query string. Searches in question and folder. Search is case-insensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  question?: string | null,
+  answer?: string | null,
+  applyWhenHasBooking?: boolean | null,
+  applyWhenNoBooking?: boolean | null,
+  isAbstract?: boolean | null,
+  type?: string | null,
+  language?: string | null,
+  excludeListingIds?: string[] | null,
+  listingsIds?: string[] | null,
+  folder?: string | null,
+  tags?: string[] | null,
+  filters?: {
+    _id?: number | string | null,
+    field?: string | null,
+    operator?: string | null,
+    value?: string[] | null
+  } | null,
+  accountId?: number | string | null,
+  _id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForListing
+
+`savedReplies.listForListing`
+
+Returns saved replies filtered by the listing id. By default only ids are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.savedReplies.listForListing({
+	listingId: '531968414930a7f09b075800',
+	limit: 25,
+	accountId: '531968414930a7f09b075800',
+	returnDefault: true,
+	fields: 'createdAt',
+	sort: 'createdAt',
+	q: 'TV',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string` | Yes | Limit results to a specific listing |
+| `limit` | `number` | No | Pagination limit, max: 100 |
+| `skip` | `number` | No | How many results should be skipped to get to the current page |
+| `accountId` | `number \| string` | No | Limit results to a specific account |
+| `returnDefault` | `boolean` | No | To get Guesty defaults SRs |
+| `fields` | `string` | No | Selection of fields, separated by space. See response schema to get list of fields |
+| `sort` | `string` | No | Field to sort by. Prepend - for DESC. |
+| `q` | `string` | No | Search query string. Searches in question and folder. Search is case-insensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `question` | `string \| null` | No | — |
+| `answer` | `string \| null` | No | — |
+| `applyWhenHasBooking` | `boolean \| null` | No | — |
+| `applyWhenNoBooking` | `boolean \| null` | No | — |
+| `isAbstract` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `excludeListingIds` | `string[] \| null` | No | — |
+| `listingsIds` | `string[] \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  _id?: number | string | null,
+  field?: string | null,
+  operator?: string | null,
+  value?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`savedReplies.update`
+
+Apply a partial update to a saved reply. Only the fields you send are changed, except arrays such as listingsIds, which are replaced wholesale rather than merged. The response echoes back only the fields you sent, together with accountId — not the full saved reply.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.savedReplies.update({
+	replyId: '61643c7e8eb305002d90151f',
+	body: { question: 'Mirror, mirror, on the wall, Who in this land is fairest of all?', answer: 'Dammit, its 3am Jenny, go to sleep' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyId` | `number \| string` | Yes | Saved Reply Id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  question?: string,
+  answer?: string,
+  applyWhenHasBooking?: boolean,
+  applyWhenNoBooking?: boolean,
+  isAbstract?: boolean,
+  type?: user | guest | contact | review,
+  language?: en | fr | es | it | ru | ja | zh,
+  excludeListingIds?: string[],
+  listingsIds?: string[],
+  folder?: string,
+  tags?: string[],
+  filters?: {
+    _id?: number | string,
+    field?: string,
+    operator?: string,
+    value?: string[]
+  } | JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question` | `string \| null` | No | — |
+| `answer` | `string \| null` | No | — |
+| `applyWhenHasBooking` | `boolean \| null` | No | — |
+| `applyWhenNoBooking` | `boolean \| null` | No | — |
+| `isAbstract` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `excludeListingIds` | `string[] \| null` | No | — |
+| `listingsIds` | `string[] \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `filters` | `object \| JsonValue[] \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  _id?: number | string | null,
+  field?: string | null,
+  operator?: string | null,
+  value?: string[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

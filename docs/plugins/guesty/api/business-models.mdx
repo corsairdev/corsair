@@ -1,0 +1,1673 @@
+---
+title: "Guesty API: Business Models"
+sidebarTitle: "Business Models"
+description: "Guesty API reference for Business Models: 13 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignListings
+
+`businessModels.assignListings`
+
+Assign provided listings to appropriate Business model. Sends an assignment event to PAC sync and returns once the event is sent. The response does not wait for the listings to be assigned. Listings in the request are moved to this business model; each listing's existing assignment to another business model is replaced, and listings not in the request are unchanged. Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.businessModels.assignListings({
+	businessModelId: '12233344445555566666777',
+	body: {
+		listingIds: ['Listing ids'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessModelId` | `number \| string` | Yes | Business Model ID that provided listings will be assigned to |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromDate?: string,
+  listingIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`businessModels.create`
+
+Creates a new business model (version 1, status active) for the authenticated account. The document must contain exactly five pillars (nri, commission, fees, taxes, deductions), each with a defaultRule that has at least one split; the nri pillar also needs nriCompositions. The author of the new version is taken from the access token. Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.businessModels.create({
+	body: {
+		name: 'Standard PMC split 2026',
+		pillars: [{
+			pillarType: 'nri',
+			defaultRule: {
+				clientUid: 'nri-default-af',
+				ruleType: 'accommodation_fare_split',
+				splits: [{
+					leftEntityType: 'Owner',
+					leftAmount: '0.7000',
+					rightEntityType: 'PMC',
+					rightAmount: '0.3000',
+					amountType: 'percent',
+				}],
+			},
+			rules: [{
+				clientUid: 'nri-default-af',
+				ruleType: 'accommodation_fare_split',
+				splits: [],
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number | string,
+  customerAccountId?: number | string,
+  name: string,
+  description?: string | null,
+  category?: string | null,
+  version?: number,
+  status?: active | inactive | archived,
+  scopeMode?: CHECK_IN | CHECK_OUT | NIGHTLY,
+  nriCalculationBasis?: NET | GROSS,
+  includeGstAndVatForAf?: boolean,
+  minimumPmcCommission?: string | null,
+  activationDate?: string,
+  createdAt?: string,
+  updatedAt?: string,
+  createdByUserId?: number | string,
+  createdByUser?: string,
+  pillars: {
+    id?: number | string,
+    businessModelId?: number | string,
+    pillarType: nri | commission | fees | taxes | deductions,
+    nriCompositions?: {
+      id?: number | string,
+      label?: string | null,
+      normalType?: AF | AFO | CF | CMS | LT | CT | TT | GST | VAT | TAX | LGT | OT | TOT | ST | COT | OCT | TRT | HSHAT | HST | MAT | TAF | PCM | CM | AFE | CCP | GPC | RR | BPF | PR | RF | PE | OC | EXNRI | PI | CFE | VATOC | VATOCA | VATPE | SDC | SDCP | ARC | LOSD | GCD | CO | PRO | TAXD | AFED | EPF | AFWD | MAR | MARF | null,
+      secondIdentifier?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD | OTHER | null,
+      directionalType: income | expense,
+      externalId?: number | string | null
+    }[],
+    defaultRule: {
+      id?: number | string,
+      clientUid: string,
+      ruleType: accommodation_fare_split | cleaning_fee_markup | generic_split | expense_split | net_rental_income | security_deposit_charge | air_bnb_resolution_center | nightly_discount | nightly_deduction,
+      label?: string | null,
+      normalType?: AF | AFO | CF | CMS | LT | CT | TT | GST | VAT | TAX | LGT | OT | TOT | ST | COT | OCT | TRT | HSHAT | HST | MAT | TAF | PCM | CM | AFE | CCP | GPC | RR | BPF | PR | RF | PE | OC | EXNRI | PI | CFE | VATOC | VATOCA | VATPE | SDC | SDCP | ARC | LOSD | GCD | CO | PRO | TAXD | AFED | EPF | AFWD | MAR | MARF | null,
+      secondIdentifier?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD | OTHER | null,
+      directionalType?: income | expense,
+      splits: {
+        id?: number | string,
+        leftEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+        leftEntityId?: number | string | null,
+        leftAmount: string,
+        rightEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+        rightEntityId?: number | string | null,
+        rightAmount: string,
+        amountType: fixed | percent | tpli_proportional,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean,
+        isCancellationSplit?: boolean,
+        pmcMarkupAmount?: string | null
+      }[],
+      vatOcConfigs?: {
+        id?: number | string,
+        percent: string,
+        name: string,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null
+      }[]
+    },
+    rules: {
+      id?: number | string,
+      clientUid: string,
+      ruleType: accommodation_fare_split | cleaning_fee_markup | generic_split | expense_split | net_rental_income | security_deposit_charge | air_bnb_resolution_center | nightly_discount | nightly_deduction,
+      label?: string | null,
+      normalType?: AF | AFO | CF | CMS | LT | CT | TT | GST | VAT | TAX | LGT | OT | TOT | ST | COT | OCT | TRT | HSHAT | HST | MAT | TAF | PCM | CM | AFE | CCP | GPC | RR | BPF | PR | RF | PE | OC | EXNRI | PI | CFE | VATOC | VATOCA | VATPE | SDC | SDCP | ARC | LOSD | GCD | CO | PRO | TAXD | AFED | EPF | AFWD | MAR | MARF | null,
+      secondIdentifier?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD | OTHER | null,
+      directionalType?: income | expense,
+      splits: {
+        id?: number | string,
+        leftEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+        leftEntityId?: number | string | null,
+        leftAmount: string,
+        rightEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+        rightEntityId?: number | string | null,
+        rightAmount: string,
+        amountType: fixed | percent | tpli_proportional,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean,
+        isCancellationSplit?: boolean,
+        pmcMarkupAmount?: string | null
+      }[],
+      vatOcConfigs?: {
+        id?: number | string,
+        percent: string,
+        name: string,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null
+      }[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessModel` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="businessModel full type">
+
+```text
+{
+  id?: number | string | null,
+  customerAccountId?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  version?: number | string | null,
+  status?: string | null,
+  scopeMode?: string | null,
+  nriCalculationBasis?: string | null,
+  includeGstAndVatForAf?: boolean | null,
+  minimumPmcCommission?: string | null,
+  activationDate?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdByUserId?: number | string | null,
+  createdByUser?: string | null,
+  pillars?: {
+    id?: number | string | null,
+    businessModelId?: number | string | null,
+    pillarType?: string | null,
+    customerAccountId?: number | string | null,
+    createdAt?: string | null,
+    nriCompositions?: {
+      id?: number | string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      externalId?: number | string | null
+    }[] | null,
+    defaultRule?: {
+      id?: number | string | null,
+      clientUid?: string | null,
+      ruleType?: string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      splits?: {
+        id?: number | string | null,
+        leftEntityType?: string | null,
+        leftEntityId?: number | string | null,
+        leftAmount?: string | null,
+        rightEntityType?: string | null,
+        rightEntityId?: number | string | null,
+        rightAmount?: string | null,
+        amountType?: string | null,
+        matchingReservationStatus?: string | null,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        matchingReservationPersona?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean | null,
+        isCancellationSplit?: boolean | null,
+        pmcMarkupAmount?: string | null
+      }[] | null,
+      vatOcConfigs?: {
+        id?: number | string | null,
+        percent?: string | null,
+        name?: string | null,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null,
+        isCancellationConfig?: boolean | null
+      }[] | null
+    } | null,
+    rules?: {
+      id?: number | string | null,
+      clientUid?: string | null,
+      ruleType?: string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      splits?: {
+        id?: number | string | null,
+        leftEntityType?: string | null,
+        leftEntityId?: number | string | null,
+        leftAmount?: string | null,
+        rightEntityType?: string | null,
+        rightEntityId?: number | string | null,
+        rightAmount?: string | null,
+        amountType?: string | null,
+        matchingReservationStatus?: string | null,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        matchingReservationPersona?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean | null,
+        isCancellationSplit?: boolean | null,
+        pmcMarkupAmount?: string | null
+      }[] | null,
+      vatOcConfigs?: {
+        id?: number | string | null,
+        percent?: string | null,
+        name?: string | null,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null,
+        isCancellationConfig?: boolean | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`businessModels.get`
+
+Returns one version of a business model with all its pillars, default and additional rules, splits and NRI compositions. Older versions can be read too; use the version history to find them. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.businessModels.get({ businessModelId: 'b2c3d4e5-f6a7-8901-bcde-f12345678901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessModelId` | `number \| string` | Yes | Id of the business model version (UUID), for example `b2c3d4e5-f6a7-8901-bcde-f12345678901`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessModel` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="businessModel full type">
+
+```text
+{
+  id?: number | string | null,
+  customerAccountId?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  version?: number | string | null,
+  status?: string | null,
+  scopeMode?: string | null,
+  nriCalculationBasis?: string | null,
+  includeGstAndVatForAf?: boolean | null,
+  minimumPmcCommission?: string | null,
+  activationDate?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdByUserId?: number | string | null,
+  createdByUser?: string | null,
+  pillars?: {
+    id?: number | string | null,
+    businessModelId?: number | string | null,
+    pillarType?: string | null,
+    customerAccountId?: number | string | null,
+    createdAt?: string | null,
+    nriCompositions?: {
+      id?: number | string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      externalId?: number | string | null
+    }[] | null,
+    defaultRule?: {
+      id?: number | string | null,
+      clientUid?: string | null,
+      ruleType?: string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      splits?: {
+        id?: number | string | null,
+        leftEntityType?: string | null,
+        leftEntityId?: number | string | null,
+        leftAmount?: string | null,
+        rightEntityType?: string | null,
+        rightEntityId?: number | string | null,
+        rightAmount?: string | null,
+        amountType?: string | null,
+        matchingReservationStatus?: string | null,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        matchingReservationPersona?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean | null,
+        isCancellationSplit?: boolean | null,
+        pmcMarkupAmount?: string | null
+      }[] | null,
+      vatOcConfigs?: {
+        id?: number | string | null,
+        percent?: string | null,
+        name?: string | null,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null,
+        isCancellationConfig?: boolean | null
+      }[] | null
+    } | null,
+    rules?: {
+      id?: number | string | null,
+      clientUid?: string | null,
+      ruleType?: string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      splits?: {
+        id?: number | string | null,
+        leftEntityType?: string | null,
+        leftEntityId?: number | string | null,
+        leftAmount?: string | null,
+        rightEntityType?: string | null,
+        rightEntityId?: number | string | null,
+        rightAmount?: string | null,
+        amountType?: string | null,
+        matchingReservationStatus?: string | null,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        matchingReservationPersona?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean | null,
+        isCancellationSplit?: boolean | null,
+        pmcMarkupAmount?: string | null
+      }[] | null,
+      vatOcConfigs?: {
+        id?: number | string | null,
+        percent?: string | null,
+        name?: string | null,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null,
+        isCancellationConfig?: boolean | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForReservation
+
+`businessModels.getForReservation`
+
+With include=businessModel, returns the business model version that most recently calculated the charges of the reservation, with when and how it was processed. The reservation itself is not looked up, so an unknown id is not an error. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.businessModels.getForReservation({ reservationId: '64b8f0c2e4b0a1d2c3e4f5a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | Guesty reservation id, for example `64b8f0c2e4b0a1d2c3e4f5a6`. |
+| `include` | `businessModel` | No | Set to `businessModel` to return the business model version that last processed the reservation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `businessModel` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="businessModel full type">
+
+```text
+{
+  businessModelId?: number | string | null,
+  reservationId?: number | string | null,
+  listingId?: number | string | null,
+  accountingRecognitionMode?: string | null,
+  processingTrigger?: string | null,
+  processedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPillar
+
+`businessModels.getPillar`
+
+Returns one pillar of a business model version with its defaultRule, additional rules, splits and, for the nri pillar, nriCompositions. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.businessModels.getPillar({ pillarId: 'b1111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pillarId` | `number \| string` | Yes | Pillar id (UUID), for example `b1111111-1111-4111-8111-111111111111`. Each business model version has its own pillar ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pillar` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pillar full type">
+
+```text
+{
+  id?: number | string | null,
+  businessModelId?: number | string | null,
+  pillarType?: string | null,
+  customerAccountId?: number | string | null,
+  createdAt?: string | null,
+  nriCompositions?: {
+    id?: number | string | null,
+    label?: string | null,
+    normalType?: string | null,
+    secondIdentifier?: string | null,
+    directionalType?: string | null,
+    externalId?: number | string | null
+  }[] | null,
+  defaultRule?: {
+    id?: number | string | null,
+    clientUid?: string | null,
+    ruleType?: string | null,
+    label?: string | null,
+    normalType?: string | null,
+    secondIdentifier?: string | null,
+    directionalType?: string | null,
+    splits?: {
+      id?: number | string | null,
+      leftEntityType?: string | null,
+      leftEntityId?: number | string | null,
+      leftAmount?: string | null,
+      rightEntityType?: string | null,
+      rightEntityId?: number | string | null,
+      rightAmount?: string | null,
+      amountType?: string | null,
+      matchingReservationStatus?: string | null,
+      matchingReservationSource?: string | null,
+      matchingReservationPlatform?: string | null,
+      matchingReservationPersona?: string | null,
+      revenueRecognitionDateType?: string | null,
+      payOwnersInSameCalendarYear?: boolean | null,
+      isCancellationSplit?: boolean | null,
+      pmcMarkupAmount?: string | null
+    }[] | null,
+    vatOcConfigs?: {
+      id?: number | string | null,
+      percent?: string | null,
+      name?: string | null,
+      description?: string | null,
+      categoryId?: number | string | null,
+      categoryName?: string | null,
+      isCancellationConfig?: boolean | null
+    }[] | null
+  } | null,
+  rules?: {
+    id?: number | string | null,
+    clientUid?: string | null,
+    ruleType?: string | null,
+    label?: string | null,
+    normalType?: string | null,
+    secondIdentifier?: string | null,
+    directionalType?: string | null,
+    splits?: {
+      id?: number | string | null,
+      leftEntityType?: string | null,
+      leftEntityId?: number | string | null,
+      leftAmount?: string | null,
+      rightEntityType?: string | null,
+      rightEntityId?: number | string | null,
+      rightAmount?: string | null,
+      amountType?: string | null,
+      matchingReservationStatus?: string | null,
+      matchingReservationSource?: string | null,
+      matchingReservationPlatform?: string | null,
+      matchingReservationPersona?: string | null,
+      revenueRecognitionDateType?: string | null,
+      payOwnersInSameCalendarYear?: boolean | null,
+      isCancellationSplit?: boolean | null,
+      pmcMarkupAmount?: string | null
+    }[] | null,
+    vatOcConfigs?: {
+      id?: number | string | null,
+      percent?: string | null,
+      name?: string | null,
+      description?: string | null,
+      categoryId?: number | string | null,
+      categoryName?: string | null,
+      isCancellationConfig?: boolean | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`businessModels.list`
+
+Returns the latest version of each business model in the account, with a short summary of its pillars (id and type). Use "Get business model" for the full content. status, category and search filter on that latest version. Results are cursor-paginated. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.businessModels.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `latest` | No | Only `latest` is supported, which is also the default: one row per business model. |
+| `status` | `active \| inactive \| archived` | No | Only business models whose latest version has this status, for example `active`. |
+| `category` | `string` | No | Only business models whose latest version has exactly this category, for example `short-term-rental`. |
+| `search` | `string` | No | Only business models whose latest name contains this text (case-insensitive), for example `PMC split`. |
+| `cursor` | `string` | No | Pagination cursor: the `nextCursor` of a previous response, for example `b2c3d4e5-f6a7-8901-bcde-f12345678901`. |
+| `limit` | `number` | No | Maximum number of business models to return, for example `20`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  version?: number | string | null,
+  status?: string | null,
+  name?: string | null,
+  category?: string | null,
+  updatedAt?: string | null,
+  pillars?: {
+    id?: number | string | null,
+    pillarType?: string | null,
+    title?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLight
+
+`businessModels.listLight`
+
+Get list of Business Models by accountId, pass includeAssignedListings=true to include per-model assignedListings. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.businessModels.listLight({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | Skip number of records. In case nothing provided so nothing will be skipped |
+| `limit` | `number` | No | Limit for list of records. In case nothing provided all the records will be returned |
+| `includeAssignedListings` | `boolean` | No | When true, each business model includes assignedListings info (listingId, assignmentType, assignedAt, activationDate). Default false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  listingsCount?: number | string | null,
+  name?: string | null,
+  modifier?: string | null,
+  activationDate?: string | null,
+  createdAt?: string | null,
+  category?: string | null,
+  assignedListings?: {
+    listingId?: number | string | null,
+    assignmentType?: string | null,
+    assignedAt?: string | null,
+    activationDate?: string | null
+  }[] | null,
+  assignedListingsTruncated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPillars
+
+`businessModels.listPillars`
+
+Returns the pillars with the given ids. Ids that do not exist in the account are returned in notFoundIds instead of failing the request. Send between 1 and 50 ids per request. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.businessModels.listPillars({
+	ids: ['b1111111-1111-4111-8111-111111111111'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(number \| string)[]` | Yes | Pillar ids (UUIDs), comma-separated (`ids=id1,id2`) or repeated (`ids=id1&ids=id2`). At least 1 and at most 50 ids per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pillars` | `object[] \| null` | No | — |
+| `notFoundIds` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pillars full type">
+
+```text
+{
+  id?: number | string | null,
+  businessModelId?: number | string | null,
+  pillarType?: string | null,
+  customerAccountId?: number | string | null,
+  createdAt?: string | null,
+  nriCompositions?: {
+    id?: number | string | null,
+    label?: string | null,
+    normalType?: string | null,
+    secondIdentifier?: string | null,
+    directionalType?: string | null,
+    externalId?: number | string | null
+  }[] | null,
+  defaultRule?: {
+    id?: number | string | null,
+    clientUid?: string | null,
+    ruleType?: string | null,
+    label?: string | null,
+    normalType?: string | null,
+    secondIdentifier?: string | null,
+    directionalType?: string | null,
+    splits?: {
+      id?: number | string | null,
+      leftEntityType?: string | null,
+      leftEntityId?: number | string | null,
+      leftAmount?: string | null,
+      rightEntityType?: string | null,
+      rightEntityId?: number | string | null,
+      rightAmount?: string | null,
+      amountType?: string | null,
+      matchingReservationStatus?: string | null,
+      matchingReservationSource?: string | null,
+      matchingReservationPlatform?: string | null,
+      matchingReservationPersona?: string | null,
+      revenueRecognitionDateType?: string | null,
+      payOwnersInSameCalendarYear?: boolean | null,
+      isCancellationSplit?: boolean | null,
+      pmcMarkupAmount?: string | null
+    }[] | null,
+    vatOcConfigs?: {
+      id?: number | string | null,
+      percent?: string | null,
+      name?: string | null,
+      description?: string | null,
+      categoryId?: number | string | null,
+      categoryName?: string | null,
+      isCancellationConfig?: boolean | null
+    }[] | null
+  } | null,
+  rules?: {
+    id?: number | string | null,
+    clientUid?: string | null,
+    ruleType?: string | null,
+    label?: string | null,
+    normalType?: string | null,
+    secondIdentifier?: string | null,
+    directionalType?: string | null,
+    splits?: {
+      id?: number | string | null,
+      leftEntityType?: string | null,
+      leftEntityId?: number | string | null,
+      leftAmount?: string | null,
+      rightEntityType?: string | null,
+      rightEntityId?: number | string | null,
+      rightAmount?: string | null,
+      amountType?: string | null,
+      matchingReservationStatus?: string | null,
+      matchingReservationSource?: string | null,
+      matchingReservationPlatform?: string | null,
+      matchingReservationPersona?: string | null,
+      revenueRecognitionDateType?: string | null,
+      payOwnersInSameCalendarYear?: boolean | null,
+      isCancellationSplit?: boolean | null,
+      pmcMarkupAmount?: string | null
+    }[] | null,
+    vatOcConfigs?: {
+      id?: number | string | null,
+      percent?: string | null,
+      name?: string | null,
+      description?: string | null,
+      categoryId?: number | string | null,
+      categoryName?: string | null,
+      isCancellationConfig?: boolean | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReservations
+
+`businessModels.listReservations`
+
+Returns the reservations whose charges were calculated with this exact business model version, one row per reservation with its most recent processing by this version. Reservations processed by other versions of the same business model are not included. Ordered by reservation id and cursor-paginated. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.businessModels.listReservations({ businessModelId: 'b2c3d4e5-f6a7-8901-bcde-f12345678901', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessModelId` | `number \| string` | Yes | Id of the business model version (UUID), for example `b2c3d4e5-f6a7-8901-bcde-f12345678901`. |
+| `cursor` | `string` | No | Pagination cursor: the `nextCursor` of a previous response, for example `c3d4e5f6-a7b8-9012-cdef-123456789012`. |
+| `limit` | `number` | No | Maximum number of reservation history rows to return per page, for example `20`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  businessModelId?: number | string | null,
+  reservationId?: number | string | null,
+  listingId?: number | string | null,
+  accountingRecognitionMode?: string | null,
+  processingTrigger?: string | null,
+  processedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`businessModels.listVersions`
+
+Returns the versions of the business model that the given version belongs to, newest first by default (see sort). Any version id of the business model returns the same list. Results are cursor-paginated. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.businessModels.listVersions({ businessModelId: 'b2c3d4e5-f6a7-8901-bcde-f12345678901', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessModelId` | `number \| string` | Yes | Id of any version of the business model (UUID), for example `b2c3d4e5-f6a7-8901-bcde-f12345678901`. |
+| `cursor` | `string` | No | Pagination cursor: the `nextCursor` of a previous response, for example `b2c3d4e5-f6a7-8901-bcde-f12345678901`. |
+| `limit` | `number` | No | Maximum number of versions to return per page, for example `20`. |
+| `sort` | `-version \| version` | No | Sort by version number: `-version` (newest first) or `version` (oldest first). Defaults to `-version`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `anchorBusinessModelId` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  version?: number | string | null,
+  status?: string | null,
+  name?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`businessModels.update`
+
+Business models are versioned: an update never changes an existing version. It saves the document as the next version of the business model, which becomes the current one; earlier versions become inactive and keep their ids. Listings assigned to the business model follow the new version. The author of the new version is taken from the access token. Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.businessModels.update({
+	businessModelId: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+	body: {
+		name: 'Standard PMC split 2026',
+		pillars: [{
+			pillarType: 'nri',
+			defaultRule: {
+				clientUid: 'nri-default-af',
+				ruleType: 'accommodation_fare_split',
+				splits: [{
+					leftEntityType: 'Owner',
+					leftAmount: '0.7000',
+					rightEntityType: 'PMC',
+					rightAmount: '0.3000',
+					amountType: 'percent',
+				}],
+			},
+			rules: [{
+				clientUid: 'nri-default-af',
+				ruleType: 'accommodation_fare_split',
+				splits: [],
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessModelId` | `number \| string` | Yes | Id of any version of the business model (UUID), for example `b2c3d4e5-f6a7-8901-bcde-f12345678901`. The new version follows the latest one. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number | string,
+  customerAccountId?: number | string,
+  name: string,
+  description?: string | null,
+  category?: string | null,
+  version?: number,
+  status?: active | inactive | archived,
+  scopeMode?: CHECK_IN | CHECK_OUT | NIGHTLY,
+  nriCalculationBasis?: NET | GROSS,
+  includeGstAndVatForAf?: boolean,
+  minimumPmcCommission?: string | null,
+  activationDate?: string,
+  createdAt?: string,
+  updatedAt?: string,
+  createdByUserId?: number | string,
+  createdByUser?: string,
+  pillars: {
+    id?: number | string,
+    businessModelId?: number | string,
+    pillarType: nri | commission | fees | taxes | deductions,
+    nriCompositions?: {
+      id?: number | string,
+      label?: string | null,
+      normalType?: AF | AFO | CF | CMS | LT | CT | TT | GST | VAT | TAX | LGT | OT | TOT | ST | COT | OCT | TRT | HSHAT | HST | MAT | TAF | PCM | CM | AFE | CCP | GPC | RR | BPF | PR | RF | PE | OC | EXNRI | PI | CFE | VATOC | VATOCA | VATPE | SDC | SDCP | ARC | LOSD | GCD | CO | PRO | TAXD | AFED | EPF | AFWD | MAR | MARF | null,
+      secondIdentifier?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD | OTHER | null,
+      directionalType: income | expense,
+      externalId?: number | string | null
+    }[],
+    defaultRule: {
+      id?: number | string,
+      clientUid: string,
+      ruleType: accommodation_fare_split | cleaning_fee_markup | generic_split | expense_split | net_rental_income | security_deposit_charge | air_bnb_resolution_center | nightly_discount | nightly_deduction,
+      label?: string | null,
+      normalType?: AF | AFO | CF | CMS | LT | CT | TT | GST | VAT | TAX | LGT | OT | TOT | ST | COT | OCT | TRT | HSHAT | HST | MAT | TAF | PCM | CM | AFE | CCP | GPC | RR | BPF | PR | RF | PE | OC | EXNRI | PI | CFE | VATOC | VATOCA | VATPE | SDC | SDCP | ARC | LOSD | GCD | CO | PRO | TAXD | AFED | EPF | AFWD | MAR | MARF | null,
+      secondIdentifier?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD | OTHER | null,
+      directionalType?: income | expense,
+      splits: {
+        id?: number | string,
+        leftEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+        leftEntityId?: number | string | null,
+        leftAmount: string,
+        rightEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+        rightEntityId?: number | string | null,
+        rightAmount: string,
+        amountType: fixed | percent | tpli_proportional,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean,
+        isCancellationSplit?: boolean,
+        pmcMarkupAmount?: string | null
+      }[],
+      vatOcConfigs?: {
+        id?: number | string,
+        percent: string,
+        name: string,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null
+      }[]
+    },
+    rules: {
+      id?: number | string,
+      clientUid: string,
+      ruleType: accommodation_fare_split | cleaning_fee_markup | generic_split | expense_split | net_rental_income | security_deposit_charge | air_bnb_resolution_center | nightly_discount | nightly_deduction,
+      label?: string | null,
+      normalType?: AF | AFO | CF | CMS | LT | CT | TT | GST | VAT | TAX | LGT | OT | TOT | ST | COT | OCT | TRT | HSHAT | HST | MAT | TAF | PCM | CM | AFE | CCP | GPC | RR | BPF | PR | RF | PE | OC | EXNRI | PI | CFE | VATOC | VATOCA | VATPE | SDC | SDCP | ARC | LOSD | GCD | CO | PRO | TAXD | AFED | EPF | AFWD | MAR | MARF | null,
+      secondIdentifier?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD | OTHER | null,
+      directionalType?: income | expense,
+      splits: {
+        id?: number | string,
+        leftEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+        leftEntityId?: number | string | null,
+        leftAmount: string,
+        rightEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+        rightEntityId?: number | string | null,
+        rightAmount: string,
+        amountType: fixed | percent | tpli_proportional,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean,
+        isCancellationSplit?: boolean,
+        pmcMarkupAmount?: string | null
+      }[],
+      vatOcConfigs?: {
+        id?: number | string,
+        percent: string,
+        name: string,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null
+      }[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessModel` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="businessModel full type">
+
+```text
+{
+  id?: number | string | null,
+  customerAccountId?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  version?: number | string | null,
+  status?: string | null,
+  scopeMode?: string | null,
+  nriCalculationBasis?: string | null,
+  includeGstAndVatForAf?: boolean | null,
+  minimumPmcCommission?: string | null,
+  activationDate?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdByUserId?: number | string | null,
+  createdByUser?: string | null,
+  pillars?: {
+    id?: number | string | null,
+    businessModelId?: number | string | null,
+    pillarType?: string | null,
+    customerAccountId?: number | string | null,
+    createdAt?: string | null,
+    nriCompositions?: {
+      id?: number | string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      externalId?: number | string | null
+    }[] | null,
+    defaultRule?: {
+      id?: number | string | null,
+      clientUid?: string | null,
+      ruleType?: string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      splits?: {
+        id?: number | string | null,
+        leftEntityType?: string | null,
+        leftEntityId?: number | string | null,
+        leftAmount?: string | null,
+        rightEntityType?: string | null,
+        rightEntityId?: number | string | null,
+        rightAmount?: string | null,
+        amountType?: string | null,
+        matchingReservationStatus?: string | null,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        matchingReservationPersona?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean | null,
+        isCancellationSplit?: boolean | null,
+        pmcMarkupAmount?: string | null
+      }[] | null,
+      vatOcConfigs?: {
+        id?: number | string | null,
+        percent?: string | null,
+        name?: string | null,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null,
+        isCancellationConfig?: boolean | null
+      }[] | null
+    } | null,
+    rules?: {
+      id?: number | string | null,
+      clientUid?: string | null,
+      ruleType?: string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      splits?: {
+        id?: number | string | null,
+        leftEntityType?: string | null,
+        leftEntityId?: number | string | null,
+        leftAmount?: string | null,
+        rightEntityType?: string | null,
+        rightEntityId?: number | string | null,
+        rightAmount?: string | null,
+        amountType?: string | null,
+        matchingReservationStatus?: string | null,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        matchingReservationPersona?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean | null,
+        isCancellationSplit?: boolean | null,
+        pmcMarkupAmount?: string | null
+      }[] | null,
+      vatOcConfigs?: {
+        id?: number | string | null,
+        percent?: string | null,
+        name?: string | null,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null,
+        isCancellationConfig?: boolean | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategory
+
+`businessModels.updateCategory`
+
+Updates only whitelisted fields without requiring full Business Model payload. Creates new version with updated fields. Currently supports: category. Needs a paid Guesty add-on.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.businessModels.updateCategory({
+	id: '596f6fe706112710005d96ff',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Business Model ID to partially update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `listingsCount` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `modifier` | `string \| null` | No | — |
+| `activationDate` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+
+
+
+---
+
+## updatePillar
+
+`businessModels.updatePillar`
+
+Replaces one pillar and saves the result as the next version of its business model. The other four pillars and the business model settings are copied from the current (latest) version, so the pillar id may come from an older version without undoing later changes. Read-only fields in the body are ignored; the author of the new version is taken from the access token. If another request saves a newer version first, this one fails with 409 instead of overwriting it. Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.businessModels.updatePillar({
+	pillarId: 'b1111111-1111-4111-8111-111111111111',
+	body: {
+		pillarType: 'nri',
+		defaultRule: {
+			clientUid: 'nri-default-af',
+			ruleType: 'accommodation_fare_split',
+			splits: [{
+				leftEntityType: 'Owner',
+				leftAmount: '0.7000',
+				rightEntityType: 'PMC',
+				rightAmount: '0.3000',
+				amountType: 'percent',
+			}],
+		},
+		rules: [{
+			clientUid: 'nri-default-af',
+			ruleType: 'accommodation_fare_split',
+			splits: [{
+				leftEntityType: 'Owner',
+				leftAmount: '0.7000',
+				rightEntityType: 'PMC',
+				rightAmount: '0.3000',
+				amountType: 'percent',
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pillarId` | `number \| string` | Yes | Id of the pillar to replace (UUID), for example `b1111111-1111-4111-8111-111111111111`. `pillarType` in the body must match its type. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number | string,
+  businessModelId?: number | string,
+  pillarType: nri | commission | fees | taxes | deductions,
+  nriCompositions?: {
+    id?: number | string,
+    label?: string | null,
+    normalType?: AF | AFO | CF | CMS | LT | CT | TT | GST | VAT | TAX | LGT | OT | TOT | ST | COT | OCT | TRT | HSHAT | HST | MAT | TAF | PCM | CM | AFE | CCP | GPC | RR | BPF | PR | RF | PE | OC | EXNRI | PI | CFE | VATOC | VATOCA | VATPE | SDC | SDCP | ARC | LOSD | GCD | CO | PRO | TAXD | AFED | EPF | AFWD | MAR | MARF | null,
+    secondIdentifier?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD | OTHER | null,
+    directionalType: income | expense,
+    externalId?: number | string | null
+  }[],
+  defaultRule: {
+    id?: number | string,
+    clientUid: string,
+    ruleType: accommodation_fare_split | cleaning_fee_markup | generic_split | expense_split | net_rental_income | security_deposit_charge | air_bnb_resolution_center | nightly_discount | nightly_deduction,
+    label?: string | null,
+    normalType?: AF | AFO | CF | CMS | LT | CT | TT | GST | VAT | TAX | LGT | OT | TOT | ST | COT | OCT | TRT | HSHAT | HST | MAT | TAF | PCM | CM | AFE | CCP | GPC | RR | BPF | PR | RF | PE | OC | EXNRI | PI | CFE | VATOC | VATOCA | VATPE | SDC | SDCP | ARC | LOSD | GCD | CO | PRO | TAXD | AFED | EPF | AFWD | MAR | MARF | null,
+    secondIdentifier?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD | OTHER | null,
+    directionalType?: income | expense,
+    splits: {
+      id?: number | string,
+      leftEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+      leftEntityId?: number | string | null,
+      leftAmount: string,
+      rightEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+      rightEntityId?: number | string | null,
+      rightAmount: string,
+      amountType: fixed | percent | tpli_proportional,
+      matchingReservationSource?: string | null,
+      matchingReservationPlatform?: string | null,
+      revenueRecognitionDateType?: string | null,
+      payOwnersInSameCalendarYear?: boolean,
+      isCancellationSplit?: boolean,
+      pmcMarkupAmount?: string | null
+    }[],
+    vatOcConfigs?: {
+      id?: number | string,
+      percent: string,
+      name: string,
+      description?: string | null,
+      categoryId?: number | string | null,
+      categoryName?: string | null
+    }[]
+  },
+  rules: {
+    id?: number | string,
+    clientUid: string,
+    ruleType: accommodation_fare_split | cleaning_fee_markup | generic_split | expense_split | net_rental_income | security_deposit_charge | air_bnb_resolution_center | nightly_discount | nightly_deduction,
+    label?: string | null,
+    normalType?: AF | AFO | CF | CMS | LT | CT | TT | GST | VAT | TAX | LGT | OT | TOT | ST | COT | OCT | TRT | HSHAT | HST | MAT | TAF | PCM | CM | AFE | CCP | GPC | RR | BPF | PR | RF | PE | OC | EXNRI | PI | CFE | VATOC | VATOCA | VATPE | SDC | SDCP | ARC | LOSD | GCD | CO | PRO | TAXD | AFED | EPF | AFWD | MAR | MARF | null,
+    secondIdentifier?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD | OTHER | null,
+    directionalType?: income | expense,
+    splits: {
+      id?: number | string,
+      leftEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+      leftEntityId?: number | string | null,
+      leftAmount: string,
+      rightEntityType: Guest | Owner | PMC | Vendor | GOV | Channel,
+      rightEntityId?: number | string | null,
+      rightAmount: string,
+      amountType: fixed | percent | tpli_proportional,
+      matchingReservationSource?: string | null,
+      matchingReservationPlatform?: string | null,
+      revenueRecognitionDateType?: string | null,
+      payOwnersInSameCalendarYear?: boolean,
+      isCancellationSplit?: boolean,
+      pmcMarkupAmount?: string | null
+    }[],
+    vatOcConfigs?: {
+      id?: number | string,
+      percent: string,
+      name: string,
+      description?: string | null,
+      categoryId?: number | string | null,
+      categoryName?: string | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `previousBusinessModelId` | `number \| string \| null` | No | — |
+| `previousPillarId` | `number \| string \| null` | No | — |
+| `businessModel` | `object \| null` | No | — |
+| `pillar` | `object \| null` | No | — |
+| `listingAssignmentsUpdatedCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="businessModel full type">
+
+```text
+{
+  id?: number | string | null,
+  customerAccountId?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  version?: number | string | null,
+  status?: string | null,
+  scopeMode?: string | null,
+  nriCalculationBasis?: string | null,
+  includeGstAndVatForAf?: boolean | null,
+  minimumPmcCommission?: string | null,
+  activationDate?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdByUserId?: number | string | null,
+  createdByUser?: string | null,
+  pillars?: {
+    id?: number | string | null,
+    businessModelId?: number | string | null,
+    pillarType?: string | null,
+    customerAccountId?: number | string | null,
+    createdAt?: string | null,
+    nriCompositions?: {
+      id?: number | string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      externalId?: number | string | null
+    }[] | null,
+    defaultRule?: {
+      id?: number | string | null,
+      clientUid?: string | null,
+      ruleType?: string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      splits?: {
+        id?: number | string | null,
+        leftEntityType?: string | null,
+        leftEntityId?: number | string | null,
+        leftAmount?: string | null,
+        rightEntityType?: string | null,
+        rightEntityId?: number | string | null,
+        rightAmount?: string | null,
+        amountType?: string | null,
+        matchingReservationStatus?: string | null,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        matchingReservationPersona?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean | null,
+        isCancellationSplit?: boolean | null,
+        pmcMarkupAmount?: string | null
+      }[] | null,
+      vatOcConfigs?: {
+        id?: number | string | null,
+        percent?: string | null,
+        name?: string | null,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null,
+        isCancellationConfig?: boolean | null
+      }[] | null
+    } | null,
+    rules?: {
+      id?: number | string | null,
+      clientUid?: string | null,
+      ruleType?: string | null,
+      label?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      directionalType?: string | null,
+      splits?: {
+        id?: number | string | null,
+        leftEntityType?: string | null,
+        leftEntityId?: number | string | null,
+        leftAmount?: string | null,
+        rightEntityType?: string | null,
+        rightEntityId?: number | string | null,
+        rightAmount?: string | null,
+        amountType?: string | null,
+        matchingReservationStatus?: string | null,
+        matchingReservationSource?: string | null,
+        matchingReservationPlatform?: string | null,
+        matchingReservationPersona?: string | null,
+        revenueRecognitionDateType?: string | null,
+        payOwnersInSameCalendarYear?: boolean | null,
+        isCancellationSplit?: boolean | null,
+        pmcMarkupAmount?: string | null
+      }[] | null,
+      vatOcConfigs?: {
+        id?: number | string | null,
+        percent?: string | null,
+        name?: string | null,
+        description?: string | null,
+        categoryId?: number | string | null,
+        categoryName?: string | null,
+        isCancellationConfig?: boolean | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pillar full type">
+
+```text
+{
+  id?: number | string | null,
+  businessModelId?: number | string | null,
+  pillarType?: string | null,
+  customerAccountId?: number | string | null,
+  createdAt?: string | null,
+  nriCompositions?: {
+    id?: number | string | null,
+    label?: string | null,
+    normalType?: string | null,
+    secondIdentifier?: string | null,
+    directionalType?: string | null,
+    externalId?: number | string | null
+  }[] | null,
+  defaultRule?: {
+    id?: number | string | null,
+    clientUid?: string | null,
+    ruleType?: string | null,
+    label?: string | null,
+    normalType?: string | null,
+    secondIdentifier?: string | null,
+    directionalType?: string | null,
+    splits?: {
+      id?: number | string | null,
+      leftEntityType?: string | null,
+      leftEntityId?: number | string | null,
+      leftAmount?: string | null,
+      rightEntityType?: string | null,
+      rightEntityId?: number | string | null,
+      rightAmount?: string | null,
+      amountType?: string | null,
+      matchingReservationStatus?: string | null,
+      matchingReservationSource?: string | null,
+      matchingReservationPlatform?: string | null,
+      matchingReservationPersona?: string | null,
+      revenueRecognitionDateType?: string | null,
+      payOwnersInSameCalendarYear?: boolean | null,
+      isCancellationSplit?: boolean | null,
+      pmcMarkupAmount?: string | null
+    }[] | null,
+    vatOcConfigs?: {
+      id?: number | string | null,
+      percent?: string | null,
+      name?: string | null,
+      description?: string | null,
+      categoryId?: number | string | null,
+      categoryName?: string | null,
+      isCancellationConfig?: boolean | null
+    }[] | null
+  } | null,
+  rules?: {
+    id?: number | string | null,
+    clientUid?: string | null,
+    ruleType?: string | null,
+    label?: string | null,
+    normalType?: string | null,
+    secondIdentifier?: string | null,
+    directionalType?: string | null,
+    splits?: {
+      id?: number | string | null,
+      leftEntityType?: string | null,
+      leftEntityId?: number | string | null,
+      leftAmount?: string | null,
+      rightEntityType?: string | null,
+      rightEntityId?: number | string | null,
+      rightAmount?: string | null,
+      amountType?: string | null,
+      matchingReservationStatus?: string | null,
+      matchingReservationSource?: string | null,
+      matchingReservationPlatform?: string | null,
+      matchingReservationPersona?: string | null,
+      revenueRecognitionDateType?: string | null,
+      payOwnersInSameCalendarYear?: boolean | null,
+      isCancellationSplit?: boolean | null,
+      pmcMarkupAmount?: string | null
+    }[] | null,
+    vatOcConfigs?: {
+      id?: number | string | null,
+      percent?: string | null,
+      name?: string | null,
+      description?: string | null,
+      categoryId?: number | string | null,
+      categoryName?: string | null,
+      isCancellationConfig?: boolean | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,420 @@
+---
+title: "Guesty API: Owner Documents"
+sidebarTitle: "Owner Documents"
+description: "Guesty API reference for Owner Documents: 8 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ownerDocuments.create`
+
+Save a PDF with an owner, such as a contract. The owner does not see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.ownerDocuments.create({
+	ownerId: '5f8d0d55b54764421b7156c9',
+	file: { url: 'https://example.org/file.pdf' },
+	name: 'Contract 2027',
+	type: 'CONTRACT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerId` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A PDF of up to 5 MB. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `type` | `DOCUMENT \| CONTRACT \| OWNER1099_COPYB \| OWNER1099_COPY2` | No | DOCUMENT if you leave it out. |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+
+
+
+---
+
+## createShared
+
+`ownerDocuments.createShared`
+
+Save a PDF with an owner and share it in the owner's portal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.ownerDocuments.createShared({
+	ownerId: '5f8d0d55b54764421b7156c9',
+	file: { url: 'https://example.org/file.pdf' },
+	name: 'Statement 2026',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerId` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A PDF of up to 5 MB. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `type` | `DOCUMENT \| CONTRACT \| OWNER1099_COPYB \| OWNER1099_COPY2` | No | DOCUMENT if you leave it out. |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`ownerDocuments.delete`
+
+Delete an owner document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.ownerDocuments.delete({ ownerId: 'a1b2c3', documentId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerId` | `number \| string` | Yes | Owner id |
+| `documentId` | `number \| string` | Yes | Document id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`ownerDocuments.download`
+
+Download the PDF of an owner document.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.ownerDocuments.download({ ownerId: '5f8d0d55b54764421b7156c9', documentId: '5f8d0d55b54764421b7156ca' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerId` | `string` | Yes | — |
+| `documentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`ownerDocuments.get`
+
+Read the details of one owner document.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.ownerDocuments.get({ ownerId: 'a1b2c3', documentId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerId` | `number \| string` | Yes | Owner id |
+| `documentId` | `number \| string` | Yes | Document id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `ownerId` | `number \| string \| null` | No | — |
+| `originalFileName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isShared` | `boolean \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`ownerDocuments.list`
+
+List the documents of an owner.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.ownerDocuments.list({ ownerId: 'a1b2c3', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerId` | `number \| string` | Yes | Owner id |
+| `skip` | `number` | No | Pagination start index |
+| `limit` | `number` | No | Limit amount of results per page |
+| `sort` | `string` | No | Ordered list of field names to sort by, separated by spaces |
+| `q` | `string` | No | Filter expression |
+| `type` | `string[]` | No | Type of document |
+| `isShared` | `boolean` | No | Include shared documents |
+| `isExpired` | `boolean` | No | Include expired documents |
+| `minEndDate` | `string` | No | Minimum end date in YYYY-MM-DD format |
+| `maxEndDate` | `string` | No | Maximum end date in YYYY-MM-DD format |
+| `includeDeleted` | `boolean` | No | Include deleted documents, default is false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `sort` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: number | string | null,
+  accountId?: number | string | null,
+  ownerId?: number | string | null,
+  originalFileName?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  isShared?: boolean | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSharing
+
+`ownerDocuments.setSharing`
+
+Share an owner document in the owner's portal, or stop sharing it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.ownerDocuments.setSharing({
+	ownerId: 'a1b2c3',
+	documentId: 'a1b2c3',
+	body: { isShared: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerId` | `number \| string` | Yes | Owner id |
+| `documentId` | `number \| string` | Yes | Document id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  isShared: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `ownerId` | `number \| string \| null` | No | — |
+| `originalFileName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isShared` | `boolean \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## updateDetails
+
+`ownerDocuments.updateDetails`
+
+Change the name, type, dates or description of an owner document.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.ownerDocuments.updateDetails({
+	ownerId: 'a1b2c3',
+	documentId: 'a1b2c3',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerId` | `number \| string` | Yes | Owner id |
+| `documentId` | `number \| string` | Yes | Document id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  type?: DOCUMENT | CONTRACT | OWNER1099_COPYB | OWNER1099_COPY2,
+  startDate?: string,
+  endDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `ownerId` | `number \| string \| null` | No | — |
+| `originalFileName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isShared` | `boolean \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+
+
+
+---
+

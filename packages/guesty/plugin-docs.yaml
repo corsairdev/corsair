@@ -1,0 +1,1932 @@
+displayName: Guesty
+domain: guesty.com
+description: 'Run short-term rentals in Guesty: listings, calendars, prices, reservations, guests, messages, payments, tasks and owners.'
+category: travel
+docsUrl: https://open-api-docs.guesty.com/
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Client secret
+    client_id:
+      required: true
+      label: Client ID
+      placeholder: 0oa…
+    refresh_token:
+      optional: true
+  check:
+    op: account.get
+overviewNote: 'In Guesty, go to Integrations, Developer tools, OAuth applications, create an application, and copy its client ID and client secret. The secret is shown once.
+  You need admin rights, and an account with API access. Guesty asks its Marketplace and channel partners not to use this API.
+
+
+  Guesty gives an application five access tokens in 24 hours. The plugin makes one, keeps it with your connection and uses it until it ends. Give Corsair its own application,
+  so other tools don''t use up its tokens.
+
+
+  Start with listings.list and reservations.search: they return the IDs that other calls need. A listing is also called property or unit type in Guesty, and the same ID works
+  in all three places. Your account ID is in account.get.
+
+
+  To book a stay, get a price with quotes.create, then use reservations.createFromQuote. Guesty can send guests automatic messages when a reservation changes, depending on
+  how your account is set up.
+
+
+  Accounting, expenses, vendors and business models need paid Guesty add-ons.'
+examples:
+  read:
+    path: account.get
+    title: 'Read your Guesty account: its ID, settings and custom field values'
+    args: {}
+  write:
+    path: accountCustomFields.create
+    title: Add one or more custom fields to the account in a single request
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      body: {}
+apiExamples:
+  accountCustomFields.list:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+  accountCustomFields.get:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      field_id: 5dc03b42e28baf001e2b35d0
+  accountCustomFields.create:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      body: {}
+  accountCustomFields.replaceAll:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      body: {}
+  accountCustomFields.delete:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      field_id: 5dc03b42e28baf001e2b35d0
+  integrations.list:
+    args:
+      fields: nickname incomingEmail
+      limit: 25
+      sort: nickname
+  integrations.get:
+    args:
+      id: 5fa02fa358d2db673e17de3f
+  views.list:
+    args:
+      section: listings
+      limit: 25
+  views.get:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      fields: title address
+  views.create:
+    args:
+      body:
+        title: Example Listing
+        section: listings
+  views.update:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      body: {}
+  views.updateSharing:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      body: {}
+  views.delete:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+  webhooks.get:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+  webhooks.create:
+    args:
+      body:
+        url: https://example.org/hook
+        events:
+        - reservation.created.v2
+        - reservation.updated.v2
+  webhooks.update:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      body:
+        events:
+        - reservation.created.v2
+  webhooks.delete:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+  brands.getByProperty:
+    args:
+      propertyId: a1b2c3
+  additionalFees.listForListing:
+    args:
+      listingId: 507f1f77bcf86cd799439011
+  additionalFees.createForAccount:
+    args:
+      body:
+        name: Acme
+        type: ACTIVITIES
+        value: 1
+        isPercentage: true
+  additionalFees.createForListing:
+    args:
+      listingId: 507f1f77bcf86cd799439011
+      body:
+        name: Acme
+        type: ACTIVITIES
+        value: 1
+        isPercentage: true
+  additionalFees.update:
+    args:
+      additionalFeeId: 507f1f77bcf86cd799439011
+      body: {}
+  additionalFees.delete:
+    args:
+      additionalFeeId: 507f1f77bcf86cd799439011
+  additionalFees.quoteAmounts:
+    args:
+      quoteId: 507f1f77bcf86cd799439011
+      body:
+        ids:
+        - 507f1f77bcf86cd799439011
+  additionalFees.setInquiryUpsells:
+    args:
+      inquiryId: 507f1f77bcf86cd799439011
+      body:
+        additionalFeeIds:
+        - 507f1f77bcf86cd799439011
+        - 507f1f77bcf86cd799439011
+  additionalFees.listAssignedListings:
+    args:
+      additionalFeeId: 507f1f77bcf86cd799439011
+  additionalFees.assignListings:
+    args:
+      additionalFeeId: 507f1f77bcf86cd799439011
+      body:
+        listingIds:
+        - 507f1f77bcf86cd799439011
+        - '000000000000000000000001'
+  additionalFees.unassignListings:
+    args:
+      additionalFeeId: 507f1f77bcf86cd799439011
+      body:
+        listingIds:
+        - 507f1f77bcf86cd799439011
+        - '000000000000000000000001'
+  addresses.get:
+    args:
+      id: 5b2149c9f579400024388c47
+  addresses.geocode:
+    args:
+      body:
+        address:
+          full: 30-19 32nd St, Long Island City, NY 11102, USA
+        publishedAddress:
+          full: 30-19 32nd St, Long Island City, NY 11102, USA
+  addresses.update:
+    args:
+      id: 5b2149c9f579400024388c47
+      body:
+        address:
+          location: {}
+        publishedAddress:
+          location: {}
+        isPublishedAddressEnabled: true
+  addresses.updateComplex:
+    args:
+      id: 5b2149c9f579400024388c47
+      body:
+        address:
+          location: {}
+        publishedAddress:
+          location: {}
+        isPublishedAddressEnabled: true
+  airbnbResolutions.list:
+    args:
+      from: '2023-11-27T12:00:00Z'
+      to: '2023-11-27T15:00:00Z'
+      guestyReservationId: 6525198fd60018000e7d6602
+  airbnbExpectations.get:
+    args:
+      id: 5319674e4930a7f09b075698
+  airbnbExpectations.replace:
+    args:
+      id: 5319674e4930a7f09b075698
+      body:
+        listingExpectationsForGuests:
+        - type: requires_stairs
+          added_details: Must climb stairs. Describe the stairs (for example, how many flights).
+  amenities.get:
+    args:
+      propertyId: 5b2149c9f579400024388c47
+  amenities.replace:
+    args:
+      propertyId: 5b2149c9f579400024388c47
+      body:
+        amenities:
+        - Amenities
+  basicFees.list:
+    args:
+      listingIds:
+      - 5f8d0d55b54764421b7156c9
+      - 5f8d0d55b54764421b7156ca
+  basicFees.get:
+    args:
+      listingId: 5f8d0d55b54764421b7156c9
+  basicFees.getForChannel:
+    args:
+      listingId: 5f8d0d55b54764421b7156c9
+      channel: airbnb2
+  basicFees.replace:
+    args:
+      listingId: 5f8d0d55b54764421b7156c9
+      body:
+        channelConfigurations:
+        - channel: airbnb2
+  basicFees.delete:
+    args:
+      listingId: 5f8d0d55b54764421b7156c9
+  calendar.get:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      startDate: '2023-01-01'
+      endDate: '2023-02-01'
+      includeAllotment: 'false'
+      ignoreInactiveChildAllotment: 'false'
+      ignoreUnlistedChildAllotment: 'false'
+  calendar.getMinified:
+    args:
+      listingId: 5fa02fa358d2db673e17bc2d
+      startDate: '2023-01-01'
+      endDate: '2023-02-01'
+      includeAllotment: 'false'
+      ignoreInactiveChildAllotment: 'false'
+      ignoreUnlistedChildAllotment: 'false'
+      view: compact
+  calendar.listForListings:
+    args:
+      listingIds: 5fa02fa358d2db673e17bc2d,5fa02fa358d2db673e17bc2e
+      startDate: '2023-01-01'
+      endDate: '2023-02-01'
+      includeAllotment: 'false'
+      ignoreInactiveChildAllotment: 'false'
+      ignoreUnlistedChildAllotment: 'false'
+  calendar.update:
+    args:
+      id: 5d6e7a7ebf8e3800207735ad
+      body:
+        startDate: '2023-01-01'
+        endDate: '2023-02-01'
+  calendar.updateMany:
+    args:
+      body:
+      - listingId: 5fa02fa358d2db673e17bc2d
+        startDate: '2023-01-01'
+        endDate: '2023-01-01'
+  exportedCalendars.get:
+    args:
+      exportedCalendarId: a1b2c3
+  exportedCalendars.getActive:
+    args:
+      listingId: a1b2c3
+  exportedCalendars.create:
+    args:
+      body:
+        listingId: a1b2c3
+        adjustmentValueStart: -2
+        adjustmentValueEnd: -2
+  exportedCalendars.update:
+    args:
+      exportedCalendarId: a1b2c3
+      body:
+        adjustmentValueStart: -2
+        adjustmentValueEnd: -2
+  exportedCalendars.delete:
+    args:
+      exportedCalendarId: a1b2c3
+  importedCalendars.list:
+    args:
+      listingId: a1b2c3
+  importedCalendars.get:
+    args:
+      importedCalendarId: a1b2c3
+  importedCalendars.create:
+    args:
+      body:
+        name: Acme
+        url: https://example.org/page
+        listingId: a1b2c3
+        adjustmentValueStart: -2
+        adjustmentValueEnd: -2
+  importedCalendars.update:
+    args:
+      importedCalendarId: a1b2c3
+      body:
+        name: Acme
+        adjustmentValueStart: -2
+        adjustmentValueEnd: -2
+  importedCalendars.pause:
+    args:
+      importedCalendarId: a1b2c3
+  importedCalendars.resume:
+    args:
+      importedCalendarId: a1b2c3
+  importedCalendars.delete:
+    args:
+      strategy: remove_all_channel_events
+      importedCalendarId: a1b2c3
+  channelCommissions.listForListing:
+    args:
+      unitTypeId: 623892d57f4f56afcb25587c
+  channelCommissions.listEffective:
+    args:
+      unitTypeId: 623892d57f4f56afcb25587c
+  channelCommissions.getLevel:
+    args:
+      unitTypeId: 623892d57f4f56afcb25587c
+  channelCommissions.setLevel:
+    args:
+      unitTypeId: 623892d57f4f56afcb25587c
+      body:
+        levelEntityType: UNIT_TYPE
+  channelCommissions.create:
+    args:
+      body:
+        channel: bookingCom
+        source: bookingCom
+        commission:
+          value: 5
+          of:
+          - ACCOMMODATION_FARE
+          - CLEANING_FEE
+        tax: 10
+        isPreDeduct: false
+        unitTypeId: 623892d57f4f56afcb25587c
+  channelCommissions.update:
+    args:
+      channelCommissionId: 5f3f7b2f5d7b9b001f6f6c9d
+      body:
+        channel: bookingCom
+        source: bookingCom
+        commission:
+          value: 5
+          of:
+          - ACCOMMODATION_FARE
+          - CLEANING_FEE
+        tax: 10
+        isPreDeduct: false
+  channelCommissions.delete:
+    args:
+      channelCommissionId: 5f3f7b2f5d7b9b001f6f6c9d
+  channelCommissions.replaceForAccount:
+    args:
+      body:
+      - channel: bookingCom
+        source: bookingCom
+        commission:
+          value: 5
+          of:
+          - ACCOMMODATION_FARE
+          - CLEANING_FEE
+        tax: 10
+        isPreDeduct: false
+  channelCommissions.replaceForListing:
+    args:
+      unitTypeId: 623892d57f4f56afcb25587c
+      body:
+      - channel: bookingCom
+        source: bookingCom
+        commission:
+          value: 5
+          of:
+          - ACCOMMODATION_FARE
+          - CLEANING_FEE
+        tax: 10
+        isPreDeduct: false
+  channelCommissions.setForReservation:
+    args:
+      reservationId: 64a1f2c3e4b0a1b2c3d4e5f6
+      body:
+        realizationDates:
+          date: '2026-01-01'
+        amount: 100
+  complexes.get:
+    args:
+      id: a1b2c3
+  complexes.create:
+    args:
+      body:
+        title: My Title
+        nickname: My Nickname
+  complexes.update:
+    args:
+      id: a1b2c3
+      body: {}
+  complexes.assignProperties:
+    args:
+      id: a1b2c3
+      body:
+      - a1b2c3
+  complexes.unassignProperties:
+    args:
+      id: a1b2c3
+      body:
+      - a1b2c3
+  complexes.delete:
+    args:
+      id: a1b2c3
+  contacts.list:
+    args:
+      limit: 200
+  contacts.get:
+    args:
+      contactId: a1b2c3
+  contacts.create:
+    args:
+      body: {}
+  contacts.update:
+    args:
+      contactId: a1b2c3
+      body: {}
+  contacts.delete:
+    args:
+      contactId: a1b2c3
+  conversations.list:
+    args:
+      filters:
+      - field: status
+        operator: $eq
+        value: OPEN
+      fields: guest reservation status assignee priority createdAt
+      sort: -modifiedAt
+      limit: '25'
+      cursorAfter: MjAyMC0wNy0wOVQxMDowMzozOS43ODBaXzVmMDZlYjdiYzVkODk4MDAyYWMwNTM2Nw==
+      cursorBefore: MjAyMC0wNy0wOVQxMDowMzozOS43ODBaXzVmMDZlYjdiYzVkODk4MDAyYWMwNTM2Nw==
+      type: owner
+  conversations.get:
+    args:
+      conversationId: 615997c2e74f61003015ab02
+      fields: status
+  conversations.listPosts:
+    args:
+      conversationId: 615997c2e74f61003015ab02
+      sort: -createdAt
+      cursorAfter: MjAyMC0wNy0wOVQxMDowMzozOS43ODBaXzVmMDZlYjdiYzVkODk4MDAyYWMwNTM2Nw==
+      cursorBefore: MjAyMC0wNy0xMFQxMDoyMToxMy4yODNaXzVmMDg0MTE5MjhlZjlmMDAyODJjMTVhYg==
+  conversations.addPost:
+    args:
+      conversationId: 615997c2e74f61003015ab02
+      body:
+        module:
+          type: note
+        body: This is a new note
+  conversations.sendMessage:
+    args:
+      conversationId: 615997c2e74f61003015ab02
+      body:
+        module:
+          type: email
+        body: This is a new message
+  descriptionSets.list:
+    args:
+      listingId: 5b2149c9f579400024388c47
+  descriptionSets.create:
+    args:
+      body:
+        listingId: 63bad7d05c25ccae5595832d
+        channels:
+        - airbnb2
+  descriptionSets.update:
+    args:
+      id: 5b2149c9f579400024388c47
+      body:
+        channels:
+        - airbnb2
+  descriptionSets.delete:
+    args:
+      id: 5b2149c9f579400024388c47
+  descriptions.listListingLanguages:
+    args:
+      id: a1b2c3
+  descriptions.setListingLanguages:
+    args:
+      id: a1b2c3
+      body:
+        activeLanguages:
+        - en_us
+        - fr_fr
+        - de_de
+  descriptions.get:
+    args:
+      language: en
+      id: 5b2149c9f579400024388c47
+  descriptions.getForChannel:
+    args:
+      language: en
+      channel: airbnb
+      id: 5b2149c9f579400024388c47
+  descriptions.getForSet:
+    args:
+      language: en
+      descriptionSetId: 6b2149c9f579400024388c48
+      id: 5b2149c9f579400024388c47
+  descriptions.update:
+    args:
+      language: en
+      id: 5b2149c9f579400024388c47
+      body: {}
+  expenses.list:
+    args:
+      limit: 50
+  expenses.get:
+    args:
+      id: 67890123-e89b-12d3-a456-426614174000
+  expenses.create:
+    args:
+      body:
+        name: Full feat Exp Rule
+        expenseDate: '2025-05-16'
+        categoryId: 091b9801-e66f-4bcc-bca7-69536e18bc1d
+        chargeableAmount: 20
+        currency: USD
+        paymentShareAmountType: fixed
+        revenueShareAmountType: percent
+        shares:
+        - type: payment
+          businessEntityType: OWNER
+          share: 1
+        - type: revenue
+          businessEntityType: PMC
+          share: 0.3
+        - type: revenue
+          businessEntityType: VENDOR
+          share: 0.7
+        shareOption: owner_pays_to_pmc
+  expenses.cancel:
+    args:
+      id: 67890123-e89b-12d3-a456-426614174000
+  expenses.addAttachments:
+    args:
+      id: 67890123-e89b-12d3-a456-426614174000
+      body:
+        attachments:
+        - url: https://cdn.filepicker.io/api/file/bBnKEk8TlmJAUHcLApRx
+          urlThumbnail: https://cdn.filepicker.io/api/file/bBnKEk8TlmJAUHcLApRx
+          extension: pdf
+          fileName: receipt.pdf
+  expenses.deleteAttachment:
+    args:
+      id: 67890123-e89b-12d3-a456-426614174000
+      attachmentId: '12345'
+  expenseRules.list:
+    args:
+      limit: 50
+  expenseRules.get:
+    args:
+      id: 123e4567-e89b-12d3-a456-426614174000
+  expenseRules.create:
+    args:
+      body:
+        name: Acme
+        status: active
+  externalLinks.list:
+    args:
+      propertyId: 507f1f77bcf86cd799439011
+  externalLinks.create:
+    args:
+      propertyId: 507f1f77bcf86cd799439011
+      body:
+        url: https://example.com
+        name: My Website
+  externalLinks.update:
+    args:
+      propertyId: 507f1f77bcf86cd799439011
+      linkId: 507f191e810c19729de860ea
+      body: {}
+  externalLinks.reorder:
+    args:
+      propertyId: 507f1f77bcf86cd799439011
+      body:
+        linkIds:
+        - 507f1f77bcf86cd799439011
+        - 507f191e810c19729de860ea
+  externalLinks.delete:
+    args:
+      propertyId: 507f1f77bcf86cd799439011
+      linkId: 507f191e810c19729de860ea
+  financials.get:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+  financials.update:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      body: {}
+  groups.list:
+    args:
+      offset: 0
+      limit: 50
+  groups.get:
+    args:
+      id: 63baba9c5c25ccae55958321
+  groups.create:
+    args:
+      body:
+        type: COMBO
+        primary: 63baba9c5c25ccae5595832b
+        members:
+        - 63baba9c5c25ccae5595832b
+        - 63babaab5c25ccae5595832c
+  groups.update:
+    args:
+      id: 63baba9c5c25ccae55958321
+      body:
+        members:
+        - 63baba9c5c25ccae5595832b
+        - 63babaab5c25ccae5595832c
+  groups.delete:
+    args:
+      id: 63baba9c5c25ccae55958321
+  groupReservations.get:
+    args:
+      groupId: 5f92cbf10cf217478ba93561
+  groupReservations.create:
+    args:
+      body:
+        quoteAndRatePlanIds:
+        - quoteId: 6213b03e7f0ba50032296f4a
+          ratePlanId: default-rateplan-id
+        - quoteId: 6213b03e7f0ba50032296f4b
+          ratePlanId: 36ft523e7f0ba500323hf736
+        name: guesty-company-trip
+        chargeMethod: PER_RESERVATION
+  guestApp.getCheckInSummary:
+    args:
+      reservationId: a1b2c3
+      moduleType: check_in
+  guestFolio.getOverview:
+    args:
+      reservationIds:
+      - Reservation ids
+      fields:
+      - id
+  guestFolio.listInvoiceItems:
+    args:
+      reservationIds:
+      - Reservation ids
+      fields:
+      - normalType
+  guestFolio.listSettingsSnapshots:
+    args:
+      reservationIds:
+      - Reservation ids
+      fields:
+      - id
+  guestFolio.createInvoiceItem:
+    args:
+      reservationId: 64a1f2c3e4b0a1b2c3d4e5f6
+      body:
+        title: Extra cleaning
+        amount: 100
+        normalType: AFE
+  guests.list:
+    args:
+      columns: fullName email phone
+      limit: 25
+      filters:
+        tags:
+          '@in':
+          - vip
+  guests.get:
+    args:
+      guestId: a1b2c3
+      fields: fullName email phone
+  guests.create:
+    args:
+      body:
+        firstName: First name
+        lastName: Last name
+  guests.update:
+    args:
+      guestId: a1b2c3
+      body:
+        tags:
+        - vip
+  guestCodes.get:
+    args:
+      reservationId: 5f9b2b3b9c6b4e000f1e3b1e
+  houseRules.list:
+    args:
+      propertyIds:
+      - Property ids
+  houseRules.get:
+    args:
+      unitTypeId: 5accf6954c5ed10025902aed
+  houseRules.update:
+    args:
+      unitTypeId: 5accf6954c5ed10025902aed
+      body:
+        childrenRules:
+          suitableForChildren: true
+          suitableForInfants: true
+          reason: Children rules reason
+        petsAllowed:
+          enabled: true
+          chargeType: Credit
+        smokingAllowed:
+          enabled: false
+        suitableForEvents:
+          enabled: false
+        additionalRules: No alcohol
+        quietBetween:
+          enabled: true
+          hours:
+            start: '22:00'
+            end: 08:00
+        minimumAge: 21
+  houseRules.updateMany:
+    args:
+      body:
+      - unitTypeId: 5accf6954c5ed10025902aed
+        houseRules:
+          childrenRules:
+            suitableForChildren: true
+            suitableForInfants: true
+            reason: Children rules reason
+          petsAllowed:
+            enabled: true
+            chargeType: Credit
+          smokingAllowed:
+            enabled: false
+          suitableForEvents:
+            enabled: false
+          additionalRules: No alcohol
+          quietBetween:
+            enabled: true
+            hours:
+              start: '22:00'
+              end: 08:00
+          minimumAge: 21
+  listings.list:
+    args:
+      limit: 25
+      available:
+        checkIn: '2027-03-01'
+        checkOut: '2027-03-08'
+        minOccupancy: 2
+  listings.get:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      fields: title address
+  listings.create:
+    args:
+      body:
+        address: {}
+        title: Example listing title
+        prices: {}
+        terms:
+          minNights: 1
+          maxNights: 45
+        pictures:
+        - {}
+        type: SINGLE
+        nickname: Nickname
+  listings.updateDetails:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      body: {}
+  listings.update:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      body: {}
+  listings.delete:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+  listings.updateAvailabilitySettings:
+    args:
+      id: 5fa02fa358d2db673e17bc2d
+      body:
+        calendarRules:
+          defaultAvailability: AVAILABLE
+          advanceNotice:
+            defaultSettings:
+              hours: 0
+              allowRequestToBook: false
+          bookingWindow:
+            defaultSettings:
+              days: 180
+          dynamicCheckin:
+            defaultSettings:
+              days: 10
+          weekendMinNights: 2
+          rentalPeriods: []
+          seasonalMinNights:
+          - from: '2020-12-01'
+            to: '2021-12-01'
+            minNights: 1
+          - from: '2020-02-29'
+            to: '2020-11-30'
+            minNights: 4
+  listings.emailReport:
+    args:
+      body:
+        to: sam@example.org
+  listingCustomFields.list:
+    args:
+      propertyId: a1b2c3
+  listingCustomFields.get:
+    args:
+      propertyId: a1b2c3
+      fieldId: a1b2c3
+  listingCustomFields.update:
+    args:
+      propertyId: a1b2c3
+      body:
+        customFields:
+        - fieldId: a1b2c3
+          value: Value
+  listingCustomFields.updateWithSubUnits:
+    args:
+      propertyId: a1b2c3
+      body:
+        customFields:
+        - fieldId: a1b2c3
+          value: Value
+  listingCustomFields.delete:
+    args:
+      propertyId: a1b2c3
+      fieldId: a1b2c3
+  listingLogs.list:
+    args:
+      id: 507f1f77bcf86cd799439011
+      limit: 10
+  ownerDocuments.list:
+    args:
+      ownerId: a1b2c3
+      limit: 10
+  ownerDocuments.get:
+    args:
+      ownerId: a1b2c3
+      documentId: a1b2c3
+  ownerDocuments.updateDetails:
+    args:
+      ownerId: a1b2c3
+      documentId: a1b2c3
+      body: {}
+  ownerDocuments.setSharing:
+    args:
+      ownerId: a1b2c3
+      documentId: a1b2c3
+      body:
+        isShared: true
+  ownerDocuments.delete:
+    args:
+      ownerId: a1b2c3
+      documentId: a1b2c3
+  ownerReservations.createConfirmed:
+    args:
+      body:
+        checkInDateLocalized: '2021-01-01'
+        checkOutDateLocalized: '2021-01-02'
+        listingId: 5f92cbf10cf217478ba93561
+        source: owner
+        creationInfo:
+          owner:
+            _id: 5f92cbf10cf217478ba93532
+  ownerStatements.list:
+    args:
+      limit: 25
+  owners.list:
+    args:
+      limit: 10
+  owners.get:
+    args:
+      ownerId: a1b2c3
+  owners.create:
+    args:
+      body:
+        email: sam@example.org
+        firstName: First name
+        lastName: Last name
+  owners.createMany:
+    args:
+      body:
+      - email: sam@example.org
+        firstName: First name
+        lastName: Last name
+  owners.update:
+    args:
+      ownerId: a1b2c3
+      body: {}
+  owners.updateNotes:
+    args:
+      ownerId: a1b2c3
+      body: {}
+  owners.delete:
+    args:
+      ownerId: a1b2c3
+  owners.createGuest:
+    args:
+      ownerId: a1b2c3
+  ownerships.getForListing:
+    args:
+      listingId: a1b2c3
+  ownerships.getForOwner:
+    args:
+      ownerId: a1b2c3
+  ownerships.replaceForListing:
+    args:
+      listingId: a1b2c3
+      body: {}
+  ownerCapital.get:
+    args:
+      ownerId: 5d6e7a7ebf8e3800207735ae
+  ownerCapital.set:
+    args:
+      ownerId: 5d6e7a7ebf8e3800207735ae
+      body:
+        workingCapital: 10
+  ownerPayouts.get:
+    args:
+      ownerId: a1b2c3
+  ownerPayouts.create:
+    args:
+      ownerId: a1b2c3
+      body:
+        type: Type
+        accountHolderName: Account holder name
+        bankName: Bank name
+        accountNumber: Account number
+        accountType: Account type
+        IBAN: Iban
+        code: SUMMER
+  ownerPayouts.update:
+    args:
+      ownerId: a1b2c3
+      body:
+        type: Type
+        accountHolderName: Account holder name
+        bankName: Bank name
+        accountNumber: Account number
+        accountType: Account type
+        IBAN: Iban
+        code: SUMMER
+  ownerPayouts.createMany:
+    args:
+      body:
+        items:
+        - entityId: a1b2c3
+          payoutMethod:
+            type: Type
+            accountHolderName: Account holder name
+            bankName: Bank name
+            accountNumber: Account number
+            accountType: Account type
+            IBAN: Iban
+            code: SUMMER
+  paymentMethods.get:
+    args:
+      paymentMethodId: 5f92cbf10cf217478ba93561
+  paymentMethods.create:
+    args:
+      body:
+        guestId: 5f293ca69fa6bd01659b645e
+        paymentProviderId: 5213a2d206112710005d96ff
+        confirmationCode: GY-123456
+  paymentProviders.get:
+    args:
+      providerId: 5ee77a05825236b6d5aab005
+  paymentProviders.getForListing:
+    args:
+      listingId: a1b2c3
+  paymentProviders.assignListings:
+    args:
+      id: acct_19nmQxLYcJ0oiNhY
+      body:
+        listingIds:
+        - 5df48488228c7b0073a5e0b9
+  payments.list:
+    args:
+      reservationId: 6213b03e7f0ba50032296f4a
+  payments.get:
+    args:
+      paymentId: 64ad4e764c9a5d00328e79fe
+  payments.create:
+    args:
+      body:
+        reservationId: 6213b03e7f0ba50032296f4a
+        paymentMethodId: 5f92cbf10cf217478ba93561
+        amount: 150
+  payments.update:
+    args:
+      paymentId: 64ad4e764c9a5d00328e79fe
+      body: {}
+  payments.charge:
+    args:
+      paymentId: 64ad4e764c9a5d00328e79fe
+  payments.capture:
+    args:
+      paymentId: 64ad4e764c9a5d00328e79fe
+      body: {}
+  payments.cancel:
+    args:
+      paymentId: 64ad4e764c9a5d00328e79fe
+  payments.refund:
+    args:
+      paymentId: 64ad4e764c9a5d00328e79fe
+      body: {}
+  payments.recordChargeback:
+    args:
+      paymentId: 64ad4e764c9a5d00328e79fe
+      body:
+        amount: 50
+  recordedPayments.create:
+    args:
+      body:
+        reservationId: 6213b03e7f0ba50032296f4a
+        amount: 150
+        paymentMethod:
+          method: RECORDED_CASH
+  recordedPayments.update:
+    args:
+      paymentId: 64ad4e764c9a5d00328e79fe
+      body: {}
+  recordedPayments.createRefund:
+    args:
+      paymentId: 64ad4e764c9a5d00328e79fe
+      body: {}
+  recordedPayments.updateRefund:
+    args:
+      paymentId: 64ad4e764c9a5d00328e79fe
+      refundId: 64ad4e764c9a5d00328e79fa
+      body: {}
+  photos.list:
+    args:
+      propertyId: a1b2c3
+  photos.addByUrl:
+    args:
+      propertyId: a1b2c3
+      body:
+      - {}
+  photos.updateCaption:
+    args:
+      propertyId: a1b2c3
+      photoId: a1b2c3
+      body:
+        caption: Kitchen
+  photos.replace:
+    args:
+      propertyId: a1b2c3
+      photoId: a1b2c3
+      body:
+        url: https://example.org/kitchen.jpg
+        caption: New kitchen
+  photos.reorder:
+    args:
+      propertyId: a1b2c3
+      body:
+        order:
+        - 66a8a31bfcaf78299543d409
+        - 66a9f1b9fcaf7829950c9e53
+  photos.delete:
+    args:
+      propertyId: a1b2c3
+      photoId: a1b2c3
+  priceAdjustments.list:
+    args:
+      id: 623892d57f4f56afcb25587c
+  priceAdjustments.listAdjustableItems:
+    args:
+      reservationId: 623892d57f4f56afcb25587c
+  priceAdjustments.create:
+    args:
+      body:
+        reservationId: 623892d57f4f56afcb25587c
+        priceAdjustments:
+        - amount: -50
+          normalType: AF
+  priceOptimizer.setBasePrice:
+    args:
+      listingId: 6c9ca46f3da70f13f5cb2e01
+      body:
+        basePrice: 199
+  promotions.listListings:
+    args:
+      promotionId: 63ee4b7e459ca31532f
+      includeChildren: true
+  promotions.assignListings:
+    args:
+      promotionId: 63ee4b7e459ca31532f
+      body:
+        listings:
+        - 63ee4b7e459ca31532f
+        - 63ee4b7e459ca31532f
+  promotions.unassignListings:
+    args:
+      promotionId: 63ee4b7e459ca31532f
+      body:
+        listings:
+        - 63ee4b7e459ca31532f
+        - 63ee4b7e459ca31532f
+  quotes.get:
+    args:
+      quoteId: df7hf01cnduhdb2125854dj8
+  quotes.create:
+    args:
+      body:
+        checkInDateLocalized: '2024-01-04'
+        checkOutDateLocalized: '2024-01-05'
+        listingId: 6213b03e7f0ba50032296f4a
+        source: manual
+        guestsCount: 2
+  quotes.createMany:
+    args:
+      body:
+        quotes:
+        - checkInDateLocalized: '2021-01-04'
+          checkOutDateLocalized: '2021-01-05'
+          unitTypeId: 6213b03e7f0ba50032296f4a
+          source: fb-campaign
+          applyPromotions: false
+          count: 2
+  quotes.applyCoupons:
+    args:
+      quoteId: 5f92cbf10cf217478ba93561
+      body:
+        coupons:
+        - VeryCoolCoupon
+        - VeryCoolCoupon2
+  ratePlans.list:
+    args:
+      skip: 1
+      limit: 10
+      sort: name
+      channelId: bookingCom
+  ratePlans.get:
+    args:
+      ratePlanId: 62d7d58327dba40034e9670e
+  ratePlans.listForListing:
+    args:
+      listingId: 62d7d58327dba40034e9670e
+      skip: 1
+      limit: 10
+      sort: name
+      channelId: bookingCom
+  ratePlans.create:
+    args:
+      body:
+        name: My RatePlan
+        type: independent
+  ratePlans.update:
+    args:
+      ratePlanId: 62d7d58327dba40034e9670e
+      body:
+        name: My RatePlan
+        type: independent
+        active: true
+  ratePlans.delete:
+    args:
+      ratePlanId: 62d7d58327dba40034e9670e
+  ratePlans.assignListings:
+    args:
+      ratePlanId: 62d7d58327dba40034e9670e
+      body:
+        listingIds:
+        - Listing ids
+  ratePlans.unassignListings:
+    args:
+      ratePlanId: 62d7d58327dba40034e9670e
+      body:
+        listingIds:
+        - Listing ids
+  ratePlans.getCalendar:
+    args:
+      fromDate: '2022-11-21'
+      toDate: '2022-11-28'
+      ratePlanId: 62d7d58327dba40034e9670e
+      listingId: 62d7d58327dba40034e9670e
+  ratePlans.updateCalendar:
+    args:
+      ratePlanId: 62d7d58327dba40034e9670e
+      listingId: 62d7d58327dba40034e9670e
+      body:
+      - startDate: Start date
+        endDate: End date
+  rateStrategies.getForListing:
+    args:
+      unitTypeId: 63ee4b7e459ca31532fdfd232
+  reservations.search:
+    args:
+      limit: 50
+  reservations.get:
+    args:
+      reservationIds:
+      - 5f92cbf10cf217478ba93561
+      - 5f92cbf10cf217478ba93562
+  reservations.create:
+    args:
+      body:
+        checkInDateLocalized: '2024-01-01'
+        checkOutDateLocalized: '2024-01-02'
+        listingId: 5f92cbf10cf217478ba93561
+        source: manual
+        status: confirmed
+        guestsCount: 2
+  reservations.createFromQuote:
+    args:
+      body:
+        quoteId: 6213b03e7f0ba50032296f4a
+        status: confirmed
+  reservations.updateStatus:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body:
+        status: confirmed
+  reservations.updateDates:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body: {}
+  reservations.updateGuestCount:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body:
+        guestsCount: 3
+  reservations.relocate:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body:
+        listingId: 5f92cbf10cf217478ba93561
+  reservations.createMidStay:
+    args:
+      body:
+        reservationId: 6213b03e7f0ba50032296f4a
+        checkInDateLocalized: '2024-01-25'
+        unitTypeId: 65aff36cbf774b59c718a0c7
+        unitId: 65aff3853c12c9228bca87f1
+  reservations.updateSource:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body:
+        source: summer-campaign
+  reservations.updateGuestStay:
+    args:
+      body:
+        reservationId: 5acca18ffe1641001f17a999
+        status: checked_in
+  reservations.updateNotes:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body:
+        notes:
+          other: Other notes
+          cleaning: Cleaning notes
+          guest: Guest notes
+          specialRequests: Special request
+          keyCode: '123456'
+  reservations.updateTravelInformation:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body: {}
+  reservations.updateBookingDate:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body:
+        bookingDate: '2024-07-06T09:12:06.574Z'
+  reservations.updateConfirmationCode:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body: {}
+  reservations.lockProperty:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+  reservations.unlockProperty:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+  reservations.approve:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+  reservations.decline:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body: {}
+  reservations.preApprove:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+  reservations.requestCancellation:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body:
+        reason: DECLINE_REASON_HOST_CHANGE
+        subReason: DECLINE_REASON_HOST_EMERGENCY
+        messageToChannel: Due to an emergency situation, we need to cancel this reservation
+        messageToGuest: We sincerely apologize, but due to unforeseen circumstances, we must cancel your reservation. We hope to host you in the future
+  reservations.listLogs:
+    args:
+      reservationId: a1b2c3
+      limit: 20
+  reservations.listGuests:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+  reservations.assignGuest:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body:
+        _id: 6213b03e7f0ba50032296f4a
+        type: adult
+  reservations.unassignGuest:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body:
+        _id: 6213b03e7f0ba50032296f4a
+  reservations.getFolioBalances:
+    args:
+      reservationId: 5d6e7a7ebf8e3800207735ae
+  reservationComments.list:
+    args:
+      reservationId: a1b2c3
+      limit: 20
+  reservationComments.create:
+    args:
+      reservationId: a1b2c3
+      body:
+        body: Body
+  reservationComments.createWithMentions:
+    args:
+      reservationId: a1b2c3
+      body:
+        body: Please check the boiler
+        mentions:
+        - 5f8d0d55b54764421b7156c9
+  reservationComments.update:
+    args:
+      reservationId: a1b2c3
+      commentId: a1b2c3
+      body:
+        body: Body
+  reservationComments.delete:
+    args:
+      reservationId: a1b2c3
+      commentId: a1b2c3
+  reservationCustomFields.list:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+  reservationCustomFields.get:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      fieldId: 5fa02fa358d2db673e17bc2d
+  reservationCustomFields.update:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      body:
+        customFields:
+        - fieldId: 5fa02fa358d2db673e17bc2d
+          value: Including Jacuzzi
+  reservationCustomFields.delete:
+    args:
+      reservationId: 5f92cbf10cf217478ba93561
+      fieldId: 5fa02fa358d2db673e17bc2d
+  reservationReports.search:
+    args:
+      limit: 50
+  reservationReports.getByView:
+    args:
+      viewId: 67b5d6155383c8aa4cfecd0d
+      limit: 1
+      timezone: Asia/Jerusalem
+  reservationReports.getCsvByView:
+    args:
+      viewId: 67b5d6155383c8aa4cfecd0d
+      limit: 1
+      timezone: Asia/Jerusalem
+  reviews.list:
+    args:
+      limit: 1
+  reviews.get:
+    args:
+      reviewId: a1b2c3
+  reviews.getAverages:
+    args:
+      listingIds:
+      - Listing ids
+  reviews.publishReply:
+    args:
+      reviewId: a1b2c3
+      body:
+        reviewReply: Review reply
+  reviews.createCustomChannel:
+    args:
+      body:
+        customChannelName: marketing_website_a
+  reviews.publishCustomReview:
+    args:
+      body:
+        customChannelName: Marketing Website
+        internalReservationId: a1b2c3
+        externalReviewId: a1b2c3
+        createdAt: '2026-01-15T10:30:00.000Z'
+        updatedAt: '2026-01-15T10:30:00.000Z'
+        rating: 1
+        bodyText: Body text
+        reviewerName: Reviewer name
+  roomPhotos.list:
+    args:
+      propertyId: a1b2c3
+  roomPhotos.get:
+    args:
+      photoId: a1b2c3
+  roomPhotos.assign:
+    args:
+      photoId: a1b2c3
+      body:
+        spaceId: a1b2c3
+        propertyId: a1b2c3
+  roomPhotos.unassign:
+    args:
+      photoId: a1b2c3
+      body:
+        propertyId: a1b2c3
+  rooms.listForListing:
+    args:
+      unitTypeId: 5d6e7a7ebf8e3800207735af
+  rooms.listForComplex:
+    args:
+      complexId: 5d6e7a7ebf8e3800207735bf
+  rooms.create:
+    args:
+      unitTypeId: 5d6e7a7ebf8e3800207735af
+      body: {}
+  rooms.updateDetails:
+    args:
+      spaceId: 5d6e7a7ebf8e3800207735de
+      body: {}
+  rooms.updateBeds:
+    args:
+      spaceId: 6287a21df5dbf500360254d0
+      body: {}
+  rooms.delete:
+    args:
+      spaceId: 5d6e7a7ebf8e3800207735df
+  savedReplies.list:
+    args:
+      limit: 25
+      listingId: 531968414930a7f09b075800
+      accountId: 531968414930a7f09b075800
+      returnDefault: true
+      fields: createdAt
+      sort: createdAt
+      q: TV
+  savedReplies.listForListing:
+    args:
+      listingId: 531968414930a7f09b075800
+      limit: 25
+      accountId: 531968414930a7f09b075800
+      returnDefault: true
+      fields: createdAt
+      sort: createdAt
+      q: TV
+  savedReplies.get:
+    args:
+      replyId: 61643c7e8eb305002d90151f
+      fields: question answer folder
+  savedReplies.create:
+    args:
+      body:
+        question: Mirror, mirror, on the wall, Who in this land is fairest of all?
+        answer: not you?
+  savedReplies.update:
+    args:
+      replyId: 61643c7e8eb305002d90151f
+      body:
+        question: Mirror, mirror, on the wall, Who in this land is fairest of all?
+        answer: Dammit, its 3am Jenny, go to sleep
+  savedReplies.delete:
+    args:
+      replyId: 61642b0c8eb305002d9014a8
+  tasks.list:
+    args:
+      filters:
+        status:
+          '@nin':
+          - completed
+      columns: title status listing scheduledFor
+      limit: '25'
+  tasks.get:
+    args:
+      taskId: a1b2c3
+  tasks.create:
+    args:
+      body:
+        title: Post Stay Clean
+        description: A regular clean between guest stays.
+        priority: 2
+        type: cleaning
+        assigneeGroup:
+        - Cleaners A
+        - Cleaners B
+        assigneeId: 69gvymvx55zwf5nn2ubng97cm
+        supervisorId: eg2x3iyeqnttngcn4mhzrzawr
+        checklist:
+        - Clean floors
+        - Clean bathroom with bleach.
+        - Change the linen
+        attachments:
+        - title: Clean Room 7
+          url: attachment.png
+          mimetyoe: image/png
+          size: 4401630
+          client: cbt
+        startTime: '2021-05-10T11:30:00-04:00'
+        plannedDuration: 2
+        canStartAfter: '2021-05-10T11:30:00-04:00'
+        mustFinishBefore: '2021-05-10T14:00:00-04:00'
+        listingId: 5803ca18e48f450300c76173
+        reservationId: 5803ca18e48f450300c76173
+        comments:
+        - text: This is a cool comment
+          attachments: []
+  tasks.createWithExpenses:
+    args:
+      body:
+        title: Post Stay Clean
+        description: A regular clean between guest stays.
+        priority: 2
+        type: cleaning
+        assigneeGroup:
+        - Cleaners A
+        - Cleaners B
+        assigneeId: 69gvymvx55zwf5nn2ubng97cm
+        supervisorId: eg2x3iyeqnttngcn4mhzrzawr
+        checklist:
+        - Clean floors
+        - Clean bathroom with bleach.
+        - Change the linen
+        attachments:
+        - title: Clean Room 7
+          url: attachment.png
+          mimetyoe: image/png
+          size: 4401630
+          client: cbt
+        startTime: '2021-05-10T11:30:00-04:00'
+        plannedDuration: 2
+        canStartAfter: '2021-05-10T11:30:00-04:00'
+        mustFinishBefore: '2021-05-10T14:00:00-04:00'
+        listingId: 5803ca18e48f450300c76173
+        reservationId: 5803ca18e48f450300c76173
+        comments:
+        - text: This is a cool comment
+          attachments: []
+  tasks.update:
+    args:
+      taskId: a1b2c3
+      body:
+        title: Post Stay Clean
+        description: A regular clean between guest stays.
+        priority: 2
+        type: cleaning
+        assigneeGroup:
+        - Cleaners A
+        - Cleaners B
+        assigneeId: 69gvymvx55zwf5nn2ubng97cm
+        supervisorId: eg2x3iyeqnttngcn4mhzrzawr
+        checklist:
+        - Clean floors
+        - Clean bathroom with bleach.
+        - Change the linen
+        attachments:
+        - title: Clean Room 7
+          url: attachment.png
+          mimetyoe: image/png
+          size: 4401630
+          client: cbt
+        startTime: '2021-05-10T11:30:00-04:00'
+        plannedDuration: 2
+        canStartAfter: '2021-05-10T11:30:00-04:00'
+        mustFinishBefore: '2021-05-10T14:00:00-04:00'
+        listingId: 5803ca18e48f450300c76173
+        reservationId: 5803ca18e48f450300c76173
+        comments:
+        - text: This is a cool comment
+          attachments: []
+  tasks.updateWithExpenses:
+    args:
+      taskId: a1b2c3
+      body:
+        title: Post Stay Clean
+        description: A regular clean between guest stays.
+        priority: 2
+        type: cleaning
+        assigneeGroup:
+        - Cleaners A
+        - Cleaners B
+        assigneeId: 69gvymvx55zwf5nn2ubng97cm
+        supervisorId: eg2x3iyeqnttngcn4mhzrzawr
+        checklist:
+        - Clean floors
+        - Clean bathroom with bleach.
+        - Change the linen
+        attachments:
+        - title: Clean Room 7
+          url: attachment.png
+          mimetyoe: image/png
+          size: 4401630
+          client: cbt
+        startTime: '2021-05-10T11:30:00-04:00'
+        plannedDuration: 2
+        canStartAfter: '2021-05-10T11:30:00-04:00'
+        mustFinishBefore: '2021-05-10T14:00:00-04:00'
+        listingId: 5803ca18e48f450300c76173
+        reservationId: 5803ca18e48f450300c76173
+        comments:
+        - text: This is a cool comment
+          attachments: []
+  tasks.delete:
+    args:
+      taskId: a1b2c3
+  taxes.listForListing:
+    args:
+      id: 623892d57f4f56afcb25587c
+  taxes.listEffective:
+    args:
+      id: 623892d57f4f56afcb25587c
+  taxes.getLevel:
+    args:
+      id: 623892d57f4f56afcb25587c
+  taxes.setLevel:
+    args:
+      body:
+        unitTypeId: 623892d57f4f56afcb25587c
+        levelEntityType: ACCOUNT
+  taxes.create:
+    args:
+      body:
+        type: LOCAL_TAX
+        units: PERCENTAGE
+        amount: 1
+        quantifier: PER_NIGHT
+  taxes.update:
+    args:
+      id: 623892d57f4f56afcb25587c
+      body: {}
+  taxes.delete:
+    args:
+      id: 623892d57f4f56afcb25587c
+  users.list:
+    args:
+      limit: 200
+  users.get:
+    args:
+      id: 611d02b7c9c54b01736ae01d
+  users.create:
+    args:
+      body:
+        email: sam@example.org
+        firstName: First name
+        lastName: Last name
+  users.update:
+    args:
+      id: 611d02b7c9c54b01736ae01d
+      body: {}
+  users.delete:
+    args:
+      id: 611d02b7c9c54b01736ae01d
+  users.getRoles:
+    args:
+      id: a1b2c3
+  users.assignRoles:
+    args:
+      body:
+        userId: sam
+        roles:
+        - 1
+  users.getScope:
+    args:
+      id: a1b2c3
+  users.assignScope:
+    args:
+      body:
+        userId: 5f8d0d55b54764421b7156c9
+        listingIds:
+        - 5f8d0d55b54764421b7156ca
+  vendors.list:
+    args:
+      limit: 25
+  vendors.get:
+    args:
+      id: 6092061fdeaae7002f92078e
+  vendors.create:
+    args:
+      body:
+        company: Example Inc.
+        firstName: John
+        lastName: Doe
+        email:
+        - john.doe@example.com
+        - jane.doe@example.com
+  vendors.createWithPayout:
+    args:
+      body:
+        company: Example Inc.
+        firstName: John
+        lastName: Doe
+        email:
+        - john.doe@example.com
+        - jane.doe@example.com
+  vendors.update:
+    args:
+      id: 6092061fdeaae7002f92078e
+      body: {}
+  vendors.updatePayout:
+    args:
+      id: 6092061fdeaae7002f92078e
+      body: {}
+  virtualTours.get:
+    args:
+      propertyId: 5b2149c9f579400024388c47
+  virtualTours.create:
+    args:
+      propertyId: 5b2149c9f579400024388c47
+      body:
+        url: https://example.com/virtual-tour
+  virtualTours.update:
+    args:
+      propertyId: 5b2149c9f579400024388c47
+      body:
+        url: https://example.com/virtual-tour
+  virtualTours.delete:
+    args:
+      propertyId: 5b2149c9f579400024388c47
+  accounting.listCategories:
+    args:
+      limit: 20
+  accounting.listDisbursements:
+    args:
+      limit: 25
+  accounting.getDisbursement:
+    args:
+      disbursementId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  accounting.searchJournalEntries:
+    args:
+      transactionDate:
+        operator: '@on'
+        value: '2026-12-01'
+      limit: 10
+  accounting.searchAllJournalEntries:
+    args:
+      transactionDate:
+        operator: '@in_past_days'
+        value: 7
+      limit: 10
+  accounting.createOwnerCharge:
+    args:
+      body:
+        name: Furniture repairment
+        description: Furniture repair
+        amount: 100
+        recognitionDate: '2023-10-27'
+        ownerId: 67166b458d730bb789c969e1
+  accounting.createOwnerChargeForListing:
+    args:
+      body:
+        name: Furniture repairment
+        description: Furniture repair
+        amount: 100
+        recognitionDate: '2023-10-27'
+        ownerId: 67166b458d730bb789c969e1
+  accounting.createExpense:
+    args:
+      body:
+        name: Maintenance expense
+        description: Bulb replacement
+        amount: 5
+        recognitionDate: '2023-10-27'
+        vendorId: 5f4f6e1c1c6e4e001f7e8b4e
+  accounting.createExpenseForListing:
+    args:
+      body:
+        name: Maintenance expense
+        description: Bulb replacement
+        amount: 5
+        recognitionDate: '2023-10-27'
+        vendorId: 5f4f6e1c1c6e4e001f7e8b4e
+  businessModels.listLight:
+    args:
+      limit: 10
+  businessModels.updateCategory:
+    args:
+      id: 596f6fe706112710005d96ff
+      body: {}
+  businessModels.assignListings:
+    args:
+      businessModelId: '12233344445555566666777'
+      body:
+        listingIds:
+        - Listing ids
+  businessModels.list:
+    args:
+      limit: 20
+  businessModels.get:
+    args:
+      businessModelId: b2c3d4e5-f6a7-8901-bcde-f12345678901
+  businessModels.create:
+    args:
+      body:
+        name: Standard PMC split 2026
+        pillars:
+        - pillarType: nri
+          defaultRule:
+            clientUid: nri-default-af
+            ruleType: accommodation_fare_split
+            splits:
+            - leftEntityType: Owner
+              leftAmount: '0.7000'
+              rightEntityType: PMC
+              rightAmount: '0.3000'
+              amountType: percent
+          rules:
+          - clientUid: nri-default-af
+            ruleType: accommodation_fare_split
+            splits: []
+  businessModels.update:
+    args:
+      businessModelId: b2c3d4e5-f6a7-8901-bcde-f12345678901
+      body:
+        name: Standard PMC split 2026
+        pillars:
+        - pillarType: nri
+          defaultRule:
+            clientUid: nri-default-af
+            ruleType: accommodation_fare_split
+            splits:
+            - leftEntityType: Owner
+              leftAmount: '0.7000'
+              rightEntityType: PMC
+              rightAmount: '0.3000'
+              amountType: percent
+          rules:
+          - clientUid: nri-default-af
+            ruleType: accommodation_fare_split
+            splits: []
+  businessModels.listVersions:
+    args:
+      businessModelId: b2c3d4e5-f6a7-8901-bcde-f12345678901
+      limit: 20
+  businessModels.listReservations:
+    args:
+      businessModelId: b2c3d4e5-f6a7-8901-bcde-f12345678901
+      limit: 20
+  businessModels.getForReservation:
+    args:
+      reservationId: 64b8f0c2e4b0a1d2c3e4f5a6
+  businessModels.listPillars:
+    args:
+      ids:
+      - b1111111-1111-4111-8111-111111111111
+  businessModels.getPillar:
+    args:
+      pillarId: b1111111-1111-4111-8111-111111111111
+  businessModels.updatePillar:
+    args:
+      pillarId: b1111111-1111-4111-8111-111111111111
+      body:
+        pillarType: nri
+        defaultRule:
+          clientUid: nri-default-af
+          ruleType: accommodation_fare_split
+          splits:
+          - leftEntityType: Owner
+            leftAmount: '0.7000'
+            rightEntityType: PMC
+            rightAmount: '0.3000'
+            amountType: percent
+        rules:
+        - clientUid: nri-default-af
+          ruleType: accommodation_fare_split
+          splits:
+          - leftEntityType: Owner
+            leftAmount: '0.7000'
+            rightEntityType: PMC
+            rightAmount: '0.3000'
+            amountType: percent
+  ownerDocuments.create:
+    args:
+      ownerId: 5f8d0d55b54764421b7156c9
+      file:
+        url: https://example.org/file.pdf
+      name: Contract 2027
+      type: CONTRACT
+  ownerDocuments.createShared:
+    args:
+      ownerId: 5f8d0d55b54764421b7156c9
+      file:
+        url: https://example.org/file.pdf
+      name: Statement 2026
+  ownerDocuments.download:
+    args:
+      ownerId: 5f8d0d55b54764421b7156c9
+      documentId: 5f8d0d55b54764421b7156ca
+  photos.upload:
+    args:
+      propertyId: 5f8d0d55b54764421b7156c9
+      file:
+        url: https://example.org/file.pdf
+      caption: Kitchen

@@ -1,0 +1,2656 @@
+---
+title: "Guesty API: Listings"
+sidebarTitle: "Listings"
+description: "Guesty API reference for Listings: 11 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`listings.create`
+
+Create a listing on your account. The address you supply is geocoded to resolve its coordinates. A new listing is unlisted until you publish it, and check-in and check-out default to 15:00 and 11:00 when defaultCheckInTime and defaultCheckOutTime are omitted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.listings.create({
+	body: {
+		address: {},
+		title: 'Example listing title',
+		prices: {},
+		terms: { minNights: 1, maxNights: 45 },
+		pictures: [{}],
+		type: 'SINGLE',
+		nickname: 'Nickname',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: {
+    full?: string,
+    lng?: number,
+    lat?: number,
+    street?: string,
+    city?: string,
+    country?: string
+  },
+  title: string,
+  origin?: string,
+  originId?: number | string,
+  accommodates?: number,
+  bathrooms?: number,
+  minimumAge?: number,
+  prices: {
+    guestsIncludedInRegularFee?: number,
+    extraPersonFee?: number,
+    basePrice?: number,
+    basePriceUSD?: number,
+    monthlyPriceFactor?: number,
+    weeklyPriceFactor?: number,
+    weekendBasePrice?: number,
+    securityDepositFee?: number,
+    currency?: string,
+    cleaningFee?: number
+  },
+  terms: {
+    minNights?: number,
+    maxNights?: number,
+    cancellation?: string
+  },
+  timezone?: string,
+  propertyType?: Aparthotel | Apartment | Barn | Bed & Breakfast | Boat | Boutique hotel | Bungalow | Cabin | Camper/RV | Casa particular (Cuba) | Castle | Cave | Chalet | Condominium | Cottage | Cycladic house (Greece) | Dammuso | Dome house | Dorm | Earth house | Farm stay | Guest suite | Guesthouse | Heritage hotel (India) | Holiday home | Hostel | Hotel | House | Houseboat | Hut | Igloo | In-law | Inn | Island | Lighthouse | Loft | Minsu | Nature lodge | Other | Parking Space | Pension (South Korea) | Plane | Resort | Rv | Ryokan (Japan) | Serviced apartment | Shepherds hut | Studio | Tent | Timeshare | Tiny house | Tipi | Townhouse | Train | Treehouse | Trullo (Italy) | Vacation home | Villa | Windmill | Yurt,
+  roomType?: Entire home/apt | Private room | Shared room,
+  otaRoomType?: Apartment | Bed in dormitory | Bungalow | Chalet | Dormitory room | Double | Family | Holiday home | Mobile home | Quadruple | Single | Studio | Suite | Tent | Triple | Twin | Villa,
+  pictures: {
+    regular?: string,
+    thumbnail?: string,
+    large?: string,
+    caption?: string,
+    height?: number,
+    original?: string,
+    size?: number,
+    width?: number
+  }[],
+  defaultCheckInTime?: string,
+  defaultCheckOutTime?: string,
+  type: SINGLE | MTL,
+  tags?: string[],
+  pms?: {
+    active?: boolean,
+    automation?: {
+      autoList?: {
+        active?: boolean,
+        config?: string[]
+      }
+    },
+    inbox?: {
+      customSignature?: string
+    },
+    cleaningStatus?: {
+      value?: clean | waitingForInspection | dirty | unknown,
+      updatedAt?: string
+    },
+    paymentProcessing?: {
+      active?: boolean,
+      paymentProviders?: {
+        stripe?: {
+          active?: boolean,
+          status?: string,
+          accountName?: string,
+          defaultCurrency?: string,
+          syncedAt?: string,
+          payload?: {
+            id?: number | string,
+            livemode?: boolean,
+            token_type?: string,
+            stripe_publishable_key?: string,
+            stripe_user_id?: number | string,
+            scope?: string
+          }
+        }
+      }
+    },
+    autoPayments?: {
+      policy?: Record<string, JsonValue>[]
+    }
+  },
+  owners?: (string | {
+    _id: number | string
+  })[],
+  nickname: string,
+  amenities?: string[],
+  mtl?: {
+    aas?: string,
+    aao?: string | null,
+    bc?: number | null,
+    c?: string[] | null,
+    p?: string | null,
+    hdb4?: number | null,
+    lmcn?: boolean
+  },
+  manageSubunitPictures?: boolean,
+  isListed?: boolean,
+  numberOfChildrenToCreate?: number,
+  isTest?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `integrations` | `object[] \| null` | No | — |
+| `isVirtual` | `boolean \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `isListed` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `propertyType` | `string \| null` | No | — |
+| `roomType` | `string \| null` | No | — |
+| `bedType` | `string \| null` | No | — |
+| `accommodates` | `number \| string \| null` | No | — |
+| `bedrooms` | `number \| string \| null` | No | — |
+| `areaSquareFeet` | `number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `publishedAddress` | `object \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `defaultCheckInTime` | `string \| null` | No | — |
+| `defaultCheckOutTime` | `string \| null` | No | — |
+| `checkInInstructions` | `object \| null` | No | — |
+| `cleaning` | `object \| null` | No | — |
+| `cleaningStatus` | `object \| null` | No | — |
+| `picture` | `object \| null` | No | — |
+| `pictures` | `object[] \| null` | No | — |
+| `amenities` | `string[] \| null` | No | — |
+| `amenitiesNotIncluded` | `string[] \| null` | No | — |
+| `terms` | `object \| null` | No | — |
+| `prices` | `object \| null` | No | — |
+| `netIncomeFormula` | `string \| null` | No | — |
+| `commissionFormula` | `string \| null` | No | — |
+| `commissionTaxPrecentage` | `string \| null` | No | — |
+| `pms` | `object \| null` | No | — |
+| `receptionistsService` | `object \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `customFields` | `JsonValue \| null` | No | — |
+| `calendarRules` | `JsonValue \| null` | No | — |
+| `publicDescription` | `JsonValue \| null` | No | — |
+| `privateDescription` | `JsonValue \| null` | No | — |
+| `markups` | `JsonValue \| null` | No | — |
+| `isTest` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  _id?: number | string | null,
+  airbnb2?: {
+    forwardEmails?: {
+      all?: boolean | null,
+      emails?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    ignored?: {
+      reservations?: JsonValue[] | null,
+      listings?: JsonValue[] | null
+    } | null,
+    emailsFromSupport?: JsonValue[] | null
+  } | null,
+  forwardEmails?: {
+    all?: boolean | null,
+    emails?: string[] | null
+  } | null,
+  active?: boolean | null,
+  platform?: string | null,
+  listings?: JsonValue[] | null,
+  complexes?: JsonValue[] | null,
+  nickname?: string | null,
+  channelId?: number | string | null,
+  activatedAt?: string | null,
+  disconnectedAt?: string | null,
+  proxyEmail?: string | null,
+  incomingEmail?: string | null,
+  externalAccountId?: number | string | null,
+  id?: number | string | null,
+  companyName?: string | null,
+  fetchRequests?: {
+    fetchAllListings?: boolean | null,
+    externalListingIds?: string[] | null,
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    finishedTime?: string | null
+  }[] | null,
+  status?: string | null,
+  migration?: {
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    finishedTime?: string | null,
+    steps?: JsonValue[] | null,
+    discrepancyStepExecuted?: boolean | null,
+    discrepancyResolution?: string | null,
+    listingQuantityDiscrepancyStepExecuted?: boolean | null,
+    error?: {
+      at?: string | null,
+      code?: string | null,
+      message?: string | null,
+      raw?: JsonValue | null
+    } | null,
+    notes?: string | null,
+    isRollingBack?: boolean | null
+  } | null,
+  userId?: number | string | null,
+  accountId?: number | string | null,
+  tripAdvisor?: JsonValue | null,
+  homeaway2?: JsonValue | null,
+  bookingCom?: {
+    legalEntityId?: number | string | null
+  } | null,
+  createdAt?: string | null,
+  missingStep?: string | null,
+  steps?: {
+    type?: string | null,
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null
+  }[] | null,
+  threadIdsMigrated?: boolean | null,
+  isDeleted?: boolean | null,
+  deletedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  full?: string | null,
+  lng?: number | string | null,
+  lat?: number | string | null,
+  street?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishedAddress full type">
+
+```text
+{
+  full?: string | null,
+  lng?: number | string | null,
+  lat?: number | string | null,
+  street?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkInInstructions full type">
+
+```text
+{
+  primaryCheckIn?: string | null,
+  alternativeCheckIn?: string | null,
+  notes?: string | null,
+  pictureUrl?: string | null,
+  pictureUrls?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleaning full type">
+
+```text
+{
+  defaultCleaningTime?: string | null,
+  instructions?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleaningStatus full type">
+
+```text
+{
+  value?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="picture full type">
+
+```text
+{
+  regular?: string | null,
+  thumbnail?: string | null,
+  large?: string | null,
+  caption?: string | null,
+  height?: number | string | null,
+  original?: string | null,
+  size?: number | string | null,
+  width?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pictures full type">
+
+```text
+{
+  regular?: string | null,
+  thumbnail?: string | null,
+  large?: string | null,
+  caption?: string | null,
+  height?: number | string | null,
+  original?: string | null,
+  size?: number | string | null,
+  width?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="terms full type">
+
+```text
+{
+  minNights?: number | string | null,
+  maxNights?: number | string | null,
+  cancellation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  guestsIncludedInRegularFee?: number | string | null,
+  extraPersonFee?: number | string | null,
+  basePrice?: number | string | null,
+  basePriceUSD?: number | string | null,
+  monthlyPriceFactor?: number | string | null,
+  weeklyPriceFactor?: number | string | null,
+  weekendBasePrice?: number | string | null,
+  securityDepositFee?: number | string | null,
+  currency?: string | null,
+  cleaningFee?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pms full type">
+
+```text
+{
+  active?: boolean | null,
+  automation?: {
+    autoList?: {
+      active?: boolean | null,
+      config?: string[] | null
+    } | null
+  } | null,
+  inbox?: {
+    customSignature?: string | null
+  } | null,
+  cleaningStatus?: {
+    value?: string | null,
+    updatedAt?: string | null
+  } | null,
+  paymentProcessing?: {
+    active?: boolean | null,
+    paymentProviders?: {
+      stripe?: {
+        active?: boolean | null,
+        status?: string | null,
+        accountName?: string | null,
+        defaultCurrency?: string | null,
+        syncedAt?: string | null,
+        payload?: {
+          id?: number | string | null,
+          livemode?: boolean | null,
+          token_type?: string | null,
+          stripe_publishable_key?: string | null,
+          stripe_user_id?: number | string | null,
+          scope?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  autoPayments?: {
+    policy?: JsonValue[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receptionistsService full type">
+
+```text
+{
+  receptionDesk?: {
+    ittt?: JsonValue[] | null
+  } | null,
+  screening?: {
+    checklist?: JsonValue[] | null
+  } | null,
+  contactPersonUserId?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`listings.delete`
+
+Permanently delete a listing. A listing that is still connected to a channel cannot be deleted — disconnect it from all its integrations first. Detach the listing from any complex or multi-unit listing before deleting it — the endpoint attempts this itself, but the deletion fails if either step cannot be completed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.listings.delete({ id: '5fa02fa358d2db673e17bc2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Listing ID |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## emailReport
+
+`listings.emailReport`
+
+Email the listings report to someone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.listings.emailReport({
+	body: { to: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## exportCsv
+
+`listings.exportCsv`
+
+Get the listings as a CSV table.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.listings.exportCsv({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string`
+
+
+---
+
+## get
+
+`listings.get`
+
+Retrieve a single listing by its ID. By default the full listing is returned; pass fields to select only the properties you need.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.listings.get({ id: '5fa02fa358d2db673e17bc2d', fields: 'title address' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Listing ID |
+| `fields` | `string` | No | Listings fields to retrieve, separated by space. E.g. use 'paymentProviderId' to retrieve the listing's Stripe providerAccountId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `integrations` | `object[] \| null` | No | — |
+| `isVirtual` | `boolean \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `isListed` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `propertyType` | `string \| null` | No | — |
+| `roomType` | `string \| null` | No | — |
+| `bedType` | `string \| null` | No | — |
+| `accommodates` | `number \| string \| null` | No | — |
+| `bedrooms` | `number \| string \| null` | No | — |
+| `areaSquareFeet` | `number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `publishedAddress` | `object \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `defaultCheckInTime` | `string \| null` | No | — |
+| `defaultCheckOutTime` | `string \| null` | No | — |
+| `checkInInstructions` | `object \| null` | No | — |
+| `cleaning` | `object \| null` | No | — |
+| `cleaningStatus` | `object \| null` | No | — |
+| `picture` | `object \| null` | No | — |
+| `pictures` | `object[] \| null` | No | — |
+| `amenities` | `string[] \| null` | No | — |
+| `amenitiesNotIncluded` | `string[] \| null` | No | — |
+| `terms` | `object \| null` | No | — |
+| `prices` | `object \| null` | No | — |
+| `netIncomeFormula` | `string \| null` | No | — |
+| `commissionFormula` | `string \| null` | No | — |
+| `commissionTaxPrecentage` | `string \| null` | No | — |
+| `pms` | `object \| null` | No | — |
+| `receptionistsService` | `object \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `customFields` | `JsonValue \| null` | No | — |
+| `calendarRules` | `JsonValue \| null` | No | — |
+| `publicDescription` | `JsonValue \| null` | No | — |
+| `privateDescription` | `JsonValue \| null` | No | — |
+| `markups` | `JsonValue \| null` | No | — |
+| `isTest` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  _id?: number | string | null,
+  airbnb2?: {
+    forwardEmails?: {
+      all?: boolean | null,
+      emails?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    ignored?: {
+      reservations?: JsonValue[] | null,
+      listings?: JsonValue[] | null
+    } | null,
+    emailsFromSupport?: JsonValue[] | null
+  } | null,
+  forwardEmails?: {
+    all?: boolean | null,
+    emails?: string[] | null
+  } | null,
+  active?: boolean | null,
+  platform?: string | null,
+  listings?: JsonValue[] | null,
+  complexes?: JsonValue[] | null,
+  nickname?: string | null,
+  channelId?: number | string | null,
+  activatedAt?: string | null,
+  disconnectedAt?: string | null,
+  proxyEmail?: string | null,
+  incomingEmail?: string | null,
+  externalAccountId?: number | string | null,
+  id?: number | string | null,
+  companyName?: string | null,
+  fetchRequests?: {
+    fetchAllListings?: boolean | null,
+    externalListingIds?: string[] | null,
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    finishedTime?: string | null
+  }[] | null,
+  status?: string | null,
+  migration?: {
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    finishedTime?: string | null,
+    steps?: JsonValue[] | null,
+    discrepancyStepExecuted?: boolean | null,
+    discrepancyResolution?: string | null,
+    listingQuantityDiscrepancyStepExecuted?: boolean | null,
+    error?: {
+      at?: string | null,
+      code?: string | null,
+      message?: string | null,
+      raw?: JsonValue | null
+    } | null,
+    notes?: string | null,
+    isRollingBack?: boolean | null
+  } | null,
+  userId?: number | string | null,
+  accountId?: number | string | null,
+  tripAdvisor?: JsonValue | null,
+  homeaway2?: JsonValue | null,
+  bookingCom?: {
+    legalEntityId?: number | string | null
+  } | null,
+  createdAt?: string | null,
+  missingStep?: string | null,
+  steps?: {
+    type?: string | null,
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null
+  }[] | null,
+  threadIdsMigrated?: boolean | null,
+  isDeleted?: boolean | null,
+  deletedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  full?: string | null,
+  lng?: number | string | null,
+  lat?: number | string | null,
+  street?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishedAddress full type">
+
+```text
+{
+  full?: string | null,
+  lng?: number | string | null,
+  lat?: number | string | null,
+  street?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkInInstructions full type">
+
+```text
+{
+  primaryCheckIn?: string | null,
+  alternativeCheckIn?: string | null,
+  notes?: string | null,
+  pictureUrl?: string | null,
+  pictureUrls?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleaning full type">
+
+```text
+{
+  defaultCleaningTime?: string | null,
+  instructions?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleaningStatus full type">
+
+```text
+{
+  value?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="picture full type">
+
+```text
+{
+  regular?: string | null,
+  thumbnail?: string | null,
+  large?: string | null,
+  caption?: string | null,
+  height?: number | string | null,
+  original?: string | null,
+  size?: number | string | null,
+  width?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pictures full type">
+
+```text
+{
+  regular?: string | null,
+  thumbnail?: string | null,
+  large?: string | null,
+  caption?: string | null,
+  height?: number | string | null,
+  original?: string | null,
+  size?: number | string | null,
+  width?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="terms full type">
+
+```text
+{
+  minNights?: number | string | null,
+  maxNights?: number | string | null,
+  cancellation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  guestsIncludedInRegularFee?: number | string | null,
+  extraPersonFee?: number | string | null,
+  basePrice?: number | string | null,
+  basePriceUSD?: number | string | null,
+  monthlyPriceFactor?: number | string | null,
+  weeklyPriceFactor?: number | string | null,
+  weekendBasePrice?: number | string | null,
+  securityDepositFee?: number | string | null,
+  currency?: string | null,
+  cleaningFee?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pms full type">
+
+```text
+{
+  active?: boolean | null,
+  automation?: {
+    autoList?: {
+      active?: boolean | null,
+      config?: string[] | null
+    } | null
+  } | null,
+  inbox?: {
+    customSignature?: string | null
+  } | null,
+  cleaningStatus?: {
+    value?: string | null,
+    updatedAt?: string | null
+  } | null,
+  paymentProcessing?: {
+    active?: boolean | null,
+    paymentProviders?: {
+      stripe?: {
+        active?: boolean | null,
+        status?: string | null,
+        accountName?: string | null,
+        defaultCurrency?: string | null,
+        syncedAt?: string | null,
+        payload?: {
+          id?: number | string | null,
+          livemode?: boolean | null,
+          token_type?: string | null,
+          stripe_publishable_key?: string | null,
+          stripe_user_id?: number | string | null,
+          scope?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  autoPayments?: {
+    policy?: JsonValue[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receptionistsService full type">
+
+```text
+{
+  receptionDesk?: {
+    ittt?: JsonValue[] | null
+  } | null,
+  screening?: {
+    checklist?: JsonValue[] | null
+  } | null,
+  contactPersonUserId?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`listings.list`
+
+Retrieve the listings on your account as a paginated result set carrying results, fields and limit. Combine the filter parameters to narrow the set, or pass viewId to apply the filters, fields and sort order saved in a view.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.listings.list({
+	limit: 25,
+	available: { checkIn: '2027-03-01', checkOut: '2027-03-08', minOccupancy: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number \| string` | No | Limit results to these ids, comma separated |
+| `nids` | `string` | No | Limit results to not include these ids, comma separated |
+| `viewId` | `number \| string` | No | Retrieve a specific saved listings view (a view is a saved custom report) |
+| `q` | `string` | No | Search query string. Searches in title, internalNote, address.full |
+| `city` | `string` | No | Limit results to city |
+| `active` | `boolean` | No | Limit results to active state. Boolean, true for only active, false for only inactive, don't include for all. |
+| `pmsActive` | `boolean` | No | Limit results to listings with the feature pms active. Boolean, true for only active, false for only inactive, don't include for all. |
+| `integrationId` | `number \| string` | No | Limit results to specific integration |
+| `listed` | `boolean` | No | Limit results to listed state. Boolean, true for only listed, false for only unlisted, don't include for all. |
+| `available` | `object` | No | Only listings that are free on these dates. |
+| `ignoreFlexibleBlocks` | `boolean` | No | Shows available listings and listings with flexible blocks. |
+| `tags` | `string` | No | Limit results to listings with specific tag |
+| `fields` | `string` | No | Selection of fields, separated by space |
+| `sort` | `string` | No | ascending alphabetical sort, use '-' for descending sort |
+| `limit` | `number` | No | Pagination, max: 100 |
+| `skip` | `number` | No | Pagination skip |
+
+<AccordionGroup>
+<Accordion title="available full type">
+
+```text
+{
+  checkIn: string,
+  checkOut: string,
+  minOccupancy?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: number | string | null,
+  accountId?: number | string | null,
+  createdAt?: string | null,
+  integrations?: {
+    _id?: number | string | null,
+    airbnb2?: {
+      forwardEmails?: {
+        all?: boolean | null,
+        emails?: string[] | null
+      } | null,
+      createdAt?: string | null,
+      ignored?: {
+        reservations?: JsonValue[] | null,
+        listings?: JsonValue[] | null
+      } | null,
+      emailsFromSupport?: JsonValue[] | null
+    } | null,
+    forwardEmails?: {
+      all?: boolean | null,
+      emails?: string[] | null
+    } | null,
+    active?: boolean | null,
+    platform?: string | null,
+    listings?: JsonValue[] | null,
+    complexes?: JsonValue[] | null,
+    nickname?: string | null,
+    channelId?: number | string | null,
+    activatedAt?: string | null,
+    disconnectedAt?: string | null,
+    proxyEmail?: string | null,
+    incomingEmail?: string | null,
+    externalAccountId?: number | string | null,
+    id?: number | string | null,
+    companyName?: string | null,
+    fetchRequests?: {
+      fetchAllListings?: boolean | null,
+      externalListingIds?: string[] | null,
+      status?: string | null,
+      createTime?: string | null,
+      updateTime?: string | null,
+      finishedTime?: string | null
+    }[] | null,
+    status?: string | null,
+    migration?: {
+      status?: string | null,
+      createTime?: string | null,
+      updateTime?: string | null,
+      finishedTime?: string | null,
+      steps?: JsonValue[] | null,
+      discrepancyStepExecuted?: boolean | null,
+      discrepancyResolution?: string | null,
+      listingQuantityDiscrepancyStepExecuted?: boolean | null,
+      error?: {
+        at?: string | null,
+        code?: string | null,
+        message?: string | null,
+        raw?: JsonValue | null
+      } | null,
+      notes?: string | null,
+      isRollingBack?: boolean | null
+    } | null,
+    userId?: number | string | null,
+    accountId?: number | string | null,
+    tripAdvisor?: JsonValue | null,
+    homeaway2?: JsonValue | null,
+    bookingCom?: {
+      legalEntityId?: number | string | null
+    } | null,
+    createdAt?: string | null,
+    missingStep?: string | null,
+    steps?: {
+      type?: string | null,
+      status?: string | null,
+      createTime?: string | null,
+      updateTime?: string | null
+    }[] | null,
+    threadIdsMigrated?: boolean | null,
+    isDeleted?: boolean | null,
+    deletedAt?: string | null
+  }[] | null,
+  isVirtual?: boolean | null,
+  nickname?: string | null,
+  tags?: string[] | null,
+  isListed?: boolean | null,
+  title?: string | null,
+  propertyType?: string | null,
+  roomType?: string | null,
+  bedType?: string | null,
+  accommodates?: number | string | null,
+  bedrooms?: number | string | null,
+  areaSquareFeet?: number | string | null,
+  address?: {
+    full?: string | null,
+    lng?: number | string | null,
+    lat?: number | string | null,
+    street?: string | null,
+    city?: string | null,
+    country?: string | null
+  } | null,
+  publishedAddress?: {
+    full?: string | null,
+    lng?: number | string | null,
+    lat?: number | string | null,
+    street?: string | null,
+    city?: string | null,
+    country?: string | null
+  } | null,
+  timezone?: string | null,
+  defaultCheckInTime?: string | null,
+  defaultCheckOutTime?: string | null,
+  checkInInstructions?: {
+    primaryCheckIn?: string | null,
+    alternativeCheckIn?: string | null,
+    notes?: string | null,
+    pictureUrl?: string | null,
+    pictureUrls?: string[] | null
+  } | null,
+  cleaning?: {
+    defaultCleaningTime?: string | null,
+    instructions?: string | null
+  } | null,
+  cleaningStatus?: {
+    value?: string | null,
+    updatedAt?: string | null
+  } | null,
+  picture?: {
+    regular?: string | null,
+    thumbnail?: string | null,
+    large?: string | null,
+    caption?: string | null,
+    height?: number | string | null,
+    original?: string | null,
+    size?: number | string | null,
+    width?: number | string | null
+  } | null,
+  pictures?: {
+    regular?: string | null,
+    thumbnail?: string | null,
+    large?: string | null,
+    caption?: string | null,
+    height?: number | string | null,
+    original?: string | null,
+    size?: number | string | null,
+    width?: number | string | null
+  }[] | null,
+  amenities?: string[] | null,
+  amenitiesNotIncluded?: string[] | null,
+  terms?: {
+    minNights?: number | string | null,
+    maxNights?: number | string | null,
+    cancellation?: string | null
+  } | null,
+  prices?: {
+    guestsIncludedInRegularFee?: number | string | null,
+    extraPersonFee?: number | string | null,
+    basePrice?: number | string | null,
+    basePriceUSD?: number | string | null,
+    monthlyPriceFactor?: number | string | null,
+    weeklyPriceFactor?: number | string | null,
+    weekendBasePrice?: number | string | null,
+    securityDepositFee?: number | string | null,
+    currency?: string | null,
+    cleaningFee?: number | string | null
+  } | null,
+  netIncomeFormula?: string | null,
+  commissionFormula?: string | null,
+  commissionTaxPrecentage?: string | null,
+  pms?: {
+    active?: boolean | null,
+    automation?: {
+      autoList?: {
+        active?: boolean | null,
+        config?: string[] | null
+      } | null
+    } | null,
+    inbox?: {
+      customSignature?: string | null
+    } | null,
+    cleaningStatus?: {
+      value?: string | null,
+      updatedAt?: string | null
+    } | null,
+    paymentProcessing?: {
+      active?: boolean | null,
+      paymentProviders?: {
+        stripe?: {
+          active?: boolean | null,
+          status?: string | null,
+          accountName?: string | null,
+          defaultCurrency?: string | null,
+          syncedAt?: string | null,
+          payload?: {
+            id?: number | string | null,
+            livemode?: boolean | null,
+            token_type?: string | null,
+            stripe_publishable_key?: string | null,
+            stripe_user_id?: number | string | null,
+            scope?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    autoPayments?: {
+      policy?: JsonValue[] | null
+    } | null
+  } | null,
+  receptionistsService?: {
+    receptionDesk?: {
+      ittt?: JsonValue[] | null
+    } | null,
+    screening?: {
+      checklist?: JsonValue[] | null
+    } | null,
+    contactPersonUserId?: number | string | null
+  } | null,
+  active?: boolean | null,
+  customFields?: JsonValue | null,
+  calendarRules?: JsonValue | null,
+  publicDescription?: JsonValue | null,
+  privateDescription?: JsonValue | null,
+  markups?: JsonValue | null,
+  isTest?: boolean | null
+}[] | {
+  results: {
+    _id?: number | string | null,
+    accountId?: number | string | null,
+    createdAt?: string | null,
+    integrations?: {
+      _id?: number | string | null,
+      airbnb2?: {
+        forwardEmails?: {
+          all?: boolean | null,
+          emails?: string[] | null
+        } | null,
+        createdAt?: string | null,
+        ignored?: {
+          reservations?: JsonValue[] | null,
+          listings?: JsonValue[] | null
+        } | null,
+        emailsFromSupport?: JsonValue[] | null
+      } | null,
+      forwardEmails?: {
+        all?: boolean | null,
+        emails?: string[] | null
+      } | null,
+      active?: boolean | null,
+      platform?: string | null,
+      listings?: JsonValue[] | null,
+      complexes?: JsonValue[] | null,
+      nickname?: string | null,
+      channelId?: number | string | null,
+      activatedAt?: string | null,
+      disconnectedAt?: string | null,
+      proxyEmail?: string | null,
+      incomingEmail?: string | null,
+      externalAccountId?: number | string | null,
+      id?: number | string | null,
+      companyName?: string | null,
+      fetchRequests?: {
+        fetchAllListings?: boolean | null,
+        externalListingIds?: string[] | null,
+        status?: string | null,
+        createTime?: string | null,
+        updateTime?: string | null,
+        finishedTime?: string | null
+      }[] | null,
+      status?: string | null,
+      migration?: {
+        status?: string | null,
+        createTime?: string | null,
+        updateTime?: string | null,
+        finishedTime?: string | null,
+        steps?: JsonValue[] | null,
+        discrepancyStepExecuted?: boolean | null,
+        discrepancyResolution?: string | null,
+        listingQuantityDiscrepancyStepExecuted?: boolean | null,
+        error?: {
+          at?: string | null,
+          code?: string | null,
+          message?: string | null,
+          raw?: JsonValue | null
+        } | null,
+        notes?: string | null,
+        isRollingBack?: boolean | null
+      } | null,
+      userId?: number | string | null,
+      accountId?: number | string | null,
+      tripAdvisor?: JsonValue | null,
+      homeaway2?: JsonValue | null,
+      bookingCom?: {
+        legalEntityId?: number | string | null
+      } | null,
+      createdAt?: string | null,
+      missingStep?: string | null,
+      steps?: {
+        type?: string | null,
+        status?: string | null,
+        createTime?: string | null,
+        updateTime?: string | null
+      }[] | null,
+      threadIdsMigrated?: boolean | null,
+      isDeleted?: boolean | null,
+      deletedAt?: string | null
+    }[] | null,
+    isVirtual?: boolean | null,
+    nickname?: string | null,
+    tags?: string[] | null,
+    isListed?: boolean | null,
+    title?: string | null,
+    propertyType?: string | null,
+    roomType?: string | null,
+    bedType?: string | null,
+    accommodates?: number | string | null,
+    bedrooms?: number | string | null,
+    areaSquareFeet?: number | string | null,
+    address?: {
+      full?: string | null,
+      lng?: number | string | null,
+      lat?: number | string | null,
+      street?: string | null,
+      city?: string | null,
+      country?: string | null
+    } | null,
+    publishedAddress?: {
+      full?: string | null,
+      lng?: number | string | null,
+      lat?: number | string | null,
+      street?: string | null,
+      city?: string | null,
+      country?: string | null
+    } | null,
+    timezone?: string | null,
+    defaultCheckInTime?: string | null,
+    defaultCheckOutTime?: string | null,
+    checkInInstructions?: {
+      primaryCheckIn?: string | null,
+      alternativeCheckIn?: string | null,
+      notes?: string | null,
+      pictureUrl?: string | null,
+      pictureUrls?: string[] | null
+    } | null,
+    cleaning?: {
+      defaultCleaningTime?: string | null,
+      instructions?: string | null
+    } | null,
+    cleaningStatus?: {
+      value?: string | null,
+      updatedAt?: string | null
+    } | null,
+    picture?: {
+      regular?: string | null,
+      thumbnail?: string | null,
+      large?: string | null,
+      caption?: string | null,
+      height?: number | string | null,
+      original?: string | null,
+      size?: number | string | null,
+      width?: number | string | null
+    } | null,
+    pictures?: {
+      regular?: string | null,
+      thumbnail?: string | null,
+      large?: string | null,
+      caption?: string | null,
+      height?: number | string | null,
+      original?: string | null,
+      size?: number | string | null,
+      width?: number | string | null
+    }[] | null,
+    amenities?: string[] | null,
+    amenitiesNotIncluded?: string[] | null,
+    terms?: {
+      minNights?: number | string | null,
+      maxNights?: number | string | null,
+      cancellation?: string | null
+    } | null,
+    prices?: {
+      guestsIncludedInRegularFee?: number | string | null,
+      extraPersonFee?: number | string | null,
+      basePrice?: number | string | null,
+      basePriceUSD?: number | string | null,
+      monthlyPriceFactor?: number | string | null,
+      weeklyPriceFactor?: number | string | null,
+      weekendBasePrice?: number | string | null,
+      securityDepositFee?: number | string | null,
+      currency?: string | null,
+      cleaningFee?: number | string | null
+    } | null,
+    netIncomeFormula?: string | null,
+    commissionFormula?: string | null,
+    commissionTaxPrecentage?: string | null,
+    pms?: {
+      active?: boolean | null,
+      automation?: {
+        autoList?: {
+          active?: boolean | null,
+          config?: string[] | null
+        } | null
+      } | null,
+      inbox?: {
+        customSignature?: string | null
+      } | null,
+      cleaningStatus?: {
+        value?: string | null,
+        updatedAt?: string | null
+      } | null,
+      paymentProcessing?: {
+        active?: boolean | null,
+        paymentProviders?: {
+          stripe?: {
+            active?: boolean | null,
+            status?: string | null,
+            accountName?: string | null,
+            defaultCurrency?: string | null,
+            syncedAt?: string | null,
+            payload?: {
+              id?: number | string | null,
+              livemode?: boolean | null,
+              token_type?: string | null,
+              stripe_publishable_key?: string | null,
+              stripe_user_id?: number | string | null,
+              scope?: string | null
+            } | null
+          } | null
+        } | null
+      } | null,
+      autoPayments?: {
+        policy?: JsonValue[] | null
+      } | null
+    } | null,
+    receptionistsService?: {
+      receptionDesk?: {
+        ittt?: JsonValue[] | null
+      } | null,
+      screening?: {
+        checklist?: JsonValue[] | null
+      } | null,
+      contactPersonUserId?: number | string | null
+    } | null,
+    active?: boolean | null,
+    customFields?: JsonValue | null,
+    calendarRules?: JsonValue | null,
+    publicDescription?: JsonValue | null,
+    privateDescription?: JsonValue | null,
+    markups?: JsonValue | null,
+    isTest?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCities
+
+`listings.listCities`
+
+List the cities your listings are located in. Returns a flat array of unique city names sorted alphabetically, so you can build a city filter without pulling every listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.listings.listCities({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+## listTags
+
+`listings.listTags`
+
+List the tags used across your listings. Returns a flat array of unique tag names sorted alphabetically, so you can build a tag filter without pulling every listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.listings.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+## update
+
+`listings.update`
+
+Change any setting of a listing, including its prices, terms, channels, photos and whether guests can find and book it. Only the fields you send change, and a list you send replaces the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.listings.update({
+	id: '5fa02fa358d2db673e17bc2d',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Listing ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accommodates?: number,
+  bathrooms?: number,
+  minimumAge?: number,
+  defaultCheckInTime?: string,
+  defaultCheckOutTime?: string,
+  timezone?: string,
+  propertyType?: Aparthotel | Apartment | Barn | Bed & Breakfast | Boat | Boutique hotel | Bungalow | Cabin | Camper/RV | Casa particular (Cuba) | Castle | Cave | Chalet | Condominium | Cottage | Cycladic house (Greece) | Dammuso | Dome house | Dorm | Earth house | Farm stay | Guest suite | Guesthouse | Heritage hotel (India) | Holiday home | Hostel | Hotel | House | Houseboat | Hut | Igloo | In-law | Inn | Island | Lighthouse | Loft | Minsu | Nature lodge | Other | Parking Space | Pension (South Korea) | Plane | Resort | Rv | Ryokan (Japan) | Serviced apartment | Shepherds hut | Studio | Tent | Timeshare | Tiny house | Tipi | Townhouse | Train | Treehouse | Trullo (Italy) | Vacation home | Villa | Windmill | Yurt,
+  roomType?: Entire home/apt | Private room | Shared room,
+  otaRoomType?: Apartment | Bed in dormitory | Bungalow | Chalet | Dormitory room | Double | Family | Holiday home | Mobile home | Quadruple | Single | Studio | Suite | Tent | Triple | Twin | Villa,
+  childrenToConnect?: string[],
+  childrenToDisconnect?: string[],
+  numberOfChildrenToCreate?: number,
+  address?: {
+    full?: string,
+    lng?: number,
+    lat?: number,
+    street?: string,
+    city?: string,
+    country?: string
+  },
+  pms?: {
+    active?: boolean,
+    automation?: {
+      autoList?: {
+        active?: boolean,
+        config?: string[]
+      }
+    },
+    inbox?: {
+      customSignature?: string
+    },
+    cleaningStatus?: {
+      value?: clean | waitingForInspection | dirty | unknown,
+      updatedAt?: string
+    },
+    paymentProcessing?: {
+      active?: boolean,
+      paymentProviders?: {
+        stripe?: {
+          active?: boolean,
+          status?: string,
+          accountName?: string,
+          defaultCurrency?: string,
+          syncedAt?: string,
+          payload?: {
+            id?: number | string,
+            livemode?: boolean,
+            token_type?: string,
+            stripe_publishable_key?: string,
+            stripe_user_id?: number | string,
+            scope?: string
+          }
+        }
+      }
+    },
+    autoPayments?: {
+      policy?: Record<string, JsonValue>[]
+    }
+  },
+  tags?: string[],
+  nickname?: string,
+  publicDescription?: {
+    summary?: string,
+    space?: string,
+    access?: string,
+    interactionWithGuests?: string,
+    neighborhood?: string,
+    transit?: string,
+    notes?: string,
+    houseRules?: string
+  },
+  hostName?: string,
+  houseManual?: string,
+  parkingInstructions?: string,
+  trashCollectedOn?: string,
+  wifiName?: string,
+  wifiPassword?: string,
+  cleaning?: {
+    defaultCleaningTime?: string,
+    instructions?: string
+  },
+  isTest?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `integrations` | `object[] \| null` | No | — |
+| `isVirtual` | `boolean \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `isListed` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `propertyType` | `string \| null` | No | — |
+| `roomType` | `string \| null` | No | — |
+| `bedType` | `string \| null` | No | — |
+| `accommodates` | `number \| string \| null` | No | — |
+| `bedrooms` | `number \| string \| null` | No | — |
+| `areaSquareFeet` | `number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `publishedAddress` | `object \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `defaultCheckInTime` | `string \| null` | No | — |
+| `defaultCheckOutTime` | `string \| null` | No | — |
+| `checkInInstructions` | `object \| null` | No | — |
+| `cleaning` | `object \| null` | No | — |
+| `cleaningStatus` | `object \| null` | No | — |
+| `picture` | `object \| null` | No | — |
+| `pictures` | `object[] \| null` | No | — |
+| `amenities` | `string[] \| null` | No | — |
+| `amenitiesNotIncluded` | `string[] \| null` | No | — |
+| `terms` | `object \| null` | No | — |
+| `prices` | `object \| null` | No | — |
+| `netIncomeFormula` | `string \| null` | No | — |
+| `commissionFormula` | `string \| null` | No | — |
+| `commissionTaxPrecentage` | `string \| null` | No | — |
+| `pms` | `object \| null` | No | — |
+| `receptionistsService` | `object \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `customFields` | `JsonValue \| null` | No | — |
+| `calendarRules` | `JsonValue \| null` | No | — |
+| `publicDescription` | `JsonValue \| null` | No | — |
+| `privateDescription` | `JsonValue \| null` | No | — |
+| `markups` | `JsonValue \| null` | No | — |
+| `isTest` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  _id?: number | string | null,
+  airbnb2?: {
+    forwardEmails?: {
+      all?: boolean | null,
+      emails?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    ignored?: {
+      reservations?: JsonValue[] | null,
+      listings?: JsonValue[] | null
+    } | null,
+    emailsFromSupport?: JsonValue[] | null
+  } | null,
+  forwardEmails?: {
+    all?: boolean | null,
+    emails?: string[] | null
+  } | null,
+  active?: boolean | null,
+  platform?: string | null,
+  listings?: JsonValue[] | null,
+  complexes?: JsonValue[] | null,
+  nickname?: string | null,
+  channelId?: number | string | null,
+  activatedAt?: string | null,
+  disconnectedAt?: string | null,
+  proxyEmail?: string | null,
+  incomingEmail?: string | null,
+  externalAccountId?: number | string | null,
+  id?: number | string | null,
+  companyName?: string | null,
+  fetchRequests?: {
+    fetchAllListings?: boolean | null,
+    externalListingIds?: string[] | null,
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    finishedTime?: string | null
+  }[] | null,
+  status?: string | null,
+  migration?: {
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    finishedTime?: string | null,
+    steps?: JsonValue[] | null,
+    discrepancyStepExecuted?: boolean | null,
+    discrepancyResolution?: string | null,
+    listingQuantityDiscrepancyStepExecuted?: boolean | null,
+    error?: {
+      at?: string | null,
+      code?: string | null,
+      message?: string | null,
+      raw?: JsonValue | null
+    } | null,
+    notes?: string | null,
+    isRollingBack?: boolean | null
+  } | null,
+  userId?: number | string | null,
+  accountId?: number | string | null,
+  tripAdvisor?: JsonValue | null,
+  homeaway2?: JsonValue | null,
+  bookingCom?: {
+    legalEntityId?: number | string | null
+  } | null,
+  createdAt?: string | null,
+  missingStep?: string | null,
+  steps?: {
+    type?: string | null,
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null
+  }[] | null,
+  threadIdsMigrated?: boolean | null,
+  isDeleted?: boolean | null,
+  deletedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  full?: string | null,
+  lng?: number | string | null,
+  lat?: number | string | null,
+  street?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishedAddress full type">
+
+```text
+{
+  full?: string | null,
+  lng?: number | string | null,
+  lat?: number | string | null,
+  street?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkInInstructions full type">
+
+```text
+{
+  primaryCheckIn?: string | null,
+  alternativeCheckIn?: string | null,
+  notes?: string | null,
+  pictureUrl?: string | null,
+  pictureUrls?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleaning full type">
+
+```text
+{
+  defaultCleaningTime?: string | null,
+  instructions?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleaningStatus full type">
+
+```text
+{
+  value?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="picture full type">
+
+```text
+{
+  regular?: string | null,
+  thumbnail?: string | null,
+  large?: string | null,
+  caption?: string | null,
+  height?: number | string | null,
+  original?: string | null,
+  size?: number | string | null,
+  width?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pictures full type">
+
+```text
+{
+  regular?: string | null,
+  thumbnail?: string | null,
+  large?: string | null,
+  caption?: string | null,
+  height?: number | string | null,
+  original?: string | null,
+  size?: number | string | null,
+  width?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="terms full type">
+
+```text
+{
+  minNights?: number | string | null,
+  maxNights?: number | string | null,
+  cancellation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  guestsIncludedInRegularFee?: number | string | null,
+  extraPersonFee?: number | string | null,
+  basePrice?: number | string | null,
+  basePriceUSD?: number | string | null,
+  monthlyPriceFactor?: number | string | null,
+  weeklyPriceFactor?: number | string | null,
+  weekendBasePrice?: number | string | null,
+  securityDepositFee?: number | string | null,
+  currency?: string | null,
+  cleaningFee?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pms full type">
+
+```text
+{
+  active?: boolean | null,
+  automation?: {
+    autoList?: {
+      active?: boolean | null,
+      config?: string[] | null
+    } | null
+  } | null,
+  inbox?: {
+    customSignature?: string | null
+  } | null,
+  cleaningStatus?: {
+    value?: string | null,
+    updatedAt?: string | null
+  } | null,
+  paymentProcessing?: {
+    active?: boolean | null,
+    paymentProviders?: {
+      stripe?: {
+        active?: boolean | null,
+        status?: string | null,
+        accountName?: string | null,
+        defaultCurrency?: string | null,
+        syncedAt?: string | null,
+        payload?: {
+          id?: number | string | null,
+          livemode?: boolean | null,
+          token_type?: string | null,
+          stripe_publishable_key?: string | null,
+          stripe_user_id?: number | string | null,
+          scope?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  autoPayments?: {
+    policy?: JsonValue[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receptionistsService full type">
+
+```text
+{
+  receptionDesk?: {
+    ittt?: JsonValue[] | null
+  } | null,
+  screening?: {
+    checklist?: JsonValue[] | null
+  } | null,
+  contactPersonUserId?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAvailabilitySettings
+
+`listings.updateAvailabilitySettings`
+
+Update how a listing's calendar behaves: whether dates are open or blocked by default, the minimum nights required at different times of year, and how much preparation time to leave between reservations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.listings.updateAvailabilitySettings({
+	id: '5fa02fa358d2db673e17bc2d',
+	body: {
+		calendarRules: {
+			defaultAvailability: 'AVAILABLE',
+			advanceNotice: {
+				defaultSettings: { hours: 0, allowRequestToBook: false },
+			},
+			bookingWindow: {
+				defaultSettings: { days: 180 },
+			},
+			dynamicCheckin: {
+				defaultSettings: { days: 10 },
+			},
+			weekendMinNights: 2,
+			rentalPeriods: [],
+			seasonalMinNights: [{ from: '2020-12-01', to: '2021-12-01', minNights: 1 }, { from: '2020-02-29', to: '2020-11-30', minNights: 4 }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Listing ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  calendarRules: {
+    weekendMinNights?: number,
+    defaultAvailability?: AVAILABLE | BLOCKED,
+    seasonalMinNights?: {
+      from?: string,
+      to?: string,
+      minNights?: number
+    }[],
+    preparationTime?: {
+      defaultSettings?: {
+        days?: number,
+        when?: BEFORE | AFTER
+      }
+    },
+    rentalPeriods?: {
+      from?: string,
+      to?: string
+    }[],
+    advanceNotice?: {
+      defaultSettings?: {
+        hours?: number,
+        allowRequestToBook?: boolean
+      }
+    },
+    bookingWindow?: {
+      defaultSettings?: {
+        days?: number
+      }
+    },
+    dynamicCheckin?: {
+      defaultSettings?: {
+        days?: number
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `integrations` | `object[] \| null` | No | — |
+| `isVirtual` | `boolean \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `isListed` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `propertyType` | `string \| null` | No | — |
+| `roomType` | `string \| null` | No | — |
+| `bedType` | `string \| null` | No | — |
+| `accommodates` | `number \| string \| null` | No | — |
+| `bedrooms` | `number \| string \| null` | No | — |
+| `areaSquareFeet` | `number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `publishedAddress` | `object \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `defaultCheckInTime` | `string \| null` | No | — |
+| `defaultCheckOutTime` | `string \| null` | No | — |
+| `checkInInstructions` | `object \| null` | No | — |
+| `cleaning` | `object \| null` | No | — |
+| `cleaningStatus` | `object \| null` | No | — |
+| `picture` | `object \| null` | No | — |
+| `pictures` | `object[] \| null` | No | — |
+| `amenities` | `string[] \| null` | No | — |
+| `amenitiesNotIncluded` | `string[] \| null` | No | — |
+| `terms` | `object \| null` | No | — |
+| `prices` | `object \| null` | No | — |
+| `netIncomeFormula` | `string \| null` | No | — |
+| `commissionFormula` | `string \| null` | No | — |
+| `commissionTaxPrecentage` | `string \| null` | No | — |
+| `pms` | `object \| null` | No | — |
+| `receptionistsService` | `object \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `customFields` | `JsonValue \| null` | No | — |
+| `calendarRules` | `JsonValue \| null` | No | — |
+| `publicDescription` | `JsonValue \| null` | No | — |
+| `privateDescription` | `JsonValue \| null` | No | — |
+| `markups` | `JsonValue \| null` | No | — |
+| `isTest` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  _id?: number | string | null,
+  airbnb2?: {
+    forwardEmails?: {
+      all?: boolean | null,
+      emails?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    ignored?: {
+      reservations?: JsonValue[] | null,
+      listings?: JsonValue[] | null
+    } | null,
+    emailsFromSupport?: JsonValue[] | null
+  } | null,
+  forwardEmails?: {
+    all?: boolean | null,
+    emails?: string[] | null
+  } | null,
+  active?: boolean | null,
+  platform?: string | null,
+  listings?: JsonValue[] | null,
+  complexes?: JsonValue[] | null,
+  nickname?: string | null,
+  channelId?: number | string | null,
+  activatedAt?: string | null,
+  disconnectedAt?: string | null,
+  proxyEmail?: string | null,
+  incomingEmail?: string | null,
+  externalAccountId?: number | string | null,
+  id?: number | string | null,
+  companyName?: string | null,
+  fetchRequests?: {
+    fetchAllListings?: boolean | null,
+    externalListingIds?: string[] | null,
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    finishedTime?: string | null
+  }[] | null,
+  status?: string | null,
+  migration?: {
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    finishedTime?: string | null,
+    steps?: JsonValue[] | null,
+    discrepancyStepExecuted?: boolean | null,
+    discrepancyResolution?: string | null,
+    listingQuantityDiscrepancyStepExecuted?: boolean | null,
+    error?: {
+      at?: string | null,
+      code?: string | null,
+      message?: string | null,
+      raw?: JsonValue | null
+    } | null,
+    notes?: string | null,
+    isRollingBack?: boolean | null
+  } | null,
+  userId?: number | string | null,
+  accountId?: number | string | null,
+  tripAdvisor?: JsonValue | null,
+  homeaway2?: JsonValue | null,
+  bookingCom?: {
+    legalEntityId?: number | string | null
+  } | null,
+  createdAt?: string | null,
+  missingStep?: string | null,
+  steps?: {
+    type?: string | null,
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null
+  }[] | null,
+  threadIdsMigrated?: boolean | null,
+  isDeleted?: boolean | null,
+  deletedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  full?: string | null,
+  lng?: number | string | null,
+  lat?: number | string | null,
+  street?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishedAddress full type">
+
+```text
+{
+  full?: string | null,
+  lng?: number | string | null,
+  lat?: number | string | null,
+  street?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkInInstructions full type">
+
+```text
+{
+  primaryCheckIn?: string | null,
+  alternativeCheckIn?: string | null,
+  notes?: string | null,
+  pictureUrl?: string | null,
+  pictureUrls?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleaning full type">
+
+```text
+{
+  defaultCleaningTime?: string | null,
+  instructions?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleaningStatus full type">
+
+```text
+{
+  value?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="picture full type">
+
+```text
+{
+  regular?: string | null,
+  thumbnail?: string | null,
+  large?: string | null,
+  caption?: string | null,
+  height?: number | string | null,
+  original?: string | null,
+  size?: number | string | null,
+  width?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pictures full type">
+
+```text
+{
+  regular?: string | null,
+  thumbnail?: string | null,
+  large?: string | null,
+  caption?: string | null,
+  height?: number | string | null,
+  original?: string | null,
+  size?: number | string | null,
+  width?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="terms full type">
+
+```text
+{
+  minNights?: number | string | null,
+  maxNights?: number | string | null,
+  cancellation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  guestsIncludedInRegularFee?: number | string | null,
+  extraPersonFee?: number | string | null,
+  basePrice?: number | string | null,
+  basePriceUSD?: number | string | null,
+  monthlyPriceFactor?: number | string | null,
+  weeklyPriceFactor?: number | string | null,
+  weekendBasePrice?: number | string | null,
+  securityDepositFee?: number | string | null,
+  currency?: string | null,
+  cleaningFee?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pms full type">
+
+```text
+{
+  active?: boolean | null,
+  automation?: {
+    autoList?: {
+      active?: boolean | null,
+      config?: string[] | null
+    } | null
+  } | null,
+  inbox?: {
+    customSignature?: string | null
+  } | null,
+  cleaningStatus?: {
+    value?: string | null,
+    updatedAt?: string | null
+  } | null,
+  paymentProcessing?: {
+    active?: boolean | null,
+    paymentProviders?: {
+      stripe?: {
+        active?: boolean | null,
+        status?: string | null,
+        accountName?: string | null,
+        defaultCurrency?: string | null,
+        syncedAt?: string | null,
+        payload?: {
+          id?: number | string | null,
+          livemode?: boolean | null,
+          token_type?: string | null,
+          stripe_publishable_key?: string | null,
+          stripe_user_id?: number | string | null,
+          scope?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  autoPayments?: {
+    policy?: JsonValue[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receptionistsService full type">
+
+```text
+{
+  receptionDesk?: {
+    ittt?: JsonValue[] | null
+  } | null,
+  screening?: {
+    checklist?: JsonValue[] | null
+  } | null,
+  contactPersonUserId?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDetails
+
+`listings.updateDetails`
+
+Change what a listing says about itself: title, nickname, rooms, times, tags, notes and descriptions. Only the fields you send change, and a list you send replaces the old one.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.listings.updateDetails({
+	id: '5fa02fa358d2db673e17bc2d',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Listing ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags?: string[],
+  nickname?: string,
+  publicDescription?: {
+    summary?: string,
+    space?: string,
+    access?: string,
+    interactionWithGuests?: string,
+    neighborhood?: string,
+    transit?: string,
+    notes?: string,
+    houseRules?: string
+  },
+  hostName?: string,
+  houseManual?: string,
+  parkingInstructions?: string,
+  trashCollectedOn?: string,
+  wifiName?: string,
+  wifiPassword?: string,
+  cleaning?: {
+    defaultCleaningTime?: string,
+    instructions?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `integrations` | `object[] \| null` | No | — |
+| `isVirtual` | `boolean \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `isListed` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `propertyType` | `string \| null` | No | — |
+| `roomType` | `string \| null` | No | — |
+| `bedType` | `string \| null` | No | — |
+| `accommodates` | `number \| string \| null` | No | — |
+| `bedrooms` | `number \| string \| null` | No | — |
+| `areaSquareFeet` | `number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `publishedAddress` | `object \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `defaultCheckInTime` | `string \| null` | No | — |
+| `defaultCheckOutTime` | `string \| null` | No | — |
+| `checkInInstructions` | `object \| null` | No | — |
+| `cleaning` | `object \| null` | No | — |
+| `cleaningStatus` | `object \| null` | No | — |
+| `picture` | `object \| null` | No | — |
+| `pictures` | `object[] \| null` | No | — |
+| `amenities` | `string[] \| null` | No | — |
+| `amenitiesNotIncluded` | `string[] \| null` | No | — |
+| `terms` | `object \| null` | No | — |
+| `prices` | `object \| null` | No | — |
+| `netIncomeFormula` | `string \| null` | No | — |
+| `commissionFormula` | `string \| null` | No | — |
+| `commissionTaxPrecentage` | `string \| null` | No | — |
+| `pms` | `object \| null` | No | — |
+| `receptionistsService` | `object \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `customFields` | `JsonValue \| null` | No | — |
+| `calendarRules` | `JsonValue \| null` | No | — |
+| `publicDescription` | `JsonValue \| null` | No | — |
+| `privateDescription` | `JsonValue \| null` | No | — |
+| `markups` | `JsonValue \| null` | No | — |
+| `isTest` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  _id?: number | string | null,
+  airbnb2?: {
+    forwardEmails?: {
+      all?: boolean | null,
+      emails?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    ignored?: {
+      reservations?: JsonValue[] | null,
+      listings?: JsonValue[] | null
+    } | null,
+    emailsFromSupport?: JsonValue[] | null
+  } | null,
+  forwardEmails?: {
+    all?: boolean | null,
+    emails?: string[] | null
+  } | null,
+  active?: boolean | null,
+  platform?: string | null,
+  listings?: JsonValue[] | null,
+  complexes?: JsonValue[] | null,
+  nickname?: string | null,
+  channelId?: number | string | null,
+  activatedAt?: string | null,
+  disconnectedAt?: string | null,
+  proxyEmail?: string | null,
+  incomingEmail?: string | null,
+  externalAccountId?: number | string | null,
+  id?: number | string | null,
+  companyName?: string | null,
+  fetchRequests?: {
+    fetchAllListings?: boolean | null,
+    externalListingIds?: string[] | null,
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    finishedTime?: string | null
+  }[] | null,
+  status?: string | null,
+  migration?: {
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    finishedTime?: string | null,
+    steps?: JsonValue[] | null,
+    discrepancyStepExecuted?: boolean | null,
+    discrepancyResolution?: string | null,
+    listingQuantityDiscrepancyStepExecuted?: boolean | null,
+    error?: {
+      at?: string | null,
+      code?: string | null,
+      message?: string | null,
+      raw?: JsonValue | null
+    } | null,
+    notes?: string | null,
+    isRollingBack?: boolean | null
+  } | null,
+  userId?: number | string | null,
+  accountId?: number | string | null,
+  tripAdvisor?: JsonValue | null,
+  homeaway2?: JsonValue | null,
+  bookingCom?: {
+    legalEntityId?: number | string | null
+  } | null,
+  createdAt?: string | null,
+  missingStep?: string | null,
+  steps?: {
+    type?: string | null,
+    status?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null
+  }[] | null,
+  threadIdsMigrated?: boolean | null,
+  isDeleted?: boolean | null,
+  deletedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  full?: string | null,
+  lng?: number | string | null,
+  lat?: number | string | null,
+  street?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishedAddress full type">
+
+```text
+{
+  full?: string | null,
+  lng?: number | string | null,
+  lat?: number | string | null,
+  street?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkInInstructions full type">
+
+```text
+{
+  primaryCheckIn?: string | null,
+  alternativeCheckIn?: string | null,
+  notes?: string | null,
+  pictureUrl?: string | null,
+  pictureUrls?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleaning full type">
+
+```text
+{
+  defaultCleaningTime?: string | null,
+  instructions?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleaningStatus full type">
+
+```text
+{
+  value?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="picture full type">
+
+```text
+{
+  regular?: string | null,
+  thumbnail?: string | null,
+  large?: string | null,
+  caption?: string | null,
+  height?: number | string | null,
+  original?: string | null,
+  size?: number | string | null,
+  width?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pictures full type">
+
+```text
+{
+  regular?: string | null,
+  thumbnail?: string | null,
+  large?: string | null,
+  caption?: string | null,
+  height?: number | string | null,
+  original?: string | null,
+  size?: number | string | null,
+  width?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="terms full type">
+
+```text
+{
+  minNights?: number | string | null,
+  maxNights?: number | string | null,
+  cancellation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  guestsIncludedInRegularFee?: number | string | null,
+  extraPersonFee?: number | string | null,
+  basePrice?: number | string | null,
+  basePriceUSD?: number | string | null,
+  monthlyPriceFactor?: number | string | null,
+  weeklyPriceFactor?: number | string | null,
+  weekendBasePrice?: number | string | null,
+  securityDepositFee?: number | string | null,
+  currency?: string | null,
+  cleaningFee?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pms full type">
+
+```text
+{
+  active?: boolean | null,
+  automation?: {
+    autoList?: {
+      active?: boolean | null,
+      config?: string[] | null
+    } | null
+  } | null,
+  inbox?: {
+    customSignature?: string | null
+  } | null,
+  cleaningStatus?: {
+    value?: string | null,
+    updatedAt?: string | null
+  } | null,
+  paymentProcessing?: {
+    active?: boolean | null,
+    paymentProviders?: {
+      stripe?: {
+        active?: boolean | null,
+        status?: string | null,
+        accountName?: string | null,
+        defaultCurrency?: string | null,
+        syncedAt?: string | null,
+        payload?: {
+          id?: number | string | null,
+          livemode?: boolean | null,
+          token_type?: string | null,
+          stripe_publishable_key?: string | null,
+          stripe_user_id?: number | string | null,
+          scope?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  autoPayments?: {
+    policy?: JsonValue[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receptionistsService full type">
+
+```text
+{
+  receptionDesk?: {
+    ittt?: JsonValue[] | null
+  } | null,
+  screening?: {
+    checklist?: JsonValue[] | null
+  } | null,
+  contactPersonUserId?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

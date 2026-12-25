@@ -1,0 +1,1781 @@
+---
+title: "Guesty API: Payments"
+sidebarTitle: "Payments"
+description: "Guesty API reference for Payments: 9 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`payments.cancel`
+
+Cancels a payment in status PENDING or PENDING_AUTH, or a succeeded recorded payment. A payment that already has refunds cannot be cancelled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.payments.cancel({ paymentId: '64ad4e764c9a5d00328e79fe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `number \| string` | Yes | Guesty payment id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `paymentMethodId` | `number \| string \| null` | No | — |
+| `paymentMethodStatus` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `isAuthorizationHold` | `boolean \| null` | No | — |
+| `isSecurityDeposit` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `shouldBePaidAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `cancelledAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `receiptId` | `number \| string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `processorError` | `object \| null` | No | — |
+| `authenticationRequiredData` | `object \| null` | No | — |
+| `captureAuthorizationHold` | `object \| null` | No | — |
+| `releaseAuthorizationHold` | `object \| null` | No | — |
+| `authorizationHoldCaptures` | `object[] \| null` | No | — |
+| `refunds` | `object[] \| null` | No | — |
+| `chargebacksData` | `object \| null` | No | — |
+| `attempts` | `object[] \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `isInstantCharge` | `boolean \| null` | No | — |
+| `payoutId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processorError full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authenticationRequiredData full type">
+
+```text
+{
+  lastAuthMsgSentDate?: string | null,
+  authenticationUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captureAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="releaseAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationHoldCaptures full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  note?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  refundedAt?: string | null,
+  note?: string | null,
+  paymentMethodId?: number | string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chargebacksData full type">
+
+```text
+{
+  chargebackPaymentMethodId?: number | string | null,
+  chargebacks?: {
+    _id?: number | string | null,
+    amount?: number | string | null,
+    type?: string | null,
+    chargebackAt?: string | null,
+    createdAt?: string | null,
+    source?: string | null,
+    reason?: string | null,
+    reasonCode?: string | null,
+    reasonDescription?: string | null,
+    note?: string | null,
+    caseId?: number | string | null,
+    transactionId?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  _id?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  error?: string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## capture
+
+`payments.capture`
+
+Captures funds from an authorization hold and returns the new capture payment. The hold and the other reservation payments are available from GET /payments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.payments.capture({
+	paymentId: '64ad4e764c9a5d00328e79fe',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `number \| string` | Yes | Guesty payment id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount?: number,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `paymentMethodId` | `number \| string \| null` | No | — |
+| `paymentMethodStatus` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `isAuthorizationHold` | `boolean \| null` | No | — |
+| `isSecurityDeposit` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `shouldBePaidAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `cancelledAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `receiptId` | `number \| string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `processorError` | `object \| null` | No | — |
+| `authenticationRequiredData` | `object \| null` | No | — |
+| `captureAuthorizationHold` | `object \| null` | No | — |
+| `releaseAuthorizationHold` | `object \| null` | No | — |
+| `authorizationHoldCaptures` | `object[] \| null` | No | — |
+| `refunds` | `object[] \| null` | No | — |
+| `chargebacksData` | `object \| null` | No | — |
+| `attempts` | `object[] \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `isInstantCharge` | `boolean \| null` | No | — |
+| `payoutId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processorError full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authenticationRequiredData full type">
+
+```text
+{
+  lastAuthMsgSentDate?: string | null,
+  authenticationUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captureAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="releaseAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationHoldCaptures full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  note?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  refundedAt?: string | null,
+  note?: string | null,
+  paymentMethodId?: number | string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chargebacksData full type">
+
+```text
+{
+  chargebackPaymentMethodId?: number | string | null,
+  chargebacks?: {
+    _id?: number | string | null,
+    amount?: number | string | null,
+    type?: string | null,
+    chargebackAt?: string | null,
+    createdAt?: string | null,
+    source?: string | null,
+    reason?: string | null,
+    reasonCode?: string | null,
+    reasonDescription?: string | null,
+    note?: string | null,
+    caseId?: number | string | null,
+    transactionId?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  _id?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  error?: string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## charge
+
+`payments.charge`
+
+Charges a payment now. The payment must be PENDING (including one scheduled for later) or FAILED. Recorded payments are not charged here. A provider decline returns 200 with status FAILED. When the provider requires guest authentication, the call returns 200 with status PENDING_AUTH.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.payments.charge({ paymentId: '64ad4e764c9a5d00328e79fe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `number \| string` | Yes | Guesty payment id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `paymentMethodId` | `number \| string \| null` | No | — |
+| `paymentMethodStatus` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `isAuthorizationHold` | `boolean \| null` | No | — |
+| `isSecurityDeposit` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `shouldBePaidAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `cancelledAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `receiptId` | `number \| string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `processorError` | `object \| null` | No | — |
+| `authenticationRequiredData` | `object \| null` | No | — |
+| `captureAuthorizationHold` | `object \| null` | No | — |
+| `releaseAuthorizationHold` | `object \| null` | No | — |
+| `authorizationHoldCaptures` | `object[] \| null` | No | — |
+| `refunds` | `object[] \| null` | No | — |
+| `chargebacksData` | `object \| null` | No | — |
+| `attempts` | `object[] \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `isInstantCharge` | `boolean \| null` | No | — |
+| `payoutId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processorError full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authenticationRequiredData full type">
+
+```text
+{
+  lastAuthMsgSentDate?: string | null,
+  authenticationUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captureAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="releaseAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationHoldCaptures full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  note?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  refundedAt?: string | null,
+  note?: string | null,
+  paymentMethodId?: number | string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chargebacksData full type">
+
+```text
+{
+  chargebackPaymentMethodId?: number | string | null,
+  chargebacks?: {
+    _id?: number | string | null,
+    amount?: number | string | null,
+    type?: string | null,
+    chargebackAt?: string | null,
+    createdAt?: string | null,
+    source?: string | null,
+    reason?: string | null,
+    reasonCode?: string | null,
+    reasonDescription?: string | null,
+    note?: string | null,
+    caseId?: number | string | null,
+    transactionId?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  _id?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  error?: string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`payments.create`
+
+Creates a payment on a reservation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.payments.create({
+	body: { reservationId: '6213b03e7f0ba50032296f4a', paymentMethodId: '5f92cbf10cf217478ba93561', amount: 150 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reservationId: number | string,
+  paymentMethodId: number | string,
+  amount: number,
+  shouldBePaidAt?: string,
+  isAuthorizationHold?: boolean,
+  isSecurityDeposit?: boolean,
+  releaseAuthorizationHold?: {
+    shouldTriggerAt: string
+  },
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `paymentMethodId` | `number \| string \| null` | No | — |
+| `paymentMethodStatus` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `isAuthorizationHold` | `boolean \| null` | No | — |
+| `isSecurityDeposit` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `shouldBePaidAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `cancelledAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `receiptId` | `number \| string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `processorError` | `object \| null` | No | — |
+| `authenticationRequiredData` | `object \| null` | No | — |
+| `captureAuthorizationHold` | `object \| null` | No | — |
+| `releaseAuthorizationHold` | `object \| null` | No | — |
+| `authorizationHoldCaptures` | `object[] \| null` | No | — |
+| `refunds` | `object[] \| null` | No | — |
+| `chargebacksData` | `object \| null` | No | — |
+| `attempts` | `object[] \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `isInstantCharge` | `boolean \| null` | No | — |
+| `payoutId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processorError full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authenticationRequiredData full type">
+
+```text
+{
+  lastAuthMsgSentDate?: string | null,
+  authenticationUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captureAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="releaseAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationHoldCaptures full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  note?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  refundedAt?: string | null,
+  note?: string | null,
+  paymentMethodId?: number | string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chargebacksData full type">
+
+```text
+{
+  chargebackPaymentMethodId?: number | string | null,
+  chargebacks?: {
+    _id?: number | string | null,
+    amount?: number | string | null,
+    type?: string | null,
+    chargebackAt?: string | null,
+    createdAt?: string | null,
+    source?: string | null,
+    reason?: string | null,
+    reasonCode?: string | null,
+    reasonDescription?: string | null,
+    note?: string | null,
+    caseId?: number | string | null,
+    transactionId?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  _id?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  error?: string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payments.get`
+
+Returns a single payment by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.payments.get({ paymentId: '64ad4e764c9a5d00328e79fe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `number \| string` | Yes | Guesty payment id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `paymentMethodId` | `number \| string \| null` | No | — |
+| `paymentMethodStatus` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `isAuthorizationHold` | `boolean \| null` | No | — |
+| `isSecurityDeposit` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `shouldBePaidAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `cancelledAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `receiptId` | `number \| string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `processorError` | `object \| null` | No | — |
+| `authenticationRequiredData` | `object \| null` | No | — |
+| `captureAuthorizationHold` | `object \| null` | No | — |
+| `releaseAuthorizationHold` | `object \| null` | No | — |
+| `authorizationHoldCaptures` | `object[] \| null` | No | — |
+| `refunds` | `object[] \| null` | No | — |
+| `chargebacksData` | `object \| null` | No | — |
+| `attempts` | `object[] \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `isInstantCharge` | `boolean \| null` | No | — |
+| `payoutId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processorError full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authenticationRequiredData full type">
+
+```text
+{
+  lastAuthMsgSentDate?: string | null,
+  authenticationUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captureAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="releaseAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationHoldCaptures full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  note?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  refundedAt?: string | null,
+  note?: string | null,
+  paymentMethodId?: number | string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chargebacksData full type">
+
+```text
+{
+  chargebackPaymentMethodId?: number | string | null,
+  chargebacks?: {
+    _id?: number | string | null,
+    amount?: number | string | null,
+    type?: string | null,
+    chargebackAt?: string | null,
+    createdAt?: string | null,
+    source?: string | null,
+    reason?: string | null,
+    reasonCode?: string | null,
+    reasonDescription?: string | null,
+    note?: string | null,
+    caseId?: number | string | null,
+    transactionId?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  _id?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  error?: string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+Returns every payment on the given reservation, including authorization holds and their capture payments, plus reservation payment summary fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.payments.list({ reservationId: '6213b03e7f0ba50032296f4a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | Guesty reservation id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[] \| null` | No | — |
+| `balanceDue` | `number \| string \| null` | No | — |
+| `paymentsDue` | `number \| string \| null` | No | — |
+| `totalPaid` | `number \| string \| null` | No | — |
+| `totalRefunded` | `number \| string \| null` | No | — |
+| `totalPaymentFees` | `number \| string \| null` | No | — |
+| `isFullyPaid` | `boolean \| null` | No | — |
+| `isTouchedPayments` | `boolean \| null` | No | — |
+| `invalidCreditCard` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `hostPayout` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  _id?: number | string | null,
+  reservationId?: number | string | null,
+  accountId?: number | string | null,
+  paymentMethodId?: number | string | null,
+  paymentMethodStatus?: string | null,
+  status?: string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  isAuthorizationHold?: boolean | null,
+  isSecurityDeposit?: boolean | null,
+  type?: string | null,
+  confirmationCode?: string | null,
+  shouldBePaidAt?: string | null,
+  paidAt?: string | null,
+  cancelledAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  note?: string | null,
+  receiptId?: number | string | null,
+  createdBy?: string | null,
+  error?: string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  authenticationRequiredData?: {
+    lastAuthMsgSentDate?: string | null,
+    authenticationUrl?: string | null
+  } | null,
+  captureAuthorizationHold?: {
+    amount?: number | string | null,
+    status?: string | null,
+    shouldTriggerAt?: string | null,
+    cancelledAt?: string | null,
+    note?: string | null
+  } | null,
+  releaseAuthorizationHold?: {
+    amount?: number | string | null,
+    status?: string | null,
+    shouldTriggerAt?: string | null,
+    cancelledAt?: string | null,
+    note?: string | null
+  } | null,
+  authorizationHoldCaptures?: {
+    _id?: number | string | null,
+    amount?: number | string | null,
+    status?: string | null,
+    createdAt?: string | null,
+    note?: string | null
+  }[] | null,
+  refunds?: {
+    _id?: number | string | null,
+    amount?: number | string | null,
+    status?: string | null,
+    createdAt?: string | null,
+    refundedAt?: string | null,
+    note?: string | null,
+    paymentMethodId?: number | string | null,
+    processorError?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  chargebacksData?: {
+    chargebackPaymentMethodId?: number | string | null,
+    chargebacks?: {
+      _id?: number | string | null,
+      amount?: number | string | null,
+      type?: string | null,
+      chargebackAt?: string | null,
+      createdAt?: string | null,
+      source?: string | null,
+      reason?: string | null,
+      reasonCode?: string | null,
+      reasonDescription?: string | null,
+      note?: string | null,
+      caseId?: number | string | null,
+      transactionId?: number | string | null
+    }[] | null
+  } | null,
+  attempts?: {
+    _id?: number | string | null,
+    status?: string | null,
+    createdAt?: string | null,
+    error?: string | null,
+    processorError?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  fees?: {
+    _id?: number | string | null,
+    amount?: number | string | null
+  }[] | null,
+  isInstantCharge?: boolean | null,
+  payoutId?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invalidCreditCard full type">
+
+```text
+{
+  at?: JsonValue | string | null,
+  brand?: string | null,
+  last4?: string | null,
+  error?: string | null,
+  processorError?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recordChargeback
+
+`payments.recordChargeback`
+
+Records a chargeback on a succeeded processor payment and returns that payment. Pending payments on the same reservation that used this payment method are detached. Recorded payments are not supported.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.payments.recordChargeback({
+	paymentId: '64ad4e764c9a5d00328e79fe',
+	body: { amount: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `number \| string` | Yes | Guesty payment id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  chargebackAt?: string,
+  reason?: string,
+  note?: string,
+  caseId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `paymentMethodId` | `number \| string \| null` | No | — |
+| `paymentMethodStatus` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `isAuthorizationHold` | `boolean \| null` | No | — |
+| `isSecurityDeposit` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `shouldBePaidAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `cancelledAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `receiptId` | `number \| string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `processorError` | `object \| null` | No | — |
+| `authenticationRequiredData` | `object \| null` | No | — |
+| `captureAuthorizationHold` | `object \| null` | No | — |
+| `releaseAuthorizationHold` | `object \| null` | No | — |
+| `authorizationHoldCaptures` | `object[] \| null` | No | — |
+| `refunds` | `object[] \| null` | No | — |
+| `chargebacksData` | `object \| null` | No | — |
+| `attempts` | `object[] \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `isInstantCharge` | `boolean \| null` | No | — |
+| `payoutId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processorError full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authenticationRequiredData full type">
+
+```text
+{
+  lastAuthMsgSentDate?: string | null,
+  authenticationUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captureAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="releaseAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationHoldCaptures full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  note?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  refundedAt?: string | null,
+  note?: string | null,
+  paymentMethodId?: number | string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chargebacksData full type">
+
+```text
+{
+  chargebackPaymentMethodId?: number | string | null,
+  chargebacks?: {
+    _id?: number | string | null,
+    amount?: number | string | null,
+    type?: string | null,
+    chargebackAt?: string | null,
+    createdAt?: string | null,
+    source?: string | null,
+    reason?: string | null,
+    reasonCode?: string | null,
+    reasonDescription?: string | null,
+    note?: string | null,
+    caseId?: number | string | null,
+    transactionId?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  _id?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  error?: string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`payments.refund`
+
+Refunds a succeeded processor payment in full or in part. Returns the payment with the refund included in refunds. The refund can still be PROCESSING until the provider settles it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.payments.refund({
+	paymentId: '64ad4e764c9a5d00328e79fe',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `number \| string` | Yes | Guesty payment id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount?: number,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `paymentMethodId` | `number \| string \| null` | No | — |
+| `paymentMethodStatus` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `isAuthorizationHold` | `boolean \| null` | No | — |
+| `isSecurityDeposit` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `shouldBePaidAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `cancelledAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `receiptId` | `number \| string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `processorError` | `object \| null` | No | — |
+| `authenticationRequiredData` | `object \| null` | No | — |
+| `captureAuthorizationHold` | `object \| null` | No | — |
+| `releaseAuthorizationHold` | `object \| null` | No | — |
+| `authorizationHoldCaptures` | `object[] \| null` | No | — |
+| `refunds` | `object[] \| null` | No | — |
+| `chargebacksData` | `object \| null` | No | — |
+| `attempts` | `object[] \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `isInstantCharge` | `boolean \| null` | No | — |
+| `payoutId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processorError full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authenticationRequiredData full type">
+
+```text
+{
+  lastAuthMsgSentDate?: string | null,
+  authenticationUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captureAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="releaseAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationHoldCaptures full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  note?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  refundedAt?: string | null,
+  note?: string | null,
+  paymentMethodId?: number | string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chargebacksData full type">
+
+```text
+{
+  chargebackPaymentMethodId?: number | string | null,
+  chargebacks?: {
+    _id?: number | string | null,
+    amount?: number | string | null,
+    type?: string | null,
+    chargebackAt?: string | null,
+    createdAt?: string | null,
+    source?: string | null,
+    reason?: string | null,
+    reasonCode?: string | null,
+    reasonDescription?: string | null,
+    note?: string | null,
+    caseId?: number | string | null,
+    transactionId?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  _id?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  error?: string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payments.update`
+
+Updates amount, paymentMethodId, shouldBePaidAt, or note on a processor payment. Recorded payments must use PATCH /payments/&#123;paymentId&#125;/record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.payments.update({
+	paymentId: '64ad4e764c9a5d00328e79fe',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `number \| string` | Yes | Guesty payment id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  paymentMethodId?: number | string,
+  amount?: number,
+  shouldBePaidAt?: string,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `paymentMethodId` | `number \| string \| null` | No | — |
+| `paymentMethodStatus` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `isAuthorizationHold` | `boolean \| null` | No | — |
+| `isSecurityDeposit` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `shouldBePaidAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `cancelledAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `receiptId` | `number \| string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `processorError` | `object \| null` | No | — |
+| `authenticationRequiredData` | `object \| null` | No | — |
+| `captureAuthorizationHold` | `object \| null` | No | — |
+| `releaseAuthorizationHold` | `object \| null` | No | — |
+| `authorizationHoldCaptures` | `object[] \| null` | No | — |
+| `refunds` | `object[] \| null` | No | — |
+| `chargebacksData` | `object \| null` | No | — |
+| `attempts` | `object[] \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `isInstantCharge` | `boolean \| null` | No | — |
+| `payoutId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processorError full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authenticationRequiredData full type">
+
+```text
+{
+  lastAuthMsgSentDate?: string | null,
+  authenticationUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captureAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="releaseAuthorizationHold full type">
+
+```text
+{
+  amount?: number | string | null,
+  status?: string | null,
+  shouldTriggerAt?: string | null,
+  cancelledAt?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationHoldCaptures full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  note?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  refundedAt?: string | null,
+  note?: string | null,
+  paymentMethodId?: number | string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chargebacksData full type">
+
+```text
+{
+  chargebackPaymentMethodId?: number | string | null,
+  chargebacks?: {
+    _id?: number | string | null,
+    amount?: number | string | null,
+    type?: string | null,
+    chargebackAt?: string | null,
+    createdAt?: string | null,
+    source?: string | null,
+    reason?: string | null,
+    reasonCode?: string | null,
+    reasonDescription?: string | null,
+    note?: string | null,
+    caseId?: number | string | null,
+    transactionId?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  _id?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  error?: string | null,
+  processorError?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  _id?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
