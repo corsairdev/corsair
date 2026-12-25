@@ -1,0 +1,195 @@
+---
+title: "RCSB Protein Data Bank API: Search"
+sidebarTitle: "Search"
+description: "RCSB Protein Data Bank API reference for Search: 4 `rcsbpdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RCSB Protein Data Bank API reference](/plugins/rcsbpdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attributes
+
+`search.attributes`
+
+List every attribute that can be searched, as a JSON schema with descriptions and the operators each one takes. The reply is large, so filter it in the script.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.search.attributes({ kind: 'chemical' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `structure \| chemical \| unreleased` | No | Attributes of structures, of small molecules, or of unreleased entries. Defaults to "structure". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `properties` | `Record<string, any>` | Yes | — |
+
+
+
+---
+
+## query
+
+`search.query`
+
+Run any query of the RCSB search API, for what the other searches lack: nested groups, facets, grouping and counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.search.query({
+	query: {
+		type: 'terminal',
+		service: 'text',
+		parameters: { attribute: 'exptl.method', operator: 'exact_match', value: 'ELECTRON MICROSCOPY' },
+	},
+	return_type: 'entry',
+	request_options: { return_counts: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `Record<string, JsonValue>` | No | A terminal or group node, as the search API writes it. Without it every record matches. |
+| `return_type` | `entry \| assembly \| polymer_entity \| non_polymer_entity \| polymer_instance \| mol_definition` | Yes | What each hit is. |
+| `request_options` | `Record<string, JsonValue>` | No | Paging, sorting, facets, group_by or return_counts, as the search API writes them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string \| null` | No | — |
+| `result_type` | `string \| null` | No | — |
+| `total_count` | `number` | Yes | — |
+| `group_by_count` | `number \| null` | No | — |
+| `result_set` | `object[] \| null` | No | — |
+| `group_set` | `any[] \| null` | No | — |
+| `facets` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result_set full type">
+
+```text
+(string | {
+  identifier: string,
+  score?: number | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggest
+
+`search.suggest`
+
+Complete the start of a word with terms that are in the archive, grouped by attribute. Matches are marked with &lt;em&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.search.suggest({ text: 'hemog', size: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The first letters. |
+| `size` | `number` | No | How many terms for each attribute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `took` | `number \| null` | No | — |
+| `suggestions` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+Record<string, {
+  text: string,
+  score?: number | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unreleased
+
+`search.unreleased`
+
+Search structures that are deposited but not public yet, by the words of their title.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.search.unreleased({ title: 'kinase', rows: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Words of the title. |
+| `start` | `number` | No | How many hits to skip. |
+| `rows` | `number` | No | How many hits to return, up to 10000. The default is 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string \| null` | No | — |
+| `result_type` | `string \| null` | No | — |
+| `total_count` | `number` | Yes | — |
+| `group_by_count` | `number \| null` | No | — |
+| `result_set` | `object[] \| null` | No | — |
+| `group_set` | `any[] \| null` | No | — |
+| `facets` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result_set full type">
+
+```text
+(string | {
+  identifier: string,
+  score?: number | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

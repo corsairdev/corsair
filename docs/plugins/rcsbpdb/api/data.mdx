@@ -1,0 +1,79 @@
+---
+title: "RCSB Protein Data Bank API: Data"
+sidebarTitle: "Data"
+description: "RCSB Protein Data Bank API reference for Data: 2 `rcsbpdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RCSB Protein Data Bank API reference](/plugins/rcsbpdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`data.query`
+
+Read many records in one call with GraphQL, and only the fields you name. Good for the IDs a search returned. The API only reads.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.data.query({
+	query: 'query ($ids: [String!]!) { entries(entry_ids: $ids) { rcsb_id struct { title } rcsb_entry_info { resolution_combined } } }',
+	variables: {
+		ids: ['4HHB', '1CBS'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | A GraphQL query, such as &#123; entries(entry_ids: ["4HHB"]) &#123; rcsb_id struct &#123; title &#125; &#125; &#125;. |
+| `variables` | `Record<string, JsonValue>` | No | Values for the variables of the query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any> \| null` | Yes | — |
+
+
+
+---
+
+## schema
+
+`data.schema`
+
+Read the JSON schema of one kind of record, with a description of every field.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.data.schema({ record: 'pubmed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `entry \| polymer_entity \| polymer_entity_instance \| nonpolymer_entity \| nonpolymer_entity_instance \| branched_entity \| branched_entity_instance \| assembly \| chem_comp \| uniprot \| pubmed \| drugbank` | Yes | The kind of record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `properties` | `Record<string, any>` | Yes | — |
+
+
+
+---
+

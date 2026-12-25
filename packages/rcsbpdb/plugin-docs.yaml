@@ -1,0 +1,94 @@
+displayName: "RCSB Protein Data Bank"
+domain: rcsb.org
+category: publicdata
+description: "Search the Protein Data Bank by text, sequence, 3D shape or ligand, read structures, proteins and small molecules, and download their files."
+credentialFree: true
+readmeAuthLine: "Public access. No credentials are required."
+overviewNote: |
+  The [Protein Data Bank](https://www.rcsb.org/) holds more than 250,000 structures of proteins, DNA, RNA and their ligands. The plugin covers the RCSB [Search API](https://search.rcsb.org/), [Data API](https://data.rcsb.org/) and file downloads. No account or key is needed.
+
+  A search returns IDs with a score, not records. Pass those IDs to `data.query` to read many at once with only the fields you name, or to `entries.get`, `proteins.get` and `ligands.get` for one full record. The parts of an entry have their own numbers: `4HHB_1` is protein 1 of entry 4HHB, `4HHB-1` its assembly 1 and `4HHB.A` its chain A. `entries.get` lists them all.
+
+  `structures.search` takes plain words, filters on single attributes, or both. `search.attributes` lists the attribute names. Searches cover experimental structures. Set `include_computed_models` to add computed ones such as AlphaFold.
+
+  Coordinate files can be tens of megabytes. They come back as a file that other apps can take.
+
+  PDB data is in the public domain ([CC0](https://www.rcsb.org/pages/usage-policy)). RCSB asks you to credit the authors of a structure and the RCSB PDB where you can. RCSB PDB does not endorse Corsair.
+examples:
+  read:
+    path: structures.search
+    title: "Find sharp hemoglobin structures, newest first"
+    args: {"text": "hemoglobin", "filters": [{"attribute": "rcsb_entry_info.resolution_combined", "operator": "less", "value": 1.5}], "sort_by": "rcsb_accession_info.initial_release_date", "rows": 2}
+apiExamples:
+  structures.search:
+    args: {"text": "hemoglobin", "filters": [{"attribute": "rcsb_entry_info.resolution_combined", "operator": "less", "value": 1.5}], "sort_by": "rcsb_accession_info.initial_release_date", "rows": 2}
+  structures.searchBySequence:
+    args: {"sequence": "VHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAF", "identity": 0.9, "rows": 2}
+  structures.searchByMotif:
+    args: {"pattern": "C-x(2,4)-C-x(3)-[LIVMFYWC]-x(8)-H-x(3,5)-H.", "pattern_type": "prosite", "rows": 2}
+  structures.searchByShape:
+    args: {"entry_id": "4HHB", "assembly_id": "1", "rows": 2}
+  structures.searchByResidues:
+    args: {"entry_id": "2MNR", "residues": [{"label_asym_id": "A", "label_seq_id": 162}, {"label_asym_id": "A", "label_seq_id": 193}, {"label_asym_id": "A", "label_seq_id": 219}], "rows": 2}
+  ligands.searchByStructure:
+    args: {"descriptor": "CC(=O)Oc1ccccc1C(=O)O", "match": "graph-exact", "rows": 2}
+  ligands.searchByFormula:
+    args: {"formula": "C9H8O4", "rows": 2}
+  search.query:
+    args: {"query": {"type": "terminal", "service": "text", "parameters": {"attribute": "exptl.method", "operator": "exact_match", "value": "ELECTRON MICROSCOPY"}}, "return_type": "entry", "request_options": {"return_counts": true}}
+  search.unreleased:
+    args: {"title": "kinase", "rows": 2}
+  search.suggest:
+    args: {"text": "hemog", "size": 3}
+  search.attributes:
+    args: {"kind": "chemical"}
+  entries.get:
+    args: {"entry_id": "4HHB"}
+  entries.getCitation:
+    args: {"entry_id": "4HHB"}
+  proteins.get:
+    args: {"entry_id": "4HHB", "entity_id": "1"}
+  proteins.getUniprot:
+    args: {"entry_id": "4HHB", "entity_id": "1"}
+  chains.get:
+    args: {"entry_id": "4HHB", "asym_id": "A"}
+  assemblies.get:
+    args: {"entry_id": "4HHB", "assembly_id": "1"}
+  assemblies.getInterface:
+    args: {"entry_id": "4HHB", "assembly_id": "1", "interface_id": "1"}
+  ligands.get:
+    args: {"comp_id": "AIN"}
+  ligands.getDrugbank:
+    args: {"comp_id": "AIN"}
+  ligands.getInEntry:
+    args: {"entry_id": "4HHB", "entity_id": "3"}
+  ligands.getCopy:
+    args: {"entry_id": "4HHB", "asym_id": "E"}
+  glycans.getCopy:
+    args: {"entry_id": "5FMB", "asym_id": "C"}
+  groups.getEntries:
+    args: {"group_id": "G_1002011"}
+  groups.getProteins:
+    args: {"group_id": "P69905"}
+  groups.getMethod:
+    args: {"group_provenance_id": "provenance_sequence_identity"}
+  holdings.status:
+    args: {"ids": ["4HHB", "1CBS"]}
+  holdings.getStatus:
+    args: {"entry_id": "4HHB"}
+  holdings.getUnreleased:
+    args: {"entry_id": "3EAL"}
+  holdings.getRemoved:
+    args: {"entry_id": "1ACE"}
+  holdings.listIds:
+    args: {"kind": "removed_entries"}
+  data.schema:
+    args: {"record": "pubmed"}
+  data.query:
+    args: {"query": "query ($ids: [String!]!) { entries(entry_ids: $ids) { rcsb_id struct { title } rcsb_entry_info { resolution_combined } } }", "variables": {"ids": ["4HHB", "1CBS"]}}
+  files.getStructure:
+    args: {"entry_id": "1CBS"}
+  files.getSequences:
+    args: {"entry_id": "4HHB"}
+  files.getLigand:
+    args: {"comp_id": "HEM"}

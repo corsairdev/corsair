@@ -1,0 +1,575 @@
+---
+title: "RCSB Protein Data Bank API: Ligands"
+sidebarTitle: "Ligands"
+description: "RCSB Protein Data Bank API reference for Ligands: 6 `rcsbpdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RCSB Protein Data Bank API reference](/plugins/rcsbpdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ligands.get`
+
+Read one small molecule or building block by its code: name, formula, weight, SMILES, InChI, synonyms and drug targets.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.ligands.get({ comp_id: 'AIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comp_id` | `string` | Yes | Ligand code, such as HEM, ATP or AIN. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chem_comp` | `object \| null` | No | — |
+| `rcsb_chem_comp_annotation` | `object[] \| null` | No | — |
+| `rcsb_chem_comp_descriptor` | `object \| null` | No | — |
+| `rcsb_chem_comp_info` | `object \| null` | No | — |
+| `rcsb_chem_comp_related` | `object[] \| null` | No | — |
+| `rcsb_chem_comp_synonyms` | `object[] \| null` | No | — |
+| `rcsb_chem_comp_target` | `object[] \| null` | No | — |
+| `rcsb_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chem_comp full type">
+
+```text
+{
+  formula?: string | null,
+  formula_weight?: number | null,
+  id?: string | null,
+  mon_nstd_parent_comp_id?: string[] | null,
+  name?: string | null,
+  one_letter_code?: string | null,
+  pdbx_ambiguous_flag?: string | null,
+  pdbx_comp_type?: string | null,
+  pdbx_formal_charge?: number | null,
+  pdbx_initial_date?: string | null,
+  pdbx_modified_date?: string | null,
+  pdbx_pcm?: string | null,
+  pdbx_processing_site?: string | null,
+  pdbx_release_status?: string | null,
+  pdbx_replaced_by?: string | null,
+  pdbx_replaces?: string | null,
+  pdbx_subcomponent_list?: string | null,
+  three_letter_code?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_chem_comp_annotation full type">
+
+```text
+{
+  annotation_id?: string | null,
+  assignment_version?: string | null,
+  description?: string | null,
+  name?: string | null,
+  provenance_source?: string | null,
+  type?: string | null,
+  annotation_lineage?: {
+    depth?: number | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rcsb_chem_comp_descriptor full type">
+
+```text
+{
+  InChI?: string | null,
+  InChIKey?: string | null,
+  SMILES?: string | null,
+  SMILES_stereo?: string | null,
+  comp_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_chem_comp_info full type">
+
+```text
+{
+  atom_count?: number | null,
+  atom_count_chiral?: number | null,
+  atom_count_heavy?: number | null,
+  bond_count?: number | null,
+  bond_count_aromatic?: number | null,
+  comp_id?: string | null,
+  initial_deposition_date?: string | null,
+  initial_release_date?: string | null,
+  release_status?: string | null,
+  revision_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_chem_comp_related full type">
+
+```text
+{
+  comp_id?: string | null,
+  ordinal?: number | null,
+  related_mapping_method?: string | null,
+  resource_accession_code?: string | null,
+  resource_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rcsb_chem_comp_synonyms full type">
+
+```text
+{
+  comp_id?: string | null,
+  name?: string | null,
+  ordinal?: number | null,
+  provenance_source?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rcsb_chem_comp_target full type">
+
+```text
+{
+  comp_id?: string | null,
+  interaction_type?: string | null,
+  name?: string | null,
+  ordinal?: number | null,
+  provenance_source?: string | null,
+  reference_database_accession_code?: string | null,
+  reference_database_name?: string | null,
+  target_actions?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCopy
+
+`ligands.getCopy`
+
+Read one copy of a small molecule in a structure: how well it fits the data and which residues are close.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.ligands.getCopy({ entry_id: '4HHB', asym_id: 'E' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `string` | Yes | PDB ID such as 4HHB, or the ID of a computed model such as AF_AFP69905F1. |
+| `asym_id` | `string` | Yes | Chain letter in the PDB numbering (label_asym_id), such as E. It can differ from the letter the authors use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rcsb_nonpolymer_entity_instance_container_identifiers` | `object \| null` | No | — |
+| `rcsb_nonpolymer_instance_validation_score` | `object[] \| null` | No | — |
+| `rcsb_target_neighbors` | `object[] \| null` | No | — |
+| `struct_asym` | `object \| null` | No | — |
+| `rcsb_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rcsb_nonpolymer_entity_instance_container_identifiers full type">
+
+```text
+{
+  asym_id?: string | null,
+  auth_asym_id?: string | null,
+  auth_seq_id?: string | null,
+  comp_id?: string | null,
+  entity_id?: string | null,
+  entry_id?: string | null,
+  rcsb_id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_nonpolymer_instance_validation_score full type">
+
+```text
+{
+  Q_score?: number | null,
+  RSCC?: number | null,
+  RSR?: number | null,
+  alt_id?: string | null,
+  average_occupancy?: number | null,
+  completeness?: number | null,
+  intermolecular_clashes?: number | null,
+  is_best_instance?: string | null,
+  is_subject_of_investigation?: string | null,
+  is_subject_of_investigation_provenance?: string | null,
+  mogul_angle_outliers?: number | null,
+  mogul_angles_RMSZ?: number | null,
+  mogul_bond_outliers?: number | null,
+  mogul_bonds_RMSZ?: number | null,
+  natoms_eds?: number | null,
+  num_mogul_angles_RMSZ?: number | null,
+  num_mogul_bonds_RMSZ?: number | null,
+  ranking_model_fit?: number | null,
+  ranking_model_geometry?: number | null,
+  score_model_fit?: number | null,
+  score_model_geometry?: number | null,
+  stereo_outliers?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rcsb_target_neighbors full type">
+
+```text
+{
+  alt_id?: string | null,
+  atom_id?: string | null,
+  comp_id?: string | null,
+  distance?: number | null,
+  target_asym_id?: string | null,
+  target_atom_id?: string | null,
+  target_auth_seq_id?: number | null,
+  target_comp_id?: string | null,
+  target_entity_id?: string | null,
+  target_is_bound?: string | null,
+  target_model_id?: number | null,
+  target_seq_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="struct_asym full type">
+
+```text
+{
+  pdbx_PDB_id?: string | null,
+  pdbx_alt_id?: string | null,
+  pdbx_order?: number | null,
+  pdbx_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDrugbank
+
+`ligands.getDrugbank`
+
+Read the DrugBank notes for a small molecule: indication, mechanism, categories and targets.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.ligands.getDrugbank({ comp_id: 'AIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comp_id` | `string` | Yes | Ligand code, such as HEM or AIN. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `drugbank_container_identifiers` | `object \| null` | No | — |
+| `drugbank_info` | `object \| null` | No | — |
+| `drugbank_target` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="drugbank_container_identifiers full type">
+
+```text
+{
+  drugbank_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="drugbank_info full type">
+
+```text
+{
+  affected_organisms?: string[] | null,
+  atc_codes?: string[] | null,
+  brand_names?: string[] | null,
+  cas_number?: string | null,
+  description?: string | null,
+  drug_categories?: string[] | null,
+  drug_groups?: string[] | null,
+  drugbank_id?: string | null,
+  indication?: string | null,
+  mechanism_of_action?: string | null,
+  name?: string | null,
+  pharmacology?: string | null,
+  synonyms?: string[] | null,
+  drug_products?: {
+    approved?: string | null,
+    country?: string | null,
+    ended_marketing_on?: string | null,
+    name?: string | null,
+    source?: string | null,
+    started_marketing_on?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="drugbank_target full type">
+
+```text
+{
+  interaction_type?: string | null,
+  name?: string | null,
+  ordinal?: number | null,
+  organism_common_name?: string | null,
+  reference_database_accession_code?: string | null,
+  reference_database_name?: string | null,
+  seq_one_letter_code?: string | null,
+  target_actions?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInEntry
+
+`ligands.getInEntry`
+
+Read a small molecule as it is in one structure.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.ligands.getInEntry({ entry_id: '4HHB', entity_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `string` | Yes | PDB ID such as 4HHB, or the ID of a computed model such as AF_AFP69905F1. |
+| `entity_id` | `string` | Yes | Number of the entity in the entry, such as 3. entries.get lists them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdbx_entity_nonpoly` | `object \| null` | No | — |
+| `rcsb_nonpolymer_entity` | `object \| null` | No | — |
+| `rcsb_nonpolymer_entity_annotation` | `object[] \| null` | No | — |
+| `rcsb_nonpolymer_entity_container_identifiers` | `object \| null` | No | — |
+| `rcsb_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pdbx_entity_nonpoly full type">
+
+```text
+{
+  comp_id?: string | null,
+  entity_id?: string | null,
+  name?: string | null,
+  rcsb_prd_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_nonpolymer_entity full type">
+
+```text
+{
+  details?: string | null,
+  formula_weight?: number | null,
+  pdbx_description?: string | null,
+  pdbx_number_of_molecules?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_nonpolymer_entity_annotation full type">
+
+```text
+{
+  annotation_id?: string | null,
+  assignment_version?: string | null,
+  comp_id?: string | null,
+  description?: string | null,
+  name?: string | null,
+  provenance_source?: string | null,
+  type?: string | null,
+  annotation_lineage?: {
+    depth?: number | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rcsb_nonpolymer_entity_container_identifiers full type">
+
+```text
+{
+  asym_ids?: string[] | null,
+  auth_asym_ids?: string[] | null,
+  chem_ref_def_id?: string | null,
+  entity_id?: string | null,
+  entry_id?: string | null,
+  nonpolymer_comp_id?: string | null,
+  prd_id?: string | null,
+  rcsb_id: string,
+  reference_chemical_identifiers_provenance_source?: string[] | null,
+  reference_chemical_identifiers_resource_accession?: string[] | null,
+  reference_chemical_identifiers_resource_name?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchByFormula
+
+`ligands.searchByFormula`
+
+Find small molecules by formula. Returns ligand codes for ligands.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.ligands.searchByFormula({ formula: 'C9H8O4', rows: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formula` | `string` | Yes | Molecular formula, such as C9H8O4. |
+| `match_subset` | `boolean` | No | Also find molecules that hold more atoms than the formula. Defaults to false. |
+| `start` | `number` | No | How many hits to skip. |
+| `rows` | `number` | No | How many hits to return, up to 10000. The default is 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string \| null` | No | — |
+| `result_type` | `string \| null` | No | — |
+| `total_count` | `number` | Yes | — |
+| `group_by_count` | `number \| null` | No | — |
+| `result_set` | `object[] \| null` | No | — |
+| `group_set` | `any[] \| null` | No | — |
+| `facets` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result_set full type">
+
+```text
+(string | {
+  identifier: string,
+  score?: number | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchByStructure
+
+`ligands.searchByStructure`
+
+Find small molecules by a SMILES or InChI text. Returns ligand codes such as AIN for ligands.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.ligands.searchByStructure({ descriptor: 'CC(=O)Oc1ccccc1C(=O)O', match: 'graph-exact', rows: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `descriptor` | `string` | Yes | The SMILES or InChI text. |
+| `descriptor_type` | `SMILES \| InChI` | No | The default is SMILES. |
+| `match` | `graph-exact \| graph-strict \| graph-relaxed \| graph-relaxed-stereo \| fingerprint-similarity \| sub-struct-graph-exact \| sub-struct-graph-strict \| sub-struct-graph-relaxed \| sub-struct-graph-relaxed-stereo` | No | How close it has to be: the same molecule (graph), a similar one (fingerprint) or one that holds it (sub-struct). Defaults to "graph-relaxed". |
+| `start` | `number` | No | How many hits to skip. |
+| `rows` | `number` | No | How many hits to return, up to 10000. The default is 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string \| null` | No | — |
+| `result_type` | `string \| null` | No | — |
+| `total_count` | `number` | Yes | — |
+| `group_by_count` | `number \| null` | No | — |
+| `result_set` | `object[] \| null` | No | — |
+| `group_set` | `any[] \| null` | No | — |
+| `facets` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result_set full type">
+
+```text
+(string | {
+  identifier: string,
+  score?: number | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,65 @@
+---
+title: "RCSB Protein Data Bank plugin"
+sidebarTitle: "Overview"
+description: "Search the Protein Data Bank by text, sequence, 3D shape or ligand, read structures, proteins and small molecules, and download their files."
+---
+
+Use **RCSB Protein Data Bank** through Corsair: one client, typed API calls.
+
+The [Protein Data Bank](https://www.rcsb.org/) holds more than 250,000 structures of proteins, DNA, RNA and their ligands. The plugin covers the RCSB [Search API](https://search.rcsb.org/), [Data API](https://data.rcsb.org/) and file downloads. No account or key is needed.
+
+A search returns IDs with a score, not records. Pass those IDs to `data.query` to read many at once with only the fields you name, or to `entries.get`, `proteins.get` and `ligands.get` for one full record. The parts of an entry have their own numbers: `4HHB_1` is protein 1 of entry 4HHB, `4HHB-1` its assembly 1 and `4HHB.A` its chain A. `entries.get` lists them all.
+
+`structures.search` takes plain words, filters on single attributes, or both. `search.attributes` lists the attribute names. Searches cover experimental structures. Set `include_computed_models` to add computed ones such as AlphaFold.
+
+Coordinate files can be tens of megabytes. They come back as a file that other apps can take.
+
+PDB data is in the public domain ([CC0](https://www.rcsb.org/pages/usage-policy)). RCSB asks you to credit the authors of a structure and the RCSB PDB where you can. RCSB PDB does not endorse Corsair.
+
+**What you get:**
+
+- 36 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/rcsbpdb
+```
+
+```ts
+import { createCorsair } from 'corsair';
+import { rcsbpdb } from '@corsair-dev/rcsbpdb';
+
+export const corsair = createCorsair({
+	plugins: [
+		rcsbpdb(),
+	],
+});
+```
+
+## Example API calls
+
+**Find sharp hemoglobin structures, newest first**
+
+```ts
+await corsair.rcsbpdb.api.structures.search({
+	text: 'hemoglobin',
+	filters: [{ attribute: 'rcsb_entry_info.resolution_combined', operator: 'less', value: 1.5 }],
+	sort_by: 'rcsb_accession_info.initial_release_date',
+	rows: 2,
+});
+```
+
+
+See the full list on the [API](/plugins/rcsbpdb/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/rcsbpdb/api">
+    Every `rcsbpdb.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

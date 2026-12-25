@@ -1,0 +1,332 @@
+---
+title: "RCSB Protein Data Bank API: Holdings"
+sidebarTitle: "Holdings"
+description: "RCSB Protein Data Bank API reference for Holdings: 5 `rcsbpdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RCSB Protein Data Bank API reference](/plugins/rcsbpdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRemoved
+
+`holdings.getRemoved`
+
+Read about a structure that was taken out of the archive, with the ID that replaced it.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.holdings.getRemoved({ entry_id: '1ACE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `string` | Yes | PDB ID of a removed structure, such as 1ACE. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rcsb_repository_holdings_insilico_models` | `object \| null` | No | — |
+| `rcsb_repository_holdings_removed` | `object \| null` | No | — |
+| `rcsb_repository_holdings_removed_audit_author` | `object[] \| null` | No | — |
+| `rcsb_repository_holdings_removed_entry_container_identifiers` | `object \| null` | No | — |
+| `rcsb_repository_holdings_superseded` | `object \| null` | No | — |
+| `rcsb_repository_holdings_transferred` | `object \| null` | No | — |
+| `rcsb_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rcsb_repository_holdings_insilico_models full type">
+
+```text
+{
+  audit_authors?: string[] | null,
+  deposit_date?: string | null,
+  id_codes_replaced_by?: string[] | null,
+  release_date?: string | null,
+  remove_date?: string | null,
+  status_code?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_repository_holdings_removed full type">
+
+```text
+{
+  audit_authors?: string[] | null,
+  deposit_date?: string | null,
+  details?: string | null,
+  id_codes_replaced_by?: string[] | null,
+  release_date?: string | null,
+  remove_date?: string | null,
+  repository_content_types?: string[] | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_repository_holdings_removed_audit_author full type">
+
+```text
+{
+  audit_author?: string | null,
+  ordinal_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rcsb_repository_holdings_removed_entry_container_identifiers full type">
+
+```text
+{
+  entry_id?: string | null,
+  rcsb_id: string,
+  update_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_repository_holdings_superseded full type">
+
+```text
+{
+  id_codes_superseded?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_repository_holdings_transferred full type">
+
+```text
+{
+  audit_authors?: string[] | null,
+  deposit_date?: string | null,
+  release_date?: string | null,
+  remote_accession_code?: string | null,
+  remote_repository_name?: string | null,
+  repository_content_types?: string[] | null,
+  status_code?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`holdings.getStatus`
+
+Check whether one PDB ID is current, unreleased or removed. RCSB also answers CURRENT for an ID that never existed, but then without an update_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.holdings.getStatus({ entry_id: '4HHB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `string` | Yes | PDB ID, such as 4HHB. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rcsb_repository_holdings_combined` | `object \| null` | No | — |
+| `rcsb_repository_holdings_combined_entry_container_identifiers` | `object \| null` | No | — |
+| `rcsb_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rcsb_repository_holdings_combined full type">
+
+```text
+{
+  id_code_replaced_by_latest?: string | null,
+  status?: string | null,
+  status_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_repository_holdings_combined_entry_container_identifiers full type">
+
+```text
+{
+  entry_id?: string | null,
+  rcsb_id: string,
+  update_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUnreleased
+
+`holdings.getUnreleased`
+
+Read what is public about a structure that is not released yet: title, authors, status and hold date.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.holdings.getUnreleased({ entry_id: '3EAL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `string` | Yes | PDB ID of an unreleased structure. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rcsb_repository_holdings_prerelease` | `object[] \| null` | No | — |
+| `rcsb_repository_holdings_unreleased` | `object \| null` | No | — |
+| `rcsb_repository_holdings_unreleased_entry_container_identifiers` | `object \| null` | No | — |
+| `rcsb_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rcsb_repository_holdings_prerelease full type">
+
+```text
+{
+  entity_id?: string | null,
+  seq_one_letter_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rcsb_repository_holdings_unreleased full type">
+
+```text
+{
+  audit_authors?: string[] | null,
+  author_prerelease_sequence_status?: string | null,
+  deposit_date?: string | null,
+  deposit_date_coordinates?: string | null,
+  deposit_date_nmr_restraints?: string | null,
+  deposit_date_structure_factors?: string | null,
+  hold_date_coordinates?: string | null,
+  hold_date_nmr_restraints?: string | null,
+  hold_date_structure_factors?: string | null,
+  prerelease_sequence_available_flag?: string | null,
+  release_date?: string | null,
+  status_code?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rcsb_repository_holdings_unreleased_entry_container_identifiers full type">
+
+```text
+{
+  entry_id?: string | null,
+  rcsb_id: string,
+  update_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIds
+
+`holdings.listIds`
+
+List every ID of one kind. The list of current structures holds more than 250,000 IDs, so count or filter it in the script.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.holdings.listIds({ kind: 'removed_entries' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `current_entries \| unreleased_entries \| removed_entries \| ligands \| bird_molecules` | Yes | Which list to read. |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## status
+
+`holdings.status`
+
+Check which PDB IDs are current, unreleased or removed. RCSB also answers CURRENT for an ID that never existed, but then without an update_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.holdings.status({
+	ids: ['4HHB', '1CBS'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | PDB IDs, such as 4HHB. One ID that is not known can make the whole call fail. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rcsb_repository_holdings_combined?: {
+    id_code_replaced_by_latest?: string | null,
+    status?: string | null,
+    status_code?: string | null
+  } | null,
+  rcsb_repository_holdings_combined_entry_container_identifiers?: {
+    entry_id?: string | null,
+    rcsb_id: string,
+    update_id?: string | null
+  } | null,
+  rcsb_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

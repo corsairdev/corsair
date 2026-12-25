@@ -1,0 +1,324 @@
+---
+title: "RCSB Protein Data Bank API: Structures"
+sidebarTitle: "Structures"
+description: "RCSB Protein Data Bank API reference for Structures: 5 `rcsbpdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RCSB Protein Data Bank API reference](/plugins/rcsbpdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`structures.search`
+
+Search structures by words, by attributes, or both. Every filter has to match. Returns IDs with a score, not the records.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.structures.search({
+	text: 'hemoglobin',
+	filters: [{ attribute: 'rcsb_entry_info.resolution_combined', operator: 'less', value: 1.5 }],
+	sort_by: 'rcsb_accession_info.initial_release_date',
+	rows: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Words to look for anywhere, such as hemoglobin or a title, author or gene. |
+| `filters` | `object[]` | No | Rules on single attributes, such as rcsb_entry_info.resolution_combined less 2. search.attributes lists the names. |
+| `sort_by` | `string` | No | Attribute to sort by, such as rcsb_accession_info.initial_release_date. The best match comes first without it. |
+| `sort_direction` | `asc \| desc` | No | Order for sort_by. The default is desc. |
+| `return_type` | `entry \| assembly \| polymer_entity \| non_polymer_entity \| polymer_instance` | No | What each hit is. The default is entry. |
+| `start` | `number` | No | How many hits to skip. |
+| `rows` | `number` | No | How many hits to return, up to 10000. The default is 10. |
+| `include_computed_models` | `boolean` | No | Also search computed models such as AlphaFold, not only experimental structures. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  attribute: string,
+  operator: equals | greater | greater_or_equal | less | less_or_equal | range | contains_words | contains_phrase | exact_match | in | exists,
+  value?: string | number | boolean | {
+    from?: string | number,
+    include_lower?: boolean,
+    to?: string | number,
+    include_upper?: boolean
+  } | (string | number)[],
+  negation?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string \| null` | No | — |
+| `result_type` | `string \| null` | No | — |
+| `total_count` | `number` | Yes | — |
+| `group_by_count` | `number \| null` | No | — |
+| `result_set` | `object[] \| null` | No | — |
+| `group_set` | `any[] \| null` | No | — |
+| `facets` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result_set full type">
+
+```text
+(string | {
+  identifier: string,
+  score?: number | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchByMotif
+
+`structures.searchByMotif`
+
+Find sequences that hold a short pattern, such as a zinc finger.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.structures.searchByMotif({ pattern: 'C-x(2,4)-C-x(3)-[LIVMFYWC]-x(8)-H-x(3,5)-H.', pattern_type: 'prosite', rows: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pattern` | `string` | Yes | The pattern, such as CXCXXL (simple), C-x(2,4)-C (prosite) or C.&#123;2,4&#125;C (regex). |
+| `pattern_type` | `simple \| prosite \| regex` | Yes | How the pattern is written. |
+| `sequence_type` | `protein \| dna \| rna` | No | The default is protein. |
+| `return_type` | `entry \| assembly \| polymer_entity \| non_polymer_entity \| polymer_instance` | No | What each hit is. The default is polymer_entity. |
+| `start` | `number` | No | How many hits to skip. |
+| `rows` | `number` | No | How many hits to return, up to 10000. The default is 10. |
+| `include_computed_models` | `boolean` | No | Also search computed models such as AlphaFold, not only experimental structures. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string \| null` | No | — |
+| `result_type` | `string \| null` | No | — |
+| `total_count` | `number` | Yes | — |
+| `group_by_count` | `number \| null` | No | — |
+| `result_set` | `object[] \| null` | No | — |
+| `group_set` | `any[] \| null` | No | — |
+| `facets` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result_set full type">
+
+```text
+(string | {
+  identifier: string,
+  score?: number | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchByResidues
+
+`structures.searchByResidues`
+
+Find structures that hold the same small arrangement of residues, such as an active site.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.structures.searchByResidues({
+	entry_id: '2MNR',
+	residues: [{ label_asym_id: 'A', label_seq_id: 162 }, { label_asym_id: 'A', label_seq_id: 193 }, { label_asym_id: 'A', label_seq_id: 219 }],
+	rows: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `string` | Yes | PDB ID of the structure that has the arrangement. |
+| `residues` | `object[]` | Yes | 2 to 10 residues, each with chain letter and position in the PDB numbering. |
+| `rmsd` | `number` | No | Largest difference in ångström. The default is 2. |
+| `return_type` | `entry \| assembly \| polymer_entity \| non_polymer_entity \| polymer_instance` | No | What each hit is. The default is assembly. |
+| `start` | `number` | No | How many hits to skip. |
+| `rows` | `number` | No | How many hits to return, up to 10000. The default is 10. |
+| `include_computed_models` | `boolean` | No | Also search computed models such as AlphaFold, not only experimental structures. |
+
+<AccordionGroup>
+<Accordion title="residues full type">
+
+```text
+{
+  label_asym_id: string,
+  label_seq_id: number,
+  struct_oper_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string \| null` | No | — |
+| `result_type` | `string \| null` | No | — |
+| `total_count` | `number` | Yes | — |
+| `group_by_count` | `number \| null` | No | — |
+| `result_set` | `object[] \| null` | No | — |
+| `group_set` | `any[] \| null` | No | — |
+| `facets` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result_set full type">
+
+```text
+(string | {
+  identifier: string,
+  score?: number | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchBySequence
+
+`structures.searchBySequence`
+
+Find proteins, DNA or RNA in the archive with a similar sequence (MMseqs2).
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.structures.searchBySequence({ sequence: 'VHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAF', identity: 0.9, rows: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequence` | `string` | Yes | At least 10 one-letter codes, without a FASTA header. |
+| `sequence_type` | `protein \| dna \| rna` | No | The default is protein. |
+| `identity` | `number` | No | Lowest share of identical letters, from 0 to 1, such as 0.9. Defaults to 0. |
+| `evalue` | `number` | No | Highest E-value. The default is 0.1. |
+| `return_type` | `entry \| assembly \| polymer_entity \| non_polymer_entity \| polymer_instance` | No | What each hit is. The default is polymer_entity. |
+| `start` | `number` | No | How many hits to skip. |
+| `rows` | `number` | No | How many hits to return, up to 10000. The default is 10. |
+| `include_computed_models` | `boolean` | No | Also search computed models such as AlphaFold, not only experimental structures. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string \| null` | No | — |
+| `result_type` | `string \| null` | No | — |
+| `total_count` | `number` | Yes | — |
+| `group_by_count` | `number \| null` | No | — |
+| `result_set` | `object[] \| null` | No | — |
+| `group_set` | `any[] \| null` | No | — |
+| `facets` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result_set full type">
+
+```text
+(string | {
+  identifier: string,
+  score?: number | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchByShape
+
+`structures.searchByShape`
+
+Find structures with a similar 3D shape to an assembly or a chain that is in the archive.
+
+**Risk:** `read`
+
+```ts
+await corsair.rcsbpdb.api.structures.searchByShape({ entry_id: '4HHB', assembly_id: '1', rows: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `string` | Yes | PDB ID of the structure to compare with. |
+| `assembly_id` | `string` | No | Number of its assembly, such as 1. |
+| `asym_id` | `string` | No | Or one of its chains, such as A. |
+| `return_type` | `entry \| assembly \| polymer_entity \| non_polymer_entity \| polymer_instance` | No | What each hit is. The default is assembly. |
+| `start` | `number` | No | How many hits to skip. |
+| `rows` | `number` | No | How many hits to return, up to 10000. The default is 10. |
+| `include_computed_models` | `boolean` | No | Also search computed models such as AlphaFold, not only experimental structures. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string \| null` | No | — |
+| `result_type` | `string \| null` | No | — |
+| `total_count` | `number` | Yes | — |
+| `group_by_count` | `number \| null` | No | — |
+| `result_set` | `object[] \| null` | No | — |
+| `group_set` | `any[] \| null` | No | — |
+| `facets` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result_set full type">
+
+```text
+(string | {
+  identifier: string,
+  score?: number | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
