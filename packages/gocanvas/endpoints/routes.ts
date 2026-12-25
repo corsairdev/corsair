@@ -195,7 +195,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a form that stays unpublished. Easiest is to change what forms.get returns with format nested. forms.update publishes it.',
+			'Create a form that stays unpublished. The easiest start is another form: take the sections that forms.get returns with format nested, change them, and leave out its id, type and version. forms.update publishes it.',
 		fixed: { status: 'new' },
 	},
 	'forms.update': {
@@ -204,7 +204,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Save a new version of a form, publish it or archive it. Send the whole definition from forms.get with format nested, with your changes. Publishing archives the version people use now, and a pdf replaces the one of a basic form.',
+			'Save a new version of a form, publish it or archive it. Send the name, the status and all sections that forms.get returns with format nested, with your changes, and leave out its id, type and version. Publishing archives the version people use now, and a pdf replaces the one of a basic form.',
 	},
 	'forms.delete': {
 		method: 'DELETE',
@@ -531,10 +531,11 @@ export const routes = {
 	'submissions.listUploads': {
 		method: 'GET',
 		path: '/submissions/{submission_id}/values',
-		query: [],
+		query: ['page'],
 		riskLevel: 'read',
 		description:
-			'See which photos and files of a submission have arrived. missing means submissions.uploadFile still has to send it.',
+			'See which photos and files of a submission have arrived. missing means submissions.uploadFile still has to send it. Up to 100 a page.',
+		paged: true,
 	},
 	'submissions.saveNewDraft': {
 		method: 'POST',
@@ -764,10 +765,11 @@ export const routes = {
 	'workflows.listSubmissions': {
 		method: 'GET',
 		path: '/workflows/submissions',
-		query: ['form_id', 'workflow_id'],
+		query: ['form_id', 'workflow_id', 'page'],
 		riskLevel: 'read',
 		description:
-			'List the submissions that wait for you, in a workflow or by assignment.',
+			'List the submissions that wait for you, in a workflow or by assignment. Up to 100 a page.',
+		paged: true,
 	},
 	'workflows.listAvailableTasks': {
 		method: 'GET',

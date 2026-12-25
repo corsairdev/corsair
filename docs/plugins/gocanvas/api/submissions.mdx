@@ -881,7 +881,7 @@ await corsair.gocanvas.api.submissions.listRevisions({ submission_id: 691911 });
 
 `submissions.listUploads`
 
-See which photos and files of a submission have arrived. missing means submissions.uploadFile still has to send it.
+See which photos and files of a submission have arrived. missing means submissions.uploadFile still has to send it. Up to 100 a page.
 
 **Risk:** `read`
 
@@ -894,29 +894,38 @@ await corsair.gocanvas.api.submissions.listUploads({ submission_id: 691911 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+| `page` | `number` | No | The next page while page is below pages. |
 
 
 
-**Output:** `object[] \| object`
+**Output:** `object`
 
 <AccordionGroup>
 <Accordion title="Output full type">
 
 ```text
 {
-  content_guid?: string | null,
-  status?: string | null,
-  value_id?: number | string | null,
-  entry_id?: number | string | null,
-  entry_type?: string | null
-}[] | {
+  items: {
+    content_guid?: string | null,
+    status?: string | null,
+    value_id?: number | string | null,
+    entry_id?: number | string | null,
+    entry_type?: string | null
+  }[],
+  page?: number,
+  pages?: number,
+  total?: number
+} | {
   values: {
     content_guid?: string | null,
     status?: string | null,
     value_id?: number | string | null,
     entry_id?: number | string | null,
     entry_type?: string | null
-  }[]
+  }[],
+  page?: number,
+  pages?: number,
+  total?: number
 }
 ```
 </Accordion>
@@ -1411,9 +1420,9 @@ await corsair.gocanvas.api.submissions.update({
 
 `submissions.uploadFile`
 
-Send the photo or file for a content_guid in a submission, up to 25 MB. The last one that is missing finishes a submission that was already sent. If you are unsure whether it arrived, check submissions.listUploads.
+Send the photo or file for a content_guid in a submission, up to 25 MB. The last one that is missing finishes a submission that was already sent, with its workflow and emails. If you are unsure whether it arrived, check submissions.listUploads.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.gocanvas.api.submissions.uploadFile({ submission_id: 691911, content_guid: '9f1c2b7e-photo-1', file: 'https://example.org/photo.jpg' });

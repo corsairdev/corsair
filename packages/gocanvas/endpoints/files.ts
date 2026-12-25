@@ -80,9 +80,10 @@ const upload: Route = {
 	method: 'POST',
 	path: '/values',
 	query: [],
-	riskLevel: 'write',
+	// The last missing file finishes the submission, which can start its emails.
+	riskLevel: 'destructive',
 	description:
-		'Send the photo or file for a content_guid in a submission, up to 25 MB. The last one that is missing finishes a submission that was already sent. If you are unsure whether it arrived, check submissions.listUploads.',
+		'Send the photo or file for a content_guid in a submission, up to 25 MB. The last one that is missing finishes a submission that was already sent, with its workflow and emails. If you are unsure whether it arrived, check submissions.listUploads.',
 };
 export const fileMeta = {
 	...(Object.fromEntries(
@@ -94,7 +95,7 @@ export const fileMeta = {
 	) as { [K in Read]: { description: string; riskLevel: 'read' } }),
 	'submissions.uploadFile': {
 		description: upload.description,
-		riskLevel: 'write' as const,
+		riskLevel: 'destructive' as const,
 	},
 };
 export const fileSchemas = {
@@ -186,7 +187,7 @@ export const uploadFile: CorsairEndpoint<
 		httpsOnly: true,
 	});
 	const submission = String(parsed.data.submission_id);
-	const raw = await withRenewal(ctx, 'write', (key) => {
+	const raw = await withRenewal(ctx, 'destructive', (key) => {
 		const body = new FormData();
 		body.append(
 			/^\d+$/.test(submission) ? 'submission_id' : 'submission_guid',
@@ -196,6 +197,7 @@ export const uploadFile: CorsairEndpoint<
 		body.append(content_guid, file);
 		return send(key, name, { body }, upload);
 	});
-	// GoCanvas documents no reply. Any readable one means that it arrived.
+	// GoCanvas documents no reply here, so there is no shape to hold it to. A
+	// refusal or an unreadable reply has thrown by now, and the rest is a success.
 	return uploadOutput.safeParse(raw).data ?? null;
 };

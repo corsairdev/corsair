@@ -43,9 +43,13 @@ const when = z
 	);
 // GoCanvas writes the day American style: 12/31/2026.
 const usDay = (v: string) => {
+	// This also runs on text that failed the pattern.
 	const [month, day, year] = v.split(' ')[0]!.split('/');
-	return exists(
-		[year, month!.padStart(2, '0'), day!.padStart(2, '0')].join('-'),
+	return Boolean(
+		month &&
+			day &&
+			year &&
+			exists([year, month.padStart(2, '0'), day.padStart(2, '0')].join('-')),
 	);
 };
 const slot = z
@@ -1116,6 +1120,7 @@ export const gocanvasEndpointInputSchemas = {
 		submission_id: segment.describe(
 			'The number or the GUID of the submission.',
 		),
+		page: page,
 	}),
 	'submissions.saveNewDraft': z.strictObject({
 		body: z.strictObject({
@@ -1397,6 +1402,7 @@ export const gocanvasEndpointInputSchemas = {
 	'workflows.listSubmissions': z.strictObject({
 		form_id: id.optional(),
 		workflow_id: id.optional(),
+		page: page,
 	}),
 	'workflows.listAvailableTasks': z.strictObject({ page: page }),
 	'workflows.listHistory': z.strictObject({
@@ -1554,8 +1560,13 @@ export const gocanvasEndpointOutputSchemas = {
 	'submissions.listRevisions': listed(revision),
 	'submissions.listDrafts': listed(save),
 	'submissions.listUploads': z.union([
-		z.array(upload),
-		z.looseObject({ values: z.array(upload) }),
+		listed(upload),
+		z.looseObject({
+			values: z.array(upload),
+			page: z.number().optional(),
+			pages: z.number().optional(),
+			total: z.number().optional(),
+		}),
 	]),
 	'submissions.saveNewDraft': submission,
 	'submissions.create': submission,
@@ -1596,7 +1607,7 @@ export const gocanvasEndpointOutputSchemas = {
 		total: z.number().optional(),
 	}),
 	'workflows.get': workflow,
-	'workflows.listSubmissions': z.array(workflowSubmission),
+	'workflows.listSubmissions': listed(workflowSubmission),
 	'workflows.listAvailableTasks': listed(task),
 	'workflows.listHistory': listed(workflowSubmission),
 };

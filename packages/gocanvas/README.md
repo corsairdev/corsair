@@ -34,7 +34,7 @@ pnpm add @corsair-dev/gocanvas
 | `dispatches.list` | `gocanvas.api.dispatches.list` | `read` | List dispatches, the pre-filled forms sent to people in the field. Name a user, a department or a form. Up to 100 a page. |
 | `dispatches.markReceived` | `gocanvas.api.dispatches.markReceived` | `write` | Confirm that you received a dispatch that is assigned to you. |
 | `forms.assignUser` | `gocanvas.api.forms.assignUser` | `destructive` | Assign a form to a user, so they can fill it in. |
-| `forms.create` | `gocanvas.api.forms.create` | `write` | Create a form that stays unpublished. Easiest is to change what forms.get returns with format nested. forms.update publishes it. |
+| `forms.create` | `gocanvas.api.forms.create` | `write` | Create a form that stays unpublished. The easiest start is another form: take the sections that forms.get returns with format nested, change them, and leave out its id, type and version. forms.update publishes it. |
 | `forms.delete` | `gocanvas.api.forms.delete` | `destructive` | Delete a form. GoCanvas keeps the data and only hides it, unless hard_delete is true. A hard delete also removes its assignments, department shares, workflows, integrations and custom PDFs. |
 | `forms.get` | `gocanvas.api.forms.get` | `read` | Read a form with its fields. minimal lists just the fields with the entry IDs that answers need, nested is the full definition. Each published version has its own ID: pass version published with the root_version_id to get the current one. |
 | `forms.getBasicPdf` | `gocanvas.api.forms.getBasicPdf` | `read` | Read the source PDF of a basic form with its layout, as forms.create and forms.update take it. The PDF comes as base64 and can be large. |
@@ -43,7 +43,7 @@ pnpm add @corsair-dev/gocanvas
 | `forms.listSharedDepartments` | `gocanvas.api.forms.listSharedDepartments` | `read` | List the departments a form is shared with. Up to 100 a page. |
 | `forms.shareWithDepartments` | `gocanvas.api.forms.shareWithDepartments` | `destructive` | Share a form with departments, up to 50 at once. |
 | `forms.unassignUser` | `gocanvas.api.forms.unassignUser` | `destructive` | Take a form away from a user. They can still finish submissions they hold. |
-| `forms.update` | `gocanvas.api.forms.update` | `destructive` | Save a new version of a form, publish it or archive it. Send the whole definition from forms.get with format nested, with your changes. Publishing archives the version people use now, and a pdf replaces the one of a basic form. |
+| `forms.update` | `gocanvas.api.forms.update` | `destructive` | Save a new version of a form, publish it or archive it. Send the name, the status and all sections that forms.get returns with format nested, with your changes, and leave out its id, type and version. Publishing archives the version people use now, and a pdf replaces the one of a basic form. |
 | `formWebhooks.create` | `gocanvas.api.formWebhooks.create` | `destructive` | Send events of a form to an https address, with the answers people gave. GoCanvas does not sign what it sends. A form has one webhook for each event. |
 | `formWebhooks.delete` | `gocanvas.api.formWebhooks.delete` | `destructive` | Delete a webhook of a form, so its address stops getting events. GoCanvas hides it, unless hard_delete is true. |
 | `formWebhooks.get` | `gocanvas.api.formWebhooks.get` | `read` | Read one webhook of a form. |
@@ -93,12 +93,12 @@ pnpm add @corsair-dev/gocanvas
 | `submissions.list` | `gocanvas.api.submissions.list` | `read` | List filled-in forms by form or by user. Without a status you get the completed ones, and without a department those of your default one. Up to 100 a page. |
 | `submissions.listDrafts` | `gocanvas.api.submissions.listDrafts` | `read` | List your own drafts that are saved to the cloud, newest first. Up to 100 a page. |
 | `submissions.listRevisions` | `gocanvas.api.submissions.listRevisions` | `read` | List the changes made to a submission after it was sent, newest first. Up to 100 a page. |
-| `submissions.listUploads` | `gocanvas.api.submissions.listUploads` | `read` | See which photos and files of a submission have arrived. missing means submissions.uploadFile still has to send it. |
+| `submissions.listUploads` | `gocanvas.api.submissions.listUploads` | `read` | See which photos and files of a submission have arrived. missing means submissions.uploadFile still has to send it. Up to 100 a page. |
 | `submissions.replace` | `gocanvas.api.submissions.replace` | `destructive` | Replace all answers of a submission. Every answer you leave out is deleted with its photo or file. Send updated false for each one to keep as it is. |
 | `submissions.saveDraft` | `gocanvas.api.submissions.saveDraft` | `write` | Save answers in one of your own drafts and keep it a draft. An empty value clears the answer. |
 | `submissions.saveNewDraft` | `gocanvas.api.submissions.saveNewDraft` | `write` | Start a submission and keep it as your own draft. submissions.update finishes it. For a photo or file, put a content_guid on the response and send the file with submissions.uploadFile. |
 | `submissions.update` | `gocanvas.api.submissions.update` | `destructive` | Change answers of a submission and finish it. This sends a draft, and it brings back a deleted submission. Answers you leave out stay, an empty value clears one, and delete removes it. submissions.saveDraft keeps a draft. |
-| `submissions.uploadFile` | `gocanvas.api.submissions.uploadFile` | `write` | Send the photo or file for a content_guid in a submission, up to 25 MB. The last one that is missing finishes a submission that was already sent. If you are unsure whether it arrived, check submissions.listUploads. |
+| `submissions.uploadFile` | `gocanvas.api.submissions.uploadFile` | `destructive` | Send the photo or file for a content_guid in a submission, up to 25 MB. The last one that is missing finishes a submission that was already sent, with its workflow and emails. If you are unsure whether it arrived, check submissions.listUploads. |
 | `users.changePassword` | `gocanvas.api.users.changePassword` | `destructive` | Set a new password for a user. Only an admin can. It must follow the password policy of the company. |
 | `users.create` | `gocanvas.api.users.create` | `destructive` | Add a user, which can use a paid seat. GoCanvas emails them to set a password unless skip_welcome_email is true. account_role gives a role in the whole company. |
 | `users.get` | `gocanvas.api.users.get` | `read` | Read one user. |
@@ -109,7 +109,7 @@ pnpm add @corsair-dev/gocanvas
 | `workflows.list` | `gocanvas.api.workflows.list` | `read` | List the approval workflows you take part in with their steps, and count the open tasks you can claim. Up to 100 a page. |
 | `workflows.listAvailableTasks` | `gocanvas.api.workflows.listAvailableTasks` | `read` | List the open submissions you can claim. submissions.assign with your own user ID claims one. Up to 100 a page. |
 | `workflows.listHistory` | `gocanvas.api.workflows.listHistory` | `read` | List what you sent or received through a workflow. filter also takes the client_guid of one submission. Up to 100 a page. |
-| `workflows.listSubmissions` | `gocanvas.api.workflows.listSubmissions` | `read` | List the submissions that wait for you, in a workflow or by assignment. |
+| `workflows.listSubmissions` | `gocanvas.api.workflows.listSubmissions` | `read` | List the submissions that wait for you, in a workflow or by assignment. Up to 100 a page. |
 
 ## Auth
 

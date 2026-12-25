@@ -147,6 +147,17 @@ it('reports the status, code and wait of a throttled read', async () => {
 		headersRetryAfterMs: 4000,
 	});
 });
+it('keeps the status and the wait of an error whose text breaks off', async () => {
+	const broken = new ReadableStream({
+		start: (stream) => stream.error(new Error('private')),
+	});
+	mock().mockResolvedValueOnce(
+		new Response(broken, { status: 429, headers: { 'Retry-After': '4' } }),
+	);
+	const error = await refusal(byRisk('read'));
+	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	expect(error.message).not.toContain('private');
+});
 it('names the refused fields and keeps their messages out', async () => {
 	mock().mockResolvedValueOnce(
 		Response.json(
@@ -211,6 +222,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'submissions.uploadFile',
 	'dispatches.create',
 	'forms.update',
 	'forms.assignUser',
@@ -246,6 +258,18 @@ it.each<[string, Json, string]>([
 	[
 		'dispatches.create',
 		{ body: { form_id: 1, dispatch_type: 'scheduled_dispatch' } },
+		'body.scheduled_at',
+	],
+	[
+		'dispatches.create',
+		{
+			body: {
+				form_id: 1,
+				dispatch_type: 'scheduled_dispatch',
+				scheduled_at: 'x',
+				scheduled_end: 'x',
+			},
+		},
 		'body.scheduled_at',
 	],
 	[
