@@ -91,12 +91,14 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 });
 
 it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
 	for (const [id, args] of examples.requests) {
 		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
 	}
 });
 it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
@@ -258,6 +260,53 @@ it.each<[string, Json, string]>([
 		'body.first_name',
 	],
 	[
+		'contacts.create',
+		{ body: { phone: '5125550143', email: 'a@example.org' } },
+		'body.email_double_opt_status',
+	],
+	[
+		'contacts.upsert',
+		{ body: { phone: '5125550143', email: 'a@example.org' } },
+		'body.email_double_opt_status',
+	],
+	[
+		'dialSessions.launch',
+		{
+			body: {
+				preview_mode: 1,
+				contacts: [{ phone: '5125550143', email: 'a@example.org' }],
+			},
+		},
+		'body.contacts.0.email_double_opt_status',
+	],
+	[
+		'dialSessions.launch',
+		{ body: { contact_user_ids: [1318004417] } },
+		'body.preview_mode',
+	],
+	[
+		'contacts.update',
+		{
+			contact_id: 1318004417,
+			body: {
+				first_name: 'a',
+				ad_code: '',
+				custom_fields: [{ id: 7781, value: '--' }],
+			},
+		},
+		'body.custom_fields.0.value',
+	],
+	[
+		'contacts.create',
+		{ body: { phone: '5125550143', custom_fields: [{ type: 1, value: 'x' }] } },
+		'body.custom_fields.0.id',
+	],
+	[
+		'contactFields.set',
+		{ contact_id: 1318004417, custom_field_id: 1, body: { value: '--' } },
+		'body.value',
+	],
+	[
 		'contacts.update',
 		{
 			contact_id: 1318004417,
@@ -294,7 +343,9 @@ it.each<[string, Json, string]>([
 		'contactPhones.replaceAll',
 		{
 			contact_id: 1318004417,
-			body: { phones: [{ phone: '5125550143', is_primary: false }] },
+			body: {
+				phones: [{ phone_number: '5125550143', type: 3, is_primary: false }],
+			},
 		},
 		'body.phones',
 	],

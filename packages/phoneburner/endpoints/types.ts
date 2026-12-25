@@ -27,7 +27,7 @@ const day = z
 	.regex(/^\d{4}-\d\d-\d\d$/)
 	.refine(exists, 'Use a date that exists');
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
-const email = z.string().regex(/^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/);
+const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 const id = z.union([
 	z.number().int().positive(),
 	z.string().regex(/^[1-9]\d*$/),
@@ -45,6 +45,25 @@ const phone = z
 const phoneType = z
 	.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)])
 	.describe('1 home, 2 work, 3 mobile, 4 fax, 5 other.');
+// On a change, -- deletes the value. contactFields.clear does that, with approval.
+const fieldValue = z
+	.union([z.string(), z.number().int()])
+	.refine(
+		(v) => String(v).trim() !== '--',
+		'Use contactFields.clear to delete a value',
+	);
+const optIn = z
+	.union([z.literal(1), z.literal(2), z.literal(3)])
+	.optional()
+	.describe(
+		'What the person agreed to: 1 restricted, 2 limited, 3 confirmed. Send it with every email, because PhoneBurner takes 3 when it is left out. Use 3 only for someone who confirmed.',
+	);
+const hasOptIn = (v: { email?: string; email_double_opt_status?: number }) =>
+	v.email === undefined || v.email_double_opt_status !== undefined;
+const optInMissing = {
+	path: ['email_double_opt_status'],
+	message: 'Send it with email',
+};
 const some = <T extends z.ZodRawShape>(shape: T) =>
 	z
 		.strictObject(shape)
@@ -93,19 +112,54 @@ const person = {
 		.describe('The ID of this contact in your own system.'),
 	custom_fields: z
 		.array(
-			z.strictObject({
-				name: text,
-				type: z.number().int().optional(),
-				value: z.string(),
-			}),
+			z
+				.strictObject({
+					id: id
+						.optional()
+						.describe('From customFields.list. Safer than the name.'),
+					name: text
+						.optional()
+						.describe(
+							'Its name. With a type as well, a name that does not exist becomes a new field in the account.',
+						),
+					type: z
+						.union([
+							z.literal(1),
+							z.literal(2),
+							z.literal(3),
+							z.literal(6),
+							z.literal(7),
+						])
+						.optional()
+						.describe(
+							'Only to make a new field: 1 text, 2 checkbox, 3 date, 6 dropdown, 7 number. Without it, PhoneBurner refuses a name it does not know.',
+						),
+					value: fieldValue,
+				})
+				.refine((v) => (v.id === undefined) !== (v.name === undefined), {
+					path: ['id'],
+					message: 'Send the id or the name',
+				}),
 		)
 		.optional()
-		.describe('Values for custom fields by name.'),
+		.describe('Values for custom fields. They replace what is there.'),
 };
 const known = {
 	phone,
 	phone_type: phoneType.optional(),
+	phone_label: z.string().max(32).optional(),
+	additional_phone: z
+		.array(
+			z.strictObject({
+				number: phone,
+				phone_type: phoneType.optional(),
+				phone_label: z.string().max(32).optional(),
+			}),
+		)
+		.optional()
+		.describe('More numbers. They are added to the ones already there.'),
 	email: email.optional(),
+	email_double_opt_status: optIn,
 	lead_id: z
 		.string()
 		.optional()
@@ -1366,32 +1420,36 @@ export const phoneburnerEndpointInputSchemas = {
 	}),
 	'contacts.findByLeadId': z.strictObject({ lead_id: segment }),
 	'contacts.create': z.strictObject({
-		body: z.strictObject({
-			first_name: z.string().optional(),
-			ad_code: z.string().optional(),
-			...person,
-			...known,
-			...checks,
-			owner_id: id
-				.optional()
-				.describe(
-					'The member who gets the contact. Yours if you leave it out.',
-				),
-		}),
+		body: z
+			.strictObject({
+				first_name: z.string().optional(),
+				ad_code: z.string().optional(),
+				...person,
+				...known,
+				...checks,
+				owner_id: id
+					.optional()
+					.describe(
+						'The member who gets the contact. Yours if you leave it out.',
+					),
+			})
+			.refine(hasOptIn, optInMissing),
 	}),
 	'contacts.upsert': z.strictObject({
-		body: z.strictObject({
-			first_name: z.string().optional(),
-			ad_code: z.string().optional(),
-			...person,
-			...known,
-			...checks,
-			owner_id: id
-				.optional()
-				.describe(
-					'The member who gets the contact. Yours if you leave it out.',
-				),
-		}),
+		body: z
+			.strictObject({
+				first_name: z.string().optional(),
+				ad_code: z.string().optional(),
+				...person,
+				...known,
+				...checks,
+				owner_id: id
+					.optional()
+					.describe(
+						'The member who gets the contact. Yours if you leave it out.',
+					),
+			})
+			.refine(hasOptIn, optInMissing),
 	}),
 	'contacts.update': z.strictObject({
 		contact_id: id,
@@ -1406,23 +1464,15 @@ export const phoneburnerEndpointInputSchemas = {
 					.describe(
 						'Replaces the primary email. Needs email_double_opt_status.',
 					),
-				email_double_opt_status: z
-					.union([z.literal(1), z.literal(2), z.literal(3)])
-					.optional()
-					.describe(
-						'1 restricted, 2 limited, 3 confirmed. PhoneBurner uses 3 if it is left out, so send the present one with a new email.',
-					),
+				email_double_opt_status: optIn,
 			})
-			.refine(
-				(v) => v.email === undefined || v.email_double_opt_status !== undefined,
-				{ path: ['email_double_opt_status'], message: 'Send it with email' },
-			),
+			.refine(hasOptIn, optInMissing),
 	}),
 	'contacts.transfer': z.strictObject({
 		contact_id: id,
 		body: z.strictObject({
 			...keep,
-			transfer_to_user_id: id.describe('From members.list or team.list.'),
+			transfer_to_user_id: id.describe('The user_id from members.list.'),
 		}),
 	}),
 	'contacts.restore': z.strictObject({
@@ -1538,7 +1588,12 @@ export const phoneburnerEndpointInputSchemas = {
 	'contactFields.set': z.strictObject({
 		contact_id: id,
 		custom_field_id: id,
-		body: z.strictObject({ value: text }),
+		body: z.strictObject({
+			value: text.refine(
+				(v) => v.trim() !== '--',
+				'Use contactFields.clear to delete a value',
+			),
+		}),
 	}),
 	'contactFields.clear': z.strictObject({
 		contact_id: id,
@@ -1629,7 +1684,9 @@ export const phoneburnerEndpointInputSchemas = {
 		include_recording: z
 			.union([z.literal(0), z.literal(1)])
 			.optional()
-			.describe('1 adds links to the recordings.'),
+			.describe(
+				'1 adds links to the recordings. Anyone with such a link can listen.',
+			),
 		include_transcript: z
 			.union([z.literal(0), z.literal(1)])
 			.optional()
@@ -1640,7 +1697,9 @@ export const phoneburnerEndpointInputSchemas = {
 		include_recording: z
 			.union([z.literal(0), z.literal(1)])
 			.optional()
-			.describe('1 adds links to the recordings.'),
+			.describe(
+				'1 adds links to the recordings. Anyone with such a link can listen.',
+			),
 		include_transcript: z
 			.union([z.literal(0), z.literal(1)])
 			.optional()
@@ -1653,12 +1712,14 @@ export const phoneburnerEndpointInputSchemas = {
 			.strictObject({
 				contacts: z
 					.array(
-						z.strictObject({
-							first_name: z.string().optional(),
-							ad_code: z.string().optional(),
-							...person,
-							...known,
-						}),
+						z
+							.strictObject({
+								first_name: z.string().optional(),
+								ad_code: z.string().optional(),
+								...person,
+								...known,
+							})
+							.refine(hasOptIn, optInMissing),
 					)
 					.min(1)
 					.optional()
@@ -1667,19 +1728,28 @@ export const phoneburnerEndpointInputSchemas = {
 					.array(id)
 					.min(1)
 					.optional()
-					.describe('Contacts that are already there.'),
+					.describe(
+						'Contacts that are already there. PhoneBurner drops an ID it cannot find without saying so.',
+					),
 				preview_mode: z
 					.union([z.literal(0), z.literal(1)])
-					.optional()
 					.describe(
-						'0 dials by itself, 1 waits for the member before each call.',
+						'1 waits for the member before each call. 0 dials by itself.',
 					),
 				custom_data: z
 					.record(z.string(), z.json())
 					.optional()
 					.describe('Comes back in the webhooks of this session.'),
-				dialing_disposition_set_id: id.optional(),
-				answer_disposition_set_id: id.optional(),
+				dialing_disposition_set_id: id
+					.optional()
+					.describe(
+						'Buttons before someone answers, from dispositions.list. If it is left out, the set of the last launch or the default of the member can apply.',
+					),
+				answer_disposition_set_id: id
+					.optional()
+					.describe(
+						'Buttons for a live answer, from dispositions.list. If it is left out, the set of the last launch or the default of the member can apply.',
+					),
 				on_duplicate: z
 					.enum(['update', 'skip'])
 					.optional()

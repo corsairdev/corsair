@@ -130,7 +130,7 @@ function maskUrl(value: Unchecked) {
 	if (typeof value !== 'string' || !value) return value;
 	try {
 		const url = new URL(value);
-		const bare = !url.username && !url.password && !url.search;
+		const bare = !url.username && !url.password && !url.search && !url.hash;
 		return bare && url.pathname === '/' ? value : url.origin + '/***';
 	} catch {
 		return '***';

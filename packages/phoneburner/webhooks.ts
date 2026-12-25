@@ -42,15 +42,15 @@ const events = {
 } as const;
 const about: Record<Event, string> = {
 	'calls.ended':
-		'A member chose a result for a call. A changed result comes again with a new deliveryId: the latest at counts.',
+		'A member chose a result for a call. A changed result comes again with a new deliveryId: the latest at counts. If the account sends skipped contacts too, their disposition starts with Skipped and nobody was called.',
 	'calls.transcribed':
 		'The transcript and summary of a call are ready. Read them with calls.getTranscript.',
 	'contacts.displayed':
 		'The dialer shows a contact to the member, before it calls.',
 	'contacts.optedOut':
-		'A contact unsubscribed from email, or texted a stop word. PhoneBurner sends the same record for both, so read the contact to see which.',
+		'A contact unsubscribed from email, or texted a stop word. PhoneBurner sends the same record for both, so read the contact to see which. Nothing in it tells a repeated delivery from a new one.',
 	'contacts.activity':
-		'Something you chose happened with a contact, such as an opened email.',
+		'Something you chose happened with a contact, such as an opened email. Nothing in it marks a repeated delivery except the time and the contact.',
 	'messages.received': 'Someone sent a text message to the account.',
 	'messages.sent': 'A member sent a text message.',
 	'messages.delivered': 'A text message arrived.',
@@ -58,7 +58,11 @@ const about: Record<Event, string> = {
 };
 const describe = (event: Event) => about[event];
 const id = z.union([z.number(), z.string()]);
-const contact = z.looseObject({ user_id: id.nullish(), id: id.nullish() });
+const contact = z.looseObject({
+	user_id: id.nullish(),
+	id: id.nullish(),
+	test: z.boolean().nullish(),
+});
 const record = z.looseObject({
 	event: z
 		.union([
@@ -125,12 +129,12 @@ const response = z.object({
 const typeOf = (_: Headers, body: Unchecked) => {
 	const found = payload.safeParse(body).data;
 	if (!found) return;
+	// Send Example Payload in PhoneBurner. It can name a real contact.
+	if (Array.isArray(found) ? found.some((c) => c.test) : found.test) return;
 	if (Array.isArray(found))
 		return found.some((c) => c.user_id != null)
 			? 'contact.opted_out'
 			: undefined;
-	// Send Example Payload in PhoneBurner. It can name a real contact.
-	if (found.test) return;
 	if (typeof found.event === 'string') return found.event;
 	if (found.event) return 'contact.activity';
 	if (found.delivery_id && found.call_id != null) return 'call.ended';

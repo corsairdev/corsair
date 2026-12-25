@@ -13,7 +13,7 @@ Part of the [PhoneBurner API reference](/plugins/phoneburner/api), which lists e
 
 `contacts.create`
 
-Add a contact. If one with the same phone, email, lead ID or external ID exists, nothing changes: PhoneBurner refuses with 409, and the error gives the IDs of those contacts. Campaigns that use a tag you add can then email or text the contact.
+Add a contact. If its duplicate checks find one with the same phone, email, lead ID or external ID, nothing changes: PhoneBurner refuses with 409, and the error gives the IDs of those contacts. allow_duplicates turns the checks on phone and email off. Campaigns that use a tag you add can then email or text the contact.
 
 **Risk:** `write`
 
@@ -25,6 +25,7 @@ await corsair.phoneburner.api.contacts.create({
 		phone: '5125550143',
 		phone_type: 3,
 		email: 'jordan@example.org',
+		email_double_opt_status: 1,
 		lead_id: 'crm-lead-1001',
 		tags: ['Webinar'],
 	},
@@ -64,13 +65,21 @@ await corsair.phoneburner.api.contacts.create({
   consent_date?: string,
   external_id?: string,
   custom_fields?: {
-    name: string,
-    type?: number,
-    value: string
+    id?: number | string,
+    name?: string,
+    type?: 1 | 2 | 3 | 6 | 7,
+    value: string | number
   }[],
   phone: string,
   phone_type?: 1 | 2 | 3 | 4 | 5,
+  phone_label?: string,
+  additional_phone?: {
+    number: string,
+    phone_type?: 1 | 2 | 3 | 4 | 5,
+    phone_label?: string
+  }[],
   email?: string,
+  email_double_opt_status?: 1 | 2 | 3,
   lead_id?: string,
   allow_duplicates?: boolean,
   duplicate_scrubbing_policy?: 0 | 1 | 2,
@@ -1560,9 +1569,10 @@ await corsair.phoneburner.api.contacts.update({
   consent_date?: string,
   external_id?: string,
   custom_fields?: {
-    name: string,
-    type?: number,
-    value: string
+    id?: number | string,
+    name?: string,
+    type?: 1 | 2 | 3 | 6 | 7,
+    value: string | number
   }[],
   phone?: string,
   phone_type?: 1 | 2 | 3 | 4 | 5,
@@ -1774,7 +1784,7 @@ await corsair.phoneburner.api.contacts.update({
 
 `contacts.upsert`
 
-Add a contact, or overwrite the matching one with the fields you send. A match has the same phone, email, lead ID or external ID. Campaigns that use a tag you add can then email or text the contact.
+Add a contact, or overwrite the matching one with the fields you send. A match has the same phone, email, lead ID or external ID. The opt-in status you send replaces the one it has, so read the contact first. Campaigns that use a tag you add can then email or text the contact.
 
 **Risk:** `destructive`
 
@@ -1786,6 +1796,7 @@ await corsair.phoneburner.api.contacts.upsert({
 		phone: '5125550143',
 		phone_type: 3,
 		email: 'jordan@example.org',
+		email_double_opt_status: 1,
 		lead_id: 'crm-lead-1001',
 		tags: ['Webinar'],
 	},
@@ -1825,13 +1836,21 @@ await corsair.phoneburner.api.contacts.upsert({
   consent_date?: string,
   external_id?: string,
   custom_fields?: {
-    name: string,
-    type?: number,
-    value: string
+    id?: number | string,
+    name?: string,
+    type?: 1 | 2 | 3 | 6 | 7,
+    value: string | number
   }[],
   phone: string,
   phone_type?: 1 | 2 | 3 | 4 | 5,
+  phone_label?: string,
+  additional_phone?: {
+    number: string,
+    phone_type?: 1 | 2 | 3 | 4 | 5,
+    phone_label?: string
+  }[],
   email?: string,
+  email_double_opt_status?: 1 | 2 | 3,
   lead_id?: string,
   allow_duplicates?: boolean,
   duplicate_scrubbing_policy?: 0 | 1 | 2,

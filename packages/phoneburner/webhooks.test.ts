@@ -154,12 +154,17 @@ const request = (rawBody: string, signature = sign(rawBody)) => ({
 });
 
 it('takes an example payload for no event', () => {
-	const [, , ended] = samples[0]!;
-	expect(webhookContract.eventName(request(JSON.stringify(ended)))).toBe(
-		'calls.ended',
-	);
-	const example = JSON.stringify({ ...ended, test: true });
-	expect(webhookContract.eventName(request(example))).toBeNull();
+	// A list says it on each contact, any other body at the top.
+	for (const [group, action, sample] of samples) {
+		const name = webhookContract.eventName(request(JSON.stringify(sample)));
+		expect(name).toBe(group + '.' + action);
+		const example = Array.isArray(sample)
+			? sample.map((c) => ({ ...c, test: true }))
+			: { ...sample, test: true };
+		expect(
+			webhookContract.eventName(request(JSON.stringify(example))),
+		).toBeNull();
+	}
 });
 it("accepts PhoneBurner's own example and refuses anything else", () => {
 	const { verify } = webhookContract;

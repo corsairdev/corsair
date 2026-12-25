@@ -96,7 +96,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add a contact. If one with the same phone, email, lead ID or external ID exists, nothing changes: PhoneBurner refuses with 409, and the error gives the IDs of those contacts. Campaigns that use a tag you add can then email or text the contact.',
+			'Add a contact. If its duplicate checks find one with the same phone, email, lead ID or external ID, nothing changes: PhoneBurner refuses with 409, and the error gives the IDs of those contacts. allow_duplicates turns the checks on phone and email off. Campaigns that use a tag you add can then email or text the contact.',
 		fixed: { on_duplicate: 'skip' },
 	},
 	'contacts.upsert': {
@@ -105,7 +105,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add a contact, or overwrite the matching one with the fields you send. A match has the same phone, email, lead ID or external ID. Campaigns that use a tag you add can then email or text the contact.',
+			'Add a contact, or overwrite the matching one with the fields you send. A match has the same phone, email, lead ID or external ID. The opt-in status you send replaces the one it has, so read the contact first. Campaigns that use a tag you add can then email or text the contact.',
 		fixed: { on_duplicate: 'update' },
 	},
 	'contacts.update': {
@@ -208,7 +208,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add an email address to a contact. PhoneBurner refuses one the contact already has.',
+			'Add an email address to a contact. PhoneBurner refuses one the contact already has. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards.',
 	},
 	'contactEmails.update': {
 		method: 'PUT',
@@ -216,7 +216,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change an email address of a contact. With is_primary false on the primary one, the contact has none.',
+			'Change an email address of a contact. With is_primary false on the primary one, the contact has none. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards.',
 	},
 	'contactEmails.replaceAll': {
 		method: 'PUT',
@@ -224,7 +224,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace every email address of a contact with this list. Addresses that are not in it are deleted.',
+			'Replace every email address of a contact with this list. Mark exactly one as primary. Addresses that are not in it are deleted. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards.',
 	},
 	'contactEmails.delete': {
 		method: 'DELETE',
@@ -270,7 +270,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace every phone number of a contact with this list. Numbers that are not in it, or are written another way, are deleted with their labels.',
+			'Replace every phone number of a contact with this list. Mark exactly one as primary. Numbers that are not in it, or are written another way, are deleted with their labels.',
 	},
 	'contactPhones.delete': {
 		method: 'DELETE',
@@ -527,7 +527,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Prepare a power dialer session and get the link that opens it. redirect_url signs the member in, works once and for 15 minutes: give it only to them. New contacts in the list are added and matching ones are overwritten. In power mode the dialer calls people by itself once the link is open. A launch that nobody opened yet is replaced.',
+			'Prepare a power dialer session and get the link that opens it. redirect_url signs the member in, works once and for 15 minutes: give it only to them. New contacts in the list are added and matching ones are overwritten. With preview_mode 0 the dialer calls people by itself once the link is open. A result the member picks can send an email or leave a voicemail. Only the first 500 of contacts are dialed, the rest are still added, and one that cannot be added is left out without an error. Tags on a contact can start campaigns that email or text it. A launch that nobody opened yet is replaced.',
 	},
 	'dispositions.list': {
 		method: 'GET',
@@ -603,7 +603,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Take a number off your Do Not Call list, so the dialer can call it again. Someone who asked not to be called may be called.',
+			'Take a number off your Do Not Call list, so the dialer can call it again. It also comes off the contacts of the owner of the list that have this number. Someone who asked not to be called may be called. PhoneBurner refuses with 409 if the person opted out themselves. still_blocked true means that it still must not be called.',
 		host: 'https://www.phoneburner.com/api/rest',
 	},
 	'dialer.getSettings': {

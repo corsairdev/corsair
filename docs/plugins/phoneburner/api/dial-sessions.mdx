@@ -28,7 +28,7 @@ await corsair.phoneburner.api.dialSessions.get({ dialsession_id: '48213907', inc
 | `dialsession_id` | `number \| string` | Yes | — |
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
-| `include_recording` | `0 \| 1` | No | 1 adds links to the recordings. |
+| `include_recording` | `0 \| 1` | No | 1 adds links to the recordings. Anyone with such a link can listen. |
 | `include_transcript` | `0 \| 1` | No | 1 adds the transcripts. |
 
 
@@ -200,7 +200,7 @@ Record<string | number, {
 
 `dialSessions.launch`
 
-Prepare a power dialer session and get the link that opens it. redirect_url signs the member in, works once and for 15 minutes: give it only to them. New contacts in the list are added and matching ones are overwritten. In power mode the dialer calls people by itself once the link is open. A launch that nobody opened yet is replaced.
+Prepare a power dialer session and get the link that opens it. redirect_url signs the member in, works once and for 15 minutes: give it only to them. New contacts in the list are added and matching ones are overwritten. With preview_mode 0 the dialer calls people by itself once the link is open. A result the member picks can send an email or leave a voicemail. Only the first 500 of contacts are dialed, the rest are still added, and one that cannot be added is left out without an error. Tags on a contact can start campaigns that email or text it. A launch that nobody opened yet is replaced.
 
 **Risk:** `destructive`
 
@@ -248,17 +248,25 @@ await corsair.phoneburner.api.dialSessions.launch({
     consent_date?: string,
     external_id?: string,
     custom_fields?: {
-      name: string,
-      type?: number,
-      value: string
+      id?: number | string,
+      name?: string,
+      type?: 1 | 2 | 3 | 6 | 7,
+      value: string | number
     }[],
     phone: string,
     phone_type?: 1 | 2 | 3 | 4 | 5,
+    phone_label?: string,
+    additional_phone?: {
+      number: string,
+      phone_type?: 1 | 2 | 3 | 4 | 5,
+      phone_label?: string
+    }[],
     email?: string,
+    email_double_opt_status?: 1 | 2 | 3,
     lead_id?: string
   }[],
   contact_user_ids?: (number | string)[],
-  preview_mode?: 0 | 1,
+  preview_mode: 0 | 1,
   custom_data?: Record<string, JsonValue>,
   dialing_disposition_set_id?: number | string,
   answer_disposition_set_id?: number | string,

@@ -16,12 +16,12 @@ pnpm add @corsair-dev/phoneburner
 | `calls.get` | `phoneburner.api.calls.get` | `read` | Read one call of a dial session. |
 | `calls.getTranscript` | `phoneburner.api.calls.getTranscript` | `read` | Read what was said on a recorded call, with its summary. |
 | `changes.list` | `phoneburner.api.changes.list` | `read` | List the changes this member made to contacts. |
-| `contactEmails.add` | `phoneburner.api.contactEmails.add` | `write` | Add an email address to a contact. PhoneBurner refuses one the contact already has. |
+| `contactEmails.add` | `phoneburner.api.contactEmails.add` | `write` | Add an email address to a contact. PhoneBurner refuses one the contact already has. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards. |
 | `contactEmails.delete` | `phoneburner.api.contactEmails.delete` | `destructive` | Delete an email address of a contact. If it was the primary one, the contact has no primary email. |
 | `contactEmails.get` | `phoneburner.api.contactEmails.get` | `read` | Read one email address of a contact. |
 | `contactEmails.list` | `phoneburner.api.contactEmails.list` | `read` | List every email address of a contact. |
-| `contactEmails.replaceAll` | `phoneburner.api.contactEmails.replaceAll` | `destructive` | Replace every email address of a contact with this list. Addresses that are not in it are deleted. |
-| `contactEmails.update` | `phoneburner.api.contactEmails.update` | `write` | Change an email address of a contact. With is_primary false on the primary one, the contact has none. |
+| `contactEmails.replaceAll` | `phoneburner.api.contactEmails.replaceAll` | `destructive` | Replace every email address of a contact with this list. Mark exactly one as primary. Addresses that are not in it are deleted. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards. |
+| `contactEmails.update` | `phoneburner.api.contactEmails.update` | `write` | Change an email address of a contact. With is_primary false on the primary one, the contact has none. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards. |
 | `contactFields.clear` | `phoneburner.api.contactFields.clear` | `destructive` | Remove the value of a custom field from a contact. |
 | `contactFields.list` | `phoneburner.api.contactFields.list` | `read` | List the custom field values of a contact. |
 | `contactFields.set` | `phoneburner.api.contactFields.set` | `write` | Set a custom field of a contact. It replaces the value that is there. |
@@ -29,9 +29,9 @@ pnpm add @corsair-dev/phoneburner
 | `contactPhones.delete` | `phoneburner.api.contactPhones.delete` | `destructive` | Delete a phone number of a contact. If it was the primary one, the oldest that is left takes its place. |
 | `contactPhones.get` | `phoneburner.api.contactPhones.get` | `read` | Read one phone number of a contact. |
 | `contactPhones.list` | `phoneburner.api.contactPhones.list` | `read` | List every phone number of a contact. |
-| `contactPhones.replaceAll` | `phoneburner.api.contactPhones.replaceAll` | `destructive` | Replace every phone number of a contact with this list. Numbers that are not in it, or are written another way, are deleted with their labels. |
+| `contactPhones.replaceAll` | `phoneburner.api.contactPhones.replaceAll` | `destructive` | Replace every phone number of a contact with this list. Mark exactly one as primary. Numbers that are not in it, or are written another way, are deleted with their labels. |
 | `contactPhones.update` | `phoneburner.api.contactPhones.update` | `write` | Change a phone number of a contact. To make another number the primary one, use contactPhones.replaceAll. |
-| `contacts.create` | `phoneburner.api.contacts.create` | `write` | Add a contact. If one with the same phone, email, lead ID or external ID exists, nothing changes: PhoneBurner refuses with 409, and the error gives the IDs of those contacts. Campaigns that use a tag you add can then email or text the contact. |
+| `contacts.create` | `phoneburner.api.contacts.create` | `write` | Add a contact. If its duplicate checks find one with the same phone, email, lead ID or external ID, nothing changes: PhoneBurner refuses with 409, and the error gives the IDs of those contacts. allow_duplicates turns the checks on phone and email off. Campaigns that use a tag you add can then email or text the contact. |
 | `contacts.deletePermanently` | `phoneburner.api.contacts.deletePermanently` | `destructive` | Delete a contact for good. It cannot be restored. |
 | `contacts.find` | `phoneburner.api.contacts.find` | `read` | Find contacts of the team by phone number or by email address. |
 | `contacts.findByLeadId` | `phoneburner.api.contacts.findByLeadId` | `read` | Read every contact with this lead ID, trashed ones too. |
@@ -44,7 +44,7 @@ pnpm add @corsair-dev/phoneburner
 | `contacts.trash` | `phoneburner.api.contacts.trash` | `destructive` | Move a contact to the trash. contacts.restore brings it back. |
 | `contacts.trashMany` | `phoneburner.api.contacts.trashMany` | `destructive` | Move several contacts to the trash. PhoneBurner stops at the first one it cannot find, and the ones before it stay in the trash. |
 | `contacts.update` | `phoneburner.api.contacts.update` | `write` | Change a contact. Fields you leave out stay, except first_name and ad_code, which you always send. Campaigns that use a tag you add can then email or text the contact. |
-| `contacts.upsert` | `phoneburner.api.contacts.upsert` | `destructive` | Add a contact, or overwrite the matching one with the fields you send. A match has the same phone, email, lead ID or external ID. Campaigns that use a tag you add can then email or text the contact. |
+| `contacts.upsert` | `phoneburner.api.contacts.upsert` | `destructive` | Add a contact, or overwrite the matching one with the fields you send. A match has the same phone, email, lead ID or external ID. The opt-in status you send replaces the one it has, so read the contact first. Campaigns that use a tag you add can then email or text the contact. |
 | `contactTags.add` | `phoneburner.api.contactTags.add` | `write` | Tag a contact. A tag that does not exist yet is created. Campaigns that use the tag can then email or text the contact. |
 | `contactTags.list` | `phoneburner.api.contactTags.list` | `read` | List the tags of a contact. |
 | `contactTags.remove` | `phoneburner.api.contactTags.remove` | `write` | Take a tag off a contact. The tag itself stays. |
@@ -59,7 +59,7 @@ pnpm add @corsair-dev/phoneburner
 | `dialer.updateSettings` | `phoneburner.api.dialer.updateSettings` | `destructive` | Change how the dialer works for the member, such as ringing time and how long voicemail data is kept. If one setting is refused, none is saved. |
 | `dialSessions.get` | `phoneburner.api.dialSessions.get` | `read` | Read one dial session with its calls. The user_id of a call is the contact. |
 | `dialSessions.getUsage` | `phoneburner.api.dialSessions.getUsage` | `read` | Read how much the member and the team dialed between two dates. Times are in seconds. |
-| `dialSessions.launch` | `phoneburner.api.dialSessions.launch` | `destructive` | Prepare a power dialer session and get the link that opens it. redirect_url signs the member in, works once and for 15 minutes: give it only to them. New contacts in the list are added and matching ones are overwritten. In power mode the dialer calls people by itself once the link is open. A launch that nobody opened yet is replaced. |
+| `dialSessions.launch` | `phoneburner.api.dialSessions.launch` | `destructive` | Prepare a power dialer session and get the link that opens it. redirect_url signs the member in, works once and for 15 minutes: give it only to them. New contacts in the list are added and matching ones are overwritten. With preview_mode 0 the dialer calls people by itself once the link is open. A result the member picks can send an email or leave a voicemail. Only the first 500 of contacts are dialed, the rest are still added, and one that cannot be added is left out without an error. Tags on a contact can start campaigns that email or text it. A launch that nobody opened yet is replaced. |
 | `dialSessions.list` | `phoneburner.api.dialSessions.list` | `read` | List the dial sessions of the member, without their calls. |
 | `dispositions.getButton` | `phoneburner.api.dispositions.getButton` | `read` | Read one disposition button and what it does, such as sending an email. |
 | `dispositions.getSet` | `phoneburner.api.dispositions.getSet` | `read` | Read one set of disposition buttons. |
@@ -69,7 +69,7 @@ pnpm add @corsair-dev/phoneburner
 | `doNotCall.check` | `phoneburner.api.doNotCall.check` | `read` | Check whether a number is on your Do Not Call list or on the list PhoneBurner keeps for everyone. |
 | `doNotCall.checkMany` | `phoneburner.api.doNotCall.checkMany` | `read` | Check up to 500 numbers. false also comes back for a number that is too short to check. |
 | `doNotCall.list` | `phoneburner.api.doNotCall.list` | `read` | List the numbers on your Do Not Call list. |
-| `doNotCall.remove` | `phoneburner.api.doNotCall.remove` | `destructive` | Take a number off your Do Not Call list, so the dialer can call it again. Someone who asked not to be called may be called. |
+| `doNotCall.remove` | `phoneburner.api.doNotCall.remove` | `destructive` | Take a number off your Do Not Call list, so the dialer can call it again. It also comes off the contacts of the owner of the list that have this number. Someone who asked not to be called may be called. PhoneBurner refuses with 409 if the person opted out themselves. still_blocked true means that it still must not be called. |
 | `folders.create` | `phoneburner.api.folders.create` | `write` | Create a folder. With an unknown parent_id it lands at the top level. |
 | `folders.delete` | `phoneburner.api.folders.delete` | `destructive` | Delete a folder. If contacts are in it, name another folder for them. |
 | `folders.get` | `phoneburner.api.folders.get` | `read` | Read one folder. |
