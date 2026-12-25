@@ -316,7 +316,7 @@ export const routes = {
 		path: '/api/ContactIndividual/{contactIndividualId}',
 		query: [],
 		description:
-			"Write a whole individual. Every field you leave out is cleared, so read it first and send each value you want to keep. The read doesn't show deceasedDate, prefix2, preMarriageName or nickname, so set them again if the person has them.",
+			"Write a whole individual. Every field you leave out is cleared, so read it first and send each value you want to keep. The read calls setAsPrimary isPrimary and setAsSecondary isSecondary. It doesn't show deceasedDate, prefix2, preMarriageName or nickname, so set them again if the person has them.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -461,7 +461,7 @@ export const routes = {
 		path: '/api/ContactAddress/{contactAddressId}',
 		query: [],
 		description:
-			'Write a whole contact address. Every field you leave out is cleared, so read it first and send each value you want to keep.',
+			'Write a whole contact address. Every field you leave out is cleared, so read it first and send each value you want to keep. The read calls setAsPrimary isPrimary.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -536,7 +536,7 @@ export const routes = {
 		path: '/api/ContactMethod/{contactMethodId}',
 		query: [],
 		description:
-			'Write a whole contact method. Every field you leave out is cleared, so read it first and send each value you want to keep.',
+			'Write a whole contact method. Every field you leave out is cleared, so read it first and send each value you want to keep. The read calls setAsPrimary isPrimary.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1021,7 +1021,7 @@ export const routes = {
 		path: '/api/v2/Gift/Transaction',
 		query: [],
 		description:
-			"Submit a gift. This is the way Virtuous recommends. Virtuous holds the transaction, and a nightly import matches it to a donor, recurring gift and project and then creates the gift. Someone may first have to review and run the import in Virtuous. The reply has no gift ID: gifts.getByTransaction finds the gift once it exists. Sending the same source and ID again does not make a second gift. To change or cancel a recurring gift, use the recurringGifts operations. Send the projects in designations, each with a code and amountDesignated, which must add up to the amount. The organization's automations may message the contact.",
+			"Submit a gift. This is the way Virtuous recommends. Virtuous holds the transaction, and a nightly import matches it to a donor, recurring gift and project and then creates the gift. Someone may first have to review and run the import in Virtuous. The reply has no gift ID: gifts.getByTransaction finds the gift once it exists, unless the source or ID holds a slash, a backslash or one of % ? #. Sending the same source and ID again does not make a second gift. To change or cancel a recurring gift, use the recurringGifts operations. Send the projects in designations, each with a code and amountDesignated, which must add up to the amount. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: true,
 		noReply: true,
@@ -1266,7 +1266,7 @@ export const routes = {
 		path: '/api/v2/Pledge/{pledgeId}',
 		query: [],
 		description:
-			"Write a whole pledge. Every field you leave out is cleared, so read it first and send each value you want to keep. In payments send only expectedPaymentDate and expectedAmount. The read doesn't show giftAskId, so set it again if the pledge has one.",
+			"Write a whole pledge. Every field you leave out is cleared, so read it first and send each value you want to keep. In payments send only expectedPaymentDate and expectedAmount, and in customFields only name and value. The read doesn't show giftAskId, so set it again if the pledge has one.",
 		riskLevel: 'destructive',
 		empty: false,
 	},

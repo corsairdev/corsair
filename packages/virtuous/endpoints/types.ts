@@ -2,11 +2,19 @@ import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
 const identifier = z.union([z.string().min(1), z.number()]);
-const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
-);
+// An ID is a part of the address, so only the form the vendor uses gets through. It is encoded once, and never decoded.
+const segment = identifier.refine((value) => /^\d+$/.test(String(value)));
+// Keys the customer chose, such as an email or a code. They may hold a space, but nothing that has a meaning in an address.
+const ownKey = identifier.refine((value) => {
+	const key = String(value);
+	return (
+		key === key.trim() &&
+		key !== '.' &&
+		key !== '..' &&
+		!/[/\\%?#\x00-\x1f\x7f]/.test(key) &&
+		!/[^\S ]/.test(key)
+	);
+});
 // Custom fields and merge fields hold whatever the organization set up, so they are read as JSON.
 const custom = z.record(z.string(), z.json());
 // Virtuous names a few replies without describing them, so any JSON in them is passed on.
@@ -301,8 +309,8 @@ export const virtuousEndpointInputSchemas = {
 		}),
 	}),
 	'contacts.getByReference': z.strictObject({
-		referenceSource: segment.describe('The reference source.'),
-		referenceId: segment.describe('The reference identifier.'),
+		referenceSource: ownKey.describe('The reference source.'),
+		referenceId: ownKey.describe('The reference identifier.'),
 	}),
 	'contacts.listByTag': z.strictObject({
 		tagId: segment.describe('The tag identifier.'),
@@ -1423,7 +1431,7 @@ export const virtuousEndpointInputSchemas = {
 		}),
 	}),
 	'savedQueries.list': z.strictObject({
-		queryType: segment.describe(
+		queryType: ownKey.describe(
 			'The type of saved query to list. Supported values are `Contact` and `ContactIndividual`. `Individual`, the name the CRM uses, is also accepted. Matching ignores case, and numeric query type values are rejected.',
 		),
 		filter: z
@@ -1445,7 +1453,7 @@ export const virtuousEndpointInputSchemas = {
 			.describe('How many records to return, at most 1,000.'),
 	}),
 	'savedQueries.run': z.strictObject({
-		queryType: segment.describe(
+		queryType: ownKey.describe(
 			'The type of the saved query: `Contact` or `ContactIndividual` (`Individual` is also accepted). It must match the `queryType` the query was saved as. Matching ignores case, and numeric values are rejected.',
 		),
 		queryId: segment.describe(
@@ -1954,7 +1962,7 @@ export const virtuousEndpointInputSchemas = {
 		}),
 	}),
 	'references.remove': z.strictObject({
-		referenceSource: segment.describe(
+		referenceSource: ownKey.describe(
 			'The reference source when referenceId is supplied, or the numeric Contact Reference record id when referenceId is omitted.',
 		),
 		referenceId: identifier
@@ -2398,7 +2406,7 @@ export const virtuousEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					"The date the gift was receipted. Leave empty for gifts that have not been receipted. Omitting this property or sending null keeps the gift's existing receipt date.",
+					'The date the gift was receipted. Virtuous announced that a replace without it keeps the stored date, but not since when, so send the date you read.',
 				),
 			contactIndividualId: identifier
 				.nullable()
@@ -2646,8 +2654,8 @@ export const virtuousEndpointInputSchemas = {
 		}),
 	}),
 	'gifts.getByTransaction': z.strictObject({
-		transactionSource: segment.describe('The transaction source.'),
-		transactionId: segment.describe('The transaction identifier.'),
+		transactionSource: ownKey.describe('The transaction source.'),
+		transactionId: ownKey.describe('The transaction identifier.'),
 	}),
 	'gifts.updateMany': z.strictObject({
 		body: z
@@ -3997,7 +4005,7 @@ export const virtuousEndpointInputSchemas = {
 		}),
 	}),
 	'premiums.getByCode': z.strictObject({
-		premiumCode: segment.describe('The premium code.'),
+		premiumCode: ownKey.describe('The premium code.'),
 	}),
 	'premiums.search': z.strictObject({
 		skip: z
@@ -4691,7 +4699,7 @@ export const virtuousEndpointInputSchemas = {
 		}),
 	}),
 	'segments.getByCode': z.strictObject({
-		segmentCode: segment.describe('The segment code.'),
+		segmentCode: ownKey.describe('The segment code.'),
 	}),
 	'segments.search': z.strictObject({
 		skip: z
@@ -4933,7 +4941,7 @@ export const virtuousEndpointInputSchemas = {
 		}),
 	}),
 	'projects.getByCode': z.strictObject({
-		projectCode: segment.describe('The project code.'),
+		projectCode: ownKey.describe('The project code.'),
 	}),
 	'projects.search': z.strictObject({
 		skip: z
@@ -5865,7 +5873,7 @@ export const virtuousEndpointInputSchemas = {
 		grantId: segment.describe('The grant identifier.'),
 	}),
 	'grants.getByReferenceId': z.strictObject({
-		referenceId: segment.describe('The reference identifier.'),
+		referenceId: ownKey.describe('The reference identifier.'),
 	}),
 	'grants.listGifts': z.strictObject({
 		grantId: segment.describe('The grant identifier.'),
@@ -6615,7 +6623,7 @@ export const virtuousEndpointInputSchemas = {
 				)
 				.min(1)
 				.describe(
-					"The gift's designations. Leave this field out, or send null, to keep the current designations. A list replaces them by `projectId`: Virtuous adds new projects, updates matching ones and removes the rest. The amounts must add up to the gift amount, or Virtuous doesn't change the designations. An empty list removes every designation on the gift.",
+					'Every project the gift should have, with its amount. The list replaces the current one: Virtuous adds new projects, updates matching ones and removes the rest. The amounts must add up to the gift amount.',
 				),
 		}),
 	}),

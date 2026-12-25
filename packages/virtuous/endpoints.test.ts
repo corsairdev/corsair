@@ -3,13 +3,16 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { virtuousEndpointSchemas as schemas, virtuous } from './index';
 
 type Id = keyof typeof schemas;
 // The fixtures span different operations. Each uses its own schema below.
 type Sample = {
 	id: Id;
+	// Every operation takes its own fields. Its input schema checks them when the test calls it.
 	args: Record<string, unknown>;
+	// Every operation has its own reply, which its output schema checks.
 	response: unknown;
 	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
 	expected?: unknown;
@@ -324,17 +327,94 @@ it('keeps designations, recurring gifts and incomplete records out of plain writ
 		true,
 	);
 });
-// Shown as an address or a name by the read, and set by ID or number in the write.
-const CONVERTED: Record<string, string[]> = {
-	'gifts.replace': ['giftDesignations', 'pledgePayments'],
-	'giftAsks.replace': ['askType', 'customFields'],
-	'pledges.replace': ['payments'],
-	'recurringGifts.replace': ['designations'],
-	'projects.replace': ['customFields'],
-	'plannedGifts.replace': ['anticipatedAmount', 'currentValue', 'thankYouDate'],
-	'eventAttendees.replace': ['invited', 'rsvp', 'attended'],
+// A record as Virtuous returns it. Its fields differ per operation, and the schema of the replace checks them.
+type Saved = Record<string, string | number | boolean | null | object>;
+// Fields a read shows under another name than the replace takes, as the descriptions say.
+const RENAMED: Record<string, Record<string, string>> = {
+	'addresses.replace': { setAsPrimary: 'isPrimary' },
+	'contactMethods.replace': { setAsPrimary: 'isPrimary' },
+	'individuals.replace': {
+		setAsPrimary: 'isPrimary',
+		setAsSecondary: 'isSecondary',
+	},
+	'contactNotes.replace': { private: 'isPrivate', noteDateTime: 'noteDate' },
+	'projectNotes.replace': { private: 'isPrivate' },
+	'gifts.replace': { acknowledgeeId: 'acknowledgeeIndividualId' },
+	'grants.replace': {
+		dueDate: 'dueDateUtc',
+		submissionDate: 'submissionDateUtc',
+		anticipatedAwardDate: 'anticipatedAwardDateUtc',
+		awardedDate: 'awardedDateUtc',
+	},
+	'campaigns.replace': {
+		startDate: 'startDateTimeUtc',
+		endDate: 'endDateTimeUtc',
+	},
+	'plannedGifts.replace': { plannedGiftType: 'pkannedGiftType' },
+};
+// Values a read shows in another form than the replace takes, as the descriptions say.
+type Row = {
+	id?: number;
+	projectId?: number;
+	amountDesignated?: number;
+	actualAmount?: number;
+	expectedPaymentDate?: string;
+	expectedAmount?: number;
+	name?: string;
+	value?: string;
+};
+const custom = (rows: Row[]) =>
+	rows.map(({ name, value }) => ({ name: name!, value: value! }));
+const split = (rows: Row[]) =>
+	rows.map((r) => ({ projectId: r.projectId!, amount: r.amountDesignated! }));
+// Each converter knows the type of its own field, so the table can only name the result.
+const CONVERT: Record<
+	string,
+	Record<string, (v: never) => string | number | boolean | object>
+> = {
+	'gifts.replace': {
+		giftDesignations: split,
+		pledgePayments: (rows: Row[]) =>
+			rows.map((r) => ({ id: r.id!, amount: r.actualAmount! })),
+	},
+	'giftAsks.replace': { askType: () => 'FixedAsk', customFields: custom },
+	'plannedGifts.replace': {
+		anticipatedAmount: Number,
+		currentValue: Number,
+		frequency: () => 'Once',
+		thankYouDate: () => '2026-09-15',
+	},
+	'pledges.replace': {
+		customFields: custom,
+		payments: (rows: Row[]) =>
+			rows.map((r) => ({
+				expectedPaymentDate: r.expectedPaymentDate!,
+				expectedAmount: r.expectedAmount!,
+			})),
+	},
+	'recurringGifts.replace': {
+		designations: (rows: Row[]) =>
+			rows.map((r) => ({
+				projectId: r.projectId!,
+				amountDesignated: r.amountDesignated!,
+			})),
+	},
+	'projects.replace': {
+		customFields: (map: object) =>
+			Object.entries(map).map(([name, value]) => ({ name, value })),
+	},
+	'eventAttendees.replace': {
+		invited: Boolean,
+		rsvp: Boolean,
+		attended: Boolean,
+	},
+};
+// Required, and not shown by the read.
+const EXTRA: Record<string, Saved> = {
+	'webhooks.replace': { payloadUrl: 'https://example.com/virtuous' },
 };
 const NEEDED: string[] = [
+	'askType',
 	'giftType',
 	'giftDate',
 	'amount',
@@ -355,45 +435,71 @@ const NEEDED: string[] = [
 	'pledgeDate',
 	'expectedFulfillmentDate',
 	'isPrivate',
+	'private',
 ];
-it('takes back what a read returned, cleared fields included', async () => {
-	const pairs = wire
-		.filter((t) => t.id.endsWith('.replace'))
-		.map(
-			(t) =>
-				[
-					t,
-					wire.find((g) => g.id === t.id.replace('.replace', '.get')),
-				] as const,
-		);
+it('sends back every value a read returned, and refuses a cleared required one', () => {
 	const failures: string[] = [];
-	for (const [put, get] of pairs) {
+	let nested = 0;
+	for (const put of wire.filter((t) => t.id.endsWith('.replace'))) {
+		const get = wire.find((g) => g.id === put.id.replace('.replace', '.get'));
 		if (!get) continue;
-		const record = get.response as Record<string, object | null>;
-		const body = put.args.body as object;
-		for (const clear of [false, true]) {
-			const kept = Object.fromEntries(
-				Object.keys(body)
-					.filter((k) => k in record && !CONVERTED[put.id]?.includes(k))
-					.map((k) => [k, clear && !NEEDED.includes(k) ? null : record[k]]),
+		const record = { ...(get.response as Saved) };
+		if (Array.isArray(record.customFields) && !record.customFields.length)
+			record.customFields = [
+				{ name: 'Source', value: 'Gala', displayName: 'Source' },
+			];
+		// Everything comes from the read, under the names and in the forms the replace takes. Nothing comes from the fixture of the write.
+		const names = Object.fromEntries(Object.keys(record).map((k) => [k, k]));
+		for (const [k, from] of Object.entries(RENAMED[put.id] ?? {}))
+			if (from in record) names[k] = from;
+		const all = Object.fromEntries(
+			Object.entries(names).map(([k, from]) => {
+				const v = record[from]!;
+				const convert = CONVERT[put.id]?.[k];
+				return [k, convert && v !== null ? convert(v as never) : v];
+			}),
+		);
+		const parse = (body: Saved) =>
+			schemas[put.id].input.safeParse({ ...put.args, body });
+		// Totals, links and names are read only, so the replace has no field for them.
+		const readOnly = new Set(
+			parse({ ...all, ...EXTRA[put.id] }).error?.issues.flatMap((e) =>
+				e.code === 'unrecognized_keys' && e.path.join('.') === 'body'
+					? e.keys
+					: [],
+			),
+		);
+		const body: Saved = {
+			...Object.fromEntries(
+				Object.entries(all).filter(([k]) => !readOnly.has(k)),
+			),
+			...EXTRA[put.id],
+		};
+		const renamed = Object.keys(RENAMED[put.id] ?? {}).filter((k) =>
+			readOnly.has(k),
+		);
+		if (renamed.length)
+			failures.push(put.id + ' does not take ' + renamed.join(','));
+		const r = parse(body);
+		if (!r.success) {
+			failures.push(
+				put.id +
+					' ' +
+					r.error.issues.map((e) => e.path.join('.') + ' ' + e.code).join(','),
 			);
-			const r = schemas[put.id].input.safeParse({
-				...put.args,
-				body: { ...body, ...kept },
-			});
-			if (!r.success)
-				failures.push(
-					put.id +
-						' ' +
-						clear +
-						' ' +
-						r.error.issues
-							.map((e) => e.path.join('.') + ' ' + e.code)
-							.join(','),
-				);
+			continue;
 		}
+		// What goes out is what was read, value for value.
+		expect((r.data as { body: Saved }).body).toEqual(body);
+		nested += Object.values(body).filter(
+			(v) => Array.isArray(v) && v.length,
+		).length;
+		for (const k of Object.keys(body))
+			if (!parse({ ...body, [k]: null }).success && !NEEDED.includes(k))
+				failures.push(put.id + ' ' + k + ' cannot be cleared');
 	}
 	expect(failures).toEqual([]);
+	expect(nested).toBeGreaterThan(8);
 });
 it('refuses designations in the shape of the read, so no amount gets lost', async () => {
 	const put = wire.find((t) => t.id === 'gifts.replace')!;
@@ -595,4 +701,39 @@ it('does not take an error in a success reply for a finished change', async () =
 		mock.mockResolvedValueOnce(Response.json(body));
 		await expect(call(t.id, t.args)).rejects.toThrow();
 	}
+});
+
+it('refuses an ID that could reach another address, whatever way it is written', async () => {
+	const mock = intercept();
+	const before = mock.mock.calls.length;
+	let checked = 0;
+	for (const t of wire)
+		for (const [, name] of routes[t.id].path.matchAll(/\{([\w-]+)\}/g)) {
+			checked++;
+			for (const bad of [
+				'',
+				'.',
+				'..',
+				'%2e%2e',
+				'%252e%252e',
+				'%2E.',
+				'a/b',
+				'../a',
+				'a\\b',
+				'a%2Fb',
+				'a%252Fb',
+				'a%5Cb',
+				'a?b=1',
+				'a#b',
+				' ',
+				'a\tb',
+				'a\nb',
+				' a',
+			])
+				await expect(call(t.id, { ...t.args, [name!]: bad })).rejects.toThrow(
+					'Invalid ',
+				);
+		}
+	expect(checked).toBeGreaterThan(0);
+	expect(mock.mock.calls).toHaveLength(before);
 });
