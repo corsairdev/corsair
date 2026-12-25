@@ -1,0 +1,204 @@
+displayName: Uscreen
+domain: uscreen.tv
+description: Manage customers, access, subscriptions, groups and videos of a Uscreen store, and see what people watch.
+category: entertainment
+docsUrl: https://help.uscreen.tv/developers/
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Publisher API key
+  check:
+    op: offers.list
+overviewNote: 'The Publisher API is part of Uscreen''s **Plus** plan. Ask your customer success manager or [Uscreen support](mailto:support@uscreen.tv) for a key. A key made
+  for the Uscreen MCP or SDK does not work here.
+
+
+  Wherever a call takes a customer, you can give the ID or the email address. For a group member, groupMembers.add needs the email address and groupMembers.remove the user
+  ID. offers.list and contents.list return the product IDs that accesses.grant and subscriptions.create need. Money is in the smallest unit of its currency, such as cents,
+  and most times are Unix seconds.
+
+
+  Most lists return 18 records a page. When a list returns `nextPage`, pass it back as `page` until it is missing.
+
+
+  Uscreen''s [terms](https://www.uscreen.tv/publisher-terms/) ask you to report people you add or give access to through the API each month, unless Uscreen records their access
+  and payments itself. They also forbid using the API to avoid its fees. Check your contract before you use `with_manual_billing` or give access away.
+
+
+  Uscreen does not sign its webhooks, so Corsair does not receive them.'
+examples:
+  read:
+    path: offers.list
+    title: List the published plans, bundles and other offers
+    args:
+      page: 1
+  write:
+    path: customers.update
+    title: Change a customer's name, custom fields or tags
+    args:
+      id: 123
+      body:
+        name: Sam Lee
+        add_tags:
+        - vip
+apiExamples:
+  offers.list:
+    args:
+      page: 1
+  analytics.listViews:
+    args:
+      page: 1
+      per_page: 50
+      content_id: '143'
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-12-31T00:00:00Z'
+  analytics.getWatchTime:
+    args:
+      user_id: '123'
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-12-31T00:00:00Z'
+  analytics.summarize:
+    args:
+      page: 1
+      per_page: 50
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-12-31T00:00:00Z'
+  customers.list:
+    args:
+      page: 1
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-12-31T00:00:00Z'
+      date_field: created_at
+  customers.get:
+    args:
+      id: user@example.org
+  customers.create:
+    args:
+      body:
+        email: user@example.org
+        name: Sam Lee
+        skip_invite: true
+        tags:
+        - annual-member
+  customers.update:
+    args:
+      id: 123
+      body:
+        name: Sam Lee
+        add_tags:
+        - vip
+  customers.updateAccount:
+    args:
+      id: 123
+      body:
+        email: new@example.org
+  customers.createSignInLink:
+    args:
+      customer_id: 123
+  emailTopics.list:
+    args:
+      page: 1
+  accesses.list:
+    args:
+      customer_id: 123
+      page: 1
+  accesses.get:
+    args:
+      customer_id: 123
+      id: 789
+  accesses.grant:
+    args:
+      customer_id: 123
+      body:
+        product_id: 987
+        product_type: program
+  accesses.revoke:
+    args:
+      customer_id: 123
+      id: 789
+  subscriptions.get:
+    args:
+      customer_id: 123
+  subscriptions.create:
+    args:
+      customer_id: 123
+      body:
+        product_id: 456
+        currency: USD
+  subscriptions.cancel:
+    args:
+      customer_id: 123
+  groups.list:
+    args:
+      page: 1
+  groups.create:
+    args:
+      body:
+        name: Studio team
+        billing_email: billing@example.org
+        plan_id: 74
+        number_of_seats: 15
+  groups.delete:
+    args:
+      id: 2333
+  groupMembers.list:
+    args:
+      group_id: 2333
+      page: 1
+  groupMembers.add:
+    args:
+      group_id: 2333
+      body:
+        email: john.doe@example.com
+        name: John Doe
+        role: member
+  groupMembers.remove:
+    args:
+      group_id: 2333
+      user_id: 123
+  invoices.list:
+    args:
+      page: 1
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-12-31T00:00:00Z'
+      date_field: created_at
+  invoices.get:
+    args:
+      id: 198
+  offers.get:
+    args:
+      id: 456
+  contents.list:
+    args:
+      page: 1
+      content_type: video
+      include: author
+  contents.get:
+    args:
+      id: 247
+  contents.publish:
+    args:
+      content_id: 247
+  contents.unpublish:
+    args:
+      content_id: 247
+  contents.schedule:
+    args:
+      content_id: 247
+      scheduled_datetime: '2027-01-15T18:00:00Z'
+      schedule_published: false
+  playlistItems.list:
+    args:
+      content_id: 247
+  playlistItems.get:
+    args:
+      content_id: 247
+      id: 232
+  videos.list:
+    args:
+      page: 1
+  videos.get:
+    args:
+      id: 247

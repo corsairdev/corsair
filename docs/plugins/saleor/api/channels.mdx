@@ -1,0 +1,664 @@
+---
+title: "Saleor API: Channels"
+sidebarTitle: "Channels"
+description: "Saleor API reference for Channels: 9 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`channels.activate`
+
+Open a channel for sales.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.channels.activate({ id: 'Q2hhbm5lbDo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the channel to activate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  isActive?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`channels.create`
+
+Create a channel. It sells nothing until products are listed in it. The currency can't be changed later.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.channels.create({
+	input: {
+		name: 'Netherlands',
+		slug: 'nl',
+		currencyCode: 'EUR',
+		defaultCountry: 'NL',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create channel. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  isActive?: boolean,
+  stockSettings?: {
+    allocationStrategy: PRIORITIZE_SORTING_ORDER | PRIORITIZE_HIGH_STOCK
+  },
+  addShippingZones?: string[],
+  addWarehouses?: string[],
+  orderSettings?: {
+    automaticallyConfirmAllNewOrders?: boolean,
+    automaticallyFulfillNonShippableGiftCard?: boolean,
+    expireOrdersAfter?: number | null,
+    deleteExpiredOrdersAfter?: number,
+    markAsPaidStrategy?: TRANSACTION_FLOW | PAYMENT_FLOW,
+    allowUnpaidOrders?: boolean,
+    includeDraftOrderInVoucherUsage?: boolean,
+    draftOrderLinePriceFreezePeriod?: number | null,
+    useLegacyLineDiscountPropagation?: boolean
+  },
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[],
+  checkoutSettings?: {
+    automaticCompletion?: {
+      enabled: boolean,
+      delay?: number,
+      cutOffDate?: string
+    },
+    allowLegacyGiftCardUse?: boolean
+  },
+  paymentSettings?: {
+    defaultTransactionFlowStrategy?: AUTHORIZATION | CHARGE,
+    releaseFundsForExpiredCheckouts?: boolean,
+    checkoutTtlBeforeReleasingFunds?: number,
+    checkoutReleaseFundsCutOffDate?: string
+  },
+  name: string,
+  slug: string,
+  currencyCode: string,
+  defaultCountry: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null,
+  currencyCode?: string | number | null,
+  defaultCountry?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`channels.deactivate`
+
+Close a channel: customers can no longer buy in it. Its data stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.channels.deactivate({ id: 'Q2hhbm5lbDo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the channel to deactivate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  isActive?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`channels.delete`
+
+Delete a channel with its checkouts, prices and listings. When it has orders, input.channelId names the channel with the same currency that takes them. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.channels.delete({
+	id: 'Q2hhbm5lbDo3Mg==',
+	input: { channelId: 'Q2hhbm5lbDo3Mg==' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a channel to delete. |
+| `input` | `object` | No | Fields required to delete a channel. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  channelId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`channels.get`
+
+Get a channel with its countries and warehouses. Give id or slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.channels.get({ id: 'Q2hhbm5lbDo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the channel. |
+| `slug` | `string` | No | Slug of the channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `currencyCode` | `string \| number \| null` | No | — |
+| `defaultCountry` | `object \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `countries` | `object[] \| null` | No | — |
+| `warehouses` | `object[] \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaultCountry full type">
+
+```text
+{
+  code?: string | number | null,
+  country?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="countries full type">
+
+```text
+{
+  code?: string | number | null,
+  country?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warehouses full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`channels.getSettings`
+
+Get the order, checkout, stock and payment settings of a channel. Needs MANAGE_CHANNELS.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.channels.getSettings({ id: 'Q2hhbm5lbDo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the channel. |
+| `slug` | `string` | No | Slug of the channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `hasOrders` | `boolean \| number \| string \| null` | No | — |
+| `stockSettings` | `object \| null` | No | — |
+| `orderSettings` | `object \| null` | No | — |
+| `checkoutSettings` | `object \| null` | No | — |
+| `paymentSettings` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stockSettings full type">
+
+```text
+{
+  allocationStrategy?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orderSettings full type">
+
+```text
+{
+  automaticallyConfirmAllNewOrders?: boolean | number | string | null,
+  automaticallyFulfillNonShippableGiftCard?: boolean | number | string | null,
+  expireOrdersAfter?: number | string | null,
+  markAsPaidStrategy?: string | number | null,
+  deleteExpiredOrdersAfter?: number | string | null,
+  allowUnpaidOrders?: boolean | number | string | null,
+  includeDraftOrderInVoucherUsage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkoutSettings full type">
+
+```text
+{
+  useLegacyErrorFlow?: boolean | number | string | null,
+  automaticallyCompleteFullyPaidCheckouts?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentSettings full type">
+
+```text
+{
+  defaultTransactionFlowStrategy?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`channels.list`
+
+List the sales channels of the shop. Prices, stock and publishing are per channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.channels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null,
+  currencyCode?: string | number | null,
+  defaultCountry?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorderWarehouses
+
+`channels.reorderWarehouses`
+
+Change the order in which the warehouses of a channel give stock.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.channels.reorderWarehouses({
+	channelId: 'Q2hhbm5lbDo3Mg==',
+	moves: [{ id: 'V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==', sortOrder: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | Yes | The id of the channel, from channels.list. |
+| `moves` | `object[]` | Yes | The list of reordering operations for the given channel warehouses. |
+
+<AccordionGroup>
+<Accordion title="moves full type">
+
+```text
+{
+  id: string,
+  sortOrder?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  warehouses?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`channels.update`
+
+Change a channel, its settings, warehouses or shipping zones. Orders and checkouts follow the new settings at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.channels.update({
+	id: 'Q2hhbm5lbDo3Mg==',
+	input: {
+		name: 'Benelux',
+		addWarehouses: ['V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA=='],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a channel to update. |
+| `input` | `object` | Yes | Fields required to update a channel. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  isActive?: boolean,
+  stockSettings?: {
+    allocationStrategy: PRIORITIZE_SORTING_ORDER | PRIORITIZE_HIGH_STOCK
+  },
+  addShippingZones?: string[],
+  addWarehouses?: string[],
+  orderSettings?: {
+    automaticallyConfirmAllNewOrders?: boolean,
+    automaticallyFulfillNonShippableGiftCard?: boolean,
+    expireOrdersAfter?: number | null,
+    deleteExpiredOrdersAfter?: number,
+    markAsPaidStrategy?: TRANSACTION_FLOW | PAYMENT_FLOW,
+    allowUnpaidOrders?: boolean,
+    includeDraftOrderInVoucherUsage?: boolean,
+    draftOrderLinePriceFreezePeriod?: number | null,
+    useLegacyLineDiscountPropagation?: boolean
+  },
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[],
+  checkoutSettings?: {
+    automaticCompletion?: {
+      enabled: boolean,
+      delay?: number,
+      cutOffDate?: string
+    },
+    allowLegacyGiftCardUse?: boolean
+  },
+  paymentSettings?: {
+    defaultTransactionFlowStrategy?: AUTHORIZATION | CHARGE,
+    releaseFundsForExpiredCheckouts?: boolean,
+    checkoutTtlBeforeReleasingFunds?: number,
+    checkoutReleaseFundsCutOffDate?: string
+  },
+  name?: string,
+  slug?: string,
+  defaultCountry?: string,
+  removeShippingZones?: string[],
+  removeWarehouses?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null,
+  currencyCode?: string | number | null,
+  defaultCountry?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

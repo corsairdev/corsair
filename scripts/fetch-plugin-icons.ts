@@ -299,6 +299,11 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 		'https://cdn.prod.website-files.com/65d658559223871198e78bca/6995e1929b75bc0cd4eecdfa_griptape%20favicon2.png',
 	postman:
 		'https://www.postman.com/_mk-www-next/icons/android-chrome-512x512.png',
+	// The 2026 mark at full size; twenty-icons still serves the old one at 32px.
+	calltrackingmetrics:
+		'https://www.ctm.com/wp-content/uploads/2026/01/ctm-favicon-2026.png',
+	// The Brand API returned JobTread's AI badge; this is the company mark.
+	jobtread: 'https://www.jobtread.com/apple-touch-icon.png',
 	// The site's apple touch icon (black cubes on a white tile, same as its
 	// light-mode favicon); twenty-icons served the dark-mode one, white on
 	// transparent, which disappears on a light background.

@@ -1,0 +1,407 @@
+---
+title: "Base44 API: Github"
+sidebarTitle: "Github"
+description: "Base44 API reference for Github: 8 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connect
+
+`github.connect`
+
+Make a private GitHub repository for an app and push its code there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.github.connect({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		org_name: 'base44',
+		repo_name: 'lead-tracker',
+		installation_id: '58231904',
+		description: 'Sales lead tracker',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  org_name: string,
+  repo_name: string,
+  installation_id?: string | number | null,
+  workspace_installation_id?: string | number | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| number \| null` | No | — |
+| `repo_url` | `string \| null` | No | — |
+| `repo_full_name` | `string \| null` | No | — |
+| `clone_urls` | `object \| null` | No | — |
+| `default_branch` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clone_urls full type">
+
+```text
+{
+  https?: string | null,
+  ssh?: string | null,
+  gh_cli?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disconnect
+
+`github.disconnect`
+
+Stop syncing an app with GitHub.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.github.disconnect({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getConnection
+
+`github.getConnection`
+
+Get the GitHub repository of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.github.getConnection({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_mode` | `string \| null \| null` | No | — |
+| `user_github_connected` | `boolean \| null \| null` | No | — |
+| `can_push` | `boolean \| null` | No | — |
+| `sso_url` | `string \| null \| null` | No | — |
+| `connected` | `boolean \| null` | No | — |
+| `repo_full_name` | `string \| null \| null` | No | — |
+| `repo_url` | `string \| null \| null` | No | — |
+| `clone_urls` | `object \| null` | No | — |
+| `org_name` | `string \| null \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `installation_id` | `string \| number \| null \| null` | No | — |
+| `webhook_active` | `boolean \| null` | No | — |
+| `connected_by_user_id` | `string \| number \| null \| null` | No | — |
+| `provider` | `string \| null \| null` | No | — |
+| `workspace_connection_id` | `string \| number \| null \| null` | No | — |
+| `previous_repository` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clone_urls full type">
+
+```text
+{
+  https?: string | null,
+  ssh?: string | null,
+  gh_cli?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="previous_repository full type">
+
+```text
+{
+  repo_full_name?: string | null,
+  repo_url?: string | null,
+  org_name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrganizations
+
+`github.listOrganizations`
+
+List the GitHub organizations you can connect.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.github.listOrganizations({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  login?: string | null,
+  avatar_url?: string | null,
+  installation_id?: string | number | null,
+  type?: string | null,
+  repository_selection?: string | null,
+  missing_pr_automation_permissions?: (string | null)[] | null,
+  missing_pr_automation_events?: (string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pull
+
+`github.pull`
+
+Bring the latest commits from GitHub into an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.github.pull({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synced` | `boolean \| null` | No | — |
+| `already_up_to_date` | `boolean \| null` | No | — |
+| `commits_pulled` | `number \| string \| null` | No | — |
+| `latest_commit_hash` | `string \| null \| null` | No | — |
+| `commits` | `object[] \| null` | No | — |
+| `files_summary` | `object \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `error_message` | `string \| null \| null` | No | — |
+| `duration_ms` | `number \| string \| null \| null` | No | — |
+| `build_check_started` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commits full type">
+
+```text
+{
+  sha?: string | null,
+  short_sha?: string | null,
+  message?: string | null,
+  author_name?: string | null,
+  author_email?: string | null | null,
+  timestamp?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files_summary full type">
+
+```text
+{
+  total_files?: number | string | null,
+  files_with_content?: number | string | null,
+  files_metadata_only?: number | string | null,
+  files_deleted?: number | string | null,
+  total_additions?: number | string | null,
+  total_deletions?: number | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## push
+
+`github.push`
+
+Push the latest saved version of an app to GitHub.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.github.push({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `commit_hash` | `string \| null \| null` | No | — |
+| `commits_pushed` | `boolean \| null` | No | — |
+| `skipped` | `boolean \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `duration_ms` | `number \| string \| null \| null` | No | — |
+
+
+
+---
+
+## resolveConflicts
+
+`github.resolveConflicts`
+
+Have the AI settle conflicts between an app and GitHub. It uses credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.github.resolveConflicts({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## setAutoSync
+
+`github.setAutoSync`
+
+Turn the automatic sync with GitHub on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.github.setAutoSync({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `sync_enabled` | `boolean \| null` | No | — |
+
+
+
+---
+

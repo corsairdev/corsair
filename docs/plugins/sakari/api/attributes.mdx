@@ -1,0 +1,368 @@
+---
+title: "Sakari API: Attributes"
+sidebarTitle: "Attributes"
+description: "Sakari API reference for Attributes: 6 `sakari.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sakari API reference](/plugins/sakari/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attributes.create`
+
+Create a custom attribute.
+
+**Risk:** `write`
+
+```ts
+await corsair.sakari.api.attributes.create({
+	attributeType: 'contacts',
+	name: 'favoriteColor',
+	label: 'Favorite color',
+	dataType: 'text',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `attributeType` | `contacts \| deals \| tickets` | Yes | What the attribute belongs to |
+| `name` | `string` | Yes | Name used in messages and in the attributes of a contact |
+| `label` | `string` | Yes | Name people see |
+| `dataType` | `text \| date \| datetime \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
+## delete
+
+`attributes.delete`
+
+Delete a custom attribute.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.attributes.delete({ attributeId: 'abc123', attributeType: 'contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `string \| number` | Yes | Id of the attribute, from attributes.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `attributeType` | `contacts \| deals \| tickets` | Yes | What the attribute belongs to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`attributes.get`
+
+Get one custom attribute.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.attributes.get({ attributeId: 'abc123', attributeType: 'contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `string \| number` | Yes | Id of the attribute, from attributes.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `attributeType` | `contacts \| deals \| tickets` | Yes | What the attribute belongs to |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  dataType?: string | number | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attributes.list`
+
+List the custom attributes of one type.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.attributes.list({ attributeType: 'contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `attributeType` | `contacts \| deals \| tickets` | Yes | What the attribute belongs to |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  dataType?: string | number | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`attributes.listAll`
+
+List the custom attributes of contacts, deals and tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.attributes.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  dataType?: string | number | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`attributes.update`
+
+Change a custom attribute. Give all three values, as Sakari does not say whether left-out ones stay. Messages that use the old name may no longer show the value.
+
+**Risk:** `write`
+
+```ts
+await corsair.sakari.api.attributes.update({
+	attributeId: 'abc123',
+	attributeType: 'contacts',
+	name: 'favoriteColor',
+	label: 'Favorite color',
+	dataType: 'text',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `string \| number` | Yes | Id of the attribute, from attributes.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `attributeType` | `contacts \| deals \| tickets` | Yes | What the attribute belongs to |
+| `name` | `string` | Yes | Name used in messages and in the attributes of a contact |
+| `label` | `string` | Yes | Name people see |
+| `dataType` | `text \| date \| datetime \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
