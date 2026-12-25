@@ -1,0 +1,140 @@
+displayName: Checkfront
+domain: checkfront.com
+description: 'Take bookings with Checkfront: check prices and availability, build and create bookings, change their
+  status, check guests in, and look up customers, items and events.'
+category: travel
+readmeAuthLine: In Checkfront, open Manage > Developer, click New Application and choose OAuth2 as the authentication
+  type. Add your callback URL, and copy the Consumer Key and Consumer Secret.
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: In Checkfront, open Manage > Developer, click New Application and choose OAuth2. Register your callback
+    URL and save the Consumer Key as client ID and the Consumer Secret as client secret. Save the address of the
+    company as host before you sign in, since each company has its own sign-in page.
+overviewNote: 'In Checkfront, open Manage > Developer, click New Application and choose OAuth2 as the authentication
+  type. Add your callback URL, and copy the Consumer Key and Consumer Secret.
+
+
+  Set host to the address you use to open Checkfront, such as your-company.checkfront.com. Checkfront is moving
+  some companies to an address such as your-company.manage.na1.bookingplatform.app: then use that one. The plugin
+  acts as the staff member who signs in, so give that account only the access you need. Sign in again if nobody
+  has used the connection for 14 days.
+
+
+  To book, call items.get with start_date, end_date and param, the quantities by the parameter ids of the company.
+  The reply has a price, how many are left and a slip. Give the slip to bookings.create with the customer details
+  in form, or collect several slips first with sessions.update and pass its session_id. bookings.getForm says which
+  customer details are required. bookings.list takes limit and page, and says in request.pages how many pages there
+  are.
+
+
+  Checkfront documents no signature for its webhooks, so this plugin has no events.
+
+
+  [Checkfront API reference](https://api.checkfront.com/)'
+examples:
+  read:
+    path: items.get
+    title: Get the price and availability of an item
+    args:
+      item_id: 18
+      start_date: '2027-01-15'
+      end_date: '2027-01-15'
+      param:
+        adults: 2
+  write:
+    path: bookings.create
+    title: Create a booking
+    args:
+      slip:
+      - 18.20270115X1-adults.2
+      form:
+        customer_name: Ann Example
+        customer_email: ann@example.com
+apiExamples:
+  company.get:
+    args: {}
+  company.listStaff:
+    args: {}
+  bookings.list:
+    args:
+      status_id: PAID
+      start_date: '>2027-01-01'
+  bookings.get:
+    args:
+      booking_id: PVCA-050314
+  bookings.getInvoice:
+    args:
+      booking_id: PVCA-050314
+  bookings.checkIn:
+    args:
+      booking_id: PVCA-050314
+  bookings.checkOut:
+    args:
+      booking_id: PVCA-050314
+  bookings.setStatus:
+    args:
+      booking_id: PVCA-050314
+      status_id: PAID
+  bookings.markPaid:
+    args:
+      booking_id: PVCA-050314
+  bookings.setBookmark:
+    args:
+      booking_id: PVCA-050314
+      mark: true
+  bookings.addNote:
+    args:
+      booking_id: PVCA-050314
+      body: example
+  bookings.listNotes:
+    args:
+      date: 2027-01
+  bookings.getForm:
+    args: {}
+  sessions.get:
+    args:
+      session_id: rtdv4osethqurlmqgi55mcrkm4
+  sessions.update:
+    args:
+      slip:
+      - 18.20270115X1-adults.2
+  sessions.clear:
+    args:
+      session_id: rtdv4osethqurlmqgi55mcrkm4
+  sessions.end:
+    args:
+      session_id: rtdv4osethqurlmqgi55mcrkm4
+  bookings.create:
+    args:
+      form:
+        customer_name: Ann Example
+        customer_email: ann@example.com
+      slip:
+      - 18.20270115X1-adults.2
+  items.listCategories:
+    args: {}
+  customers.list:
+    args: {}
+  customers.get:
+    args:
+      customer_id: 25
+  items.list:
+    args: {}
+  items.get:
+    args:
+      item_id: 18
+      start_date: '2027-01-15'
+      end_date: '2027-01-15'
+      param:
+        adults: 2
+        children: 1
+  items.listCalendar:
+    args: {}
+  items.getCalendar:
+    args:
+      item_id: 18
+  events.list:
+    args: {}
+  events.get:
+    args:
+      id: 9
