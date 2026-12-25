@@ -85,6 +85,7 @@ export async function request(asked: Request): Promise<unknown> {
 	};
 }
 
+// `unknown`, because the reply is checked against the schema of its operation only after this.
 async function send({
 	path,
 	query = {},
@@ -140,7 +141,10 @@ async function send({
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
 		);
 	}
-	if (file && !/<svg\b/.test(bytes.subarray(0, 1000).toString('utf8')))
+	// The first element decides, after any comments and declarations.
+	const svg =
+		/^(?:\uFEFF|\s|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>[]*(?:\[[\s\S]*?\]\s*)?>)*<svg[\s>]/;
+	if (file && !svg.test(bytes.toString('utf8')))
 		throw new Error('ChEMBL did not send a picture. Try again later.');
 	if (file)
 		return toFileOutput(bytes, 'image/svg+xml', {

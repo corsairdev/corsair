@@ -11,17 +11,21 @@ type Wire = {
 	/** Sent as JSON. Such a call is a POST that only reads. */
 	body?: object;
 	headers?: Record<string, string>;
+	/** `unknown`, because each operation has its own shape. */
 	reply: unknown;
+	/** What the first request answers, where an operation sends two. `unknown` for the same reason. */
+	first?: unknown;
 	/** How many requests it takes, when it is more than one. */
 	calls?: number;
 	/** Only where the plugin adds to the reply. */
 	result?: unknown;
 };
-// Real replies of the public API, with long lists cut short. `unknown` because each one has its operation's own shape.
+// Real replies of the public API, with long lists cut short.
 const wire: Record<Operation, Wire> = require('./wire.json');
 const docs: {
 	apiExamples: Record<string, { args: object }>;
 } = require('./plugin-docs.yaml');
+// Object.keys gives plain strings. These are the keys of the file whose type stands above.
 const operations = Object.keys(wire) as Operation[];
 
 const plugin = chembl({ permissions: { mode: 'open' } });
@@ -32,6 +36,7 @@ function call(id: Operation, args: object): Promise<unknown> {
 	const [group = '', action = ''] = id.split('.');
 	return Reflect.get(Reflect.get(api, group), action)(args);
 }
+// Tests send every reply through here, also wrong ones, so the value can have any shape.
 function reply(value: unknown, init?: ResponseInit) {
 	const body = typeof value === 'string' ? value : JSON.stringify(value);
 	return jest
@@ -52,11 +57,16 @@ it('has a recorded reply and a documented example for every operation', () => {
 describe.each(operations)('%s', (id) => {
 	it('calls the documented address and returns the whole reply', async () => {
 		const sent = reply(wire[id].reply, { headers: wire[id].headers });
+		const { first } = wire[id];
+		if (first)
+			sent.mockImplementationOnce(
+				async () => new Response(JSON.stringify(first)),
+			);
 		await expect(call(id, wire[id].args)).resolves.toEqual(
 			wire[id].result ?? wire[id].reply,
 		);
 		expect(sent).toHaveBeenCalledTimes(wire[id].calls ?? 1);
-		const [url, init] = sent.mock.calls[0] ?? [];
+		const [url, init] = sent.mock.lastCall ?? [];
 		expect(String(url)).toBe(wire[id].url);
 		const { body } = wire[id];
 		expect(init).toMatchObject({

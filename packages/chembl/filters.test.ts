@@ -96,12 +96,22 @@ it('explains a refusal without repeating what was asked', async () => {
 });
 
 it('refuses a page that is not a picture', async () => {
-	for (const page of ['', '<html>Down for maintenance</html>']) {
+	for (const page of [
+		'',
+		'<html>Down for maintenance</html>',
+		'<html><svg></svg></html>',
+	]) {
 		reply(page);
 		await expect(
 			molecules.getImage({ molecule_id: 'CHEMBL25' }),
 		).rejects.toThrow('did not send a picture');
 	}
+});
+
+it('keeps a picture that starts with a long comment', async () => {
+	reply(`<?xml version='1.0'?><!-- ${'x'.repeat(2000)} --><svg></svg>`);
+	const picture = await molecules.getImage({ molecule_id: 'CHEMBL25' });
+	expect(JSON.stringify(picture)).toContain('svg');
 });
 
 it('finds what is filed under any salt of a drug', async () => {

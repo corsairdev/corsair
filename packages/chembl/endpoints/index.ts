@@ -22,6 +22,7 @@ import {
 	MoleculeForm,
 	Organism,
 	ProteinClass,
+	SimilarMolecule,
 	Source,
 	Status,
 	StructuralAlert,
@@ -74,6 +75,7 @@ const pageOf = <K extends string, T extends z.ZodType>(name: K, record: T) =>
 			next: z.string().nullish(),
 			previous: z.string().nullish(),
 		}),
+		// TypeScript widens a computed key to string. The key is name, whose type is K, so this only keeps it.
 		...({ [name]: record.array() } as Record<K, z.ZodArray<T>>),
 	});
 /** Says why a list may be empty. */
@@ -269,7 +271,7 @@ const operations = {
 				.optional()
 				.describe('Results to skip, for the next page.'),
 		}),
-		pageOf('molecules', Molecule),
+		pageOf('molecules', SimilarMolecule),
 		({ structure, percent, ...query }) => ({
 			path: `/similarity/${encodeURIComponent(structure)}/${percent}.json`,
 			query,
@@ -2149,15 +2151,18 @@ export const chemblEndpointSchemas = Object.fromEntries(
 		{ input, output },
 	]),
 ) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+// As above: each entry keeps its own ID.
 export const chemblEndpointMeta = Object.fromEntries(
 	Object.entries(operations).map(([id, { description }]) => [
 		id,
 		{ riskLevel: 'read', description },
 	]),
 ) as { [Id in OperationId]: { riskLevel: 'read'; description: string } };
+// As above: each entry keeps its own ID.
 export const chemblEndpointInputSchemas = Object.fromEntries(
 	Object.entries(operations).map(([id, { input }]) => [id, input]),
 ) as { [Id in OperationId]: Operations[Id]['input'] };
+// As above: each entry keeps its own ID.
 export const chemblEndpointOutputSchemas = Object.fromEntries(
 	Object.entries(operations).map(([id, { output }]) => [id, output]),
 ) as { [Id in OperationId]: Operations[Id]['output'] };

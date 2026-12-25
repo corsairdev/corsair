@@ -41,6 +41,7 @@ export type ChemblPlugin<T extends ChemblPluginOptions> = CorsairPlugin<
 >;
 
 export function chembl<const T extends ChemblPluginOptions>(
+	// Without options T is inferred as {}, which every caller may pass. TypeScript cannot check a default against T.
 	options: ChemblPluginOptions & T = {} as ChemblPluginOptions & T,
 ): ChemblPlugin<T> {
 	const { DEFAULT, ...specific } = errorHandlers;

@@ -134,6 +134,13 @@ const DrugBiotherapeutic = z.looseObject({
 });
 export const Drug = z.looseObject({
 	applicants: z.string().array().nullish(),
+	atc_classification: z
+		.looseObject({
+			code: z.string().nullish(),
+			description: z.string().nullish(),
+		})
+		.array()
+		.nullish(),
 	atc_code_description: open.nullish(),
 	availability_type: z.number().nullish(),
 	biotherapeutic: DrugBiotherapeutic.nullish(),
@@ -528,6 +535,9 @@ export const IdLookup = z.looseObject({
 	resource_url: z.string().nullish(),
 	score: z.number().nullish(),
 	status: z.string().nullish(),
+});
+export const SimilarMolecule = Molecule.extend({
+	similarity: z.string().nullish(),
 });
 export const Status = z.looseObject({
 	chembl_db_version: z.string(),
