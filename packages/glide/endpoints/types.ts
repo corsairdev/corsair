@@ -2,15 +2,11 @@ import { z } from 'zod';
 
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
-// The same in replies, where an empty text means that there is none.
-const reference = z.union([z.number(), z.string()]);
 // One path segment. encodeURIComponent handles the rest.
 const segment = identifier.refine(
 	(v) =>
 		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
 );
-// Amounts and counts come back as numbers or as decimal text.
-const numeric = z.union([z.number(), z.string()]);
 // Below, z.json() and open records stand where the reference gives no fixed shape,
 // or where the keys are the customer's own.
 // A row holds the columns of the team's own table, by column ID.
@@ -60,7 +56,7 @@ const mismatch = z
 	.enum(['abort', 'dropColumns', 'updateSchema'])
 	.optional()
 	.describe(
-		'For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns.',
+		'For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns, for the whole table and every row in it.',
 	);
 const apps = z
 	.array(z.string().min(1))
@@ -92,7 +88,19 @@ export const glideEndpointInputSchemas = {
 			schema: schema
 				.optional()
 				.describe('Glide works it out from the rows if you leave it out.'),
-			rows,
+			rows: z.array(row).describe('The rows, or an empty list.'),
+			appsToLink: apps,
+		}),
+	}),
+	'tables.createFromStash': z.strictObject({
+		onSchemaError: mismatch,
+		asynchronous: later,
+		body: z.strictObject({
+			name: z.string().min(1),
+			schema: schema
+				.optional()
+				.describe('Glide works it out from the rows if you leave it out.'),
+			rows: stash,
 			appsToLink: apps,
 		}),
 	}),
@@ -111,7 +119,7 @@ export const glideEndpointInputSchemas = {
 		version: version
 			.optional()
 			.describe(
-				'Version of the table you read. The call fails if it changed since.',
+				'Version of the table you read. The call fails if it changed since, so nobody else loses work.',
 			),
 		onSchemaError: mismatch,
 		asynchronous: later,
@@ -124,7 +132,11 @@ export const glideEndpointInputSchemas = {
 	}),
 	'rows.list': z.strictObject({
 		tableID: segment,
-		limit: z.number().int().min(1).optional(),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.describe('How many rows at most. Each one counts.'),
 		continuation: z
 			.string()
 			.min(1)
@@ -135,11 +147,12 @@ export const glideEndpointInputSchemas = {
 	'rows.add': z.strictObject({
 		tableID: segment,
 		onSchemaError: mismatch,
-		body: z
-			.union([z.array(row).min(1), stash])
-			.describe(
-				'The rows, or {"$stashID":"..."} for rows that stashes.put saved.',
-			),
+		body: z.array(row).min(1),
+	}),
+	'rows.addFromStash': z.strictObject({
+		tableID: segment,
+		onSchemaError: mismatch,
+		body: stash,
 	}),
 	'rows.update': z.strictObject({
 		tableID: segment,
@@ -187,6 +200,14 @@ export const glideEndpointOutputSchemas = {
 			jobID: jobID.optional(),
 		}),
 	}),
+	'tables.createFromStash': z.looseObject({
+		data: z.looseObject({
+			tableID: z.string(),
+			rowIDs: z.array(z.string()).optional(),
+			linkedAppIDs: z.array(z.string()).optional(),
+			jobID: jobID.optional(),
+		}),
+	}),
 	'tables.importFromUrl': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -215,6 +236,7 @@ export const glideEndpointOutputSchemas = {
 			.describe('Version of the table. It goes up with every change.'),
 	}),
 	'rows.add': z.looseObject({ data: added }),
+	'rows.addFromStash': z.looseObject({ data: added }),
 	'rows.update': z.null(),
 	'rows.delete': z.null(),
 	'jobs.get': z.looseObject({

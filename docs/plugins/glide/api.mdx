@@ -125,7 +125,7 @@ await corsair.glide.api.jobs.get({ jobID: 'job-1' });
 
 `rows.add`
 
-Add rows to a Big Table. People who use the app see them. The IDs come back in the same order.
+Add rows to a Big Table. People who use the app see them. The IDs come back in the same order. Glide counts 0.01 updates for each row, and an update above the plan costs $0.02.
 
 **Risk:** `write`
 
@@ -151,14 +151,60 @@ await corsair.glide.api.rows.add({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tableID` | `number \| string` | Yes | — |
-| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns. |
-| `body` | `Record<string, JsonValue>[] \| object` | Yes | The rows, or &#123;"$stashID":"..."&#125; for rows that stashes.put saved. |
+| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns, for the whole table and every row in it. |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rowIDs: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### addFromStash
+
+`rows.addFromStash`
+
+Add the rows of a stash to a Big Table, up to about 250,000. People who use the app see them. The IDs come back in the same order. Glide counts 0.01 updates for each row, and an update above the plan costs $0.02: 250,000 rows can cost $50.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glide.api.rows.addFromStash({
+	tableID: '2a1bad8b-cf7c-44437-b8c1-e3782df6',
+	body: { $stashID: '20240215-job32' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableID` | `number \| string` | Yes | — |
+| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns, for the whole table and every row in it. |
+| `body` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="body full type">
 
 ```text
-Record<string, JsonValue>[] | {
+{
   $stashID: string
 }
 ```
@@ -192,7 +238,7 @@ Record<string, JsonValue>[] | {
 
 `rows.delete`
 
-Delete a row. Glide does not say so if the row does not exist.
+Delete a row. Glide does not say so if the row does not exist. Glide counts 0.01 updates for each row, and an update above the plan costs $0.02.
 
 **Risk:** `destructive`
 
@@ -218,7 +264,7 @@ await corsair.glide.api.rows.delete({ tableID: '2a1bad8b-cf7c-44437-b8c1-e3782df
 
 `rows.get`
 
-Read one row by its ID.
+Read one row by its ID. Glide counts 0.001 updates for it.
 
 **Risk:** `read`
 
@@ -250,7 +296,7 @@ await corsair.glide.api.rows.get({ tableID: '2a1bad8b-cf7c-44437-b8c1-e3782df6',
 
 `rows.list`
 
-Read rows of a Big Table. Pass continuation back for more, until it is missing: a page can hold fewer rows than the limit.
+Read rows of a Big Table. Pass continuation back for more, until it is missing: a page can hold fewer rows than the limit. Glide counts 0.001 updates for each row, and an update above the plan costs $0.02, so a million rows can cost $20.
 
 **Risk:** `read`
 
@@ -263,7 +309,7 @@ await corsair.glide.api.rows.list({ tableID: '2a1bad8b-cf7c-44437-b8c1-e3782df6'
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tableID` | `number \| string` | Yes | — |
-| `limit` | `number` | No | — |
+| `limit` | `number` | Yes | How many rows at most. Each one counts. |
 | `continuation` | `string` | No | continuation of the page before. |
 
 
@@ -284,7 +330,7 @@ await corsair.glide.api.rows.list({ tableID: '2a1bad8b-cf7c-44437-b8c1-e3782df6'
 
 `rows.update`
 
-Change a row. Columns you leave out stay.
+Change a row. Columns you leave out stay. The row ID comes from rows.add, or from the rows of rows.list if they show one. Glide counts 0.01 updates for each row, and an update above the plan costs $0.02.
 
 **Risk:** `write`
 
@@ -304,7 +350,7 @@ await corsair.glide.api.rows.update({
 | `tableID` | `number \| string` | Yes | — |
 | `rowID` | `number \| string` | Yes | — |
 | `version` | `string` | No | Version from rows.get. The call fails if someone changed the row since. |
-| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns. |
+| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns, for the whole table and every row in it. |
 | `body` | `Record<string, JsonValue>` | Yes | — |
 
 
@@ -345,7 +391,7 @@ await corsair.glide.api.stashes.delete({ stashID: '20240215-job32' });
 
 `stashes.put`
 
-Save a part of a large set of rows for later. No table changes until you pass the stash to rows.add, tables.create or tables.overwrite.
+Save a part of a large set of rows for later. No table changes, and nothing is charged, until you pass the stash to rows.addFromStash, tables.createFromStash or tables.overwrite. Glide deletes a stash within 48 hours.
 
 **Risk:** `write`
 
@@ -383,7 +429,7 @@ await corsair.glide.api.stashes.put({
 
 `tables.create`
 
-Create a Big Table, with or without rows.
+Create a Big Table, with or without rows. Glide says that creating a table is free, but not whether its rows are. Glide counts 0.01 updates for each row elsewhere, and an update above the plan costs $0.02.
 
 **Risk:** `write`
 
@@ -410,7 +456,7 @@ await corsair.glide.api.tables.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns. |
+| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns, for the whole table and every row in it. |
 | `asynchronous` | `true` | No | Lets Glide finish a large change in the background. The reply can then hold a jobID for jobs.get. |
 | `body` | `object` | Yes | — |
 
@@ -434,7 +480,95 @@ await corsair.glide.api.tables.create({
       }
     }[]
   },
-  rows: Record<string, JsonValue>[] | {
+  rows: Record<string, JsonValue>[],
+  appsToLink?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tableID: string,
+  rowIDs?: string[],
+  linkedAppIDs?: string[],
+  jobID?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createFromStash
+
+`tables.createFromStash`
+
+Create a Big Table with the rows of a stash, up to about 8 million. Glide says that creating a table is free, but not whether its rows are. Glide counts 0.01 updates for each row, and an update above the plan costs $0.02: 8 million rows could cost $1,600.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glide.api.tables.createFromStash({
+	body: {
+		name: 'Invoices',
+		schema: {
+			columns: [{ id: 'fullName', displayName: 'Full Name', type: 'string' }, {
+				id: 'tags',
+				type: {
+					kind: 'array',
+					items: { kind: 'string' },
+				},
+			}],
+		},
+		rows: { $stashID: '20240215-job32' },
+		appsToLink: ['app1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns, for the whole table and every row in it. |
+| `asynchronous` | `true` | No | Lets Glide finish a large change in the background. The reply can then hold a jobID for jobs.get. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  schema?: {
+    columns: {
+      id: string,
+      displayName?: string,
+      type: string | uri | imageURI | audioURI | markdown | phoneNumber | emailAddress | emoji | date | time | dateTime | duration | number | boolean | json | {
+        kind: string | uri | imageURI | audioURI | markdown | phoneNumber | emailAddress | emoji | date | time | dateTime | duration | number | boolean | json
+      } | {
+        kind: array,
+        items: {
+          kind: string | uri | imageURI | audioURI | markdown | phoneNumber | emailAddress | emoji | date | time | dateTime | duration | number | boolean | json
+        }
+      }
+    }[]
+  },
+  rows: {
     $stashID: string
   },
   appsToLink?: string[]
@@ -503,9 +637,9 @@ await corsair.glide.api.tables.getVersion({ tableID: '2a1bad8b-cf7c-44437-b8c1-e
 
 `tables.importFromUrl`
 
-Create a Big Table from a CSV or TSV file at a public address.
+Create a Big Table from a CSV or TSV file at a public address, whatever its size. Glide says that creating a table is free, but not whether its rows are. Glide counts 0.01 updates for each row elsewhere, and an update above the plan costs $0.02.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.glide.api.tables.importFromUrl({
@@ -517,7 +651,7 @@ await corsair.glide.api.tables.importFromUrl({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns. |
+| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns, for the whole table and every row in it. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -599,7 +733,7 @@ await corsair.glide.api.tables.list({});
 
 `tables.overwrite`
 
-Delete all rows of a Big Table and put new ones in. An empty list of rows clears the table. User-specific columns are cleared too, and a schema replaces the columns.
+Delete all rows of a Big Table and put new ones in. An empty list of rows clears the table. User-specific columns are cleared too, and a schema replaces the columns. If you read the rows, change them and write them back, send the version you read: Glide strongly recommends it against data loss. Glide counts 0.01 updates for each row, and an update above the plan costs $0.02: 8 million rows can cost $1,600.
 
 **Risk:** `destructive`
 
@@ -623,8 +757,8 @@ await corsair.glide.api.tables.overwrite({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tableID` | `number \| string` | Yes | — |
-| `version` | `string` | No | Version of the table you read. The call fails if it changed since. |
-| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns. |
+| `version` | `string` | No | Version of the table you read. The call fails if it changed since, so nobody else loses work. |
+| `onSchemaError` | `abort \| dropColumns \| updateSchema` | No | For data that does not fit the columns: abort changes nothing, dropColumns leaves those values out, updateSchema adds or widens columns, for the whole table and every row in it. |
 | `asynchronous` | `true` | No | Lets Glide finish a large change in the background. The reply can then hold a jobID for jobs.get. |
 | `body` | `object` | Yes | — |
 

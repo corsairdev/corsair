@@ -19,10 +19,12 @@ overviewNote: 'In Glide, open the Data Editor of an app, choose Show API on a Bi
   see them.
 
 
-  Glide counts API use: 0.01 updates for each row you add, change or delete, and 0.001 for each row you read. Updates above your plan cost money.
+  Glide counts API use: 0.01 updates for each row you add, change or delete, and 0.001 for each row you read. An update above your plan costs $0.02, so 10,000 new rows can
+  cost $2. rows.list asks for a limit for that reason.
 
 
-  To add many rows, send them in parts with stashes.put, 500 to 1,000 at a time, then pass the stash to rows.add, tables.create or tables.overwrite.'
+  To add many rows, send them in parts with stashes.put, 500 to 1,000 at a time, then pass the stash to rows.addFromStash, tables.createFromStash or tables.overwrite. Glide
+  deletes a stash within 48 hours.'
 examples:
   read:
     path: tables.list
@@ -70,6 +72,24 @@ apiExamples:
         - fullName: Alex Bard
         appsToLink:
         - app1
+  tables.createFromStash:
+    args:
+      body:
+        name: Invoices
+        schema:
+          columns:
+          - id: fullName
+            displayName: Full Name
+            type: string
+          - id: tags
+            type:
+              kind: array
+              items:
+                kind: string
+        rows:
+          $stashID: 20240215-job32
+        appsToLink:
+        - app1
   tables.importFromUrl:
     args:
       body:
@@ -105,6 +125,11 @@ apiExamples:
         invoiceDate: '2023-06-15T10:30:00.000Z'
         totalAmount: 50.75
         amountPaid: 20
+  rows.addFromStash:
+    args:
+      tableID: 2a1bad8b-cf7c-44437-b8c1-e3782df6
+      body:
+        $stashID: 20240215-job32
   rows.update:
     args:
       tableID: 2a1bad8b-cf7c-44437-b8c1-e3782df6

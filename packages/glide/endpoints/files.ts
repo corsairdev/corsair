@@ -87,7 +87,12 @@ export const uploadFile: CorsairEndpoint<
 			route('/apps/{appID}/uploads/{uploadID}/complete'),
 		).catch((error) => {
 			// A refusal says enough. After anything else the file may be public.
-			if (error instanceof ApiError) throw error;
+			if (
+				error instanceof ApiError &&
+				error.status < 500 &&
+				error.status !== 408
+			)
+				throw error;
 			return undefined;
 		}),
 	);

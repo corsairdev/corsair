@@ -88,6 +88,20 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// What a change with nothing to report may answer: nothing, true, or a record that
+// shows no failure. Anything else is not taken for success.
+function isDone(value: Unchecked) {
+	if (value === null || value === true) return true;
+	if (typeof value !== 'object' || Array.isArray(value)) return false;
+	return !['status', 'state', 'result', 'ok', 'success'].some((name) => {
+		const said: Unchecked = Reflect.get(value, name);
+		return (
+			said === false ||
+			Number(said) >= 400 ||
+			/^false$|err|fail|denied|refus|reject|invalid/i.test(String(said))
+		);
+	});
+}
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -164,9 +178,10 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
-		if (!['GET', 'HEAD'].includes(route.method))
+		if (content !== undefined) {
+			body = JSON.stringify(content);
 			headers.set('Content-Type', 'application/json');
+		}
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
@@ -244,7 +259,13 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) return null;
+	if (route.empty) {
+		if (!isDone(value))
+			throw new Error(
+				'Glide accepted ' + id + ', but its reply was unexpected.' + warning,
+			);
+		return null;
+	}
 	if (!route.etag) return value;
 	// The version of the table is in the ETag, such as "42" or W/"42".
 	const version = /"(\d+)"/.exec(response.headers.get('etag') ?? '')?.[1];

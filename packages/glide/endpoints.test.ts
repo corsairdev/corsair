@@ -28,6 +28,7 @@ type Case = {
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
 const cases: Case[] = load('wire.json');
+const examples: { requests: [string, Json][] } = load('examples.json');
 const key = 'mock-access';
 const reply = (body: Value, init?: ResponseInit) =>
 	body === null
@@ -82,13 +83,20 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(headers.get('Authorization')).toBe('Bearer ' + key);
 	expect(headers.get('Accept')).toBe('application/json');
 	expect(headers.get('Content-Type')).toBe(
-		['GET', 'HEAD'].includes(c.method) ? null : 'application/json',
+		c.body === undefined ? null : 'application/json',
 	);
 	for (const [name, value] of Object.entries(c.headers ?? {}))
 		expect(headers.get(name)).toBe(value);
 	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 		c.body,
 	);
+});
+
+it('takes the request examples in the reference', () => {
+	for (const [id, args] of examples.requests) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
+	}
 });
 
 it('refuses a malformed token before a request and never repeats it', async () => {
@@ -205,13 +213,24 @@ it('does not return a refusal inside a 200 as a record', async () => {
 		}
 });
 // Each of these publishes, shares, or replaces or removes something saved.
-it.each(['tables.overwrite', 'rows.delete', 'stashes.delete'] as const)(
-	'%s needs approval',
-	(id) => {
-		expect(endpointMeta[id].riskLevel).toBe('destructive');
-	},
-);
+it.each([
+	'rows.addFromStash',
+	'tables.createFromStash',
+	'tables.importFromUrl',
+	'tables.overwrite',
+	'rows.delete',
+	'stashes.delete',
+] as const)('%s needs approval', (id) => {
+	expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
 it.each<[string, Json, string]>([
+	['rows.list', { tableID: '1' }, 'limit'],
+	['rows.add', { tableID: '1', body: { $stashID: 'a' } }, 'body'],
+	[
+		'tables.create',
+		{ body: { name: 'a', rows: { $stashID: 'a' } } },
+		'body.rows',
+	],
 	['rows.update', { tableID: '1', rowID: '2', body: {} }, 'body'],
 	[
 		'rows.update',
@@ -231,11 +250,18 @@ it.each<[string, Json, string]>([
 	expect(spy).not.toHaveBeenCalled();
 });
 
-it('takes any readable answer where the reply says nothing', async () => {
+it('takes only the answer of a finished change where the reply says nothing', async () => {
 	const change = cases.find((c) => byId[c.id]!.empty)!;
 	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
+	}
+	// Readable, but not the answer of a finished change.
+	for (const body of ['false', '0', '"Failed"', '[]', '{"status":"error"}']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'accepted ' + change.id + ', but its reply was unexpected',
+		);
 	}
 	for (const body of ['<html>', '{"id":']) {
 		mock().mockResolvedValueOnce(new Response(body));
@@ -326,7 +352,9 @@ it('returns rows exactly as they are, and saves them unchanged', async () => {
 	const spy = mock()
 		.mockResolvedValueOnce(Response.json({ data: [row] }))
 		.mockResolvedValueOnce(Response.json({}));
-	const page = (await call('rows.list', { tableID: 't' })) as { data: Json[] };
+	const page = (await call('rows.list', { tableID: 't', limit: 10 })) as {
+		data: Json[];
+	};
 	expect(page.data).toEqual([row]);
 	await call('rows.update', { tableID: 't', rowID: 'r', body: page.data[0]! });
 	expect(JSON.parse(String(spy.mock.calls[1]![1]?.body))).toEqual(row);
@@ -334,5 +362,7 @@ it('returns rows exactly as they are, and saves them unchanged', async () => {
 it('reads an empty team and an empty table', async () => {
 	mock().mockImplementation(async () => Response.json({ data: [] }));
 	expect(await call('tables.list', {})).toEqual({ data: [] });
-	expect(await call('rows.list', { tableID: 't' })).toEqual({ data: [] });
+	expect(await call('rows.list', { tableID: 't', limit: 10 })).toEqual({
+		data: [],
+	});
 });

@@ -61,6 +61,29 @@ it('names the upload when the last answer is lost', async () => {
 		/may have published the file.*upload-123.*Check the outcome/,
 	);
 });
+it.each([500, 503, 408])(
+	'names the upload when the last answer is %i',
+	async (status) => {
+		mock()
+			.mockResolvedValueOnce(started(location))
+			.mockResolvedValueOnce(new Response(null, { status: 200 }))
+			.mockResolvedValueOnce(Response.json({}, { status }));
+		await expect(
+			endpoints.files.upload(ctx, { appID: 'app1', file }),
+		).rejects.toThrow(
+			/may have published the file.*upload-123.*Check the outcome/,
+		);
+	},
+);
+it('passes a clear refusal on', async () => {
+	mock()
+		.mockResolvedValueOnce(started(location))
+		.mockResolvedValueOnce(new Response(null, { status: 200 }))
+		.mockResolvedValueOnce(Response.json({}, { status: 403 }));
+	await expect(
+		endpoints.files.upload(ctx, { appID: 'app1', file }),
+	).rejects.toMatchObject({ status: 403 });
+});
 it('refuses an app ID that leaves its place in the path', async () => {
 	const spy = mock();
 	await expect(
