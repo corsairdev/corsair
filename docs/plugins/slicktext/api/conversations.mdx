@@ -1,0 +1,173 @@
+---
+title: "SlickText API: Conversations"
+sidebarTitle: "Conversations"
+description: "SlickText API reference for Conversations: 3 `slicktext.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SlickText API reference](/plugins/slicktext/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`conversations.get`
+
+Get one conversation. messages.list with the source InboxThread has the messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.conversations.get({ id: '6744a2ba587c8f2cf4028786' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the conversation, from conversations.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `_contact_id` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `_last_message_id` | `string \| number \| null` | No | — |
+| `last_message` | `string \| number \| null` | No | — |
+| `last_message_direction` | `string \| number \| null` | No | — |
+| `last_message_sent` | `string \| number \| null` | No | — |
+| `_assigned_to_user_id` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `unread` | `string \| number \| null` | No | — |
+| `_inbox_tag_ids` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+List inbox conversations with their last message.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `status` | `open \| pending \| closed` | No | — |
+| `_contact_id` | `string \| number` | No | Id of the contact |
+| `_assigned_to_user_id` | `string \| number` | No | Id of the teammate |
+| `limit` | `number` | No | 50 without it |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagingData.hasMore is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagingData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _brand_id?: string | number | null,
+  _contact_id?: string | number | null,
+  status?: string | number | null,
+  _last_message_id?: string | number | null,
+  last_message?: string | number | null,
+  last_message_direction?: string | number | null,
+  last_message_sent?: string | number | null,
+  _assigned_to_user_id?: string | number | null,
+  created?: string | number | null,
+  updated?: string | number | null,
+  unread?: string | number | null,
+  _inbox_tag_ids?: JsonValue[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingData full type">
+
+```text
+{
+  prevPage?: string | number | null,
+  currentPage?: string | number | null,
+  nextPage?: string | number | null,
+  currentPageString?: string | number | null,
+  hasMore?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`conversations.update`
+
+Assign, tag, close or reopen a conversation, or mark it read or unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.slicktext.api.conversations.update({ id: '6744a2ba587c8f2cf4028786', _assigned_to_user_id: '3333' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the conversation, from conversations.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `_assigned_to_user_id` | `string \| number` | No | Id of the teammate |
+| `_inbox_tag_ids` | `(string \| number)[]` | No | Ids from inboxTags.list. List all tags the conversation should have. An empty list takes them all off |
+| `status` | `open \| pending \| closed` | No | — |
+| `unread` | `0 \| 1` | No | 1 for unread, 0 for read |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `_contact_id` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `_last_message_id` | `string \| number \| null` | No | — |
+| `last_message` | `string \| number \| null` | No | — |
+| `last_message_direction` | `string \| number \| null` | No | — |
+| `last_message_sent` | `string \| number \| null` | No | — |
+| `_assigned_to_user_id` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `unread` | `string \| number \| null` | No | — |
+| `_inbox_tag_ids` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
