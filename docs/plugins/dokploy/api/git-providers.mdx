@@ -1,0 +1,139 @@
+---
+title: "Dokploy API: Git Providers"
+sidebarTitle: "Git Providers"
+description: "Dokploy API reference for Git Providers: 3 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`gitProviders.list`
+
+Lists the connected GitHub, GitLab, Gitea and Bitbucket accounts. Tokens are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.gitProviders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  gitProviderId?: string | number | null,
+  name?: string | number | null,
+  providerType?: string | number | null,
+  createdAt?: string | number | null,
+  organizationId?: string | number | null,
+  userId?: string | number | null,
+  sharedWithOrganization?: boolean | number | string | null,
+  gitea?: {
+    giteaId?: string | number | null,
+    giteaUrl?: string | number | null,
+    clientId?: string | number | null,
+    isConfigured?: boolean | number | string | null
+  } | null,
+  isOwner?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGithubBranches
+
+`gitProviders.listGithubBranches`
+
+Lists the branches of a GitHub repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.gitProviders.listGithubBranches({ repo: 'shop', owner: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repo` | `string` | Yes | Name of the repository |
+| `owner` | `string` | Yes | Part of the owner of the repository |
+| `githubId` | `string` | No | Connected GitHub account, from gitProviders.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  protected?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGithubRepositories
+
+`gitProviders.listGithubRepositories`
+
+Lists the repositories a connected GitHub account can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.gitProviders.listGithubRepositories({ githubId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `githubId` | `string` | Yes | Connected GitHub account, from gitProviders.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  full_name?: string | number | null,
+  owner?: {
+    login?: string | number | null
+  } | null,
+  private?: boolean | number | string | null,
+  default_branch?: string | number | null,
+  description?: string | number | null,
+  pushed_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
