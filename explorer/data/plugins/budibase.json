@@ -1,0 +1,2078 @@
+{
+  "id": "budibase",
+  "displayName": "Budibase",
+  "description": "Work with the apps in your Budibase: find, add and change rows, run saved queries, build tables and views, publish workspaces, and manage users.",
+  "npmPackageName": "@corsair-dev/budibase",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 38,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://budibase.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "Your picture > View API key"
+      }
+    },
+    "check": {
+      "op": "workspaces.search"
+    }
+  },
+  "api": [
+    {
+      "path": "budibase.api.queries.execute",
+      "shortPath": "queries.execute",
+      "description": "Runs a saved query, with everything its maker put into it. Budibase cannot say whether it only reads, also when it is marked as a read. For SQL that changes rows, Budibase says it worked also when no row fitted. For a web service, a refusal comes back as data: read it before you call this done. Budibase sends a failed request twice.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query_id",
+            "optional": false,
+            "type": "string",
+            "description": "Query, from queries.search"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Values for the parameters of the query. Those left out take their default"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "string | number",
+            "description": "For queries on web services with pages: page to give, a number or the cursor of the last reply"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "For queries on web services with pages: rows per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.queries.search",
+      "shortPath": "queries.search",
+      "description": "Lists the saved queries of a workspace with their kind and parameters. SQL is shown up to its first quoted text or comment, and of a web address only the server, because the rest can hold secrets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, name?: string | number | null, datasourceId?: string | number | null, queryVerb?: string | number | null, parameters?: { name?: string | number | null, default?: JsonValue | null }[] | null, sql?: string | number | null, server?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "budibase.api.roles.assign",
+      "shortPath": "roles.assign",
+      "description": "Gives users a role in a workspace, in place of the one they had, or makes them builder or admin. Needs a paid licence of Budibase.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Users, from users.search"
+          },
+          {
+            "key": "access",
+            "optional": false,
+            "type": "role | workspace_builder | global_builder | global_admin",
+            "description": "What is given or taken. role is a role in one workspace, workspace_builder may build one workspace, global_builder all of them, global_admin may do everything"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string",
+            "description": "Workspace, for role and workspace_builder"
+          },
+          {
+            "key": "role_id",
+            "optional": true,
+            "type": "string",
+            "description": "For role: BASIC, POWER, ADMIN, or the id of a role of your own"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.roles.unassign",
+      "shortPath": "roles.unassign",
+      "description": "Takes a role, or the builder or admin rights, from users. Without global_builder they cannot build single workspaces either. Leave out the user of this API key: without its rights the connection stops working. Needs a paid licence of Budibase.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Users, from users.search"
+          },
+          {
+            "key": "access",
+            "optional": false,
+            "type": "role | workspace_builder | global_builder | global_admin",
+            "description": "What is given or taken. role is a role in one workspace, workspace_builder may build one workspace, global_builder all of them, global_admin may do everything"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string",
+            "description": "Workspace, for role and workspace_builder"
+          },
+          {
+            "key": "role_id",
+            "optional": true,
+            "type": "string",
+            "description": "For role: BASIC, POWER, ADMIN, or the id of a role of your own"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.rows.create",
+      "shortPath": "rows.create",
+      "description": "Adds a row. In a live workspace the automations for new rows run.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Values by column. Dates as 2026-12-24T08:00:00Z, relations as a list of row ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "row",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.rows.delete",
+      "shortPath": "rows.delete",
+      "description": "Deletes a row, with its files and its links in other rows. In a live workspace the automations for deleted rows run.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search"
+          },
+          {
+            "key": "row_id",
+            "optional": false,
+            "type": "string",
+            "description": "Row, from rows.search"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.rows.get",
+      "shortPath": "rows.get",
+      "description": "Gives one row, with the rows it refers to. In a connected database, at most 500 of each relation are shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search"
+          },
+          {
+            "key": "row_id",
+            "optional": false,
+            "type": "string",
+            "description": "Row, from rows.search"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "row",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.rows.search",
+      "shortPath": "rows.search",
+      "description": "Finds rows of a table with filters, in pages. Of a relation, at most 500 rows are shown: rows.get gives more, if the table is one of Budibase itself.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ column: string, operator: equal | not_equal | starts_with | contains_text | one_of | not_one_of | has_all | has_none | has_any | between | empty | not_empty, value?: string | number | boolean | (string | number | boolean)[], from?: string | number, to?: string | number }[]",
+            "description": "Filters on columns"
+          },
+          {
+            "key": "match",
+            "optional": true,
+            "type": "all | any",
+            "description": "Whether a row has to fit all filters or any of them. Left out, all"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string",
+            "description": "Column to sort by"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "ascending | descending",
+            "description": "Left out, ascending"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 100"
+          },
+          {
+            "key": "bookmark",
+            "optional": true,
+            "type": "string | number",
+            "description": "Next page: bookmark of the last reply, with the same filters and order"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "JsonValue[]"
+          },
+          {
+            "key": "hasNextPage",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "bookmark",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.rows.searchView",
+      "shortPath": "rows.searchView",
+      "description": "Finds rows of a view, or the results of a view that calculates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "view_id",
+            "optional": false,
+            "type": "string",
+            "description": "View, from views.search"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ column: string, operator: equal | not_equal | starts_with | contains_text | one_of | not_one_of | has_all | has_none | has_any | between | empty | not_empty, value?: string | number | boolean | (string | number | boolean)[], from?: string | number, to?: string | number }[]",
+            "description": "Filters on columns"
+          },
+          {
+            "key": "match",
+            "optional": true,
+            "type": "all | any",
+            "description": "Whether a row has to fit all filters or any of them. Left out, all"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string",
+            "description": "Column to sort by"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "ascending | descending",
+            "description": "Left out, ascending"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 100"
+          },
+          {
+            "key": "bookmark",
+            "optional": true,
+            "type": "string | number",
+            "description": "Next page: bookmark of the last reply, with the same filters and order"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "JsonValue[]"
+          },
+          {
+            "key": "hasNextPage",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "bookmark",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.rows.update",
+      "shortPath": "rows.update",
+      "description": "Changes the given columns of a row, the others stay. A relation is replaced by the list given, and rows.search shows only 500 of its rows, so sending back what it showed can cut the rest. In a connected database, a row with a relation of 500 or more is refused unless that relation is given: Budibase would cut it with any change. In a live workspace the automations for changed rows run.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search"
+          },
+          {
+            "key": "row_id",
+            "optional": false,
+            "type": "string",
+            "description": "Row, from rows.search"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "New values by column. null empties one, and deletes the stored file of an attachment for good. A relation is replaced by the list given"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "row",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.server.getMetrics",
+      "shortPath": "server.getMetrics",
+      "description": "Gives counts of users, workspaces, rows and queries, the limits of the licence, and the load of the server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": false,
+            "type": "{ name?: string | number | null, value?: number | string | null, unlimited?: boolean | number | string | null, description?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.tables.create",
+      "shortPath": "tables.create",
+      "description": "Creates a table in the development workspace. The live one gets it with the next publish.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name. Budibase allows the same name twice"
+          },
+          {
+            "key": "columns",
+            "optional": false,
+            "type": "{ name: string, type: string | longform | number | bigint | boolean | datetime | options | array | barcodeqr | attachment | attachment_single | auto_id | formula | link, required?: boolean, options?: string[], date_only?: boolean, formula?: string, to_table?: string, to_column?: string, relation?: many_to_many | to_one | to_many }[]",
+            "description": "Columns"
+          },
+          {
+            "key": "primary_display",
+            "optional": true,
+            "type": "string",
+            "description": "Main column, shown where other tables refer to a row. Every row has to fill it. Left out, none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "primaryDisplay",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "connected_database",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, externalType?: string | number | null, required?: boolean | number | string | null, automatic?: boolean | number | string | null, options?: (string | number)[] | null, formula?: string | number | null, date_only?: boolean | number | string | null, to_table?: string | number | null, to_column?: string | number | null, relation?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.tables.delete",
+      "shortPath": "tables.delete",
+      "description": "Deletes a table with its rows and views, and the columns of other tables that refer to it. Refused while a view or formula of another table uses such a column. Its row actions are deleted too. With the next publish the live table goes with all its rows. In Budibase 4.6.0 it stays when a column was renamed after the first publish, in it or in a table it is related to.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search. Not one of a connected database"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.tables.deleteColumns",
+      "shortPath": "tables.deleteColumns",
+      "description": "Deletes columns with everything in them. Refused while a view filters, sorts or calculates with one, a formula names one, or a static formula of another table uses rows of this one. With the next publish they go from the live workspace too.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search. Not one of a connected database"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          },
+          {
+            "key": "columns",
+            "optional": false,
+            "type": "string[]",
+            "description": "Columns to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "primaryDisplay",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "connected_database",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, externalType?: string | number | null, required?: boolean | number | string | null, automatic?: boolean | number | string | null, options?: (string | number)[] | null, formula?: string | number | null, date_only?: boolean | number | string | null, to_table?: string | number | null, to_column?: string | number | null, relation?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.tables.get",
+      "shortPath": "tables.get",
+      "description": "Gives a table with its columns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "primaryDisplay",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "connected_database",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, externalType?: string | number | null, required?: boolean | number | string | null, automatic?: boolean | number | string | null, options?: (string | number)[] | null, formula?: string | number | null, date_only?: boolean | number | string | null, to_table?: string | number | null, to_column?: string | number | null, relation?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.tables.renameColumn",
+      "shortPath": "tables.renameColumn",
+      "description": "Renames a column, with its values and where views show it. Refused while a view filters, sorts or calculates with it, a formula names it, or a static formula of another table uses rows of this one. Screens and automations that use the old name have to be changed by hand. Do not take a rename back before the next publish: Budibase then makes another column the main one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search. Not one of a connected database"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          },
+          {
+            "key": "column",
+            "optional": false,
+            "type": "string",
+            "description": "Column to rename"
+          },
+          {
+            "key": "new_name",
+            "optional": false,
+            "type": "string",
+            "description": "New name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "primaryDisplay",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "connected_database",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, externalType?: string | number | null, required?: boolean | number | string | null, automatic?: boolean | number | string | null, options?: (string | number)[] | null, formula?: string | number | null, date_only?: boolean | number | string | null, to_table?: string | number | null, to_column?: string | number | null, relation?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.tables.search",
+      "shortPath": "tables.search",
+      "description": "Lists the tables of a workspace with their columns, those of connected databases too.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, name?: string | number | null, primaryDisplay?: string | number | null, connected_database?: boolean | number | string | null, columns?: { name?: string | number | null, type?: string | number | null, externalType?: string | number | null, required?: boolean | number | string | null, automatic?: boolean | number | string | null, options?: (string | number)[] | null, formula?: string | number | null, date_only?: boolean | number | string | null, to_table?: string | number | null, to_column?: string | number | null, relation?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "budibase.api.tables.update",
+      "shortPath": "tables.update",
+      "description": "Changes the name or main column of a table, or adds columns. Refused while a static formula of another table uses rows of this one, because Budibase would stop keeping it up to date. Other columns, rows and views stay, but views from old versions of Budibase, which views.search does not list, are lost, and so can be a view or column, with its data, that someone else adds at the same moment: Budibase has no version check for this. On every change of a table, Budibase also lets views without a main column of their own show the main column of the table.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search. Not one of a connected database"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "primary_display",
+            "optional": true,
+            "type": "string",
+            "description": "New main column. Every row has to fill it"
+          },
+          {
+            "key": "add_columns",
+            "optional": true,
+            "type": "{ name: string, type: string | longform | number | bigint | boolean | datetime | options | array | barcodeqr | attachment | attachment_single | auto_id | formula | link, required?: boolean, options?: string[], date_only?: boolean, formula?: string, to_table?: string, to_column?: string, relation?: many_to_many | to_one | to_many }[]",
+            "description": "Columns to add"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "primaryDisplay",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "connected_database",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, externalType?: string | number | null, required?: boolean | number | string | null, automatic?: boolean | number | string | null, options?: (string | number)[] | null, formula?: string | number | null, date_only?: boolean | number | string | null, to_table?: string | number | null, to_column?: string | number | null, relation?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.tables.updateColumn",
+      "shortPath": "tables.updateColumn",
+      "description": "Changes whether a column is required, or replaces its list of options. Rows stay as they are, also those with an option that is gone. Refused while a static formula of another table uses rows of this one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search. Not one of a connected database"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          },
+          {
+            "key": "column",
+            "optional": false,
+            "type": "string",
+            "description": "Column to change"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether every row needs a value. Views have to show the column first"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "string[]",
+            "description": "The whole new list of choices, for the types options and array"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "primaryDisplay",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "connected_database",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, externalType?: string | number | null, required?: boolean | number | string | null, automatic?: boolean | number | string | null, options?: (string | number)[] | null, formula?: string | number | null, date_only?: boolean | number | string | null, to_table?: string | number | null, to_column?: string | number | null, relation?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.users.create",
+      "shortPath": "users.create",
+      "description": "Creates a user who can sign in with this email and password. No email is sent. Where the server has a default group, the user joins it and gets its roles: check userGroups in the reply.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email, which cannot be changed later"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "First password, by default at least 12 characters"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "First name"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Last name"
+          },
+          {
+            "key": "must_change_password",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the user has to choose a new password at the first sign-in. Left out, true"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "builder",
+            "optional": true,
+            "type": "{ global?: boolean | number | string | null, apps?: (string | number)[] | null } | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "{ global?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "userGroups",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "forceResetPassword",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Deletes a user and their access to all workspaces. The user of this API key cannot be deleted.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "User, from users.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.users.get",
+      "shortPath": "users.get",
+      "description": "Gives a user with their roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "User, from users.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "builder",
+            "optional": true,
+            "type": "{ global?: boolean | number | string | null, apps?: (string | number)[] | null } | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "{ global?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "userGroups",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "forceResetPassword",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.users.search",
+      "shortPath": "users.search",
+      "description": "Lists all users, or those whose email starts with a text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the email"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, email?: string | number | null, firstName?: string | number | null, lastName?: string | number | null, status?: string | number | null, roles?: JsonValue | null, builder?: { global?: boolean | number | string | null, apps?: (string | number)[] | null } | null, admin?: { global?: boolean | number | string | null } | null, userGroups?: (string | number)[] | null, forceResetPassword?: boolean | number | string | null, message?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "budibase.api.users.setPassword",
+      "shortPath": "users.setPassword",
+      "description": "Gives a user a new password. The old one no longer works, but where they are signed in they stay signed in.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "User, from users.search"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "New password, by default at least 12 characters"
+          },
+          {
+            "key": "must_change_password",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the user has to choose a new password at the next sign-in. Left out, true"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "builder",
+            "optional": true,
+            "type": "{ global?: boolean | number | string | null, apps?: (string | number)[] | null } | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "{ global?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "userGroups",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "forceResetPassword",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.users.update",
+      "shortPath": "users.update",
+      "description": "Changes the first or last name of a user.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "User, from users.search"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "First name"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Last name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "builder",
+            "optional": true,
+            "type": "{ global?: boolean | number | string | null, apps?: (string | number)[] | null } | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "{ global?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "userGroups",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "forceResetPassword",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.views.create",
+      "shortPath": "views.create",
+      "description": "Creates a view of a table in the development workspace, with chosen columns and rows, or with calculations such as sums. A name in use is refused, but a view with this name that someone else makes at the same moment is replaced.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          },
+          {
+            "key": "table_id",
+            "optional": false,
+            "type": "string",
+            "description": "Table, from tables.search"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name, one that no other view of the table has"
+          },
+          {
+            "key": "columns",
+            "optional": false,
+            "type": "{ name: string, read_only?: boolean, width?: number }[]",
+            "description": "Columns to show, in this order"
+          },
+          {
+            "key": "calculations",
+            "optional": true,
+            "type": "{ name: string, type: sum | avg | min | max | count, column: string, distinct?: boolean }[]",
+            "description": "Results to calculate over the rows, such as a sum. The columns then are what the rows are grouped by"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ column: string, operator: equal | not_equal | starts_with | contains_text | one_of | not_one_of | has_all | has_none | has_any | between | empty | not_empty, value?: string | number | boolean | (string | number | boolean)[], from?: string | number, to?: string | number }[]",
+            "description": "Only rows that fit these filters"
+          },
+          {
+            "key": "match",
+            "optional": true,
+            "type": "all | any",
+            "description": "Whether a row has to fit all filters or any of them. Left out, all"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string",
+            "description": "Column to sort by"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "ascending | descending",
+            "description": "Left out, ascending"
+          },
+          {
+            "key": "primary_display",
+            "optional": true,
+            "type": "string",
+            "description": "Main column. Left out, none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "table_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "primaryDisplay",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "{ field?: string | number | null, order?: string | number | null } | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, width?: number | string | null, read_only?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "calculations",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, column?: string | number | null, distinct?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.views.delete",
+      "shortPath": "views.delete",
+      "description": "Deletes a view. The rows stay in the table, screens that use the view stop working.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "view_id",
+            "optional": false,
+            "type": "string",
+            "description": "View, from views.search"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.views.get",
+      "shortPath": "views.get",
+      "description": "Gives a view with its columns and filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "view_id",
+            "optional": false,
+            "type": "string",
+            "description": "View, from views.search"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "table_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "primaryDisplay",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "{ field?: string | number | null, order?: string | number | null } | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, width?: number | string | null, read_only?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "calculations",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, column?: string | number | null, distinct?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.views.search",
+      "shortPath": "views.search",
+      "description": "Lists the views of all tables, with their columns and filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search: app_dev_... for development, app_... for live data"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, table_id?: string | number | null, primaryDisplay?: string | number | null, sort?: { field?: string | number | null, order?: string | number | null } | null, columns?: { name?: string | number | null, type?: string | number | null, width?: number | string | null, read_only?: boolean | number | string | null }[] | null, calculations?: { name?: string | number | null, type?: string | number | null, column?: string | number | null, distinct?: boolean | number | string | null }[] | null, query?: JsonValue | null }[]"
+      }
+    },
+    {
+      "path": "budibase.api.views.update",
+      "shortPath": "views.update",
+      "description": "Changes the name, order or main column of a view, or replaces its columns, calculations or filters. What is left out stays, only the row height goes back to normal.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "view_id",
+            "optional": false,
+            "type": "string",
+            "description": "View, from views.search"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name: string, read_only?: boolean, width?: number }[]",
+            "description": "The whole new list of columns, in this order"
+          },
+          {
+            "key": "calculations",
+            "optional": true,
+            "type": "{ name: string, type: sum | avg | min | max | count, column: string, distinct?: boolean }[]",
+            "description": "Results to calculate over the rows, such as a sum. The columns then are what the rows are grouped by"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ column: string, operator: equal | not_equal | starts_with | contains_text | one_of | not_one_of | has_all | has_none | has_any | between | empty | not_empty, value?: string | number | boolean | (string | number | boolean)[], from?: string | number, to?: string | number }[]",
+            "description": "The whole new list of filters. An empty list takes all away"
+          },
+          {
+            "key": "match",
+            "optional": true,
+            "type": "all | any",
+            "description": "Whether a row has to fit all filters or any of them. Left out, all"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string",
+            "description": "Column to sort by"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "ascending | descending",
+            "description": "Left out, ascending"
+          },
+          {
+            "key": "primary_display",
+            "optional": true,
+            "type": "string",
+            "description": "New main column"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "table_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "primaryDisplay",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "{ field?: string | number | null, order?: string | number | null } | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, width?: number | string | null, read_only?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "calculations",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null, column?: string | number | null, distinct?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.workspaces.create",
+      "shortPath": "workspaces.create",
+      "description": "Creates an empty workspace. Nobody sees it before it is published.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name: letters, numbers and spaces"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Address on the server. Left out, made from the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.workspaces.delete",
+      "shortPath": "workspaces.delete",
+      "description": "Deletes a workspace: the development one, the live one, all rows and all files.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Gives the name, address and version of a workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.workspaces.listGroups",
+      "shortPath": "workspaces.listGroups",
+      "description": "Lists the user groups that can use a workspace. Needs a paid licence of Budibase.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace, from workspaces.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, name?: string | number | null, isDefault?: boolean | number | string | null, managedByScim?: boolean | number | string | null }[]"
+      }
+    },
+    {
+      "path": "budibase.api.workspaces.publish",
+      "shortPath": "workspaces.publish",
+      "description": "Copies the design in development to the live workspace: screens, tables, automations. Apps and automations that are switched off stay off, on the first publish also those never switched on: that is done in the builder, so do not call a workspace live before checking it. Rows made in development are not copied. Live rows stay, but columns renamed or deleted in development change there too, and tables deleted there disappear with their rows (for an exception see tables.delete).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.workspaces.search",
+      "shortPath": "workspaces.search",
+      "description": "Lists workspaces (called apps in older versions). A published one is listed twice: app_dev_... is the one people build in, app_... the live one with the live data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, name?: string | number | null, url?: string | number | null, status?: string | number | null, version?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "budibase.api.workspaces.unpublish",
+      "shortPath": "workspaces.unpublish",
+      "description": "Takes the live workspace offline. Unpublishing switches every app and automation off. Publishing does not switch them on again: that is done in the builder. The live rows are kept for the next publish.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "budibase.api.workspaces.update",
+      "shortPath": "workspaces.update",
+      "description": "Changes the name or address of a workspace in development. Live users see it after the next publish.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace in development, from workspaces.search"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name. The address stays"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "New address on the server. Links to the old one stop working after the next publish"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

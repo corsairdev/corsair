@@ -154,6 +154,9 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	// The logo service gave a picture with a white corner. This is the same picture without it.
+	fireflyiii:
+		'https://raw.githubusercontent.com/firefly-iii/firefly-iii/main/public/android-chrome-512x512.png',
 	// The logo service gave a house. This is the project's own picture on GitHub.
 	ensembl: 'https://avatars.githubusercontent.com/u/5832463?s=256&v=4',
 	// Mindee got a picture of a plug, the other two are 32 and 48 px.
