@@ -4,6 +4,7 @@ import { HIDDEN, restore } from './hidden';
 import { record, shape } from './shapes';
 import type { Problem, Route, Target } from './transport';
 import { run } from './transport';
+import { inTurn } from './turns';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
 export function server(raw: string) {
@@ -224,7 +225,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		if (found[name] !== want) stop('the current values could not be read');
 		return found;
 	};
-	const reply = await perform(id, args, { call, before, read, stop });
+	const reply = await inTurn(target.base, id, routes[id], args, () =>
+		perform(id, args, { call, before, read, stop }),
+	);
 	return shape(id, reply);
 }
 
@@ -254,7 +257,7 @@ function whole(content: unknown, old: unknown, stop: Tools['stop']) {
 		return typeof content === 'string' ? restore(content, old) : old;
 	} catch {
 		return stop(
-			`the file cannot be read as YAML, or it says ${HIDDEN} for a value the current file does not have in that place. Write the value itself there`,
+			`the file cannot be read as YAML, or it says ${HIDDEN} for a value that the current file does not have in that place, or has more than once. Write the value itself there`,
 		);
 	}
 }
@@ -667,9 +670,10 @@ async function create(args: Loose, call: Tools['call']) {
 			{ ...routes['containers.start'], body: undefined },
 		);
 	} catch (error) {
-		throw new Error(
-			`Portainer containers.create: the container ${Id} was created but did not start. ${error instanceof Error ? error.message : ''}`.trim(),
-		);
+		// The kind of the error says when to try again.
+		if (error instanceof Error)
+			error.message = `Portainer containers.create: the container ${Id} was created but did not start. ${error.message}`;
+		throw error;
 	}
 	return { Id, Warnings: Warnings ?? [], started: true };
 }
@@ -728,7 +732,11 @@ async function change(
 		);
 	if (id === 'stacks.redeployFromGit' && !git)
 		stop('this stack does not come from Git. Use stacks.update');
-	const old = Array.isArray(found.Env) ? found.Env.map(record) : [];
+	// A stack without variables has null here.
+	const variables = found.Env ?? [];
+	const old = Array.isArray(variables) ? variables.map(record) : [{}];
+	if (old.some(({ name }) => typeof name !== 'string'))
+		stop('the current variables could not be read');
 	const gone = new Set([
 		...((remove ?? []) as string[]),
 		...Object.keys(record(set)),

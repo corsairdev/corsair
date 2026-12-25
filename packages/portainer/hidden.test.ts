@@ -99,7 +99,7 @@ it('hides secrets and variables in a Kubernetes manifest', () => {
 });
 
 it('puts every value back where the new file says it is hidden', () => {
-	for (const file of [COMPOSE.replace(/ {4}labels:\n.*\n/, ''), MANIFEST]) {
+	for (const file of [COMPOSE, MANIFEST]) {
 		const back = restore(
 			hide(file)
 				.replace('postgres:17', 'postgres:18')
@@ -137,8 +137,8 @@ it.each([
 		`services:\n  web:\n    environment:\n      POSTGRES_PASSWORD: ${HIDDEN}\n`,
 	],
 	[
-		'a password in an address',
-		`services:\n  web:\n    labels:\n      - link=https://sam:${HIDDEN}@example.org/x\n`,
+		'a password for another host',
+		`services:\n  web:\n    labels:\n      - link=https://sam:${HIDDEN}@example.com/x\n`,
 	],
 	['a file that is no YAML', `services:\n  db: [${HIDDEN}\n\t- x`],
 ])('refuses %s', (_, file) => {
@@ -171,4 +171,76 @@ test('hides a Secret and a ConfigMap, in a list too', () => {
 			expect(restore(shown, file)).toBe(file.replace('private', '"private"'));
 		}
 	expect(hide(one('Role', 'data'))).toContain('private');
+});
+
+const containers = (...names: string[]) =>
+	`kind: Pod\nmetadata: { name: shop }\nspec:\n  containers:\n${names.map((name) => `    - name: ${name}\n      env: [{ name: TOKEN, value: "of-${name}" }]\n`).join('')}`;
+const secret = (name: string, namespace = 'a') =>
+	`kind: Secret\nmetadata: { name: ${name}, namespace: ${namespace} }\nstringData:\n  token: "of-${name}-${namespace}"\n`;
+
+test('gives a value back to its own container and resource when their order changes', () => {
+	const pod = restore(
+		hide(containers('web', 'side')).replace(
+			/( {4}- name: web\n.*\n)(.*\n.*\n)/,
+			'$2$1',
+		),
+		containers('web', 'side'),
+	);
+	expect(pod).toBe(containers('side', 'web'));
+	const all = [secret('x'), secret('y'), secret('x', 'b')];
+	const shown = all.map(hide).reverse().join('---\n');
+	expect(restore(shown, all.join('---\n'))).toBe(
+		[...all].reverse().join('---\n'),
+	);
+});
+
+test.each([
+	[
+		'two containers with one name',
+		containers('web', 'web').replace('of-web', 'other'),
+	],
+	[
+		'two resources with one name',
+		`${secret('x')}---\n${secret('x').replace('of-x', 'other')}`,
+	],
+	['a resource without a name', secret('x').replace('name: x, ', '')],
+])('gives no value back to %s', (_, file) => {
+	expect(hide(file)).toContain(HIDDEN);
+	expect(() => restore(hide(file), file)).toThrow();
+});
+
+test('hides what looks like a variable where Kubernetes takes it as the value', () => {
+	for (const value of ['$PASSWORD', '${PASSWORD}']) {
+		expect(hide(secret('x').replace('of-x-a', value))).not.toContain(
+			'PASSWORD',
+		);
+		expect(hide(containers('web').replace('of-web', value))).not.toContain(
+			'PASSWORD',
+		);
+	}
+});
+
+test('hides a value that is written in another place', () => {
+	const file =
+		'x-one: &one private\nx-two: &two A=private\nservices:\n  a: { environment: { KEY: *one } }\n  b: { environment: [*two] }\n';
+	const shown = hide(file);
+	expect(shown).not.toContain('private');
+	expect(shown).toContain('&one');
+	expect(restore(shown, file)).toContain('"A=private"');
+});
+
+test('gives up on a file that repeats itself without end', () => {
+	const levels = Array.from(
+		{ length: 15 },
+		(_, n) =>
+			`x${n + 1}: &x${n + 1} { ${'abcdefgh'
+				.split('')
+				.map((key) => `${key}: *x${n}`)
+				.join(', ')} }`,
+	);
+	const file = `x0: &x0 { a: b }\n${levels.join('\n')}\nservices: { a: { environment: *x15 } }\n`;
+	const start = Date.now();
+	expect(() => hide(file)).toThrow();
+	expect(Date.now() - start).toBeLessThan(5000);
+	expect(() => hide(`a: ${'b'.repeat(1_000_001)}`)).toThrow();
 });

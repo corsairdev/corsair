@@ -535,20 +535,34 @@ const shapes: Record<string, (reply: unknown) => unknown> = {
 	'kubernetes.listCronJobs': (reply) => each(reply, scheduled),
 	'kubernetes.listEvents': (reply) => each(reply, reported),
 	'kubernetes.listNamespaces': (reply) => each(reply, namespace),
+	// Docker writes null when it removed none.
+	'networks.deleteUnused': (reply) => {
+		const { NetworksDeleted } = record(reply);
+		return { NetworksDeleted: NetworksDeleted === null ? [] : NetworksDeleted };
+	},
 	// Some repositories hold hundreds of versions of each chart.
-	'helm.searchCharts': (reply) => ({
-		charts: Object.entries(record(record(reply).entries)).map(
-			([name, versions]) => ({
+	'helm.searchCharts': (reply) => {
+		// An empty repository leaves it out or says null. Anything else is a fault, which the schema refuses.
+		const entries = record(reply).entries ?? {};
+		if (typeof entries !== 'object' || Array.isArray(entries))
+			return { charts: null };
+		return {
+			charts: Object.entries(entries).map(([name, versions]) => ({
 				name,
-				versionCount: items(versions).length,
-				versions: items(versions)
-					.slice(0, 10)
-					.map((version) =>
-						take(version, 'version appVersion description deprecated created'),
-					),
-			}),
-		),
-	}),
+				versionCount: Array.isArray(versions) ? versions.length : undefined,
+				versions: Array.isArray(versions)
+					? versions
+							.slice(0, 10)
+							.map((version) =>
+								take(
+									version,
+									'version appVersion description deprecated created',
+								),
+							)
+					: versions,
+			})),
+		};
+	},
 	'helm.listReleases': (reply) => each(reply, release),
 	'helm.listRevisions': (reply) => each(reply, release),
 };

@@ -227,11 +227,15 @@ export const portainerEndpointInputSchemas = {
 		userIds: z
 			.array(whole)
 			.min(0)
-			.describe('All users who may use it. The rest lose access'),
+			.describe(
+				'All users who get access by themselves. The rest lose that access, but keep what a team or the environment group gives them',
+			),
 		teamIds: z
 			.array(whole)
 			.min(0)
-			.describe('All teams that may use it. The rest lose access'),
+			.describe(
+				'All teams that get access here. The rest lose that access, but keep what the environment group gives them',
+			),
 	}),
 	'environments.delete': z.strictObject({
 		environmentId: whole.describe(
@@ -273,7 +277,7 @@ export const portainerEndpointInputSchemas = {
 		values: value
 			.optional()
 			.describe(
-				'Settings for the chart as YAML. An upgrade needs all of them again',
+				'Settings for the chart as YAML. In an upgrade they replace all earlier ones; left out, the earlier ones stay',
 			),
 		atomic: z
 			.boolean()
@@ -957,11 +961,11 @@ export const portainerEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.optional()
-			.describe('Only the environment with exactly this name'),
+			.describe('Part of the name of the container'),
 		status: z
 			.enum(['running', 'exited', 'created', 'paused', 'restarting', 'dead'])
 			.optional()
-			.describe('Only in this state: 1 is up, 2 is down'),
+			.describe('Only in this state. It needs all for stopped ones'),
 		stack: z
 			.string()
 			.min(1)
@@ -1175,7 +1179,7 @@ export const portainerEndpointInputSchemas = {
 		containerId: ref.describe(
 			'Id or name of the container, from containers.list',
 		),
-		name: ref.describe('Only the environment with exactly this name'),
+		name: ref.describe('New name'),
 	}),
 	'containers.setLimits': z
 		.strictObject({
@@ -1318,7 +1322,9 @@ export const portainerEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.optional()
-			.describe('Only the environment with exactly this name'),
+			.describe(
+				'Part of the name. Docker reads it as a regular expression, so ^data$ gives only data',
+			),
 	}),
 	'volumes.create': z.strictObject({
 		environmentId: whole.describe(

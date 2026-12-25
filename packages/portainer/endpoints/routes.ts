@@ -148,7 +148,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Sets which users and teams may use an environment. The two lists replace the ones it has, and whoever is missing loses access. Administrators always have access.',
+			'Sets which users and teams may use an environment. The two lists replace the ones it has here. Access from the environment group stays, and administrators always have access.',
 	},
 	'environments.delete': {
 		method: 'DELETE',
@@ -180,7 +180,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Installs a Helm chart, or upgrades the release if one with this name is there. A chart can create anything in the cluster. An upgrade uses only the values you give now: earlier ones are not kept.',
+			'Installs a Helm chart, or upgrades the release if one with this name is there. A chart can create anything in the cluster. An upgrade with values uses only those; without values it keeps the earlier ones.',
 	},
 	'helm.getRelease': {
 		method: 'GET',
@@ -514,7 +514,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Removes the access control of a resource. Only administrators can use it afterwards.',
+			'Removes the access control of a resource. Only administrators can use it afterwards, unless the stack or service it belongs to has an access control that lets others in.',
 	},
 	'stacks.list': {
 		method: 'GET',

@@ -1,6 +1,9 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
-import { portainerEndpointInputSchemas as inputs } from './index';
+import {
+	portainerEndpointInputSchemas as inputs,
+	portainerEndpointOutputSchemas as outputs,
+} from './index';
 
 const ORIGIN = 'https://portainer.example.org';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
@@ -457,6 +460,7 @@ test('creates a container without rights on the host, and starts it on request',
 	];
 	const error = await failure(run('containers.create', args));
 	expect(error.message).toContain('c2 was created but did not start');
+	expect(error).toHaveProperty('status');
 	expect(error.message).toContain('the port is in use already');
 	const free = {
 		environmentId: 1,
@@ -716,6 +720,18 @@ test.each<[string, Id, object, unknown[]]>([
 		[{ ...stack, WorkflowID: 2 }],
 	],
 	['a stack that is not from Git', 'stacks.redeployFromGit', {}, [stack]],
+	[
+		'after an odd read of the variables',
+		'stacks.update',
+		{ set: { A: 'x' } },
+		[{ ...stack, Env: { A: 'one' } }],
+	],
+	[
+		'a stack from Git after an odd read of the variables',
+		'stacks.redeployFromGit',
+		{},
+		[{ ...stack, GitConfig: {}, Env: ['A=one'] }],
+	],
 	['a variable that is not there', 'stacks.update', { remove: ['Z'] }, [stack]],
 	[
 		'a hidden value it does not know',
@@ -1027,4 +1043,46 @@ test('ids and names stay in their place', () => {
 			Teams: [],
 		}).success,
 	).toBe(false);
+});
+
+test('two changes of one stack wait for each other', async () => {
+	const file = json({ StackFileContent: FILE });
+	replies = [
+		json(stack),
+		file.clone(),
+		json(stack),
+		json(stack),
+		file,
+		json(stack),
+	];
+	await Promise.all(
+		['A', 'B'].map((name) =>
+			run('stacks.update', { stackId: 4, set: { [name]: 'x' } }),
+		),
+	);
+	expect(calls.map(({ method }) => method)).toEqual([
+		'GET',
+		'GET',
+		'PUT',
+		'GET',
+		'GET',
+		'PUT',
+	]);
+});
+
+test('nothing to remove and no charts are answers, and an odd list of charts is not', async () => {
+	replies = [json({ NetworksDeleted: null })];
+	expect(await run('networks.deleteUnused', { environmentId: 1 })).toEqual({
+		NetworksDeleted: [],
+	});
+	const search = async (body: unknown) => {
+		replies = [json(body)];
+		return outputs['helm.searchCharts'].safeParse(
+			await run('helm.searchCharts', { repo: 'https://example.org/charts' }),
+		).success;
+	};
+	expect(await search({ entries: {} })).toBe(true);
+	expect(await search({ entries: null })).toBe(true);
+	for (const entries of ['invalid', [], { web: 'invalid' }])
+		expect([entries, await search({ entries })]).toEqual([entries, false]);
 });
