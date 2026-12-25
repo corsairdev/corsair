@@ -418,9 +418,18 @@ export const pocketbaseEndpointInputSchemas = {
 				'Fields, each with name, type (text, number, bool, email, url, editor, date, autodate, select, file, relation, json, geoPoint) and its settings. An id field is added. created and updated are not, so add two autodate fields for them.',
 			),
 		indexes: z
-			.array(z.string())
+			.array(
+				z
+					.string()
+					.regex(
+						/^\s*CREATE\s+(UNIQUE\s+)?INDEX\s[^;]+$/i,
+						'Has to be one CREATE INDEX statement without a semicolon',
+					),
+			)
 			.optional()
-			.describe('CREATE INDEX statements.'),
+			.describe(
+				'CREATE INDEX statements. Each is one statement without a semicolon.',
+			),
 	}),
 	'collections.createView': z.strictObject({
 		name: z.string().describe('Letters, digits and underscores.'),
@@ -454,9 +463,18 @@ export const pocketbaseEndpointInputSchemas = {
 					'All fields the collection should have, as collections.get shows them.',
 				),
 			indexes: z
-				.array(z.string())
+				.array(
+					z
+						.string()
+						.regex(
+							/^\s*CREATE\s+(UNIQUE\s+)?INDEX\s[^;]+$/i,
+							'Has to be one CREATE INDEX statement without a semicolon',
+						),
+				)
 				.optional()
-				.describe('All CREATE INDEX statements it should have.'),
+				.describe(
+					'All CREATE INDEX statements it should have. Each is one statement without a semicolon.',
+				),
 			listRule: z
 				.string()
 				.nullable()
@@ -633,7 +651,20 @@ export const pocketbaseEndpointInputSchemas = {
 	}),
 	'collections.import': z.strictObject({
 		collections: z
-			.array(map)
+			.array(
+				z.looseObject({
+					indexes: z
+						.array(
+							z
+								.string()
+								.regex(
+									/^\s*CREATE\s+(UNIQUE\s+)?INDEX\s[^;]+$/i,
+									'Has to be one CREATE INDEX statement without a semicolon',
+								),
+						)
+						.optional(),
+				}),
+			)
 			.min(1)
 			.describe('The collections, each with name, type and fields.'),
 		deleteMissing: z.boolean().describe('Delete what is not in the list.'),

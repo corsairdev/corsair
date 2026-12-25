@@ -485,7 +485,7 @@ await corsair.pocketbase.api.collections.create({
 | `name` | `string` | Yes | Letters, digits and underscores. |
 | `type` | `base \| auth` | Yes | base holds records, auth holds accounts that sign in. |
 | `fields` | `Record<string, JsonValue>[]` | No | Fields, each with name, type (text, number, bool, email, url, editor, date, autodate, select, file, relation, json, geoPoint) and its settings. An id field is added. created and updated are not, so add two autodate fields for them. |
-| `indexes` | `string[]` | No | CREATE INDEX statements. |
+| `indexes` | `string[]` | No | CREATE INDEX statements. Each is one statement without a semicolon. |
 
 
 
@@ -779,8 +779,19 @@ await corsair.pocketbase.api.collections.import({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `collections` | `Record<string, JsonValue>[]` | Yes | The collections, each with name, type and fields. |
+| `collections` | `object[]` | Yes | The collections, each with name, type and fields. |
 | `deleteMissing` | `boolean` | Yes | Delete what is not in the list. |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  indexes?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -938,7 +949,7 @@ await corsair.pocketbase.api.collections.update({ collection: 'clients', listRul
 | `collection` | `string \| number` | Yes | Name or id of the collection, from collections.list. |
 | `name` | `string` | No | — |
 | `fields` | `Record<string, JsonValue>[]` | No | All fields the collection should have, as collections.get shows them. |
-| `indexes` | `string[]` | No | All CREATE INDEX statements it should have. |
+| `indexes` | `string[]` | No | All CREATE INDEX statements it should have. Each is one statement without a semicolon. |
 | `listRule` | `string \| null` | No | Who can list records. null means only superusers, an empty text means everyone. |
 | `viewRule` | `string \| null` | No | Who can read one record. null means only superusers, an empty text means everyone. |
 | `createRule` | `string \| null` | No | Who can create records. null means only superusers, an empty text means everyone. |

@@ -165,18 +165,17 @@ const checkToken = (id: string, target: Target, collection: string | number) =>
 /**
  * PocketBase serves a token that has ended as a visitor without one. Such a visitor
  * gets what the rules leave open, which looks like a whole answer. So the token is
- * checked beside every read of records.
+ * checked after every read of records: one that is still good then was good for the read.
  */
 async function read(
 	id: 'records.list' | 'records.get',
 	target: Target,
 	args: Loose,
 ) {
-	const [known, reply] = await Promise.allSettled([
-		checkToken(id, target, args.collection as string),
+	const [reply] = await Promise.allSettled([
 		run(id, routes[id], target, args, problem),
 	]);
-	if (known.status === 'rejected') throw known.reason;
+	await checkToken(id, target, args.collection as string);
 	if (reply.status === 'rejected') throw reply.reason;
 	return reply.value;
 }

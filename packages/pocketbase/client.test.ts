@@ -127,7 +127,7 @@ test.each([
 	['', ''],
 	['*,expand.client.name', '*,expand.client.name'],
 ])('returns the id beside the fields %s', async (fields, asked) => {
-	replies = [json(clients), json(row), json(clients), json(row), json(clients)];
+	replies = [json(row), json(clients), json(clients), json(row), json(clients)];
 	await send(options, 'records.get', {
 		collection: 'clients',
 		id: row.id,
@@ -141,7 +141,7 @@ test.each([
 	});
 	await send(options, 'collections.get', { collection: 'clients', fields });
 	expect(
-		[1, 3, 4].map((at) =>
+		[0, 3, 4].map((at) =>
 			new URL(calls[at]?.url ?? '').searchParams.get('fields'),
 		),
 	).toEqual([asked, asked, asked]);
@@ -364,27 +364,42 @@ test('never gives what a visitor may see for the whole answer', async () => {
 	const list = () => send(options, 'records.list', { collection: 'clients' });
 	const get = () =>
 		send(options, 'records.get', { collection: 'clients', id: row.id });
-	replies = [ended(), json(some)];
+	replies = [json(some), ended()];
 	await expect(list()).rejects.toMatchObject({ status: 401 });
-	replies = [ended(), json(row)];
+	replies = [json(row), ended()];
 	await expect(get()).rejects.toMatchObject({ status: 401 });
-	replies = [refusal(503, 'busy'), json(some)];
+	replies = [json(some), refusal(503, 'busy')];
 	await expect(list()).rejects.toMatchObject({ status: 503 });
-	replies = [json(clients), json(some), json(clients), json(row)];
+	replies = [json(some), json(clients), json(row), json(clients)];
 	await expect(list()).resolves.toEqual(some);
 	await expect(get()).resolves.toEqual(row);
 	const none = { ...some, items: [], totalItems: 0 };
-	replies = [json(clients), json(none)];
+	replies = [json(none), json(clients)];
 	await expect(list()).resolves.toEqual(none);
 	replies = [
-		json(clients),
 		refusal(404, "The requested resource wasn't found."),
+		json(clients),
 	];
 	await expect(get()).rejects.toMatchObject({ status: 404 });
+	// Only a check that starts after the read says that the token was good for it.
 	expect(calls.slice(0, 2).map(({ url }) => url)).toEqual([
-		'https://pocketbase.example.org/api/collections/clients',
 		records,
+		'https://pocketbase.example.org/api/collections/clients',
 	]);
+	calls = [];
+	let answer = (_: Response) => {};
+	mock.mockImplementationOnce(async (url, init) => {
+		calls.push({ url: String(url), init: init ?? {} });
+		return new Promise<Response>((done) => {
+			answer = done;
+		});
+	});
+	const slow = list();
+	await new Promise((done) => setTimeout(done, 20));
+	expect(calls).toHaveLength(1);
+	replies = [ended()];
+	answer(json(some));
+	await expect(slow).rejects.toMatchObject({ status: 401 });
 });
 
 test('a batch leaves the collections of the server alone, also by their id', async () => {
@@ -446,6 +461,51 @@ test('a view is made by its own operation', async () => {
 		viewQuery: 'SELECT id FROM clients',
 	});
 	expect(endpointMeta['collections.createView'].riskLevel).toBe('destructive');
+});
+
+test('an index is one CREATE INDEX statement and nothing behind it', async () => {
+	const { api } = createCorsair({
+		plugins: [
+			pocketbase({
+				baseUrl: 'https://pocketbase.example.org',
+				key: 'k',
+				permissions: { mode: 'open' },
+			}),
+		],
+	}).pocketbase;
+	const made = { name: 'a', type: 'base' as const };
+	const good = [
+		'CREATE INDEX `ix` ON `a` (`name`)',
+		"create unique index `iy` ON `a` (`name`) WHERE `name` != ''",
+	];
+	for (const index of [
+		`${good[0]} WHERE 1=1; DELETE FROM victim`,
+		`DELETE FROM victim; ${good[0]}`,
+		`${good[0]};`,
+		`DELETE FROM victim -- ${good[0]}`,
+		'',
+	]) {
+		const indexes = [good[0]!, index];
+		for (const call of [
+			() => api.collections.create({ ...made, indexes }),
+			() => api.collections.update({ collection: 'a', indexes }),
+			() =>
+				api.collections.import({
+					collections: [{ ...made, indexes }],
+					deleteMissing: false,
+				}),
+			() =>
+				api.collections.import({
+					collections: [{ ...made, indexes: JSON.stringify(indexes) } as never],
+					deleteMissing: false,
+				}),
+		])
+			await expect(call()).rejects.toThrow('Invalid PocketBase');
+	}
+	expect(calls).toHaveLength(0);
+	replies = [json({ id: 'c', ...made, indexes: good })];
+	await api.collections.create({ ...made, indexes: good });
+	expect(body(0).indexes).toEqual(good);
 });
 
 test('refuses unclear input before any call', async () => {
@@ -518,7 +578,7 @@ test('refuses unclear input before any call', async () => {
 
 test('a record may have fields named error and success', async () => {
 	const odd = { ...row, error: 'none', success: false, ok: false };
-	replies = [json(clients), json(odd), json(clients), json({ items: [odd] })];
+	replies = [json(odd), json(clients), json({ items: [odd] }), json(clients)];
 	await expect(
 		send(options, 'records.get', { collection: 'clients', id: 'a' }),
 	).resolves.toEqual(odd);
