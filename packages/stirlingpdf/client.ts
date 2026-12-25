@@ -1,3 +1,5 @@
+import type { FileInput } from 'corsair/http';
+import { resolveFileInput } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
@@ -182,6 +184,18 @@ export async function send(
 		const route: Route = routes[name];
 		return run(id, route, target, prepare(name, sent), problem, settle);
 	};
+	if (['forms.fill', 'pdfs.addComments', 'forms.addFields'].includes(id))
+		// Loaded once, so that the file that is looked at is the one that is changed.
+		args = {
+			...args,
+			// The input schema for this field is FileInputSchema.
+			file: (
+				await resolveFileInput(args.file as FileInput, {
+					maxBytes: 100 * 1024 * 1024,
+					httpsOnly: true,
+				})
+			).file,
+		};
 	if (id === 'forms.fill')
 		fits(id, args.values, await call('forms.list', { file: args.file }));
 	if (id === 'pdfs.addComments' || id === 'forms.addFields') {

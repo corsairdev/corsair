@@ -251,6 +251,62 @@ test.each([
 	expect(calls).toHaveLength(2);
 });
 
+test.each([
+	['forms.fill', { values: { tenant: 'Sam' } }, form],
+	['pdfs.addComments', { comments: [comment] }, { pageCount: 3 }],
+	['forms.addFields', { fields: [field] }, { pageCount: 3 }],
+] as const)('%s changes the file it looked at', async (id, args, reply) => {
+	replies = [json(reply)];
+	let read = 0;
+	const lease = new File(['%PDF-1.4'], 'lease.pdf');
+	jest.spyOn(lease, 'arrayBuffer').mockImplementation(async () => {
+		read += 1;
+		return new TextEncoder().encode(`copy ${read}`).buffer;
+	});
+	await send(options, id, { file: lease, ...args });
+	const texts = await Promise.all(
+		calls
+			.map(({ body }) => [body.file ?? body.fileInput].flat()[0])
+			.map((part) => part instanceof File && part.text()),
+	);
+	expect(texts).toEqual(['copy 1', 'copy 1']);
+});
+
+test('files over the limit together are not sent', async () => {
+	const half = new Blob([new Uint8Array(51 * 1024 * 1024)]);
+	const error = await failure(
+		send(options, 'pages.merge', { files: [half, half] }),
+	);
+	expect(error.message).toContain('100 MB together');
+	expect(calls).toHaveLength(0);
+});
+
+test('a refused reply is not read any further', async () => {
+	const reply = pdf({ 'X-Stirling-Redaction-Matches': '0' });
+	const cancel = jest.spyOn(reply.body as ReadableStream, 'cancel');
+	replies = [reply];
+	await failure(send(options, 'security.redactText', { file, words: ['Sam'] }));
+	expect(cancel).toHaveBeenCalled();
+});
+
+test('bookmarks can be sent back as they were read', () => {
+	const level = (left: number): object => ({
+		title: left === 5 ? '' : 'Rent',
+		pageNumber: 1,
+		children: left > 1 ? [level(left - 1)] : [],
+	});
+	expect(accepts('pdfs.setBookmarks', { bookmarks: [level(5)] })).toBe(true);
+	expect(accepts('pdfs.setBookmarks', { bookmarks: [level(6)] })).toBe(false);
+});
+
+test('dates have no time zone', () => {
+	const creationDate = '2026-12-25T10:00:00';
+	expect(accepts('pdfs.updateMetadata', { creationDate })).toBe(true);
+	expect(
+		accepts('pdfs.updateMetadata', { creationDate: `${creationDate}Z` }),
+	).toBe(false);
+});
+
 test('notes have a place and a size', async () => {
 	replies = [json({ pageCount: 3 })];
 	const { comments } = await sent('pdfs.addComments', {

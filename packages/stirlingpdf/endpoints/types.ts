@@ -499,10 +499,12 @@ export const stirlingpdfEndpointInputSchemas = {
 				.describe('Program the PDF was made with'),
 			creationDate: z.iso
 				.datetime({ local: true, precision: 0 })
+				.regex(/\d$/)
 				.optional()
 				.describe('When it was made, in the time zone of the server'),
 			modificationDate: z.iso
 				.datetime({ local: true, precision: 0 })
+				.regex(/\d$/)
 				.optional()
 				.describe('When it was changed, in the time zone of the server'),
 			custom: z
@@ -1436,7 +1438,7 @@ export const stirlingpdfEndpointInputSchemas = {
 		bookmarks: z
 			.array(
 				z.strictObject({
-					title: z.string().min(1).describe('Text of the bookmark'),
+					title: z.string().describe('Text of the bookmark'),
 					pageNumber: z
 						.number()
 						.int()
@@ -1447,18 +1449,43 @@ export const stirlingpdfEndpointInputSchemas = {
 					children: z
 						.array(
 							z.strictObject({
-								title: z.string().min(1).describe('Text of the bookmark'),
+								title: z.string().describe('Text of the bookmark'),
 								pageNumber: z
 									.number()
 									.int()
 									.min(1)
-									.describe('Page it leads to'),
-								children: z
-									.array(z.strictObject({ title: open, pageNumber: open }))
-									.optional()
 									.describe(
-										'Bookmarks under this one, the third and last level here',
+										'Page it leads to, counted from 1. A number past the end leads to the last page',
 									),
+								children: z
+									.array(
+										z.strictObject({
+											title: z.string(),
+											pageNumber: z.number().int().min(1),
+											children: z
+												.array(
+													z.strictObject({
+														title: z.string(),
+														pageNumber: z.number().int().min(1),
+														children: z
+															.array(
+																z.strictObject({
+																	title: z.string(),
+																	pageNumber: z.number().int().min(1),
+																	children: z
+																		.array(z.string())
+																		.max(0)
+																		.optional(),
+																}),
+															)
+															.optional(),
+													}),
+												)
+												.optional(),
+										}),
+									)
+									.optional()
+									.describe('Bookmarks under this one'),
 							}),
 						)
 						.optional()
@@ -1466,7 +1493,7 @@ export const stirlingpdfEndpointInputSchemas = {
 				}),
 			)
 			.min(1)
-			.describe('All bookmarks, in order'),
+			.describe('All bookmarks, in order, up to five levels deep'),
 	}),
 	'pages.crop': z
 		.strictObject({
@@ -1749,7 +1776,7 @@ export const stirlingpdfEndpointInputSchemas = {
 			),
 	}),
 	'convert.svgToPdf': z.strictObject({
-		file: FileInputSchema.describe('The PDF'),
+		file: FileInputSchema.describe('The SVG drawing'),
 	}),
 	'convert.toXml': z.strictObject({
 		file: FileInputSchema.describe('The PDF'),
@@ -2265,9 +2292,25 @@ export const stirlingpdfEndpointOutputSchemas = {
 						children: z
 							.array(
 								z.looseObject({
-									title: open.nullish(),
-									pageNumber: open.nullish(),
-									children: open.nullish(),
+									title: text.nullish(),
+									pageNumber: count.nullish(),
+									children: z
+										.array(
+											z.looseObject({
+												title: text.nullish(),
+												pageNumber: count.nullish(),
+												children: z
+													.array(
+														z.looseObject({
+															title: text.nullish(),
+															pageNumber: count.nullish(),
+															children: z.array(open).nullish(),
+														}),
+													)
+													.nullish(),
+											}),
+										)
+										.nullish(),
 								}),
 							)
 							.nullish(),

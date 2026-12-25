@@ -173,23 +173,24 @@ async function encode(
 		return form;
 	}
 	const form = new FormData();
+	let size = 0;
 	for (const [name, value] of fields) {
 		if (!route.files?.includes(name)) {
 			for (const pair of pairs(name, value)) form.append(...pair);
 			continue;
 		}
 		const many = Array.isArray(value);
-		for (const item of many ? value : [value])
-			form.append(
-				name,
-				// The input schema for a file field is FileInputSchema.
-				(
-					await resolveFileInput(item as FileInput, {
-						maxBytes: 100 * MB,
-						httpsOnly: true,
-					})
-				).file,
-			);
+		for (const item of many ? value : [value]) {
+			// The input schema for a file field is FileInputSchema.
+			const { file } = await resolveFileInput(item as FileInput, {
+				maxBytes: 100 * MB,
+				httpsOnly: true,
+			});
+			size += file.size;
+			if (size > 100 * MB)
+				throw new Error('The files are larger than 100 MB together');
+			form.append(name, file);
+		}
 	}
 	return form;
 }
@@ -292,7 +293,13 @@ export async function run(
 			{ retryAfter: retryAfter(response) },
 		);
 	}
-	const settled = settle(id, response);
+	let settled: unknown;
+	try {
+		settled = settle(id, response);
+	} catch (error) {
+		response.body?.cancel().catch(() => undefined);
+		throw error;
+	}
 	if (settled !== undefined) {
 		// Not waited for: the rest of the body no longer matters.
 		response.body?.cancel().catch(() => undefined);

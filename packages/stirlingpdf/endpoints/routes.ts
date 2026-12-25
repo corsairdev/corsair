@@ -688,7 +688,7 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'read',
 		description:
-			'Puts these bookmarks in place of all the ones a PDF has. To keep those, read them with pdfs.getBookmarks and send them too.',
+			'Puts these bookmarks in place of all the ones a PDF has. To keep those, read them with pdfs.getBookmarks and send them too. Deeper than five levels is refused.',
 	},
 	'pages.crop': {
 		method: 'POST',
