@@ -1,0 +1,752 @@
+---
+title: "RunSignup API: Participants"
+sidebarTitle: "Participants"
+description: "RunSignup API reference for Participants: 11 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignBibs
+
+`participants.assignBibs`
+
+Give participants bib and chip numbers, by registration id.
+
+**Risk:** `write`
+
+```ts
+await corsair.runsignup.api.participants.assignBibs({
+	race_id: 1234,
+	event_id: 5678,
+	assignments: [{ registration_id: 123, bib_num: 1, chip_num: 'chip1' }, { registration_id: 456, bib_num: 2, chip_num: 'chip2' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `assignments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="assignments full type">
+
+```text
+{
+  registration_id?: string | number | null,
+  bib_num?: string | number | null,
+  chip_num?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## count
+
+`participants.count`
+
+Count the participants of one or more events.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.participants.count({ race_id: 1234, event_id: '5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `event_id` | `string \| number` | Yes | ID of event or list of event IDs separated by commas. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participant_counts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="participant_counts full type">
+
+```text
+{
+  event_id?: string | number | null,
+  num_participants?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`participants.delete`
+
+Delete up to 250 registrations. This cannot be undone. Only imported ones are deleted unless allow_non_imports is T.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runsignup.api.participants.delete({
+	race_id: 1234,
+	registrations: [{ registration_id: 123 }, { registration_id: 456 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `allow_non_imports` | `T \| F` | No | Should non-imported registrations be allowed to be deleted? Default: F. |
+| `registrations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="registrations full type">
+
+```text
+{
+  registration_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participants` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  registration_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findCurrentRegistrations
+
+`participants.findCurrentRegistrations`
+
+Find the registration id people have now, after they moved to another event.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.participants.findCurrentRegistrations({
+	race_id: 1234,
+	registration_ids: [123, 456],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `registration_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `final_registration_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## list
+
+`participants.list`
+
+List the participants of an event with their contact details, bib, team and payment. For what is new since last time, use after_registration_id or modified_after_timestamp.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.participants.list({ race_id: 1234, event_id: '5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event or list of event IDs separated by commas. |
+| `page` | `number` | No | Page number to get. Default: 1. |
+| `results_per_page` | `number` | No | Number of results per page. Default: 50. |
+| `sort` | `string` | No | Sort by "registration_id", "registration_date", "age", "name", "first_name", "last_name", "bib_num", "chip_num", "gender" in ascending ("ASC") or descending ("DESC") order. Default: registration_id ASC. |
+| `after_registration_id` | `string \| number` | No | Get registrations after the given registration ID |
+| `before_registration_id` | `string \| number` | No | Get registrations before the given registration ID |
+| `modified_after_timestamp` | `number` | No | Get registrations modified on or after a given time. In seconds. |
+| `registered_after_timestamp` | `number` | No | Get registrations registered on or after a given time. In seconds. |
+| `registered_before_timestamp` | `number` | No | Get registrations registered on or before a given time. In seconds. |
+| `include_counties` | `T \| F` | No | Should the US counties (NOT COUNTRY) be included. Default: F. |
+| `include_template_participant` | `T \| F` | No | Should a template participant be included. Registration ID will be -1. Default: F. |
+| `include_user_anonymous_flag` | `T \| F` | No | Should the is_anonymous flag be included on users? Default: F. |
+| `include_questions` | `T \| F` | No | Should question responses be included. Ignored for CSV response type. Default: F. |
+| `include_corrals` | `T \| F` | No | Should corrals be included. Default: F. |
+| `include_est_finish` | `T \| F` | No | Should estimated finish times be included. Default: F. |
+| `include_corp_teams` | `T \| F` | No | Should corporate teams be included. Default: F. |
+| `include_registration_addons` | `T \| F` | No | Should registration add-ons be included. Ignored for CSV response type. Default: F. |
+| `include_memberships` | `T \| F` | No | Should registration memberships be included. Ignored for CSV response type. Default: F. |
+| `include_coupon_details` | `T \| F` | No | Should coupon details be included. Default: F. |
+| `include_registration_notes` | `T \| F` | No | Should registration notes be included. Default: F. |
+| `include_checkin_data` | `T \| F` | No | Should checkin data be included. Default: F. |
+| `include_waiver_info` | `T \| F` | No | Should waiver info be included. Default: F. |
+| `include_multiple_waivers` | `T \| F` | No | Should info for multiple waivers be included? Default: F. |
+| `include_usat_waiver_info` | `T \| F` | No | Should USAT waiver info be included. Default: F. |
+| `include_pending_lottery_selection` | `T \| F` | No | Should pending lottery selection participants be included. Default: F. |
+| `exclude_registrations_via_super_event` | `T \| F` | No | Exclude event registrations that are due to the registrant signing up for a super event that includes this event. Default: F. |
+| `include_shipping_address` | `T \| F` | No | Should shipping address be included (if enabled). Default: F. |
+| `include_profile_type` | `T \| F` | No | Should profile type be included. Default: F. |
+| `include_profile_image_url` | `T \| F` | No | Should profile image URLs be included. Default: F. |
+| `include_fundraisers` | `T \| F` | No | Should fundraiser and team fundraiser information be included? Default: F. |
+| `include_multi_race_bundle_info` | `T \| F` | No | Should multi-race bundle information be included? Default: F. |
+| `include_transferred_participants` | `T \| F` | No | Should transferred participants be included? Default: F. |
+| `include_event_transfer_new_registration_info` | `T \| F` | No | Should event-to-event transfer new registration IDs be included? Default: F. |
+| `search_first_name` | `string` | No | Search for users by first name. |
+| `search_last_name` | `string` | No | Search for users by last name. |
+| `search_email` | `string` | No | Search for users by email address. |
+| `search_bib` | `number` | No | Search for users by bib number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | — |
+| `participants` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  event_id?: string | number | null,
+  participants?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  user?: {
+    user_id?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: JsonValue | null,
+    last_name?: string | number | null,
+    email?: string | number | null,
+    address?: {
+      street?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      zipcode?: string | number | null,
+      country_code?: string | number | null
+    } | null,
+    dob?: string | number | null,
+    gender?: string | number | null,
+    phone?: string | number | null,
+    profile_image_url?: JsonValue | null
+  } | null,
+  registration_id?: string | number | null,
+  event_id?: string | number | null,
+  rsu_transaction_id?: string | number | null,
+  transaction_id?: string | number | null,
+  bib_num?: JsonValue | null,
+  chip_num?: JsonValue | null,
+  age?: number | string | null,
+  registration_date?: string | number | null,
+  team_id?: JsonValue | null,
+  team_name?: JsonValue | null,
+  team_type_id?: JsonValue | null,
+  team_type?: JsonValue | null,
+  team_gender?: JsonValue | null,
+  team_bib_num?: JsonValue | null,
+  last_modified?: number | string | null,
+  imported?: string | number | null,
+  status?: string | number | null,
+  event_transfer_new_registration_id?: JsonValue | null,
+  race_fee?: string | number | null,
+  offline_payment_amount?: string | number | null,
+  processing_fee?: string | number | null,
+  processing_fee_paid_by_user?: string | number | null,
+  processing_fee_paid_by_race?: string | number | null,
+  partner_fee?: string | number | null,
+  affiliate_profit?: string | number | null,
+  extra_fees?: string | number | null,
+  amount_paid?: string | number | null,
+  usatf_discount_amount_in_cents?: string | number | null,
+  usatf_discount_additional_field?: JsonValue | null,
+  giveaway?: JsonValue | null,
+  giveaway_option_id?: JsonValue | null,
+  fundraiser_id?: string | number | null,
+  fundraiser_charity_id?: JsonValue | null,
+  fundraiser_charity_name?: JsonValue | null,
+  team_fundraiser_id?: JsonValue | null,
+  multi_race_bundle_id?: JsonValue | null,
+  multi_race_bundle?: JsonValue | null,
+  question_responses?: {
+    question_id?: string | number | null,
+    question_text?: string | number | null,
+    responses?: (string | number)[] | null,
+    response_ids?: (string | number)[] | null,
+    response?: string | number | null,
+    response_id?: string | number | null
+  }[] | null,
+  signed_waiver_details?: {
+    waiver_id?: string | number | null,
+    waiver_signed_ts?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBibRanges
+
+`participants.listBibRanges`
+
+List the bib ranges of the events of one year.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.participants.listBibRanges({ race_id: 1234, race_event_days_id: 90 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `race_event_days_id` | `string \| number` | Yes | Race event days ID. This ID groups together events, typically by year. This ID is returned with the event information in the APIs to get races or a single race. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_id?: string | number | null,
+  bib_ranges?: {
+    starting_bib_num?: number | string | null,
+    ending_bib_num?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBibs
+
+`participants.listBibs`
+
+List the bib and chip numbers of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.participants.listBibs({ race_id: 1234, event_id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participant_bib_chips` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="participant_bib_chips full type">
+
+```text
+{
+  registration_id?: string | number | null,
+  bib_num?: string | number | null,
+  chip_num?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCheckins
+
+`participants.listCheckins`
+
+List when participants checked in.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.participants.listCheckins({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `min_checkin_ts` | `number` | No | Only include checkins with checkin timestamp greater than or equal to this timestamp. |
+| `max_checkin_ts` | `number` | No | Only include checkins with checkin timestamp less than or equal to this timestamp. |
+| `page` | `number` | No | Page number to get. Default: 1. |
+| `num` | `number` | No | Number of results per page (max 1,250). Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkin_timestamps` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checkin_timestamps full type">
+
+```text
+{
+  registration_id?: string | number | null,
+  checkin_ts?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRemoved
+
+`participants.listRemoved`
+
+List people who were removed from an event, such as refunds and transfers.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.participants.listRemoved({ race_id: 1234, event_id: '5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event or list of event IDs separated by commas. |
+| `page` | `number` | No | Page number to get. Default: 1. |
+| `results_per_page` | `number` | No | Number of results per page. Default: 50. |
+| `sort` | `string` | No | Sort by "registration_id", "registration_date" or "last_modified" in ascending ("ASC") or descending ("DESC") order. Default: registration_id ASC. |
+| `after_registration_id` | `string \| number` | No | Get registrations after the given registration ID. |
+| `modified_after_timestamp` | `number` | No | Get registrations modified on or after a given time. In seconds. |
+| `condensed_format` | `T \| F` | No | Use the condensed format, which only includes IDs and the reason for removal from the race. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  event_id?: string | number | null,
+  participants?: {
+    user?: {
+      user_id?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: JsonValue | null,
+      last_name?: string | number | null,
+      email?: string | number | null,
+      address?: {
+        street?: string | number | null,
+        city?: string | number | null,
+        state?: string | number | null,
+        zipcode?: string | number | null,
+        country_code?: string | number | null
+      } | null,
+      dob?: string | number | null,
+      gender?: string | number | null,
+      phone?: string | number | null,
+      profile_image_url?: JsonValue | null
+    } | null,
+    registration_id?: string | number | null,
+    age?: number | string | null,
+    registration_date?: string | number | null,
+    last_modified?: string | number | null,
+    last_modified_ts?: number | string | null,
+    imported?: string | number | null,
+    race_fee?: string | number | null,
+    processing_fee?: string | number | null,
+    processing_fee_paid_by_user?: string | number | null,
+    processing_fee_paid_by_race?: string | number | null,
+    amount_paid?: string | number | null,
+    removed_reason?: string | number | null,
+    new_registration_id?: JsonValue | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`participants.save`
+
+Add people to an event, or edit them by registration_id. Adding one takes no payment. In user, a field you leave out stays and null clears it. A question answer, membership or add-on can fail for one person while the others are saved, so read the error of each participant in the reply. After an unclear answer look with participants.list first, because a second call without registration_id adds the person again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.participants.save({
+	race_id: 1234,
+	event_id: 5678,
+	restrict_potential_dup: 'T',
+	participants: [{
+		user: {
+			first_name: 'Dolores',
+			last_name: 'Nguyen',
+			email: 'dolores.nguyen@example.com',
+			dob: '1981-06-25',
+			gender: 'F',
+		},
+		bib_num: 1013,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `restrict_potential_dup` | `T \| F` | Yes | T refuses a new person when someone with the same name and date of birth is registered already, and the error names that registration. |
+| `clear_null_corrals` | `T \| F` | No | Clear corral assignments for null race_corral_id values? Default: F. |
+| `validate_giveaway_inventory` | `T \| F` | No | Reject giveaway changes to options whose inventory is sold out? Default: F. |
+| `participants` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  registration_id?: string | number | null,
+  user?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    address?: {
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zipcode?: string | null,
+      country_code?: string | null
+    } | null,
+    dob?: string | null,
+    gender?: string | null,
+    phone?: string | null
+  } | null,
+  age?: number | null,
+  registration_ts?: number | null,
+  bib_num?: string | number | null,
+  chip_num?: string | number | null,
+  giveaway?: string | null,
+  team_id?: JsonValue | null,
+  question_responses?: {
+    question_id?: string | number | null,
+    response?: string | null,
+    response_id?: string | number | null,
+    response_ids?: (string | number)[] | null
+  }[] | null,
+  participant_memberships?: {
+    membership_setting_id?: string | number | null,
+    is_member?: T | F | null,
+    additional_field_value?: JsonValue | null
+  }[] | null,
+  participant_addons?: {
+    addon_id?: string | number | null,
+    participant_addon_options?: {
+      participant_addon_option_id?: JsonValue | null,
+      quantity?: JsonValue | null
+    }[] | null,
+    participant_addon_custom_fields?: {
+      participant_addon_custom_field_id?: JsonValue | null,
+      custom_field_value?: JsonValue | null
+    }[] | null,
+    quantity?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participants` | `object[] \| null` | No | — |
+| `giveaway_options` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  registration_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="giveaway_options full type">
+
+```text
+{
+  giveaway_option_id?: string | number | null,
+  giveaway_option_inventory_id?: string | number | null,
+  quantity_remaining?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## switchEvents
+
+`participants.switchEvents`
+
+Move participants to another event of the race. Their registration ids change. Bibs and teams are lost unless transfer_bibs and preserve_teams are T.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.participants.switchEvents({
+	race_id: 1234,
+	registrations: [{ registration_id: 123, new_event_id: 1 }, { registration_id: 456, new_event_id: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `transfer_bibs` | `T \| F` | No | Transfer bib/chip numbers on participant event switch. Default: F. |
+| `preserve_teams` | `T \| F` | No | Keep current team assignments on participant event switch. Default: F. |
+| `registrations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="registrations full type">
+
+```text
+{
+  registration_id?: string | number | null,
+  new_event_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participants` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  registration_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

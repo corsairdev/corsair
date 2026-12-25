@@ -1,0 +1,160 @@
+---
+title: "RunSignup API: Corrals"
+sidebarTitle: "Corrals"
+description: "RunSignup API reference for Corrals: 3 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`corrals.delete`
+
+Delete start corrals.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runsignup.api.corrals.delete({
+	race_id: 1234,
+	race_event_days_id: 90,
+	deleted_corral_ids: [123, 456],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `race_event_days_id` | `string \| number` | Yes | Race event days ID. |
+| `deleted_corral_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`corrals.list`
+
+List the start corrals of a race year.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.corrals.list({ race_id: 1234, race_event_days_id: 90 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `race_event_days_id` | `string \| number` | Yes | Race event days ID. This ID groups together events, typically by year. This ID is returned with the event information in the APIs to get races or a single race. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_corrals` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="race_corrals full type">
+
+```text
+{
+  race_corral_id?: string | number | null,
+  race_corral_name?: string | number | null,
+  race_corral_start_desc?: string | number | null,
+  race_corral_desc?: JsonValue | null,
+  race_corral_sort_order?: number | string | null,
+  race_corral_applicable_event_ids?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`corrals.save`
+
+Add start corrals, or edit them by race_corral_id. Give sort_order for all of them or for none.
+
+**Risk:** `write`
+
+```ts
+await corsair.runsignup.api.corrals.save({
+	race_id: 1234,
+	race_event_days_id: 90,
+	race_corrals: [{
+		race_corral_id: 456,
+		corral_name: 'Corral edit',
+		corral_start_desc: '8:00am',
+		corral_desc: '8:00am start corral',
+		applicable_event_ids: [123],
+		sort_order: 0,
+	}, {
+		race_corral_id: null,
+		corral_name: 'Corral add',
+		corral_start_desc: '8:05am',
+		corral_desc: '8:05am start corral',
+		applicable_event_ids: [123],
+		sort_order: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+| `race_event_days_id` | `string \| number` | Yes | Race event days ID. |
+| `race_corrals` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="race_corrals full type">
+
+```text
+{
+  race_corral_id?: string | number | null,
+  corral_name?: string | null,
+  corral_start_desc?: string | null,
+  corral_desc?: string | null,
+  applicable_event_ids?: (string | number)[] | null,
+  sort_order?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_corral_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+

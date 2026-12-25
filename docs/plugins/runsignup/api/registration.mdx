@@ -1,0 +1,268 @@
+---
+title: "RunSignup API: Registration"
+sidebarTitle: "Registration"
+description: "RunSignup API reference for Registration: 3 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## replaceAgePricing
+
+`registration.replaceAgePricing`
+
+Set the prices of an event by age. All age prices are removed and replaced by these.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.registration.replaceAgePricing({
+	race_id: 1234,
+	event_id: 5678,
+	age_based_pricing: [{
+		age_group_pricing_id: null,
+		start_time: '2016-05-29 00:00:00',
+		end_time: '2016-06-03 21:00:00',
+		race_fee_in_cents: 2000,
+		min_age: 10,
+		max_age: 19,
+		no_giveaway: 'T',
+		no_membership_price_adjustments: 'T',
+	}, {
+		age_group_pricing_id: null,
+		start_time: '2016-06-04 00:00:00',
+		end_time: '2016-06-04 09:00:00',
+		race_fee_in_cents: 2250,
+		min_age: 10,
+		max_age: 19,
+		no_giveaway: 'T',
+		no_membership_price_adjustments: 'T',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `age_based_pricing` | `object[]` | Yes | The whole new list. race_fee_in_cents is cents. |
+
+<AccordionGroup>
+<Accordion title="age_based_pricing full type">
+
+```text
+{
+  age_group_pricing_id?: JsonValue | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  race_fee_in_cents?: number | null,
+  min_age?: number | null,
+  max_age?: number | null,
+  no_giveaway?: T | F | null,
+  no_membership_price_adjustments?: T | F | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## replacePeriods
+
+`registration.replacePeriods`
+
+Set when registration for an event is open and what it costs. All periods are removed and replaced by these.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.registration.replacePeriods({
+	race_id: 1234,
+	event_id: 5678,
+	registration_periods: [{ registration_opens: '2015-06-07 11:00:00', registration_closes: '2016-05-28 23:59:59', race_fee_in_cents: 2600 }, { registration_opens: '2016-05-29 00:00:00', registration_closes: '2016-06-03 21:00:00', race_fee_in_cents: 3000 }, { registration_opens: '2016-06-04 00:00:00', registration_closes: '2016-06-04 09:00:00', race_fee_in_cents: 3500 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `event_id` | `string \| number` | Yes | ID of event. |
+| `registration_periods` | `object[]` | Yes | The whole new list. race_fee_in_cents is cents. |
+
+<AccordionGroup>
+<Accordion title="registration_periods full type">
+
+```text
+{
+  registration_opens?: string | null,
+  registration_closes?: string | null,
+  race_fee_in_cents?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## saveQuestions
+
+`registration.saveQuestions`
+
+Set the questions people answer when they register. With append_questions F, every question that is not in the request is deleted. Give question_id for the ones that stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.registration.saveQuestions({
+	race_id: 1234,
+	append_questions: 'T',
+	questions: [{
+		question_id: 12345,
+		question_text: 'What browser are you using?',
+		question_type_code: 'S',
+		individual: 'F',
+		required: 'F',
+		skip_for_event_ids: [123, 124],
+		responses: [{ response_id: 6000, response: 'Chrome' }, { response_id: 6001, response: 'Internet Explorer' }, { response_id: 6002, response: 'Firefox' }, { response_id: 6003, response: 'Safari' }],
+		more_details: 'This can include additional information to explain the question to registrants.',
+		more_details_html: 'This can include additional information (formatted in HTML) to explain the question to registrants. This option takes precedent over more_details if both are submitted.',
+	}, {
+		question_id: null,
+		question_text: 'Where did you go to high school?',
+		question_type_code: 'F',
+		individual: 'T',
+		required: 'F',
+		skip_for_event_ids: [],
+		question_validation_type: 'none',
+	}, {
+		question_id: null,
+		question_text: 'Emergency Contact Phone Number',
+		question_type_code: 'F',
+		question_validation_type: 'phone',
+		individual: 'T',
+		corporate_team_only: 'F',
+		internal_question: 'F',
+		response_uniqueness_constraint: 0,
+		visible_to_corporate_team_captain: 'F',
+		team_captains_only: 'F',
+		required: 'T',
+		skip_for_event_ids: [],
+		parent_question_id: 12345,
+		parent_visible_response_ids: [6001, 6002],
+	}, {
+		question_id: null,
+		question_text: 'Estimated Finish Time',
+		question_type_code: 'T',
+		validation_options: { min_time: '0:05:00', max_time: '6:00:00' },
+		individual: 'T',
+		corporate_team_only: 'F',
+		internal_question: 'F',
+		response_uniqueness_constraint: 0,
+		visible_to_corporate_team_captain: 'F',
+		team_captains_only: 'F',
+		required: 'T',
+		skip_for_event_ids: [],
+		parent_question_id: null,
+	}, {
+		question_id: null,
+		question_text: 'Name on Bib',
+		question_type_code: 'F',
+		question_validation_type: 'char_limit',
+		validation_options: { max_chars: 10 },
+		individual: 'T',
+		corporate_team_only: 'F',
+		internal_question: 'F',
+		response_uniqueness_constraint: 0,
+		visible_to_corporate_team_captain: 'F',
+		team_captains_only: 'F',
+		required: 'T',
+		skip_for_event_ids: [],
+		parent_question_id: null,
+	}, {
+		question_id: null,
+		question_text: 'Registration Password',
+		question_type_code: 'F',
+		question_validation_type: 'allowed_values',
+		validation_options: {
+			allowed_values: ['value1', 'value2'],
+		},
+		individual: 'T',
+		corporate_team_only: 'F',
+		internal_question: 'F',
+		response_uniqueness_constraint: 0,
+		visible_to_corporate_team_captain: 'F',
+		team_captains_only: 'F',
+		required: 'T',
+		skip_for_event_ids: [],
+		parent_question_id: null,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `append_questions` | `T \| F` | Yes | T adds these questions to the ones that are there. F deletes every question that is not in the request. |
+| `questions` | `object[]` | Yes | question_type_code: F free text, B yes or no, S list, R radio buttons, C checkboxes, T time, A text box. individual T asks each person, F asks once for the order. |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  question_id?: string | number | null,
+  question_text?: string | null,
+  question_type_code?: string | null,
+  individual?: T | F | null,
+  required?: T | F | null,
+  skip_for_event_ids?: (string | number)[] | null,
+  responses?: {
+    response_id?: string | number | null,
+    response?: string | null
+  }[] | null,
+  more_details?: string | null,
+  more_details_html?: string | null,
+  question_validation_type?: string | null,
+  corporate_team_only?: T | F | null,
+  internal_question?: T | F | null,
+  response_uniqueness_constraint?: number | null,
+  visible_to_corporate_team_captain?: T | F | null,
+  team_captains_only?: T | F | null,
+  parent_question_id?: string | number | null,
+  parent_visible_response_ids?: (string | number)[] | null,
+  validation_options?: {
+    min_time?: string | null,
+    max_time?: string | null,
+    max_chars?: number | null,
+    allowed_values?: string[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

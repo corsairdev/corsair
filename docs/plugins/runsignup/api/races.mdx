@@ -1,0 +1,544 @@
+---
+title: "RunSignup API: Races"
+sidebarTitle: "Races"
+description: "RunSignup API reference for Races: 8 `runsignup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RunSignup API reference](/plugins/runsignup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`races.get`
+
+Get one race with its events, registration periods and prices. Ask for questions, add-ons, giveaways and waivers with the include fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.races.get({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `future_events_only` | `T \| F` | No | Only outputs events that occur in the future. Default: F. |
+| `most_recent_events_only` | `T \| F` | No | Only outputs most recent events for the race. Default: F. |
+| `race_event_days_id` | `string \| number` | No | Get events by race_event_days_id |
+| `race_headings` | `T \| F` | No | Include race headings in the output. Default: F. |
+| `race_links` | `T \| F` | No | Include race links in the output. Default: F. |
+| `include_waiver` | `T \| F` | No | Should waiver be included? Default: F. |
+| `include_multiple_waivers` | `T \| F` | No | Should multiple waivers be included? Default: F. |
+| `include_participant_caps` | `T \| F` | No | Should participant caps be included? Default: F. |
+| `include_age_based_pricing` | `T \| F` | No | Should information on age based pricing be included? Default: F. |
+| `include_giveaway_details` | `T \| F` | No | Should give-away (e.g. T-shirt) details be included? This will include options, such as sizes. Default: F. |
+| `include_questions` | `T \| F` | No | Should questions be included? Default: F. |
+| `include_addons` | `T \| F` | No | Should registration add-ons be included? Default: F. |
+| `include_membership_settings` | `T \| F` | No | Should membership settings be included? Default: F. |
+| `include_corral_settings` | `T \| F` | No | Should corral settings be included? Default: F. |
+| `include_donation_settings` | `T \| F` | No | Should donations settings be included? Default: F. |
+| `include_extra_date_info` | `T \| F` | No | Should extra information about cancellations and postponements be included? Default: F. |
+| `supports_question_application_types` | `T \| F` | No | Does your integration support question application types? Default: F. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="race full type">
+
+```text
+{
+  race_id?: string | number | null,
+  name?: string | number | null,
+  last_date?: string | number | null,
+  last_end_date?: string | number | null,
+  next_date?: string | number | null,
+  next_end_date?: string | number | null,
+  is_draft_race?: string | number | null,
+  is_private_race?: string | number | null,
+  is_registration_open?: string | number | null,
+  created?: string | number | null,
+  last_modified?: string | number | null,
+  description?: string | number | null,
+  url?: string | number | null,
+  external_race_url?: JsonValue | null,
+  external_results_url?: JsonValue | null,
+  fb_page_id?: JsonValue | null,
+  fb_event_id?: JsonValue | null,
+  address?: {
+    street?: string | number | null,
+    street2?: JsonValue | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country_code?: string | number | null
+  } | null,
+  timezone?: string | number | null,
+  donation_settings?: {
+    type?: string | number | null,
+    periods?: JsonValue[] | null
+  } | null,
+  logo_url?: string | number | null,
+  can_use_registration_api?: string | number | null,
+  real_time_notifications_enabled?: string | number | null,
+  waiver?: string | number | null,
+  waivers?: {
+    waiver_id?: string | number | null,
+    waiver_text?: string | number | null
+  }[] | null,
+  waiver_settings?: {
+    waiver_id?: string | number | null,
+    require_waiver_agreement_per_registrant?: string | number | null,
+    waiver_agreement_attachment_type?: number | string | null,
+    waiver_signature_type?: number | string | null,
+    allow_later_signature?: string | number | null,
+    force_sign_later_on_non_primary_non_minor?: string | number | null,
+    force_sign_later_option?: JsonValue | null,
+    force_waiver_scroll?: string | number | null,
+    min_age?: JsonValue | null,
+    max_age?: JsonValue | null,
+    waiver_label?: JsonValue | null
+  }[] | null,
+  events?: {
+    event_id?: string | number | null,
+    race_event_days_id?: string | number | null,
+    name?: string | number | null,
+    details?: string | number | null,
+    start_time?: string | number | null,
+    end_time?: string | number | null,
+    age_calc_base_date?: JsonValue | null,
+    registration_opens?: string | number | null,
+    event_type?: string | number | null,
+    distance?: string | number | null,
+    volunteer?: string | number | null,
+    require_dob?: string | number | null,
+    require_phone?: string | number | null,
+    registration_periods?: {
+      registration_opens?: string | number | null,
+      registration_closes?: string | number | null,
+      race_fee?: string | number | null,
+      processing_fee?: string | number | null
+    }[] | null,
+    sub_event_ids?: JsonValue[] | null,
+    previous_year_event_id?: string | number | null,
+    giveaway?: string | number | null,
+    giveaway_options?: {
+      giveaway_option_id?: string | number | null,
+      giveaway_option_text?: string | number | null,
+      additional_cost?: string | number | null,
+      giveaway_option_inventory_id?: JsonValue | null
+    }[] | null,
+    age_based_pricing?: JsonValue[] | null,
+    membership_settings?: {
+      membership_setting_id?: string | number | null,
+      membership_setting_name?: string | number | null,
+      price_adjustment?: string | number | null,
+      apply_price_adjustment_for_non_member?: string | number | null,
+      expires_x_days_before_event?: number | string | null,
+      user_notice?: string | number | null,
+      yes_option_text?: JsonValue | null,
+      no_option_text?: JsonValue | null,
+      usatf_specific?: string | number | null,
+      usat_specific?: string | number | null,
+      usat_event_id?: JsonValue | null,
+      usat_external_validation?: string | number | null,
+      usat_one_day_license_required?: string | number | null,
+      require_first_registrant_waiver?: string | number | null,
+      ussa_specific?: string | number | null,
+      usac_specific?: string | number | null
+    }[] | null,
+    corral_settings?: {
+      ask_for_estimated_finish_time?: string | number | null,
+      min_finish_time_sec?: number | string | null,
+      max_finish_time_sec?: number | string | null,
+      male_max_finish_time_sec_requiring_verification?: JsonValue | null,
+      female_max_finish_time_sec_requiring_verification?: JsonValue | null,
+      corral_selection_during_registration?: string | number | null
+    } | null
+  }[] | null,
+  questions?: {
+    question_id?: string | number | null,
+    question_text?: string | number | null,
+    question_type?: string | number | null,
+    question_type_code?: string | number | null,
+    standard_question_type?: JsonValue | null,
+    individual?: string | number | null,
+    required?: string | number | null,
+    internal_question?: string | number | null,
+    response_uniqueness_constraint?: number | string | null,
+    skip_for_event_ids?: JsonValue[] | null,
+    responses?: {
+      response_id?: string | number | null,
+      response?: string | number | null,
+      is_default_response?: string | number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTheme
+
+`races.getTheme`
+
+Get the colors and images of a race page.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.races.getTheme({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | Race ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_theme` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="race_theme full type">
+
+```text
+{
+  color_scheme?: {
+    color_scheme_id?: string | number | null,
+    scheme_name?: string | number | null,
+    background_color?: string | number | null,
+    font_color?: string | number | null,
+    primary_color?: string | number | null,
+    secondary_color?: string | number | null,
+    tertiary_color?: string | number | null,
+    quaternary_color?: string | number | null,
+    primary_button_background_color?: string | number | null,
+    primary_button_text_color?: string | number | null,
+    secondary_button_background_color?: string | number | null,
+    secondary_button_text_color?: string | number | null,
+    tertiary_button_background_color?: string | number | null,
+    tertiary_button_text_color?: string | number | null,
+    quaternary_button_background_color?: string | number | null,
+    quaternary_button_text_color?: string | number | null,
+    contrasted_text_color?: string | number | null
+  } | null,
+  race_logo?: {
+    race_image_id?: string | number | null,
+    small?: string | number | null,
+    medium?: string | number | null,
+    large?: string | number | null
+  } | null,
+  banner_image?: {
+    banner_image_id?: string | number | null,
+    primary?: string | number | null,
+    small?: string | number | null,
+    medium?: string | number | null,
+    extra_large?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserPurchases
+
+`races.getUserPurchases`
+
+Get what one person bought in the store of a race.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.races.getUserPurchases({ race_id: 1234, user_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `user_id` | `string \| number` | Yes | Id of user. |
+| `after_date` | `number` | No | Get purchases made after a given time. In seconds. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`races.list`
+
+Find races by name, place, distance, date and kind. Without dates it lists coming races.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.races.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aflt_token` | `string` | No | If set, this affiliate token will be appended to race URLs. |
+| `events` | `T \| F` | No | Includes race events in the output. Default: F. |
+| `race_headings` | `T \| F` | No | Include race headings in the output. Default: F. |
+| `race_links` | `T \| F` | No | Include race links in the output. Default: F. |
+| `include_waiver` | `T \| F` | No | Should waiver be included? Default: F. |
+| `include_multiple_waivers` | `T \| F` | No | Should multiple waivers be included? Default: F. |
+| `include_event_days` | `T \| F` | No | Should information on events days (e.g. each race year) be included? Default: F. |
+| `include_extra_date_info` | `T \| F` | No | Should extra information about cancellations and postponements be included? Default: F. |
+| `include_giveaway_details` | `T \| F` | No | Should detailed giveaway information be included? Default: F. |
+| `page` | `number` | No | Page number to get. Default: 1. |
+| `results_per_page` | `number` | No | Number of results per page. Default: 50. |
+| `sort` | `string` | No | Sort by "name", "date", or "end_date" in ascending ("ASC") or descending ("DESC") order. Default: name ASC. |
+| `name` | `string` | No | Search by race name. |
+| `start_date` | `string` | No | Searches for races that occur on or after a given date. Default: today. |
+| `end_date` | `string` | No | Searches for races that occur on or before a given date. |
+| `created_since` | `string` | No | Searches for races that were created on or after a given date. |
+| `created_on_or_before` | `string` | No | Searches for races that were created on or before a given date. |
+| `modified_since` | `string` | No | Searches for races that were modified on or after a given date. |
+| `modified_on_or_before` | `string` | No | Searches for races that were modified on or before a given date. |
+| `only_partner_races` | `T \| F` | No | Only get races linked to the partner using the API. Default: F. |
+| `search_start_date_only` | `T \| F` | No | Only search race races based on start date, not end date. Default: F. |
+| `only_races_with_results` | `T \| F` | No | Only get races that have results. Default: F. |
+| `city` | `string` | No | Search by city. |
+| `state` | `string` | No | Search by state. |
+| `country` | `string` | No | Search by country. |
+| `event_type` | `string` | No | Get races by event type. |
+| `min_distance` | `number` | No | Minimum race distance to get. |
+| `max_distance` | `number` | No | Maximum race distance to get. |
+| `distance_units` | `string` | No | Units to use with distance. Default: K. |
+| `zipcode` | `string` | No | Searches for races within radius(required) miles from zipcode. US Only. |
+| `radius` | `number` | No | Searches for races within radius miles from zipcode(required). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `races` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="races full type">
+
+```text
+{
+  race?: {
+    race_id?: string | number | null,
+    name?: string | number | null,
+    last_date?: string | number | null,
+    last_end_date?: string | number | null,
+    next_date?: string | number | null,
+    next_end_date?: string | number | null,
+    is_draft_race?: string | number | null,
+    is_private_race?: string | number | null,
+    is_registration_open?: string | number | null,
+    created?: string | number | null,
+    last_modified?: string | number | null,
+    description?: string | number | null,
+    url?: string | number | null,
+    external_race_url?: JsonValue | null,
+    external_results_url?: JsonValue | null,
+    fb_page_id?: JsonValue | null,
+    fb_event_id?: JsonValue | null,
+    address?: {
+      street?: string | number | null,
+      street2?: JsonValue | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      zipcode?: string | number | null,
+      country_code?: string | number | null
+    } | null,
+    timezone?: string | number | null,
+    logo_url?: string | number | null,
+    real_time_notifications_enabled?: string | number | null,
+    events?: {
+      event_id?: string | number | null,
+      race_event_days_id?: string | number | null,
+      name?: string | number | null,
+      details?: string | number | null,
+      start_time?: string | number | null,
+      end_time?: string | number | null,
+      age_calc_base_date?: JsonValue | null,
+      registration_opens?: string | number | null,
+      event_type?: string | number | null,
+      distance?: string | number | null,
+      volunteer?: string | number | null,
+      require_dob?: string | number | null,
+      require_phone?: string | number | null,
+      registration_periods?: JsonValue[] | null,
+      giveaway?: string | number | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStorePurchases
+
+`races.listStorePurchases`
+
+List what was bought in the store of a race.
+
+**Risk:** `read`
+
+```ts
+await corsair.runsignup.api.races.listStorePurchases({ race_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `num` | `number` | No | Number of results per page (max 500). Default: 100. |
+| `min_purchase_ts` | `number` | No | Only include purchases made on or after this Unix timestamp. In seconds. |
+| `max_purchase_ts` | `number` | No | Only include purchases made on or before this Unix timestamp. In seconds. |
+| `next_token` | `string` | No | Opaque cursor token from the previous page (only use this when included in the next_url of a previous response). |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setDescription
+
+`races.setDescription`
+
+Replace the description of a race. Everyone can see it at once.
+
+**Risk:** `write`
+
+```ts
+await corsair.runsignup.api.races.setDescription({ race_id: 1234, description: '<p>A flat half marathon along the river.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `description` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setSafeSync
+
+`races.setSafeSync`
+
+Switch safe sync on or off. While it is on, no API call can change the name, address or date of birth of a participant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.races.setSafeSync({ race_id: 1234, safe_sync_enabled: 'T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `safe_sync_enabled` | `T \| F` | Yes | Enable Safe Syncing. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setUrls
+
+`races.setUrls`
+
+Set the website, results and Facebook addresses of a race and its events. An alternate registration address switches off registration on RunSignup for that event. An empty text removes an address. RunSignup does not say what happens to addresses you leave out: check races.get after it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runsignup.api.races.setUrls({
+	race_id: 1234,
+	race: {
+		external_race_url: 'http://www.google.com/',
+		external_results_url: 'http://www.google2.com/',
+		facebook_page_id: 'http://www.google3.com/',
+		facebook_event_id: '12345456789',
+		events: [{ event_id: '23320', alternate_registration_url: 'http://www.runsignup.com', facebook_event_id: 987654321 }, { event_id: '23331', alternate_registration_url: 'http://www.runsignup2.com/' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `race_id` | `string \| number` | Yes | ID of race. |
+| `race` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="race full type">
+
+```text
+{
+  external_race_url?: string | null,
+  external_results_url?: string | null,
+  facebook_page_id?: string | number | null,
+  facebook_event_id?: string | number | null,
+  events?: {
+    event_id?: string | number | null,
+    alternate_registration_url?: string | null,
+    facebook_event_id?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
