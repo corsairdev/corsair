@@ -1,8 +1,15 @@
 /** ChEMBL answers with one line and a stack trace, or with a web page. Known lines become advice, and what people asked for is never repeated. */
 const known: [RegExp, string][] = [
-	[/Similarity Score/i, 'The similarity has to be between 40 and 100 percent.'],
 	[
-		/standardizing|SMILES|InChI/i,
+		/Similarity Score/i,
+		'The similarity has to be between 40 and 100 percent.',
+	],
+	[
+		/too short/i,
+		'The structure is too short. Give a SMILES of at least 5 characters.',
+	],
+	[
+		/standardizing|SanitizeMol|SMILES|InChI/i,
 		'The structure could not be read. Check the SMILES, or give a ChEMBL ID.',
 	],
 	[
@@ -26,7 +33,7 @@ export function explain(status: number, body: string) {
 	const match = known.find(([pattern]) => pattern.test(line));
 	if (match) return match[1];
 	if (status === 404)
-		return 'Nothing was found under that ID. reference.lookupId says what an ID stands for.';
+		return 'Nothing was found under that ID. reference.lookupId says what an ID stands for, and whether ChEMBL still shows it.';
 	if (status === 429)
 		return 'Too many calls came from this address. Wait before the next one.';
 	if (status >= 500)

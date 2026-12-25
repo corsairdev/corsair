@@ -1,4 +1,5 @@
 import { ApiError, toFileOutput } from 'corsair/http';
+import { z } from 'zod';
 import { explain, isEmptyList } from './errors';
 
 type QueryValue = string | number | boolean | undefined;
@@ -9,6 +10,8 @@ export type Request = {
 	file?: string;
 	/** The name of the list in the reply. */
 	list?: string;
+	/** Two fields that can hold the same ID. The list is read once by each, and the two are joined. */
+	either?: [string, string];
 };
 
 const base = 'https://www.ebi.ac.uk/chembl/api/data';
@@ -49,8 +52,39 @@ async function read(response: Response) {
 	return Buffer.concat(chunks);
 }
 
+const Page = z.looseObject({
+	page_meta: z.looseObject({
+		total_count: z.number(),
+		next: z.string().nullish(),
+		previous: z.string().nullish(),
+	}),
+});
+
 // The reply can be any JSON. Each operation checks it with its own output schema.
-export async function request({
+export async function request(asked: Request): Promise<unknown> {
+	const { either, list = '', query = {}, ...rest } = asked;
+	const [first, second] = either ?? [];
+	if (!first || !second || query[first] === undefined) return send(asked);
+	const { [first]: id, ...others } = query;
+	const one = Page.safeParse(await send({ ...rest, list, query }));
+	const two = Page.safeParse(
+		await send({ ...rest, list, query: { ...others, [second]: id } }),
+	);
+	// Without two pages there is no list, and the operation's schema refuses that.
+	if (!one.success || !two.success) return undefined;
+	const pages = [one.data.page_meta, two.data.page_meta];
+	return {
+		[list]: [one.data[list], two.data[list]].flat(),
+		page_meta: {
+			...one.data.page_meta,
+			total_count: pages.reduce((sum, page) => sum + page.total_count, 0),
+			next: pages.find((page) => page.next)?.next ?? null,
+			previous: pages.find((page) => page.previous)?.previous ?? null,
+		},
+	};
+}
+
+async function send({
 	path,
 	query = {},
 	list,
@@ -60,6 +94,7 @@ export async function request({
 	for (const [name, value] of Object.entries(query))
 		if (value !== undefined) url.searchParams.set(name, String(value));
 	const method = 'GET';
+	const signal = AbortSignal.timeout(60_000);
 	let response: Response;
 	let bytes: Buffer;
 	try {
@@ -71,11 +106,13 @@ export async function request({
 			},
 			credentials: 'omit',
 			redirect: 'manual',
-			signal: AbortSignal.timeout(60_000),
+			signal,
 		});
 		bytes = await read(response);
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
+		if (signal.aborted)
+			throw new Error('ChEMBL did not answer within 60 seconds. Add a filter or lower limit.');
 		throw new Error('Could not reach ChEMBL. Try again in a moment.');
 	}
 	if (!response.ok) {

@@ -18,6 +18,8 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
 	route: (args: z.output<I>) => Request,
+	/** Adds what the reply itself doesn't say, such as missing entries or why it is empty. */
+	finish: (reply: z.output<O>, args: z.output<I>) => z.output<O> = (reply) => reply,
 ) {
 	const endpoint: CorsairEndpoint<
 		ChemblContext,
@@ -26,14 +28,16 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 	> = async (_ctx, args) => {
 		const parsed = input.safeParse(args);
 		if (!parsed.success) {
-			throw new Error(`Invalid ChEMBL input at ${problem(parsed.error)}`);
+			throw new Error(
+				`Invalid ChEMBL input at ${problem(parsed.error)}`,
+			);
 		}
 		const result = output.safeParse(await request(route(parsed.data)));
 		if (!result.success)
 			throw new Error(
 				`ChEMBL sent an unexpected reply at ${result.error.issues[0]?.path.join('.') || 'response'}.`,
 			);
-		return result.data;
+		return finish(result.data, parsed.data);
 	};
 	return { description, input, output, endpoint };
 }
