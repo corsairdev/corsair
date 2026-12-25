@@ -1,0 +1,151 @@
+---
+title: "Bonzo API: Verification"
+sidebarTitle: "Verification"
+description: "Bonzo API reference for Verification: 3 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buyVetting
+
+`verification.buyVetting`
+
+Buy an extra check of a company by the phone carriers. The account pays for it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.verification.buyVetting({ business: 77 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business` | `string \| number` | Yes | The business ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## listSubmissions
+
+`verification.listSubmissions`
+
+List what was sent to the phone carriers to verify a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.verification.listSubmissions({ business: 77 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business` | `string \| number` | Yes | The business ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  version?: number | string | null,
+  brand?: JsonValue | null,
+  campaign?: JsonValue | null,
+  template?: JsonValue | null,
+  calling_brand?: JsonValue | null,
+  calling_attestation?: JsonValue | null,
+  voice_integrity_attestation?: JsonValue | null,
+  service?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`verification.submit`
+
+Send the details of a company to the phone carriers, so that its calls and texts are trusted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.verification.submit({
+	business: 77,
+	company_name: 'Example Loans LLC',
+	ein: '12-3456789',
+	company_type: 'Sole Proprietorship',
+	first_name: 'Ana',
+	last_name: 'Ruiz',
+	phone: '+14155550100',
+	street: '12 Example Street',
+	city: 'San Francisco',
+	state: 'CA',
+	postal_code: '94107',
+	country: 'us',
+	email: 'sam@example.org',
+	vertical: 'PROFESSIONAL',
+	job_position: 'Director',
+	shaken_use_case: 'Identify & Verification',
+	shaken_employee_count: 25,
+	shaken_daily_calls: 25,
+	shaken_notes: 'Calls to people who asked for a quote',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business` | `string \| number` | Yes | The business ID |
+| `company_name` | `string` | Yes | — |
+| `dba_name` | `string \| null` | No | — |
+| `ein` | `string` | Yes | — |
+| `company_type` | `Sole Proprietorship \| Partnership \| Corporation \| Co-operative \| Limited Liability Corporation \| Non-profit Corporation \| PRIVATE_PROFIT` | Yes | — |
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `phone` | `string` | Yes | — |
+| `street` | `string` | Yes | — |
+| `city` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `postal_code` | `string` | Yes | — |
+| `country` | `us \| ca` | Yes | — |
+| `email` | `string` | Yes | — |
+| `vertical` | `PROFESSIONAL \| REAL_ESTATE \| RETAIL \| INSURANCE \| FINANCIAL \| LEGAL \| CONSTRUCTION \| TECHNOLOGY \| COMMUNICATION \| ENERGY` | Yes | — |
+| `job_position` | `Director \| GM \| VP \| CEO \| CFO \| General Counsel` | Yes | — |
+| `shaken_use_case` | `Identify & Verification \| Lead Generation \| Intelligent Routing \| Appointment Scheduling \| Customer Support \| Self-Service \| Service Alerts \| Mass Alerts \| Lead Management \| Lead Nurturing \| Telemarketing \| Marketing Events \| Lead Alerts \| Lead Distribution \| Outbound Dialer \| Click to Call \| Phone System \| Meetings/Collaboration \| Remote appointments` | Yes | — |
+| `shaken_employee_count` | `number` | Yes | — |
+| `shaken_daily_calls` | `number` | Yes | — |
+| `shaken_notes` | `string` | Yes | — |
+| `privacy_policy` | `string \| null` | No | — |
+| `terms_and_conditions` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
