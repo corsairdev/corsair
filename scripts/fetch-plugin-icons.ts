@@ -150,6 +150,10 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	// Their favicons are 32 px.
+	langflow: 'https://media.brand.dev/c204b826-e06d-44d2-ac77-278eee9c761e.png',
+	smallestai:
+		'https://media.brand.dev/ac05df47-aa8c-46ec-bcb1-3e1bd2324b7b.png',
 	// Use Buttondown’s larger mark and Quo’s current app icon.
 	buttondown: 'https://static-assets.buttondown.com/images/icons/icon@192.png',
 	quo: 'https://cdn.quo.com/favicon/android-chrome-512x512.png',
