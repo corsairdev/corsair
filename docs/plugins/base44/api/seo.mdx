@@ -1,0 +1,751 @@
+---
+title: "Base44 API: Seo"
+sidebarTitle: "Seo"
+description: "Base44 API reference for Seo: 11 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## fix
+
+`seo.fix`
+
+Apply a fix from a search scan. It can replace texts someone wrote by hand on the live site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.seo.fix({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		fix_type: 'enable_llms_txt',
+		params: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fix_type: enable_llms_txt | enable_ai_crawlers | generate_json_ld | generate_page_meta | generate_website_schema | generate_organization_schema | generate_faq_schema | generate_breadcrumb_schema | generate_canonical | generate_description | suggest_shorter_title | set_app_title | edit_app_description | edit_public_access | open_seo_advanced | set_og_image | connect_domain | edit_slug | enable_https | publish_app | fix_with_ai,
+  params?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  redirect?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompetitorGap
+
+`seo.getCompetitorGap`
+
+Get search words a competitor ranks for and you do not.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.seo.getCompetitorGap({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', rival: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `rival` | `string` | Yes | Competitor domain, e.g. example.com. |
+| `locale` | `string` | No | Site language and market, e.g. en-US, es-MX, de. Default en-US. |
+| `limit` | `number` | No | Max rows. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `you` | `string \| null` | No | — |
+| `rival` | `string \| null` | No | — |
+| `keywords` | `object[] \| null` | No | — |
+| `cost_usd` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  keyword?: string | null,
+  volume?: number | string | null | null,
+  difficulty?: number | string | null | null,
+  intent?: string | null | null,
+  competition?: string | null | null,
+  competitor_position?: number | string | null,
+  competitor_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getKeywordIdeas
+
+`seo.getKeywordIdeas`
+
+Get ideas for search words from a starting word.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.seo.getKeywordIdeas({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', seed: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `seed` | `string` | Yes | The seed keyword. |
+| `locale` | `string` | No | Site language and market, e.g. en-US, es-MX, de. Default en-US. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seed` | `string \| null` | No | — |
+| `ideas` | `object[] \| null` | No | — |
+| `cost_usd` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ideas full type">
+
+```text
+{
+  keyword?: string | null,
+  volume?: number | string | null | null,
+  difficulty?: number | string | null | null,
+  intent?: string | null | null,
+  competition?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLastScan
+
+`seo.getLastScan`
+
+Get the last search scan of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.seo.getLastScan({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  score?: {
+    overall?: number | string | null,
+    grade?: string | null,
+    categories?: Record<string, {
+      score?: number | string | null,
+      passed?: number | string | null,
+      warnings?: number | string | null,
+      failures?: number | string | null
+    }> | null
+  } | null,
+  checks?: {
+    id?: string | number | null,
+    category?: string | null,
+    title?: string | null,
+    status?: string | null,
+    description?: string | null,
+    details?: {
+      issue?: string | null,
+      page?: string | null
+    }[] | null,
+    fix_action?: {
+      type?: string | null,
+      label?: string | null,
+      params?: Record<string, JsonValue> | null
+    } | null | null,
+    info_only?: boolean | null
+  }[] | null,
+  scanned_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScore
+
+`seo.getScore`
+
+Get the search score of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.seo.getScore({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  overall?: number | string | null,
+  grade?: string | null,
+  failures?: number | string | null,
+  warnings?: number | string | null,
+  scanned_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSearchPerformance
+
+`seo.getSearchPerformance`
+
+Get clicks and positions in Google Search.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.seo.getSearchPerformance({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `days` | `number` | No | Window in days, one of [7, 28, 90]. Default 28. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| null` | No | — |
+| `days` | `number \| string \| null \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `previous_totals` | `object \| null` | No | — |
+| `top_queries` | `object[] \| null` | No | — |
+| `top_pages` | `object[] \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `ranked_keywords` | `number \| string \| null \| null` | No | — |
+| `page1_in_sample` | `number \| string \| null \| null` | No | — |
+| `top` | `object[] \| null` | No | — |
+| `cost_usd` | `number \| string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  clicks?: number | string | null,
+  impressions?: number | string | null,
+  ctr?: number | string | null,
+  position?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="previous_totals full type">
+
+```text
+{
+  clicks?: number | string | null,
+  impressions?: number | string | null,
+  ctr?: number | string | null,
+  position?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="top_queries full type">
+
+```text
+{
+  clicks?: number | string | null,
+  impressions?: number | string | null,
+  ctr?: number | string | null,
+  position?: number | string | null,
+  query?: string | null,
+  is_new?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_pages full type">
+
+```text
+{
+  clicks?: number | string | null,
+  impressions?: number | string | null,
+  ctr?: number | string | null,
+  position?: number | string | null,
+  page?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="top full type">
+
+```text
+{
+  keyword?: string | null,
+  volume?: number | string | null | null,
+  difficulty?: number | string | null | null,
+  intent?: string | null | null,
+  competition?: string | null | null,
+  position?: number | string | null | null,
+  url?: string | null | null,
+  etv?: number | string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`seo.getSettings`
+
+Get how an app shows up in search engines.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.seo.getSettings({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+| `page_names` | `(string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  seo_disabled?: boolean | null,
+  platform_meta_injection_enabled?: boolean | null,
+  platform_jsonld_injection_enabled?: boolean | null,
+  robots_txt_enabled?: boolean | null,
+  sitemap_xml_enabled?: boolean | null,
+  llms_txt_enabled?: boolean | null,
+  ai_crawlers_enabled?: boolean | null,
+  synthesized_breadcrumb_enabled?: boolean | null,
+  canonical_url?: string | null | null,
+  home_title?: string | null | null,
+  home_description?: string | null | null,
+  content_query_params?: (string | null)[] | null,
+  custom_json_ld?: Record<string, JsonValue>[] | null | null,
+  website_schema?: Record<string, JsonValue> | null | null,
+  organization_schema?: Record<string, JsonValue> | null | null,
+  breadcrumb_schema?: Record<string, JsonValue> | null | null,
+  faq_schema?: Record<string, JsonValue> | null | null,
+  pages?: Record<string, {
+    title?: string | null | null,
+    description?: string | null | null,
+    og_image?: string | null | null,
+    noindex?: boolean | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopResults
+
+`seo.getTopResults`
+
+Get the first ten Google results for a search word.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.seo.getTopResults({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', keyword: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `keyword` | `string` | Yes | The keyword to look up. |
+| `locale` | `string` | No | Site language and market, e.g. en-US, es-MX, de. Default en-US. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string \| null` | No | — |
+| `top10` | `object[] \| null` | No | — |
+| `cost_usd` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="top10 full type">
+
+```text
+{
+  type?: string | null | null,
+  position?: number | string | null | null,
+  domain?: string | null | null,
+  title?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scan
+
+`seo.scan`
+
+Check how an app does in search engines, and save the result.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.seo.scan({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `include_ai_visibility` | `boolean` | No | Whether to also check how AI assistants answer questions about the app, and add the results to the checklist as their own `ai_visibility` section. The section never changes the score. Send `true` to run it and `false` to skip it. Running it adds page fetches and AI calls, so the scan takes longer. The section isn't available to every app, and the scan of an app without it is the same either way. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  score?: {
+    overall?: number | string | null,
+    grade?: string | null,
+    categories?: Record<string, {
+      score?: number | string | null,
+      passed?: number | string | null,
+      warnings?: number | string | null,
+      failures?: number | string | null
+    }> | null
+  } | null,
+  checks?: {
+    id?: string | number | null,
+    category?: string | null,
+    title?: string | null,
+    status?: string | null,
+    description?: string | null,
+    details?: {
+      issue?: string | null,
+      page?: string | null
+    }[] | null,
+    fix_action?: {
+      type?: string | null,
+      label?: string | null,
+      params?: Record<string, JsonValue> | null
+    } | null | null,
+    info_only?: boolean | null
+  }[] | null,
+  scanned_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePage
+
+`seo.updatePage`
+
+Hide a page of the live site from search engines, or show it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.seo.updatePage({
+	page_name: 'services/HouseWashing',
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { noindex: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_name` | `string` | Yes | Page name, with a slash for a page inside another, such as services/HouseWashing. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  noindex?: boolean | null,
+  ignore_parent_noindex?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  title?: string | null | null,
+  description?: string | null | null,
+  og_image?: string | null | null,
+  noindex?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`seo.updateSettings`
+
+Change how the live site shows up in search engines.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.seo.updateSettings({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		settings: {
+			pages: {
+				Home: { title: 'Acme CRM', description: 'Track leads and deals in one place.', og_image: 'https://cdn.example.com/acme-og.png' },
+			},
+			sitemap_xml_enabled: true,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  settings: {
+    seo_disabled?: boolean,
+    platform_meta_injection_enabled?: boolean,
+    platform_jsonld_injection_enabled?: boolean,
+    pages?: Record<string, {
+      title?: string | null,
+      description?: string | null,
+      og_image?: string | null,
+      noindex?: boolean
+    }>,
+    custom_json_ld?: Record<string, JsonValue>[] | null,
+    llms_txt_enabled?: boolean,
+    robots_txt_enabled?: boolean,
+    sitemap_xml_enabled?: boolean,
+    ai_crawlers_enabled?: boolean,
+    website_schema?: Record<string, JsonValue> | null,
+    breadcrumb_schema?: Record<string, JsonValue> | null,
+    synthesized_breadcrumb_enabled?: boolean,
+    canonical_url?: string | null,
+    home_title?: string | null,
+    home_description?: string | null,
+    organization_schema?: Record<string, JsonValue> | null,
+    faq_schema?: Record<string, JsonValue> | null,
+    content_query_params?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  seo_disabled?: boolean | null,
+  platform_meta_injection_enabled?: boolean | null,
+  platform_jsonld_injection_enabled?: boolean | null,
+  robots_txt_enabled?: boolean | null,
+  sitemap_xml_enabled?: boolean | null,
+  llms_txt_enabled?: boolean | null,
+  ai_crawlers_enabled?: boolean | null,
+  synthesized_breadcrumb_enabled?: boolean | null,
+  canonical_url?: string | null | null,
+  home_title?: string | null | null,
+  home_description?: string | null | null,
+  content_query_params?: (string | null)[] | null,
+  custom_json_ld?: Record<string, JsonValue>[] | null | null,
+  website_schema?: Record<string, JsonValue> | null | null,
+  organization_schema?: Record<string, JsonValue> | null | null,
+  breadcrumb_schema?: Record<string, JsonValue> | null | null,
+  faq_schema?: Record<string, JsonValue> | null | null,
+  pages?: Record<string, {
+    title?: string | null | null,
+    description?: string | null | null,
+    og_image?: string | null | null,
+    noindex?: boolean | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,848 @@
+---
+title: "Base44 API: Agents"
+sidebarTitle: "Agents"
+description: "Base44 API reference for Agents: 9 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agents.create`
+
+Add an AI agent to an app. People get it with the next deploy.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.agents.create({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		description: 'sample',
+		instructions: 'sample',
+		definition_version: 1,
+		name: 'Example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string,
+  instructions: string,
+  tool_configs?: (
+    {
+      entity_name: string,
+      allowed_operations?: (create | update | delete | read)[]
+    } | {
+      function_name: string,
+      description?: string
+    } | {
+      tool_name: string,
+      route_path: string,
+      method?: get | post | put | patch | delete,
+      description?: string
+    }
+  )[],
+  context_files?: {
+    asset_id: string | number,
+    file_name: string,
+    file_url: string,
+    file_type?: string | null
+  }[],
+  app_user_connector_configs?: {
+    connector_id: string | number,
+    enabled?: boolean
+  }[],
+  selected_skill_names?: string[],
+  selected_workspace_skill_ids?: string[],
+  model?: string,
+  whatsapp_greeting?: string | null,
+  telegram_greeting?: string | null,
+  line_greeting?: string | null,
+  memory_config?: {
+    enabled?: boolean,
+    scope?: global | user | both,
+    include_other_conversation_context?: boolean,
+    instructions?: string | null
+  },
+  voice_config?: {
+    voice_id?: string | number | null
+  },
+  definition_version?: number | null,
+  access?: {
+    visitors?: boolean,
+    app_roles?: string[] | null
+  } | null,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `tool_configs` | `object[] \| null` | No | — |
+| `context_files` | `object[] \| null` | No | — |
+| `app_user_connector_configs` | `object[] \| null` | No | — |
+| `selected_skill_names` | `(string \| null)[] \| null` | No | — |
+| `selected_workspace_skill_ids` | `(string \| null)[] \| null` | No | — |
+| `workspace_skill_attachments` | `Record<string, JsonValue> \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `whatsapp_greeting` | `string \| null \| null` | No | — |
+| `telegram_greeting` | `string \| null \| null` | No | — |
+| `line_greeting` | `string \| null \| null` | No | — |
+| `memory_config` | `object \| null` | No | — |
+| `voice_config` | `object \| null` | No | — |
+| `allow_anonymous_access` | `boolean \| null` | No | — |
+| `definition_version` | `number \| string \| null \| null` | No | — |
+| `access` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tool_configs full type">
+
+```text
+(
+  {
+    entity_name?: string | null,
+    allowed_operations?: (string | null)[] | null
+  } | {
+    function_name?: string | null,
+    description?: string | null
+  } | {
+    tool_name?: string | null,
+    route_path?: string | null,
+    method?: string | null,
+    description?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="context_files full type">
+
+```text
+{
+  asset_id?: string | number | null,
+  file_name?: string | null,
+  file_url?: string | null,
+  file_type?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="app_user_connector_configs full type">
+
+```text
+{
+  connector_id?: string | number | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="memory_config full type">
+
+```text
+{
+  enabled?: boolean | null,
+  scope?: string | null,
+  include_other_conversation_context?: boolean | null,
+  instructions?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voice_config full type">
+
+```text
+{
+  voice_id?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  visitors?: boolean | null,
+  app_roles?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agents.get`
+
+Get one agent with its instructions, tools and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.agents.get({ name: 'support_agent', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Name of the agent. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `tool_configs` | `object[] \| null` | No | — |
+| `context_files` | `object[] \| null` | No | — |
+| `app_user_connector_configs` | `object[] \| null` | No | — |
+| `selected_skill_names` | `(string \| null)[] \| null` | No | — |
+| `selected_workspace_skill_ids` | `(string \| null)[] \| null` | No | — |
+| `workspace_skill_attachments` | `Record<string, JsonValue> \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `whatsapp_greeting` | `string \| null \| null` | No | — |
+| `telegram_greeting` | `string \| null \| null` | No | — |
+| `line_greeting` | `string \| null \| null` | No | — |
+| `memory_config` | `object \| null` | No | — |
+| `voice_config` | `object \| null` | No | — |
+| `allow_anonymous_access` | `boolean \| null` | No | — |
+| `definition_version` | `number \| string \| null \| null` | No | — |
+| `access` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tool_configs full type">
+
+```text
+(
+  {
+    entity_name?: string | null,
+    allowed_operations?: (string | null)[] | null
+  } | {
+    function_name?: string | null,
+    description?: string | null
+  } | {
+    tool_name?: string | null,
+    route_path?: string | null,
+    method?: string | null,
+    description?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="context_files full type">
+
+```text
+{
+  asset_id?: string | number | null,
+  file_name?: string | null,
+  file_url?: string | null,
+  file_type?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="app_user_connector_configs full type">
+
+```text
+{
+  connector_id?: string | number | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="memory_config full type">
+
+```text
+{
+  enabled?: boolean | null,
+  scope?: string | null,
+  include_other_conversation_context?: boolean | null,
+  instructions?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voice_config full type">
+
+```text
+{
+  voice_id?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  visitors?: boolean | null,
+  app_roles?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversation
+
+`agents.getConversation`
+
+Read one conversation with an agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.agents.getConversation({ conversation_id: '68a1d2c3e4f5061728394a5b', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | ID of the conversation. Get this from List agent conversation users. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `agent_name` | `string \| null` | No | — |
+| `created_by_id` | `string \| number \| null \| null` | No | — |
+| `created_by_email` | `string \| null \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `message_count` | `number \| string \| null` | No | — |
+| `credit_count` | `number \| string \| null` | No | — |
+| `unified_credit_count` | `number \| string \| null \| null` | No | — |
+| `answering` | `string \| null` | No | — |
+| `answering_version` | `number \| string \| null` | No | — |
+| `test_data` | `boolean \| null` | No | — |
+| `human_until` | `string \| null \| null` | No | — |
+| `escalation_summary` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null \| null` | No | — |
+| `updated_date` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  content?: string | null,
+  hidden?: boolean | null,
+  id?: string | number | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`agents.getUsage`
+
+Get the credits each agent of an app used.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.agents.getUsage({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage_by_agent` | `Record<string, number \| string> \| null` | No | — |
+| `unified_credits_wall` | `boolean \| null` | No | — |
+| `unified_usage_by_agent` | `Record<string, number \| string> \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List the AI agents inside an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.agents.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `limit` | `number` | No | How many agents to return, from 1 to 100. Ignored when you send `cursor`. |
+| `cursor` | `string` | No | The `next_cursor` from the previous page. It keeps that page's `limit`, and expires after 24 hours. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  description?: string | null,
+  instructions?: string | null,
+  tool_configs?: (
+    {
+      entity_name?: string | null,
+      allowed_operations?: (string | null)[] | null
+    } | {
+      function_name?: string | null,
+      description?: string | null
+    } | {
+      tool_name?: string | null,
+      route_path?: string | null,
+      method?: string | null,
+      description?: string | null
+    }
+  )[] | null,
+  context_files?: {
+    asset_id?: string | number | null,
+    file_name?: string | null,
+    file_url?: string | null,
+    file_type?: string | null | null
+  }[] | null,
+  app_user_connector_configs?: {
+    connector_id?: string | number | null,
+    enabled?: boolean | null
+  }[] | null,
+  selected_skill_names?: (string | null)[] | null,
+  selected_workspace_skill_ids?: (string | null)[] | null,
+  workspace_skill_attachments?: Record<string, JsonValue> | null,
+  model?: string | null,
+  whatsapp_greeting?: string | null | null,
+  telegram_greeting?: string | null | null,
+  line_greeting?: string | null | null,
+  memory_config?: {
+    enabled?: boolean | null,
+    scope?: string | null,
+    include_other_conversation_context?: boolean | null,
+    instructions?: string | null | null
+  } | null,
+  voice_config?: {
+    voice_id?: string | number | null | null
+  } | null,
+  allow_anonymous_access?: boolean | null,
+  definition_version?: number | string | null | null,
+  access?: {
+    visitors?: boolean | null,
+    app_roles?: (string | null)[] | null
+  } | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConversations
+
+`agents.listConversations`
+
+List the people who talked to the agents of an app, with their conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.agents.listConversations({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `search` | `string` | No | Text to match, ignoring case, against the app user's email or full name, the agent's name, or a WhatsApp phone number. Only the first 200 characters are used. |
+| `owner_filter` | `string` | No | Whose conversations to include. Either `all`, `mine` for only the ones you started as a user of the app, or `others` for everyone else's. Defaults to `all`. |
+| `agent_filter` | `string` | No | Names of the agents to include, as a comma-separated list or a JSON array. For example, `support_agent,sales_agent`. Leave it out for every agent. |
+| `time_filter` | `string` | No | Keep only conversations updated since midnight UTC (`today`), in the last 7 days (`7d`), or in the last 30 days (`30d`). Defaults to `all`. |
+| `role_filter` | `string` | No | App roles to include, as a comma-separated list or a JSON array of `user`, `admin`, and `editor`. For example, `user,admin`. Anonymous visitors are left out when you set it. Defaults to `all`. |
+| `sort` | `string` | No | Single field to sort users by, prefixed with `-` for descending. Either `last_message_time`, `created_date`, `updated_date`, `agent_count`, `conversation_count`, `credit_count`, or `unified_credit_count`. For example, `-conversation_count` puts the most active users first. Defaults to `-last_message_time`, and any other field sorts by `last_message_time`. |
+| `limit` | `number` | No | Items per page. Max 100. Defaults to 20, and `0` also means 20. |
+| `skip` | `number` | No | Number of users to skip before the page starts. Defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  user_group_key?: string | null | null,
+  created_by_id?: string | number | null | null,
+  created_by_email?: string | null | null,
+  created_by_name?: string | null | null,
+  role?: string | null | null,
+  is_anonymous_user?: boolean | null,
+  anonymous_visitor_id?: string | number | null | null,
+  agent_names?: (string | null)[] | null,
+  agent_count?: number | string | null,
+  conversation_count?: number | string | null,
+  message_count?: number | string | null,
+  credit_count?: number | string | null,
+  unified_credit_count?: number | string | null | null,
+  latest_time?: string | null | null,
+  agents?: {
+    agent_name?: string | null,
+    last_message_preview?: string | null | null,
+    last_message_time?: string | null | null,
+    conversation_count?: number | string | null,
+    message_count?: number | string | null,
+    credit_count?: number | string | null,
+    unified_credit_count?: number | string | null | null,
+    conversations?: {
+      id?: string | number | null,
+      app_id?: string | number | null,
+      agent_name?: string | null,
+      title?: JsonValue | null | null,
+      created_by_id?: JsonValue | null | null,
+      created_by_email?: JsonValue | null | null,
+      metadata?: Record<string, JsonValue> | null,
+      created_date?: JsonValue | null | null,
+      updated_date?: JsonValue | null | null,
+      message_count?: number | string | null,
+      credit_count?: number | string | null,
+      unified_credit_count?: JsonValue | null | null,
+      first_message_preview?: JsonValue | null | null,
+      last_message_preview?: JsonValue | null | null,
+      last_message_time?: JsonValue | null | null,
+      answering?: string | null,
+      channel?: JsonValue | null | null,
+      test_data?: boolean | null
+    }[] | null,
+    answering?: string | null
+  }[] | null,
+  conversations?: {
+    id?: string | number | null,
+    app_id?: string | number | null,
+    agent_name?: string | null,
+    title?: string | null | null,
+    created_by_id?: string | number | null | null,
+    created_by_email?: string | null | null,
+    metadata?: Record<string, JsonValue> | null,
+    created_date?: string | null | null,
+    updated_date?: string | null | null,
+    message_count?: number | string | null,
+    credit_count?: number | string | null,
+    unified_credit_count?: number | string | null | null,
+    first_message_preview?: string | null | null,
+    last_message_preview?: string | null | null,
+    last_message_time?: string | null | null,
+    answering?: string | null,
+    channel?: string | null | null,
+    test_data?: boolean | null
+  }[] | null,
+  answering?: string | null,
+  channels?: (string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMemories
+
+`agents.listMemories`
+
+List what an agent remembers.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.agents.listMemories({ name: 'support_agent', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Name of the agent. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  app_id?: string | number | null,
+  agent_name?: string | null,
+  content?: string | null,
+  scope?: string | null,
+  user_id?: string | number | null | null,
+  conversation_id?: string | number | null | null,
+  created_date?: string | null,
+  updated_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`agents.remove`
+
+Delete an agent from an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.agents.remove({ name: 'support_agent', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Name of the agent. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`agents.replace`
+
+Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.agents.replace({
+	name: 'support_agent',
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { description: 'sample', instructions: 'sample', definition_version: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Name of the agent. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string,
+  instructions: string,
+  tool_configs?: (
+    {
+      entity_name: string,
+      allowed_operations?: (create | update | delete | read)[]
+    } | {
+      function_name: string,
+      description?: string
+    } | {
+      tool_name: string,
+      route_path: string,
+      method?: get | post | put | patch | delete,
+      description?: string
+    }
+  )[],
+  context_files?: {
+    asset_id: string | number,
+    file_name: string,
+    file_url: string,
+    file_type?: string | null
+  }[],
+  app_user_connector_configs?: {
+    connector_id: string | number,
+    enabled?: boolean
+  }[],
+  selected_skill_names?: string[],
+  selected_workspace_skill_ids?: string[],
+  workspace_skill_attachments?: Record<string, JsonValue>,
+  model?: string,
+  whatsapp_greeting?: string | null,
+  telegram_greeting?: string | null,
+  line_greeting?: string | null,
+  memory_config?: {
+    enabled?: boolean,
+    scope?: global | user | both,
+    include_other_conversation_context?: boolean,
+    instructions?: string | null
+  },
+  voice_config?: {
+    voice_id?: string | number | null
+  },
+  allow_anonymous_access?: boolean,
+  definition_version?: number | null,
+  access?: {
+    visitors?: boolean,
+    app_roles?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  instructions?: string | null,
+  tool_configs?: (
+    {
+      entity_name?: string | null,
+      allowed_operations?: (string | null)[] | null
+    } | {
+      function_name?: string | null,
+      description?: string | null
+    } | {
+      tool_name?: string | null,
+      route_path?: string | null,
+      method?: string | null,
+      description?: string | null
+    }
+  )[] | null,
+  context_files?: {
+    asset_id?: string | number | null,
+    file_name?: string | null,
+    file_url?: string | null,
+    file_type?: string | null | null
+  }[] | null,
+  app_user_connector_configs?: {
+    connector_id?: string | number | null,
+    enabled?: boolean | null
+  }[] | null,
+  selected_skill_names?: (string | null)[] | null,
+  selected_workspace_skill_ids?: (string | null)[] | null,
+  workspace_skill_attachments?: Record<string, JsonValue> | null,
+  model?: string | null,
+  whatsapp_greeting?: string | null | null,
+  telegram_greeting?: string | null | null,
+  line_greeting?: string | null | null,
+  memory_config?: {
+    enabled?: boolean | null,
+    scope?: string | null,
+    include_other_conversation_context?: boolean | null,
+    instructions?: string | null | null
+  } | null,
+  voice_config?: {
+    voice_id?: string | number | null | null
+  } | null,
+  allow_anonymous_access?: boolean | null,
+  definition_version?: number | string | null | null,
+  access?: {
+    visitors?: boolean | null,
+    app_roles?: (string | null)[] | null
+  } | null,
+  name?: string | null
+} | {
+  name?: string | null,
+  hash?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

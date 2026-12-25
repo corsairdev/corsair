@@ -1,0 +1,361 @@
+---
+title: "Base44 API: Analytics"
+sidebarTitle: "Analytics"
+description: "Base44 API reference for Analytics: 6 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBreakdown
+
+`analytics.getBreakdown`
+
+Count events of an app by a property.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.analytics.getBreakdown({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		event_name: 'checkout_completed',
+		start_time: '2026-07-03T00:00:00Z',
+		end_time: '2026-08-02T00:00:00Z',
+		max_groups: 10,
+		exclude_builder_traffic: true,
+		exclude_bot_traffic: true,
+		metrics: [{ field: 'page_url', function: 'count', name: 'event_count' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_name?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  max_groups?: number,
+  exclude_builder_traffic?: boolean,
+  exclude_bot_traffic?: boolean,
+  metrics?: {
+    name: string,
+    function: count | count_unique | sum | avg | min | max | p50 | p90 | p95 | p99,
+    field?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `string \| null \| null` | No | — |
+| `group_count` | `number \| string \| null` | No | — |
+| `totals` | `Record<string, number \| string> \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  group?: string | null | null,
+  metrics?: Record<string, number | string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimeseries
+
+`analytics.getTimeseries`
+
+Count events of an app over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.analytics.getTimeseries({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		event_name: 'checkout_completed',
+		q: '{"metadata.country": "US"}',
+		start_time: '2026-07-03T00:00:00Z',
+		end_time: '2026-08-02T00:00:00Z',
+		bucket_size_ms: 86400000,
+		max_buckets: 100,
+		exclude_builder_traffic: true,
+		exclude_bot_traffic: true,
+		metrics: [{ function: 'count', name: 'event_count' }, { field: 'user_id', function: 'count_unique', name: 'unique_users' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_name?: string | null,
+  q?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  bucket_size_ms?: number | null,
+  max_buckets?: number,
+  exclude_builder_traffic?: boolean,
+  exclude_bot_traffic?: boolean,
+  metrics?: {
+    name: string,
+    function: count | count_unique | sum | avg | min | max | p50 | p90 | p95 | p99,
+    field?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `string \| null \| null` | No | — |
+| `bucket_interval` | `number \| string \| null` | No | — |
+| `bucket_count` | `number \| string \| null` | No | — |
+| `totals` | `Record<string, number \| string> \| null` | No | — |
+| `buckets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  bucket?: string | null,
+  metrics?: Record<string, number | string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserStats
+
+`analytics.getUserStats`
+
+Get active, new and returning users of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.analytics.getUserStats({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_users` | `number \| string \| null` | No | — |
+| `live_users` | `number \| string \| null` | No | — |
+| `inactive_7d` | `number \| string \| null` | No | — |
+| `inactive_30d` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listEvents
+
+`analytics.listEvents`
+
+List the events an app tracks, with how often each happened.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.analytics.listEvents({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_names` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event_names full type">
+
+```text
+{
+  name?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProperties
+
+`analytics.listProperties`
+
+List the properties of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.analytics.listProperties({ event_name: 'checkout_completed', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `string \| number` | Yes | Name of the event whose property keys to return, exactly as the app tracked it. An event the app never tracked returns an empty list. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `string \| null` | No | — |
+| `property_keys` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## query
+
+`analytics.query`
+
+Read single events of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.analytics.query({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		event_name: 'checkout_completed',
+		q: '{"properties.plan": {"in": ["pro", "elite"]}}',
+		offset: 0,
+		limit: 100,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_name: string,
+  q?: string | null,
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_offset` | `number \| string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_id?: string | number | null,
+  event_name?: string | null,
+  timestamp?: string | null,
+  user_id?: string | number | null | null,
+  session_id?: string | number | null | null,
+  page_url?: string | null | null,
+  properties?: Record<string, JsonValue> | null,
+  metadata?: {
+    device_type?: string | null | null,
+    os?: string | null | null,
+    country?: string | null | null,
+    is_preview?: boolean | null | null,
+    is_builder?: boolean | null | null,
+    is_bot?: boolean | null | null,
+    host?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

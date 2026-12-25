@@ -1,0 +1,1630 @@
+---
+title: "Base44 API: Apps"
+sidebarTitle: "Apps"
+description: "Base44 API reference for Apps: 22 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## build
+
+`apps.build`
+
+Have the AI build a new app from a prompt. It runs in the background and uses credits of the workspace. Follow it with apps.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.apps.build({
+	body: {
+		initial_message: { content: 'A booking app for my studio.' },
+		name: 'Studio bookings',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  initial_message?: {
+    content?: string,
+    file_urls?: string[]
+  },
+  name?: string,
+  user_description?: string,
+  public_settings?: public_without_login | public_with_login | workspace_with_login | private_with_login,
+  custom_instructions?: string,
+  secrets?: Record<string, {
+    type: value,
+    value: string
+  }>,
+  prevent_iframe_embedding?: boolean,
+  organization_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `organization_id` | `string \| number \| null \| null` | No | — |
+| `app_type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_description` | `string \| null \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+| `social_image_url` | `string \| null \| null` | No | — |
+| `public_settings` | `string \| null` | No | — |
+| `auth_config` | `object \| null` | No | — |
+| `hide_entity_created_by` | `boolean \| null` | No | — |
+| `imported_project_kind` | `string \| null \| null` | No | — |
+| `last_restore` | `object \| null` | No | — |
+| `is_remixable` | `boolean \| null` | No | — |
+| `main_branch_protected` | `boolean \| null` | No | — |
+| `slug` | `string \| null \| null` | No | — |
+| `is_unpublished` | `boolean \| null` | No | — |
+| `last_deployed_at` | `string \| null \| null` | No | — |
+| `last_deployed_restore` | `object \| null` | No | — |
+| `screenshot_url` | `string \| null \| null` | No | — |
+| `preview_screenshot_url` | `string \| null \| null` | No | — |
+| `cover_url` | `string \| null \| null` | No | — |
+| `owner_id` | `string \| number \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `dev_environment_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth_config full type">
+
+```text
+{
+  mfa_policy?: string | null,
+  enable_username_password?: boolean | null,
+  enable_email_code_login?: boolean | null,
+  enable_google_login?: boolean | null,
+  enable_microsoft_login?: boolean | null,
+  enable_facebook_login?: boolean | null,
+  enable_apple_login?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_deployed_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkDelete
+
+`apps.checkDelete`
+
+See what deleting an app would affect.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.apps.checkDelete({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_dependent_templates` | `boolean \| null` | No | — |
+| `catalog_items` | `object[] \| null` | No | — |
+| `has_connected_domains` | `boolean \| null` | No | — |
+| `connected_domains` | `object[] \| null` | No | — |
+| `app_users_count` | `number \| string \| null` | No | — |
+| `active_google_ads_campaigns` | `(string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="catalog_items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connected_domains full type">
+
+```text
+{
+  id?: string | number | null,
+  domain?: string | null,
+  disabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`apps.create`
+
+Make an empty app. It counts toward the app limit of the plan. To have the AI build one, use apps.build.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.apps.create({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  user_description?: string,
+  custom_instructions?: string,
+  organization_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `organization_id` | `string \| number \| null \| null` | No | — |
+| `app_type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_description` | `string \| null \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+| `social_image_url` | `string \| null \| null` | No | — |
+| `public_settings` | `string \| null` | No | — |
+| `auth_config` | `object \| null` | No | — |
+| `hide_entity_created_by` | `boolean \| null` | No | — |
+| `imported_project_kind` | `string \| null \| null` | No | — |
+| `last_restore` | `object \| null` | No | — |
+| `is_remixable` | `boolean \| null` | No | — |
+| `main_branch_protected` | `boolean \| null` | No | — |
+| `slug` | `string \| null \| null` | No | — |
+| `is_unpublished` | `boolean \| null` | No | — |
+| `last_deployed_at` | `string \| null \| null` | No | — |
+| `last_deployed_restore` | `object \| null` | No | — |
+| `screenshot_url` | `string \| null \| null` | No | — |
+| `preview_screenshot_url` | `string \| null \| null` | No | — |
+| `cover_url` | `string \| null \| null` | No | — |
+| `owner_id` | `string \| number \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `dev_environment_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth_config full type">
+
+```text
+{
+  mfa_policy?: string | null,
+  enable_username_password?: boolean | null,
+  enable_email_code_login?: boolean | null,
+  enable_google_login?: boolean | null,
+  enable_microsoft_login?: boolean | null,
+  enable_facebook_login?: boolean | null,
+  enable_apple_login?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_deployed_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deploy
+
+`apps.deploy`
+
+Publish an app, so its users get the latest version. checkpoint_id publishes an earlier one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.apps.deploy({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { checkpoint_id: '6886b8d390dc7e2f4a2c91b3', git_commit_hash: 'a1b2c3d4e5f67890abcdef1234567890abcdef12', allow_unapproved_apis: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  checkpoint_id?: string | number | null,
+  git_commit_hash?: string | null,
+  allow_unapproved_apis?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number \| null` | No | — |
+| `checkpoint_id` | `string \| number \| null \| null` | No | — |
+| `git_commit_hash` | `string \| null` | No | — |
+| `deployed_at` | `string \| null` | No | — |
+| `app_url` | `string \| null \| null` | No | — |
+| `share_url` | `string \| null \| null` | No | — |
+| `checkout_update` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout_update full type">
+
+```text
+{
+  status?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deployBuiltSite
+
+`apps.deployBuiltSite`
+
+Publish a site you built yourself from a .tar.gz archive. It goes live on the address of the app right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.apps.deployBuiltSite({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		file: { base64: 'YSxiCjEsMg==', filename: 'data.csv', contentType: 'text/csv' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  allow_unapproved_apis?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployed_at` | `string \| null` | No | — |
+| `app_url` | `string \| null` | No | — |
+
+
+
+---
+
+## exportCode
+
+`apps.exportCode`
+
+Download the source code of an app as a zip file.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.apps.exportCode({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## generateLogo
+
+`apps.generateLogo`
+
+Have the AI draw a logo for an app. It can use credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.apps.generateLogo({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { prompt: 'A wooden chair on a warm orange background' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logo_url` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`apps.get`
+
+Get one app: its status, address, visibility and settings. While the AI builds, read status again until it changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.apps.get({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `organization_id` | `string \| number \| null \| null` | No | — |
+| `app_type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_description` | `string \| null \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+| `social_image_url` | `string \| null \| null` | No | — |
+| `public_settings` | `string \| null` | No | — |
+| `auth_config` | `object \| null` | No | — |
+| `hide_entity_created_by` | `boolean \| null` | No | — |
+| `imported_project_kind` | `string \| null \| null` | No | — |
+| `last_restore` | `object \| null` | No | — |
+| `is_remixable` | `boolean \| null` | No | — |
+| `main_branch_protected` | `boolean \| null` | No | — |
+| `slug` | `string \| null \| null` | No | — |
+| `is_unpublished` | `boolean \| null` | No | — |
+| `last_deployed_at` | `string \| null \| null` | No | — |
+| `last_deployed_restore` | `object \| null` | No | — |
+| `screenshot_url` | `string \| null \| null` | No | — |
+| `preview_screenshot_url` | `string \| null \| null` | No | — |
+| `cover_url` | `string \| null \| null` | No | — |
+| `owner_id` | `string \| number \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `dev_environment_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth_config full type">
+
+```text
+{
+  mfa_policy?: string | null,
+  enable_username_password?: boolean | null,
+  enable_email_code_login?: boolean | null,
+  enable_google_login?: boolean | null,
+  enable_microsoft_login?: boolean | null,
+  enable_facebook_login?: boolean | null,
+  enable_apple_login?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_deployed_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getApiReference
+
+`apps.getApiReference`
+
+Get the reference of the app's own API: its entities, functions and agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.apps.getApiReference({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `openapi` | `string \| null` | No | — |
+| `info` | `Record<string, JsonValue> \| null` | No | — |
+| `servers` | `Record<string, JsonValue>[] \| null` | No | — |
+| `paths` | `Record<string, JsonValue> \| null` | No | — |
+| `components` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getPreviewUrl
+
+`apps.getPreviewUrl`
+
+Get an address that shows the app as it is in the editor, with unpublished changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.apps.getPreviewUrl({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview_url` | `string \| null` | No | — |
+| `preview_token` | `string \| null \| null` | No | — |
+| `sandbox_info` | `object \| null` | No | — |
+| `bridge_injected` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sandbox_info full type">
+
+```text
+{
+  cold_start?: boolean | null,
+  restored_from_snapshot?: boolean | null,
+  timeout_timestamp?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRemixRequirements
+
+`apps.getRemixRequirements`
+
+See which secrets and connectors a copy of an app needs.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.apps.getRemixRequirements({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `with_chat_history` | `boolean` | No | Whether you plan to remix with `with_chat_history`. It decides `can_clone_secrets`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `app_type` | `string \| null` | No | — |
+| `user_description` | `string \| null \| null` | No | — |
+| `requires_backend_functions` | `boolean \| null` | No | — |
+| `app_secret_names` | `(string \| null)[] \| null` | No | — |
+| `shared_secrets` | `(string \| null)[] \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `can_clone_secrets` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`apps.list`
+
+List your apps in a workspace, by name or folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | No | ID of the workspace to list apps from. Omit to use your personal workspace, or the token's workspace when you call with a personal access token. You must be a member of the workspace you request. Each request lists the apps in a single workspace. |
+| `fields` | `string` | No | Comma-separated list of fields to return. For example, `id,name,slug,status`. Omit to receive the full app document. |
+| `sort` | `string` | No | Single field to sort by, prefixed with `-` for descending. For example, `-created_date` returns newest first. |
+| `limit` | `number` | No | Maximum number of apps to return. Omit to return all the apps you can access. |
+| `skip` | `number` | No | Number of apps to skip before the page starts. Combine with `limit` to page through results. |
+| `filter_mode` | `all_apps_workspace \| my_apps_workspace` | No | Which of the workspace's apps to list. With `all_apps_workspace`, a workspace owner or admin gets every app in the workspace, and anyone else gets the apps they collaborate on. With `my_apps_workspace`, everyone gets only the apps they collaborate on. Defaults to `all_apps_workspace`. |
+| `search` | `string` | No | Text to match, case-insensitively, in the app's name, description, or creator's email. An app ID matches that app exactly, and a full email address matches the apps that person created or owns. |
+| `folder_id` | `string \| number` | No | Only return apps in this folder. Get folder IDs from List app folders. You still only get apps you can access, and a folder you can't see returns an empty list. For an agent folder, also pass `app_type=user_agent`. |
+| `exclude_foldered` | `true` | No | Set to `true` to leave out apps that are in a folder you can see. Ignored when `folder_id` is set. |
+| `include_folder_ids` | `true` | No | Set to `true` to add `folder_ids` to each app: the IDs of the folders you can see that hold it. For agents, also pass `app_type=user_agent`, or agent folders are left out. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created_date?: string | null,
+  updated_date?: string | null,
+  created_by?: string | null | null,
+  organization_id?: string | number | null | null,
+  app_type?: string | null,
+  name?: string | null,
+  user_description?: string | null | null,
+  logo_url?: string | null | null,
+  social_image_url?: string | null | null,
+  public_settings?: string | null,
+  auth_config?: {
+    mfa_policy?: string | null,
+    enable_username_password?: boolean | null,
+    enable_email_code_login?: boolean | null,
+    enable_google_login?: boolean | null,
+    enable_microsoft_login?: boolean | null,
+    enable_facebook_login?: boolean | null,
+    enable_apple_login?: boolean | null
+  } | null,
+  hide_entity_created_by?: boolean | null,
+  imported_project_kind?: string | null | null,
+  last_restore?: {
+    hash?: string | null,
+    restored_hash?: string | null
+  } | null | null,
+  is_remixable?: boolean | null,
+  main_branch_protected?: boolean | null,
+  slug?: string | null | null,
+  is_unpublished?: boolean | null,
+  last_deployed_at?: string | null | null,
+  last_deployed_restore?: {
+    hash?: string | null,
+    restored_hash?: string | null
+  } | null | null,
+  screenshot_url?: string | null | null,
+  preview_screenshot_url?: string | null | null,
+  cover_url?: string | null | null,
+  owner_id?: string | number | null | null,
+  status?: {
+    state?: string | null,
+    details?: string | null | null,
+    request_id?: string | number | null | null,
+    last_updated_date?: string | null | null,
+    error_source?: string | null | null,
+    paywall_context?: {
+      billing_organization_id?: string | number | null,
+      user_id?: string | number | null,
+      evaluated_at?: string | null
+    } | null | null
+  } | null,
+  dev_environment_enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remix
+
+`apps.remix`
+
+Copy an app into your workspace and become its owner.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.apps.remix({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  with_chat_history?: boolean,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `organization_id` | `string \| number \| null \| null` | No | — |
+| `app_type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_description` | `string \| null \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+| `social_image_url` | `string \| null \| null` | No | — |
+| `public_settings` | `string \| null` | No | — |
+| `auth_config` | `object \| null` | No | — |
+| `hide_entity_created_by` | `boolean \| null` | No | — |
+| `imported_project_kind` | `string \| null \| null` | No | — |
+| `last_restore` | `object \| null` | No | — |
+| `is_remixable` | `boolean \| null` | No | — |
+| `main_branch_protected` | `boolean \| null` | No | — |
+| `slug` | `string \| null \| null` | No | — |
+| `is_unpublished` | `boolean \| null` | No | — |
+| `last_deployed_at` | `string \| null \| null` | No | — |
+| `last_deployed_restore` | `object \| null` | No | — |
+| `screenshot_url` | `string \| null \| null` | No | — |
+| `preview_screenshot_url` | `string \| null \| null` | No | — |
+| `cover_url` | `string \| null \| null` | No | — |
+| `owner_id` | `string \| number \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `dev_environment_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth_config full type">
+
+```text
+{
+  mfa_policy?: string | null,
+  enable_username_password?: boolean | null,
+  enable_email_code_login?: boolean | null,
+  enable_google_login?: boolean | null,
+  enable_microsoft_login?: boolean | null,
+  enable_facebook_login?: boolean | null,
+  enable_apple_login?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_deployed_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`apps.remove`
+
+Move an app to the trash. The live app goes offline right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.apps.remove({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `is_deleted` | `boolean \| null` | No | — |
+| `deleted_date` | `string \| null` | No | — |
+| `deleted_resources` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## requestDeploy
+
+`apps.requestDeploy`
+
+Ask the owners and admins of the workspace by email to publish an app for you.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.apps.requestDeploy({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { requested_visibility: 'public_with_login', message: 'Ready for the client demo on Friday.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requested_visibility: private_with_login | workspace_with_login | public_with_login | public_without_login,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients_notified` | `number \| string \| null` | No | — |
+| `deduped` | `boolean \| null` | No | — |
+
+
+
+---
+
+## restore
+
+`apps.restore`
+
+Bring an app back from the trash. If it was published, it goes live again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.apps.restore({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number \| null` | No | — |
+| `entities_undeleted` | `number \| string \| null` | No | — |
+| `new_slug` | `string \| null \| null` | No | — |
+| `functions_redeployed` | `boolean \| null` | No | — |
+| `reconnect_needed` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## setLogo
+
+`apps.setLogo`
+
+Set the logo of an app from a public link. The published app shows it after the next deploy.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.apps.setLogo({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { logo_url: 'https://storage.base44.com/6820f3a4e7b91d003c45a1f2/3f2504e0_logo.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  logo_url: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `logo_url` | `string \| null` | No | — |
+
+
+
+---
+
+## setSlug
+
+`apps.setSlug`
+
+Change the .base44.app address of an app. The old address stops working at once, and nothing redirects it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.apps.setSlug({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { slug: 'nordwind-furniture' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  slug: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `organization_id` | `string \| number \| null \| null` | No | — |
+| `app_type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_description` | `string \| null \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+| `social_image_url` | `string \| null \| null` | No | — |
+| `public_settings` | `string \| null` | No | — |
+| `auth_config` | `object \| null` | No | — |
+| `hide_entity_created_by` | `boolean \| null` | No | — |
+| `imported_project_kind` | `string \| null \| null` | No | — |
+| `last_restore` | `object \| null` | No | — |
+| `is_remixable` | `boolean \| null` | No | — |
+| `main_branch_protected` | `boolean \| null` | No | — |
+| `slug` | `string \| null \| null` | No | — |
+| `is_unpublished` | `boolean \| null` | No | — |
+| `last_deployed_at` | `string \| null \| null` | No | — |
+| `last_deployed_restore` | `object \| null` | No | — |
+| `screenshot_url` | `string \| null \| null` | No | — |
+| `preview_screenshot_url` | `string \| null \| null` | No | — |
+| `cover_url` | `string \| null \| null` | No | — |
+| `owner_id` | `string \| number \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `dev_environment_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth_config full type">
+
+```text
+{
+  mfa_policy?: string | null,
+  enable_username_password?: boolean | null,
+  enable_email_code_login?: boolean | null,
+  enable_google_login?: boolean | null,
+  enable_microsoft_login?: boolean | null,
+  enable_facebook_login?: boolean | null,
+  enable_apple_login?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_deployed_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSocialImage
+
+`apps.setSocialImage`
+
+Set the picture that shows when someone shares a link to the app. Send null to remove it. It is live within moments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.apps.setSocialImage({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { social_image_url: 'https://storage.base44.com/6820f3a4e7b91d003c45a1f2/7c1e9f2a_share.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  social_image_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `social_image_url` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## unpublish
+
+`apps.unpublish`
+
+Take a published app offline. Visitors see a notice instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.apps.unpublish({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `is_unpublished` | `boolean \| null` | No | — |
+| `last_deployed_at` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`apps.update`
+
+Change the name or description of an app, or turn its development environment on or off.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.apps.update({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { name: 'Nordwind Furniture' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  user_description?: string | null,
+  dev_environment_enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `organization_id` | `string \| number \| null \| null` | No | — |
+| `app_type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_description` | `string \| null \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+| `social_image_url` | `string \| null \| null` | No | — |
+| `public_settings` | `string \| null` | No | — |
+| `auth_config` | `object \| null` | No | — |
+| `hide_entity_created_by` | `boolean \| null` | No | — |
+| `imported_project_kind` | `string \| null \| null` | No | — |
+| `last_restore` | `object \| null` | No | — |
+| `is_remixable` | `boolean \| null` | No | — |
+| `main_branch_protected` | `boolean \| null` | No | — |
+| `slug` | `string \| null \| null` | No | — |
+| `is_unpublished` | `boolean \| null` | No | — |
+| `last_deployed_at` | `string \| null \| null` | No | — |
+| `last_deployed_restore` | `object \| null` | No | — |
+| `screenshot_url` | `string \| null \| null` | No | — |
+| `preview_screenshot_url` | `string \| null \| null` | No | — |
+| `cover_url` | `string \| null \| null` | No | — |
+| `owner_id` | `string \| number \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `dev_environment_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth_config full type">
+
+```text
+{
+  mfa_policy?: string | null,
+  enable_username_password?: boolean | null,
+  enable_email_code_login?: boolean | null,
+  enable_google_login?: boolean | null,
+  enable_microsoft_login?: boolean | null,
+  enable_facebook_login?: boolean | null,
+  enable_apple_login?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_deployed_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAccess
+
+`apps.updateAccess`
+
+Change who can open an app, how people sign in, and whether others may copy it. It applies to the live app right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.apps.updateAccess({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { public_settings: 'public_with_login' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  public_settings?: public_without_login | public_with_login | workspace_with_login | private_with_login,
+  auth_config?: {
+    enable_username_password?: boolean,
+    enable_email_code_login?: boolean,
+    enable_google_login?: boolean,
+    enable_microsoft_login?: boolean,
+    enable_facebook_login?: boolean,
+    enable_apple_login?: boolean
+  },
+  is_remixable?: boolean,
+  hide_entity_created_by?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `organization_id` | `string \| number \| null \| null` | No | — |
+| `app_type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_description` | `string \| null \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+| `social_image_url` | `string \| null \| null` | No | — |
+| `public_settings` | `string \| null` | No | — |
+| `auth_config` | `object \| null` | No | — |
+| `hide_entity_created_by` | `boolean \| null` | No | — |
+| `imported_project_kind` | `string \| null \| null` | No | — |
+| `last_restore` | `object \| null` | No | — |
+| `is_remixable` | `boolean \| null` | No | — |
+| `main_branch_protected` | `boolean \| null` | No | — |
+| `slug` | `string \| null \| null` | No | — |
+| `is_unpublished` | `boolean \| null` | No | — |
+| `last_deployed_at` | `string \| null \| null` | No | — |
+| `last_deployed_restore` | `object \| null` | No | — |
+| `screenshot_url` | `string \| null \| null` | No | — |
+| `preview_screenshot_url` | `string \| null \| null` | No | — |
+| `cover_url` | `string \| null \| null` | No | — |
+| `owner_id` | `string \| number \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `dev_environment_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth_config full type">
+
+```text
+{
+  mfa_policy?: string | null,
+  enable_username_password?: boolean | null,
+  enable_email_code_login?: boolean | null,
+  enable_google_login?: boolean | null,
+  enable_microsoft_login?: boolean | null,
+  enable_facebook_login?: boolean | null,
+  enable_apple_login?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_deployed_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

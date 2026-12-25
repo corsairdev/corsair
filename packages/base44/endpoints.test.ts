@@ -1,0 +1,409 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
+import { base44, base44EndpointSchemas as schemas } from './index';
+
+type Id = keyof typeof schemas;
+// The fixtures span different operations. Each uses its own schema below.
+type Sample = {
+	id: Id;
+	args: Record<string, unknown>;
+	response: unknown;
+	url: string;
+	method: string;
+	status: number;
+	risk: string;
+};
+const wire: Sample[] = JSON.parse(
+	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
+);
+const examples: Sample[] = JSON.parse(
+	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
+);
+const opts = { key: 'fixture' };
+const plugin = base44({ ...opts, permissions: { mode: 'open' } });
+const app = createCorsair({ plugins: [plugin] });
+// Each operation has a distinct signature. Dynamic lookup is limited to the test harness.
+const api = app.base44.api as unknown as Record<
+	string,
+	Record<string, (args: object) => Promise<unknown>>
+>;
+function call(id: Id, args: object) {
+	const [g, v] = id.split('.');
+	return api[g!]![v!]!(args);
+}
+function intercept() {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('unexpected request'));
+
+	return mock;
+}
+it('covers each registered operation once', () =>
+	expect(wire.map((t) => t.id).sort()).toEqual(Object.keys(schemas).sort()));
+// Files and company sign-in have their own tests.
+it.each(
+	wire.filter(
+		(t) =>
+			!('file' in routes[t.id]) &&
+			!('upload' in routes[t.id]) &&
+			!['sso.get', 'sso.update', 'payments.getStripeStatus'].includes(t.id),
+	),
+)('$id sends the documented request', async (t) => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		t.response === null
+			? new Response(null, { status: t.status })
+			: Response.json(t.response, { status: t.status }),
+	);
+	const result = await call(t.id, t.args);
+	expect(result).toEqual(t.response);
+	expect(endpointMeta[t.id].riskLevel).toBe(t.risk);
+	const [url, init] = mock.mock.calls.at(-1)!;
+	expect(String(url)).toBe(t.url);
+	expect(init).toMatchObject({ method: t.method, redirect: 'error' });
+	const headers = new Headers(init?.headers);
+	expect(headers.get('accept')).toBe('application/json');
+	expect(headers.get('content-type')).toBe(
+		t.args.body === undefined ? null : 'application/json',
+	);
+	expect(headers.get('authorization')).toBe('Bearer fixture');
+	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+		'preset' in routes[t.id]
+			? { ...(t.args.body as object), content: '' }
+			: t.args.body,
+	);
+});
+it('parses the published request and response examples', () => {
+	const failures: string[] = [];
+	for (const t of examples) {
+		const r = t.args
+			? schemas[t.id].input.safeParse(t.args)
+			: schemas[t.id].output.safeParse(t.response);
+		if (!r.success)
+			failures.push(
+				t.id +
+					' ' +
+					(t.args ? 'input' : 'output') +
+					' ' +
+					r.error.issues.map((e) => e.path.join('.') + ' ' + e.code).join(','),
+			);
+	}
+	expect(failures).toEqual([]);
+});
+const first = wire.find((t) => t.id === 'apps.list')!;
+it('does not turn malformed lists into empty accounts', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(first.id, {})).rejects.toThrow();
+});
+it('keeps the status and retry delay without echoing the error body', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ error: { code: 'slow_down', message: 'private', details: {} } },
+			{ status: 429, headers: { 'Retry-After': '90' } },
+		),
+	);
+	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
+	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
+	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
+	expect(e.message).toContain('slow_down');
+	expect(e.message).not.toContain('private');
+});
+it('does not replay or expose an ambiguous change', async () => {
+	const mock = intercept();
+	const t = wire.find((x) => x.risk !== 'read')!;
+	mock.mockRejectedValueOnce(new Error('private'));
+	await expect(call(t.id, t.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
+	expect(mock.mock.calls.filter(([url]) => String(url) === t.url)).toHaveLength(
+		1,
+	);
+});
+it('honors stored fields and permits per-field fallback only in confirmed default scope', async () => {
+	const build = plugin.keyBuilder!;
+	const keys = { get_api_key: async () => 'stored' };
+	const ctx = {
+		tenantId: 'default',
+		hasExplicitAccount: false,
+		keys,
+		authType: 'api_key',
+	};
+	expect(JSON.parse(await build(ctx as never, 'endpoint'))).toMatchObject({
+		...opts,
+		key: 'stored',
+	});
+	for (const c of [
+		{ tenantId: 'default' },
+		{ tenantId: 'default', hasExplicitAccount: true },
+		{ tenantId: 'other', hasExplicitAccount: false },
+	]) {
+		await expect(build(c as never, 'endpoint')).rejects.toThrow();
+	}
+	for (const key of ['', '\nprivate', 'é', 'has space']) {
+		await expect(
+			build(
+				{ ...ctx, keys: { ...keys, get_api_key: async () => key } } as never,
+				'endpoint',
+			),
+		).rejects.toThrow();
+	}
+});
+const reply = (...responses: Response[]) => {
+	const mock = intercept();
+	for (const r of responses) mock.mockResolvedValueOnce(r);
+	return mock;
+};
+const app_id = '68b0c1d2e3f4a5b6c7d8e9f0';
+it('sends files as form data', async () => {
+	const uploads = wire.filter((t) => 'upload' in routes[t.id]);
+	expect(uploads.map((t) => t.id).sort()).toEqual([
+		'apps.deployBuiltSite',
+		'assets.upload',
+		'records.importCsv',
+	]);
+	for (const t of uploads) {
+		const mock = reply(Response.json(t.response, { status: t.status }));
+		await call(t.id, t.args);
+		const [url, init] = mock.mock.calls[0]!;
+		expect(String(url)).toBe(t.url);
+		expect(new Headers(init?.headers).get('content-type')).toBeNull();
+		expect(((init?.body as FormData).get('file') as File).name).toBe(
+			'data.csv',
+		);
+		mock.mockRestore();
+	}
+});
+it('returns code and payment exports as files', async () => {
+	let mock = reply(
+		new Response('PK', {
+			headers: {
+				'Content-Type': 'application/zip',
+				'Content-Disposition': 'attachment; filename="app.zip"',
+			},
+		}),
+	);
+	expect(await app.base44.api.apps.exportCode({ app_id })).toMatchObject({
+		contentType: 'application/zip',
+		filename: 'app.zip',
+	});
+	expect(new Headers(mock.mock.calls[0]![1]?.headers).get('accept')).toBe(
+		'*/*',
+	);
+	mock.mockRestore();
+	mock = reply(
+		new Response('id,amount\n1,5', { headers: { 'Content-Type': 'text/csv' } }),
+	);
+	expect(
+		await app.base44.api.payments.exportTransactions({
+			app_id,
+			provider: 'stripe',
+		}),
+	).toMatchObject({ contentType: 'text/csv', text: 'id,amount\n1,5' });
+});
+it('passes the retry key as a header', async () => {
+	const t = wire.find((x) => x.id === 'chat.send')!,
+		mock = reply(Response.json(t.response));
+	await call(t.id, { ...t.args, idempotencyKey: 'turn-1' });
+	expect(
+		new Headers(mock.mock.calls[0]![1]?.headers).get('idempotency-key'),
+	).toBe('turn-1');
+	expect(String(mock.mock.calls[0]![0])).not.toContain('turn-1');
+});
+it('never takes an empty filter, body or file for everything', () => {
+	const e = { app_id, entity_name: 'Task' };
+	const refused: [Id, object][] = [
+		['records.removeWhere', { ...e, body: {} }],
+		['records.updateWhere', { ...e, body: { query: {}, data: { a: 1 } } }],
+		['records.updateWhere', { ...e, body: { query: { a: 1 }, data: {} } }],
+		['records.createMany', { ...e, body: [] }],
+		['records.updateMany', { ...e, body: [{ status: 'x' }] }],
+		['records.list', { app_id, entity_name: 'User' }],
+		['records.create', { app_id, entity_name: 'User', body: { a: 1 } }],
+		['domains.setRedirect', { app_id, domain_id: 'd', body: {} }],
+		['accessRequests.decide', { app_id, request_id: 'r', action: 'maybe' }],
+		['code.saveFile', { app_id, body: { file_path: 'a.js', content: '' } }],
+		['secrets.set', { app_id, body: {} }],
+		['apps.update', { app_id, body: {} }],
+		['workflows.setStatus', { app_id, workflow_id: 'w' }],
+	];
+	for (const [id, args] of refused)
+		expect([id, schemas[id].input.safeParse(args).success]).toEqual([
+			id,
+			false,
+		]);
+});
+it('keeps credits, visibility and secrets out of the plain writes', () => {
+	const refused: [Id, object][] = [
+		['apps.create', { body: { initial_message: { content: 'x' } } }],
+		['apps.create', { body: { public_settings: 'public_without_login' } }],
+		['apps.create', { body: { secrets: [] } }],
+		...[
+			'public_settings',
+			'auth_config',
+			'is_remixable',
+			'hide_entity_created_by',
+		].map(
+			(k) =>
+				['apps.update', { app_id, body: { name: 'a', [k]: true } }] as [
+					Id,
+					object,
+				],
+		),
+		['branches.create', { app_id, body: { prompt: 'x' } }],
+		[
+			'agents.create',
+			{
+				app_id,
+				body: {
+					description: 'a',
+					instructions: 'b',
+					allow_anonymous_access: true,
+				},
+			},
+		],
+		['apps.remix', { app_id, body: { secret_values: { A: 'b' } } }],
+	];
+	for (const [id, args] of refused)
+		expect([
+			id,
+			schemas[id].input
+				.safeParse(args)
+				.error?.issues.some((i) => i.code === 'unrecognized_keys'),
+		]).toEqual([id, true]);
+	expect(
+		schemas['apps.create'].input.safeParse({ body: { name: 'Studio' } })
+			.success,
+	).toBe(true);
+});
+it('leaves the client secret of company sign-in out', async () => {
+	const t = wire.find((x) => x.id === 'sso.get')!;
+	const secret = 's3cret-value';
+	reply(
+		Response.json({
+			...(t.response as object),
+			client_secret: secret,
+			settings: { client_id: 'c', client_secret: secret },
+		}),
+	);
+	expect(JSON.stringify(await call(t.id, t.args))).not.toContain(secret);
+	const u = wire.find((x) => x.id === 'sso.update')!;
+	reply(Response.json({ ...(u.response as object), client_secret: secret }));
+	expect(JSON.stringify(await call(u.id, u.args))).not.toContain(secret);
+});
+it('gives the reason of a refusal and what to do', async () => {
+	reply(
+		Response.json(
+			{
+				error: {
+					code: 'read_only_credential_route_not_allowed',
+					message: 'private',
+				},
+			},
+			{ status: 403 },
+		),
+	);
+	await expect(
+		app.base44.api.records.create({
+			app_id,
+			entity_name: 'Task',
+			body: { a: 1 },
+		}),
+	).rejects.toThrow(
+		'Base44 records.create permission denied 403 (read_only_credential_route_not_allowed). This token is read-only.',
+	);
+});
+it('keeps the link that takes over the Stripe test account out of status reads', async () => {
+	const t = wire.find((x) => x.id === 'payments.getStripeStatus')!;
+	reply(
+		Response.json({
+			...(t.response as object),
+			sandbox_claim_url: 'https://example.org/claim',
+		}),
+	);
+	expect(await call(t.id, t.args)).not.toHaveProperty('sandbox_claim_url');
+});
+it('returns only documented fields of an app', async () => {
+	const t = wire.find((x) => x.id === 'apps.get')!;
+	reply(Response.json({ ...(t.response as object), internal_key: 'x' }));
+	expect(await call(t.id, t.args)).toEqual(t.response);
+});
+
+it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
+	const check = wire.find((t) => t.id === 'apps.list')!;
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				error_type: 'HTTPException',
+				message: 'Unauthorized. 401: Unauthorized',
+				detail: 'Unauthorized. 401: Unauthorized',
+				traceback: '',
+				request_id: null,
+			},
+			{ status: 401 },
+		),
+	);
+	await expect(call(check.id, check.args)).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	const reply = async (t: Sample, body: string) => {
+		const mock = intercept();
+
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		return call(t.id, t.args).finally(() => mock.mockRestore());
+	};
+	const writes = wire.filter((t) => t.risk !== 'read');
+	// Cut off or not JSON: the change may have gone through.
+	for (const t of writes)
+		for (const body of ['<html>', '{"id":'])
+			await expect(reply(t, body)).rejects.toThrow(
+				/ accepted .+, but its reply couldn't be read\. Check the outcome before retrying/,
+			);
+	// Readable, but not what the reference describes.
+	for (const t of writes.filter(
+		(t) =>
+			!schemas[t.id].output.safeParse([[]]).success &&
+			![
+				'functions.remove',
+				'domains.setAutoRenew',
+				'redirects.remove',
+				'agents.remove',
+				'superagents.removeMemory',
+			].includes(t.id),
+	))
+		await expect(reply(t, '[[]]')).rejects.toThrow(
+			/ accepted .+Check the outcome before retrying/,
+		);
+	// No documented reply: blank or any JSON is a finished change.
+	for (const t of writes.filter((t) =>
+		[
+			'functions.remove',
+			'domains.setAutoRenew',
+			'redirects.remove',
+			'agents.remove',
+			'superagents.removeMemory',
+		].includes(t.id),
+	))
+		for (const body of ['', '{}', 'true', '{"id":"1"}'])
+			expect(await reply(t, body)).toBeNull();
+});
+
+it('does not take an error in a success reply for a finished change', async () => {
+	const t = wire.find((x) => x.id === 'functions.remove')!;
+	for (const body of [{ error: 'private' }, { success: false }]) {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(Response.json(body));
+		await expect(call(t.id, t.args)).rejects.toThrow();
+	}
+});

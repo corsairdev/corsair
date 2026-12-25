@@ -1,0 +1,313 @@
+---
+title: "Base44 API: Ownership"
+sidebarTitle: "Ownership"
+description: "Base44 API reference for Ownership: 5 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`ownership.cancel`
+
+Cancel handing over an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.ownership.cancel({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## check
+
+`ownership.check`
+
+Check whether an app can be handed to someone, and what goes with it.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.ownership.check({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { new_owner_email: 'jane@acme.com', destination: 'external_email' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_owner_email: string,
+  destination?: same_workspace | external_email | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_send` | `boolean \| null` | No | — |
+| `recipient_status` | `string \| null` | No | — |
+| `blockers` | `object[] \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+| `transfer_package` | `object \| null` | No | — |
+| `instant_transfer_allowed` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  severity?: string | null,
+  message?: string | null,
+  field?: string | null | null,
+  details?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  severity?: string | null,
+  message?: string | null,
+  field?: string | null | null,
+  details?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transfer_package full type">
+
+```text
+{
+  mode?: string | null,
+  app?: {
+    id?: string | number | null,
+    name?: string | null,
+    source_workspace_id?: string | number | null | null,
+    source_owner_id?: string | number | null
+  } | null,
+  recipient_email?: string | null,
+  existing_account_required?: boolean | null,
+  target_workspace?: string | null,
+  active_integration_count?: number | string | null,
+  integrations?: {
+    integration_type?: string | null,
+    display_name?: string | null,
+    status?: string | null,
+    can_keep_connected?: boolean | null
+  }[] | null,
+  secrets?: {
+    secret_name?: string | null,
+    has_value?: boolean | null
+  }[] | null,
+  has_google_ads_account?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPending
+
+`ownership.getPending`
+
+See whether an app is being handed to a new owner.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.ownership.getPending({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfer full type">
+
+```text
+{
+  id?: string | number | null,
+  app_id?: string | number | null,
+  new_owner_email?: string | null,
+  status?: string | null,
+  expires_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`ownership.start`
+
+Invite a new owner for an app by email. They own it once they accept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.ownership.start({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		new_owner_email: 'jane@acme.com',
+		destination: 'external_email',
+		disconnect_integrations: true,
+		integration_decisions: [{ action: 'keep_connected', integration_type: 'slack' }],
+		secret_decisions: [{ action: 'require_new_value', secret_name: 'STRIPE_API_KEY' }],
+		keep_sender_as_collaborator: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_owner_email: string,
+  destination?: same_workspace | external_email | null,
+  disconnect_integrations?: boolean,
+  integration_decisions?: {
+    integration_type: string,
+    action: keep_connected | disconnect
+  }[] | null,
+  secret_decisions?: {
+    secret_name: string,
+    action: transfer_value | require_new_value
+  }[] | null,
+  keep_sender_as_collaborator?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `new_owner_email` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+## transferToMember
+
+`ownership.transferToMember`
+
+Make a member of the workspace the owner of an app right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.ownership.transferToMember({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { new_owner_user_id: '6706af53b9c1e2004a37d85f', keep_sender_as_collaborator: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_owner_user_id: string | number,
+  keep_sender_as_collaborator?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number \| null` | No | — |
+| `app_name` | `string \| null` | No | — |
+| `app_type` | `string \| null \| null` | No | — |
+| `new_owner_id` | `string \| number \| null` | No | — |
+| `target_workspace_id` | `string \| number \| null \| null` | No | — |
+
+
+
+---
+

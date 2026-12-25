@@ -140,6 +140,7 @@ export const BaseProviders = [
 	'bamboohr',
 	'bannerbear',
 	'bart',
+	'base44',
 	'basecamp',
 	'baselinker',
 	'baserow',
@@ -1966,6 +1967,7 @@ export const ProviderDisplayNames = {
 	bamboohr: 'BambooHR',
 	bannerbear: 'Bannerbear',
 	bart: 'BART',
+	base44: 'Base44',
 	basecamp: 'Basecamp',
 	baselinker: 'BaseLinker',
 	baserow: 'Baserow',
@@ -3799,6 +3801,7 @@ export type AllProviders =
 	| 'bamboohr'
 	| 'bannerbear'
 	| 'bart'
+	| 'base44'
 	| 'basecamp'
 	| 'baselinker'
 	| 'baserow'

@@ -1,0 +1,523 @@
+---
+title: "Base44 API: Comments"
+sidebarTitle: "Comments"
+description: "Base44 API reference for Comments: 8 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Leave a comment on an app for its other editors. Nobody gets an email.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.comments.create({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		content: 'Make this button match the header color.',
+		page_path: '/pricing',
+		screenshot_file_uri: 'mp/private/6820f3a4e7b91d003c45a1f2/4b1e9c2a7_shot.png',
+		mentioned_emails: ['dana@acme.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string,
+  page_path?: string,
+  anchor?: {
+    source_location?: string | null,
+    element_tag?: string | null,
+    instance_index?: number | null,
+    point?: {
+      x: number,
+      y: number
+    } | null,
+    crop?: {
+      x: number,
+      y: number,
+      width: number,
+      height: number
+    } | null,
+    region?: {
+      x: number,
+      y: number,
+      width: number,
+      height: number
+    } | null,
+    viewport_size?: {
+      width: number,
+      height: number
+    } | null
+  },
+  screenshot_file_uri?: string | null,
+  mentioned_emails?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread` | `object \| null` | No | — |
+| `comment` | `object \| null` | No | — |
+| `replies` | `object[] \| null` | No | — |
+| `reactor_names` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="thread full type">
+
+```text
+{
+  id?: string | number | null,
+  page_path?: string | null,
+  anchor?: {
+    source_location?: string | null | null,
+    element_tag?: string | null | null,
+    instance_index?: number | string | null | null,
+    point?: {
+      x?: number | string | null,
+      y?: number | string | null
+    } | null | null,
+    crop?: {
+      x?: number | string | null,
+      y?: number | string | null,
+      width?: number | string | null,
+      height?: number | string | null
+    } | null | null,
+    region?: {
+      x?: number | string | null,
+      y?: number | string | null,
+      width?: number | string | null,
+      height?: number | string | null
+    } | null | null,
+    viewport_size?: {
+      width?: number | string | null,
+      height?: number | string | null
+    } | null | null
+  } | null,
+  screenshot_url?: string | null | null,
+  resolved_at?: string | null | null,
+  message_count?: number | string | null,
+  last_activity_at?: string | null | null,
+  created_date?: string | null,
+  agent_working_since?: string | null | null,
+  unread?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | null,
+  sender_id?: string | number | null,
+  sender_name?: string | null,
+  sender_avatar_url?: string | null | null,
+  created_date?: string | null,
+  edited_at?: string | null | null,
+  reactions?: Record<string, (string | null)[]> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replies full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | null,
+  sender_id?: string | number | null,
+  sender_name?: string | null,
+  sender_avatar_url?: string | null | null,
+  created_date?: string | null,
+  edited_at?: string | null | null,
+  reactions?: Record<string, (string | null)[]> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+List the comments editors left on an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.comments.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `include_resolved` | `boolean` | No | Set to `true` to include resolved threads. Defaults to `false`. |
+| `limit` | `number` | No | Threads per page, 1 to 500. Defaults to 500. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Send it on its own: it carries `include_resolved` and `limit`, so sending either beside it returns a `400`. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  thread?: {
+    id?: string | number | null,
+    page_path?: string | null,
+    anchor?: {
+      source_location?: string | null | null,
+      element_tag?: string | null | null,
+      instance_index?: number | string | null | null,
+      point?: {
+        x?: number | string | null,
+        y?: number | string | null
+      } | null | null,
+      crop?: {
+        x?: number | string | null,
+        y?: number | string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null | null,
+      region?: {
+        x?: number | string | null,
+        y?: number | string | null,
+        width?: number | string | null,
+        height?: number | string | null
+      } | null | null,
+      viewport_size?: {
+        width?: number | string | null,
+        height?: number | string | null
+      } | null | null
+    } | null,
+    screenshot_url?: string | null | null,
+    resolved_at?: string | null | null,
+    message_count?: number | string | null,
+    last_activity_at?: string | null | null,
+    created_date?: string | null,
+    agent_working_since?: string | null | null,
+    unread?: boolean | null
+  } | null,
+  comment?: {
+    id?: string | number | null,
+    content?: string | null,
+    sender_id?: string | number | null,
+    sender_name?: string | null,
+    sender_avatar_url?: string | null | null,
+    created_date?: string | null,
+    edited_at?: string | null | null,
+    reactions?: Record<string, (string | null)[]> | null
+  } | null,
+  replies?: {
+    id?: string | number | null,
+    content?: string | null,
+    sender_id?: string | number | null,
+    sender_name?: string | null,
+    sender_avatar_url?: string | null | null,
+    created_date?: string | null,
+    edited_at?: string | null | null,
+    reactions?: Record<string, (string | null)[]> | null
+  }[] | null,
+  reactor_names?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeReply
+
+`comments.removeReply`
+
+Delete a reply you wrote.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.comments.removeReply({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', thread_id: '68e2b7c1d4f0a9001c3e5a17', message_id: '68e2b7c4d4f0a9001c3e5a1c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `thread_id` | `string \| number` | Yes | ID of the comment thread, from `thread.id` in List comments called with the same `branch_id`. |
+| `message_id` | `string \| number` | Yes | ID of a comment in the thread: `comment.id` for the first comment or a `replies[].id`, from List comments. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeThread
+
+`comments.removeThread`
+
+Delete a comment thread with all replies for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.comments.removeThread({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', thread_id: '68e2b7c1d4f0a9001c3e5a17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `thread_id` | `string \| number` | Yes | ID of the comment thread, from `thread.id` in List comments called with the same `branch_id`. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## reopen
+
+`comments.reopen`
+
+Open a comment thread again.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.comments.reopen({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', thread_id: '68e2b7c1d4f0a9001c3e5a17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `thread_id` | `string \| number` | Yes | ID of the comment thread, from `thread.id` in List comments called with the same `branch_id`. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resolved_at` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## reply
+
+`comments.reply`
+
+Reply to a comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.comments.reply({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	thread_id: '68e2b7c1d4f0a9001c3e5a17',
+	body: {
+		content: 'Done, thanks!',
+		mentioned_emails: ['dana@acme.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `thread_id` | `string \| number` | Yes | ID of the comment thread, from `thread.id` in List comments called with the same `branch_id`. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string,
+  mentioned_emails?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `content` | `string \| null` | No | — |
+| `sender_id` | `string \| number \| null` | No | — |
+| `sender_name` | `string \| null` | No | — |
+| `sender_avatar_url` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `edited_at` | `string \| null \| null` | No | — |
+| `reactions` | `Record<string, (string \| null)[]> \| null` | No | — |
+
+
+
+---
+
+## resolve
+
+`comments.resolve`
+
+Close a comment thread.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.comments.resolve({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', thread_id: '68e2b7c1d4f0a9001c3e5a17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `thread_id` | `string \| number` | Yes | ID of the comment thread, from `thread.id` in List comments called with the same `branch_id`. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resolved_at` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Change a comment you wrote.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.comments.update({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	thread_id: '68e2b7c1d4f0a9001c3e5a17',
+	message_id: '68e2b7c4d4f0a9001c3e5a1c',
+	body: {
+		content: 'Make this button match the footer color.',
+		mentioned_emails: ['dana@acme.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `thread_id` | `string \| number` | Yes | ID of the comment thread, from `thread.id` in List comments called with the same `branch_id`. |
+| `message_id` | `string \| number` | Yes | ID of a comment in the thread: `comment.id` for the first comment or a `replies[].id`, from List comments. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string,
+  mentioned_emails?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `content` | `string \| null` | No | — |
+| `sender_id` | `string \| number \| null` | No | — |
+| `sender_name` | `string \| null` | No | — |
+| `sender_avatar_url` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `edited_at` | `string \| null \| null` | No | — |
+| `reactions` | `Record<string, (string \| null)[]> \| null` | No | — |
+
+
+
+---
+

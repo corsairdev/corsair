@@ -1,0 +1,1397 @@
+---
+title: "Base44 API: Payments"
+sidebarTitle: "Payments"
+description: "Base44 API reference for Payments: 20 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPrice
+
+`payments.createPrice`
+
+Add a Stripe price. With live keys, customers can pay it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.payments.createPrice({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		product_id: 'prod_T7mK2p9Q4r6S8v',
+		unit_amount: 2500,
+		currency: 'usd',
+		recurring_interval: 'month',
+		recurring_interval_count: 1,
+		metadata: { tier: 'standard' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_id: string | number,
+  unit_amount: number,
+  currency?: string,
+  recurring_interval?: string | null,
+  recurring_interval_count?: number,
+  metadata?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `product` | `string \| null` | No | — |
+| `unit_amount` | `number \| string \| null \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `recurring` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring full type">
+
+```text
+{
+  interval?: string | null,
+  interval_count?: number | string | null,
+  usage_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createProduct
+
+`payments.createProduct`
+
+Add a Stripe product. With live keys, it is in the live catalog.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.payments.createProduct({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		name: 'Studio membership',
+		description: 'Access to weekly classes.',
+		metadata: { tier: 'standard' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  metadata?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `images` | `(string \| null)[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+
+
+
+---
+
+## exportTransactions
+
+`payments.exportTransactions`
+
+Download payments as a CSV file. It stops at 10,000 rows without saying so.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.exportTransactions({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', provider: 'stripe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `start_date` | `string` | No | Start of the window as an ISO 8601 timestamp. Send it with `end_date`, because a date sent on its own is ignored. |
+| `end_date` | `string` | No | End of the window as an ISO 8601 timestamp. Send it with `start_date`. |
+| `period` | `7d \| 30d \| 90d` | No | Window to use when you don't send both dates, counted back over whole UTC days including today. Either `7d`, `30d`, or `90d`. Defaults to no window, which covers the app's whole history. |
+| `currencies` | `string` | No | Comma-separated currency codes, for example `usd,eur`. Defaults to no currency filter. |
+| `provider` | `stripe \| wix` | Yes | Payment provider whose transactions to use. Either `stripe` or `wix`. `stripe` covers payments taken through the app's Stripe integration, and `wix` covers payments taken through Wix Payments (Base44 Payments). The provider has to be connected to the app. |
+| `status` | `string` | No | Comma-separated statuses to include, from `succeeded`, `refunded`, and `failed`. For example, `succeeded,refunded` leaves out lost disputes. Defaults to every status. |
+| `mode` | `live \| test` | No | Which payments to list. Either `live` for real payments or `test` for test payments. Defaults to one mode per provider, as the endpoint description explains. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getAnalytics
+
+`payments.getAnalytics`
+
+Get revenue, payments and refunds of an app in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.getAnalytics({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `start_date` | `string` | No | First moment of the window, as an ISO 8601 timestamp. Send it together with `end_date`, because sending only one falls back to `period` and ignores the one you sent. |
+| `end_date` | `string` | No | Last moment of the window, as an ISO 8601 timestamp. Send it together with `start_date`. |
+| `period` | `7d \| 30d \| 90d` | No | Window to use when you send no dates, counted back over whole UTC days including today. Either `7d`, `30d` or `90d`. |
+| `currencies` | `string` | No | Narrow the totals to these currencies, as a comma-separated list of three-letter ISO 4217 codes. Case does not matter. For example, `usd,eur` reports only those two. Take the values from `available_currencies`. |
+| `mode` | `live \| test` | No | Which payments to list. Either `live` for real payments or `test` for test payments. Defaults to one mode per provider, as the endpoint description explains. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `daily` | `object[] \| null` | No | — |
+| `available_currencies` | `(string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  gross_revenue?: number | string | null,
+  total_refunds?: number | string | null,
+  total_disputes?: number | string | null,
+  net_revenue?: number | string | null,
+  transaction_count?: number | string | null,
+  refund_count?: number | string | null,
+  dispute_count?: number | string | null,
+  unique_customers?: number | string | null,
+  currency?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="daily full type">
+
+```text
+{
+  date?: string | null,
+  payments?: number | string | null,
+  payment_count?: number | string | null,
+  refunds?: number | string | null,
+  refund_count?: number | string | null,
+  disputes?: number | string | null,
+  dispute_count?: number | string | null,
+  unique_customers?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProduct
+
+`payments.getProduct`
+
+Get one Stripe product.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.getProduct({ product_id: 'prod_T7mK2p9Q4r6S8v', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Stripe product ID in the configured account. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `images` | `(string \| null)[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getStripeStatus
+
+`payments.getStripeStatus`
+
+See whether Stripe is set up for an app, in test or live mode.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.getStripeStatus({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `check_transactions` | `boolean` | No | Whether to look for any checkout session in sandbox mode. Defaults to `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number \| null` | No | — |
+| `stripe_mode` | `string \| null \| null` | No | — |
+| `sandbox_expired` | `boolean \| null` | No | — |
+| `sandbox_status` | `string \| null \| null` | No | — |
+| `sandbox_is_claimable` | `boolean \| null` | No | — |
+| `sandbox_claim_url` | `string \| null \| null` | No | — |
+| `sandbox_days_until_expiry` | `number \| string \| null \| null` | No | — |
+| `sandbox_account_id` | `string \| number \| null \| null` | No | — |
+| `test_mode_configured` | `boolean \| null` | No | — |
+| `live_mode_configured` | `boolean \| null` | No | — |
+| `live_mode_method` | `string \| null \| null` | No | — |
+| `live_keys_configured` | `boolean \| null` | No | — |
+| `live_account_id` | `string \| number \| null \| null` | No | — |
+| `has_tested_payment` | `boolean \| null \| null` | No | — |
+| `sandbox_payment_confirmed` | `boolean \| null \| null` | No | — |
+
+
+
+---
+
+## getTransaction
+
+`payments.getTransaction`
+
+Get one payment in full.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.getTransaction({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', transaction_id: 'pi_T7mK2p9Q4r6S8v', provider: 'stripe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `transaction_id` | `string \| number` | Yes | ID of the transaction, taken from `transaction_id` on a row from List payment transactions. |
+| `provider` | `stripe \| wix` | Yes | Payment provider whose transactions to use. Either `stripe` or `wix`. `stripe` covers payments taken through the app's Stripe integration, and `wix` covers payments taken through Wix Payments (Base44 Payments). The provider has to be connected to the app. |
+| `timestamp` | `string` | No | The row's own `timestamp` from List payment transactions, which makes the lookup faster. Leave it out rather than guess, since a wrong value can make the transaction look like it isn't the app's. |
+| `action` | `payment \| refund` | No | The row's own `action` from the transactions list. Either `payment` or `refund`. Send `refund` for a refund row so the payment it refunded is returned. Defaults to `payment`. |
+| `mode` | `live \| test` | No | Which payments to list. Either `live` for real payments or `test` for test payments. Defaults to one mode per provider, as the endpoint description explains. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `fee` | `number \| string \| null \| null` | No | — |
+| `net` | `number \| string \| null \| null` | No | — |
+| `service_fee` | `number \| string \| null \| null` | No | — |
+| `refunded_amount` | `number \| string \| null` | No | — |
+| `refunds` | `object[] \| null` | No | — |
+| `method_kind` | `string \| null` | No | — |
+| `method_moto` | `boolean \| null` | No | — |
+| `card_network` | `string \| null \| null` | No | — |
+| `card_masked` | `string \| null \| null` | No | — |
+| `card_holder` | `string \| null \| null` | No | — |
+| `provider_id` | `string \| number \| null` | No | — |
+| `merchant_account_id` | `string \| number \| null \| null` | No | — |
+| `display_order_id` | `string \| number \| null \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+| `shipping` | `object \| null` | No | — |
+| `disputes` | `object[] \| null` | No | — |
+| `history` | `object[] \| null` | No | — |
+| `decline_reason` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="refunds full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: number | string | null,
+  status?: string | null,
+  arn?: string | null | null,
+  note?: string | null | null,
+  created_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  quantity?: number | string | null,
+  amount?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  name?: string | null | null,
+  address?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  postal_code?: string | null | null,
+  country_code?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  name?: string | null | null,
+  address?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  postal_code?: string | null | null,
+  country_code?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="disputes full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | null,
+  amount?: number | string | null,
+  fee?: number | string | null,
+  chargeback_fee?: number | string | null,
+  deadline?: string | null | null,
+  reason?: string | null | null,
+  created_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  date?: string | null,
+  kind?: string | null,
+  status?: string | null,
+  description?: string | null | null,
+  lines?: {
+    label?: string | null,
+    amount?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWixPayout
+
+`payments.getWixPayout`
+
+Get one Wix Payments payout.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.getWixPayout({ payout_id: '7c1a3e52-4b0d-4f7e-9a61-2d8f5c3b9e10', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_id` | `string \| number` | Yes | ID of the payout, taken from `id` on a payout from List Wix Payments payouts. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `cursor` | `string` | No | `next_cursor` from the previous page of records. Leave it out to get the first page. |
+| `limit` | `number` | No | Balance records per page, from 1 to 100. Defaults to 50. Send it only on the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout` | `object \| null` | No | — |
+| `records` | `object[]` | Yes | — |
+| `summary_items` | `object[] \| null` | No | — |
+| `records_total` | `number \| string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payout full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | null,
+  estimated_arrival?: string | null | null,
+  status?: string | null,
+  money?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  account_profile_id?: string | number | null | null,
+  bank_transfer_reference?: string | null | null,
+  failure_reason?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  date?: string | null,
+  money?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  fee?: number | string | null,
+  net?: number | string | null,
+  transaction_id?: string | number | null | null,
+  transaction_timestamp?: string | null | null,
+  payment_method?: string | null | null
+}[]
+```
+</Accordion>
+
+<Accordion title="summary_items full type">
+
+```text
+{
+  type?: string | null,
+  amount?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  fees?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  net?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWixStatus
+
+`payments.getWixStatus`
+
+See whether Wix Payments is set up for an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.getWixStatus({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected` | `boolean \| null` | No | — |
+| `test_mode` | `boolean \| null \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `can_connect` | `boolean \| null` | No | — |
+| `connect_blocker` | `object \| null` | No | — |
+| `preview_test_checkout` | `boolean \| null` | No | — |
+| `payment_provider_settings_available` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  can_accept_payins?: boolean | null,
+  can_receive_payouts?: boolean | null,
+  status?: string | null,
+  reason?: string | null | null,
+  updated_at?: string | null,
+  payment_methods?: {
+    type_id?: string | number | null,
+    can_accept_payins?: boolean | null,
+    reason?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connect_blocker full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## installStripe
+
+`payments.installStripe`
+
+Add Stripe to an app in test mode.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.payments.installStripe({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `already_installed` | `boolean \| null` | No | — |
+| `claim_url` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## listPrices
+
+`payments.listPrices`
+
+List the Stripe prices of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.listPrices({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `product_id` | `string \| number` | No | Stripe product ID to filter by. Defaults to no product filter. |
+| `active` | `boolean` | No | Filter by active status. Stripe defaults to active-only prices when this is omitted. Pass `false` to list inactive prices instead. |
+| `limit` | `number` | No | Maximum number of prices in this batch. Use 1 through 100. Defaults to 100. There is no cursor for another batch. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  product?: string | null,
+  unit_amount?: number | string | null | null,
+  currency?: string | null,
+  active?: boolean | null,
+  metadata?: Record<string, JsonValue> | null,
+  recurring?: {
+    interval?: string | null,
+    interval_count?: number | string | null,
+    usage_type?: string | null
+  } | null | null,
+  livemode?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProducts
+
+`payments.listProducts`
+
+List the Stripe products of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.listProducts({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `active` | `boolean` | No | Filter by active status. Omit to include both active and inactive records. |
+| `limit` | `number` | No | Maximum number of products in this batch. Use 1 through 100. Defaults to 100. There is no cursor for another batch. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null | null,
+  active?: boolean | null,
+  images?: (string | null)[] | null,
+  metadata?: Record<string, JsonValue> | null,
+  livemode?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTopCustomers
+
+`payments.listTopCustomers`
+
+List the customers who paid the most.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.listTopCustomers({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `start_date` | `string` | No | Start of the window as an ISO 8601 timestamp. Send with end_date. Defaults to the period window. |
+| `end_date` | `string` | No | End of the window as an ISO 8601 timestamp. Send with start_date. Defaults to now when using period. |
+| `period` | `7d \| 30d \| 90d` | No | Fallback window. Either `7d`, `30d`, or `90d`. Defaults to `30d`. Used unless both dates are supplied. |
+| `order_by` | `amount \| transactions` | No | Ranking metric. Either `amount` or `transactions`. Defaults to `amount`. Highest values come first. |
+| `limit` | `number` | No | Maximum customers to return, from 1 through 10. Defaults to 5. |
+| `currencies` | `string` | No | Comma-separated currency codes, for example `usd,eur`. Defaults to no currency filter. Use one currency when comparing amounts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  customer_id?: string | number | null,
+  name?: string | null | null,
+  email?: string | null | null,
+  transaction_count?: number | string | null,
+  total_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`payments.listTransactions`
+
+List payments with customer and state.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.listTransactions({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', provider: 'stripe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `start_date` | `string` | No | Start of the window as an ISO 8601 timestamp. Send it with `end_date`, because a date sent on its own is ignored. |
+| `end_date` | `string` | No | End of the window as an ISO 8601 timestamp. Send it with `start_date`. |
+| `period` | `7d \| 30d \| 90d` | No | Window to use when you don't send both dates, counted back over whole UTC days including today. Either `7d`, `30d`, or `90d`. Defaults to no window, which covers the app's whole history. |
+| `offset` | `number` | No | Number of rows to skip, which is the number you've already read. Defaults to 0. |
+| `limit` | `number` | No | Items per page. Max 100. Defaults to 50. |
+| `currencies` | `string` | No | Comma-separated currency codes, for example `usd,eur`. Defaults to no currency filter. |
+| `provider` | `stripe \| wix` | Yes | Payment provider whose transactions to use. Either `stripe` or `wix`. `stripe` covers payments taken through the app's Stripe integration, and `wix` covers payments taken through Wix Payments (Base44 Payments). The provider has to be connected to the app. |
+| `mode` | `live \| test` | No | Which payments to list. Either `live` for real payments or `test` for test payments. Defaults to one mode per provider, as the endpoint description explains. |
+| `include_details` | `boolean` | No | Set to `true` to add `payment_type`, `refunded_amount` and `items` to each payment on the page, read from the payment provider. The page then holds at most 25 transactions, whatever `limit` says. Defaults to `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  timestamp?: string | null,
+  action?: string | null,
+  status?: string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  customer_id?: string | number | null | null,
+  transaction_id?: string | number | null | null,
+  customer_name?: string | null | null,
+  customer_email?: string | null | null,
+  is_live?: boolean | null,
+  payment_type?: string | null | null,
+  refunded_amount?: number | string | null | null,
+  items?: {
+    name?: string | null,
+    quantity?: number | string | null,
+    amount?: number | string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWixPayouts
+
+`payments.listWixPayouts`
+
+List Wix Payments payouts.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.payments.listWixPayouts({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Leave it out to get the first page. |
+| `limit` | `number` | No | Payouts per page, from 1 to 100. Defaults to 20. Send it only on the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payouts` | `object[] \| null` | No | — |
+| `scheduled` | `object \| null` | No | — |
+| `on_hold` | `object \| null` | No | — |
+| `negative_balance` | `object \| null` | No | — |
+| `balance_unavailable` | `boolean \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payouts full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | null,
+  estimated_arrival?: string | null | null,
+  status?: string | null,
+  money?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  account_profile_id?: string | number | null | null,
+  bank_transfer_reference?: string | null | null,
+  failure_reason?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scheduled full type">
+
+```text
+{
+  date?: string | null | null,
+  money?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="on_hold full type">
+
+```text
+{
+  amount?: number | string | null,
+  currency?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="negative_balance full type">
+
+```text
+{
+  amount?: number | string | null,
+  currency?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`payments.refund`
+
+Refund a payment. In live mode the money goes back to the customer, and that can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.payments.refund({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	transaction_id: 'pi_T7mK2p9Q4r6S8v',
+	provider: 'stripe',
+	body: { amount: 1000, note: 'Customer returned one item.', idempotency_key: 'refund-2026-08-25-7f3c9a' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `transaction_id` | `string \| number` | Yes | ID of the transaction, taken from `transaction_id` on a row from List payment transactions. |
+| `provider` | `stripe \| wix` | Yes | Payment provider whose transactions to use. Either `stripe` or `wix`. `stripe` covers payments taken through the app's Stripe integration, and `wix` covers payments taken through Wix Payments (Base44 Payments). The provider has to be connected to the app. |
+| `timestamp` | `string` | No | The row's own `timestamp` from List payment transactions, which makes the lookup faster. Leave it out rather than guess, since a wrong value can make the transaction look like it isn't the app's. |
+| `mode` | `live \| test` | No | Which payments to list. Either `live` for real payments or `test` for test payments. Defaults to one mode per provider, as the endpoint description explains. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  note?: string | null,
+  idempotency_key?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `fee` | `number \| string \| null \| null` | No | — |
+| `net` | `number \| string \| null \| null` | No | — |
+| `service_fee` | `number \| string \| null \| null` | No | — |
+| `refunded_amount` | `number \| string \| null` | No | — |
+| `refunds` | `object[] \| null` | No | — |
+| `method_kind` | `string \| null` | No | — |
+| `method_moto` | `boolean \| null` | No | — |
+| `card_network` | `string \| null \| null` | No | — |
+| `card_masked` | `string \| null \| null` | No | — |
+| `card_holder` | `string \| null \| null` | No | — |
+| `provider_id` | `string \| number \| null` | No | — |
+| `merchant_account_id` | `string \| number \| null \| null` | No | — |
+| `display_order_id` | `string \| number \| null \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+| `shipping` | `object \| null` | No | — |
+| `disputes` | `object[] \| null` | No | — |
+| `history` | `object[] \| null` | No | — |
+| `decline_reason` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="refunds full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: number | string | null,
+  status?: string | null,
+  arn?: string | null | null,
+  note?: string | null | null,
+  created_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  quantity?: number | string | null,
+  amount?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  name?: string | null | null,
+  address?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  postal_code?: string | null | null,
+  country_code?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  name?: string | null | null,
+  address?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  postal_code?: string | null | null,
+  country_code?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="disputes full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | null,
+  amount?: number | string | null,
+  fee?: number | string | null,
+  chargeback_fee?: number | string | null,
+  deadline?: string | null | null,
+  reason?: string | null | null,
+  created_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  date?: string | null,
+  kind?: string | null,
+  status?: string | null,
+  description?: string | null | null,
+  lines?: {
+    label?: string | null,
+    amount?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeStripe
+
+`payments.removeStripe`
+
+Remove Stripe from an app, with its saved keys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.payments.removeStripe({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setWixTestMode
+
+`payments.setWixTestMode`
+
+Switch the checkout between test and live. In test mode, real customers can't pay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.payments.setWixTestMode({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { test_mode: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  test_mode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_mode` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updatePrice
+
+`payments.updatePrice`
+
+Turn a Stripe price on or off, or change its label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.payments.updatePrice({
+	price_id: 'price_1T7mK2Q4r6S8v9Ab',
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		active: false,
+		metadata: { tier: 'standard' },
+		nickname: 'Monthly membership',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_id` | `string \| number` | Yes | Stripe price ID in the configured account. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active?: boolean | null,
+  metadata?: Record<string, JsonValue> | null,
+  nickname?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `product` | `string \| null` | No | — |
+| `unit_amount` | `number \| string \| null \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `recurring` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring full type">
+
+```text
+{
+  interval?: string | null,
+  interval_count?: number | string | null,
+  usage_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProduct
+
+`payments.updateProduct`
+
+Change a Stripe product. With live keys, customers see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.payments.updateProduct({
+	product_id: 'prod_T7mK2p9Q4r6S8v',
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		name: 'Studio membership',
+		description: 'Access to weekly classes.',
+		metadata: { tier: 'standard' },
+		active: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Stripe product ID in the configured account. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  active?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `images` | `(string \| null)[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+
+
+
+---
+

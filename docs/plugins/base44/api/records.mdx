@@ -1,0 +1,904 @@
+---
+title: "Base44 API: Records"
+sidebarTitle: "Records"
+description: "Base44 API reference for Records: 16 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## aggregate
+
+`records.aggregate`
+
+Count, add up or average records, grouped by fields or dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.records.aggregate({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	entity_name: 'Invoice',
+	body: {
+		query: { status: 'paid' },
+		group_by: ['status'],
+		count: true,
+		sum: ['amount'],
+		avg: ['amount'],
+		min: ['created_date'],
+		max: ['amount'],
+		count_distinct: 'customer_email',
+		having: {
+			count: { $gt: 1 },
+		},
+		sort: '-sum_amount',
+		limit: 100,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: Record<string, JsonValue>,
+  group_by?: string[],
+  date_bucket?: {
+    field: string,
+    unit?: day | week | month | year
+  } | null,
+  count?: boolean,
+  sum?: string[],
+  avg?: string[],
+  min?: string[],
+  max?: string[],
+  count_distinct?: string | null,
+  having?: Record<string, JsonValue>,
+  sort?: string | null,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `Record<string, JsonValue>[] \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+---
+
+## count
+
+`records.count`
+
+Count the records of an entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.records.count({ entity_name: 'Invoice', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `q` | `string` | No | Optional filter, a JSON object in the same form as `q` on List entity records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`records.create`
+
+Add a record to an entity. The app's workflows can run on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.records.create({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	entity_name: 'Invoice',
+	body: { amount: 4200, status: 'draft', customer_email: 'jane@acme.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `body` | `Record<string, JsonValue>` | Yes | Field names and values, as entities.get describes them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null \| null` | No | — |
+| `updated_date` | `string \| null \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `created_by_id` | `string \| number \| null \| null` | No | — |
+| `is_sample` | `boolean \| null \| null` | No | — |
+| `_file_links` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_file_links full type">
+
+```text
+{
+  metadata?: Record<string, {
+    name?: string | null,
+    content_type?: string | null
+  }> | null,
+  expires_at?: string | null,
+  fields?: Record<string, string | string[]> | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`records.createMany`
+
+Add several records to an entity. The app's workflows can run on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.records.createMany({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	entity_name: 'Invoice',
+	body: [{ amount: 4200, status: 'draft', customer_email: 'jane@acme.com' }, { amount: 1800, status: 'draft', customer_email: 'jane@acme.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null | null,
+  created_date?: string | null | null,
+  updated_date?: string | null | null,
+  created_by?: string | null | null,
+  created_by_id?: string | number | null | null,
+  is_sample?: boolean | null | null,
+  _file_links?: {
+    metadata?: Record<string, {
+      name?: string | null,
+      content_type?: string | null
+    }> | null,
+    expires_at?: string | null,
+    fields?: Record<string, string | string[]> | null
+  } | JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`records.get`
+
+Get one record.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.records.get({ entity_id: '6886b8d390dc7e2f4a2c91b3', app_id: '68b0c1d2e3f4a5b6c7d8e9f0', entity_name: 'Invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string \| number` | Yes | ID of the record, as `id` in the response of List entity records. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null \| null` | No | — |
+| `updated_date` | `string \| null \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `created_by_id` | `string \| number \| null \| null` | No | — |
+| `is_sample` | `boolean \| null \| null` | No | — |
+| `_file_links` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_file_links full type">
+
+```text
+{
+  metadata?: Record<string, {
+    name?: string | null,
+    content_type?: string | null
+  }> | null,
+  expires_at?: string | null,
+  fields?: Record<string, string | string[]> | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importCsv
+
+`records.importCsv`
+
+Add records from a CSV file. The app's workflows can run on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.records.importCsv({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	entity_name: 'Invoice',
+	body: {
+		file: { base64: 'YSxiCjEsMg==', filename: 'data.csv', contentType: 'text/csv' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `details` | `string \| null \| null` | No | — |
+| `output` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  id?: string | number | null | null,
+  created_date?: string | null | null,
+  updated_date?: string | null | null,
+  created_by?: string | null | null,
+  created_by_id?: string | number | null | null,
+  is_sample?: boolean | null | null,
+  _file_links?: {
+    metadata?: Record<string, {
+      name?: JsonValue | null,
+      content_type?: JsonValue | null
+    }> | null,
+    expires_at?: string | null,
+    fields?: Record<string, JsonValue> | null
+  } | JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`records.list`
+
+List the records of an entity, a page at a time. q filters by field, such as &#123;"status":"open"&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.records.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', entity_name: 'Invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `q` | `string` | No | Filter as a JSON object of field names and values, for example `{"status": "paid"}` for an exact match, or using an operator such as `$gt` for a comparison. See Filtering, sorting, and paging for a full list of operators. |
+| `limit` | `number` | No | Number of records on each page, from 1 to 5000, or up to 1000 with `distinct`. Defaults to 100, and a higher value is treated as the maximum. |
+| `sort` | `string` | No | Single field to sort by, prefixed with `-` for descending. For example, `-created_date` returns newest first. Defaults to `-created_date`. Sort by a field every record carries, such as `created_date`, or by one the entity's schema declares as a string, number, integer, or boolean. |
+| `fields` | `string` | No | Comma-separated list of fields to return, which reduces the response size on a wide entity. Reach a field inside an object with dots, as in `customer.email`. Each record still carries its `id` whether you ask for it or not. |
+| `cursor` | `string` | No | Pagination cursor from previous response. Leave it out for the first page. |
+| `distinct` | `string` | No | Field whose distinct values to return instead of records, in ascending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | number | null | null,
+    created_date?: string | null | null,
+    updated_date?: string | null | null,
+    created_by?: string | null | null,
+    created_by_id?: string | number | null | null,
+    is_sample?: boolean | null | null,
+    _file_links?: {
+      metadata?: Record<string, {
+        name?: JsonValue | null,
+        content_type?: JsonValue | null
+      }> | null,
+      expires_at?: string | null,
+      fields?: Record<string, JsonValue> | null
+    } | JsonValue | null
+  } | string | number | string | boolean
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeleted
+
+`records.listDeleted`
+
+List deleted records that are still in the trash.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.records.listDeleted({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', entity_name: 'Invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `q` | `string` | No | Filter as a JSON object of field names and values, for example `{"status": "paid"}` for an exact match, or using an operator such as `$gt` for a comparison. See Filtering, sorting, and paging for a full list of operators. |
+| `limit` | `number` | No | Maximum number of deleted records to return, from 1 to 10000. Leave it out to get every matching deleted record in one response. |
+| `skip` | `number` | No | Number of deleted records to skip before the ones you get back, 0 or more. Defaults to 0. Use it with `limit` to page through a long list. |
+| `sort` | `string` | No | Single field to sort by, prefixed with `-` for descending. For example, `-created_date` returns newest first. Sorting by more than one field isn't supported. |
+| `fields` | `string` | No | Comma-separated list of fields to return, which reduces the response size on a wide entity. Reach a field inside an object with dots, as in `customer.email`. Each record still carries its `id` whether you ask for it or not. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null | null,
+  created_date?: string | null | null,
+  updated_date?: string | null | null,
+  created_by?: string | null | null,
+  created_by_id?: string | number | null | null,
+  is_sample?: boolean | null | null,
+  _file_links?: {
+    metadata?: Record<string, {
+      name?: string | null,
+      content_type?: string | null
+    }> | null,
+    expires_at?: string | null,
+    fields?: Record<string, string | string[]> | null
+  } | JsonValue | null,
+  deleted_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## purge
+
+`records.purge`
+
+Erase a deleted record for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.records.purge({ entity_id: '6886b8d390dc7e2f4a2c91b3', app_id: '68b0c1d2e3f4a5b6c7d8e9f0', entity_name: 'Invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string \| number` | Yes | ID of the deleted record, as `id` in the response of List deleted entity records. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`records.remove`
+
+Delete a record. It goes to the trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.records.remove({ entity_id: '6886b8d390dc7e2f4a2c91b3', app_id: '68b0c1d2e3f4a5b6c7d8e9f0', entity_name: 'Invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string \| number` | Yes | ID of the record, as `id` in the response of List entity records. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeWhere
+
+`records.removeWhere`
+
+Delete every record that matches a filter. They go to the trash. Check the filter with records.count first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.records.removeWhere({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	entity_name: 'Invoice',
+	body: { status: 'draft' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `body` | `Record<string, JsonValue>` | Yes | Records to delete, such as &#123;"status":"draft"&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `deleted` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## restore
+
+`records.restore`
+
+Bring back a deleted record. The app's workflows can run on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.records.restore({ entity_id: '6886b8d390dc7e2f4a2c91b3', app_id: '68b0c1d2e3f4a5b6c7d8e9f0', entity_name: 'Invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string \| number` | Yes | ID of the deleted record, as `id` in the response of List deleted entity records. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null \| null` | No | — |
+| `updated_date` | `string \| null \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `created_by_id` | `string \| number \| null \| null` | No | — |
+| `is_sample` | `boolean \| null \| null` | No | — |
+| `_file_links` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_file_links full type">
+
+```text
+{
+  metadata?: Record<string, {
+    name?: string | null,
+    content_type?: string | null
+  }> | null,
+  expires_at?: string | null,
+  fields?: Record<string, string | string[]> | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`records.update`
+
+Change fields of a record. Fields you leave out stay. The app's workflows can run on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.records.update({
+	entity_id: '6886b8d390dc7e2f4a2c91b3',
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	entity_name: 'Invoice',
+	body: { amount: 4200, status: 'draft', customer_email: 'jane@acme.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string \| number` | Yes | ID of the record, as `id` in the response of List entity records. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `body` | `Record<string, JsonValue>` | Yes | The fields to change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null \| null` | No | — |
+| `updated_date` | `string \| null \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `created_by_id` | `string \| number \| null \| null` | No | — |
+| `is_sample` | `boolean \| null \| null` | No | — |
+| `_file_links` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_file_links full type">
+
+```text
+{
+  metadata?: Record<string, {
+    name?: string | null,
+    content_type?: string | null
+  }> | null,
+  expires_at?: string | null,
+  fields?: Record<string, string | string[]> | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`records.updateMany`
+
+Change fields of several records by ID. Fields you leave out stay. The app's workflows can run on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.records.updateMany({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	entity_name: 'Invoice',
+	body: [{ id: '68b0c1d2e3f4a5b6c7d8e9f0', status: 'closed' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `body` | `object[]` | Yes | Each with its id and the fields to change. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null | null,
+  created_date?: string | null | null,
+  updated_date?: string | null | null,
+  created_by?: string | null | null,
+  created_by_id?: string | number | null | null,
+  is_sample?: boolean | null | null,
+  _file_links?: {
+    metadata?: Record<string, {
+      name?: string | null,
+      content_type?: string | null
+    }> | null,
+    expires_at?: string | null,
+    fields?: Record<string, string | string[]> | null
+  } | JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateWhere
+
+`records.updateWhere`
+
+Make the same change to up to 500 records that match a filter. Check the filter with records.count first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.records.updateWhere({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	entity_name: 'Invoice',
+	body: {
+		query: { status: 'open' },
+		data: { status: 'closed' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: Record<string, JsonValue>,
+  data: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `updated` | `number \| string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+
+
+---
+
+## upsert
+
+`records.upsert`
+
+Add records, or update the ones that have the same key. The app's workflows can run on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.records.upsert({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	entity_name: 'Invoice',
+	body: {
+		records: [{ amount: 4200, order_number: 'A-1001', status: 'paid' }, { amount: 1800, order_number: 'A-1002', status: 'draft' }],
+		key: 'order_number',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  records: Record<string, JsonValue>[],
+  key: string | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| string \| null` | No | — |
+| `updated` | `number \| string \| null` | No | — |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null | null,
+  created_date?: string | null | null,
+  updated_date?: string | null | null,
+  created_by?: string | null | null,
+  created_by_id?: string | number | null | null,
+  is_sample?: boolean | null | null,
+  _file_links?: {
+    metadata?: Record<string, {
+      name?: string | null,
+      content_type?: string | null
+    }> | null,
+    expires_at?: string | null,
+    fields?: Record<string, string | JsonValue[]> | null
+  } | JsonValue | null,
+  order_number?: string | null,
+  status?: string | null,
+  amount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

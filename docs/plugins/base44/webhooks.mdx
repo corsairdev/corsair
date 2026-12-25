@@ -1,0 +1,678 @@
+---
+title: "Base44 webhooks"
+sidebarTitle: "Webhooks"
+description: "Base44 incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Base44 plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/base44/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `app`
+  - `created` (`app.created`)
+  - `deleted` (`app.deleted`)
+  - `published` (`app.published`)
+  - `restored` (`app.restored`)
+  - `unpublished` (`app.unpublished`)
+- `chat`
+  - `turnEnded` (`chat.turnEnded`)
+  - `turnStarted` (`chat.turnStarted`)
+- `credits`
+  - `thresholdReached` (`credits.thresholdReached`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## App
+
+### Created
+
+`app.created`
+
+An app was made, copied or imported.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `app.created` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string \| null` | No | — |
+| `appId` | `number \| string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+| `ownerId` | `number \| string \| null` | No | — |
+| `appType` | `number \| string \| null` | No | — |
+| `publishedVersion` | `number \| string \| null` | No | — |
+| `messageId` | `number \| string \| null` | No | — |
+| `conversationId` | `number \| string \| null` | No | — |
+| `continuesMessageId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `budget` | `number \| string \| null` | No | — |
+| `thresholdPercent` | `number \| string \| null` | No | — |
+| `used` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `periodEnd` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: app.created | app.published | app.unpublished | app.deleted | app.restored | chat.turn_started | chat.turn_ended | credits.threshold_reached,
+  id: string,
+  time?: string | null,
+  appId?: number | string | null,
+  workspaceId?: number | string | null,
+  ownerId?: number | string | null,
+  appType?: number | string | null,
+  publishedVersion?: number | string | null,
+  messageId?: number | string | null,
+  conversationId?: number | string | null,
+  continuesMessageId?: number | string | null,
+  status?: number | string | null,
+  budget?: number | string | null,
+  thresholdPercent?: number | string | null,
+  used?: number | string | null,
+  limit?: number | string | null,
+  periodEnd?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+base44({
+    webhookHooks: {
+        app: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`app.deleted`
+
+An app was moved to the trash. It can still come back.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `app.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string \| null` | No | — |
+| `appId` | `number \| string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+| `ownerId` | `number \| string \| null` | No | — |
+| `appType` | `number \| string \| null` | No | — |
+| `publishedVersion` | `number \| string \| null` | No | — |
+| `messageId` | `number \| string \| null` | No | — |
+| `conversationId` | `number \| string \| null` | No | — |
+| `continuesMessageId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `budget` | `number \| string \| null` | No | — |
+| `thresholdPercent` | `number \| string \| null` | No | — |
+| `used` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `periodEnd` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: app.created | app.published | app.unpublished | app.deleted | app.restored | chat.turn_started | chat.turn_ended | credits.threshold_reached,
+  id: string,
+  time?: string | null,
+  appId?: number | string | null,
+  workspaceId?: number | string | null,
+  ownerId?: number | string | null,
+  appType?: number | string | null,
+  publishedVersion?: number | string | null,
+  messageId?: number | string | null,
+  conversationId?: number | string | null,
+  continuesMessageId?: number | string | null,
+  status?: number | string | null,
+  budget?: number | string | null,
+  thresholdPercent?: number | string | null,
+  used?: number | string | null,
+  limit?: number | string | null,
+  periodEnd?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+base44({
+    webhookHooks: {
+        app: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`app.published`
+
+A version of an app went live.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `app.published` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string \| null` | No | — |
+| `appId` | `number \| string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+| `ownerId` | `number \| string \| null` | No | — |
+| `appType` | `number \| string \| null` | No | — |
+| `publishedVersion` | `number \| string \| null` | No | — |
+| `messageId` | `number \| string \| null` | No | — |
+| `conversationId` | `number \| string \| null` | No | — |
+| `continuesMessageId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `budget` | `number \| string \| null` | No | — |
+| `thresholdPercent` | `number \| string \| null` | No | — |
+| `used` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `periodEnd` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: app.created | app.published | app.unpublished | app.deleted | app.restored | chat.turn_started | chat.turn_ended | credits.threshold_reached,
+  id: string,
+  time?: string | null,
+  appId?: number | string | null,
+  workspaceId?: number | string | null,
+  ownerId?: number | string | null,
+  appType?: number | string | null,
+  publishedVersion?: number | string | null,
+  messageId?: number | string | null,
+  conversationId?: number | string | null,
+  continuesMessageId?: number | string | null,
+  status?: number | string | null,
+  budget?: number | string | null,
+  thresholdPercent?: number | string | null,
+  used?: number | string | null,
+  limit?: number | string | null,
+  periodEnd?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+base44({
+    webhookHooks: {
+        app: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Restored
+
+`app.restored`
+
+An app came back from the trash.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `app.restored` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string \| null` | No | — |
+| `appId` | `number \| string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+| `ownerId` | `number \| string \| null` | No | — |
+| `appType` | `number \| string \| null` | No | — |
+| `publishedVersion` | `number \| string \| null` | No | — |
+| `messageId` | `number \| string \| null` | No | — |
+| `conversationId` | `number \| string \| null` | No | — |
+| `continuesMessageId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `budget` | `number \| string \| null` | No | — |
+| `thresholdPercent` | `number \| string \| null` | No | — |
+| `used` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `periodEnd` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: app.created | app.published | app.unpublished | app.deleted | app.restored | chat.turn_started | chat.turn_ended | credits.threshold_reached,
+  id: string,
+  time?: string | null,
+  appId?: number | string | null,
+  workspaceId?: number | string | null,
+  ownerId?: number | string | null,
+  appType?: number | string | null,
+  publishedVersion?: number | string | null,
+  messageId?: number | string | null,
+  conversationId?: number | string | null,
+  continuesMessageId?: number | string | null,
+  status?: number | string | null,
+  budget?: number | string | null,
+  thresholdPercent?: number | string | null,
+  used?: number | string | null,
+  limit?: number | string | null,
+  periodEnd?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+base44({
+    webhookHooks: {
+        app: {
+            restored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unpublished
+
+`app.unpublished`
+
+An app was taken offline by a person, a policy or a plan change.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `app.unpublished` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string \| null` | No | — |
+| `appId` | `number \| string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+| `ownerId` | `number \| string \| null` | No | — |
+| `appType` | `number \| string \| null` | No | — |
+| `publishedVersion` | `number \| string \| null` | No | — |
+| `messageId` | `number \| string \| null` | No | — |
+| `conversationId` | `number \| string \| null` | No | — |
+| `continuesMessageId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `budget` | `number \| string \| null` | No | — |
+| `thresholdPercent` | `number \| string \| null` | No | — |
+| `used` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `periodEnd` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: app.created | app.published | app.unpublished | app.deleted | app.restored | chat.turn_started | chat.turn_ended | credits.threshold_reached,
+  id: string,
+  time?: string | null,
+  appId?: number | string | null,
+  workspaceId?: number | string | null,
+  ownerId?: number | string | null,
+  appType?: number | string | null,
+  publishedVersion?: number | string | null,
+  messageId?: number | string | null,
+  conversationId?: number | string | null,
+  continuesMessageId?: number | string | null,
+  status?: number | string | null,
+  budget?: number | string | null,
+  thresholdPercent?: number | string | null,
+  used?: number | string | null,
+  limit?: number | string | null,
+  periodEnd?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+base44({
+    webhookHooks: {
+        app: {
+            unpublished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Chat
+
+### Turn Ended
+
+`chat.turnEnded`
+
+The AI stopped working on a message. status says whether it finished, waits for an answer, failed, was cancelled or interrupted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `chat.turn_ended` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string \| null` | No | — |
+| `appId` | `number \| string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+| `ownerId` | `number \| string \| null` | No | — |
+| `appType` | `number \| string \| null` | No | — |
+| `publishedVersion` | `number \| string \| null` | No | — |
+| `messageId` | `number \| string \| null` | No | — |
+| `conversationId` | `number \| string \| null` | No | — |
+| `continuesMessageId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `budget` | `number \| string \| null` | No | — |
+| `thresholdPercent` | `number \| string \| null` | No | — |
+| `used` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `periodEnd` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: app.created | app.published | app.unpublished | app.deleted | app.restored | chat.turn_started | chat.turn_ended | credits.threshold_reached,
+  id: string,
+  time?: string | null,
+  appId?: number | string | null,
+  workspaceId?: number | string | null,
+  ownerId?: number | string | null,
+  appType?: number | string | null,
+  publishedVersion?: number | string | null,
+  messageId?: number | string | null,
+  conversationId?: number | string | null,
+  continuesMessageId?: number | string | null,
+  status?: number | string | null,
+  budget?: number | string | null,
+  thresholdPercent?: number | string | null,
+  used?: number | string | null,
+  limit?: number | string | null,
+  periodEnd?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+base44({
+    webhookHooks: {
+        chat: {
+            turnEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Turn Started
+
+`chat.turnStarted`
+
+The AI started working on a message.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `chat.turn_started` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string \| null` | No | — |
+| `appId` | `number \| string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+| `ownerId` | `number \| string \| null` | No | — |
+| `appType` | `number \| string \| null` | No | — |
+| `publishedVersion` | `number \| string \| null` | No | — |
+| `messageId` | `number \| string \| null` | No | — |
+| `conversationId` | `number \| string \| null` | No | — |
+| `continuesMessageId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `budget` | `number \| string \| null` | No | — |
+| `thresholdPercent` | `number \| string \| null` | No | — |
+| `used` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `periodEnd` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: app.created | app.published | app.unpublished | app.deleted | app.restored | chat.turn_started | chat.turn_ended | credits.threshold_reached,
+  id: string,
+  time?: string | null,
+  appId?: number | string | null,
+  workspaceId?: number | string | null,
+  ownerId?: number | string | null,
+  appType?: number | string | null,
+  publishedVersion?: number | string | null,
+  messageId?: number | string | null,
+  conversationId?: number | string | null,
+  continuesMessageId?: number | string | null,
+  status?: number | string | null,
+  budget?: number | string | null,
+  thresholdPercent?: number | string | null,
+  used?: number | string | null,
+  limit?: number | string | null,
+  periodEnd?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+base44({
+    webhookHooks: {
+        chat: {
+            turnStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Credits
+
+### Threshold Reached
+
+`credits.thresholdReached`
+
+A workspace used 50, 75, 90 or 100 percent of a monthly credit budget.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `credits.threshold_reached` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string \| null` | No | — |
+| `appId` | `number \| string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+| `ownerId` | `number \| string \| null` | No | — |
+| `appType` | `number \| string \| null` | No | — |
+| `publishedVersion` | `number \| string \| null` | No | — |
+| `messageId` | `number \| string \| null` | No | — |
+| `conversationId` | `number \| string \| null` | No | — |
+| `continuesMessageId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `budget` | `number \| string \| null` | No | — |
+| `thresholdPercent` | `number \| string \| null` | No | — |
+| `used` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `periodEnd` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: app.created | app.published | app.unpublished | app.deleted | app.restored | chat.turn_started | chat.turn_ended | credits.threshold_reached,
+  id: string,
+  time?: string | null,
+  appId?: number | string | null,
+  workspaceId?: number | string | null,
+  ownerId?: number | string | null,
+  appType?: number | string | null,
+  publishedVersion?: number | string | null,
+  messageId?: number | string | null,
+  conversationId?: number | string | null,
+  continuesMessageId?: number | string | null,
+  status?: number | string | null,
+  budget?: number | string | null,
+  thresholdPercent?: number | string | null,
+  used?: number | string | null,
+  limit?: number | string | null,
+  periodEnd?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+base44({
+    webhookHooks: {
+        credits: {
+            thresholdReached: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

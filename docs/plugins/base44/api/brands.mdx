@@ -1,0 +1,241 @@
+---
+title: "Base44 API: Brands"
+sidebarTitle: "Brands"
+description: "Base44 API reference for Brands: 5 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`brands.get`
+
+Get one brand with its colors, fonts and design system.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.brands.get({ workspace_id: '67e0b12c4d8a3f005b21c9e4', brand_id: '68e0c4a1b9d2f7003a5e1b42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `brand_id` | `string \| number` | Yes | ID of the brand to get. Get it from `id` in List workspace brands. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `kit` | `Record<string, JsonValue> \| null` | No | — |
+| `design_system` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `generation_step` | `string \| null \| null` | No | — |
+| `failure_message` | `string \| null \| null` | No | — |
+| `preview` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="preview full type">
+
+```text
+{
+  title?: string | null | null,
+  logo_url?: string | null | null,
+  mark_url?: string | null | null,
+  colors?: (string | null)[] | null,
+  fonts?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brands.list`
+
+List the brands of a workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.brands.list({ workspace_id: '67e0b12c4d8a3f005b21c9e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  logo_url?: string | null | null,
+  is_default?: boolean | null,
+  tagline?: string | null | null,
+  colors?: (string | null)[] | null,
+  fonts?: (string | null)[] | null,
+  status?: string | null,
+  failure_message?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`brands.remove`
+
+Delete a brand for good. Apps that use it stop using it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.brands.remove({ workspace_id: '67e0b12c4d8a3f005b21c9e4', brand_id: '68e0c4a1b9d2f7003a5e1b42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `brand_id` | `string \| number` | Yes | ID of the brand to delete. Get it from `id` in List workspace brands. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`brands.replace`
+
+Replace a brand. Leaving out design_system clears it, so read the brand first and send everything back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.brands.replace({
+	workspace_id: '67e0b12c4d8a3f005b21c9e4',
+	brand_id: '68e0c4a1b9d2f7003a5e1b42',
+	body: {
+		kit: {
+			description: 'A family furniture workshop that builds solid oak tables and chairs to order.',
+			logo: { altText: 'Nordwind logo', url: 'https://media.base44.com/images/public/nordwind-logo.png' },
+			tagLine: 'Furniture built to last',
+			title: 'Nordwind',
+			toneOfVoice: ['Warm', 'Plain-spoken'],
+			values: ['Craft', 'Honesty', 'Durability'],
+		},
+		design_system: {
+			tokens: {
+				colors: [{ label: 'Primary', token: 'primary', value: '#0B7A3B' }, { label: 'Background', token: 'background', value: '#FAF7F2' }],
+				fonts: [{ family: 'Fraunces', role: 'heading' }, { family: 'Inter', role: 'body' }],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `brand_id` | `string \| number` | Yes | ID of the brand to update. Get it from `id` in List workspace brands. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  kit: Record<string, JsonValue>,
+  design_system?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setDefault
+
+`brands.setDefault`
+
+Make a brand the default for new apps.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.brands.setDefault({ workspace_id: '67e0b12c4d8a3f005b21c9e4', brand_id: '68e0c4a1b9d2f7003a5e1b42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `brand_id` | `string \| number` | Yes | ID of the brand to make the default. Get it from `id` in List workspace brands. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
