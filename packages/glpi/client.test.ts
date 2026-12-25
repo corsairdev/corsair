@@ -271,6 +271,7 @@ describe('filters', () => {
 		F('name', 'eq', 'a\nb'),
 		F('name', 'in', ['a,b']),
 		F('name', 'in', ['a"']),
+		F('name', 'contains', 'a*b'),
 	])('refuses %j before anything is sent', async (one) => {
 		await expect(
 			client().tickets.list({ filter: [one] } as never),
@@ -513,11 +514,17 @@ describe('an entry of another record', () => {
 		).rejects.toMatchObject({ status: 404 });
 		mock.mockResolvedValueOnce(team()).mockResolvedValueOnce(none());
 		await api.team.remove({ ...member, role: 'assigned' });
-		mock.mockResolvedValueOnce(list([{ id: 3 }]));
+		mock
+			.mockResolvedValueOnce(list([{ id: 3 }, { id: 4 }]))
+			.mockResolvedValueOnce(list([]));
 		await expect(
 			api.projectTeam.remove({ project_id: 1, id: 2 }),
 		).rejects.toMatchObject({ status: 404 });
-		mock.mockResolvedValueOnce(list([{ id: 3 }])).mockResolvedValueOnce(none());
+		// On a later page of a large team.
+		mock
+			.mockResolvedValueOnce(list([{ id: 4 }]))
+			.mockResolvedValueOnce(list([{ id: 3 }]))
+			.mockResolvedValueOnce(none());
 		await api.projectTeam.remove({ project_id: 1, id: 3 });
 		expect(sent()).toEqual([
 			['GET', `${base}/TeamMember`],
@@ -527,8 +534,10 @@ describe('an entry of another record', () => {
 				`${base}/TeamMember`,
 				{ type: 'User', id: 4, role: 'assigned' },
 			],
-			['GET', '/Project/1/TeamMember?limit=1000'],
-			['GET', '/Project/1/TeamMember?limit=1000'],
+			['GET', '/Project/1/TeamMember?start=0&limit=1000'],
+			['GET', '/Project/1/TeamMember?start=2&limit=1000'],
+			['GET', '/Project/1/TeamMember?start=0&limit=1000'],
+			['GET', '/Project/1/TeamMember?start=1&limit=1000'],
 			['DELETE', '/Project/1/TeamMember/3'],
 		]);
 	});

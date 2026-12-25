@@ -1188,7 +1188,13 @@ const assetStatsReply = z.looseObject({
 	number_open: count.nullish(),
 });
 const assetCharacteristicsStatsReply = z.looseObject({
-	characteristic: text.nullish(),
+	item: z
+		.looseObject({
+			itemtype: text.nullish(),
+			id: id.nullish(),
+			name: text.nullish(),
+		})
+		.nullish(),
 	number_open: count.nullish(),
 	number_solved: count.nullish(),
 	number_late: count.nullish(),
@@ -2184,7 +2190,7 @@ export const glpiEndpointInputSchemas = {
 				.int()
 				.optional()
 				.describe(
-					'Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
+					'Left out, a new urgency or impact changes it too: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			status: z
 				.number()
@@ -2193,7 +2199,7 @@ export const glpiEndpointInputSchemas = {
 				.describe(
 					'State: 1 new, 2 assigned, 3 planned, 4 pending, 5 solved, 6 closed',
 				),
-			date: clock.optional().describe('When it was opened. Left out, now'),
+			date: clock.optional().describe('When it was opened'),
 			resolution_date: clock
 				.optional()
 				.describe('Until when it should be solved'),
@@ -2340,7 +2346,7 @@ export const glpiEndpointInputSchemas = {
 				.int()
 				.optional()
 				.describe(
-					'Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
+					'A new urgency or impact does not change it: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			status: z
 				.number()
@@ -2349,7 +2355,7 @@ export const glpiEndpointInputSchemas = {
 				.describe(
 					'State: 1 new, 9 evaluation, 10 approval, 7 accepted, 4 pending, 11 testing, 12 qualification, 5 applied, 8 review, 6 closed, 13 refused, 14 cancelled',
 				),
-			date: clock.optional().describe('When it was opened. Left out, now'),
+			date: clock.optional().describe('When it was opened'),
 			resolution_date: clock
 				.optional()
 				.describe('Until when it should be solved'),
@@ -2476,7 +2482,7 @@ export const glpiEndpointInputSchemas = {
 				.int()
 				.optional()
 				.describe(
-					'Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
+					'A new urgency or impact does not change it: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			status: z
 				.number()
@@ -2485,7 +2491,7 @@ export const glpiEndpointInputSchemas = {
 				.describe(
 					'State: 1 new, 7 accepted, 2 assigned, 3 planned, 4 pending, 5 solved, 8 under observation, 6 closed',
 				),
-			date: clock.optional().describe('When it was opened. Left out, now'),
+			date: clock.optional().describe('When it was opened'),
 			resolution_date: clock
 				.optional()
 				.describe('Until when it should be solved'),
@@ -5639,10 +5645,8 @@ export const glpiEndpointInputSchemas = {
 				.describe('Text. HTML, or plain text'),
 			date_begin: clock
 				.optional()
-				.describe('When it becomes visible to its readers. Left out, at once'),
-			date_end: clock
-				.optional()
-				.describe('When it stops being visible. Left out, never'),
+				.describe('When it becomes visible to its readers'),
+			date_end: clock.optional().describe('When it stops being visible'),
 			is_recursive: z
 				.boolean()
 				.optional()

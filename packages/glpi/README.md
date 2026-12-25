@@ -4,7 +4,7 @@ Run the help desk and the inventory on your own GLPI server: work on tickets, ch
 
 ## Connect
 
-An administrator first switches the API on under Setup > General > API ("Enable API"), then adds a client under Setup > OAuth Clients with the grant type Password and the scope api. Enter its client ID and client secret with the username and password of the GLPI account Corsair should act as. The server address is the one you open GLPI at, such as https://glpi.example.org. Corsair has to reach it over HTTPS from the internet.
+An administrator first switches the API on under Setup > General > API ("Enable API"), then adds a client under Setup > OAuth Clients with the grant type Password and the scope api. Enter its client ID and client secret with the username and password of the GLPI account Corsair should act as. The server address is the one you open GLPI at, such as https://glpi.example.org. Corsair has to reach it over HTTPS, from the internet unless you run Corsair yourself.
 
 Install `@corsair-dev/glpi` next to `corsair`. Keep credentials on your server.
 

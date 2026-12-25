@@ -179,9 +179,15 @@ function quote(value: string) {
 function term({ field, op, value }: Condition) {
 	const start = field + SIGNS[op];
 	if (op === 'isEmpty' || op === 'isNotEmpty') return start;
-	if (op === 'contains')
-		// * and % stand for any text here and _ for any character, so those in the value are escaped. A star has no escape.
-		return `${start}${quote(`*${String(value).replace(/[\\%_*]/g, (sign) => (sign === '*' ? '%' : sign === '%' ? '\\*' : `\\${sign}`))}*`)}`;
+	if (op === 'contains') {
+		const text = String(value);
+		if (text.includes('*'))
+			throw new Error(
+				'Invalid filter: contains cannot look for a star. It finds the text anywhere in the field already; eq compares the whole field. Nothing was sent.',
+			);
+		// GLPI turns * into the % of SQL, which stands for any text. _ stands for any character, so both are escaped.
+		return `${start}${quote(`*${text.replace(/[\\%_]/g, (sign) => (sign === '%' ? '\\*' : `\\${sign}`))}*`)}`;
+	}
 	if (Array.isArray(value)) {
 		const list = value.map(String);
 		if (list.some((item) => !/^[\p{L}\p{N} _.:@/+-]+$/u.test(item)))
@@ -316,13 +322,18 @@ async function guard(ask: Ask, id: Id, route: Route, args: Loose) {
 		return;
 	}
 	if (id === 'projectTeam.remove') {
-		// A team is small, and one page holds up to 1,000.
-		const team = await look('/Project/{project_id}/TeamMember', ['limit'], {
-			limit: 1000,
-		});
-		if (!Array.isArray(team) || !team.some((one) => same(one?.id, args.id)))
-			throw missing(id);
-		return;
+		// 20 pages hold more members than any project has.
+		for (let page = 0, start = 0; page < 20; page += 1) {
+			const team = await look(
+				'/Project/{project_id}/TeamMember',
+				['start', 'limit'],
+				{ start, limit: 1000 },
+			);
+			if (!Array.isArray(team) || !team.length) break;
+			if (team.some((one) => same(one?.id, args.id))) return;
+			start += team.length;
+		}
+		throw missing(id);
 	}
 	const found = await look(path);
 	if (id.startsWith('costs.')) checkCost(id, args, found);
