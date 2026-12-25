@@ -60,13 +60,12 @@ const Page = z.looseObject({
 	}),
 });
 
-/** The first element decides. Each comment and declaration before it is read once, so a long row of them takes no extra time. */
+/** The first element decides, or the DOCTYPE, which names it. Each comment and declaration before it is read once, so a long row of them takes no extra time. */
 function isSvg(text: string) {
-	const prolog =
-		/\s+|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>[]*(?:\[[\s\S]*?\]\s*)?>/y;
-	let start = 0;
-	while (prolog.test(text)) start = prolog.lastIndex;
-	return /^<svg[\s>]/.test(text.slice(start, start + 5));
+	const prolog = /\s+|<!--[\s\S]*?-->|<\?[\s\S]*?\?>/y;
+	const root = /<(?:!DOCTYPE\s+)?svg[\s>[]/y;
+	while (prolog.test(text)) root.lastIndex = prolog.lastIndex;
+	return root.test(text);
 }
 
 // The reply can be any JSON. Each operation checks it with its own output schema.
