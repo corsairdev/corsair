@@ -34,6 +34,8 @@ export async function send(
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	if ('readOnly' in route)
+		args = { ...args, body: withoutRead(args.body, route.readOnly) };
 	const body = args.body === undefined ? undefined : JSON.stringify(args.body);
 	// The reply is unknown until the schema of this operation has read it.
 	const run = async (): Promise<unknown> => {
@@ -183,6 +185,25 @@ function baseOf(domain: string) {
 			'The Vitally workspace address should look like acme.vitally.io.',
 		);
 	return 'https://' + name + '.rest.vitally.io/resources';
+}
+
+// A record from a read holds fields the change does not take. The tree names them, and a list applies to each entry.
+type ReadOnly = { readonly [name: string]: 1 | ReadOnly };
+function withoutRead(value: unknown, tree: ReadOnly): unknown {
+	if (Array.isArray(value))
+		return value.map((entry) => withoutRead(entry, tree));
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([name]) => tree[name] !== 1)
+			.map(([name, part]) => {
+				const below = tree[name];
+				return [
+					name,
+					typeof below === 'object' ? withoutRead(part, below) : part,
+				];
+			}),
+	);
 }
 
 function retryAfter(response: Response) {

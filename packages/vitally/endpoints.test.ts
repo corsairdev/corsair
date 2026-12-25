@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { vitallyEndpointSchemas as schemas, vitally } from './index';
 
 type Id = keyof typeof schemas;
@@ -15,6 +16,7 @@ type Sample = {
 	method: string;
 	status: number;
 	risk: string;
+	full?: Record<string, unknown>[];
 };
 const wire: Sample[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -339,6 +341,22 @@ it('keeps a done delete with an empty reply apart from a refused one', async () 
 		}),
 	).rejects.toMatchObject({ status: 400 });
 });
+it('warns on every create that an externalId may already be taken', () => {
+	for (const id of [
+		'accounts',
+		'organizations',
+		'users',
+		'conversations',
+		'messages',
+		'customObjectRecords',
+	].map((g) => g + '.create') as Id[])
+		expect([id, endpointMeta[id].description]).toEqual([
+			id,
+			expect.stringMatching(
+				/If the externalId exists, Vitally may change .+ instead\. Upper and lower case count as the same/,
+			),
+		]);
+});
 
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
 	const check = wire.find((t) => t.id === 'admins.list')!;
@@ -433,3 +451,35 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 	))
 		expect(await reply(t, '')).toBeNull();
 });
+
+// These descriptions say to read the record first and send it back, so everything a read returns has to be accepted.
+it.each(wire.filter((t) => t.full))(
+	'$id takes back everything the read returns',
+	async (t) => {
+		for (const body of t.full!) {
+			expect(
+				schemas[t.id].input.safeParse({ ...t.args, body }).error?.issues ?? [],
+			).toEqual([]);
+			const mock = intercept();
+			mock.mockResolvedValueOnce(
+				t.response === null
+					? new Response(null, { status: 204 })
+					: Response.json(t.response, { status: t.status }),
+			);
+			await call(t.id, { ...t.args, body });
+			const sent = JSON.parse(
+				String(mock.mock.calls.at(-1)![1]?.body),
+			) as Record<string, unknown>;
+			const { readOnly = {} } = routes[t.id] as {
+				readOnly?: Record<string, unknown>;
+			};
+			const dropped = Object.keys(readOnly).filter(
+				(name) => readOnly[name] === 1,
+			);
+			for (const name of dropped) expect(sent).not.toHaveProperty([name]);
+			for (const name of Object.keys(body))
+				if (!(name in readOnly)) expect(sent).toHaveProperty([name]);
+			mock.mockRestore();
+		}
+	},
+);

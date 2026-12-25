@@ -37,7 +37,7 @@ export const routes = {
 		path: '/accounts',
 		query: [],
 		description:
-			"Add an account. Look for the externalId with accounts.get first, because Vitally doesn't say what happens when it exists. The workspace's playbooks can react, for example with an email.",
+			"Add an account. If the externalId exists, Vitally may change that record instead. Upper and lower case count as the same, so look for it with accounts.get first. The workspace's playbooks can react, for example with an email.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -80,7 +80,7 @@ export const routes = {
 		path: '/organizations',
 		query: [],
 		description:
-			"Add an organization. Look for the externalId with organizations.get first, because Vitally doesn't say what happens when it exists. The workspace's playbooks can react, for example with an email.",
+			"Add an organization. If the externalId exists, Vitally may change that record instead. Upper and lower case count as the same, so look for it with organizations.get first. The workspace's playbooks can react, for example with an email.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -156,7 +156,7 @@ export const routes = {
 		path: '/users',
 		query: [],
 		description:
-			"Add a user of a customer. Look for them with users.search first, because Vitally doesn't say what happens when the externalId exists. The workspace's playbooks can react, for example with an email.",
+			"Add a user of a customer. If the externalId exists, Vitally may change that user instead. Upper and lower case count as the same, so look for them with users.search first. The workspace's playbooks can react, for example with an email.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -374,7 +374,7 @@ export const routes = {
 		path: '/conversations',
 		query: [],
 		description:
-			'Save a conversation that took place somewhere else. It sends nothing to anyone.',
+			'Save a conversation that took place somewhere else. It sends nothing to anyone. If the externalId exists, Vitally may change that conversation instead. Upper and lower case count as the same.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -407,7 +407,8 @@ export const routes = {
 		method: 'POST',
 		path: '/conversations/{conversationId}/messages',
 		query: [],
-		description: 'Save a message in a conversation. It is not sent.',
+		description:
+			'Save a message in a conversation. It is not sent. If the externalId exists, Vitally may change that message instead. Upper and lower case count as the same.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -792,6 +793,13 @@ export const routes = {
 			'Change a custom object for the whole workspace. customFields may replace the fields that are there, so send all of them.',
 		riskLevel: 'destructive',
 		empty: false,
+		readOnly: {
+			id: 1,
+			createdAt: 1,
+			updatedAt: 1,
+			syncActive: 1,
+			customFields: { id: 1, createdAt: 1, path: 1, options: 1 },
+		},
 	},
 	'customObjectRecords.list': {
 		method: 'GET',
@@ -839,7 +847,7 @@ export const routes = {
 		path: '/customObjects/{customObjectId}/instances',
 		query: [],
 		description:
-			'Add a record of a custom object for an account, an organization or both.',
+			'Add a record of a custom object for an account, an organization or both. If the externalId exists, Vitally may change that record instead. Upper and lower case count as the same.',
 		riskLevel: 'write',
 		empty: false,
 	},

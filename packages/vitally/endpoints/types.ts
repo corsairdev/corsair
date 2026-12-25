@@ -474,6 +474,11 @@ const questionReply = z.looseObject({
 const done = z
 	.union([z.looseObject({ id: replyId.nullish() }), z.array(z.json())])
 	.nullable();
+// Comes with a read and can not be changed here. It is accepted, so a record can be sent back whole, and left out of the request.
+const fromRead = z
+	.json()
+	.optional()
+	.describe("From the read. It can't be changed here, so it is not sent.");
 export const vitallyEndpointInputSchemas = {
 	'accounts.list': z.strictObject({
 		limit: z
@@ -2080,6 +2085,10 @@ export const vitallyEndpointInputSchemas = {
 		id: segment.describe('Vitally ID.'),
 		body: z
 			.strictObject({
+				id: fromRead,
+				createdAt: fromRead,
+				updatedAt: fromRead,
+				syncActive: fromRead,
 				name: z.string().min(1).optional(),
 				label: z.string().min(1).optional(),
 				writeMode: z
@@ -2094,6 +2103,10 @@ export const vitallyEndpointInputSchemas = {
 							label: z.string().min(1),
 							type: z.string().min(1).describe('Such as string.'),
 							model: z.literal('CustomObject').optional(),
+							id: fromRead,
+							createdAt: fromRead,
+							path: fromRead,
+							options: fromRead,
 						}),
 					)
 					.optional(),

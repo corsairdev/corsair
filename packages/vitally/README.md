@@ -12,7 +12,7 @@ pnpm add @corsair-dev/vitally
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `accounts.create` | `vitally.api.accounts.create` | `write` | Add an account. Look for the externalId with accounts.get first, because Vitally doesn't say what happens when it exists. The workspace's playbooks can react, for example with an email. |
+| `accounts.create` | `vitally.api.accounts.create` | `write` | Add an account. If the externalId exists, Vitally may change that record instead. Upper and lower case count as the same, so look for it with accounts.get first. The workspace's playbooks can react, for example with an email. |
 | `accounts.get` | `vitally.api.accounts.get` | `read` | Get one account. |
 | `accounts.getHealthScores` | `vitally.api.accounts.getHealthScores` | `read` | Get what the health score of an account is made of. |
 | `accounts.list` | `vitally.api.accounts.list` | `read` | List accounts, newest change first. Churned ones are left out unless you ask for them. |
@@ -22,7 +22,7 @@ pnpm add @corsair-dev/vitally
 | `admins.get` | `vitally.api.admins.get` | `read` | Get one team member. |
 | `admins.list` | `vitally.api.admins.list` | `read` | List your team members, which Vitally calls admins. |
 | `admins.search` | `vitally.api.admins.search` | `read` | Find a team member by email. |
-| `conversations.create` | `vitally.api.conversations.create` | `write` | Save a conversation that took place somewhere else. It sends nothing to anyone. |
+| `conversations.create` | `vitally.api.conversations.create` | `write` | Save a conversation that took place somewhere else. It sends nothing to anyone. If the externalId exists, Vitally may change that conversation instead. Upper and lower case count as the same. |
 | `conversations.get` | `vitally.api.conversations.get` | `read` | Get one conversation with its messages. |
 | `conversations.list` | `vitally.api.conversations.list` | `read` | List conversations, without their messages, newest change first. |
 | `conversations.listByAccount` | `vitally.api.conversations.listByAccount` | `read` | List the conversations of one account, without their messages. |
@@ -31,7 +31,7 @@ pnpm add @corsair-dev/vitally
 | `conversations.update` | `vitally.api.conversations.update` | `write` | Change a saved conversation or add messages to it. A message with an externalId that is there is changed. It sends nothing. |
 | `customFields.list` | `vitally.api.customFields.list` | `read` | List the traits of one kind of record. path is the name to use in traits. |
 | `customObjectRecords.archive` | `vitally.api.customObjectRecords.archive` | `destructive` | Archive a record of a custom object. customObjectRecords.unarchive brings it back. |
-| `customObjectRecords.create` | `vitally.api.customObjectRecords.create` | `write` | Add a record of a custom object for an account, an organization or both. |
+| `customObjectRecords.create` | `vitally.api.customObjectRecords.create` | `write` | Add a record of a custom object for an account, an organization or both. If the externalId exists, Vitally may change that record instead. Upper and lower case count as the same. |
 | `customObjectRecords.linkAccount` | `vitally.api.customObjectRecords.linkAccount` | `write` | Link a record of a custom object to an account. created is false when it was linked already. |
 | `customObjectRecords.linkOrganization` | `vitally.api.customObjectRecords.linkOrganization` | `write` | Link a record of a custom object to an organization. created is false when it was linked already. |
 | `customObjectRecords.list` | `vitally.api.customObjectRecords.list` | `read` | List the records of a custom object. |
@@ -56,7 +56,7 @@ pnpm add @corsair-dev/vitally
 | `meetings.removeParticipant` | `vitally.api.meetings.removeParticipant` | `destructive` | Take a participant off a meeting. |
 | `meetings.save` | `vitally.api.meetings.save` | `destructive` | Add a meeting that took place or will. It invites nobody. If the externalId exists, that meeting is changed instead. |
 | `meetings.update` | `vitally.api.meetings.update` | `write` | Change a meeting that is not archived. |
-| `messages.create` | `vitally.api.messages.create` | `write` | Save a message in a conversation. It is not sent. |
+| `messages.create` | `vitally.api.messages.create` | `write` | Save a message in a conversation. It is not sent. If the externalId exists, Vitally may change that message instead. Upper and lower case count as the same. |
 | `messages.get` | `vitally.api.messages.get` | `read` | Get one message of a conversation. |
 | `messages.remove` | `vitally.api.messages.remove` | `destructive` | Delete a message. |
 | `notes.create` | `vitally.api.notes.create` | `write` | Add a note to an account or organization. Your team sees it. |
@@ -76,7 +76,7 @@ pnpm add @corsair-dev/vitally
 | `npsResponses.remove` | `vitally.api.npsResponses.remove` | `destructive` | Delete an NPS answer. |
 | `npsResponses.save` | `vitally.api.npsResponses.save` | `destructive` | Record an NPS answer under your own externalId. If one with that ID exists, it is changed. |
 | `npsResponses.update` | `vitally.api.npsResponses.update` | `destructive` | Change an NPS answer. It changes your NPS score. |
-| `organizations.create` | `vitally.api.organizations.create` | `write` | Add an organization. Look for the externalId with organizations.get first, because Vitally doesn't say what happens when it exists. The workspace's playbooks can react, for example with an email. |
+| `organizations.create` | `vitally.api.organizations.create` | `write` | Add an organization. If the externalId exists, Vitally may change that record instead. Upper and lower case count as the same, so look for it with organizations.get first. The workspace's playbooks can react, for example with an email. |
 | `organizations.get` | `vitally.api.organizations.get` | `read` | Get one organization. |
 | `organizations.list` | `vitally.api.organizations.list` | `read` | List organizations, newest change first. |
 | `organizations.remove` | `vitally.api.organizations.remove` | `destructive` | Delete an organization for good, with the notes, tasks, meetings and conversations that belong only to it. |
@@ -112,7 +112,7 @@ pnpm add @corsair-dev/vitally
 | `transcripts.list` | `vitally.api.transcripts.list` | `read` | List meeting transcripts, newest change first. |
 | `transcripts.setByMeeting` | `vitally.api.transcripts.setByMeeting` | `destructive` | Set the transcript of a meeting. It replaces the one that is there. |
 | `transcripts.upload` | `vitally.api.transcripts.upload` | `destructive` | Find a meeting and save its transcript, in place of the one this API saved before. It fails with 409 when several meetings fit. Then use meetings.find and send meetingId. |
-| `users.create` | `vitally.api.users.create` | `write` | Add a user of a customer. Look for them with users.search first, because Vitally doesn't say what happens when the externalId exists. The workspace's playbooks can react, for example with an email. |
+| `users.create` | `vitally.api.users.create` | `write` | Add a user of a customer. If the externalId exists, Vitally may change that user instead. Upper and lower case count as the same, so look for them with users.search first. The workspace's playbooks can react, for example with an email. |
 | `users.get` | `vitally.api.users.get` | `read` | Get one user. |
 | `users.list` | `vitally.api.users.list` | `read` | List the users of your customers, newest change first. Users without a tracked account or organization are left out. |
 | `users.listByAccount` | `vitally.api.users.listByAccount` | `read` | List the users of one account. |
