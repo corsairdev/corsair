@@ -169,6 +169,7 @@ export const BaseProviders = [
 	'bird',
 	'bitbucket',
 	'bitly',
+	'bitrix24',
 	'bitwarden',
 	'blackbaud',
 	'blackforestlabs',
@@ -270,6 +271,7 @@ export const BaseProviders = [
 	'chargebee',
 	'chartmogul',
 	'chaser',
+	'chatbase',
 	'chatbotkit',
 	'chatfai',
 	'chatwoot',
@@ -314,6 +316,7 @@ export const BaseProviders = [
 	'cloudsmith',
 	'cloudtalk',
 	'clover',
+	'cloze',
 	'coassemble',
 	'coda',
 	'codacy',
@@ -436,6 +439,7 @@ export const BaseProviders = [
 	'diffbot',
 	'dify',
 	'digicert',
+	'digistore24',
 	'digitalocean',
 	'digits',
 	'discord',
@@ -468,6 +472,7 @@ export const BaseProviders = [
 	'donately',
 	'doppler',
 	'dopplermarketingautomation',
+	'dotdigital',
 	'dovetail',
 	'draftable',
 	'drata',
@@ -539,6 +544,7 @@ export const BaseProviders = [
 	'expensify',
 	'expo',
 	'extractaai',
+	'eztexting',
 	'facebook',
 	'facebookleadads',
 	'faceup',
@@ -550,6 +556,7 @@ export const BaseProviders = [
 	'fastly',
 	'fathom',
 	'fathomai',
+	'fattureincloud',
 	'favro',
 	'feedbin',
 	'feathery',
@@ -558,6 +565,7 @@ export const BaseProviders = [
 	'fiberai',
 	'fibery',
 	'fidel',
+	'fieldpulse',
 	'figma',
 	'filescom',
 	'filevine',
@@ -604,6 +612,7 @@ export const BaseProviders = [
 	'formstackdocuments',
 	'fortnox',
 	'foursquare',
+	'fourthwall',
 	'frameio',
 	'fraudlabspro',
 	'fred',
@@ -618,6 +627,7 @@ export const BaseProviders = [
 	'fullstory',
 	'fundable',
 	'fundmomentum',
+	'fundraiseup',
 	'fuseai',
 	'gagelist',
 	'gamma',
@@ -633,6 +643,7 @@ export const BaseProviders = [
 	'geoapify',
 	'geocodio',
 	'geokeo',
+	'getaccept',
 	'getdpd',
 	'getleadsio',
 	'getprospect',
@@ -729,6 +740,7 @@ export const BaseProviders = [
 	'headout',
 	'healthchecks',
 	'heap',
+	'heartbeat',
 	'helicone',
 	'helixdb',
 	'helpdesk',
@@ -740,11 +752,15 @@ export const BaseProviders = [
 	'aiven',
 	'bitrise',
 	'confluent',
+	'krisp',
 	'manus',
 	'meraki',
+	'ontraport',
 	'ovhcloud',
+	'samcart',
 	'signoz',
 	'strapi',
+	'systemeio',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -908,6 +924,7 @@ export const BaseProviders = [
 	'leadocean',
 	'leadsforge',
 	'leapsome',
+	'learnworlds',
 	'leewou',
 	'leexi',
 	'leiga',
@@ -1300,6 +1317,7 @@ export const BaseProviders = [
 	'rapid7',
 	'rawg',
 	'razorpay',
+	'rdstation',
 	'readai',
 	'readwise',
 	'realphonevalidation',
@@ -1555,6 +1573,7 @@ export const BaseProviders = [
 	'teamcity',
 	'teamleader',
 	'teamtailor',
+	'teamup',
 	'teamviewer',
 	'telnyx',
 	'teltel',
@@ -1608,6 +1627,7 @@ export const BaseProviders = [
 	'toggl',
 	'tokenmetrics',
 	'toneden',
+	'toodledo',
 	'tpscheck',
 	'trackingmore',
 	'trakt',
@@ -1677,6 +1697,7 @@ export const BaseProviders = [
 	'verifiemail',
 	'veriphone',
 	'vestaboard',
+	'videoask',
 	'vidyard',
 	'vimeo',
 	'vincere',
@@ -1752,6 +1773,7 @@ export const BaseProviders = [
 	'youcom',
 	'youtrack',
 	'youtube',
+	'zeffy',
 	'zendesk',
 	'zendesksell',
 	'zenefits',
@@ -1954,6 +1976,7 @@ export const ProviderDisplayNames = {
 	bird: 'Bird',
 	bitbucket: 'Bitbucket',
 	bitly: 'Bitly',
+	bitrix24: 'Bitrix24',
 	bitwarden: 'Bitwarden',
 	blackbaud: 'Blackbaud',
 	blackforestlabs: 'Black Forest Labs',
@@ -2055,6 +2078,7 @@ export const ProviderDisplayNames = {
 	chargebee: 'Chargebee',
 	chartmogul: 'ChartMogul',
 	chaser: 'Chaser',
+	chatbase: 'Chatbase',
 	chatbotkit: 'ChatBotKit',
 	chatfai: 'ChatFAI',
 	chatwoot: 'Chatwoot',
@@ -2099,6 +2123,7 @@ export const ProviderDisplayNames = {
 	cloudsmith: 'Cloudsmith',
 	cloudtalk: 'CloudTalk',
 	clover: 'Clover',
+	cloze: 'Cloze',
 	coassemble: 'Coassemble',
 	coda: 'Coda',
 	codacy: 'Codacy',
@@ -2221,6 +2246,7 @@ export const ProviderDisplayNames = {
 	diffbot: 'Diffbot',
 	dify: 'Dify',
 	digicert: 'DigiCert',
+	digistore24: 'Digistore24',
 	digitalocean: 'DigitalOcean',
 	digits: 'Digits',
 	discord: 'Discord',
@@ -2253,6 +2279,7 @@ export const ProviderDisplayNames = {
 	donately: 'Donately',
 	doppler: 'Doppler',
 	dopplermarketingautomation: 'Doppler Marketing Automation',
+	dotdigital: 'Dotdigital',
 	dovetail: 'Dovetail',
 	draftable: 'Draftable',
 	drata: 'Drata',
@@ -2324,6 +2351,7 @@ export const ProviderDisplayNames = {
 	expensify: 'Expensify',
 	expo: 'Expo',
 	extractaai: 'Extracta.ai',
+	eztexting: 'EZ Texting',
 	facebook: 'Facebook',
 	facebookleadads: 'Facebook Lead Ads',
 	faceup: 'Faceup',
@@ -2335,6 +2363,7 @@ export const ProviderDisplayNames = {
 	fastly: 'Fastly',
 	fathom: 'Fathom',
 	fathomai: 'Fathom AI Notetaker',
+	fattureincloud: 'Fatture in Cloud',
 	favro: 'Favro',
 	feedbin: 'Feedbin',
 	feathery: 'Feathery',
@@ -2343,6 +2372,7 @@ export const ProviderDisplayNames = {
 	fiberai: 'Fiber AI',
 	fibery: 'Fibery',
 	fidel: 'Fidel',
+	fieldpulse: 'FieldPulse',
 	figma: 'Figma',
 	filescom: 'Files.com',
 	filevine: 'Filevine',
@@ -2389,6 +2419,7 @@ export const ProviderDisplayNames = {
 	formstackdocuments: 'Formstack Documents',
 	fortnox: 'Fortnox',
 	foursquare: 'Foursquare',
+	fourthwall: 'Fourthwall',
 	frameio: 'Frame.io',
 	fraudlabspro: 'FraudLabs Pro',
 	fred: 'FRED',
@@ -2403,6 +2434,7 @@ export const ProviderDisplayNames = {
 	fullstory: 'Fullstory',
 	fundable: 'Fundable',
 	fundmomentum: 'Fund Momentum',
+	fundraiseup: 'Fundraise Up',
 	fuseai: 'Fuse AI',
 	gagelist: 'Gagelist',
 	gamma: 'Gamma',
@@ -2418,6 +2450,7 @@ export const ProviderDisplayNames = {
 	geoapify: 'Geoapify',
 	geocodio: 'Geocodio',
 	geokeo: 'Geokeo',
+	getaccept: 'GetAccept',
 	getdpd: 'DPD',
 	getleadsio: 'GetLeads.io',
 	getprospect: 'GetProspect',
@@ -2514,6 +2547,7 @@ export const ProviderDisplayNames = {
 	headout: 'Headout',
 	healthchecks: 'Healthchecks.io',
 	heap: 'Heap',
+	heartbeat: 'Heartbeat',
 	helicone: 'Helicone',
 	helixdb: 'HelixDB',
 	helpdesk: 'HelpDesk',
@@ -2525,11 +2559,15 @@ export const ProviderDisplayNames = {
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
+	krisp: 'Krisp',
 	manus: 'Manus',
 	meraki: 'Cisco Meraki',
+	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
+	samcart: 'SamCart',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
+	systemeio: 'systeme.io',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -2693,6 +2731,7 @@ export const ProviderDisplayNames = {
 	leadocean: 'LeadOcean',
 	leadsforge: 'LeadsForge',
 	leapsome: 'Leapsome',
+	learnworlds: 'LearnWorlds',
 	leewou: 'Leewou',
 	leexi: 'Leexi',
 	leiga: 'Leiga',
@@ -3085,6 +3124,7 @@ export const ProviderDisplayNames = {
 	rapid7: 'Rapid7',
 	rawg: 'RAWG',
 	razorpay: 'Razorpay',
+	rdstation: 'RD Station Marketing',
 	readai: 'Read AI',
 	readwise: 'Readwise',
 	realphonevalidation: 'RealPhoneValidation',
@@ -3340,6 +3380,7 @@ export const ProviderDisplayNames = {
 	teamcity: 'TeamCity',
 	teamleader: 'Teamleader Focus',
 	teamtailor: 'Teamtailor',
+	teamup: 'TeamUp',
 	teamviewer: 'TeamViewer',
 	telnyx: 'Telnyx',
 	teltel: 'TelTEL',
@@ -3393,6 +3434,7 @@ export const ProviderDisplayNames = {
 	toggl: 'Toggl',
 	tokenmetrics: 'Token Metrics',
 	toneden: 'ToneDen',
+	toodledo: 'Toodledo',
 	tpscheck: 'TPSCheck',
 	trackingmore: 'TrackingMore',
 	trakt: 'Trakt',
@@ -3462,6 +3504,7 @@ export const ProviderDisplayNames = {
 	verifiemail: 'VerifiEmail',
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
+	videoask: 'VideoAsk',
 	vidyard: 'Vidyard',
 	vimeo: 'Vimeo',
 	vincere: 'Vincere',
@@ -3537,6 +3580,7 @@ export const ProviderDisplayNames = {
 	youcom: 'You.com',
 	youtrack: 'YouTrack',
 	youtube: 'YouTube',
+	zeffy: 'Zeffy',
 	zendesk: 'Zendesk',
 	zendesksell: 'Zendesk Sell',
 	zenefits: 'TriNet HR Platform',
@@ -3746,6 +3790,7 @@ export type AllProviders =
 	| 'bird'
 	| 'bitbucket'
 	| 'bitly'
+	| 'bitrix24'
 	| 'bitwarden'
 	| 'blackbaud'
 	| 'blackforestlabs'
@@ -3847,6 +3892,7 @@ export type AllProviders =
 	| 'chargebee'
 	| 'chartmogul'
 	| 'chaser'
+	| 'chatbase'
 	| 'chatbotkit'
 	| 'chatfai'
 	| 'chatwoot'
@@ -3891,6 +3937,7 @@ export type AllProviders =
 	| 'cloudsmith'
 	| 'cloudtalk'
 	| 'clover'
+	| 'cloze'
 	| 'coassemble'
 	| 'coda'
 	| 'codacy'
@@ -4013,6 +4060,7 @@ export type AllProviders =
 	| 'diffbot'
 	| 'dify'
 	| 'digicert'
+	| 'digistore24'
 	| 'digitalocean'
 	| 'digits'
 	| 'discord'
@@ -4045,6 +4093,7 @@ export type AllProviders =
 	| 'donately'
 	| 'doppler'
 	| 'dopplermarketingautomation'
+	| 'dotdigital'
 	| 'dovetail'
 	| 'draftable'
 	| 'drata'
@@ -4116,6 +4165,7 @@ export type AllProviders =
 	| 'expensify'
 	| 'expo'
 	| 'extractaai'
+	| 'eztexting'
 	| 'facebook'
 	| 'facebookleadads'
 	| 'faceup'
@@ -4127,6 +4177,7 @@ export type AllProviders =
 	| 'fastly'
 	| 'fathom'
 	| 'fathomai'
+	| 'fattureincloud'
 	| 'favro'
 	| 'feedbin'
 	| 'feathery'
@@ -4135,6 +4186,7 @@ export type AllProviders =
 	| 'fiberai'
 	| 'fibery'
 	| 'fidel'
+	| 'fieldpulse'
 	| 'figma'
 	| 'filescom'
 	| 'filevine'
@@ -4181,6 +4233,7 @@ export type AllProviders =
 	| 'formstackdocuments'
 	| 'fortnox'
 	| 'foursquare'
+	| 'fourthwall'
 	| 'frameio'
 	| 'fraudlabspro'
 	| 'fred'
@@ -4195,6 +4248,7 @@ export type AllProviders =
 	| 'fullstory'
 	| 'fundable'
 	| 'fundmomentum'
+	| 'fundraiseup'
 	| 'fuseai'
 	| 'gagelist'
 	| 'gamma'
@@ -4210,6 +4264,7 @@ export type AllProviders =
 	| 'geoapify'
 	| 'geocodio'
 	| 'geokeo'
+	| 'getaccept'
 	| 'getdpd'
 	| 'getleadsio'
 	| 'getprospect'
@@ -4306,6 +4361,7 @@ export type AllProviders =
 	| 'headout'
 	| 'healthchecks'
 	| 'heap'
+	| 'heartbeat'
 	| 'helicone'
 	| 'helixdb'
 	| 'helpdesk'
@@ -4317,11 +4373,15 @@ export type AllProviders =
 	| 'aiven'
 	| 'bitrise'
 	| 'confluent'
+	| 'krisp'
 	| 'manus'
 	| 'meraki'
+	| 'ontraport'
 	| 'ovhcloud'
+	| 'samcart'
 	| 'signoz'
 	| 'strapi'
+	| 'systemeio'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'
@@ -4485,6 +4545,7 @@ export type AllProviders =
 	| 'leadocean'
 	| 'leadsforge'
 	| 'leapsome'
+	| 'learnworlds'
 	| 'leewou'
 	| 'leexi'
 	| 'leiga'
@@ -4877,6 +4938,7 @@ export type AllProviders =
 	| 'rapid7'
 	| 'rawg'
 	| 'razorpay'
+	| 'rdstation'
 	| 'readai'
 	| 'readwise'
 	| 'realphonevalidation'
@@ -5132,6 +5194,7 @@ export type AllProviders =
 	| 'teamcity'
 	| 'teamleader'
 	| 'teamtailor'
+	| 'teamup'
 	| 'teamviewer'
 	| 'telnyx'
 	| 'teltel'
@@ -5185,6 +5248,7 @@ export type AllProviders =
 	| 'toggl'
 	| 'tokenmetrics'
 	| 'toneden'
+	| 'toodledo'
 	| 'tpscheck'
 	| 'trackingmore'
 	| 'trakt'
@@ -5254,6 +5318,7 @@ export type AllProviders =
 	| 'verifiemail'
 	| 'veriphone'
 	| 'vestaboard'
+	| 'videoask'
 	| 'vidyard'
 	| 'vimeo'
 	| 'vincere'
@@ -5329,6 +5394,7 @@ export type AllProviders =
 	| 'youcom'
 	| 'youtrack'
 	| 'youtube'
+	| 'zeffy'
 	| 'zendesk'
 	| 'zendesksell'
 	| 'zenefits'

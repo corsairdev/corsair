@@ -120,7 +120,8 @@ async function save(target: string, method: 'POST' | 'PUT') {
 	// Read again: it may have been edited while the post was sent.
 	const { version, updatedAt } = saved;
 	const now = matter.read(file, { engines });
-	const sameDate = String(now.data.updatedAt) === String(data.updatedAt);
+	const sameDate =
+		JSON.stringify(now.data.updatedAt) === JSON.stringify(data.updatedAt);
 	fs.writeFileSync(
 		file,
 		matter.stringify(now, { version, ...(sameDate && { updatedAt }) }),
