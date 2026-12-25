@@ -127,7 +127,6 @@ export const endpoints = {
 		getMapping: operation('calls.getMapping'),
 		getSchema: operation('calls.getSchema'),
 		update: operation('calls.update'),
-		updateAndTrigger: operation('calls.updateAndTrigger'),
 		addComment: operation('calls.addComment'),
 		updateComment: operation('calls.updateComment'),
 		removeComment: operation('calls.removeComment'),

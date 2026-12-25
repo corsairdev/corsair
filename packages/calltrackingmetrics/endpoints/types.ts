@@ -28,9 +28,24 @@ const minutes = z
 	.regex(/^\d{1,4}$/)
 	.refine((v) => Number(v) <= 1440, 'Use minutes after midnight, up to 1440')
 	.describe('Minutes after midnight, such as 540 for 9:00.');
+// Replies hide keys in an address with ***. Saved back, that would replace the working address.
+const masked = (value: string) => {
+	try {
+		const url = new URL(value);
+		return [url.password, ...url.searchParams.values()].some(
+			(part) => decodeURIComponent(part) === '***',
+		);
+	} catch {
+		return false;
+	}
+};
 const webAddress = z
 	.string()
-	.regex(/^https?:\/\/[^\s/]+/, 'Use a whole web address');
+	.regex(/^https?:\/\/[^\s/]+/, 'Use a whole web address')
+	.refine(
+		(value) => !masked(value),
+		'A reply hid part of this address. Send the full one',
+	);
 const filled = z
 	.record(z.string().min(1), z.json())
 	.refine((v) => Object.keys(v).length > 0, 'Send at least one field');
@@ -201,8 +216,11 @@ export const calltrackingmetricsEndpointInputSchemas = {
 				exclusion_rules: z
 					.array(
 						z.strictObject({
-							field: z.string().min(1),
-							match: z.string().min(1),
+							id: identifier
+								.optional()
+								.describe('From trackingScript.getSettings, to keep a rule.'),
+							field: z.string().min(1).optional(),
+							match: z.string().min(1).optional(),
 							rule: z.string().min(1).describe('Such as contains.'),
 						}),
 					)
@@ -237,10 +255,12 @@ export const calltrackingmetricsEndpointInputSchemas = {
 			name: z.string().min(1),
 			tracking_numbers: z
 				.array(z.string().min(1))
+				.min(1)
 				.optional()
 				.describe('Phone numbers or TPN IDs.'),
 			users: z
 				.array(z.string().min(1))
+				.min(1)
 				.optional()
 				.describe('Email addresses or USR IDs.'),
 		}),
@@ -255,10 +275,12 @@ export const calltrackingmetricsEndpointInputSchemas = {
 				name: z.string().min(1).optional(),
 				tracking_numbers: z
 					.array(z.string().min(1))
+					.min(1)
 					.optional()
 					.describe('Phone numbers or TPN IDs.'),
 				users: z
 					.array(z.string().min(1))
+					.min(1)
 					.optional()
 					.describe('Email addresses or USR IDs.'),
 			})
@@ -316,15 +338,35 @@ export const calltrackingmetricsEndpointInputSchemas = {
 		account_id: segment
 			.optional()
 			.describe('Account to use. Leave it out for the account you connected.'),
-		start_time: z.number().int().min(0).describe('Unix time in seconds.'),
-		end_time: z.number().int().min(0).describe('Unix time in seconds.'),
+		start_time: z
+			.number()
+			.int()
+			.min(0)
+			.max(9999999999)
+			.describe('Unix time in seconds.'),
+		end_time: z
+			.number()
+			.int()
+			.min(0)
+			.max(9999999999)
+			.describe('Unix time in seconds.'),
 	}),
 	'agents.listEvents': z.strictObject({
 		account_id: segment
 			.optional()
 			.describe('Account to use. Leave it out for the account you connected.'),
-		start_time: z.number().int().min(0).describe('Unix time in seconds.'),
-		end_time: z.number().int().min(0).describe('Unix time in seconds.'),
+		start_time: z
+			.number()
+			.int()
+			.min(0)
+			.max(9999999999)
+			.describe('Unix time in seconds.'),
+		end_time: z
+			.number()
+			.int()
+			.min(0)
+			.max(9999999999)
+			.describe('Unix time in seconds.'),
 	}),
 	'agents.assignCall': z.strictObject({
 		account_id: segment
@@ -607,27 +649,6 @@ export const calltrackingmetricsEndpointInputSchemas = {
 			.describe('Account to use. Leave it out for the account you connected.'),
 	}),
 	'calls.update': z.strictObject({
-		account_id: segment
-			.optional()
-			.describe('Account to use. Leave it out for the account you connected.'),
-		call_id: segment.describe('ID of the call, text, chat or form.'),
-		body: z
-			.strictObject({
-				name: z.string().min(1).optional(),
-				email: z.string().min(1).optional(),
-				alternative_number: phone.optional(),
-				street: z.string().min(1).optional(),
-				city: z.string().min(1).optional(),
-				state: z.string().min(1).optional(),
-				country: z.string().min(1).optional(),
-				postal_code: z.string().min(1).optional(),
-				custom_fields: filled
-					.optional()
-					.describe('API names and values, as customFields.list returns them.'),
-			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
-	}),
-	'calls.updateAndTrigger': z.strictObject({
 		account_id: segment
 			.optional()
 			.describe('Account to use. Leave it out for the account you connected.'),
@@ -1385,19 +1406,32 @@ export const calltrackingmetricsEndpointInputSchemas = {
 			.optional()
 			.describe('Account to use. Leave it out for the account you connected.'),
 		dialer_id: segment,
-		body: z.strictObject({
-			dialer_mode: z.enum(['progressive', 'predictive']),
-			name: z.string().min(1),
-			description: z.string().min(1).optional(),
-			min_required_agents: z
-				.number()
-				.int()
-				.min(1)
-				.optional()
-				.describe('Page number, from 1.'),
-			call_queue_id: identifier.optional(),
-			contact_list_id: identifier.optional().describe('Contact list to add.'),
-		}),
+		body: z
+			.strictObject({
+				dialer_mode: z.enum(['progressive', 'predictive']),
+				name: z.string().min(1),
+				description: z.string().min(1).optional(),
+				I_Accept_Outbound_Call_and_Text_Compliance: z
+					.literal(true)
+					.optional()
+					.describe(
+						'Needed with contact_list_id. true confirms that these calls follow the law. Ask the user first.',
+					),
+				min_required_agents: z
+					.number()
+					.int()
+					.min(1)
+					.optional()
+					.describe('Agents who must be online.'),
+				call_queue_id: identifier.optional(),
+				contact_list_id: identifier.optional().describe('Contact list to add.'),
+			})
+			.refine(
+				(v) =>
+					v.contact_list_id === undefined ||
+					v.I_Accept_Outbound_Call_and_Text_Compliance === true,
+				'contact_list_id needs I_Accept_Outbound_Call_and_Text_Compliance',
+			),
 	}),
 	'dialers.start': z.strictObject({
 		account_id: segment
@@ -1608,8 +1642,11 @@ export const calltrackingmetricsEndpointInputSchemas = {
 				.int()
 				.min(1)
 				.optional()
-				.describe('Page number, from 1.'),
-			input_verify: z.boolean().optional(),
+				.describe('How many times to ask again.'),
+			input_verify: z
+				.boolean()
+				.optional()
+				.describe('true asks the caller to confirm what they typed.'),
 			default_route_to: z
 				.enum(['hangup', 'receiving_number', 'voice_menu'])
 				.optional(),
@@ -1639,7 +1676,7 @@ export const calltrackingmetricsEndpointInputSchemas = {
 				.int()
 				.min(1)
 				.optional()
-				.describe('Page number, from 1.'),
+				.describe('How many times to ask again.'),
 			input_verify: z.boolean().optional(),
 			default_route_to: z
 				.enum(['hangup', 'receiving_number', 'voice_menu'])
@@ -1776,7 +1813,7 @@ export const calltrackingmetricsEndpointInputSchemas = {
 			.describe('Account to use. Leave it out for the account you connected.'),
 		body: z.strictObject({
 			phone_number: phone.describe('From numbers.search.'),
-			test: z.boolean().optional(),
+			test: z.literal(true).optional(),
 		}),
 	}),
 	'numbers.buyByAreaCode': z.strictObject({
@@ -1785,7 +1822,7 @@ export const calltrackingmetricsEndpointInputSchemas = {
 			.describe('Account to use. Leave it out for the account you connected.'),
 		body: z.strictObject({
 			area_code: z.string().min(1),
-			test: z.boolean().optional(),
+			test: z.literal(true).optional(),
 			carrier: z.string().min(1).optional(),
 		}),
 	}),
@@ -1867,7 +1904,9 @@ export const calltrackingmetricsEndpointInputSchemas = {
 							.int()
 							.min(1)
 							.optional()
-							.describe('Page number, from 1.'),
+							.describe(
+								'Seconds the agent rings before user_default_action_label takes over, such as 25.',
+							),
 					}),
 				]),
 			})
@@ -2627,7 +2666,7 @@ export const calltrackingmetricsEndpointInputSchemas = {
 						local_cost_per_number_in_cents: z.number().nullable().optional(),
 						tollfree_cost_per_number_in_cents: z.number().nullable().optional(),
 						cost_per_text_in_cents: z.number().nullable().optional(),
-						accounts: z.array(identifier).optional(),
+						accounts: z.array(identifier).min(1).optional(),
 					})
 					.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 			})
@@ -3011,6 +3050,7 @@ export const calltrackingmetricsEndpointInputSchemas = {
 											match_join: z.enum(['or', 'and']).optional(),
 										}),
 									)
+									.min(1)
 									.optional(),
 								route_dest_type: z.string().optional(),
 								route_dest_id: z.string().optional(),
@@ -3055,6 +3095,7 @@ export const calltrackingmetricsEndpointInputSchemas = {
 											match_join: z.enum(['or', 'and']).optional(),
 										}),
 									)
+									.min(1)
 									.optional(),
 								route_dest_type: z.string().optional(),
 								route_dest_id: z.string().optional(),
@@ -3550,68 +3591,11 @@ export const calltrackingmetricsEndpointInputSchemas = {
 						after_hours_action_id: z.string().optional(),
 						after_hours_action_type: z.string().optional(),
 						items: z
-							.array(
-								z.strictObject({
-									id: z.string().optional(),
-									keypress: z
-										.string()
-										.min(1)
-										.optional()
-										.describe('Key the caller presses. Use each key once.'),
-									default_action: z
-										.enum(['0', '1'])
-										.optional()
-										.describe('1 for what happens without a key.'),
-									voice_action_type: z
-										.enum([
-											'call_agent',
-											'dial',
-											'call_queue',
-											'conditional_router',
-											'dialer',
-											'geo',
-											'menu',
-											'message',
-											'sms',
-											'collect_input',
-											'fire_pixel',
-											'hangup',
-											'configured',
-											'conference',
-											'do_not_call',
-										])
-										.optional(),
-									play_message: z
-										.string()
-										.optional()
-										.describe(
-											'Spoken to the caller. Starts with say: or play:.',
-										),
-									whisper_message: z
-										.string()
-										.optional()
-										.describe('Spoken to the agent.'),
-									physical_phone_number_id: z
-										.string()
-										.optional()
-										.describe('Receiving number, for dial.'),
-									dial_number_id: identifier
-										.optional()
-										.describe('Receiving number, RPN ID.'),
-									call_agent_id: identifier.optional(),
-									call_queue_id: identifier.optional(),
-									dialer_id: identifier.optional(),
-									geo_config_id: identifier.optional().describe('Geo router.'),
-									next_voice_menu_id: identifier.optional(),
-									play_beep: z.enum(['0', '1']).optional(),
-									recording: z.enum(['0', '1']).optional(),
-									timer: z.string().min(1).optional().describe('Seconds.'),
-									transcribe: z.enum(['0', '1']).optional(),
-									tag_id: z.string().optional().describe('Tag for the call.'),
-									assign_agent_id: z.string().optional(),
-								}),
-							)
-							.optional(),
+							.array(z.looseObject({ id: identifier.nullish() }))
+							.optional()
+							.describe(
+								'Every choice as voiceMenus.get returns it, with your changes. A new one takes the fields of voiceMenuItems.create.',
+							),
 						tracking_numbers: z
 							.array(identifier)
 							.optional()
@@ -3961,7 +3945,7 @@ export const calltrackingmetricsEndpointInputSchemas = {
 				.int()
 				.min(1)
 				.optional()
-				.describe('Page number, from 1.'),
+				.describe('How many times to phone a person.'),
 			amd_timeout: z.number().optional(),
 			amd_speech_threshold: z.number().optional(),
 			amd_speech_end_threshold: z.number().optional(),
@@ -3994,7 +3978,7 @@ export const calltrackingmetricsEndpointInputSchemas = {
 					.int()
 					.min(1)
 					.optional()
-					.describe('Page number, from 1.'),
+					.describe('How many times to phone a person.'),
 				amd_timeout: z.number().optional(),
 				amd_speech_threshold: z.number().optional(),
 				amd_speech_end_threshold: z.number().optional(),
@@ -4245,10 +4229,10 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 				name: z.string().nullish(),
 				id: replyId.nullish(),
 				tracking_numbers: z.array(z.string().nullable()).nullish(),
-				tracking_sources: z.array(z.string().nullable()).nullish(),
-				schedules: z.array(z.string().nullable()).nullish(),
+				tracking_sources: z.array(z.json()).nullish(),
+				schedules: z.array(z.json()).nullish(),
 				users: z.array(z.string().nullable()).nullish(),
-				accounts: z.array(z.string().nullable()).nullish(),
+				accounts: z.array(z.json()).nullish(),
 				call_log_columns: z
 					.looseObject({
 						caller_edit_actions_column: z.boolean().nullish(),
@@ -4276,7 +4260,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 						caller_view_direction: z.boolean().nullish(),
 					})
 					.nullish(),
-				receiving_numbers: z.array(z.string().nullable()).nullish(),
+				receiving_numbers: z.array(z.json()).nullish(),
 			}),
 		),
 	}),
@@ -4284,10 +4268,10 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 		name: z.string().nullish(),
 		id: identifier,
 		tracking_numbers: z.array(z.string().nullable()).nullish(),
-		tracking_sources: z.array(z.string().nullable()).nullish(),
-		schedules: z.array(z.string().nullable()).nullish(),
+		tracking_sources: z.array(z.json()).nullish(),
+		schedules: z.array(z.json()).nullish(),
 		users: z.array(z.string().nullable()),
-		accounts: z.array(z.string().nullable()),
+		accounts: z.array(z.json()),
 		call_log_columns: z
 			.looseObject({
 				caller_edit_actions_column: z.boolean().nullish(),
@@ -4315,7 +4299,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 				caller_view_direction: z.boolean().nullish(),
 			})
 			.nullish(),
-		receiving_numbers: z.array(z.string().nullable()),
+		receiving_numbers: z.array(z.json()),
 	}),
 	'accessGroups.create': z.looseObject({
 		status: z.string(),
@@ -4324,10 +4308,10 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 				name: z.string().nullish(),
 				id: replyId.nullish(),
 				tracking_numbers: z.array(z.string().nullable()).nullish(),
-				tracking_sources: z.array(z.string().nullable()).nullish(),
-				schedules: z.array(z.string().nullable()).nullish(),
+				tracking_sources: z.array(z.json()).nullish(),
+				schedules: z.array(z.json()).nullish(),
 				users: z.array(z.string().nullable()).nullish(),
-				accounts: z.array(z.string().nullable()).nullish(),
+				accounts: z.array(z.json()).nullish(),
 				call_log_columns: z
 					.looseObject({
 						caller_edit_actions_column: z.boolean().nullish(),
@@ -4355,7 +4339,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 						caller_view_direction: z.boolean().nullish(),
 					})
 					.nullish(),
-				receiving_numbers: z.array(z.string().nullable()).nullish(),
+				receiving_numbers: z.array(z.json()).nullish(),
 			})
 			.nullish(),
 	}),
@@ -4366,10 +4350,10 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 				name: z.string().nullish(),
 				id: replyId.nullish(),
 				tracking_numbers: z.array(z.string().nullable()).nullish(),
-				tracking_sources: z.array(z.string().nullable()).nullish(),
-				schedules: z.array(z.string().nullable()).nullish(),
+				tracking_sources: z.array(z.json()).nullish(),
+				schedules: z.array(z.json()).nullish(),
 				users: z.array(z.string().nullable()).nullish(),
-				accounts: z.array(z.string().nullable()).nullish(),
+				accounts: z.array(z.json()).nullish(),
 				call_log_columns: z
 					.looseObject({
 						caller_edit_actions_column: z.boolean().nullish(),
@@ -4397,7 +4381,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 						caller_view_direction: z.boolean().nullish(),
 					})
 					.nullish(),
-				receiving_numbers: z.array(z.string().nullable()).nullish(),
+				receiving_numbers: z.array(z.json()).nullish(),
 			})
 			.nullish(),
 	}),
@@ -4408,10 +4392,10 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 				name: z.string().nullish(),
 				id: replyId.nullish(),
 				tracking_numbers: z.array(z.string().nullable()).nullish(),
-				tracking_sources: z.array(z.string().nullable()).nullish(),
-				schedules: z.array(z.string().nullable()).nullish(),
+				tracking_sources: z.array(z.json()).nullish(),
+				schedules: z.array(z.json()).nullish(),
 				users: z.array(z.string().nullable()).nullish(),
-				accounts: z.array(z.string().nullable()).nullish(),
+				accounts: z.array(z.json()).nullish(),
 				call_log_columns: z
 					.looseObject({
 						caller_edit_actions_column: z.boolean().nullish(),
@@ -4439,7 +4423,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 						caller_view_direction: z.boolean().nullish(),
 					})
 					.nullish(),
-				receiving_numbers: z.array(z.string().nullable()).nullish(),
+				receiving_numbers: z.array(z.json()).nullish(),
 			})
 			.nullish(),
 	}),
@@ -4448,7 +4432,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 	'agents.listByStatus': reply,
 	'agents.setStatus': done,
 	'agents.getUtilization': z.looseObject({
-		excluded_users: z.array(z.string().nullable()).nullish(),
+		excluded_users: z.array(z.json()).nullish(),
 		included_users: z
 			.array(z.union([z.number(), z.string()]).nullable())
 			.nullish(),
@@ -4546,7 +4530,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 						}),
 					)
 					.nullish(),
-				wrapup_time: z.array(z.string().nullable()).nullish(),
+				wrapup_time: z.array(z.json()).nullish(),
 				handle_time: z
 					.array(
 						z.looseObject({
@@ -4850,19 +4834,19 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 					.nullish(),
 				left_talk_time: z.union([z.number(), z.string()]).nullish(),
 				right_talk_time: z.union([z.number(), z.string()]).nullish(),
-				transfers: z.array(z.string().nullable()).nullish(),
+				transfers: z.array(z.json()).nullish(),
 				call_status: z.string().nullish(),
 				status: z.string().nullish(),
-				spotted: z.array(z.string().nullable()).nullish(),
+				spotted: z.array(z.json()).nullish(),
 				salesforce: z.record(z.string(), z.json()).nullish(),
 				audio: z.string().nullish(),
-				callbacks: z.array(z.string().nullable()).nullish(),
-				emails: z.array(z.string().nullable()).nullish(),
+				callbacks: z.array(z.json()).nullish(),
+				emails: z.array(z.json()).nullish(),
 				day: z.string().nullish(),
 				month: z.string().nullish(),
 				hour: z.string().nullish(),
 				ga: z.looseObject({ cid: z.string().nullish() }).nullish(),
-				tag_list: z.array(z.string().nullable()).nullish(),
+				tag_list: z.array(z.json()).nullish(),
 				notes: z.string().nullish(),
 				latitude: z.union([z.number(), z.string()]).nullish(),
 				longitude: z.union([z.number(), z.string()]).nullish(),
@@ -4989,19 +4973,19 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 					.nullish(),
 				left_talk_time: z.union([z.number(), z.string()]).nullish(),
 				right_talk_time: z.union([z.number(), z.string()]).nullish(),
-				transfers: z.array(z.string().nullable()).nullish(),
+				transfers: z.array(z.json()).nullish(),
 				call_status: z.string().nullish(),
 				status: z.string().nullish(),
-				spotted: z.array(z.string().nullable()).nullish(),
+				spotted: z.array(z.json()).nullish(),
 				salesforce: z.record(z.string(), z.json()).nullish(),
 				audio: z.string().nullish(),
-				callbacks: z.array(z.string().nullable()).nullish(),
-				emails: z.array(z.string().nullable()).nullish(),
+				callbacks: z.array(z.json()).nullish(),
+				emails: z.array(z.json()).nullish(),
 				day: z.string().nullish(),
 				month: z.string().nullish(),
 				hour: z.string().nullish(),
 				ga: z.looseObject({ cid: z.string().nullish() }).nullish(),
-				tag_list: z.array(z.string().nullable()).nullish(),
+				tag_list: z.array(z.json()).nullish(),
 				notes: z.string().nullish(),
 				latitude: z.union([z.number(), z.string()]).nullish(),
 				longitude: z.union([z.number(), z.string()]).nullish(),
@@ -5127,19 +5111,19 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 			.nullish(),
 		left_talk_time: z.union([z.number(), z.string()]).nullish(),
 		right_talk_time: z.union([z.number(), z.string()]).nullish(),
-		transfers: z.array(z.string().nullable()).nullish(),
+		transfers: z.array(z.json()).nullish(),
 		call_status: z.string().nullish(),
 		status: z.string().nullish(),
-		spotted: z.array(z.string().nullable()).nullish(),
+		spotted: z.array(z.json()).nullish(),
 		salesforce: z.record(z.string(), z.json()).nullish(),
 		audio: z.string().nullish(),
-		callbacks: z.array(z.string().nullable()).nullish(),
-		emails: z.array(z.string().nullable()).nullish(),
+		callbacks: z.array(z.json()).nullish(),
+		emails: z.array(z.json()).nullish(),
 		day: z.string().nullish(),
 		month: z.string().nullish(),
 		hour: z.string().nullish(),
 		ga: z.looseObject({ cid: z.string().nullish() }).nullish(),
-		tag_list: z.array(z.string().nullable()).nullish(),
+		tag_list: z.array(z.json()).nullish(),
 		notes: z.string().nullish(),
 		latitude: z.union([z.number(), z.string()]).nullish(),
 		longitude: z.union([z.number(), z.string()]).nullish(),
@@ -5196,7 +5180,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 						postal_code: z.string().nullish(),
 					})
 					.nullish(),
-				notes: z.array(z.string().nullable()).nullish(),
+				notes: z.array(z.json()).nullish(),
 				notes_prev_offset: z.union([z.number(), z.string()]).nullish(),
 				notes_next_offset: z.union([z.number(), z.string()]).nullish(),
 			})
@@ -5304,22 +5288,22 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 					.nullish(),
 				left_talk_time: z.union([z.number(), z.string()]).nullish(),
 				right_talk_time: z.union([z.number(), z.string()]).nullish(),
-				transfers: z.array(z.string().nullable()).nullish(),
+				transfers: z.array(z.json()).nullish(),
 				call_status: z.string().nullish(),
 				status: z.string().nullish(),
-				spotted: z.array(z.string().nullable()).nullish(),
+				spotted: z.array(z.json()).nullish(),
 				salesforce: z.record(z.string(), z.json()).nullish(),
 				custom_fields: z
 					.looseObject({ modelo: z.string().nullish() })
 					.nullish(),
 				audio: z.string().nullish(),
-				callbacks: z.array(z.string().nullable()).nullish(),
-				emails: z.array(z.string().nullable()).nullish(),
+				callbacks: z.array(z.json()).nullish(),
+				emails: z.array(z.json()).nullish(),
 				day: z.string().nullish(),
 				month: z.string().nullish(),
 				hour: z.string().nullish(),
 				ga: z.looseObject({ cid: z.string().nullish() }).nullish(),
-				tag_list: z.array(z.string().nullable()).nullish(),
+				tag_list: z.array(z.json()).nullish(),
 				notes: z.string().nullish(),
 				latitude: z.union([z.number(), z.string()]).nullish(),
 				longitude: z.union([z.number(), z.string()]).nullish(),
@@ -5376,159 +5360,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 								postal_code: z.string().nullish(),
 							})
 							.nullish(),
-						notes: z.array(z.string().nullable()).nullish(),
-						notes_prev_offset: z.union([z.number(), z.string()]).nullish(),
-						notes_next_offset: z.union([z.number(), z.string()]).nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'calls.updateAndTrigger': z.looseObject({
-		status: z.boolean(),
-		call: z
-			.looseObject({
-				id: replyId.nullish(),
-				sid: z.string().nullish(),
-				account_id: replyId.nullish(),
-				name: z.string().nullish(),
-				cnam: z.string().nullish(),
-				search: z.string().nullish(),
-				referrer: z.string().nullish(),
-				location: z.string().nullish(),
-				source: z.string().nullish(),
-				source_id: replyId.nullish(),
-				source_sid: z.string().nullish(),
-				tgid: z.union([z.number(), z.string()]).nullish(),
-				likelihood: z.json().nullish(),
-				duration: z.union([z.number(), z.string()]).nullish(),
-				direction: z.string().nullish(),
-				talk_time: z.union([z.number(), z.string()]).nullish(),
-				ring_time: z.union([z.number(), z.string()]).nullish(),
-				hold_time: z.union([z.number(), z.string()]).nullish(),
-				wait_time: z.union([z.number(), z.string()]).nullish(),
-				parent_id: z.json().nullish(),
-				email: z.string().nullish(),
-				street: z.string().nullish(),
-				city: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				called_at: z.string().nullish(),
-				unix_time: z.union([z.number(), z.string()]).nullish(),
-				tracking_number_id: replyId.nullish(),
-				tracking_number_sid: z.string().nullish(),
-				tracking_number: z.string().nullish(),
-				tracking_label: z.string().nullish(),
-				dial_status: z.string().nullish(),
-				is_new_caller: z.boolean().nullish(),
-				indexed_at: z.union([z.number(), z.string()]).nullish(),
-				inbound_rate_center: z
-					.looseObject({
-						country: z.string().nullish(),
-						prefix: z.string().nullish(),
-						tollfree: z.boolean().nullish(),
-					})
-					.nullish(),
-				billed_amount: z.union([z.number(), z.string()]).nullish(),
-				billed_at: z.string().nullish(),
-				caller_number_split: z.array(z.string().nullable()).nullish(),
-				contact_number: z.string().nullish(),
-				excluded: z.boolean().nullish(),
-				redacted: z.boolean().nullish(),
-				tracking_number_format: z.string().nullish(),
-				caller_number_format: z.string().nullish(),
-				alternative_number: z.string().nullish(),
-				caller_number_complete: z.string().nullish(),
-				caller_number_bare: z.string().nullish(),
-				tracking_number_bare: z.string().nullish(),
-				caller_number: z.string().nullish(),
-				visitor: z.boolean().nullish(),
-				call_path: z
-					.array(
-						z.looseObject({
-							route_name: z.string().nullish(),
-							route_id: replyId.nullish(),
-							route_type: z.string().nullish(),
-							started_at: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-				left_talk_time: z.union([z.number(), z.string()]).nullish(),
-				right_talk_time: z.union([z.number(), z.string()]).nullish(),
-				transfers: z.array(z.string().nullable()).nullish(),
-				call_status: z.string().nullish(),
-				status: z.string().nullish(),
-				spotted: z.array(z.string().nullable()).nullish(),
-				salesforce: z.record(z.string(), z.json()).nullish(),
-				custom_fields: z
-					.looseObject({ modelo: z.string().nullish() })
-					.nullish(),
-				audio: z.string().nullish(),
-				callbacks: z.array(z.string().nullable()).nullish(),
-				emails: z.array(z.string().nullable()).nullish(),
-				day: z.string().nullish(),
-				month: z.string().nullish(),
-				hour: z.string().nullish(),
-				ga: z.looseObject({ cid: z.string().nullish() }).nullish(),
-				tag_list: z.array(z.string().nullable()).nullish(),
-				notes: z.string().nullish(),
-				latitude: z.union([z.number(), z.string()]).nullish(),
-				longitude: z.union([z.number(), z.string()]).nullish(),
-				extended_lookup_on: z.boolean().nullish(),
-				agent_id: replyId.nullish(),
-				agent: z
-					.looseObject({
-						name: z.string().nullish(),
-						email: z.string().nullish(),
-						id: replyId.nullish(),
-						pic_url: z.string().nullish(),
-					})
-					.nullish(),
-				legs: z
-					.array(
-						z.looseObject({
-							started_at: z.string().nullish(),
-							end_at: z.string().nullish(),
-							sid: z.string().nullish(),
-							to: z.json().nullish(),
-							from: z.string().nullish(),
-							status: z.string().nullish(),
-							tags: z.string().nullish(),
-							pdd_ms: z.union([z.number(), z.string()]).nullish(),
-							direction: z.string().nullish(),
-							disconnected_by: z.string().nullish(),
-							from_carrier: z.json().nullish(),
-							from_connection: z.string().nullish(),
-							to_carrier: z.json().nullish(),
-							to_connection: z.json().nullish(),
-							duration: z.union([z.number(), z.string()]).nullish(),
-							connect_duration: z.union([z.number(), z.string()]).nullish(),
-						}),
-					)
-					.nullish(),
-				caller: z
-					.looseObject({
-						uid: replyId.nullish(),
-						id: replyId.nullish(),
-						account_id: replyId.nullish(),
-						agency_id: replyId.nullish(),
-						name: z.string().nullish(),
-						email: z.string().nullish(),
-						number: z.string().nullish(),
-						alternative_number: z.string().nullish(),
-						phone_type: z.json().nullish(),
-						caller_type: z.json().nullish(),
-						address: z
-							.looseObject({
-								street: z.string().nullish(),
-								city: z.string().nullish(),
-								state: z.string().nullish(),
-								country: z.string().nullish(),
-								postal_code: z.string().nullish(),
-							})
-							.nullish(),
-						notes: z.array(z.string().nullable()).nullish(),
+						notes: z.array(z.json()).nullish(),
 						notes_prev_offset: z.union([z.number(), z.string()]).nullish(),
 						notes_next_offset: z.union([z.number(), z.string()]).nullish(),
 					})
@@ -6002,7 +5834,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 				pic_url: z.json().nullish(),
 				role: z.string().nullish(),
 				url: z.string().nullish(),
-				live_calls: z.array(z.string().nullable()).nullish(),
+				live_calls: z.array(z.json()).nullish(),
 				language: z.string().nullish(),
 				desk_mode_default: z.boolean().nullish(),
 				sip_phone: z.looseObject({ uri: z.string().nullish() }).nullish(),
@@ -6028,7 +5860,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 		pic_url: z.json().nullish(),
 		role: z.string().nullish(),
 		url: z.string().nullish(),
-		live_calls: z.array(z.string().nullable()).nullish(),
+		live_calls: z.array(z.json()).nullish(),
 		language: z.string().nullish(),
 		desk_mode_default: z.boolean().nullish(),
 		sip_phone: z.looseObject({ uri: z.json().nullish() }).nullish(),
@@ -6055,7 +5887,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 				pic_url: z.json().nullish(),
 				role: z.string().nullish(),
 				url: z.string().nullish(),
-				live_calls: z.array(z.string().nullable()).nullish(),
+				live_calls: z.array(z.json()).nullish(),
 				language: z.string().nullish(),
 				desk_mode_default: z.boolean().nullish(),
 				sip_phone: z.looseObject({ uri: z.json().nullish() }).nullish(),
@@ -6081,7 +5913,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 		pic_url: z.json().nullish(),
 		role: z.string().nullish(),
 		url: z.string().nullish(),
-		live_calls: z.array(z.string().nullable()).nullish(),
+		live_calls: z.array(z.json()).nullish(),
 		language: z.string().nullish(),
 		desk_mode_default: z.boolean().nullish(),
 		sip_phone: z.looseObject({ uri: z.json().nullish() }).nullish(),
@@ -6113,7 +5945,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 		pic_url: z.json().nullish(),
 		role: z.string().nullish(),
 		url: z.string().nullish(),
-		live_calls: z.array(z.string().nullable()).nullish(),
+		live_calls: z.array(z.json()).nullish(),
 		language: z.string().nullish(),
 		desk_mode_default: z.boolean().nullish(),
 		sip_phone: z.looseObject({ uri: z.json().nullish() }).nullish(),
@@ -6194,7 +6026,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 				username: z.string().nullish(),
 				client_type: z.string().nullish(),
 				client_id: replyId.nullish(),
-				webhook_conditions: z.array(z.string().nullable()).nullish(),
+				webhook_conditions: z.array(z.json()).nullish(),
 				account_id: replyId.nullish(),
 			})
 			.nullish(),

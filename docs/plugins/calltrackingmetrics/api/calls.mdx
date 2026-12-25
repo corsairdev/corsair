@@ -1,7 +1,7 @@
 ---
 title: "CallTrackingMetrics API: Calls"
 sidebarTitle: "Calls"
-description: "CallTrackingMetrics API reference for Calls: 29 `calltrackingmetrics.api.*` operations with input and output types."
+description: "CallTrackingMetrics API reference for Calls: 28 `calltrackingmetrics.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api
 
 `calls.addComment`
 
-Add a comment to a call.
+Add a comment to a call. The account's automations may message the caller.
 
 **Risk:** `write`
 
@@ -79,7 +79,7 @@ await corsair.calltrackingmetrics.api.calls.addComment({
 
 `calls.addTag`
 
-Add a tag to a call.
+Add a tag to a call. The account's automations may message the caller.
 
 **Risk:** `write`
 
@@ -285,19 +285,19 @@ await corsair.calltrackingmetrics.api.calls.get({ call_id: '629' });
 | `call_path` | `object[] \| null` | No | — |
 | `left_talk_time` | `number \| string \| null` | No | — |
 | `right_talk_time` | `number \| string \| null` | No | — |
-| `transfers` | `(string \| null)[] \| null` | No | — |
+| `transfers` | `JsonValue[] \| null` | No | — |
 | `call_status` | `string \| null` | No | — |
 | `status` | `string \| null` | No | — |
-| `spotted` | `(string \| null)[] \| null` | No | — |
+| `spotted` | `JsonValue[] \| null` | No | — |
 | `salesforce` | `Record<string, JsonValue> \| null` | No | — |
 | `audio` | `string \| null` | No | — |
-| `callbacks` | `(string \| null)[] \| null` | No | — |
-| `emails` | `(string \| null)[] \| null` | No | — |
+| `callbacks` | `JsonValue[] \| null` | No | — |
+| `emails` | `JsonValue[] \| null` | No | — |
 | `day` | `string \| null` | No | — |
 | `month` | `string \| null` | No | — |
 | `hour` | `string \| null` | No | — |
 | `ga` | `object \| null` | No | — |
-| `tag_list` | `(string \| null)[] \| null` | No | — |
+| `tag_list` | `JsonValue[] \| null` | No | — |
 | `notes` | `string \| null` | No | — |
 | `latitude` | `number \| string \| null` | No | — |
 | `longitude` | `number \| string \| null` | No | — |
@@ -397,7 +397,7 @@ await corsair.calltrackingmetrics.api.calls.get({ call_id: '629' });
     country?: string | null,
     postal_code?: string | null
   } | null,
-  notes?: (string | null)[] | null,
+  notes?: JsonValue[] | null,
   notes_prev_offset?: number | string | null,
   notes_next_offset?: number | string | null
 } | null
@@ -696,21 +696,21 @@ await corsair.calltrackingmetrics.api.calls.list({
   }[] | null,
   left_talk_time?: number | string | null,
   right_talk_time?: number | string | null,
-  transfers?: (string | null)[] | null,
+  transfers?: JsonValue[] | null,
   call_status?: string | null,
   status?: string | null,
-  spotted?: (string | null)[] | null,
+  spotted?: JsonValue[] | null,
   salesforce?: Record<string, JsonValue> | null,
   audio?: string | null,
-  callbacks?: (string | null)[] | null,
-  emails?: (string | null)[] | null,
+  callbacks?: JsonValue[] | null,
+  emails?: JsonValue[] | null,
   day?: string | null,
   month?: string | null,
   hour?: string | null,
   ga?: {
     cid?: string | null
   } | null,
-  tag_list?: (string | null)[] | null,
+  tag_list?: JsonValue[] | null,
   notes?: string | null,
   latitude?: number | string | null,
   longitude?: number | string | null,
@@ -764,7 +764,7 @@ await corsair.calltrackingmetrics.api.calls.list({
 
 `calls.markSpam`
 
-Mark a call as spam.
+Mark a call as spam. The account's automations may message the caller.
 
 **Risk:** `write`
 
@@ -1195,21 +1195,21 @@ await corsair.calltrackingmetrics.api.calls.search({
   }[] | null,
   left_talk_time?: number | string | null,
   right_talk_time?: number | string | null,
-  transfers?: (string | null)[] | null,
+  transfers?: JsonValue[] | null,
   call_status?: string | null,
   status?: string | null,
-  spotted?: (string | null)[] | null,
+  spotted?: JsonValue[] | null,
   salesforce?: Record<string, JsonValue> | null,
   audio?: string | null,
-  callbacks?: (string | null)[] | null,
-  emails?: (string | null)[] | null,
+  callbacks?: JsonValue[] | null,
+  emails?: JsonValue[] | null,
   day?: string | null,
   month?: string | null,
   hour?: string | null,
   ga?: {
     cid?: string | null
   } | null,
-  tag_list?: (string | null)[] | null,
+  tag_list?: JsonValue[] | null,
   notes?: string | null,
   latitude?: number | string | null,
   longitude?: number | string | null,
@@ -1614,7 +1614,7 @@ await corsair.calltrackingmetrics.api.calls.unblockCaller({ call_id: '629' });
 
 `calls.unmarkSpam`
 
-Mark a call as not spam.
+Mark a call as not spam. The account's automations may message the caller.
 
 **Risk:** `write`
 
@@ -1652,9 +1652,9 @@ await corsair.calltrackingmetrics.api.calls.unmarkSpam({ call_id: '629' });
 
 `calls.update`
 
-Change the contact details or custom fields of a call, without running integrations and triggers. To run them, use calls.updateAndTrigger.
+Change the contact details, custom fields or tags of a call. Integrations and triggers run afterwards. They can message people and change other apps.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.calltrackingmetrics.api.calls.update({
@@ -1662,202 +1662,6 @@ await corsair.calltrackingmetrics.api.calls.update({
 	body: {
 		custom_fields: { model: 'Mini' },
 	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
-| `call_id` | `string \| number` | Yes | ID of the call, text, chat or form. |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name?: string,
-  email?: string,
-  alternative_number?: string,
-  street?: string,
-  city?: string,
-  state?: string,
-  country?: string,
-  postal_code?: string,
-  custom_fields?: Record<string, JsonValue>
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `boolean` | Yes | — |
-| `call` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="call full type">
-
-```text
-{
-  id?: string | number | null,
-  sid?: string | null,
-  account_id?: string | number | null,
-  name?: string | null,
-  cnam?: string | null,
-  search?: string | null,
-  referrer?: string | null,
-  location?: string | null,
-  source?: string | null,
-  source_id?: string | number | null,
-  source_sid?: string | null,
-  tgid?: number | string | null,
-  likelihood?: JsonValue | null,
-  duration?: number | string | null,
-  direction?: string | null,
-  talk_time?: number | string | null,
-  ring_time?: number | string | null,
-  hold_time?: number | string | null,
-  wait_time?: number | string | null,
-  parent_id?: JsonValue | null,
-  email?: string | null,
-  street?: string | null,
-  city?: string | null,
-  state?: string | null,
-  country?: string | null,
-  postal_code?: string | null,
-  called_at?: string | null,
-  unix_time?: number | string | null,
-  tracking_number_id?: string | number | null,
-  tracking_number_sid?: string | null,
-  tracking_number?: string | null,
-  tracking_label?: string | null,
-  dial_status?: string | null,
-  is_new_caller?: boolean | null,
-  indexed_at?: number | string | null,
-  inbound_rate_center?: {
-    country?: string | null,
-    prefix?: string | null,
-    tollfree?: boolean | null
-  } | null,
-  billed_amount?: number | string | null,
-  billed_at?: string | null,
-  caller_number_split?: (string | null)[] | null,
-  contact_number?: string | null,
-  excluded?: boolean | null,
-  redacted?: boolean | null,
-  tracking_number_format?: string | null,
-  caller_number_format?: string | null,
-  alternative_number?: string | null,
-  caller_number_complete?: string | null,
-  caller_number_bare?: string | null,
-  tracking_number_bare?: string | null,
-  caller_number?: string | null,
-  visitor?: boolean | null,
-  call_path?: {
-    route_name?: string | null,
-    route_id?: string | number | null,
-    route_type?: string | null,
-    started_at?: string | null
-  }[] | null,
-  left_talk_time?: number | string | null,
-  right_talk_time?: number | string | null,
-  transfers?: (string | null)[] | null,
-  call_status?: string | null,
-  status?: string | null,
-  spotted?: (string | null)[] | null,
-  salesforce?: Record<string, JsonValue> | null,
-  custom_fields?: {
-    modelo?: string | null
-  } | null,
-  audio?: string | null,
-  callbacks?: (string | null)[] | null,
-  emails?: (string | null)[] | null,
-  day?: string | null,
-  month?: string | null,
-  hour?: string | null,
-  ga?: {
-    cid?: string | null
-  } | null,
-  tag_list?: (string | null)[] | null,
-  notes?: string | null,
-  latitude?: number | string | null,
-  longitude?: number | string | null,
-  extended_lookup_on?: boolean | null,
-  agent_id?: string | number | null,
-  agent?: {
-    name?: string | null,
-    email?: string | null,
-    id?: string | number | null,
-    pic_url?: string | null
-  } | null,
-  legs?: {
-    started_at?: string | null,
-    end_at?: string | null,
-    sid?: string | null,
-    to?: JsonValue | null,
-    from?: string | null,
-    status?: string | null,
-    tags?: string | null,
-    pdd_ms?: number | string | null,
-    direction?: string | null,
-    disconnected_by?: string | null,
-    from_carrier?: JsonValue | null,
-    from_connection?: string | null,
-    to_carrier?: JsonValue | null,
-    to_connection?: JsonValue | null,
-    duration?: number | string | null,
-    connect_duration?: number | string | null
-  }[] | null,
-  caller?: {
-    uid?: string | number | null,
-    id?: string | number | null,
-    account_id?: string | number | null,
-    agency_id?: string | number | null,
-    name?: string | null,
-    email?: string | null,
-    number?: string | null,
-    alternative_number?: string | null,
-    phone_type?: JsonValue | null,
-    caller_type?: JsonValue | null,
-    address?: {
-      street?: string | null,
-      city?: string | null,
-      state?: string | null,
-      country?: string | null,
-      postal_code?: string | null
-    } | null,
-    notes?: (string | null)[] | null,
-    notes_prev_offset?: number | string | null,
-    notes_next_offset?: number | string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## updateAndTrigger
-
-`calls.updateAndTrigger`
-
-Change the contact details, custom fields or tags of a call, and run integrations and triggers. They can message people and change other apps.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.calltrackingmetrics.api.calls.updateAndTrigger({
-	call_id: '629',
-	body: { tag_list: 'vip,callback' },
 });
 ```
 
@@ -1965,24 +1769,24 @@ await corsair.calltrackingmetrics.api.calls.updateAndTrigger({
   }[] | null,
   left_talk_time?: number | string | null,
   right_talk_time?: number | string | null,
-  transfers?: (string | null)[] | null,
+  transfers?: JsonValue[] | null,
   call_status?: string | null,
   status?: string | null,
-  spotted?: (string | null)[] | null,
+  spotted?: JsonValue[] | null,
   salesforce?: Record<string, JsonValue> | null,
   custom_fields?: {
     modelo?: string | null
   } | null,
   audio?: string | null,
-  callbacks?: (string | null)[] | null,
-  emails?: (string | null)[] | null,
+  callbacks?: JsonValue[] | null,
+  emails?: JsonValue[] | null,
   day?: string | null,
   month?: string | null,
   hour?: string | null,
   ga?: {
     cid?: string | null
   } | null,
-  tag_list?: (string | null)[] | null,
+  tag_list?: JsonValue[] | null,
   notes?: string | null,
   latitude?: number | string | null,
   longitude?: number | string | null,
@@ -2030,7 +1834,7 @@ await corsair.calltrackingmetrics.api.calls.updateAndTrigger({
       country?: string | null,
       postal_code?: string | null
     } | null,
-    notes?: (string | null)[] | null,
+    notes?: JsonValue[] | null,
     notes_prev_offset?: number | string | null,
     notes_next_offset?: number | string | null
   } | null
@@ -2047,7 +1851,7 @@ await corsair.calltrackingmetrics.api.calls.updateAndTrigger({
 
 `calls.updateComment`
 
-Change a comment on a call.
+Change a comment on a call. The account's automations may message the caller.
 
 **Risk:** `write`
 

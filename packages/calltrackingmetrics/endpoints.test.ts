@@ -206,25 +206,23 @@ it('wants the account by name before it stops, cancels or renames one', () => {
 		false,
 	);
 });
-it('updates a call without running triggers, unless asked', async () => {
-	const call = { status: true, call: { id: 629 } };
-	const mock = reply(Response.json(call), Response.json(call));
-	await ctm.calls.update({ call_id: 629, body: { name: 'Jane' } });
-	await ctm.calls.updateAndTrigger({
-		call_id: 629,
-		body: { name: 'Jane', tag_list: 'vip' },
-	});
-	expect(
-		mock.mock.calls.map(([, init]) => JSON.parse(String(init?.body))),
-	).toEqual([
-		{ name: 'Jane', triggers: 0 },
-		{ name: 'Jane', tag_list: 'vip' },
-	]);
-	expect(
-		accepts('calls.update', { call_id: 1, body: { tag_list: 'vip' } }),
-	).toBe(false);
-	expect(accepts('calls.update', { call_id: 1, body: { triggers: 1 } })).toBe(
+it('treats every change that can start automations that way', () => {
+	// How to switch triggers off is not documented well enough to rely on
+	expect(endpointMeta['calls.update'].riskLevel).toBe('destructive');
+	expect(accepts('calls.update', { call_id: 1, body: { triggers: 0 } })).toBe(
 		false,
+	);
+	for (const id of [
+		'calls.update',
+		'calls.addTag',
+		'calls.addComment',
+		'calls.updateComment',
+		'calls.markSpam',
+		'calls.unmarkSpam',
+	] as Id[])
+		expect(endpointMeta[id].description).toMatch(/message/);
+	expect(endpointMeta['callSettings.update'].description).toMatch(
+		/texts every caller/,
 	);
 });
 it('reads from the status whether a number is on a list', async () => {
@@ -307,7 +305,133 @@ it('never returns the password or the keys in the address of a webhook', async (
 	);
 	const said = JSON.stringify(await ctm.webhooks.list({}));
 	expect(said).not.toContain('private');
-	expect(said).toContain('https://example.org/hook?token=hidden');
+	expect(said).toContain('https://example.org/hook?token=***');
+});
+it('refuses a hidden address, so it can not replace the working one', async () => {
+	reply(
+		Response.json({
+			id: 'NCF1',
+			post_back_url: 'https://user:private@example.org/p?key=private',
+		}),
+	);
+	const { post_back_url } = (await ctm.callSettings.get({
+		call_setting_id: 'NCF1',
+	})) as { post_back_url: string };
+	expect(post_back_url).not.toContain('private');
+	for (const bad of [
+		post_back_url,
+		'https://example.org/hook?token=***',
+		'https://example.org/hook?token=%2A%2A%2A',
+		'https://u:***@example.org/',
+	]) {
+		expect(
+			accepts('webhooks.update', {
+				webhook_id: 7,
+				body: { weburl: bad, position: 'end' },
+			}),
+		).toBe(false);
+		expect(accepts('webhooks.create', { body: { weburl: bad } })).toBe(false);
+		expect(
+			accepts('changeNotifications.create', {
+				body: {
+					change_notification: {
+						name: 'a',
+						delivery_type: 'webhook',
+						deliver_to: bad,
+						included_data: ['CustomField'],
+					},
+				},
+			}),
+		).toBe(false);
+		expect(
+			accepts('callSettings.update', {
+				call_setting_id: 1,
+				body: { post_back_url: bad },
+			}),
+		).toBe(false);
+	}
+	expect(
+		accepts('webhooks.update', {
+			webhook_id: 7,
+			body: { weburl: 'https://example.org/hook?token=real*key' },
+		}),
+	).toBe(true);
+});
+it('reads lists the reference only shows empty, whatever they hold', () => {
+	const entries = [{ id: 1, at: '2026-12-01' }, 325713, 'a'];
+	for (const id of ['calls.get', 'calls.update'] as Id[])
+		for (const field of [
+			'transfers',
+			'callbacks',
+			'emails',
+			'spotted',
+			'tag_list',
+		]) {
+			const call = { id: 629, [field]: entries };
+			expect([
+				id,
+				field,
+				schemas[id].output.safeParse(
+					id === 'calls.get' ? call : { status: true, call },
+				).success,
+			]).toEqual([id, field, true]);
+		}
+	expect(
+		schemas['calls.list'].output.safeParse({
+			calls: [{ id: 1, transfers: entries, emails: entries }],
+		}).success,
+	).toBe(true);
+	expect(
+		schemas['users.list'].output.safeParse({
+			users: [{ id: 'USR1', live_calls: entries }],
+		}).success,
+	).toBe(true);
+	expect(
+		schemas['agents.getUtilization'].output.safeParse({
+			excluded_users: entries,
+			included_users: [1],
+			events: [],
+		}).success,
+	).toBe(true);
+});
+it('takes back what a read returned where the whole list has to be sent', () => {
+	expect(
+		accepts('trackingScript.updateSettings', {
+			body: {
+				exclusion_rules: [{ id: 7, rule: 'contains' }],
+				blockips: ['1.1.1.1'],
+			},
+		}),
+	).toBe(true);
+	expect(
+		accepts('voiceMenus.update', {
+			voice_menu_id: 1,
+			body: {
+				voice_menu: {
+					items: [
+						{
+							id: 1,
+							keypress: '1',
+							created_at: '2026-12-01',
+							voice_action_type: 'message',
+						},
+					],
+				},
+			},
+		}),
+	).toBe(true);
+	expect(
+		accepts('triggers.update', {
+			trigger_id: 1,
+			body: {
+				automator: {
+					routing_rules: [
+						{ id: 1, conditions: [], actions: [{ id: 2, type: 'tag' }] },
+					],
+				},
+			},
+		}),
+	).toBe(true);
 });
 it('sees a failure in a reply that came with 200, and leaves a failed call alone', async () => {
 	reply(Response.json({ status: 'error', reason: 'private text' }));
@@ -377,6 +501,42 @@ it('keeps live routing, legal consent and card details out of plain writes', () 
 			{ unique_form_id: 'a', body: { phone_number: '1', color: 'blue' } },
 		],
 	];
+	refused.push(
+		// An empty list could mean everyone or every call
+		['accessGroups.create', { body: { name: 'a', tracking_numbers: [] } }],
+		['accessGroups.update', { access_group_id: 1, body: { users: [] } }],
+		[
+			'smartRouters.update',
+			{
+				conditional_router_id: 1,
+				body: {
+					conditional_router: {
+						name: 'a',
+						routing_rules: [{ conditions: [] }],
+					},
+				},
+			},
+		],
+		[
+			'priceSettings.update',
+			{ price_setting_id: 1, body: { price_setting: { accounts: [] } } },
+		],
+		// Any value of test may count as a test
+		['numbers.buy', { body: { phone_number: '+14102051558', test: false } }],
+		['numbers.buyByAreaCode', { body: { area_code: '410', test: false } }],
+		[
+			'dialers.update',
+			{
+				dialer_id: 'D',
+				body: { name: 'a', dialer_mode: 'predictive', contact_list_id: 'CL1' },
+			},
+		],
+		// Milliseconds where seconds are meant
+		[
+			'agents.listEvents',
+			{ start_time: 1592798400000, end_time: 1592884740000 },
+		],
+	);
 	for (const [id, args] of refused)
 		expect([id, accepts(id, args)]).toEqual([id, false]);
 	expect(
@@ -392,6 +552,17 @@ it('keeps live routing, legal consent and card details out of plain writes', () 
 				dial_route: 'number',
 				numbers: ['8665552222'],
 				country_codes: ['US'],
+			},
+		}),
+	).toBe(true);
+	expect(
+		accepts('dialers.update', {
+			dialer_id: 'D',
+			body: {
+				name: 'a',
+				dialer_mode: 'predictive',
+				contact_list_id: 'CL1',
+				I_Accept_Outbound_Call_and_Text_Compliance: true,
 			},
 		}),
 	).toBe(true);
@@ -423,6 +594,18 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	});
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+it('names an unexpected field in an error, but never an address or a sentence', async () => {
+	const check = wire.find((t) => t.id === 'accounts.getStatus')!;
+	const said = (extra: object) =>
+		call(check.id, { ...check.args, ...extra }).then(
+			() => '',
+			(e: Error) => e.message,
+		);
+	expect(await said({ pageCount: 1 })).toContain('pageCount');
+	expect(await said({ 'jane@example.org': 1 })).toMatch(/^Invalid /);
+	for (const key of ['jane@example.org', 'Call Jane Doe'])
+		expect(await said({ [key]: 1 })).not.toContain(key);
 });
 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {

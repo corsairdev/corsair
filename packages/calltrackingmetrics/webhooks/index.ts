@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type {
 	BeforeHookResult,
 	CorsairWebhook,
@@ -173,6 +173,16 @@ export const webhookSchemas = Object.fromEntries(
 );
 // One webhook fires at one moment. At the end of a call, chat or form its record is complete.
 const positions = ['end', 'inbound_text', 'outbound_text'];
+// The saved ID says which account and address the webhooks were made for. After a reconnect to another company the same numbers can be someone else's.
+const mark = (accountId: string, target: string) =>
+	accountId +
+	':' +
+	createHash('sha256').update(target).digest('hex').slice(0, 16) +
+	':';
+const idsFor = (accountId: string, vendorId?: string) =>
+	vendorId?.startsWith(accountId + ':')
+		? vendorId.split(':')[2]!.split(',').filter(Boolean)
+		: [];
 const made = z.looseObject({
 	webhook: z.looseObject({ id: ref, position: z.string() }),
 });
@@ -190,6 +200,11 @@ async function removeAll(key: string, ids: string[]) {
 	for (const webhook_id of ids)
 		await send(key, 'webhooks.remove', { webhook_id }).catch(gone);
 }
+async function read(key: string, webhook_id: string) {
+	return saved.safeParse(
+		await sendRaw(key, 'webhooks.get', { webhook_id }).catch(gone),
+	).data;
+}
 export const webhookContract: PluginWebhookContract = {
 	verify,
 	eventName(req) {
@@ -197,25 +212,25 @@ export const webhookContract: PluginWebhookContract = {
 		return p ? events[p.kind] : null;
 	},
 	async subscribe(ctx: { key: string }, { target, current }) {
-		const { secretKey } = JSON.parse(ctx.key) as { secretKey: string };
-		const old = current?.vendorId.split(',').filter(Boolean) ?? [];
-		if (old.length === positions.length) {
-			const found = await Promise.all(
-				old.map((webhook_id) =>
-					sendRaw(ctx.key, 'webhooks.get', { webhook_id }).catch(gone),
-				),
-			);
-			// Someone can change a webhook at the vendor, so both its address and its moment have to be right.
-			const working = found
-				.map((reply) => saved.safeParse(reply).data)
-				.filter((hook) => hook?.weburl === target)
-				.map((hook) => hook?.position);
-			if (positions.every((position) => working.includes(position)))
-				return { vendorId: old.join(','), secret: secretKey };
-		}
-		const ids: string[] = [];
+		const { secretKey, accountId } = JSON.parse(ctx.key) as {
+			secretKey: string;
+			accountId: string;
+		};
+		const old = idsFor(accountId, current?.vendorId);
+		// Someone can change a webhook at the vendor, so both its address and its moment have to be right.
+		const found = await Promise.all(
+			old.map(async (id) => ({ id, hook: await read(ctx.key, id) })),
+		);
+		const kept = positions.map(
+			(position) =>
+				found.find(
+					({ hook }) => hook?.weburl === target && hook.position === position,
+				)?.id,
+		);
+		const fresh: string[] = [];
 		try {
-			for (const position of positions) {
+			for (const [i, position] of positions.entries()) {
+				if (kept[i]) continue;
 				const { webhook } = made.parse(
 					await sendRaw(ctx.key, 'webhooks.create', {
 						body: {
@@ -226,7 +241,7 @@ export const webhookContract: PluginWebhookContract = {
 						},
 					}),
 				);
-				ids.push(String(webhook.id));
+				fresh.push((kept[i] = String(webhook.id)));
 				if (webhook.position !== position)
 					throw new Error(
 						'CallTrackingMetrics made a webhook for another moment than ' +
@@ -235,16 +250,35 @@ export const webhookContract: PluginWebhookContract = {
 					);
 			}
 			// Still inside, so a failure here takes the new ones down and the next try starts clean.
-			await removeAll(ctx.key, old);
+			const was = current?.vendorId.split(':')[1];
+			await removeAll(
+				ctx.key,
+				found
+					.filter(
+						({ id, hook }) =>
+							!kept.includes(id) &&
+							(!hook || mark(accountId, hook.weburl).split(':')[1] === was),
+					)
+					.map(({ id }) => id),
+			);
 		} catch (e) {
-			await Promise.allSettled(ids.map((id) => removeAll(ctx.key, [id])));
+			await Promise.allSettled(fresh.map((id) => removeAll(ctx.key, [id])));
 			throw e;
 		}
 		// CallTrackingMetrics signs with the secret key of the account.
-		return { vendorId: ids.join(','), secret: secretKey };
+		return {
+			vendorId: mark(accountId, target) + kept.join(','),
+			secret: secretKey,
+		};
 	},
 	async unsubscribe(ctx: { key: string }, { vendorId }) {
-		await removeAll(ctx.key, vendorId.split(',').filter(Boolean));
+		const { accountId } = JSON.parse(ctx.key) as { accountId: string };
+		for (const id of idsFor(accountId, vendorId)) {
+			const hook = await read(ctx.key, id);
+			// Only an address that is still ours. One that can't be read belongs to this account, so it goes too.
+			if (!hook || vendorId.startsWith(mark(accountId, hook.weburl)))
+				await removeAll(ctx.key, [id]);
+		}
 	},
 };
 type Result = BeforeHookResult<

@@ -10,7 +10,7 @@ export async function send(
 	args: Record<string, unknown>,
 ) {
 	const data = await sendRaw(saved, id, args);
-	if (id.startsWith('webhooks.') || id.startsWith('changeNotifications.'))
+	if (/^(webhooks|changeNotifications|callSettings)\./.test(id))
 		hideSecrets(data);
 	return data;
 }
@@ -237,7 +237,7 @@ function errorInfo(data: unknown) {
 		status: badKey ? 401 : 400,
 	};
 }
-const HIDDEN = 'hidden';
+const HIDDEN = '***';
 function maskAddress(value: string) {
 	try {
 		const url = new URL(value);
@@ -255,7 +255,12 @@ function hideSecrets(data: unknown, depth = 0) {
 	if (!Array.isArray(data)) {
 		const v = data as Record<string, unknown>;
 		Reflect.deleteProperty(v, 'password');
-		for (const k of ['weburl', 'deliver_to'])
+		for (const k of [
+			'weburl',
+			'deliver_to',
+			'post_back_url',
+			'change_post_back_url',
+		])
 			if (typeof v[k] === 'string') v[k] = maskAddress(v[k]);
 	}
 	for (const part of Object.values(data)) hideSecrets(part, depth + 1);

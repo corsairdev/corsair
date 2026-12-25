@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { calltrackingmetrics } from './index';
@@ -162,10 +162,19 @@ describe('webhook setup', () => {
 	afterEach(() => {
 		jest.restoreAllMocks();
 	});
+	// The saved ID names the account and the address, then the webhooks.
+	const saved = (ids: string, address = target, account = '12345') =>
+		account +
+		':' +
+		createHash('sha256').update(address).digest('hex').slice(0, 16) +
+		':' +
+		ids;
+	const gone = (mock: ReturnType<typeof vendor>) =>
+		calls(mock, 'DELETE').map(([url]) => String(url).split('/').at(-1));
 	it('makes one webhook for each moment and signs with the secret key', async () => {
 		const mock = vendor(ok);
 		expect(await contract.subscribe!({ key }, req)).toEqual({
-			vendorId: '1,2,3',
+			vendorId: saved('1,2,3'),
 			secret: 'fixture-secret',
 		});
 		expect(
@@ -182,44 +191,69 @@ describe('webhook setup', () => {
 			'https://api.calltrackingmetrics.com/api/v1/accounts/12345/webhooks',
 		);
 	});
-	it('keeps working webhooks and replaces ones for an old address', async () => {
-		const current = { vendorId: '7,8,9' };
+	it('keeps what works and makes only what is missing', async () => {
+		const current = { vendorId: saved('7,8,9') };
 		let mock = vendor(ok);
 		expect(await contract.subscribe!({ key }, { ...req, current })).toEqual({
-			vendorId: '7,8,9',
+			vendorId: saved('7,8,9'),
 			secret: 'fixture-secret',
 		});
 		expect(calls(mock, 'POST')).toHaveLength(0);
 		mock.mockRestore();
-		mock = vendor(ok, 'https://old.example.org/');
+		// The second one was changed to another moment
+		mock = vendor(ok, target, ['end', 'end', 'outbound_text']);
 		expect(
 			await contract.subscribe!({ key }, { ...req, current }),
-		).toMatchObject({ vendorId: '1,2,3' });
-		expect(
-			calls(mock, 'DELETE').map(([url]) => String(url).split('/').at(-1)),
-		).toEqual(['7', '8', '9']);
+		).toMatchObject({ vendorId: saved('7,1,9') });
+		expect([calls(mock, 'POST').length, gone(mock)]).toEqual([1, ['8']]);
 	});
-	it('makes new ones when the address only starts the same or the moment was changed', async () => {
-		const current = { vendorId: '7,8,9' };
-		for (const mock of [
-			() => vendor(ok, target + '0'),
-			() => vendor(ok, target, ['end', 'end', 'outbound_text']),
-		]) {
-			const spy = mock();
+	it('replaces webhooks for an old address, also one that only starts the same', async () => {
+		for (const old of ['https://old.example.org/', target + '0']) {
+			const mock = vendor(ok, old);
 			expect(
-				await contract.subscribe!({ key }, { ...req, current }),
-			).toMatchObject({ vendorId: '1,2,3' });
-			spy.mockRestore();
+				await contract.subscribe!(
+					{ key },
+					{ ...req, current: { vendorId: saved('7,8,9', old) } },
+				),
+			).toMatchObject({ vendorId: saved('1,2,3') });
+			expect(gone(mock)).toEqual(['7', '8', '9']);
+			mock.mockRestore();
 		}
 	});
-	it('takes the new ones down when an old one can not be removed', async () => {
-		const mock = vendor(ok, 'https://old.example.org/', undefined, 500);
-		await expect(
-			contract.subscribe!({ key }, { ...req, current: { vendorId: '7,8,9' } }),
-		).rejects.toMatchObject({ status: 500 });
+	it('never removes a webhook of someone else after a reconnect', async () => {
+		// Another company: the numbers mean nothing here
+		let mock = vendor(ok);
+		await contract.unsubscribe!(
+			{ key },
+			{ vendorId: saved('7,8,9', target, '999'), resource: '' },
+		);
+		expect(mock).toHaveBeenCalledTimes(0);
 		expect(
-			calls(mock, 'DELETE').map(([url]) => String(url).split('/').at(-1)),
-		).toEqual(['7', '1', '2', '3']);
+			await contract.subscribe!(
+				{ key },
+				{ ...req, current: { vendorId: saved('7,8,9', target, '999') } },
+			),
+		).toMatchObject({ vendorId: saved('1,2,3') });
+		expect(gone(mock)).toEqual([]);
+		mock.mockRestore();
+		// Same account, but the webhook points to another tool by now
+		mock = vendor(ok, 'https://other-tool.example.org/');
+		await contract.unsubscribe!(
+			{ key },
+			{ vendorId: saved('7,8,9'), resource: '' },
+		);
+		expect(gone(mock)).toEqual([]);
+	});
+	it('takes the new ones down when an old one can not be removed', async () => {
+		const old = 'https://old.example.org/',
+			mock = vendor(ok, old, undefined, 500);
+		await expect(
+			contract.subscribe!(
+				{ key },
+				{ ...req, current: { vendorId: saved('7,8,9', old) } },
+			),
+		).rejects.toMatchObject({ status: 500 });
+		expect(gone(mock)).toEqual(['7', '1', '2', '3']);
 	});
 	it('leaves nothing behind when one of them fails', async () => {
 		const mock = vendor((position, n) =>
@@ -246,11 +280,14 @@ describe('webhook setup', () => {
 			.mockImplementation(async () =>
 				Response.json({ error: 'not found' }, { status: 404 }),
 			);
-		await contract.unsubscribe!({ key }, { vendorId: '1,2,3', resource: '' });
-		expect(mock).toHaveBeenCalledTimes(3);
+		await contract.unsubscribe!(
+			{ key },
+			{ vendorId: saved('1,2,3'), resource: '' },
+		);
+		expect(calls(mock, 'DELETE')).toHaveLength(3);
 		mock.mockImplementation(async () => Response.json({}, { status: 500 }));
 		await expect(
-			contract.unsubscribe!({ key }, { vendorId: '1', resource: '' }),
+			contract.unsubscribe!({ key }, { vendorId: saved('1'), resource: '' }),
 		).rejects.toThrow();
 	});
 });

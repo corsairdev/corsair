@@ -45,8 +45,8 @@ pnpm add @corsair-dev/calltrackingmetrics
 | `blockedNumbers.add` | `calltrackingmetrics.api.blockedNumbers.add` | `destructive` | Block a phone number. Its calls no longer come in. |
 | `blockedNumbers.list` | `calltrackingmetrics.api.blockedNumbers.list` | `read` | List blocked numbers. |
 | `blockedNumbers.remove` | `calltrackingmetrics.api.blockedNumbers.remove` | `destructive` | Let a blocked number call again. |
-| `calls.addComment` | `calltrackingmetrics.api.calls.addComment` | `write` | Add a comment to a call. |
-| `calls.addTag` | `calltrackingmetrics.api.calls.addTag` | `write` | Add a tag to a call. |
+| `calls.addComment` | `calltrackingmetrics.api.calls.addComment` | `write` | Add a comment to a call. The account's automations may message the caller. |
+| `calls.addTag` | `calltrackingmetrics.api.calls.addTag` | `write` | Add a tag to a call. The account's automations may message the caller. |
 | `calls.blockCaller` | `calltrackingmetrics.api.calls.blockCaller` | `destructive` | Block the caller of a call. |
 | `calls.end` | `calltrackingmetrics.api.calls.end` | `destructive` | Hang up a live call. |
 | `calls.get` | `calltrackingmetrics.api.calls.get` | `read` | Get one call, text, chat or form with everything known about it. |
@@ -55,7 +55,7 @@ pnpm add @corsair-dev/calltrackingmetrics
 | `calls.getSchema` | `calltrackingmetrics.api.calls.getSchema` | `read` | Get the JSON schema of the call log. |
 | `calls.getTranscript` | `calltrackingmetrics.api.calls.getTranscript` | `read` | Get the transcript of a recorded call. |
 | `calls.list` | `calltrackingmetrics.api.calls.list` | `read` | List calls, texts, chats and forms, newest first. Pass after from the last reply to get the next page. A search reaches back about 3 months at a time. |
-| `calls.markSpam` | `calltrackingmetrics.api.calls.markSpam` | `write` | Mark a call as spam. |
+| `calls.markSpam` | `calltrackingmetrics.api.calls.markSpam` | `write` | Mark a call as spam. The account's automations may message the caller. |
 | `calls.redact` | `calltrackingmetrics.api.calls.redact` | `destructive` | Erase all personal details from a call. It can't be undone. redact_related does this to every call with the same phone number. |
 | `calls.removeComment` | `calltrackingmetrics.api.calls.removeComment` | `destructive` | Delete a comment on a call. |
 | `calls.removeRecording` | `calltrackingmetrics.api.calls.removeRecording` | `destructive` | Delete the recording of a call. It can't be undone. |
@@ -70,10 +70,9 @@ pnpm add @corsair-dev/calltrackingmetrics
 | `calls.transferToAgent` | `calltrackingmetrics.api.calls.transferToAgent` | `destructive` | Transfer a live call to an agent. |
 | `calls.transferToNumber` | `calltrackingmetrics.api.calls.transferToNumber` | `destructive` | Transfer a live call to a phone number. |
 | `calls.unblockCaller` | `calltrackingmetrics.api.calls.unblockCaller` | `destructive` | Let the caller of a call through again. |
-| `calls.unmarkSpam` | `calltrackingmetrics.api.calls.unmarkSpam` | `write` | Mark a call as not spam. |
-| `calls.update` | `calltrackingmetrics.api.calls.update` | `write` | Change the contact details or custom fields of a call, without running integrations and triggers. To run them, use calls.updateAndTrigger. |
-| `calls.updateAndTrigger` | `calltrackingmetrics.api.calls.updateAndTrigger` | `destructive` | Change the contact details, custom fields or tags of a call, and run integrations and triggers. They can message people and change other apps. |
-| `calls.updateComment` | `calltrackingmetrics.api.calls.updateComment` | `write` | Change a comment on a call. |
+| `calls.unmarkSpam` | `calltrackingmetrics.api.calls.unmarkSpam` | `write` | Mark a call as not spam. The account's automations may message the caller. |
+| `calls.update` | `calltrackingmetrics.api.calls.update` | `destructive` | Change the contact details, custom fields or tags of a call. Integrations and triggers run afterwards. They can message people and change other apps. |
+| `calls.updateComment` | `calltrackingmetrics.api.calls.updateComment` | `write` | Change a comment on a call. The account's automations may message the caller. |
 | `callSettings.create` | `calltrackingmetrics.api.callSettings.create` | `write` | Make a call setting. No number uses it until you assign one with callSettings.update. |
 | `callSettings.get` | `calltrackingmetrics.api.callSettings.get` | `read` | Get one call setting. |
 | `callSettings.getDefault` | `calltrackingmetrics.api.callSettings.getDefault` | `read` | Get the default call setting. |
@@ -81,7 +80,7 @@ pnpm add @corsair-dev/calltrackingmetrics
 | `callSettings.listNumbers` | `calltrackingmetrics.api.callSettings.listNumbers` | `read` | List the numbers a call setting uses and could use. |
 | `callSettings.remove` | `calltrackingmetrics.api.callSettings.remove` | `destructive` | Delete a call setting. |
 | `callSettings.setDefault` | `calltrackingmetrics.api.callSettings.setDefault` | `destructive` | Make a call setting the default of the account. |
-| `callSettings.update` | `calltrackingmetrics.api.callSettings.update` | `destructive` | Change a call setting for all its numbers. Recording can need consent of the caller. recordings_on is the field callSettings.get returns as inbound_recordings_on. |
+| `callSettings.update` | `calltrackingmetrics.api.callSettings.update` | `destructive` | Change a call setting for all its numbers. Recording can need consent of the caller. send_sms_to_callers texts every caller, and post_back_url sends data about calls to an address. recordings_on is the field callSettings.get returns as inbound_recordings_on. |
 | `changeNotifications.create` | `calltrackingmetrics.api.changeNotifications.create` | `destructive` | Send changes to settings, such as numbers and custom fields, to a web address from now on. |
 | `changeNotifications.list` | `calltrackingmetrics.api.changeNotifications.list` | `read` | List change notifications, which report changes to settings. |
 | `changeNotifications.remove` | `calltrackingmetrics.api.changeNotifications.remove` | `destructive` | Delete a change notification. |
@@ -105,7 +104,7 @@ pnpm add @corsair-dev/calltrackingmetrics
 | `customPanels.get` | `calltrackingmetrics.api.customPanels.get` | `read` | Get one panel. |
 | `customPanels.list` | `calltrackingmetrics.api.customPanels.list` | `read` | List panels, which group custom fields. |
 | `customPanels.save` | `calltrackingmetrics.api.customPanels.save` | `destructive` | Save panels and their fields in one go. An ID that starts with an underscore, such as _0, makes a new panel. Existing ones change. |
-| `dialers.addNumbers` | `calltrackingmetrics.api.dialers.addNumbers` | `destructive` | Add phone numbers to a dialer. If it runs, it phones them. |
+| `dialers.addNumbers` | `calltrackingmetrics.api.dialers.addNumbers` | `destructive` | Add phone numbers to a dialer. If it runs, it phones them. Without new_only, a number that is already there starts over. |
 | `dialers.clear` | `calltrackingmetrics.api.dialers.clear` | `destructive` | Take every number out of a dialer. |
 | `dialers.create` | `calltrackingmetrics.api.dialers.create` | `write` | Make a dialer. It phones nobody until dialers.start. |
 | `dialers.get` | `calltrackingmetrics.api.dialers.get` | `read` | Get one dialer. |
@@ -117,7 +116,7 @@ pnpm add @corsair-dev/calltrackingmetrics
 | `dialers.removeNumbers` | `calltrackingmetrics.api.dialers.removeNumbers` | `destructive` | Take phone numbers out of a dialer. |
 | `dialers.start` | `calltrackingmetrics.api.dialers.start` | `destructive` | Start phoning the numbers in a dialer. The calls are real and billed, and you confirm that they follow the law on sales calls. |
 | `dialers.stop` | `calltrackingmetrics.api.dialers.stop` | `destructive` | Stop a dialer. |
-| `dialers.update` | `calltrackingmetrics.api.dialers.update` | `destructive` | Change a dialer. If it runs, the change applies to live calls. contact_list_id adds the people on that list. |
+| `dialers.update` | `calltrackingmetrics.api.dialers.update` | `destructive` | Change a dialer. If it runs, the change applies to live calls. contact_list_id adds the people on that list, and then you confirm that the calls follow the law. |
 | `divisions.list` | `calltrackingmetrics.api.divisions.list` | `read` | List divisions. |
 | `divisions.listAccounts` | `calltrackingmetrics.api.divisions.listAccounts` | `read` | List the accounts of a division. |
 | `divisions.listAdmins` | `calltrackingmetrics.api.divisions.listAdmins` | `read` | List the admins of a division. |
@@ -149,8 +148,8 @@ pnpm add @corsair-dev/calltrackingmetrics
 | `lookup.find` | `calltrackingmetrics.api.lookup.find` | `read` | Find anything by type and text, such as tags, queues, users or sources. |
 | `numbers.addReceivingNumber` | `calltrackingmetrics.api.numbers.addReceivingNumber` | `destructive` | Let a tracking number also ring a receiving number. |
 | `numbers.addTargetNumber` | `calltrackingmetrics.api.numbers.addTargetNumber` | `destructive` | Let a tracking number replace a target number on your website. |
-| `numbers.buy` | `calltrackingmetrics.api.numbers.buy` | `destructive` | Buy a phone number. The account pays for it. With test true, nothing is bought. |
-| `numbers.buyByAreaCode` | `calltrackingmetrics.api.numbers.buyByAreaCode` | `destructive` | Buy any phone number in an area code. The account pays for it. With test true, nothing is bought. |
+| `numbers.buy` | `calltrackingmetrics.api.numbers.buy` | `destructive` | Buy a phone number. The account pays for it. With test true, nothing is bought. Leave test out to buy. |
+| `numbers.buyByAreaCode` | `calltrackingmetrics.api.numbers.buyByAreaCode` | `destructive` | Buy any phone number in an area code. The account pays for it. With test true, nothing is bought. Leave test out to buy. |
 | `numbers.disableSms` | `calltrackingmetrics.api.numbers.disableSms` | `destructive` | Turn off texting for a tracking number. |
 | `numbers.enableSms` | `calltrackingmetrics.api.numbers.enableSms` | `destructive` | Turn on texting for a tracking number that can text. |
 | `numbers.get` | `calltrackingmetrics.api.numbers.get` | `read` | Get one tracking number. |

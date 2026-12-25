@@ -297,7 +297,7 @@ export const routes = {
 		path: '/api/v1/accounts/{account_id}/call_settings/{call_setting_id}',
 		query: [],
 		description:
-			'Change a call setting for all its numbers. Recording can need consent of the caller. recordings_on is the field callSettings.get returns as inbound_recordings_on.',
+			'Change a call setting for all its numbers. Recording can need consent of the caller. send_sms_to_callers texts every caller, and post_back_url sends data about calls to an address. recordings_on is the field callSettings.get returns as inbound_recordings_on.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -388,17 +388,7 @@ export const routes = {
 		path: '/api/v1/accounts/{account_id}/calls/{call_id}/modify',
 		query: [],
 		description:
-			'Change the contact details or custom fields of a call, without running integrations and triggers. To run them, use calls.updateAndTrigger.',
-		riskLevel: 'write',
-		empty: false,
-		preset: { triggers: 0 },
-	},
-	'calls.updateAndTrigger': {
-		method: 'POST',
-		path: '/api/v1/accounts/{account_id}/calls/{call_id}/modify',
-		query: [],
-		description:
-			'Change the contact details, custom fields or tags of a call, and run integrations and triggers. They can message people and change other apps.',
+			'Change the contact details, custom fields or tags of a call. Integrations and triggers run afterwards. They can message people and change other apps.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -406,7 +396,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/accounts/{account_id}/calls/{call_id}/add_comment',
 		query: [],
-		description: 'Add a comment to a call.',
+		description:
+			"Add a comment to a call. The account's automations may message the caller.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -414,7 +405,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/accounts/{account_id}/calls/{call_id}/update_comment',
 		query: [],
-		description: 'Change a comment on a call.',
+		description:
+			"Change a comment on a call. The account's automations may message the caller.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -430,7 +422,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/v1/accounts/{account_id}/calls/{call_id}/tag',
 		query: ['tag'],
-		description: 'Add a tag to a call.',
+		description:
+			"Add a tag to a call. The account's automations may message the caller.",
 		riskLevel: 'write',
 		empty: true,
 	},
@@ -471,7 +464,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/accounts/{account_id}/calls/{call_id}/spam',
 		query: [],
-		description: 'Mark a call as spam.',
+		description:
+			"Mark a call as spam. The account's automations may message the caller.",
 		riskLevel: 'write',
 		empty: true,
 	},
@@ -479,7 +473,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/accounts/{account_id}/calls/{call_id}/unspam',
 		query: [],
-		description: 'Mark a call as not spam.',
+		description:
+			"Mark a call as not spam. The account's automations may message the caller.",
 		riskLevel: 'write',
 		empty: true,
 	},
@@ -835,7 +830,7 @@ export const routes = {
 		path: '/api/v1/accounts/{account_id}/dialers/{dialer_id}',
 		query: [],
 		description:
-			'Change a dialer. If it runs, the change applies to live calls. contact_list_id adds the people on that list.',
+			'Change a dialer. If it runs, the change applies to live calls. contact_list_id adds the people on that list, and then you confirm that the calls follow the law.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -860,7 +855,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/accounts/{account_id}/dialers/{dialer_id}/add_numbers',
 		query: [],
-		description: 'Add phone numbers to a dialer. If it runs, it phones them.',
+		description:
+			'Add phone numbers to a dialer. If it runs, it phones them. Without new_only, a number that is already there starts over.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -1103,7 +1099,7 @@ export const routes = {
 		path: '/api/v1/accounts/{account_id}/numbers',
 		query: [],
 		description:
-			'Buy a phone number. The account pays for it. With test true, nothing is bought.',
+			'Buy a phone number. The account pays for it. With test true, nothing is bought. Leave test out to buy.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -1112,7 +1108,7 @@ export const routes = {
 		path: '/api/v1/accounts/{account_id}/numbers/areacode',
 		query: [],
 		description:
-			'Buy any phone number in an area code. The account pays for it. With test true, nothing is bought.',
+			'Buy any phone number in an area code. The account pays for it. With test true, nothing is bought. Leave test out to buy.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
