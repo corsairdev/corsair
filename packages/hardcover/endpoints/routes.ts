@@ -243,7 +243,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the status, rating, edition or private notes of a book in your library. Status 2 starts a read, or a new one if you read it before. Status 3 finishes it. Hardcover writes the journal entries by itself. Followers can see it if your Hardcover settings share your activity.',
+			'Change the status, rating, edition or private notes of a book in your library. Status 2 starts a read, or a new one if you read it before. Status 3 finishes it. Hardcover writes the journal entries by itself. If you leave a setting out, check in the reply that it stayed: Hardcover does not say so. Followers can see it if your Hardcover settings share your activity.',
 		graphql:
 			'mutation UpdateBook($user_book_id: Int!, $object: UserBookUpdateInput!) { update_user_book(id: $user_book_id, object: $object) { id error user_book { id book_id edition_id status_id rating owned read_count date_added first_started_reading_date last_read_date has_review review_has_spoilers review_markdown private_notes recommended_by recommended_for privacy_setting_id created_at updated_at } } }',
 		at: 'update_user_book',
@@ -298,7 +298,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Log progress on a read, or correct its dates. Hardcover does not say what happens to dates you leave out, so send the present ones too. Progress to the end of the edition finishes the read and marks the book as read. Followers can see it if your Hardcover settings share your activity.',
+			'Log progress on a read, or correct its dates. What you leave out stays, and null clears a date. Progress to the end of the edition finishes the read and marks the book as read. Followers can see it if your Hardcover settings share your activity.',
 		graphql:
 			'mutation UpdateRead($read_id: Int!, $object: DatesReadInput!) { update_user_book_read(id: $read_id, object: $object) { id error user_book_read { id user_book_id edition_id started_at paused_at finished_at finished_at_precision progress progress_pages progress_seconds } } }',
 		at: 'update_user_book_read',
@@ -342,9 +342,9 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/graphql',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the text or day of a journal entry. If the entry is shared, others see the new text. Hardcover does not say what happens to settings you leave out, so check the entry in the reply.',
+			'Change the text or day of a journal entry. If the entry is shared, others see the new text at once: journal.listForBook shows its privacy_setting_id. What you leave out stays.',
 		graphql:
 			'mutation UpdateJournal($journal_id: Int!, $object: ReadingJournalUpdateType!) { update_reading_journal(id: $journal_id, object: $object) { id errors reading_journal { id book_id edition_id event entry action_at metadata privacy_setting_id created_at updated_at } } }',
 		at: 'update_reading_journal',
@@ -407,9 +407,9 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/graphql',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the name, description or ranking of a list. If the list is shared, others see the change. Hardcover does not say what happens to settings you leave out, so check the list in the reply.',
+			'Change the name, description or ranking of a list. If the list is shared, others see the change at once. If you leave a setting out, check in the reply that it stayed: Hardcover does not say so.',
 		graphql:
 			'mutation UpdateList($list_id: Int!, $object: ListInput!) { update_list(id: $list_id, object: $object) { id errors list { id name description slug books_count followers_count likes_count ranked public privacy_setting_id created_at updated_at } } }',
 		at: 'update_list',
@@ -429,7 +429,7 @@ export const routes = {
 		path: '/v1/graphql',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete a list.',
+		description: 'Delete a list for good, and take all books off it.',
 		graphql:
 			'mutation DeleteList($list_id: Int!) { delete_list(id: $list_id) { success } }',
 		at: 'delete_list',
@@ -439,7 +439,8 @@ export const routes = {
 		path: '/v1/graphql',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Put a book on a list that others can see.',
+		description:
+			'Put a book on a list that others can see. Hardcover also writes an entry in your journal and does not say who can see that one.',
 		graphql:
 			'mutation AddToList($object: ListBookInput!) { insert_list_book(object: $object) { id list_book { id list_id book_id edition_id position } } }',
 		at: 'insert_list_book',

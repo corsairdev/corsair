@@ -14,7 +14,7 @@ const input = inputs[shared];
 const output = outputs[shared];
 const name = 'lists.addBook';
 const description =
-	'Put a book on a list of yours that only you can see. It checks that just before it adds the book, so do not share the list at the same moment. For a list that others can see, use lists.addBookToShared.';
+	'Put a book on a list of yours that only you can see. It checks that just before it adds the book, so do not share the list at the same moment. For a list that others can see, use lists.addBookToShared. Hardcover also writes an entry in your journal and does not say who can see that one.';
 export const listMeta = {
 	[name]: { description, riskLevel: 'write' as const },
 };

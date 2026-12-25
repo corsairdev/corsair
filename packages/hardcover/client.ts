@@ -72,6 +72,13 @@ function refusedFields(value: Unchecked) {
 		.filter((name) => /^[\w.]{1,80}$/.test(name));
 	return names.length ? '. Fields: ' + names.slice(0, 8).join(', ') : '';
 }
+// The vendor's code or sentence picks one of these. It is never passed on itself.
+const hints: [RegExp, string][] = [
+	[/must own|not the owner/i, 'This record belongs to someone else'],
+	[/not found|does not exist/i, 'There is no such record'],
+];
+const hint = (value: Unchecked) =>
+	hints.find(([pattern]) => pattern.test(JSON.stringify(value) ?? ''))?.[1];
 
 const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 // A 200 can still hold a refusal: success is false, or there is nothing but an
@@ -278,7 +285,8 @@ export async function send(
 				' failed with ' +
 				status +
 				'. ' +
-				(reasons[status] ??
+				(hint(value) ??
+					reasons[status] ??
 					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
 				shortCode(errorCode(value), key) +
 				missingScope(value) +

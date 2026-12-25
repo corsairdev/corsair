@@ -28,6 +28,8 @@ type Case = {
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
 const cases: Case[] = load('wire.json');
+const examples: { requests: [string, Json][]; replies: [string, Value][] } =
+	load('examples.json');
 const key = 'mock-access';
 const reply = (body: Value, init?: ResponseInit) =>
 	body === null
@@ -86,6 +88,14 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 		c.body,
 	);
+});
+
+it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
+	for (const [id, args] of examples.requests) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
+	}
 });
 
 it('refuses a malformed token before a request and never repeats it', async () => {
@@ -196,6 +206,8 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'journal.update',
+	'lists.update',
 	'library.publishReview',
 	'library.setPrivacy',
 	'library.removeBook',
@@ -208,6 +220,16 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'reads.add',
+		{ user_book_id: 1, body: { finished_at: null } },
+		'body.finished_at',
+	],
+	[
+		'reads.update',
+		{ read_id: 1, body: { action_at: '2026-09-24T21:00' } },
+		'body.action_at',
+	],
 	[
 		'library.update',
 		{ user_book_id: 1, body: { review_markdown: 'x' } },
@@ -255,6 +277,17 @@ it.each<[string, Json, string]>([
 	expect(spy).not.toHaveBeenCalled();
 });
 
+it.each([
+	[
+		{ data: { x: { id: null, error: 'You must own this entry' } } },
+		'This record belongs to someone else',
+	],
+	[{ errors: ['List not found'] }, 'There is no such record'],
+])('explains %j', async (body, text) => {
+	mock().mockResolvedValueOnce(Response.json(body, { status: 403 }));
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain(text);
+});
 it('never retries a throttled write and warns after an uncertain one', async () => {
 	const c = byRisk('destructive');
 	mock()
@@ -302,6 +335,14 @@ it('takes a GraphQL error for a refusal, and keeps its text out', async () => {
 		[
 			{ data: { [root]: { id: null, errors: ['private'] } } },
 			'failed with 400',
+		],
+		[
+			{
+				data: {
+					[root]: { id: null, error: 'You must own this entry, private' },
+				},
+			},
+			'This record belongs to someone else',
 		],
 	];
 	for (const [body, text] of replies) {

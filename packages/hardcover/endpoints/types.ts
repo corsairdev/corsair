@@ -28,11 +28,12 @@ const day = z
 	.refine(exists, 'Use a date that exists');
 const moment = z
 	.string()
-	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?$/)
+	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)$/)
 	.refine(
 		(v) => exists(v) && !Number.isNaN(Date.parse(v)),
 		'Use a date that exists',
-	);
+	)
+	.describe('A time with its offset, such as 2027-01-04T12:00:00Z.');
 const id = z.number().int().positive();
 const text = z.string().min(1);
 const loose = z.looseObject({});
@@ -322,8 +323,8 @@ export const hardcoverEndpointInputSchemas = {
 			'From user_book_reads in library.getBook. Take the one without finished_at.',
 		),
 		body: some({
-			started_at: day.optional(),
-			finished_at: day.optional(),
+			started_at: day.nullable().optional(),
+			finished_at: day.nullable().optional(),
 			finished_at_precision: precision.optional(),
 			edition_id: id.optional(),
 			progress_pages: z.number().int().min(0).optional(),
