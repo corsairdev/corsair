@@ -1,0 +1,556 @@
+---
+title: "Dotdigital API: Analytics"
+sidebarTitle: "Analytics"
+description: "Dotdigital API reference for Analytics: 12 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getChats
+
+`analytics.getChats`
+
+Get chat totals between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getChats({ from: '2026-01-01T00:00:00Z', to: '2026-01-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date time to query from in ISO 8601 format UTC |
+| `to` | `string` | Yes | The date time to query up to (but not including) in ISO 8601 format UTC |
+| `by` | `(hour \| day \| month \| year \| alltime \| team \| agent)[]` | No | The aggregation criteria. Can be one time based value and any combination of non time values |
+| `timezone` | `string` | No | The localtimezone to report the data out for if not specified, UTC is defaulted |
+| `teamId` | `string \| number` | No | The id of the team to retrieve analytics for |
+| `agentId` | `string \| number` | No | The id of the agent to retrieve analytics for |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | number | boolean | null,
+  dateUtc?: string | number | boolean | null,
+  teamId?: string | number | null,
+  agentId?: string | number | null,
+  inbounds?: number | string | null,
+  outbounds?: number | string | null,
+  responses?: number | string | null,
+  timeToRespondSeconds?: number | string | null,
+  initialResponses?: number | string | null,
+  timeToInitialResponseSeconds?: number | string | null,
+  closed?: number | string | null,
+  timeToCloseSeconds?: number | string | null,
+  transitionsToNew?: number | string | null,
+  transitionsToReplied?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConversationMessages
+
+`analytics.getConversationMessages`
+
+Get conversation message totals between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getConversationMessages({ from: '2026-01-01T00:00:00Z', to: '2026-01-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date time to query from in ISO 8601 format UTC |
+| `to` | `string` | Yes | The date time to query up to (but not including) in ISO 8601 format UTC |
+| `by` | `hour \| day \| month \| year` | No | The time period to aggregate by |
+| `timezone` | `string` | No | The localtimezone to report the data out for if not specified, UTC is defaulted |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | number | boolean | null,
+  dateUtc?: string | number | boolean | null,
+  sent?: number | string | null,
+  delivered?: number | string | null,
+  read?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDeliveryTimes
+
+`analytics.getDeliveryTimes`
+
+Get delivery times by channel between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getDeliveryTimes({ from: '2026-01-01T00:00:00Z', to: '2026-01-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date time to query from in ISO 8601 format UTC |
+| `to` | `string` | Yes | The date time to query up to (but not including) in ISO 8601 format UTC |
+| `by` | `(hour \| day \| month \| year \| alltime \| system \| recipientCountryCode)[]` | No | The time period to aggregate by |
+| `system` | `(api \| broadcast \| chat)[]` | No | The system that triggered an analytical event |
+| `timezone` | `string` | No | The localtimezone to report the data out for if not specified, UTC is defaulted |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | number | boolean | null,
+  dateUtc?: string | number | boolean | null,
+  appMessaging?: {
+    timeToDelivered?: Record<string, {
+      count?: number | string | null,
+      value?: number | string | null
+    }> | null
+  } | null,
+  whatsApp?: {
+    timeToDelivered?: Record<string, {
+      count?: number | string | null,
+      value?: number | string | null
+    }> | null
+  } | null,
+  sms?: {
+    timeToDelivered?: Record<string, {
+      count?: number | string | null,
+      value?: number | string | null
+    }> | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInboundSms
+
+`analytics.getInboundSms`
+
+Get received SMS totals between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getInboundSms({ from: '2026-01-01T00:00:00Z', to: '2026-01-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date time to query from in ISO 8601 format UTC |
+| `to` | `string` | Yes | The date time to query up to (but not including) in ISO 8601 format UTC |
+| `by` | `hour \| day \| month \| year` | No | The time period to aggregate by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | number | boolean | null,
+  received?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLiveChats
+
+`analytics.getLiveChats`
+
+Get the number of new, replied and closed chats now.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getLiveChats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | No | The id of the team to retrieve analytics for |
+| `by` | `(team \| agent)[]` | No | The aggregation criteria |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  teamId?: string | number | null,
+  new?: number | string | null,
+  replied?: number | string | null,
+  closed?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMessages
+
+`analytics.getMessages`
+
+Get message totals by channel between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getMessages({ from: '2026-01-01T00:00:00Z', to: '2026-01-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date time to query from in ISO 8601 format UTC |
+| `to` | `string` | Yes | The date time to query up to (but not including) in ISO 8601 format UTC |
+| `by` | `(hour \| day \| month \| year \| alltime \| system \| recipientCountryCode)[]` | No | The time period to aggregate by |
+| `system` | `(api \| broadcast \| chat)[]` | No | The system that triggered an analytical event |
+| `timezone` | `string` | No | The localtimezone to report the data out for if not specified, UTC is defaulted |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | number | boolean | null,
+  dateUtc?: string | number | boolean | null,
+  attempted?: number | string | null,
+  queued?: Record<string, number | string> | null,
+  queuedSegments?: Record<string, number | string> | null,
+  success?: Record<string, number | string> | null,
+  successSegements?: Record<string, number | string> | null,
+  delivered?: Record<string, number | string> | null,
+  deliveredSegements?: Record<string, number | string> | null,
+  read?: Record<string, number | string> | null,
+  readSegements?: Record<string, number | string> | null,
+  undeliverable?: Record<string, number | string> | null,
+  undeliverableSegements?: Record<string, number | string> | null,
+  expired?: Record<string, number | string> | null,
+  expiredSegements?: Record<string, number | string> | null,
+  failed?: number | string | null,
+  inbound?: Record<string, number | string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOutboundSms
+
+`analytics.getOutboundSms`
+
+Get sent SMS totals between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getOutboundSms({ from: '2026-01-01T00:00:00Z', to: '2026-01-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date time to query from in ISO 8601 format UTC |
+| `to` | `string` | Yes | The date time to query up to (but not including) in ISO 8601 format UTC |
+| `by` | `hour \| day \| month \| year` | No | The time period to aggregate by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | number | boolean | null,
+  submitted?: number | string | null,
+  delivered?: number | string | null,
+  filtered?: number | string | null,
+  undeliverable?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSessions
+
+`analytics.getSessions`
+
+Get App Messaging session totals between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getSessions({ from: '2026-01-01T00:00:00Z', to: '2026-01-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date time to query from in ISO 8601 format UTC |
+| `to` | `string` | Yes | The date time to query up to (but not including) in ISO 8601 format UTC |
+| `by` | `hour \| day \| month \| year` | No | The time period to aggregate by |
+| `timezone` | `string` | No | The localtimezone to report the data out for if not specified, UTC is defaulted |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | number | boolean | null,
+  dateUtc?: string | number | boolean | null,
+  started?: Record<string, string | number | boolean> | null,
+  ended?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSmsClicks
+
+`analytics.getSmsClicks`
+
+Get SMS link clicks between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getSmsClicks({ from: '2026-01-01T00:00:00Z', to: '2026-01-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date time to query from in ISO 8601 format UTC |
+| `to` | `string` | Yes | The date time to query up to (but not including) in ISO 8601 format UTC |
+| `by` | `hour \| day \| month \| year` | No | The time period to aggregate by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | number | boolean | null,
+  sent?: number | string | null,
+  clicks?: number | string | null,
+  uniqueClicks?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSmsVerifications
+
+`analytics.getSmsVerifications`
+
+Get SMS code check totals between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getSmsVerifications({ from: '2026-01-01T00:00:00Z', to: '2026-01-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date time to query from in ISO 8601 format UTC |
+| `to` | `string` | Yes | The date time to query up to (but not including) in ISO 8601 format UTC |
+| `by` | `hour \| day \| month \| year` | No | The time period to aggregate by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | number | boolean | null,
+  notVerifed?: number | string | null,
+  verified?: number | string | null,
+  expired?: number | string | null,
+  locked?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getWhatsappConversations
+
+`analytics.getWhatsappConversations`
+
+Get WhatsApp conversation totals and cost between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getWhatsappConversations({ to: '2026-01-31T00:00:00Z', from: '2026-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wabaIds` | `(string \| number)[]` | No | The ids of the WhatsApp Business Account to get conversation analytics for |
+| `to` | `string` | Yes | The date time to query up to (but not including) in ISO 8601 format UTC |
+| `from` | `string` | Yes | The date time to query from in ISO 8601 format UTC |
+| `by` | `half_hour \| daily \| monthly` | No | The time period to aggregate by |
+| `phoneNumbers` | `string[]` | No | An array of phone numbers for which to retrieve analytics. If not provided, all phone numbers added to the WABA are included |
+| `conversationCategories` | `(marketing \| utility \| authentication \| service)[]` | No | A list of conversation categories. If not provided, results for all conversation categories are retrieved. |
+| `dimensions` | `(conversation_category \| conversation_direction \| conversation_type \| country \| phone)[]` | No | A list of breakdowns to apply to metrics. If not provided, results are retrieved without any breakdowns |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  start?: number | string | null,
+  end?: number | string | null,
+  conversation?: number | string | null,
+  conversationDirection?: string | number | boolean | null,
+  conversationCategory?: string | number | boolean | null,
+  conversationTypes?: string | number | boolean | null,
+  country?: string | number | boolean | null,
+  phone?: string | number | boolean | null,
+  cost?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getWhatsappUsage
+
+`analytics.getWhatsappUsage`
+
+Get WhatsApp usage in the last 24 hours against the limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.analytics.getWhatsappUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wabaIds` | `(string \| number)[]` | No | The ids of the WhatsApp Business Account to get conversation analytics for |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  usageInTheLast24Hours?: number | string | null,
+  messagingLimitTier?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

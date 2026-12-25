@@ -1,0 +1,143 @@
+---
+title: "Chatbase API: Whatsapp"
+sidebarTitle: "Whatsapp"
+description: "Chatbase API reference for Whatsapp: 2 `chatbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listTemplates
+
+`whatsapp.listTemplates`
+
+List the approved WhatsApp templates and the numbers you can send them from.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.whatsapp.listTemplates({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | Yes | — |
+| `complete` | `boolean \| null` | No | — |
+| `unavailableWabaIds` | `string[] \| null` | No | — |
+| `senders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  language?: string | null,
+  category?: string | null,
+  status?: string | null,
+  parameterFormat?: string | null,
+  wabaId?: string | null,
+  variables?: Record<string, string[] | null> | null,
+  components?: {
+    type?: string | null,
+    format?: string | null,
+    text?: string | null,
+    buttons?: {
+      type?: string | null,
+      text?: string | null,
+      url?: string | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="senders full type">
+
+```text
+{
+  from?: string | null,
+  wabaId?: string | null,
+  verifiedName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTemplate
+
+`whatsapp.sendTemplate`
+
+Send an approved WhatsApp template to a phone number. Accepted does not mean delivered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.whatsapp.sendTemplate({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	to: '14155552671',
+	from: '14155552672',
+	template: {
+		name: 'order_update',
+		language: 'en_US',
+		variables: {
+			header: { 1: '#1042' },
+			body: { 1: 'Jane', 2: 'Friday' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `to` | `string` | Yes | Recipient phone number in international format (digits with country code, + and separators are tolerated). |
+| `from` | `string` | No | Which of the agent’s connected WhatsApp business numbers to send from, in international format. Formatting is ignored when matching, so +1 415-555-2671 and 14155552671 are equivalent. |
+| `template` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name: string,
+  language?: string,
+  variables?: Record<string, Record<string, string>>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string \| null` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `to` | `string` | Yes | — |
+
+
+
+---
+
