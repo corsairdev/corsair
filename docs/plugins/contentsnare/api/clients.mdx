@@ -1,7 +1,7 @@
 ---
 title: "Content Snare API: Clients"
 sidebarTitle: "Clients"
-description: "Content Snare API reference for Clients: 6 `contentsnare.api.*` operations with input and output types."
+description: "Content Snare API reference for Clients: 7 `contentsnare.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -110,11 +110,11 @@ await corsair.contentsnare.api.clients.create({
   full_name?: string,
   first_name?: string,
   last_name?: string,
-  company_name?: string,
   phone?: string | null,
   salutation?: string | null,
   language_code?: string | null,
-  email: string
+  email: string,
+  company_name?: string
 }
 ```
 </Accordion>
@@ -329,11 +329,89 @@ await corsair.contentsnare.api.clients.list({ limit: 20, offset: 0 });
 
 ---
 
+## setCompanies
+
+`clients.setCompanies`
+
+Replace the companies a client belongs to with this list. With remove on every item, only those are taken off and the others stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentsnare.api.clients.setCompanies({
+	client_id: 'acc_5kTz9Wq2',
+	body: {
+		client_companies: [{ name: 'Acme' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  client_companies: {
+    name: string,
+    remove?: true
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatar` | `string \| null` | No | — |
+| `client_companies` | `object[] \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `salutation` | `string \| null` | No | — |
+| `language_code` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client_companies full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    name?: string | null
+  } | {
+    id?: JsonValue | null,
+    name?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `clients.update`
 
-Change the name, phone, company or language of a client. What you leave out stays.
+Change the name, phone or language of a client. What you leave out stays.
 
 **Risk:** `write`
 
@@ -359,7 +437,6 @@ await corsair.contentsnare.api.clients.update({
   full_name?: string,
   first_name?: string,
   last_name?: string,
-  company_name?: string,
   phone?: string | null,
   salutation?: string | null,
   language_code?: string | null

@@ -99,7 +99,7 @@ function maskUrl(value: Unchecked) {
 	if (typeof value !== 'string' || !value) return value;
 	try {
 		const url = new URL(value);
-		const bare = !url.username && !url.password && !url.search;
+		const bare = !url.username && !url.password && !url.search && !url.hash;
 		return bare && url.pathname === '/' ? value : url.origin + '/***';
 	} catch {
 		return '***';
@@ -114,6 +114,21 @@ function mask(node: object, [head, ...rest]: string[]): void {
 			if (child !== undefined) Reflect.set(node, name, maskUrl(child));
 		} else if (child && typeof child === 'object') mask(child, rest);
 	}
+}
+
+// Whoever opens one of these links works in the request as the client, so no reply
+// shows them: the shared link, and the one of each client.
+function withoutAccess(value: Unchecked): void {
+	if (!value || typeof value !== 'object') return;
+	if (!Array.isArray(value)) {
+		Reflect.deleteProperty(value, 'share_link');
+		const { clients, client }: { clients?: Unchecked; client?: Unchecked } =
+			value;
+		for (const person of [clients, client].flat())
+			if (person && typeof person === 'object')
+				Reflect.deleteProperty(person, 'url');
+	}
+	for (const inner of Object.values(value)) withoutAccess(inner);
 }
 
 async function readBody(response: Response) {
@@ -279,6 +294,7 @@ export async function send(
 	if (route.maskUrls && value && typeof value === 'object')
 		for (const path of route.maskUrls) mask(value, path.split('.'));
 
+	withoutAccess(value);
 	return value;
 }
 

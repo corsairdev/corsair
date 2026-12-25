@@ -28,13 +28,28 @@ const day = z
 	.refine(exists, 'Use a date that exists');
 const moment = z
 	.string()
-	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?$/)
+	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)$/)
 	.refine(
 		(v) => exists(v) && !Number.isNaN(Date.parse(v)),
 		'Use a date that exists',
-	);
+	)
+	.describe('A time with its offset, such as 2027-01-04T12:00:00Z.');
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
-const email = z.string().regex(/^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/);
+const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
+const columnType = z.enum([
+	'text',
+	'textarea',
+	'email',
+	'phone',
+	'number',
+	'date/time',
+	'select',
+	'country select',
+	'currency',
+	'date range',
+	'address',
+	'file',
+]);
 const text = z.string().min(1);
 const key = z.string().regex(/^[A-Za-z0-9_-]{2,80}$/);
 const some = <T extends z.ZodRawShape>(shape: T) =>
@@ -50,10 +65,6 @@ const person = {
 	full_name: text.optional(),
 	first_name: text.optional(),
 	last_name: text.optional(),
-	company_name: z
-		.string()
-		.optional()
-		.describe('Links the client to this company, and creates it if needed.'),
 	phone,
 	salutation: z.string().nullable().optional(),
 	language_code: z
@@ -126,6 +137,115 @@ const field = {
 	max_answer_count: z.number().int().min(1).nullable().optional(),
 	settings,
 };
+// Your own pages have words of their own for the kinds of fields.
+const condition = z.strictObject({
+	logical_operator: z.enum(['and', 'or']),
+	conditions: z
+		.array(
+			z
+				.strictObject({
+					condition: z.enum([
+						'contains',
+						'equals',
+						'does not equal',
+						'less than',
+						'greater than',
+						'is empty',
+						'has a value',
+					]),
+					question_number: z.number().int(),
+					value: z.string().nullable().optional(),
+				})
+				.refine(
+					(v) =>
+						/^(is empty|has a value)$/.test(v.condition) || Boolean(v.value),
+					{ path: ['value'], message: 'Send a value to compare' },
+				),
+		)
+		.min(1),
+});
+const question = z
+	.strictObject({
+		question: text.describe('The name of the field.'),
+		data_type: z.enum([
+			'single-line',
+			'text',
+			'multi-line text',
+			'formatted text',
+			'email',
+			'url',
+			'address',
+			'country select',
+			'single image upload',
+			'multiple image upload',
+			'single file upload',
+			'multiple file upload',
+			'signature',
+			'phone',
+			'number',
+			'currency',
+			'date/time',
+			'numeric rating',
+			'star rating',
+			'slider',
+			'single select option',
+			'multi select options',
+			'dropdown',
+			'task list',
+			'table',
+			'date range',
+			'button',
+			'icon',
+			'color picker',
+		]),
+		question_number: z
+			.number()
+			.int()
+			.describe(
+				'A whole number that is unique in the request. Conditions use it.',
+			),
+		options: z
+			.array(text)
+			.min(1)
+			.optional()
+			.describe(
+				'Choices. A single select option, multi select options, dropdown or task list needs them.',
+			),
+		columns: z
+			.array(text)
+			.min(1)
+			.optional()
+			.describe('Column names. A table needs them.'),
+		instructions: z.string().nullable().optional(),
+		required: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe('A table cannot be required.'),
+		show_when: condition
+			.optional()
+			.describe(
+				'Show the field only when the conditions match. Not together with hide_when.',
+			),
+		hide_when: condition
+			.optional()
+			.describe('Hide the field when the conditions match.'),
+	})
+	.refine(
+		(v) =>
+			!/^(single select option|multi select options|dropdown|task list)$/.test(
+				v.data_type,
+			) || v.options !== undefined,
+		{ path: ['options'], message: 'Send the choices' },
+	)
+	.refine(
+		(v) => v.data_type !== 'table' || (v.columns !== undefined && !v.required),
+		{ path: ['columns'], message: 'Send the columns, and no required' },
+	)
+	.refine((v) => v.show_when === undefined || v.hide_when === undefined, {
+		path: ['hide_when'],
+		message: 'Send show_when or hide_when',
+	});
 const columnSettings = z
 	.strictObject({
 		default_country: z.string().nullable().optional(),
@@ -138,6 +258,19 @@ const column = {
 	required: z.boolean().optional(),
 	read_only: z.boolean().optional(),
 	settings: columnSettings,
+};
+const newColumn = z.strictObject({
+	type: columnType,
+	...column,
+	name: text,
+	options: newOptions,
+});
+// A table gets its columns when it is made, and no other field has any.
+const columnsFit = (v: { type: string; columns?: object[] }) =>
+	(v.type === 'table') === (v.columns !== undefined);
+const columnsWrong = {
+	path: ['columns'],
+	message: 'A table needs columns, other fields have none',
 };
 const optionChanges = z
 	.array(
@@ -252,20 +385,6 @@ const event = z.enum([
 	'team_member_updated',
 	'webhook_delivery_failed',
 ]);
-const columnType = z.enum([
-	'text',
-	'textarea',
-	'email',
-	'phone',
-	'number',
-	'date/time',
-	'select',
-	'country select',
-	'currency',
-	'date range',
-	'address',
-	'file',
-]);
 const outCurrentApiIdentity = z.looseObject({
 	full_name: z.string().nullish(),
 	message: z.string().nullish(),
@@ -295,7 +414,6 @@ const outClientInRequest = z.looseObject({
 	last_name: z.string().nullish(),
 	phone: z.string().nullish(),
 	salutation: z.string().nullish(),
-	url: z.string().nullish(),
 });
 const outIndexRequestWithExpand = z.looseObject({
 	due: z.string().nullish(),
@@ -303,7 +421,6 @@ const outIndexRequestWithExpand = z.looseObject({
 	folder_name: z.string().nullish(),
 	id: reference.nullish(),
 	name: z.string().nullish(),
-	share_link: z.string().nullish(),
 	status: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	request_template_name: z.string().nullish(),
@@ -361,7 +478,6 @@ const outShowRequest = z.looseObject({
 	primary_client_id: reference.nullish(),
 	redo_fields_count: numeric.nullish(),
 	request_template_name: z.string().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	show_instruction: z.boolean().nullish(),
 	status: z.string().nullish(),
@@ -758,7 +874,6 @@ const outCreatedOrUpdatedRequest = z.looseObject({
 	owner_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
 	request_template_name: z.string().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	show_instruction: z.boolean().nullish(),
 	status: z.string().nullish(),
@@ -787,7 +902,6 @@ const outDuplicatedRequest = z.looseObject({
 	owner_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
 	request_template_name: z.string().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	show_instruction: z.boolean().nullish(),
 	status: z.string().nullish(),
@@ -1143,7 +1257,6 @@ const outClientInRequest2 = z.looseObject({
 	last_name: z.string().nullish(),
 	phone: z.string().nullish(),
 	salutation: z.string().nullish(),
-	url: z.string().nullish(),
 });
 const outSection2 = z.looseObject({
 	id: reference.nullish(),
@@ -1229,7 +1342,6 @@ const outAllFieldsCompleted = z.looseObject({
 			expires_after_due: z.boolean().nullish(),
 			folder_name: z.string().nullish(),
 			passcode_enabled: z.boolean().nullish(),
-			share_link: z.string().nullish(),
 			share_via_link_enabled: z.boolean().nullish(),
 			communication_template_name: z.string().nullish(),
 			completion_percentage: numeric.nullish(),
@@ -1477,7 +1589,6 @@ const outRequestBaseAttrs = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -1615,7 +1726,6 @@ const outFieldApproved = z.looseObject({
 			expires_after_due: z.boolean().nullish(),
 			folder_name: z.string().nullish(),
 			passcode_enabled: z.boolean().nullish(),
-			share_link: z.string().nullish(),
 			share_via_link_enabled: z.boolean().nullish(),
 			communication_template_name: z.string().nullish(),
 			completion_percentage: numeric.nullish(),
@@ -1689,7 +1799,6 @@ const outFieldCompleted = z.looseObject({
 			expires_after_due: z.boolean().nullish(),
 			folder_name: z.string().nullish(),
 			passcode_enabled: z.boolean().nullish(),
-			share_link: z.string().nullish(),
 			share_via_link_enabled: z.boolean().nullish(),
 			communication_template_name: z.string().nullish(),
 			completion_percentage: numeric.nullish(),
@@ -1763,7 +1872,6 @@ const outFieldRejected = z.looseObject({
 			expires_after_due: z.boolean().nullish(),
 			folder_name: z.string().nullish(),
 			passcode_enabled: z.boolean().nullish(),
-			share_link: z.string().nullish(),
 			share_via_link_enabled: z.boolean().nullish(),
 			communication_template_name: z.string().nullish(),
 			completion_percentage: numeric.nullish(),
@@ -1937,7 +2045,6 @@ const outPageCompleted = z.looseObject({
 			expires_after_due: z.boolean().nullish(),
 			folder_name: z.string().nullish(),
 			passcode_enabled: z.boolean().nullish(),
-			share_link: z.string().nullish(),
 			share_via_link_enabled: z.boolean().nullish(),
 			communication_template_name: z.string().nullish(),
 			completion_percentage: numeric.nullish(),
@@ -2064,7 +2171,6 @@ const outRequestArchived = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2093,7 +2199,6 @@ const outRequestArchivedFailed = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2121,7 +2226,6 @@ const outRequestBoardColumnChangeFailed = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2154,7 +2258,6 @@ const outRequestBoardColumnChanged = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2183,7 +2286,6 @@ const outRequestCompleted = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2212,7 +2314,6 @@ const outRequestCompletedFailed = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2240,7 +2341,6 @@ const outRequestCreateFailed = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2267,7 +2367,6 @@ const outRequestCreated = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2295,7 +2394,6 @@ const outRequestDestroyFailed = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2326,7 +2424,6 @@ const outRequestDraft = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2353,7 +2450,6 @@ const outRequestExpired = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2381,7 +2477,6 @@ const outRequestExported = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2407,7 +2502,6 @@ const outRequestOwnerReassigned = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2434,7 +2528,6 @@ const outRequestPublished = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2463,7 +2556,6 @@ const outRequestPublishedFailed = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2490,7 +2582,6 @@ const outRequestScheduled = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2519,7 +2610,6 @@ const outRequestUpdateFailed = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2546,7 +2636,6 @@ const outRequestUpdated = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2594,7 +2683,6 @@ const outRequestWaitingForApproval = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2623,7 +2711,6 @@ const outScheduledRequestFailedToPublish = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2651,7 +2738,6 @@ const outScheduledRequestPublishedButLimitsExceeded = z.looseObject({
 	expires_after_due: z.boolean().nullish(),
 	folder_name: z.string().nullish(),
 	passcode_enabled: z.boolean().nullish(),
-	share_link: z.string().nullish(),
 	share_via_link_enabled: z.boolean().nullish(),
 	communication_template_name: z.string().nullish(),
 	completion_percentage: numeric.nullish(),
@@ -2739,7 +2825,6 @@ const outSectionCompleted = z.looseObject({
 			expires_after_due: z.boolean().nullish(),
 			folder_name: z.string().nullish(),
 			passcode_enabled: z.boolean().nullish(),
-			share_link: z.string().nullish(),
 			share_via_link_enabled: z.boolean().nullish(),
 			communication_template_name: z.string().nullish(),
 			completion_percentage: numeric.nullish(),
@@ -2813,7 +2898,6 @@ const outSignatureCompleted = z.looseObject({
 			expires_after_due: z.boolean().nullish(),
 			folder_name: z.string().nullish(),
 			passcode_enabled: z.boolean().nullish(),
-			share_link: z.string().nullish(),
 			share_via_link_enabled: z.boolean().nullish(),
 			communication_template_name: z.string().nullish(),
 			completion_percentage: numeric.nullish(),
@@ -3109,12 +3193,16 @@ export const contentsnareEndpointInputSchemas = {
 					.array(
 						z.strictObject({
 							name: text,
+							instructions: z.string().nullable().optional(),
 							sections_data: z.array(
 								z.strictObject({
 									name: text,
+									instructions: z.string().nullable().optional(),
 									questions_data: z
-										.array(z.record(z.string(), z.json()))
-										.describe('Fields, such as {"name":"Logo","type":"file"}.'),
+										.array(question)
+										.describe(
+											'Fields, such as {"question":"Logo","data_type":"single file upload","question_number":1}.',
+										),
 								}),
 							),
 						}),
@@ -3125,7 +3213,9 @@ export const contentsnareEndpointInputSchemas = {
 				folder_id: key.optional(),
 				owner_id: key
 					.optional()
-					.describe('Team member, from teamMembers.list.'),
+					.describe(
+						'Team member, from teamMembers.list. Reminder emails to the client come from them.',
+					),
 				instruction_text: z.string().optional(),
 				due: day.optional().describe('The default is 14 days from now.'),
 				comments_enabled: z.boolean().optional(),
@@ -3157,10 +3247,15 @@ export const contentsnareEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('null takes it off the board.'),
-			owner_id: key.optional(),
 			instruction_text: z.string().optional(),
 			show_instruction: z.boolean().optional(),
 			comments_enabled: z.boolean().optional(),
+		}),
+	}),
+	'requests.setOwner': z.strictObject({
+		request_id: segment,
+		body: z.strictObject({
+			owner_id: key.describe('Team member, from teamMembers.list.'),
 		}),
 	}),
 	'requests.setSchedule': z.strictObject({
@@ -3170,7 +3265,12 @@ export const contentsnareEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('null clears it. A published request needs one.'),
-			expires_after_due: z.boolean().optional(),
+			expires_after_due: z
+				.boolean()
+				.optional()
+				.describe(
+					'true completes the request once the due date passes, and the client loses access. Publishing it again with a later date reopens it.',
+				),
 			communication_template_id: key
 				.nullable()
 				.optional()
@@ -3275,7 +3375,13 @@ export const contentsnareEndpointInputSchemas = {
 	}),
 	'requests.runIntegrations': z.strictObject({
 		request_id: segment,
-		body: z.strictObject({ force: z.boolean() }).optional(),
+		body: z.strictObject({
+			force: z
+				.boolean()
+				.describe(
+					'false runs nothing if a client with the same email exists in the other app already, but can miss one. true runs everything without that check, and can create duplicates.',
+				),
+		}),
 	}),
 	'requestFields.create': z.strictObject({
 		request_id: segment.describe(
@@ -3284,20 +3390,28 @@ export const contentsnareEndpointInputSchemas = {
 		section_id: segment.describe(
 			'Section ID returned by the Partner API. It must begin with `sec_` and belong to the request.',
 		),
-		body: z.strictObject({
-			type: fieldType,
-			...field,
-			name: text,
-			options: newOptions,
-			internal: z
-				.boolean()
-				.optional()
-				.describe('true hides it from the client.'),
-			restricted: z
-				.boolean()
-				.optional()
-				.describe('true limits who in the team can read the answers.'),
-		}),
+		body: z
+			.strictObject({
+				type: fieldType,
+				...field,
+				name: text,
+				options: newOptions,
+				columns: z
+					.array(newColumn)
+					.min(1)
+					.max(50)
+					.optional()
+					.describe('The columns of a table.'),
+				internal: z
+					.boolean()
+					.optional()
+					.describe('true hides it from the client.'),
+				restricted: z
+					.boolean()
+					.optional()
+					.describe('true limits who in the team can read the answers.'),
+			})
+			.refine(columnsFit, columnsWrong),
 	}),
 	'requestFields.update': z.strictObject({
 		request_id: segment.describe(
@@ -3411,20 +3525,28 @@ export const contentsnareEndpointInputSchemas = {
 		section_id: segment.describe(
 			'Section ID returned by the Partner API. It must begin with `sec_` and belong to the template.',
 		),
-		body: z.strictObject({
-			type: fieldType,
-			...field,
-			name: text,
-			options: newOptions,
-			internal: z
-				.boolean()
-				.optional()
-				.describe('true hides it from the client.'),
-			restricted: z
-				.boolean()
-				.optional()
-				.describe('true limits who in the team can read the answers.'),
-		}),
+		body: z
+			.strictObject({
+				type: fieldType,
+				...field,
+				name: text,
+				options: newOptions,
+				columns: z
+					.array(newColumn)
+					.min(1)
+					.max(50)
+					.optional()
+					.describe('The columns of a table.'),
+				internal: z
+					.boolean()
+					.optional()
+					.describe('true hides it from the client.'),
+				restricted: z
+					.boolean()
+					.optional()
+					.describe('true limits who in the team can read the answers.'),
+			})
+			.refine(columnsFit, columnsWrong),
 	}),
 	'requestTemplateFields.update': z.strictObject({
 		template_id: segment.describe(
@@ -3538,20 +3660,28 @@ export const contentsnareEndpointInputSchemas = {
 		section_id: segment.describe(
 			'Section ID returned by the Partner API. It must begin with `sec_` and belong to the template.',
 		),
-		body: z.strictObject({
-			type: fieldType,
-			...field,
-			name: text,
-			options: newOptions,
-			internal: z
-				.boolean()
-				.optional()
-				.describe('true hides it from the client.'),
-			restricted: z
-				.boolean()
-				.optional()
-				.describe('true limits who in the team can read the answers.'),
-		}),
+		body: z
+			.strictObject({
+				type: fieldType,
+				...field,
+				name: text,
+				options: newOptions,
+				columns: z
+					.array(newColumn)
+					.min(1)
+					.max(50)
+					.optional()
+					.describe('The columns of a table.'),
+				internal: z
+					.boolean()
+					.optional()
+					.describe('true hides it from the client.'),
+				restricted: z
+					.boolean()
+					.optional()
+					.describe('true limits who in the team can read the answers.'),
+			})
+			.refine(columnsFit, columnsWrong),
 	}),
 	'pageTemplateFields.update': z.strictObject({
 		template_id: segment.describe(
@@ -3662,20 +3792,28 @@ export const contentsnareEndpointInputSchemas = {
 		template_id: segment.describe(
 			'Template ID returned by the Partner API. It must begin with `rtp_` and identify a template of your company.',
 		),
-		body: z.strictObject({
-			type: fieldType,
-			...field,
-			name: text,
-			options: newOptions,
-			internal: z
-				.boolean()
-				.optional()
-				.describe('true hides it from the client.'),
-			restricted: z
-				.boolean()
-				.optional()
-				.describe('true limits who in the team can read the answers.'),
-		}),
+		body: z
+			.strictObject({
+				type: fieldType,
+				...field,
+				name: text,
+				options: newOptions,
+				columns: z
+					.array(newColumn)
+					.min(1)
+					.max(50)
+					.optional()
+					.describe('The columns of a table.'),
+				internal: z
+					.boolean()
+					.optional()
+					.describe('true hides it from the client.'),
+				restricted: z
+					.boolean()
+					.optional()
+					.describe('true limits who in the team can read the answers.'),
+			})
+			.refine(columnsFit, columnsWrong),
 	}),
 	'sectionTemplateFields.update': z.strictObject({
 		template_id: segment.describe(
@@ -3933,9 +4071,37 @@ export const contentsnareEndpointInputSchemas = {
 	}),
 	'clients.get': z.strictObject({ client_id: segment }),
 	'clients.create': z.strictObject({
-		body: z.strictObject({ ...person, email }),
+		body: z.strictObject({
+			...person,
+			email,
+			company_name: z
+				.string()
+				.optional()
+				.describe(
+					'Links the client to this company, and creates it if needed.',
+				),
+		}),
 	}),
 	'clients.update': z.strictObject({ client_id: segment, body: some(person) }),
+	'clients.setCompanies': z.strictObject({
+		client_id: segment,
+		body: z.strictObject({
+			client_companies: z
+				.array(
+					z.strictObject({
+						name: text.describe(
+							'Exactly as clients.get shows it, upper and lower case too.',
+						),
+						remove: z.literal(true).optional(),
+					}),
+				)
+				.min(1)
+				.refine(
+					(v) => new Set(v.map((c) => c.remove)).size === 1,
+					'Send companies to keep, or companies to remove',
+				),
+		}),
+	}),
 	'clients.changeEmail': z.strictObject({
 		client_id: segment,
 		body: z.strictObject({ email }),
@@ -4306,6 +4472,7 @@ export const contentsnareEndpointOutputSchemas = {
 	'requests.create': outCreatedOrUpdatedRequest,
 	'requests.duplicate': outDuplicatedRequest,
 	'requests.update': outCreatedOrUpdatedRequest,
+	'requests.setOwner': outCreatedOrUpdatedRequest,
 	'requests.setSchedule': outCreatedOrUpdatedRequest,
 	'requests.setClients': outCreatedOrUpdatedRequest,
 	'requests.setLinkAccess': outCreatedOrUpdatedRequest,
@@ -4390,6 +4557,7 @@ export const contentsnareEndpointOutputSchemas = {
 	'clients.get': outClient,
 	'clients.create': outClient,
 	'clients.update': outClient,
+	'clients.setCompanies': outClient,
 	'clients.changeEmail': outClient,
 	'clients.delete': z.null(),
 	'clientCompanies.list': z.looseObject({

@@ -90,7 +90,15 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	);
 });
 
+it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
+	for (const [id, args] of examples.requests) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
+	}
+});
 it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
@@ -228,6 +236,8 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'requests.setOwner',
+	'clients.setCompanies',
 	'requests.publish',
 	'requests.setClients',
 	'requests.setLinkAccess',
@@ -247,6 +257,76 @@ it.each([
 it.each<[string, Json, string]>([
 	[
 		'requests.create',
+		{
+			body: {
+				name: 'a',
+				client_assignments: [{ account_id: 'acc_1' }],
+				pages_data: [
+					{
+						name: 'p',
+						sections_data: [
+							{ name: 's', questions_data: [{ name: 'Logo', type: 'file' }] },
+						],
+					},
+				],
+			},
+		},
+		'body.pages_data.0.sections_data.0.questions_data.0.question',
+	],
+	[
+		'requests.create',
+		{
+			body: {
+				name: 'a',
+				client_assignments: [{ account_id: 'acc_1' }],
+				pages_data: [
+					{
+						name: 'p',
+						sections_data: [
+							{
+								name: 's',
+								questions_data: [
+									{ question: 'a', data_type: 'dropdown', question_number: 1 },
+								],
+							},
+						],
+					},
+				],
+			},
+		},
+		'body.pages_data.0.sections_data.0.questions_data.0.options',
+	],
+	['requests.runIntegrations', { request_id: 'req_1', body: {} }, 'body.force'],
+	['requests.runIntegrations', { request_id: 'req_1' }, 'body'],
+	[
+		'requests.update',
+		{ request_id: 'req_1', body: { owner_id: 'acc_1' } },
+		'body',
+	],
+	[
+		'clients.update',
+		{ client_id: 'acc_1', body: { company_name: 'X' } },
+		'body',
+	],
+	[
+		'clients.setCompanies',
+		{
+			client_id: 'acc_1',
+			body: { client_companies: [{ name: 'a' }, { name: 'b', remove: true }] },
+		},
+		'body.client_companies',
+	],
+	[
+		'requestFields.create',
+		{
+			request_id: 'req_1',
+			section_id: 'sec_1',
+			body: { type: 'table', name: 'a' },
+		},
+		'body.columns',
+	],
+	[
+		'requests.create',
 		{ body: { name: 'a', client_assignments: [{ account_id: 'acc_1' }] } },
 		'body.request_template_id',
 	],
@@ -256,7 +336,7 @@ it.each<[string, Json, string]>([
 			body: {
 				name: 'Onboarding',
 				client_assignments: [{ account_id: 'acc_5kTz9Wq2', primary: true }],
-				request_template_id: 'rqt_8mLp3Xc7',
+				request_template_id: 'rtp_8mLp3Xc7',
 				due: '2027-01-31',
 				status: 'published',
 			},
@@ -417,4 +497,28 @@ it('renews a refused write once and gives up on the second refusal', async () =>
 	expect(new Headers(spy.mock.calls[1]![1]?.headers).get('Authorization')).toBe(
 		'Bearer fresh',
 	);
+});
+it('leaves out the links that open a request as the client', async () => {
+	const url = 'https://app.contentsnare.com/r/private';
+	const request = {
+		id: 'req_1',
+		name: 'Onboarding',
+		share_link: url,
+		clients: [{ id: 'acc_1', url }],
+	};
+	mock().mockResolvedValueOnce(Response.json(request));
+	expect(await call('requests.get', { request_id: 'req_1' })).toEqual({
+		id: 'req_1',
+		name: 'Onboarding',
+		clients: [{ id: 'acc_1' }],
+	});
+	const shown = JSON.stringify(cases.map((c) => c.result ?? c.response));
+	expect(shown).not.toContain('share_link');
+});
+it('hides a key after the # of a webhook address', async () => {
+	const webhook = { id: 'wbh_1', url: 'https://example.org/#private' };
+	mock().mockResolvedValueOnce(Response.json(webhook));
+	expect(await call('webhooks.get', { webhook_id: 'wbh_1' })).toMatchObject({
+		url: 'https://example.org/***',
+	});
 });

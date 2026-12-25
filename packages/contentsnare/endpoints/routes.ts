@@ -98,7 +98,7 @@ export const routes = {
 		query: ['include_internal_fields'],
 		riskLevel: 'read',
 		description:
-			'Read one page of a request with its sections, fields and answers.',
+			'Read one page of a request with its sections, fields and answers. The address of an uploaded file can keep working for anyone who has it, so do not pass it on.',
 		lists: 'brackets',
 	},
 	'requests.create': {
@@ -126,7 +126,16 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the name, folder, board column, owner or instructions of a request. A published request shows the client the new name and instructions.',
+			'Change the name, folder, board column or instructions of a request. A published request shows the client the new name and instructions.',
+		lists: 'brackets',
+	},
+	'requests.setOwner': {
+		method: 'PUT',
+		path: '/partner_api/v1/requests/{request_id}',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Make another team member the owner of a request. They get its notifications, and the reminder emails to the client come from them.',
 		lists: 'brackets',
 	},
 	'requests.setSchedule': {
@@ -153,7 +162,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Decide whether anyone with the link can open a request without signing in, and whether it asks for a PIN.',
+			'Decide whether anyone with the link can open a request without signing in, and whether it asks for a PIN. Without a PIN or a sign-in, whoever has the link can read and answer everything as the client.',
 		lists: 'brackets',
 	},
 	'requests.publish': {
@@ -182,7 +191,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Mark a request as completed. The client may no longer be able to change answers, and integrations of the company can run on it.',
+			'Mark a request as completed. The link of the client stops working, and integrations of the company can run on it.',
 		lists: 'brackets',
 		fixed: { status: 'completed' },
 	},
@@ -192,7 +201,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Archive a request. After that only its status can be changed. requests.unpublish brings it back as a draft.',
+			'Archive a request. The link of the client stops working, and only the status can be changed after that. requests.unpublish brings it back as a draft.',
 		lists: 'brackets',
 		fixed: { status: 'archived' },
 	},
@@ -289,7 +298,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Approve the answer to a field, or send it back. redo asks the client to do it again and shows them the comment.',
+			'Approve the answer to a field, or send it back. redo asks the client to do it again and shows them the comment. Approving or redo can notify the client. Going back from done to redo or todo can unlock the request and make signatures invalid, also those in other fields.',
 		lists: 'brackets',
 	},
 	'requests.runIntegrations': {
@@ -298,7 +307,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Run the integrations of a request now, such as sending its files to a drive. force runs those that ran already.',
+			'Run the integrations of a request now, such as sending its files to a drive. It can create clients and files in other apps.',
 		lists: 'brackets',
 		empty: true,
 	},
@@ -326,7 +335,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add, rename, move or remove choices of a field of a request. Removing or renaming one can change answers and conditions that use it.',
+			'Add, rename, move or remove choices of a field of a request. Content Snare refuses to rename or remove one that answers or conditions use.',
 		lists: 'brackets',
 	},
 	'requestFields.setAccess': {
@@ -381,7 +390,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add, rename, move or remove choices of a table column of a request. Removing or renaming one can change answers that use it.',
+			'Add, rename, move or remove choices of a table column of a request. Content Snare refuses to rename or remove one that answers use.',
 		lists: 'brackets',
 	},
 	'requestColumns.delete': {
@@ -418,7 +427,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add, rename, move or remove choices of a field of a request template. Removing or renaming one can change answers and conditions that use it.',
+			'Add, rename, move or remove choices of a field of a request template. Content Snare refuses to rename or remove one that answers or conditions use.',
 		lists: 'brackets',
 	},
 	'requestTemplateFields.setAccess': {
@@ -473,7 +482,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add, rename, move or remove choices of a table column of a request template. Removing or renaming one can change answers that use it.',
+			'Add, rename, move or remove choices of a table column of a request template. Content Snare refuses to rename or remove one that answers use.',
 		lists: 'brackets',
 	},
 	'requestTemplateColumns.delete': {
@@ -510,7 +519,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add, rename, move or remove choices of a field of a page template. Removing or renaming one can change answers and conditions that use it.',
+			'Add, rename, move or remove choices of a field of a page template. Content Snare refuses to rename or remove one that answers or conditions use.',
 		lists: 'brackets',
 	},
 	'pageTemplateFields.setAccess': {
@@ -565,7 +574,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add, rename, move or remove choices of a table column of a page template. Removing or renaming one can change answers that use it.',
+			'Add, rename, move or remove choices of a table column of a page template. Content Snare refuses to rename or remove one that answers use.',
 		lists: 'brackets',
 	},
 	'pageTemplateColumns.delete': {
@@ -602,7 +611,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add, rename, move or remove choices of a field of a section template. Removing or renaming one can change answers and conditions that use it.',
+			'Add, rename, move or remove choices of a field of a section template. Content Snare refuses to rename or remove one that answers or conditions use.',
 		lists: 'brackets',
 	},
 	'sectionTemplateFields.setAccess': {
@@ -657,7 +666,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add, rename, move or remove choices of a table column of a section template. Removing or renaming one can change answers that use it.',
+			'Add, rename, move or remove choices of a table column of a section template. Content Snare refuses to rename or remove one that answers use.',
 		lists: 'brackets',
 	},
 	'sectionTemplateColumns.delete': {
@@ -771,7 +780,16 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the name, phone, company or language of a client. What you leave out stays.',
+			'Change the name, phone or language of a client. What you leave out stays.',
+		lists: 'brackets',
+	},
+	'clients.setCompanies': {
+		method: 'PUT',
+		path: '/partner_api/v1/clients/{client_id}',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Replace the companies a client belongs to with this list. With remove on every item, only those are taken off and the others stay.',
 		lists: 'brackets',
 	},
 	'clients.changeEmail': {
@@ -990,7 +1008,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the address or events of a webhook, or turn it on or off.',
+			'Change the address or events of a webhook, or turn it on or off. If it sends restricted answers already, a new address gets them too.',
 		lists: 'brackets',
 		maskUrls: ['results.*.url', 'url'],
 	},

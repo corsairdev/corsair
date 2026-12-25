@@ -1,7 +1,7 @@
 ---
 title: "Content Snare API: Requests"
 sidebarTitle: "Requests"
-description: "Content Snare API reference for Requests: 17 `contentsnare.api.*` operations with input and output types."
+description: "Content Snare API reference for Requests: 18 `contentsnare.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -720,7 +720,7 @@ await corsair.contentsnare.api.requests.addSection({
 
 `requests.archive`
 
-Archive a request. After that only its status can be changed. requests.unpublish brings it back as a draft.
+Archive a request. The link of the client stops working, and only the status can be changed after that. requests.unpublish brings it back as a draft.
 
 **Risk:** `destructive`
 
@@ -769,7 +769,6 @@ await corsair.contentsnare.api.requests.archive({ request_id: 'req_24EkzBl6uGNn6
 | `owner_name` | `string \| null` | No | — |
 | `passcode_enabled` | `boolean \| null` | No | — |
 | `request_template_name` | `string \| null` | No | — |
-| `share_link` | `string \| null` | No | — |
 | `share_via_link_enabled` | `boolean \| null` | No | — |
 | `show_instruction` | `boolean \| null` | No | — |
 | `status` | `string \| null` | No | — |
@@ -790,8 +789,7 @@ await corsair.contentsnare.api.requests.archive({ request_id: 'req_24EkzBl6uGNn6
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 } | null
 ```
 </Accordion>
@@ -808,8 +806,7 @@ await corsair.contentsnare.api.requests.archive({ request_id: 'req_24EkzBl6uGNn6
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 }[] | null
 ```
 </Accordion>
@@ -823,7 +820,7 @@ await corsair.contentsnare.api.requests.archive({ request_id: 'req_24EkzBl6uGNn6
 
 `requests.complete`
 
-Mark a request as completed. The client may no longer be able to change answers, and integrations of the company can run on it.
+Mark a request as completed. The link of the client stops working, and integrations of the company can run on it.
 
 **Risk:** `destructive`
 
@@ -872,7 +869,6 @@ await corsair.contentsnare.api.requests.complete({ request_id: 'req_24EkzBl6uGNn
 | `owner_name` | `string \| null` | No | — |
 | `passcode_enabled` | `boolean \| null` | No | — |
 | `request_template_name` | `string \| null` | No | — |
-| `share_link` | `string \| null` | No | — |
 | `share_via_link_enabled` | `boolean \| null` | No | — |
 | `show_instruction` | `boolean \| null` | No | — |
 | `status` | `string \| null` | No | — |
@@ -893,8 +889,7 @@ await corsair.contentsnare.api.requests.complete({ request_id: 'req_24EkzBl6uGNn
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 } | null
 ```
 </Accordion>
@@ -911,8 +906,7 @@ await corsair.contentsnare.api.requests.complete({ request_id: 'req_24EkzBl6uGNn
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 }[] | null
 ```
 </Accordion>
@@ -935,7 +929,7 @@ await corsair.contentsnare.api.requests.create({
 	body: {
 		name: 'Onboarding',
 		client_assignments: [{ account_id: 'acc_5kTz9Wq2', primary: true }],
-		request_template_id: 'rqt_8mLp3Xc7',
+		request_template_id: 'rtp_8mLp3Xc7',
 		due: '2027-01-31',
 	},
 });
@@ -961,9 +955,35 @@ await corsair.contentsnare.api.requests.create({
   request_template_id?: string,
   pages_data?: {
     name: string,
+    instructions?: string | null,
     sections_data: {
       name: string,
-      questions_data: Record<string, JsonValue>[]
+      instructions?: string | null,
+      questions_data: {
+        question: string,
+        data_type: single-line | text | multi-line text | formatted text | email | url | address | country select | single image upload | multiple image upload | single file upload | multiple file upload | signature | phone | number | currency | date/time | numeric rating | star rating | slider | single select option | multi select options | dropdown | task list | table | date range | button | icon | color picker,
+        question_number: number,
+        options?: string[],
+        columns?: string[],
+        instructions?: string | null,
+        required?: boolean | null,
+        show_when?: {
+          logical_operator: and | or,
+          conditions: {
+            condition: contains | equals | does not equal | less than | greater than | is empty | has a value,
+            question_number: number,
+            value?: string | null
+          }[]
+        },
+        hide_when?: {
+          logical_operator: and | or,
+          conditions: {
+            condition: contains | equals | does not equal | less than | greater than | is empty | has a value,
+            question_number: number,
+            value?: string | null
+          }[]
+        }
+      }[]
     }[]
   }[],
   folder_id?: string,
@@ -1000,7 +1020,6 @@ await corsair.contentsnare.api.requests.create({
 | `owner_name` | `string \| null` | No | — |
 | `passcode_enabled` | `boolean \| null` | No | — |
 | `request_template_name` | `string \| null` | No | — |
-| `share_link` | `string \| null` | No | — |
 | `share_via_link_enabled` | `boolean \| null` | No | — |
 | `show_instruction` | `boolean \| null` | No | — |
 | `status` | `string \| null` | No | — |
@@ -1021,8 +1040,7 @@ await corsair.contentsnare.api.requests.create({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 } | null
 ```
 </Accordion>
@@ -1039,8 +1057,7 @@ await corsair.contentsnare.api.requests.create({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 }[] | null
 ```
 </Accordion>
@@ -1134,7 +1151,6 @@ await corsair.contentsnare.api.requests.duplicate({
 | `owner_name` | `string \| null` | No | — |
 | `passcode_enabled` | `boolean \| null` | No | — |
 | `request_template_name` | `string \| null` | No | — |
-| `share_link` | `string \| null` | No | — |
 | `share_via_link_enabled` | `boolean \| null` | No | — |
 | `show_instruction` | `boolean \| null` | No | — |
 | `status` | `string \| null` | No | — |
@@ -1156,8 +1172,7 @@ await corsair.contentsnare.api.requests.duplicate({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 } | null
 ```
 </Accordion>
@@ -1174,8 +1189,7 @@ await corsair.contentsnare.api.requests.duplicate({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 }[] | null
 ```
 </Accordion>
@@ -1236,7 +1250,6 @@ await corsair.contentsnare.api.requests.get({ request_id: 'req_24EkzBl6uGNn65' }
 | `primary_client_id` | `number \| string \| null` | No | — |
 | `redo_fields_count` | `number \| string \| null` | No | — |
 | `request_template_name` | `string \| null` | No | — |
-| `share_link` | `string \| null` | No | — |
 | `share_via_link_enabled` | `boolean \| null` | No | — |
 | `show_instruction` | `boolean \| null` | No | — |
 | `status` | `string \| null` | No | — |
@@ -1257,8 +1270,7 @@ await corsair.contentsnare.api.requests.get({ request_id: 'req_24EkzBl6uGNn65' }
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 }[] | null
 ```
 </Accordion>
@@ -1292,7 +1304,7 @@ await corsair.contentsnare.api.requests.get({ request_id: 'req_24EkzBl6uGNn65' }
 
 `requests.getPage`
 
-Read one page of a request with its sections, fields and answers.
+Read one page of a request with its sections, fields and answers. The address of an uploaded file can keep working for anyone who has it, so do not pass it on.
 
 **Risk:** `read`
 
@@ -1701,7 +1713,6 @@ await corsair.contentsnare.api.requests.list({ limit: 20, offset: 0 });
   folder_name?: string | null,
   id?: number | string | null,
   name?: string | null,
-  share_link?: string | null,
   status?: string | null,
   updated_at?: string | null,
   request_template_name?: string | null,
@@ -1724,8 +1735,7 @@ await corsair.contentsnare.api.requests.list({ limit: 20, offset: 0 });
     id?: number | string | null,
     last_name?: string | null,
     phone?: string | null,
-    salutation?: string | null,
-    url?: string | null
+    salutation?: string | null
   }[] | null
 }[]
 ```
@@ -1789,7 +1799,6 @@ await corsair.contentsnare.api.requests.publish({ request_id: 'req_24EkzBl6uGNn6
 | `owner_name` | `string \| null` | No | — |
 | `passcode_enabled` | `boolean \| null` | No | — |
 | `request_template_name` | `string \| null` | No | — |
-| `share_link` | `string \| null` | No | — |
 | `share_via_link_enabled` | `boolean \| null` | No | — |
 | `show_instruction` | `boolean \| null` | No | — |
 | `status` | `string \| null` | No | — |
@@ -1810,8 +1819,7 @@ await corsair.contentsnare.api.requests.publish({ request_id: 'req_24EkzBl6uGNn6
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 } | null
 ```
 </Accordion>
@@ -1828,8 +1836,7 @@ await corsair.contentsnare.api.requests.publish({ request_id: 'req_24EkzBl6uGNn6
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 }[] | null
 ```
 </Accordion>
@@ -1843,7 +1850,7 @@ await corsair.contentsnare.api.requests.publish({ request_id: 'req_24EkzBl6uGNn6
 
 `requests.runIntegrations`
 
-Run the integrations of a request now, such as sending its files to a drive. force runs those that ran already.
+Run the integrations of a request now, such as sending its files to a drive. It can create clients and files in other apps.
 
 **Risk:** `destructive`
 
@@ -1859,7 +1866,7 @@ await corsair.contentsnare.api.requests.runIntegrations({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `request_id` | `number \| string` | Yes | — |
-| `body` | `object` | No | — |
+| `body` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -1942,7 +1949,6 @@ await corsair.contentsnare.api.requests.setClients({
 | `owner_name` | `string \| null` | No | — |
 | `passcode_enabled` | `boolean \| null` | No | — |
 | `request_template_name` | `string \| null` | No | — |
-| `share_link` | `string \| null` | No | — |
 | `share_via_link_enabled` | `boolean \| null` | No | — |
 | `show_instruction` | `boolean \| null` | No | — |
 | `status` | `string \| null` | No | — |
@@ -1963,8 +1969,7 @@ await corsair.contentsnare.api.requests.setClients({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 } | null
 ```
 </Accordion>
@@ -1981,8 +1986,7 @@ await corsair.contentsnare.api.requests.setClients({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 }[] | null
 ```
 </Accordion>
@@ -1996,7 +2000,7 @@ await corsair.contentsnare.api.requests.setClients({
 
 `requests.setLinkAccess`
 
-Decide whether anyone with the link can open a request without signing in, and whether it asks for a PIN.
+Decide whether anyone with the link can open a request without signing in, and whether it asks for a PIN. Without a PIN or a sign-in, whoever has the link can read and answer everything as the client.
 
 **Risk:** `destructive`
 
@@ -2050,7 +2054,6 @@ await corsair.contentsnare.api.requests.setLinkAccess({
 | `owner_name` | `string \| null` | No | — |
 | `passcode_enabled` | `boolean \| null` | No | — |
 | `request_template_name` | `string \| null` | No | — |
-| `share_link` | `string \| null` | No | — |
 | `share_via_link_enabled` | `boolean \| null` | No | — |
 | `show_instruction` | `boolean \| null` | No | — |
 | `status` | `string \| null` | No | — |
@@ -2071,8 +2074,7 @@ await corsair.contentsnare.api.requests.setLinkAccess({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 } | null
 ```
 </Accordion>
@@ -2089,8 +2091,111 @@ await corsair.contentsnare.api.requests.setLinkAccess({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setOwner
+
+`requests.setOwner`
+
+Make another team member the owner of a request. They get its notifications, and the reminder emails to the client come from them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentsnare.api.requests.setOwner({
+	request_id: 'req_24EkzBl6uGNn65',
+	body: { owner_id: 'acc_1aBc2DeF' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  owner_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_name` | `string \| null` | No | — |
+| `board_column_id` | `number \| string \| null` | No | — |
+| `build_status` | `string \| null` | No | — |
+| `client_status` | `string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `clients` | `object[] \| null` | No | — |
+| `comments_enabled` | `boolean \| null` | No | — |
+| `communications_template_name` | `string \| null` | No | — |
+| `completion_percentage` | `number \| string \| null` | No | — |
+| `due` | `string \| null` | No | — |
+| `expires_after_due` | `boolean \| null` | No | — |
+| `folder_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `instruction_text` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `passcode_enabled` | `boolean \| null` | No | — |
+| `request_template_name` | `string \| null` | No | — |
+| `share_via_link_enabled` | `boolean \| null` | No | — |
+| `show_instruction` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `wildcards` | `Record<string, string \| string[]> \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  avatar?: string | null,
+  company_name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  full_name?: string | null,
+  id?: number | string | null,
+  last_name?: string | null,
+  phone?: string | null,
+  salutation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clients full type">
+
+```text
+{
+  avatar?: string | null,
+  company_name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  full_name?: string | null,
+  id?: number | string | null,
+  last_name?: string | null,
+  phone?: string | null,
+  salutation?: string | null
 }[] | null
 ```
 </Accordion>
@@ -2159,7 +2264,6 @@ await corsair.contentsnare.api.requests.setSchedule({
 | `owner_name` | `string \| null` | No | — |
 | `passcode_enabled` | `boolean \| null` | No | — |
 | `request_template_name` | `string \| null` | No | — |
-| `share_link` | `string \| null` | No | — |
 | `share_via_link_enabled` | `boolean \| null` | No | — |
 | `show_instruction` | `boolean \| null` | No | — |
 | `status` | `string \| null` | No | — |
@@ -2180,8 +2284,7 @@ await corsair.contentsnare.api.requests.setSchedule({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 } | null
 ```
 </Accordion>
@@ -2198,8 +2301,7 @@ await corsair.contentsnare.api.requests.setSchedule({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 }[] | null
 ```
 </Accordion>
@@ -2262,7 +2364,6 @@ await corsair.contentsnare.api.requests.unpublish({ request_id: 'req_24EkzBl6uGN
 | `owner_name` | `string \| null` | No | — |
 | `passcode_enabled` | `boolean \| null` | No | — |
 | `request_template_name` | `string \| null` | No | — |
-| `share_link` | `string \| null` | No | — |
 | `share_via_link_enabled` | `boolean \| null` | No | — |
 | `show_instruction` | `boolean \| null` | No | — |
 | `status` | `string \| null` | No | — |
@@ -2283,8 +2384,7 @@ await corsair.contentsnare.api.requests.unpublish({ request_id: 'req_24EkzBl6uGN
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 } | null
 ```
 </Accordion>
@@ -2301,8 +2401,7 @@ await corsair.contentsnare.api.requests.unpublish({ request_id: 'req_24EkzBl6uGN
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 }[] | null
 ```
 </Accordion>
@@ -2316,7 +2415,7 @@ await corsair.contentsnare.api.requests.unpublish({ request_id: 'req_24EkzBl6uGN
 
 `requests.update`
 
-Change the name, folder, board column, owner or instructions of a request. A published request shows the client the new name and instructions.
+Change the name, folder, board column or instructions of a request. A published request shows the client the new name and instructions.
 
 **Risk:** `write`
 
@@ -2342,7 +2441,6 @@ await corsair.contentsnare.api.requests.update({
   name?: string,
   folder_id?: string,
   board_column_id?: string | null,
-  owner_id?: string,
   instruction_text?: string,
   show_instruction?: boolean,
   comments_enabled?: boolean
@@ -2375,7 +2473,6 @@ await corsair.contentsnare.api.requests.update({
 | `owner_name` | `string \| null` | No | — |
 | `passcode_enabled` | `boolean \| null` | No | — |
 | `request_template_name` | `string \| null` | No | — |
-| `share_link` | `string \| null` | No | — |
 | `share_via_link_enabled` | `boolean \| null` | No | — |
 | `show_instruction` | `boolean \| null` | No | — |
 | `status` | `string \| null` | No | — |
@@ -2396,8 +2493,7 @@ await corsair.contentsnare.api.requests.update({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 } | null
 ```
 </Accordion>
@@ -2414,8 +2510,7 @@ await corsair.contentsnare.api.requests.update({
   id?: number | string | null,
   last_name?: string | null,
   phone?: string | null,
-  salutation?: string | null,
-  url?: string | null
+  salutation?: string | null
 }[] | null
 ```
 </Accordion>
