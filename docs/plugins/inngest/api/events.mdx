@@ -1,0 +1,347 @@
+---
+title: "Inngest API: Events"
+sidebarTitle: "Events"
+description: "Inngest API reference for Events: 4 `inngest.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Inngest API reference](/plugins/inngest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`events.get`
+
+Get one event by its internal ID. Pass include with payload for the data.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.events.get({ eventId: '01K1QQ3VQ8R3M8QX4D51J8G7XH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Internal event ULID, also used by GetEventRuns. |
+| `include` | `payload[]` | No | Optional event expansions. Use payload to return the stored event JSON. Payloads can contain personal data and be large, so request them only when needed. Default CLI and MCP OAuth scopes include events:read:*, so agents can read payloads. Events can be up to 5 MiB in Cloud (less on lower plans). |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  idempotencyKey?: string | null,
+  name?: string | null,
+  occurredAt?: string | null,
+  payload?: Record<string, JsonValue> | null,
+  receivedAt?: string | null,
+  source?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List received events. Covers the last hour unless you set from. Pass include with payload for the data, at most 5 at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.events.list({
+	limit: 5,
+	from: '2026-12-01T00:00:00Z',
+	until: '2026-12-02T00:00:00Z',
+	name: ['app/order.created'],
+	include: ['payload'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | ID of the last returned event from the previous response. Reuse the same filters and metadata.timeRange on subsequent pages. |
+| `limit` | `number` | No | Number of events per page (min: 1, max: 50). With include=payload the maximum and default are 5; otherwise the default is 40. Zero uses the default. Events can be up to 5 MiB in Cloud (less on lower plans). |
+| `from` | `string` | No | Inclusive received-time lower bound. Defaults to one hour before until, or one hour before the current time if until is omitted. Must not be after until. The effective window is returned in metadata.timeRange. |
+| `until` | `string` | No | Inclusive received-time upper bound. Defaults to the current time. When from is omitted, it defaults to one hour before this bound. The effective window is returned in metadata.timeRange. |
+| `name` | `string[]` | No | Exact event names to include. Repeat to match any of up to 20 names, with up to 256 characters each and no backslashes or control characters. |
+| `include` | `payload[]` | No | Optional event expansions. Use payload to return the stored event JSON. Payloads can contain personal data and be large, so request them only when needed. Default CLI and MCP OAuth scopes include events:read:*, so agents can read payloads. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  idempotencyKey?: string | null,
+  name?: string | null,
+  occurredAt?: string | null,
+  payload?: Record<string, JsonValue> | null,
+  receivedAt?: string | null,
+  source?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  version?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`events.listRuns`
+
+List the runs an event started.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.events.listRuns({ eventId: '01K1QQ3VQ8R3M8QX4D51J8G7XH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `cursor` | `string` | No | Pagination cursor from previous response |
+| `limit` | `number` | No | Number of runs to return per page (min: 1, max: 40) |
+| `include` | `output[]` | No | Optional run expansions selected by their lowerCamelCase API names. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  deferredFrom?: {
+    functionName?: string | null,
+    functionSlug?: string | null
+  } | null,
+  durationMs?: string | null,
+  endedAt?: string | null,
+  function?: {
+    app?: {
+      id?: string | number | null
+    } | null,
+    id?: string | number | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | number | null,
+  isDeferred?: boolean | null,
+  output?: Record<string, JsonValue> | null,
+  queuedAt?: string | null,
+  startedAt?: string | null,
+  status?: string | null,
+  trigger?: {
+    batchId?: string | number | null,
+    cronSchedule?: string | null,
+    eventIds?: (string | null)[] | null,
+    eventName?: string | null,
+    isBatch?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`events.send`
+
+Send an event. Every function that listens for it starts. Send id so a repeated call can't start them twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.events.send({
+	body: {
+		name: 'app/order.created',
+		data: { orderId: '1001' },
+		id: 'order-created-1001',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: Record<string, JsonValue>,
+  id?: string | number,
+  name: string,
+  ts?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  eventId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,870 @@
+---
+title: "Inngest API: Runs"
+sidebarTitle: "Runs"
+description: "Inngest API reference for Runs: 10 `inngest.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Inngest API reference](/plugins/inngest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addScores
+
+`runs.addScores`
+
+Save named scores for a run or its steps, for comparing experiments.
+
+**Risk:** `write`
+
+```ts
+await corsair.inngest.api.runs.addScores({
+	runId: '01hp1zx8m3ng9vp6qn0xk7j4cy',
+	body: [{ name: 'accuracy', value: 0.95 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| number` | Yes | Run ID (ULID) of the function run to score |
+| `body` | `object[]` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  experiment?: {
+    id?: string | number,
+    variant?: string
+  },
+  name?: string,
+  stepId?: string | number,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  experiment?: {
+    id?: string | number | null,
+    variant?: string | null
+  } | null,
+  name?: string | null,
+  runId?: string | number | null,
+  stepId?: string | number | null,
+  value?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`runs.cancel`
+
+Cancel a run. No new steps start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.runs.cancel({ runId: '01hp1zx8m3ng9vp6qn0xk7j4cy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| number` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelMany
+
+`runs.cancelMany`
+
+Cancel every run of a function queued between two times. There is no limit on the range, so narrow it with an if expression over the event where you can.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.runs.cancelMany({
+	appId: 'shop',
+	functionId: 'send-receipt',
+	body: {
+		from: '2026-12-01T00:00:00Z',
+		until: '2026-12-02T00:00:00Z',
+		if: 'event.data.plan == \'free\'',
+		name: 'Stop the bad batch',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | SDK app ID containing the function |
+| `functionId` | `string` | Yes | SDK function ID within the app. Legacy app-prefixed function IDs are also accepted (at most 256 bytes). |
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from: string,
+  if?: string,
+  name?: string,
+  until: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appId?: string | number | null,
+  createdAt?: string | null,
+  from?: string | null,
+  functionId?: string | number | null,
+  id?: string | number | null,
+  if?: string | null,
+  name?: string | null,
+  until?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`runs.get`
+
+Get one run with its status and timing. Pass include with output for what it returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.runs.get({
+	runId: '01hp1zx8m3ng9vp6qn0xk7j4cy',
+	include: ['output'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| number` | Yes | — |
+| `include` | `output[]` | No | Optional run expansions selected by their lowerCamelCase API names. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  deferredFrom?: {
+    functionName?: string | null,
+    functionSlug?: string | null
+  } | null,
+  durationMs?: string | null,
+  endedAt?: string | null,
+  function?: {
+    app?: {
+      id?: string | number | null
+    } | null,
+    id?: string | number | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | number | null,
+  isDeferred?: boolean | null,
+  output?: Record<string, JsonValue> | null,
+  queuedAt?: string | null,
+  startedAt?: string | null,
+  status?: string | null,
+  trigger?: {
+    batchId?: string | number | null,
+    cronSchedule?: string | null,
+    eventIds?: (string | null)[] | null,
+    eventName?: string | null,
+    isBatch?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrace
+
+`runs.getTrace`
+
+Get the steps of a run with timing and errors. Pass include with output for what each step returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.runs.getTrace({
+	runId: '01hp1zx8m3ng9vp6qn0xk7j4cy',
+	include: ['output'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| number` | Yes | — |
+| `include` | `output[]` | No | Optional trace expansions selected by their lowerCamelCase API names. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rootSpan?: {
+    children?: JsonValue[] | null,
+    durationMs?: string | null,
+    endedAt?: string | null,
+    groupKind?: string | null,
+    id?: string | number | null,
+    input?: Record<string, JsonValue> | null,
+    metadata?: {
+      isUser?: boolean | null,
+      kind?: string | null,
+      scope?: string | null,
+      updatedAt?: string | null,
+      values?: Record<string, string> | null
+    }[] | null,
+    name?: string | null,
+    origin?: string | null,
+    output?: Record<string, JsonValue> | null,
+    queuedAt?: string | null,
+    startedAt?: string | null,
+    status?: string | null,
+    stepId?: string | number | null,
+    stepOp?: string | null,
+    stepType?: string | null
+  } | null,
+  runId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`runs.list`
+
+List runs, newest first. Filter by status, time, app, function, or a CEL query over the event, output or error.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.runs.list({
+	limit: 20,
+	from: '2026-12-01T00:00:00Z',
+	until: '2026-12-02T00:00:00Z',
+	status: ['FAILED'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor from previous response |
+| `limit` | `number` | No | Number of runs to return per page (min: 1, max: 100) |
+| `from` | `string` | No | Inclusive start of the run time range |
+| `until` | `string` | No | Inclusive end of the run time range |
+| `timeField` | `string` | No | Run timestamp field used for filtering and ordering. Accepts queuedAt, startedAt, or endedAt. Snake case aliases such as QUEUED_AT, STARTED_AT, and ENDED_AT are also accepted. |
+| `status` | `string[]` | No | Statuses to include, using response status values such as COMPLETED, FAILED, RUNNING, QUEUED, CANCELLED, SKIPPED, or PAUSED |
+| `appId` | `(string \| number)[]` | No | App IDs to include |
+| `functionId` | `(string \| number)[]` | No | Function IDs to include |
+| `isDeferred` | `boolean` | No | Whether to include only deferred or non-deferred runs |
+| `order` | `string` | No | Sort direction. Accepts ASC or DESC. |
+| `query` | `string` | No | CEL expression used to filter runs by event, output, or error data |
+| `include` | `(output \| deferredFrom)[]` | No | Optional run expansions selected by their lowerCamelCase API names. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  deferredFrom?: {
+    functionName?: string | null,
+    functionSlug?: string | null
+  } | null,
+  durationMs?: string | null,
+  endedAt?: string | null,
+  function?: {
+    app?: {
+      id?: string | number | null
+    } | null,
+    id?: string | number | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | number | null,
+  isDeferred?: boolean | null,
+  output?: Record<string, JsonValue> | null,
+  queuedAt?: string | null,
+  startedAt?: string | null,
+  status?: string | null,
+  trigger?: {
+    batchId?: string | number | null,
+    cronSchedule?: string | null,
+    eventIds?: (string | null)[] | null,
+    eventName?: string | null,
+    isBatch?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByFunction
+
+`runs.listByFunction`
+
+List one function's runs, newest first. Takes the same filters as runs.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.runs.listByFunction({
+	appId: 'shop',
+	functionId: 'send-receipt',
+	limit: 20,
+	status: ['FAILED', 'CANCELLED'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `functionId` | `string` | Yes | — |
+| `cursor` | `string` | No | Pagination cursor from previous response |
+| `limit` | `number` | No | Number of runs to return per page (min: 1, max: 100) |
+| `from` | `string` | No | Inclusive start of the run time range |
+| `until` | `string` | No | Inclusive end of the run time range |
+| `timeField` | `string` | No | Run timestamp field used for filtering and ordering. Accepts queuedAt, startedAt, or endedAt. Snake case aliases such as QUEUED_AT, STARTED_AT, and ENDED_AT are also accepted. |
+| `status` | `string[]` | No | Statuses to include, using response status values such as COMPLETED, FAILED, RUNNING, QUEUED, CANCELLED, SKIPPED, or PAUSED |
+| `isDeferred` | `boolean` | No | Whether to include only deferred or non-deferred runs |
+| `order` | `string` | No | Sort direction. Accepts ASC or DESC. |
+| `query` | `string` | No | CEL expression used to filter runs by event, output, or error data |
+| `include` | `(output \| deferredFrom)[]` | No | Optional run expansions selected by their lowerCamelCase API names. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  deferredFrom?: {
+    functionName?: string | null,
+    functionSlug?: string | null
+  } | null,
+  durationMs?: string | null,
+  endedAt?: string | null,
+  function?: {
+    app?: {
+      id?: string | number | null
+    } | null,
+    id?: string | number | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | number | null,
+  isDeferred?: boolean | null,
+  output?: Record<string, JsonValue> | null,
+  queuedAt?: string | null,
+  startedAt?: string | null,
+  status?: string | null,
+  trigger?: {
+    batchId?: string | number | null,
+    cronSchedule?: string | null,
+    eventIds?: (string | null)[] | null,
+    eventName?: string | null,
+    isBatch?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInboxEvents
+
+`runs.listInboxEvents`
+
+List the events waiting in an object run's inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.runs.listInboxEvents({ runId: '01hp1zx8m3ng9vp6qn0xk7j4cy', inbox: 'default' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| number` | Yes | ULID of the object run |
+| `inbox` | `string \| number` | Yes | Subscribed inbox name |
+| `limit` | `number` | No | Maximum number of events to return |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event?: Record<string, JsonValue> | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replay
+
+`runs.replay`
+
+Run a function again for every past run in a time range with the statuses you name. It can start many runs, and calling it twice replays them twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.runs.replay({
+	appId: 'shop',
+	functionId: 'send-receipt',
+	body: {
+		name: 'Replay failed orders',
+		from: '2026-12-01T00:00:00Z',
+		until: '2026-12-02T00:00:00Z',
+		statuses: ['FAILED'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | SDK app ID containing the function |
+| `functionId` | `string` | Yes | SDK function ID within the app. Legacy app-prefixed function IDs are also accepted (at most 256 bytes). |
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from: string,
+  name: string,
+  statuses: (ALL | COMPLETED | FAILED | CANCELLED | SKIPPED_PAUSED)[],
+  until: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  from?: string | null,
+  functionId?: string | number | null,
+  id?: string | number | null,
+  name?: string | null,
+  statuses?: (string | null)[] | null,
+  until?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rerun
+
+`runs.rerun`
+
+Start a new run with the same event. fromStep starts from one step instead, with other input if you give it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.runs.rerun({
+	runId: '01hp1zx8m3ng9vp6qn0xk7j4cy',
+	body: {
+		fromStep: { stepId: 'charge-card' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromStep?: {
+    input?: Record<string, JsonValue>[],
+    stepId?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

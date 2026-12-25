@@ -1,0 +1,1301 @@
+---
+title: "Inngest API: Functions"
+sidebarTitle: "Functions"
+description: "Inngest API reference for Functions: 11 `inngest.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Inngest API reference](/plugins/inngest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`functions.archive`
+
+Archive a function, so events and schedules no longer start it. Runs in progress continue. functions.unarchive or a sync that still has the function brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.functions.archive({ appId: 'shop', functionId: 'send-receipt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `functionId` | `string` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  configuration?: {
+    cancellations?: {
+      condition?: string | null,
+      event?: string | null,
+      timeout?: string | null
+    }[] | null,
+    concurrency?: {
+      key?: string | null,
+      limit?: {
+        isPlanLimit?: boolean | null,
+        value?: number | string | null
+      } | null,
+      scope?: string | null
+    }[] | null,
+    debounce?: {
+      key?: string | null,
+      period?: string | null
+    } | null,
+    eventsBatch?: {
+      key?: string | null,
+      maxSize?: number | string | null,
+      timeout?: string | null
+    } | null,
+    priority?: string | null,
+    rateLimit?: {
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null,
+    retries?: {
+      isDefault?: boolean | null,
+      value?: number | string | null
+    } | null,
+    singleton?: {
+      key?: string | null,
+      mode?: string | null
+    } | null,
+    throttle?: {
+      burst?: number | string | null,
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null
+  } | null,
+  failureHandler?: {
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  isPaused?: boolean | null,
+  metadata?: Record<string, JsonValue> | null,
+  name?: string | null,
+  slug?: string | null,
+  triggers?: {
+    if?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`functions.get`
+
+Get one function with its triggers and limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.functions.get({ appId: 'shop', functionId: 'send-receipt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `functionId` | `string` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  configuration?: {
+    cancellations?: {
+      condition?: string | null,
+      event?: string | null,
+      timeout?: string | null
+    }[] | null,
+    concurrency?: {
+      key?: string | null,
+      limit?: {
+        isPlanLimit?: boolean | null,
+        value?: number | string | null
+      } | null,
+      scope?: string | null
+    }[] | null,
+    debounce?: {
+      key?: string | null,
+      period?: string | null
+    } | null,
+    eventsBatch?: {
+      key?: string | null,
+      maxSize?: number | string | null,
+      timeout?: string | null
+    } | null,
+    priority?: string | null,
+    rateLimit?: {
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null,
+    retries?: {
+      isDefault?: boolean | null,
+      value?: number | string | null
+    } | null,
+    singleton?: {
+      key?: string | null,
+      mode?: string | null
+    } | null,
+    throttle?: {
+      burst?: number | string | null,
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null
+  } | null,
+  failureHandler?: {
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  isPaused?: boolean | null,
+  metadata?: Record<string, JsonValue> | null,
+  name?: string | null,
+  slug?: string | null,
+  triggers?: {
+    if?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getObjectState
+
+`functions.getObjectState`
+
+Read the stored state of a durable object by its key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.functions.getObjectState({ appId: 'shop', functionId: 'send-receipt', key: 'cart-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | App ID defined in user code |
+| `functionId` | `string` | Yes | User-defined ID of the object function |
+| `key` | `string` | Yes | Key of the object instance |
+| `version` | `string` | No | Version the caller already has, as an earlier read returned it. When it is the current version, the state is left out and unchanged is true |
+| `scope` | `string` | No | Scope of the object instance, for an object function that sets a scope expression. Leave it out for an unscoped object |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: JsonValue | null,
+  unchanged?: boolean | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoke
+
+`functions.invoke`
+
+Start one function directly with your own data. The reply holds the run ID. Send idempotencyKey, so a repeated call is refused with 409 instead of starting a second run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.functions.invoke({
+	appId: 'shop',
+	functionId: 'send-receipt',
+	body: {
+		data: { orderId: '1001' },
+		idempotencyKey: 'receipt-1001',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | The ID of the app containing the function |
+| `functionId` | `string` | Yes | The ID of the function to invoke |
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: Record<string, JsonValue>,
+  idempotencyKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completedAt?: string | null,
+  error?: string | null,
+  queuedAt?: string | null,
+  result?: string | null,
+  runId?: string | number | null,
+  startedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`functions.list`
+
+List the functions of an environment with their triggers and limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.functions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor from previous response. Reuse the same metadataType and archived on subsequent pages. |
+| `limit` | `number` | No | Number of functions to return per page (min: 1, max: 100) |
+| `metadataType` | `string` | No | Only return functions whose metadata.type equals this value, for example agent. Up to 256 characters with no control characters. |
+| `archived` | `boolean` | No | Whether to return archived functions instead of active functions |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  configuration?: {
+    cancellations?: {
+      condition?: string | null,
+      event?: string | null,
+      timeout?: string | null
+    }[] | null,
+    concurrency?: {
+      key?: string | null,
+      limit?: {
+        isPlanLimit?: boolean | null,
+        value?: number | string | null
+      } | null,
+      scope?: string | null
+    }[] | null,
+    debounce?: {
+      key?: string | null,
+      period?: string | null
+    } | null,
+    eventsBatch?: {
+      key?: string | null,
+      maxSize?: number | string | null,
+      timeout?: string | null
+    } | null,
+    priority?: string | null,
+    rateLimit?: {
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null,
+    retries?: {
+      isDefault?: boolean | null,
+      value?: number | string | null
+    } | null,
+    singleton?: {
+      key?: string | null,
+      mode?: string | null
+    } | null,
+    throttle?: {
+      burst?: number | string | null,
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null
+  } | null,
+  failureHandler?: {
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  isPaused?: boolean | null,
+  metadata?: Record<string, JsonValue> | null,
+  name?: string | null,
+  slug?: string | null,
+  triggers?: {
+    if?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByApp
+
+`functions.listByApp`
+
+List one app's functions with their triggers and limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.functions.listByApp({ appId: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `cursor` | `string` | No | Pagination cursor from previous response |
+| `limit` | `number` | No | Number of functions to return per page (min: 1, max: 100) |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  configuration?: {
+    cancellations?: {
+      condition?: string | null,
+      event?: string | null,
+      timeout?: string | null
+    }[] | null,
+    concurrency?: {
+      key?: string | null,
+      limit?: {
+        isPlanLimit?: boolean | null,
+        value?: number | string | null
+      } | null,
+      scope?: string | null
+    }[] | null,
+    debounce?: {
+      key?: string | null,
+      period?: string | null
+    } | null,
+    eventsBatch?: {
+      key?: string | null,
+      maxSize?: number | string | null,
+      timeout?: string | null
+    } | null,
+    priority?: string | null,
+    rateLimit?: {
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null,
+    retries?: {
+      isDefault?: boolean | null,
+      value?: number | string | null
+    } | null,
+    singleton?: {
+      key?: string | null,
+      mode?: string | null
+    } | null,
+    throttle?: {
+      burst?: number | string | null,
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null
+  } | null,
+  failureHandler?: {
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  isPaused?: boolean | null,
+  metadata?: Record<string, JsonValue> | null,
+  name?: string | null,
+  slug?: string | null,
+  triggers?: {
+    if?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`functions.pause`
+
+Pause a function. New runs are skipped until functions.resume and are not made up later. Runs that are still unfinished after 7 days paused are cancelled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.functions.pause({ appId: 'shop', functionId: 'send-receipt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | App ID. |
+| `functionId` | `string` | Yes | Function ID. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  configuration?: {
+    cancellations?: {
+      condition?: string | null,
+      event?: string | null,
+      timeout?: string | null
+    }[] | null,
+    concurrency?: {
+      key?: string | null,
+      limit?: {
+        isPlanLimit?: boolean | null,
+        value?: number | string | null
+      } | null,
+      scope?: string | null
+    }[] | null,
+    debounce?: {
+      key?: string | null,
+      period?: string | null
+    } | null,
+    eventsBatch?: {
+      key?: string | null,
+      maxSize?: number | string | null,
+      timeout?: string | null
+    } | null,
+    priority?: string | null,
+    rateLimit?: {
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null,
+    retries?: {
+      isDefault?: boolean | null,
+      value?: number | string | null
+    } | null,
+    singleton?: {
+      key?: string | null,
+      mode?: string | null
+    } | null,
+    throttle?: {
+      burst?: number | string | null,
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null
+  } | null,
+  failureHandler?: {
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  isPaused?: boolean | null,
+  metadata?: Record<string, JsonValue> | null,
+  name?: string | null,
+  slug?: string | null,
+  triggers?: {
+    if?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseMany
+
+`functions.pauseMany`
+
+Pause the functions of an app that you name. The reply says for each one whether it worked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.functions.pauseMany({
+	appId: 'shop',
+	body: {
+		functionIds: ['send-receipt', 'sync-stock'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  functionIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  function?: {
+    app?: {
+      id?: string | number | null
+    } | null,
+    configuration?: {
+      cancellations?: {
+        condition?: string | null,
+        event?: string | null,
+        timeout?: string | null
+      }[] | null,
+      concurrency?: {
+        key?: string | null,
+        limit?: {
+          isPlanLimit?: boolean | null,
+          value?: number | string | null
+        } | null,
+        scope?: string | null
+      }[] | null,
+      debounce?: {
+        key?: string | null,
+        period?: string | null
+      } | null,
+      eventsBatch?: {
+        key?: string | null,
+        maxSize?: number | string | null,
+        timeout?: string | null
+      } | null,
+      priority?: string | null,
+      rateLimit?: {
+        key?: string | null,
+        limit?: number | string | null,
+        period?: string | null
+      } | null,
+      retries?: {
+        isDefault?: boolean | null,
+        value?: number | string | null
+      } | null,
+      singleton?: {
+        key?: string | null,
+        mode?: string | null
+      } | null,
+      throttle?: {
+        burst?: number | string | null,
+        key?: string | null,
+        limit?: number | string | null,
+        period?: string | null
+      } | null
+    } | null,
+    failureHandler?: {
+      name?: string | null,
+      slug?: string | null
+    } | null,
+    id?: string | number | null,
+    isArchived?: boolean | null,
+    isPaused?: boolean | null,
+    metadata?: Record<string, JsonValue> | null,
+    name?: string | null,
+    slug?: string | null,
+    triggers?: {
+      if?: string | null,
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  functionId?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`functions.resume`
+
+Resume a paused function. New events start it again. Runs skipped while it was paused are not created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.functions.resume({ appId: 'shop', functionId: 'send-receipt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | App ID. |
+| `functionId` | `string` | Yes | Function ID. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  configuration?: {
+    cancellations?: {
+      condition?: string | null,
+      event?: string | null,
+      timeout?: string | null
+    }[] | null,
+    concurrency?: {
+      key?: string | null,
+      limit?: {
+        isPlanLimit?: boolean | null,
+        value?: number | string | null
+      } | null,
+      scope?: string | null
+    }[] | null,
+    debounce?: {
+      key?: string | null,
+      period?: string | null
+    } | null,
+    eventsBatch?: {
+      key?: string | null,
+      maxSize?: number | string | null,
+      timeout?: string | null
+    } | null,
+    priority?: string | null,
+    rateLimit?: {
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null,
+    retries?: {
+      isDefault?: boolean | null,
+      value?: number | string | null
+    } | null,
+    singleton?: {
+      key?: string | null,
+      mode?: string | null
+    } | null,
+    throttle?: {
+      burst?: number | string | null,
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null
+  } | null,
+  failureHandler?: {
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  isPaused?: boolean | null,
+  metadata?: Record<string, JsonValue> | null,
+  name?: string | null,
+  slug?: string | null,
+  triggers?: {
+    if?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resumeMany
+
+`functions.resumeMany`
+
+Resume the functions of an app that you name. The reply says for each one whether it worked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.functions.resumeMany({
+	appId: 'shop',
+	body: {
+		functionIds: ['send-receipt', 'sync-stock'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  functionIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  function?: {
+    app?: {
+      id?: string | number | null
+    } | null,
+    configuration?: {
+      cancellations?: {
+        condition?: string | null,
+        event?: string | null,
+        timeout?: string | null
+      }[] | null,
+      concurrency?: {
+        key?: string | null,
+        limit?: {
+          isPlanLimit?: boolean | null,
+          value?: number | string | null
+        } | null,
+        scope?: string | null
+      }[] | null,
+      debounce?: {
+        key?: string | null,
+        period?: string | null
+      } | null,
+      eventsBatch?: {
+        key?: string | null,
+        maxSize?: number | string | null,
+        timeout?: string | null
+      } | null,
+      priority?: string | null,
+      rateLimit?: {
+        key?: string | null,
+        limit?: number | string | null,
+        period?: string | null
+      } | null,
+      retries?: {
+        isDefault?: boolean | null,
+        value?: number | string | null
+      } | null,
+      singleton?: {
+        key?: string | null,
+        mode?: string | null
+      } | null,
+      throttle?: {
+        burst?: number | string | null,
+        key?: string | null,
+        limit?: number | string | null,
+        period?: string | null
+      } | null
+    } | null,
+    failureHandler?: {
+      name?: string | null,
+      slug?: string | null
+    } | null,
+    id?: string | number | null,
+    isArchived?: boolean | null,
+    isPaused?: boolean | null,
+    metadata?: Record<string, JsonValue> | null,
+    name?: string | null,
+    slug?: string | null,
+    triggers?: {
+      if?: string | null,
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  functionId?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`functions.unarchive`
+
+Bring an archived function back, so events start it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.functions.unarchive({ appId: 'shop', functionId: 'send-receipt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `functionId` | `string` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  configuration?: {
+    cancellations?: {
+      condition?: string | null,
+      event?: string | null,
+      timeout?: string | null
+    }[] | null,
+    concurrency?: {
+      key?: string | null,
+      limit?: {
+        isPlanLimit?: boolean | null,
+        value?: number | string | null
+      } | null,
+      scope?: string | null
+    }[] | null,
+    debounce?: {
+      key?: string | null,
+      period?: string | null
+    } | null,
+    eventsBatch?: {
+      key?: string | null,
+      maxSize?: number | string | null,
+      timeout?: string | null
+    } | null,
+    priority?: string | null,
+    rateLimit?: {
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null,
+    retries?: {
+      isDefault?: boolean | null,
+      value?: number | string | null
+    } | null,
+    singleton?: {
+      key?: string | null,
+      mode?: string | null
+    } | null,
+    throttle?: {
+      burst?: number | string | null,
+      key?: string | null,
+      limit?: number | string | null,
+      period?: string | null
+    } | null
+  } | null,
+  failureHandler?: {
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  isPaused?: boolean | null,
+  metadata?: Record<string, JsonValue> | null,
+  name?: string | null,
+  slug?: string | null,
+  triggers?: {
+    if?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

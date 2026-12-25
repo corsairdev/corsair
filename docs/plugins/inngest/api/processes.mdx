@@ -1,0 +1,387 @@
+---
+title: "Inngest API: Processes"
+sidebarTitle: "Processes"
+description: "Inngest API reference for Processes: 6 `inngest.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Inngest API reference](/plugins/inngest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`processes.get`
+
+Get one process with its state and exit code.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.processes.get({ sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', processId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `processId` | `string \| number` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  command?: (string | null)[] | null,
+  endedAt?: string | null,
+  exitCode?: number | string | null,
+  id?: string | number | null,
+  pid?: number | string | null,
+  startedAt?: string | null,
+  state?: string | null,
+  terminationSignal?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOutput
+
+`processes.getOutput`
+
+Read what a process has written. The output is base64.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.processes.getOutput({ sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', processId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `processId` | `string \| number` | Yes | — |
+| `tailBytes` | `number` | No | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chunks?: {
+    at?: string | null,
+    data?: string | null,
+    encoding?: string | null,
+    stream?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`processes.list`
+
+List the processes started in a sandbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.processes.list({ sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  command?: (string | null)[] | null,
+  endedAt?: string | null,
+  exitCode?: number | string | null,
+  id?: string | number | null,
+  pid?: number | string | null,
+  startedAt?: string | null,
+  state?: string | null,
+  terminationSignal?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signal
+
+`processes.signal`
+
+Send a signal such as 15 to a process, which can end it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.processes.signal({
+	sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	processId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { signal: 15, includeChildren: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `processId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  includeChildren?: boolean,
+  signal?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## start
+
+`processes.start`
+
+Start a process in a sandbox without waiting for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.processes.start({
+	sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		command: ['python', 'serve.py'],
+		cwd: '/work',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  command?: string[],
+  cwd?: string,
+  environment?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  command?: (string | null)[] | null,
+  endedAt?: string | null,
+  exitCode?: number | string | null,
+  id?: string | number | null,
+  pid?: number | string | null,
+  startedAt?: string | null,
+  state?: string | null,
+  terminationSignal?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## wait
+
+`processes.wait`
+
+Wait for a process to end and get its exit code.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.processes.wait({ sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', processId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `processId` | `string \| number` | Yes | — |
+| `timeout` | `string` | No | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  command?: (string | null)[] | null,
+  endedAt?: string | null,
+  exitCode?: number | string | null,
+  id?: string | number | null,
+  pid?: number | string | null,
+  startedAt?: string | null,
+  state?: string | null,
+  terminationSignal?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
