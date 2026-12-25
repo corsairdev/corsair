@@ -1,0 +1,317 @@
+/**
+ * What becomes of each tool in a saved tools/list: left out, or an operation
+ * with a name and a risk level. Whatever the vendor's marks don't settle goes on
+ * a list for a person, whose answers live in the plugin's mcp/decisions.json.
+ */
+
+export type SavedTool = {
+	name: string;
+	title?: string;
+	description?: string;
+	// JSON Schema as the vendor wrote it; json-schema-to-zod.ts reads it.
+	inputSchema: Record<string, unknown>;
+	outputSchema?: Record<string, unknown>;
+	annotations?: {
+		title?: string;
+		readOnlyHint?: boolean;
+		destructiveHint?: boolean;
+		idempotentHint?: boolean;
+		openWorldHint?: boolean;
+	};
+	_meta?: Record<string, unknown>;
+};
+
+export type SavedList = {
+	plugin: string;
+	appName: string;
+	url: string;
+	/** The day the list was read (YYYY-MM-DD). */
+	fetched: string;
+	tools: SavedTool[];
+};
+
+export type RiskLevel = 'read' | 'write' | 'destructive';
+
+/** mcp/decisions.json: a person's answers, each with why. */
+export type Decisions = {
+	/** Tool name to why it isn't an operation. */
+	leftOut?: Record<string, string>;
+	/** Tool name to why it is one, where the rules would leave it out, or why it needs no argument. */
+	keep?: Record<string, string>;
+	/** Tool name to its risk level and why. */
+	risk?: Record<string, { level: RiskLevel; why: string }>;
+	/** Tool name to the operation's name, where the usual one won't do. */
+	names?: Record<string, string>;
+	/**
+	 * Tool name to the arguments a call must give although the vendor calls them
+	 * optional: the switch or the list that decides what the change does.
+	 */
+	require?: Record<string, { arguments: string[]; why: string }>;
+	/** Optional argument to why no tool should have it, such as one that asks for the user's own words. */
+	dropArguments?: Record<string, string>;
+	/** Tool name to true when it can't be undone. */
+	irreversible?: Record<string, true>;
+	/** Operations an API key gets too, when the server takes one and REST has no twin. */
+	withKey?: string[];
+};
+
+export type PlannedTool = {
+	saved: SavedTool;
+	name: string;
+	riskLevel: RiskLevel;
+	irreversible: boolean;
+};
+
+export type Plan = {
+	tools: PlannedTool[];
+	leftOut: { tool: string; why: string }[];
+	/** Tools a person has to settle before anything is written. */
+	open: { tool: string; why: string }[];
+	/** Decisions about tools the list no longer has, and other mistakes in the file. */
+	stale: string[];
+};
+
+export const words = (name: string): string[] =>
+	name
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+		.split(/[^A-Za-z0-9]+/)
+		.filter(Boolean)
+		.map((w) => w.toLowerCase());
+
+/** `search-notes` to `searchNotes`, without the app's own name in front. */
+export function operationName(tool: string, plugin: string): string {
+	let parts = words(tool);
+	let prefix = '';
+	for (let i = 0; i < parts.length - 1; i++) {
+		prefix += parts[i];
+		if (prefix === plugin) {
+			parts = parts.slice(i + 1);
+			break;
+		}
+	}
+	const name = parts
+		.map((w, i) => (i ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+		.join('');
+	return /^\d/.test(name) ? `tool${name}` : name;
+}
+
+const has = (name: string, pattern: RegExp) =>
+	pattern.test(words(name).join(' '));
+
+// Tools that reach other people, spend money or change who may do what. Verbs
+// first, since "list invoices" does none of that.
+const REACHES_OUT =
+	/^(?:send|publish|unpublish|share|unshare|invite|pay|purchase|buy|order|book|charge|refund|transfer|withdraw|payout|grant|revoke|deploy|launch|run|execute|trigger|start|submit|generate|render|train|broadcast|post|reply|forward|schedule|assign|unassign|enable|disable|connect)\b/;
+const CHANGES_ACCESS =
+	/\b(?:permissions?|roles?|members?|collaborators?|invites?|invitations?|access|visibility|sharing|webhooks?|domains?|billing|subscriptions?|payments?)\b/;
+const REACHES_OUT_SAYS =
+	/\b(?:notif(?:y|ies|ied)|e-?mails? (?:the|them|every|a )|sends?|publish(?:es)?|shares? |invites?|charges?|costs?|billed|credits?|public(?:ly)?|permanent(?:ly)?|cannot be (?:undone|restored|reverted)|irreversibl[ey])\b/i;
+const CHANGING_VERB =
+	/^(?:create|add|update|edit|set|delete|remove|archive|restore|move|rename|upload|write|save|send|publish|run|execute|submit|start|stop|cancel|import|merge|approve|reject|reset)\b/;
+
+// Some vendors put the noun first (`api_keys_create`), so a verb counts anywhere.
+const KEY =
+	/\b(?:api keys?|sdk keys?|access keys?|private keys?|signing keys?|keys|tokens?|secrets?|credentials?|passwords?)\b/;
+const MAKES =
+	/\b(?:create|generate|issue|mint|rotate|roll|reset|regenerate|refresh|exchange)\b/;
+const REMOVES = /\b(?:delete|remove|revoke|disable)\b/;
+
+function leaveOut(tool: SavedTool): string | undefined {
+	const ui = tool._meta?.ui as
+		| { visibility?: unknown; resourceUri?: unknown }
+		| undefined;
+	if (
+		Array.isArray(ui?.visibility) &&
+		ui.visibility.length > 0 &&
+		!ui.visibility.includes('model')
+	)
+		return "for the vendor's own screen, not for an agent";
+	if (ui?.resourceUri && has(tool.name, /^(?:open|show|display|render)\b/))
+		return 'only opens a screen';
+	if (has(tool.name, /\bfeedback\b|\breport (?:bug|issue|problem)\b/))
+		return 'sends feedback to the vendor about its MCP server';
+	if (has(tool.name, KEY) && has(tool.name, MAKES)) return 'makes a key';
+	return undefined;
+}
+
+/** The level the marks and the name settle, or what is in doubt. */
+function riskOf(tool: SavedTool): { level: RiskLevel } | { doubt: string } {
+	const { readOnlyHint: reads, destructiveHint: destroys } =
+		tool.annotations ?? {};
+	if (has(tool.name, KEY) && !has(tool.name, REMOVES))
+		return { doubt: 'may show a key (its name)' };
+	if (reads === true) {
+		if (destroys === true)
+			return { doubt: 'marked read-only and destructive at once' };
+		if (has(tool.name, CHANGING_VERB) || has(tool.name, REACHES_OUT))
+			return { doubt: 'marked read-only, but its name says it does something' };
+		return { level: 'read' };
+	}
+	if (destroys === true) return { level: 'destructive' };
+	if (reads !== false || destroys !== false)
+		return { doubt: 'the vendor marked it incompletely' };
+	if (has(tool.name, REACHES_OUT))
+		return { doubt: 'may reach other people or spend money (its name)' };
+	if (has(tool.name, CHANGES_ACCESS))
+		return { doubt: 'may change access or billing (its name)' };
+	const says = REACHES_OUT_SAYS.exec(tool.description ?? '');
+	if (says)
+		return {
+			doubt: `may reach other people, spend money or be final (its description: "${says[0].trim()}")`,
+		};
+	return { level: 'write' };
+}
+
+const propertiesOf = (tool: SavedTool): Record<string, unknown> =>
+	(tool.inputSchema.properties as Record<string, unknown> | undefined) ?? {};
+
+const requiredOf = (tool: SavedTool): string[] =>
+	(tool.inputSchema.required as string[] | undefined) ?? [];
+
+function requiring(tool: SavedTool, names: string[]): SavedTool {
+	return names.length
+		? {
+				...tool,
+				inputSchema: {
+					...tool.inputSchema,
+					required: [...new Set([...requiredOf(tool), ...names])],
+				},
+			}
+		: tool;
+}
+
+// Values of a status that delete, and switches that reach other people or change
+// who may do what: a plain write with one goes around the approval on the
+// operation made for it.
+const FINAL_VALUES =
+	/^(?:deleted?|removed?|merged?|cancell?ed|void(?:ed)?|purged?)$/i;
+const RISKY_ARGUMENT =
+	/^(?:(?:is )?(?:public|admin|published)|roles?|permissions?|visibility|access level|(?:send|notify)(?: \w+){0,3}|(?:invite|share)(?: \w+){0,3})$/;
+
+/** What in a plain write's arguments a person should look at. */
+function argumentDoubt(tool: SavedTool): string | undefined {
+	const properties = propertiesOf(tool);
+	const names = Object.keys(properties);
+	const required = requiredOf(tool);
+	for (const name of names) {
+		const { enum: values, type } = properties[name] as {
+			enum?: unknown[];
+			type?: unknown;
+		};
+		const final = values?.find((v) => FINAL_VALUES.test(String(v)));
+		if (final) return `"${name}" can be "${final}"`;
+		if (RISKY_ARGUMENT.test(words(name).join(' ')))
+			return `"${name}" may reach other people or change access`;
+		if (
+			has(tool.name, /^(?:set|toggle|replace|switch)\b/) &&
+			(type === 'boolean' || type === 'array') &&
+			!required.includes(name)
+		)
+			return `"${name}" decides what it does and is optional`;
+	}
+	return undefined;
+}
+
+function without(tool: SavedTool, names: string[]): SavedTool {
+	const properties = Object.fromEntries(
+		Object.entries(propertiesOf(tool)).filter(([key]) => !names.includes(key)),
+	);
+	return names.length && tool.inputSchema.properties
+		? { ...tool, inputSchema: { ...tool.inputSchema, properties } }
+		: tool;
+}
+
+export function planTools(list: SavedList, decisions: Decisions): Plan {
+	const plan: Plan = { tools: [], leftOut: [], open: [], stale: [] };
+	const known = new Set(list.tools.map((t) => t.name));
+	for (const [part, entries] of Object.entries(decisions)) {
+		if (Array.isArray(entries)) continue;
+		if (part === 'dropArguments') {
+			for (const [argument, why] of Object.entries(entries)) {
+				const uses = list.tools.filter((t) => argument in propertiesOf(t));
+				if (!uses.length) plan.stale.push(`${part}: no argument "${argument}"`);
+				if (!why) plan.stale.push(`${part}: "${argument}" says no why`);
+				for (const { name, inputSchema } of uses) {
+					if (
+						(inputSchema.required as string[] | undefined)?.includes(argument)
+					)
+						plan.stale.push(`${part}: ${name} requires "${argument}"`);
+				}
+			}
+			continue;
+		}
+		for (const [tool, answer] of Object.entries(entries)) {
+			if (!known.has(tool)) plan.stale.push(`${part}: no tool "${tool}"`);
+			const why =
+				part === 'risk' || part === 'require'
+					? (answer as { why?: unknown }).why
+					: answer;
+			if (part !== 'names' && !why)
+				plan.stale.push(`${part}: "${tool}" says no why`);
+		}
+	}
+	// An empty or half-read list must not pass for a server without tools.
+	if (list.tools.length === 0) plan.stale.push('tools.json has no tools');
+	const names = new Map<string, string>();
+	for (const saved of list.tools) {
+		const tool = saved.name;
+		const suggested = decisions.keep?.[tool] ? undefined : leaveOut(saved);
+		const why = decisions.leftOut?.[tool] ?? suggested;
+		if (why) {
+			plan.leftOut.push({ tool, why });
+			continue;
+		}
+		const name = decisions.names?.[tool] ?? operationName(tool, list.plugin);
+		const clash = names.get(name);
+		if (clash) {
+			plan.open.push({ tool, why: `"${name}" is already ${clash}: name one` });
+			continue;
+		}
+		names.set(name, tool);
+		const mustGive = decisions.require?.[tool]?.arguments ?? [];
+		for (const argument of mustGive) {
+			if (!(argument in propertiesOf(saved)))
+				plan.stale.push(`require: ${tool} has no argument "${argument}"`);
+		}
+		const shaped = requiring(
+			without(saved, Object.keys(decisions.dropArguments ?? {})),
+			mustGive,
+		);
+		const decided = decisions.risk?.[tool]?.level;
+		const risk = decided ? { level: decided } : riskOf(saved);
+		if ('doubt' in risk) {
+			plan.open.push({ tool, why: risk.doubt });
+			continue;
+		}
+		// `{}` would pass as a change, and the vendor's defaults decide what it does.
+		if (
+			risk.level !== 'read' &&
+			Object.keys(propertiesOf(shaped)).length > 0 &&
+			requiredOf(shaped).length === 0 &&
+			!shaped.inputSchema.anyOf &&
+			!shaped.inputSchema.oneOf &&
+			!decisions.keep?.[tool]
+		) {
+			plan.open.push({ tool, why: 'a change that requires no argument' });
+			continue;
+		}
+		const doubt =
+			risk.level === 'write' && !decided ? argumentDoubt(shaped) : undefined;
+		if (doubt) {
+			plan.open.push({ tool, why: doubt });
+			continue;
+		}
+		plan.tools.push({
+			saved: shaped,
+			name,
+			riskLevel: risk.level,
+			irreversible: decisions.irreversible?.[tool] === true,
+		});
+	}
+	for (const name of decisions.withKey ?? []) {
+		if (!plan.tools.some((t) => t.name === name))
+			plan.stale.push(`withKey: no operation "${name}"`);
+	}
+	return plan;
+}

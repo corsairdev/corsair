@@ -1,0 +1,108 @@
+import type { SavedList, SavedTool } from './plan.ts';
+
+export type Difference = {
+	tool: string;
+	/** `breaking` when a call that works today may stop working, or its risk moved. */
+	weight: 'breaking' | 'minor';
+	what: string;
+};
+
+type Json = Record<string, unknown>;
+const isObject = (value: unknown): value is Json =>
+	typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The same schema with its keys sorted and its words for people left out. */
+function shape(value: unknown, inNames = false): unknown {
+	if (Array.isArray(value)) return value.map((v) => shape(v));
+	if (!isObject(value)) return value;
+	return Object.fromEntries(
+		Object.keys(value)
+			.filter(
+				(k) =>
+					inNames ||
+					!['description', 'title', 'examples', '$schema', '$comment'].includes(
+						k,
+					),
+			)
+			.sort()
+			.map((k) => [
+				k,
+				k === 'required' && Array.isArray(value[k]) && !inNames
+					? [...value[k]].sort()
+					: shape(
+							value[k],
+							!inNames && ['properties', '$defs', 'definitions'].includes(k),
+						),
+			]),
+	);
+}
+const same = (a: unknown, b: unknown) =>
+	JSON.stringify(shape(a)) === JSON.stringify(shape(b));
+
+const properties = (tool: SavedTool): Json =>
+	isObject(tool.inputSchema.properties) ? tool.inputSchema.properties : {};
+const required = (tool: SavedTool): string[] =>
+	Array.isArray(tool.inputSchema.required)
+		? tool.inputSchema.required.map(String)
+		: [];
+
+function inputChanges(was: SavedTool, now: SavedTool): Difference[] {
+	const out: Difference[] = [];
+	const add = (weight: Difference['weight'], what: string) =>
+		out.push({ tool: now.name, weight, what });
+	const before = properties(was);
+	const after = properties(now);
+	for (const key of Object.keys(before)) {
+		if (!Object.hasOwn(after, key)) add('breaking', `argument ${key} is gone`);
+		else if (!same(before[key], after[key]))
+			add('breaking', `argument ${key} changed`);
+	}
+	for (const key of Object.keys(after)) {
+		if (!Object.hasOwn(before, key) && !required(now).includes(key))
+			add('minor', `new optional argument ${key}`);
+	}
+	for (const key of required(now)) {
+		if (!required(was).includes(key))
+			add('breaking', `argument ${key} is now required`);
+	}
+	// Something outside the top-level arguments: a definition, a condition.
+	if (out.length === 0 && !same(was.inputSchema, now.inputSchema)) {
+		add('breaking', 'the input changed');
+	}
+	return out;
+}
+
+/** What a vendor changed between the saved list and a fresh one. */
+export function compareTools(
+	saved: Pick<SavedList, 'tools'>,
+	fresh: Pick<SavedList, 'tools'>,
+): Difference[] {
+	const out: Difference[] = [];
+	const now = new Map(fresh.tools.map((t) => [t.name, t]));
+	const was = new Map(saved.tools.map((t) => [t.name, t]));
+	for (const [tool, before] of was) {
+		const after = now.get(tool);
+		if (!after) {
+			out.push({ tool, weight: 'breaking', what: 'the tool is gone' });
+			continue;
+		}
+		out.push(...inputChanges(before, after));
+		for (const hint of ['readOnlyHint', 'destructiveHint'] as const) {
+			const [a, b] = [before.annotations?.[hint], after.annotations?.[hint]];
+			if (a !== b)
+				out.push({
+					tool,
+					weight: 'breaking',
+					what: `${hint} went from ${a} to ${b}`,
+				});
+		}
+		if (!same(before.outputSchema, after.outputSchema))
+			out.push({ tool, weight: 'minor', what: 'the output schema changed' });
+		if (before.description !== after.description)
+			out.push({ tool, weight: 'minor', what: 'the description changed' });
+	}
+	for (const tool of now.keys()) {
+		if (!was.has(tool)) out.push({ tool, weight: 'minor', what: 'new tool' });
+	}
+	return out;
+}

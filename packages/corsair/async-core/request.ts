@@ -477,6 +477,11 @@ export function withoutRequestRetries<T>(run: () => T): T {
 	return noRetries.run(true, run);
 }
 
+/** False inside `withoutRequestRetries`: for a transport of its own (mcp-tools). */
+export function requestRetriesAllowed(): boolean {
+	return noRetries.getStore() !== true;
+}
+
 export const request = <T>(
 	config: OpenAPIConfig,
 	options: ApiRequestOptions,

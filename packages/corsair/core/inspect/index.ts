@@ -1,6 +1,7 @@
 import type { ZodTypeAny } from 'zod';
 import type { CorsairPluginSchema } from '../../db/orm';
 import { BaseProviders } from '../constants';
+import { lockedMessage } from '../endpoints/locked';
 import type {
 	CorsairPlugin,
 	EndpointJob,
@@ -1136,6 +1137,14 @@ export function getSchema(
 					);
 				}
 				return parts.join('\n\n');
+			}
+
+			const locked = plugin.lockedEndpoints;
+			const lockedPath = locked?.paths.find(
+				(p) => p.toLowerCase() === endpointPath,
+			);
+			if (locked && lockedPath) {
+				return lockedMessage(plugin.id, lockedPath, locked);
 			}
 		}
 	}

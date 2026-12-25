@@ -58,6 +58,7 @@ import {
 	readRecommendedAuth,
 } from './plugin-connect.ts';
 import { resolvePluginDocsUrl } from './plugin-docs-urls.ts';
+import { signInOperations } from './sign-in-way.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -374,6 +375,16 @@ async function buildPluginEntry(
 		: data.webhooks.map((w) => toWebhook(w, pluginId));
 	const api = data.api.map((e) => toApiEndpoint(e, pluginId));
 	const db = data.db.map((d) => ({ ...d }));
+	let signIn: DocsApiEndpoint[] | undefined;
+	try {
+		const operations = await signInOperations(
+			plugin,
+			factory as (options: Record<string, unknown>) => CorsairPlugin,
+		);
+		signIn = operations?.map((e) => toApiEndpoint(e, pluginId));
+	} catch (e) {
+		return { error: `With a sign-in: ${(e as Error).message}` };
+	}
 
 	const pluginAuthConfig =
 		(
@@ -423,6 +434,7 @@ async function buildPluginEntry(
 		auth,
 		...(docsConfig.connect ? { connect: docsConfig.connect } : {}),
 		api,
+		...(signIn ? { signIn: { api: signIn } } : {}),
 		webhooks,
 		db,
 	};

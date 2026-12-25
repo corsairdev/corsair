@@ -1,0 +1,403 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { test } from 'node:test';
+import { compareTools } from './compare.ts';
+import { emitTools } from './emit.ts';
+import { jsonSchemaToZod } from './json-schema-to-zod.ts';
+import type { Decisions, SavedList, SavedTool } from './plan.ts';
+import { operationName, planTools } from './plan.ts';
+
+const root = resolve(import.meta.dirname, '../..');
+const zod = (schema: object, side: 'input' | 'output' = 'input') =>
+	jsonSchemaToZod(schema as never, { name: 'Demo', side });
+const tool = (
+	name: string,
+	marks: SavedTool['annotations'] = {
+		readOnlyHint: false,
+		destructiveHint: false,
+	},
+	more: Partial<SavedTool> = {},
+): SavedTool => ({
+	name,
+	inputSchema: { type: 'object', properties: {} },
+	annotations: marks,
+	...more,
+});
+const list = (...tools: SavedTool[]): SavedList => ({
+	plugin: 'demo',
+	appName: 'Demo',
+	url: 'https://mcp.demo.test/mcp',
+	fetched: '2026-12-25',
+	tools,
+});
+const READ = { readOnlyHint: true, destructiveHint: false };
+
+test('objects: closed, open, with typed extras, and plain maps', () => {
+	assert.equal(
+		zod({
+			type: 'object',
+			properties: { a: { type: 'string' }, b: { type: 'integer', minimum: 1 } },
+			required: ['a'],
+			additionalProperties: false,
+		}).code,
+		'z.strictObject({"a": z.string(), "b": z.number().int().min(1).optional()})',
+	);
+	assert.equal(
+		zod({
+			type: 'object',
+			properties: { a: { type: 'boolean' } },
+			additionalProperties: true,
+		}).code,
+		'z.looseObject({"a": z.boolean().optional()})',
+	);
+	// Says nothing about other fields: an input refuses them, an output doesn't.
+	const silent = { type: 'object', properties: { a: { type: 'boolean' } } };
+	assert.match(zod(silent).code, /^z\.strictObject/);
+	assert.match(zod(silent, 'output').code, /^z\.looseObject/);
+	assert.equal(
+		zod({
+			type: 'array',
+			items: {
+				type: 'object',
+				propertyNames: { type: 'string' },
+				additionalProperties: { type: 'string' },
+			},
+		}).code,
+		'z.array(z.record(z.string(), z.string()))',
+	);
+	assert.equal(zod({ type: 'object' }).code, 'z.strictObject({})');
+	// Two that apply together would refuse each other's fields.
+	const part = (name: string) => ({
+		type: 'object',
+		properties: { [name]: { type: 'string' } },
+	});
+	assert.equal(
+		zod({ allOf: [part('a'), part('b')] }).code,
+		'z.intersection(z.looseObject({"a": z.string().optional()}), z.looseObject({"b": z.string().optional()}))',
+	);
+	assert.equal(
+		zod({
+			type: 'object',
+			properties: { a: {} },
+			additionalProperties: { type: 'number' },
+		}).code,
+		'z.object({"a": z.unknown().optional()}).catchall(z.number())',
+	);
+});
+
+test('choices, fixed values and null', () => {
+	assert.equal(
+		zod({ anyOf: [{ type: 'string', enum: ['a', 'b'] }, { type: 'null' }] })
+			.code,
+		'z.union([z.enum(["a","b"]), z.null()])',
+	);
+	assert.equal(
+		zod({ oneOf: [{ const: 1 }, { const: 'x' }] }).code,
+		'z.union([z.literal(1), z.literal("x")])',
+	);
+	assert.equal(
+		zod({ type: ['string', 'null'] }).code,
+		'z.union([z.string(), z.null()])',
+	);
+	assert.equal(
+		zod({ type: 'string', nullable: true }).code,
+		'z.string().nullable()',
+	);
+});
+
+test('$ref: shared once, and lazy where it reaches itself', () => {
+	const made = zod({
+		type: 'object',
+		properties: {
+			a: { $ref: '#/$defs/node' },
+			b: { $ref: '#/$defs/node' },
+			c: { $ref: '#/properties/a' },
+		},
+		$defs: {
+			node: {
+				type: 'object',
+				properties: { next: { $ref: '#/$defs/node' } },
+			},
+		},
+	});
+	assert.deepEqual(made.definitions, [
+		{
+			name: 'DemoNode',
+			code: 'z.strictObject({"next": z.lazy(() => DemoNode).optional()})',
+			recursive: true,
+		},
+		{ name: 'DemoA', code: 'DemoNode', recursive: false },
+	]);
+	assert.throws(() => zod({ $ref: '#/$defs/none' }), /points nowhere/);
+	assert.throws(() => zod({ $ref: 'https://x.test/a' }), /Unsupported/);
+});
+
+test('what zod can not check is reported, and an unknown keyword stops it', () => {
+	assert.deepEqual(
+		zod({
+			type: 'object',
+			properties: { a: { type: 'string', format: 'uuid' } },
+			anyOf: [{ required: ['a'] }, { required: ['b'] }],
+			minProperties: 1,
+		}),
+		{
+			code: 'z.strictObject({"a": z.string().describe("Format: uuid").optional()})',
+			definitions: [],
+			notChecked: ['#: minProperties', '#: anyOf'],
+		},
+	);
+	assert.throws(
+		() => zod({ type: 'string', maxWords: 3 }),
+		/unknown keyword "maxWords"/,
+	);
+});
+
+test('descriptions are one line, with the default the vendor applies', () => {
+	assert.equal(
+		zod({ type: 'number', description: 'How\n many', default: 10 }).code,
+		'z.number().describe("How many. Default: 10")',
+	);
+	assert.equal(
+		zod({ type: 'number', description: 'Default is 10.', default: 10 }).code,
+		'z.number().describe("Default is 10.")',
+	);
+});
+
+test("names are camelCase without the app's own name", () => {
+	assert.equal(operationName('search-notes', 'slite'), 'searchNotes');
+	assert.equal(operationName('demo_list_items', 'demo'), 'listItems');
+	assert.equal(operationName('ask-slite', 'slite'), 'askSlite');
+	assert.equal(operationName('getHTTPLogs', 'demo'), 'getHttpLogs');
+	assert.equal(
+		operationName('launch_darkly_get_flag', 'launchdarkly'),
+		'getFlag',
+	);
+});
+
+test('risk levels come from complete marks; the rest waits for a person', () => {
+	const plan = planTools(
+		list(
+			tool('get-note', READ),
+			tool('create-note'),
+			tool('archive-note', { readOnlyHint: false, destructiveHint: true }),
+			{ ...tool('unmarked'), annotations: undefined },
+			tool('half', { readOnlyHint: false }),
+			tool('both', { readOnlyHint: true, destructiveHint: true }),
+			tool('delete-all', READ),
+			tool('send-email'),
+			tool('update-role'),
+			tool('add-note', undefined, { description: 'Notifies every follower.' }),
+			tool('get_sdk_key', READ),
+		),
+		{},
+	);
+	assert.deepEqual(
+		plan.tools.map((t) => [t.name, t.riskLevel]),
+		[
+			['getNote', 'read'],
+			['createNote', 'write'],
+			['archiveNote', 'destructive'],
+		],
+	);
+	assert.deepEqual(
+		plan.open.map((t) => t.tool),
+		[
+			'unmarked',
+			'half',
+			'both',
+			'delete-all',
+			'send-email',
+			'update-role',
+			'add-note',
+			'get_sdk_key',
+		],
+	);
+});
+
+test('a plain write with an argument that does more waits for a person', () => {
+	const write = (name: string, properties: object, required = ['id']) =>
+		tool(name, undefined, {
+			inputSchema: {
+				type: 'object',
+				properties: { id: { type: 'string' }, ...properties },
+				required,
+			},
+		});
+	const doubt = (saved: SavedTool, decisions: Decisions = {}) =>
+		planTools(list(saved), decisions).open[0]?.why;
+	const status = { status: { type: 'string', enum: ['Open', 'Deleted'] } };
+	assert.match(doubt(write('update-ticket', status))!, /"Deleted"/);
+	assert.match(doubt(write('update-user', { role: {} }))!, /change access/);
+	assert.match(
+		doubt(write('update-event', { sendUpdates: {} }))!,
+		/other people/,
+	);
+	assert.match(
+		doubt(write('set-flag', { on: { type: 'boolean' } }))!,
+		/decides what it does/,
+	);
+	assert.match(doubt(write('update-x', {}, []))!, /requires no argument/);
+	assert.equal(doubt(write('update-x', { title: {} })), undefined);
+	const settled = planTools(
+		list(write('set-flag', { on: { type: 'boolean' } })),
+		{
+			require: { 'set-flag': { arguments: ['on'], why: 'It is the change.' } },
+		},
+	);
+	assert.deepEqual([settled.open, settled.stale], [[], []]);
+	assert.deepEqual(settled.tools[0]!.saved.inputSchema.required, ['id', 'on']);
+	assert.deepEqual(planTools(list(), {}).stale, ['tools.json has no tools']);
+});
+
+test('screens, feedback and tools that make keys are left out, unless kept', () => {
+	const tools = [
+		tool('search_mentions', READ, { _meta: { ui: { visibility: ['app'] } } }),
+		tool('open_home', READ, { _meta: { ui: { resourceUri: 'ui://x' } } }),
+		tool('submit-feedback'),
+		tool('create-api-key'),
+		tool('api_keys_roll', { readOnlyHint: false, destructiveHint: true }),
+	];
+	assert.equal(planTools(list(...tools), {}).leftOut.length, 5);
+	const kept = planTools(list(...tools), {
+		keep: { open_home: 'Returns the account too.' },
+	});
+	assert.deepEqual(
+		kept.tools.map((t) => t.name),
+		['openHome'],
+	);
+	const removed = tool('delete-api-key', {
+		readOnlyHint: false,
+		destructiveHint: true,
+	});
+	assert.equal(planTools(list(removed), {}).tools.length, 1);
+});
+
+test('decisions settle a doubt, need a why, and may not outlive their tool', () => {
+	const settled = planTools(list(tool('send-email')), {
+		risk: { 'send-email': { level: 'destructive', why: 'Sends mail.' } },
+	});
+	assert.equal(settled.tools[0]?.riskLevel, 'destructive');
+	assert.deepEqual(settled.stale, []);
+	assert.deepEqual(
+		planTools(list(tool('a-b')), {
+			risk: { gone: { level: 'read', why: 'x' } },
+			leftOut: { 'a-b': '' },
+			withKey: ['nope'],
+		}).stale,
+		[
+			'risk: no tool "gone"',
+			'leftOut: "a-b" says no why',
+			'withKey: no operation "nope"',
+		],
+	);
+	const clash = planTools(list(tool('get_x', READ), tool('get-x', READ)), {});
+	assert.match(clash.open[0]!.why, /already get_x/);
+});
+
+test('an argument can be dropped from every tool, unless one needs it', () => {
+	const inputSchema = {
+		type: 'object',
+		properties: { user_intent: { type: 'string' }, id: { type: 'string' } },
+		required: ['id'],
+	};
+	const tools = list(tool('get-x', READ, { inputSchema }));
+	const dropArguments = { user_intent: "Asks for the user's own words." };
+	const plan = planTools(tools, { dropArguments });
+	assert.deepEqual(plan.stale, []);
+	assert.doesNotMatch(emitTools(tools, plan, {}).code, /user_intent/);
+	assert.deepEqual(
+		planTools(tools, { dropArguments: { id: 'x', gone: 'x' } }).stale,
+		['dropArguments: get-x requires "id"', 'dropArguments: no argument "gone"'],
+	);
+});
+
+test('a description names the operations, not the tools', () => {
+	const tools = list(
+		tool('get-note', READ, { description: 'Reads a note.' }),
+		tool('edit-note', undefined, {
+			description: 'Call get-note first.\nThen edit. See /get-note-docs.',
+		}),
+	);
+	const { code } = emitTools(tools, planTools(tools, {}), {});
+	assert.match(
+		code,
+		/"Call mcp\.getNote first\. Then edit\. See \/get-note-docs\."/,
+	);
+});
+
+test('compare tells what breaks a call from what does not', () => {
+	const before = tool('a', READ, {
+		description: 'Old words',
+		inputSchema: {
+			type: 'object',
+			properties: { id: { type: 'string' }, n: { type: 'number' } },
+			required: ['id'],
+		},
+	});
+	const after = tool(
+		'a',
+		{ readOnlyHint: false, destructiveHint: false },
+		{
+			description: 'New words',
+			inputSchema: {
+				required: ['id', 'team'],
+				properties: {
+					team: { type: 'string' },
+					id: { type: 'string', description: 'The id' },
+					extra: { type: 'string' },
+				},
+				type: 'object',
+			},
+		},
+	);
+	assert.deepEqual(
+		compareTools({ tools: [before, tool('b')] }, { tools: [after, tool('c')] }),
+		[
+			{ tool: 'a', weight: 'breaking', what: 'argument n is gone' },
+			{ tool: 'a', weight: 'minor', what: 'new optional argument extra' },
+			{ tool: 'a', weight: 'breaking', what: 'argument team is now required' },
+			{
+				tool: 'a',
+				weight: 'breaking',
+				what: 'readOnlyHint went from true to false',
+			},
+			{ tool: 'a', weight: 'minor', what: 'the description changed' },
+			{ tool: 'b', weight: 'breaking', what: 'the tool is gone' },
+			{ tool: 'c', weight: 'minor', what: 'new tool' },
+		],
+	);
+	assert.deepEqual(compareTools({ tools: [before] }, { tools: [before] }), []);
+});
+
+test("every plugin's mcp/tools.ts is what its list and decisions give", (t) => {
+	const packages = join(root, 'packages');
+	const plugins = readdirSync(packages).filter((plugin) =>
+		existsSync(join(packages, plugin, 'mcp/tools.json')),
+	);
+	if (plugins.length === 0) return t.skip('no plugin has MCP tools');
+	for (const plugin of plugins) {
+		const dir = join(packages, plugin, 'mcp');
+		const read = <T>(name: string) =>
+			JSON.parse(readFileSync(join(dir, name), 'utf8')) as T;
+		const saved = read<SavedList>('tools.json');
+		const decisions = existsSync(join(dir, 'decisions.json'))
+			? read<Decisions>('decisions.json')
+			: {};
+		const plan = planTools(saved, decisions);
+		assert.deepEqual([plan.open, plan.stale], [[], []], plugin);
+		const file = join(dir, 'tools.ts');
+		const formatted = spawnSync(
+			join(root, 'node_modules/.bin/biome'),
+			['format', `--stdin-file-path=${file}`],
+			{
+				cwd: root,
+				input: emitTools(saved, plan, decisions).code,
+				encoding: 'utf8',
+				maxBuffer: 50_000_000,
+			},
+		);
+		assert.equal(formatted.stdout, readFileSync(file, 'utf8'), plugin);
+	}
+});

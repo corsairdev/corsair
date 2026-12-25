@@ -1,0 +1,100 @@
+import type { SavedTool } from './plan.ts';
+
+const PROTOCOL = '2025-06-18';
+
+type Reply = { result?: Record<string, unknown>; error?: { code?: number } };
+
+/** Every tool the server lists. The token goes to `url` only, never past a redirect. */
+export async function fetchTools(
+	url: string,
+	token: string,
+): Promise<SavedTool[]> {
+	if (new URL(url).protocol !== 'https:') throw new Error('https only');
+	let session: string | null = null;
+	const send = async (
+		method: string,
+		params: Record<string, unknown>,
+		id?: number,
+	): Promise<Reply> => {
+		const response = await fetch(url, {
+			method: 'POST',
+			redirect: 'error',
+			signal: AbortSignal.timeout(60_000),
+			headers: {
+				Accept: 'application/json, text/event-stream',
+				'Content-Type': 'application/json',
+				Authorization: `Bearer ${token}`,
+				...(method === 'initialize'
+					? {}
+					: { 'MCP-Protocol-Version': PROTOCOL }),
+				...(session ? { 'Mcp-Session-Id': session } : {}),
+			},
+			body: JSON.stringify({
+				jsonrpc: '2.0',
+				...(id === undefined ? {} : { id }),
+				method,
+				params,
+			}),
+		});
+		if (!response.ok) throw new Error(`${method} answered ${response.status}`);
+		session = response.headers.get('mcp-session-id') ?? session;
+		if (id === undefined) return {};
+		const body = await response.text();
+		const messages = /^\s*text\/event-stream/i.test(
+			response.headers.get('content-type') ?? '',
+		)
+			? body.split(/\r?\n\r?\n/).map((event) =>
+					event
+						.split(/\r?\n/)
+						.filter((line) => line.startsWith('data:'))
+						.map((line) => line.slice(5))
+						.join('\n'),
+				)
+			: [body];
+		for (const message of messages) {
+			if (!message.trim()) continue;
+			const reply = JSON.parse(message) as Reply & { id?: unknown };
+			if (reply.id === id) return reply;
+		}
+		throw new Error(`${method} got no reply`);
+	};
+
+	await send(
+		'initialize',
+		{
+			protocolVersion: PROTOCOL,
+			capabilities: {},
+			clientInfo: { name: 'Corsair', version: '1.0.0' },
+		},
+		0,
+	);
+	await send('notifications/initialized', {});
+	const tools: SavedTool[] = [];
+	let cursor: unknown;
+	for (let page = 1; page <= 50; page++) {
+		const { result, error } = await send(
+			'tools/list',
+			cursor ? { cursor } : {},
+			page,
+		);
+		if (!result) throw new Error(`tools/list failed (${error?.code})`);
+		for (const tool of result.tools as SavedTool[]) {
+			// Only what the generator reads: icons and the like stay behind.
+			tools.push({
+				name: tool.name,
+				...(tool.title ? { title: tool.title } : {}),
+				...(tool.description ? { description: tool.description } : {}),
+				inputSchema: tool.inputSchema,
+				...(tool.outputSchema ? { outputSchema: tool.outputSchema } : {}),
+				...(tool.annotations ? { annotations: tool.annotations } : {}),
+				...(tool._meta?.ui ? { _meta: { ui: tool._meta.ui } } : {}),
+			});
+		}
+		cursor = result.nextCursor;
+		if (!cursor) {
+			if (tools.length === 0) throw new Error('tools/list is empty');
+			return tools;
+		}
+	}
+	throw new Error('tools/list never ended');
+}
