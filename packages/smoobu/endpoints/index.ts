@@ -64,15 +64,7 @@ function operation<K extends Id>(
 		);
 		const raw = await authorized(ctx, id, given);
 		const output = outputs[id].safeParse(raw);
-		const { empty, riskLevel }: Route = routes[id];
-		// Nothing has to come back from this change. A blank answer, true, or an object that reports no error means that it is done.
-		if (
-			!output.success &&
-			empty &&
-			riskLevel !== 'read' &&
-			(raw === true || typeof raw === 'object')
-		)
-			return null as Output<K>;
+		const { riskLevel }: Route = routes[id];
 		if (!output.success) {
 			const where = place(output.error.issues[0], 'the top level');
 			throw new Error(

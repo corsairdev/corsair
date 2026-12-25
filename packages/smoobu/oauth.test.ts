@@ -15,25 +15,25 @@ it('exchanges a code at the documented address, with the secret in the body', as
 		requiresRegisteredRedirect: true,
 	});
 	const write = jest.fn();
-	const request = jest.spyOn(
-		require('node:https') as typeof import('node:https'),
-		'request',
+	// Only the parts of a request that core uses are here.
+	const request = jest.fn(
+		(
+			_options: { headers: Record<string, string> },
+			callback: (res: EventEmitter) => void,
+		) => {
+			const res = Object.assign(new EventEmitter(), { statusCode: 200 });
+			callback(res);
+			return Object.assign(new EventEmitter(), {
+				write,
+				end() {
+					res.emit('data', JSON.stringify({ access_token: 'issued' }));
+					res.emit('end');
+				},
+			});
+		},
 	);
-	request.mockImplementation(((
-		_options: object,
-		callback: (res: EventEmitter) => void,
-	) => {
-		const res = Object.assign(new EventEmitter(), { statusCode: 200 });
-		callback(res);
-		return Object.assign(new EventEmitter(), {
-			write,
-			end() {
-				res.emit('data', JSON.stringify({ access_token: 'issued' }));
-				res.emit('end');
-			},
-		});
-		// Only the parts of a request that core uses are here.
-	}) as unknown as typeof import('node:https').request);
+	const https: { request: typeof request } = require('node:https');
+	jest.spyOn(https, 'request').mockImplementation(request);
 	expect(
 		await exchangeCodeForTokens(
 			'a-code',

@@ -144,12 +144,13 @@ export function smoobu<const T extends SmoobuPluginOptions>(
 				if (renew) target._refreshAuth = async () => pack(await renew());
 				return pack(token);
 			}
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
-			const secret =
-				(await storedValue(() => ctx.keys?.get_api_secret?.())) ??
-				(fallback ? options.secret : undefined);
+			const saved = {
+				key: await storedValue(() => ctx.keys?.get_api_key?.()),
+				secret: await storedValue(() => ctx.keys?.get_api_secret?.()),
+			};
+			// The two belong together, so the options count only when nothing is saved.
+			const { key, secret } =
+				fallback && !saved.key && !saved.secret ? options : saved;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('smoobu', 'api_key');
 			if (!secret || /[^!-~]/.test(secret))

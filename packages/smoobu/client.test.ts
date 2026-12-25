@@ -243,3 +243,29 @@ test('reads a wait that is given as a date', async () => {
 	clock.mockRestore();
 	expect(error?.retryAfter).toBe(30_000);
 });
+
+test('never completes a saved sign-in from the options', async () => {
+	const plugin = smoobu({ key: 'option', secret: 'option' });
+	const build = (first: string | null, second: string | null) =>
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				authType: 'api_key',
+				hasExplicitAccount: false,
+				keys: {
+					get_api_key: async () => first,
+					get_api_secret: async () => second,
+				},
+			} as never,
+			'endpoint',
+		);
+	await expect(build('saved', null)).rejects.toThrow('api_secret');
+	await expect(build(null, 'saved')).rejects.toThrow('api_key');
+	const read = async (...saved: Parameters<typeof build>) =>
+		JSON.parse(String(await build(...saved)));
+	expect(await read('saved', 'saved')).toEqual({
+		key: 'saved',
+		secret: 'saved',
+	});
+	expect(await read(null, null)).toEqual({ key: 'option', secret: 'option' });
+});

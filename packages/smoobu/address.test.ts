@@ -30,3 +30,10 @@ test('refuses the mark as a value, also encoded', () => {
 		refuseHidden(undefined, 'https://example.org/set?a=[b]&c=100%&d=%zz'),
 	).not.toThrow();
 });
+
+test('stops at an address that is encoded over and over', () => {
+	const nested = `https://example.org/hook?x=%2${'%3'.repeat(16_000)}5`;
+	const start = Date.now();
+	expect(() => refuseHidden(nested)).toThrow('encoded too many times');
+	expect(Date.now() - start).toBeLessThan(500);
+});
