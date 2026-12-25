@@ -12,9 +12,9 @@ pnpm add @corsair-dev/base44
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `accessRequests.decide` | `base44.api.accessRequests.decide` | `destructive` | Approve or deny a request to join an app. |
+| `accessRequests.decide` | `base44.api.accessRequests.decide` | `destructive` | Approve or deny a request to join an app. Approving emails the person. |
 | `accessRequests.list` | `base44.api.accessRequests.list` | `read` | List people who asked to join an app or were invited and have not joined yet. |
-| `agents.create` | `base44.api.agents.create` | `write` | Add an AI agent to an app. People get it with the next deploy. |
+| `agents.create` | `base44.api.agents.create` | `write` | Add an AI agent to an app. People get it with the next deploy. To let visitors chat with it without signing in, use agents.replace. |
 | `agents.get` | `base44.api.agents.get` | `read` | Get one agent with its instructions, tools and settings. |
 | `agents.getConversation` | `base44.api.agents.getConversation` | `read` | Read one conversation with an agent. |
 | `agents.getUsage` | `base44.api.agents.getUsage` | `read` | Get the credits each agent of an app used. |
@@ -22,7 +22,7 @@ pnpm add @corsair-dev/base44
 | `agents.listConversations` | `base44.api.agents.listConversations` | `read` | List the people who talked to the agents of an app, with their conversations. |
 | `agents.listMemories` | `base44.api.agents.listMemories` | `read` | List what an agent remembers. |
 | `agents.remove` | `base44.api.agents.remove` | `destructive` | Delete an agent from an app. |
-| `agents.replace` | `base44.api.agents.replace` | `destructive` | Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back. |
+| `agents.replace` | `base44.api.agents.replace` | `destructive` | Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back. access.visitors lets anyone chat with it without signing in, on your credits. |
 | `analytics.getBreakdown` | `base44.api.analytics.getBreakdown` | `read` | Count events of an app by a property. |
 | `analytics.getTimeseries` | `base44.api.analytics.getTimeseries` | `read` | Count events of an app over time. |
 | `analytics.getUserStats` | `base44.api.analytics.getUserStats` | `read` | Get active, new and returning users of an app. |
@@ -38,13 +38,13 @@ pnpm add @corsair-dev/base44
 | `apps.generateLogo` | `base44.api.apps.generateLogo` | `destructive` | Have the AI draw a logo for an app. It can use credits. |
 | `apps.get` | `base44.api.apps.get` | `read` | Get one app: its status, address, visibility and settings. While the AI builds, read status again until it changes. |
 | `apps.getApiReference` | `base44.api.apps.getApiReference` | `read` | Get the reference of the app's own API: its entities, functions and agents. |
-| `apps.getPreviewUrl` | `base44.api.apps.getPreviewUrl` | `read` | Get an address that shows the app as it is in the editor, with unpublished changes. |
+| `apps.getPreviewUrl` | `base44.api.apps.getPreviewUrl` | `read` | Get the address of the preview of an app, with unpublished changes. To look at it, open the preview in the Base44 editor, because opening the address needs a sign-in token that is left out here. |
 | `apps.getRemixRequirements` | `base44.api.apps.getRemixRequirements` | `read` | See which secrets and connectors a copy of an app needs. |
 | `apps.list` | `base44.api.apps.list` | `read` | List your apps in a workspace, by name or folder. |
 | `apps.remix` | `base44.api.apps.remix` | `write` | Copy an app into your workspace and become its owner. |
-| `apps.remove` | `base44.api.apps.remove` | `destructive` | Move an app to the trash. The live app goes offline right away. |
+| `apps.remove` | `base44.api.apps.remove` | `destructive` | Move an app to the trash. The live app goes offline right away. Bringing it back does not reconnect its custom domains and connected accounts. |
 | `apps.requestDeploy` | `base44.api.apps.requestDeploy` | `destructive` | Ask the owners and admins of the workspace by email to publish an app for you. |
-| `apps.restore` | `base44.api.apps.restore` | `destructive` | Bring an app back from the trash. If it was published, it goes live again. |
+| `apps.restore` | `base44.api.apps.restore` | `destructive` | Bring an app back from the trash. If it was published, it goes live again. Custom domains and connected accounts are not reconnected: read reconnect_needed in the reply. |
 | `apps.setLogo` | `base44.api.apps.setLogo` | `write` | Set the logo of an app from a public link. The published app shows it after the next deploy. |
 | `apps.setSlug` | `base44.api.apps.setSlug` | `destructive` | Change the .base44.app address of an app. The old address stops working at once, and nothing redirects it. |
 | `apps.setSocialImage` | `base44.api.apps.setSocialImage` | `destructive` | Set the picture that shows when someone shares a link to the app. Send null to remove it. It is live within moments. |
@@ -84,19 +84,19 @@ pnpm add @corsair-dev/base44
 | `chat.send` | `base44.api.chat.send` | `destructive` | Send a message to the AI that builds an app. Each turn changes the app and uses credits. Send the same idempotencyKey when you retry, so it isn't charged twice. |
 | `chat.stop` | `base44.api.chat.stop` | `write` | Stop the turn that is running. Work done so far is charged. |
 | `chat.undo` | `base44.api.chat.undo` | `destructive` | Take back a message and the changes the AI made after it. The live app keeps them until you deploy. |
-| `chat.updateQueued` | `base44.api.chat.updateQueued` | `write` | Change the text of a waiting message. |
+| `chat.updateQueued` | `base44.api.chat.updateQueued` | `destructive` | Replace the text of a waiting message. The AI follows the new text, changes the app and uses credits when its turn comes. |
 | `checkpoints.create` | `base44.api.checkpoints.create` | `write` | Save the current state of an app as a version you can return to. |
 | `checkpoints.getFiles` | `base44.api.checkpoints.getFiles` | `read` | Read the source files of a saved version. |
 | `checkpoints.list` | `base44.api.checkpoints.list` | `read` | List the saved versions of an app, newest first. |
-| `checkpoints.restore` | `base44.api.checkpoints.restore` | `destructive` | Put the code of an app back to a saved version. Later versions stay in the list. |
+| `checkpoints.restore` | `base44.api.checkpoints.restore` | `destructive` | Put the code of an app back to a saved version. Later versions stay in the list, but chat messages after this one are dropped and do not come back. |
 | `checkpoints.retryBuild` | `base44.api.checkpoints.retryBuild` | `write` | Build the preview of a saved version again. |
 | `code.editFile` | `base44.api.code.editFile` | `destructive` | Replace exact pieces of text in a source file. dry_run shows the result without saving. |
 | `code.getFile` | `base44.api.code.getFile` | `read` | Read one source file. |
 | `code.getFiles` | `base44.api.code.getFiles` | `read` | Read up to 32 source files. |
 | `code.listFiles` | `base44.api.code.listFiles` | `read` | List the source files of an app. |
-| `code.removeFile` | `base44.api.code.removeFile` | `destructive` | Delete a source file of an app. |
-| `code.runCommand` | `base44.api.code.runCommand` | `destructive` | Run a shell command in the sandbox of an app. It can change or delete files. |
-| `code.saveFile` | `base44.api.code.saveFile` | `destructive` | Save a source file. It replaces the whole file, so read it first and send its hash as expected_content_sha256. It is live after the next deploy. |
+| `code.removeFile` | `base44.api.code.removeFile` | `destructive` | Delete a source file of an app. For a function, entity, agent or workflow that takes effect right away. |
+| `code.runCommand` | `base44.api.code.runCommand` | `destructive` | Run a shell command in the sandbox of an app. It can change or delete files and print secrets, and it can go on after a timeout. |
+| `code.saveFile` | `base44.api.code.saveFile` | `destructive` | Save a source file. It replaces the whole file, so read it first and send its hash as expected_content_sha256. The file of a function, entity, agent or workflow takes effect right away. Other files are live after the next deploy. |
 | `code.search` | `base44.api.code.search` | `read` | Find text in the source files of an app. |
 | `collaborators.list` | `base44.api.collaborators.list` | `read` | List the people who can edit an app. |
 | `collaborators.remove` | `base44.api.collaborators.remove` | `destructive` | Take away a person's right to edit an app. |
@@ -112,7 +112,7 @@ pnpm add @corsair-dev/base44
 | `connectors.getFields` | `base44.api.connectors.getFields` | `read` | See what a connector needs before it can be connected. |
 | `connectors.getStatus` | `base44.api.connectors.getStatus` | `read` | Check one connected account. |
 | `connectors.list` | `base44.api.connectors.list` | `read` | List the outside accounts connected to an app. |
-| `connectors.start` | `base44.api.connectors.start` | `destructive` | Get a link where a person connects an outside account to an app. The app can use that account afterwards. |
+| `connectors.start` | `base44.api.connectors.start` | `destructive` | Get a link where a person connects an outside account to an app. The app can use that account afterwards. Give the link only to that person. |
 | `dataHistory.getRestore` | `base44.api.dataHistory.getRestore` | `read` | Check whether a restore has finished. |
 | `dataHistory.getSnapshot` | `base44.api.dataHistory.getSnapshot` | `read` | Read all records of an entity as they were at a point in time. |
 | `dataHistory.getStatus` | `base44.api.dataHistory.getStatus` | `read` | See whether an app keeps a history of its data, and how far back it goes. |
@@ -147,14 +147,14 @@ pnpm add @corsair-dev/base44
 | `entities.get` | `base44.api.entities.get` | `read` | Get the fields and access rules of one entity. |
 | `entities.list` | `base44.api.entities.list` | `read` | List the entities of an app, which are its data tables, with their fields and access rules. |
 | `entities.remove` | `base44.api.entities.remove` | `destructive` | Remove an entity from the live data model of an app. |
-| `entities.replace` | `base44.api.entities.replace` | `destructive` | Replace the fields and access rules of an entity in the live app. Read it first and send everything back. |
+| `entities.replace` | `base44.api.entities.replace` | `destructive` | Replace the fields and access rules of an entity in the live app. What you leave out is dropped, so read it with entities.get first and send that whole reply back as entity_schema, with your changes. |
 | `folders.addApps` | `base44.api.folders.addApps` | `write` | Put apps in a folder. |
 | `folders.create` | `base44.api.folders.create` | `write` | Make a folder for apps. |
 | `folders.list` | `base44.api.folders.list` | `read` | List the folders of a workspace with their apps. |
 | `folders.remove` | `base44.api.folders.remove` | `destructive` | Delete a folder. Its apps stay. With mode cascade, the folders inside it go too. |
 | `folders.removeApp` | `base44.api.folders.removeApp` | `write` | Take an app out of a folder. The app stays. |
 | `folders.update` | `base44.api.folders.update` | `write` | Rename or move a folder, or change its look. |
-| `functions.deploy` | `base44.api.functions.deploy` | `destructive` | Save and run new code for a backend function. The published app gets it with the next deploy. |
+| `functions.deploy` | `base44.api.functions.deploy` | `destructive` | Save and run new code for a backend function. Workflows and automations use the new code right away. The published app gets it with the next deploy. |
 | `functions.getLogs` | `base44.api.functions.getLogs` | `read` | Read recent log lines of a backend function, newest first. |
 | `functions.list` | `base44.api.functions.list` | `read` | List the backend functions of an app with their code. |
 | `functions.remove` | `base44.api.functions.remove` | `destructive` | Delete a backend function. The published app keeps it until the next deploy. |
@@ -185,7 +185,7 @@ pnpm add @corsair-dev/base44
 | `media.listModels` | `base44.api.media.listModels` | `read` | List the AI models that make images, video, speech and music, with prices. |
 | `members.invite` | `base44.api.members.invite` | `destructive` | Invite a person to a workspace by email. |
 | `members.list` | `base44.api.members.list` | `read` | List the members of a workspace with role, credit use and limits. |
-| `members.remove` | `base44.api.members.remove` | `destructive` | Remove a person from a workspace. Their apps go to the workspace owner. |
+| `members.remove` | `base44.api.members.remove` | `destructive` | Remove a person from a workspace. Their apps go to the workspace owner, and their tokens and the accounts they connected stop working. |
 | `members.resendInvitation` | `base44.api.members.resendInvitation` | `destructive` | Send a workspace invitation again. The old link stops working. |
 | `members.setCreditLimit` | `base44.api.members.setCreditLimit` | `destructive` | Limit the credits a member can use each month. null removes the limit. |
 | `members.setDefaultCreditLimit` | `base44.api.members.setDefaultCreditLimit` | `destructive` | Limit the monthly credits of every member without an own limit. null removes it. |
@@ -193,8 +193,8 @@ pnpm add @corsair-dev/base44
 | `ownership.cancel` | `base44.api.ownership.cancel` | `destructive` | Cancel handing over an app. |
 | `ownership.check` | `base44.api.ownership.check` | `read` | Check whether an app can be handed to someone, and what goes with it. |
 | `ownership.getPending` | `base44.api.ownership.getPending` | `read` | See whether an app is being handed to a new owner. |
-| `ownership.start` | `base44.api.ownership.start` | `destructive` | Invite a new owner for an app by email. They own it once they accept. |
-| `ownership.transferToMember` | `base44.api.ownership.transferToMember` | `destructive` | Make a member of the workspace the owner of an app right away. |
+| `ownership.start` | `base44.api.ownership.start` | `destructive` | Invite a new owner for an app by email. They own it once they accept. In another workspace, its collaborators then lose access and its AI chat is cleared. |
+| `ownership.transferToMember` | `base44.api.ownership.transferToMember` | `destructive` | Make a member of the workspace the owner of an app right away. The old owner loses direct access unless keep_sender_as_collaborator is true. |
 | `payments.createPrice` | `base44.api.payments.createPrice` | `destructive` | Add a Stripe price. With live keys, customers can pay it. |
 | `payments.createProduct` | `base44.api.payments.createProduct` | `destructive` | Add a Stripe product. With live keys, it is in the live catalog. |
 | `payments.exportTransactions` | `base44.api.payments.exportTransactions` | `read` | Download payments as a CSV file. It stops at 10,000 rows without saying so. |
@@ -218,26 +218,26 @@ pnpm add @corsair-dev/base44
 | `records.aggregate` | `base44.api.records.aggregate` | `read` | Count, add up or average records, grouped by fields or dates. |
 | `records.count` | `base44.api.records.count` | `read` | Count the records of an entity. |
 | `records.create` | `base44.api.records.create` | `write` | Add a record to an entity. The app's workflows can run on it and message people. |
-| `records.createMany` | `base44.api.records.createMany` | `write` | Add several records to an entity. The app's workflows can run on it and message people. |
+| `records.createMany` | `base44.api.records.createMany` | `write` | Add several records to an entity. The app's workflows do not run on it. |
 | `records.get` | `base44.api.records.get` | `read` | Get one record. |
-| `records.importCsv` | `base44.api.records.importCsv` | `write` | Add records from a CSV file. The app's workflows can run on it and message people. |
+| `records.importCsv` | `base44.api.records.importCsv` | `write` | Add records from a CSV file. A file that can not be imported still answers 200, so read status first: error means nothing was added, and details says why. The app's workflows do not run on it. |
 | `records.list` | `base44.api.records.list` | `read` | List the records of an entity, a page at a time. q filters by field, such as {"status":"open"}. |
 | `records.listDeleted` | `base44.api.records.listDeleted` | `read` | List deleted records that are still in the trash. |
 | `records.purge` | `base44.api.records.purge` | `destructive` | Erase a deleted record for good. |
-| `records.remove` | `base44.api.records.remove` | `destructive` | Delete a record. It goes to the trash. |
+| `records.remove` | `base44.api.records.remove` | `destructive` | Delete a record. It goes to the trash. The app's workflows can run on it and message people. |
 | `records.removeWhere` | `base44.api.records.removeWhere` | `destructive` | Delete every record that matches a filter. They go to the trash. Check the filter with records.count first. |
-| `records.restore` | `base44.api.records.restore` | `write` | Bring back a deleted record. The app's workflows can run on it and message people. |
+| `records.restore` | `base44.api.records.restore` | `write` | Bring back a deleted record. The app's workflows do not run on it. |
 | `records.update` | `base44.api.records.update` | `write` | Change fields of a record. Fields you leave out stay. The app's workflows can run on it and message people. |
-| `records.updateMany` | `base44.api.records.updateMany` | `write` | Change fields of several records by ID. Fields you leave out stay. The app's workflows can run on it and message people. |
+| `records.updateMany` | `base44.api.records.updateMany` | `write` | Change fields of several records by ID. Fields you leave out stay. The app's workflows do not run on it. |
 | `records.updateWhere` | `base44.api.records.updateWhere` | `destructive` | Make the same change to up to 500 records that match a filter. Check the filter with records.count first. |
-| `records.upsert` | `base44.api.records.upsert` | `write` | Add records, or update the ones that have the same key. The app's workflows can run on it and message people. |
+| `records.upsert` | `base44.api.records.upsert` | `write` | Add records, or update the ones that have the same key. The app's workflows do not run on it. |
 | `redirects.create` | `base44.api.redirects.create` | `destructive` | Send visitors from one path of the published site to another. |
 | `redirects.list` | `base44.api.redirects.list` | `read` | List the redirects of the published site. |
 | `redirects.remove` | `base44.api.redirects.remove` | `destructive` | Remove a redirect of the published site. |
 | `redirects.update` | `base44.api.redirects.update` | `destructive` | Change a redirect of the published site. |
 | `secrets.list` | `base44.api.secrets.list` | `read` | List the names of the secrets of an app. The values are never returned. |
-| `secrets.remove` | `base44.api.secrets.remove` | `destructive` | Delete a secret for good. |
-| `secrets.set` | `base44.api.secrets.set` | `destructive` | Save secrets for the backend functions of an app. A name that exists is overwritten. |
+| `secrets.remove` | `base44.api.secrets.remove` | `destructive` | Delete a secret for good. The functions are deployed again without it. |
+| `secrets.set` | `base44.api.secrets.set` | `destructive` | Save secrets for the backend functions of an app. A name that exists is overwritten, and the functions are deployed again with the new value. |
 | `security.fixAccessRules` | `base44.api.security.fixAccessRules` | `destructive` | Replace the access rules of entities with the ones the scan recommends. It changes who can read and edit live data. |
 | `security.getHeaders` | `base44.api.security.getHeaders` | `read` | Get the security headers of the published app. |
 | `security.getScan` | `base44.api.security.getScan` | `read` | Get the last security scan of an app. |
@@ -273,7 +273,7 @@ pnpm add @corsair-dev/base44
 | `users.count` | `base44.api.users.count` | `read` | Count the users of an app. |
 | `users.deprovision` | `base44.api.users.deprovision` | `destructive` | Take away the access of a person you added by email. |
 | `users.get` | `base44.api.users.get` | `read` | Get one user of an app. |
-| `users.invite` | `base44.api.users.invite` | `destructive` | Invite people to an app by email. collaborator_role editor lets them change the app itself. |
+| `users.invite` | `base44.api.users.invite` | `destructive` | Invite people to an app by email. collaborator_role editor lets them change the app itself. Check success for each address, because the call also answers 200 when an invitation failed. |
 | `users.list` | `base44.api.users.list` | `read` | List the users of an app. |
 | `users.provision` | `base44.api.users.provision` | `destructive` | Give a person access to an app before they first sign in. |
 | `users.remove` | `base44.api.users.remove` | `destructive` | Take away a user's access to an app. |

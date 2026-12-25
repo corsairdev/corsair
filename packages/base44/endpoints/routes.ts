@@ -76,7 +76,7 @@ export const routes = {
 		path: '/api/apps/{app_id}',
 		query: [],
 		description:
-			'Move an app to the trash. The live app goes offline right away.',
+			'Move an app to the trash. The live app goes offline right away. Bringing it back does not reconnect its custom domains and connected accounts.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -85,7 +85,7 @@ export const routes = {
 		path: '/api/apps-trash/{app_id}/restore',
 		query: [],
 		description:
-			'Bring an app back from the trash. If it was published, it goes live again.',
+			'Bring an app back from the trash. If it was published, it goes live again. Custom domains and connected accounts are not reconnected: read reconnect_needed in the reply.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -146,7 +146,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/sandbox/preview-url',
 		query: ['branch_id'],
 		description:
-			'Get an address that shows the app as it is in the editor, with unpublished changes.',
+			'Get the address of the preview of an app, with unpublished changes. To look at it, open the preview in the Base44 editor, because opening the address needs a sign-in token that is left out here.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -325,8 +325,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/apps/{app_id}/chat/queue/{item_id}',
 		query: ['branch_id', 'main_session_id'],
-		description: 'Change the text of a waiting message.',
-		riskLevel: 'write',
+		description:
+			'Replace the text of a waiting message. The AI follows the new text, changes the app and uses credits when its turn comes.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'chat.removeQueued': {
@@ -400,7 +401,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/app-checkpoints/{checkpoint_id}/load',
 		query: ['branch_id'],
 		description:
-			'Put the code of an app back to a saved version. Later versions stay in the list.',
+			'Put the code of an app back to a saved version. Later versions stay in the list, but chat messages after this one are dropped and do not come back.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -516,7 +517,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/coding/write',
 		query: ['branch_id'],
 		description:
-			'Save a source file. It replaces the whole file, so read it first and send its hash as expected_content_sha256. It is live after the next deploy.',
+			'Save a source file. It replaces the whole file, so read it first and send its hash as expected_content_sha256. The file of a function, entity, agent or workflow takes effect right away. Other files are live after the next deploy.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -524,7 +525,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/apps/{app_id}/coding/write',
 		query: ['branch_id'],
-		description: 'Delete a source file of an app.',
+		description:
+			'Delete a source file of an app. For a function, entity, agent or workflow that takes effect right away.',
 		riskLevel: 'destructive',
 		empty: false,
 		preset: { content: '' },
@@ -543,7 +545,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/sandbox-bridge/run_command',
 		query: [],
 		description:
-			'Run a shell command in the sandbox of an app. It can change or delete files.',
+			'Run a shell command in the sandbox of an app. It can change or delete files and print secrets, and it can go on after a timeout.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -568,7 +570,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/coding/redeploy-function/{function_name}',
 		query: ['branch_id'],
 		description:
-			'Save and run new code for a backend function. The published app gets it with the next deploy.',
+			'Save and run new code for a backend function. Workflows and automations use the new code right away. The published app gets it with the next deploy.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -596,7 +598,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/secrets',
 		query: [],
 		description:
-			'Save secrets for the backend functions of an app. A name that exists is overwritten.',
+			'Save secrets for the backend functions of an app. A name that exists is overwritten, and the functions are deployed again with the new value.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -604,7 +606,8 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/apps/{app_id}/secrets',
 		query: ['secret_name'],
-		description: 'Delete a secret for good.',
+		description:
+			'Delete a secret for good. The functions are deployed again without it.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -638,7 +641,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/entity-schemas/{entity_name}',
 		query: ['branch_id'],
 		description:
-			'Replace the fields and access rules of an entity in the live app. Read it first and send everything back.',
+			'Replace the fields and access rules of an entity in the live app. What you leave out is dropped, so read it with entities.get first and send that whole reply back as entity_schema, with your changes.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -658,6 +661,7 @@ export const routes = {
 			'List the records of an entity, a page at a time. q filters by field, such as {"status":"open"}.',
 		riskLevel: 'read',
 		empty: false,
+		ownError: true,
 	},
 	'records.count': {
 		method: 'GET',
@@ -666,6 +670,7 @@ export const routes = {
 		description: 'Count the records of an entity.',
 		riskLevel: 'read',
 		empty: false,
+		ownError: true,
 	},
 	'records.get': {
 		method: 'GET',
@@ -674,6 +679,7 @@ export const routes = {
 		description: 'Get one record.',
 		riskLevel: 'read',
 		empty: false,
+		ownError: true,
 	},
 	'records.aggregate': {
 		method: 'POST',
@@ -683,6 +689,7 @@ export const routes = {
 			'Count, add up or average records, grouped by fields or dates.',
 		riskLevel: 'read',
 		empty: false,
+		ownError: true,
 	},
 	'records.create': {
 		method: 'POST',
@@ -692,31 +699,34 @@ export const routes = {
 			"Add a record to an entity. The app's workflows can run on it and message people.",
 		riskLevel: 'write',
 		empty: false,
+		ownError: true,
 	},
 	'records.createMany': {
 		method: 'POST',
 		path: '/api/apps/{app_id}/entities/{entity_name}/bulk',
 		query: [],
 		description:
-			"Add several records to an entity. The app's workflows can run on it and message people.",
+			"Add several records to an entity. The app's workflows do not run on it.",
 		riskLevel: 'write',
 		empty: false,
+		ownError: true,
 	},
 	'records.upsert': {
 		method: 'POST',
 		path: '/api/apps/{app_id}/entities/{entity_name}/upsert',
 		query: [],
 		description:
-			"Add records, or update the ones that have the same key. The app's workflows can run on it and message people.",
+			"Add records, or update the ones that have the same key. The app's workflows do not run on it.",
 		riskLevel: 'write',
 		empty: false,
+		ownError: true,
 	},
 	'records.importCsv': {
 		method: 'POST',
 		path: '/api/apps/{app_id}/entities/{entity_name}/import',
 		query: [],
 		description:
-			"Add records from a CSV file. The app's workflows can run on it and message people.",
+			"Add records from a CSV file. A file that can not be imported still answers 200, so read status first: error means nothing was added, and details says why. The app's workflows do not run on it.",
 		riskLevel: 'write',
 		empty: false,
 		upload: true,
@@ -729,15 +739,17 @@ export const routes = {
 			"Change fields of a record. Fields you leave out stay. The app's workflows can run on it and message people.",
 		riskLevel: 'write',
 		empty: false,
+		ownError: true,
 	},
 	'records.updateMany': {
 		method: 'PUT',
 		path: '/api/apps/{app_id}/entities/{entity_name}/bulk',
 		query: [],
 		description:
-			"Change fields of several records by ID. Fields you leave out stay. The app's workflows can run on it and message people.",
+			"Change fields of several records by ID. Fields you leave out stay. The app's workflows do not run on it.",
 		riskLevel: 'write',
 		empty: false,
+		ownError: true,
 	},
 	'records.updateWhere': {
 		method: 'PATCH',
@@ -747,14 +759,17 @@ export const routes = {
 			'Make the same change to up to 500 records that match a filter. Check the filter with records.count first.',
 		riskLevel: 'destructive',
 		empty: false,
+		ownError: true,
 	},
 	'records.remove': {
 		method: 'DELETE',
 		path: '/api/apps/{app_id}/entities/{entity_name}/{entity_id}',
 		query: [],
-		description: 'Delete a record. It goes to the trash.',
+		description:
+			"Delete a record. It goes to the trash. The app's workflows can run on it and message people.",
 		riskLevel: 'destructive',
 		empty: false,
+		ownError: true,
 	},
 	'records.removeWhere': {
 		method: 'DELETE',
@@ -764,6 +779,7 @@ export const routes = {
 			'Delete every record that matches a filter. They go to the trash. Check the filter with records.count first.',
 		riskLevel: 'destructive',
 		empty: false,
+		ownError: true,
 	},
 	'records.listDeleted': {
 		method: 'GET',
@@ -772,15 +788,17 @@ export const routes = {
 		description: 'List deleted records that are still in the trash.',
 		riskLevel: 'read',
 		empty: false,
+		ownError: true,
 	},
 	'records.restore': {
 		method: 'PUT',
 		path: '/api/apps/{app_id}/entities/{entity_name}/{entity_id}/restore',
 		query: [],
 		description:
-			"Bring back a deleted record. The app's workflows can run on it and message people.",
+			"Bring back a deleted record. The app's workflows do not run on it.",
 		riskLevel: 'write',
 		empty: false,
+		ownError: true,
 	},
 	'records.purge': {
 		method: 'DELETE',
@@ -789,6 +807,7 @@ export const routes = {
 		description: 'Erase a deleted record for good.',
 		riskLevel: 'destructive',
 		empty: false,
+		ownError: true,
 	},
 	'dataHistory.getStatus': {
 		method: 'GET',
@@ -878,7 +897,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/users/invite-users',
 		query: [],
 		description:
-			'Invite people to an app by email. collaborator_role editor lets them change the app itself.',
+			'Invite people to an app by email. collaborator_role editor lets them change the app itself. Check success for each address, because the call also answers 200 when an invitation failed.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -927,7 +946,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/apps/{app_id}/access-requests/{request_id}/{action}',
 		query: [],
-		description: 'Approve or deny a request to join an app.',
+		description:
+			'Approve or deny a request to join an app. Approving emails the person.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -986,7 +1006,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/ownership/transfer',
 		query: [],
 		description:
-			'Invite a new owner for an app by email. They own it once they accept.',
+			'Invite a new owner for an app by email. They own it once they accept. In another workspace, its collaborators then lose access and its AI chat is cleared.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -995,7 +1015,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/ownership/transfer/workspace-member',
 		query: [],
 		description:
-			'Make a member of the workspace the owner of an app right away.',
+			'Make a member of the workspace the owner of an app right away. The old owner loses direct access unless keep_sender_as_collaborator is true.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1678,6 +1698,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 		retry: true,
+		ownError: true,
 	},
 	'media.getVideo': {
 		method: 'GET',
@@ -1686,6 +1707,7 @@ export const routes = {
 		description: 'Check whether a video is ready, and get its address.',
 		riskLevel: 'read',
 		empty: false,
+		ownError: true,
 	},
 	'media.generateSpeech': {
 		method: 'POST',
@@ -1869,7 +1891,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/external-auth/initiate',
 		query: [],
 		description:
-			'Get a link where a person connects an outside account to an app. The app can use that account afterwards.',
+			'Get a link where a person connects an outside account to an app. The app can use that account afterwards. Give the link only to that person.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2095,7 +2117,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/agent-configs',
 		query: [],
 		description:
-			'Add an AI agent to an app. People get it with the next deploy.',
+			'Add an AI agent to an app. People get it with the next deploy. To let visitors chat with it without signing in, use agents.replace.',
 		riskLevel: 'write',
 		empty: false,
 		retry: true,
@@ -2105,9 +2127,10 @@ export const routes = {
 		path: '/api/apps/{app_id}/agent-configs/{name}',
 		query: [],
 		description:
-			'Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back.',
+			'Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back. access.visitors lets anyone chat with it without signing in, on your credits.',
 		riskLevel: 'destructive',
 		empty: false,
+		readOnly: { name: 1 },
 	},
 	'agents.remove': {
 		method: 'DELETE',
@@ -2264,7 +2287,7 @@ export const routes = {
 		path: '/api/workspace/members/{email}',
 		query: ['workspace_id'],
 		description:
-			'Remove a person from a workspace. Their apps go to the workspace owner.',
+			'Remove a person from a workspace. Their apps go to the workspace owner, and their tokens and the accounts they connected stop working.',
 		riskLevel: 'destructive',
 		empty: false,
 		rename: { workspace_id: 'workspaceId' },
@@ -2418,6 +2441,14 @@ export const routes = {
 			'Replace a brand. Leaving out design_system clears it, so read the brand first and send everything back.',
 		riskLevel: 'destructive',
 		empty: false,
+		readOnly: {
+			id: 1,
+			title: 1,
+			status: 1,
+			generation_step: 1,
+			failure_message: 1,
+			preview: 1,
+		},
 	},
 	'brands.remove': {
 		method: 'DELETE',

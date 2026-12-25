@@ -13,7 +13,7 @@ Part of the [Base44 API reference](/plugins/base44/api), which lists every opera
 
 `agents.create`
 
-Add an AI agent to an app. People get it with the next deploy.
+Add an AI agent to an app. People get it with the next deploy. To let visitors chat with it without signing in, use agents.replace.
 
 **Risk:** `write`
 
@@ -84,10 +84,6 @@ await corsair.base44.api.agents.create({
     voice_id?: string | number | null
   },
   definition_version?: number | null,
-  access?: {
-    visitors?: boolean,
-    app_roles?: string[] | null
-  } | null,
   name: string
 }
 ```
@@ -699,7 +695,7 @@ await corsair.base44.api.agents.remove({ name: 'support_agent', app_id: '68b0c1d
 
 `agents.replace`
 
-Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back.
+Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back. access.visitors lets anyone chat with it without signing in, on your credits.
 
 **Risk:** `destructive`
 
@@ -724,8 +720,8 @@ await corsair.base44.api.agents.replace({
 
 ```text
 {
-  description: string,
-  instructions: string,
+  description: string | null,
+  instructions: string | null,
   tool_configs?: (
     {
       entity_name: string,
@@ -739,39 +735,40 @@ await corsair.base44.api.agents.replace({
       method?: get | post | put | patch | delete,
       description?: string
     }
-  )[],
+  )[] | null,
   context_files?: {
-    asset_id: string | number,
-    file_name: string,
-    file_url: string,
+    asset_id: string | number | null,
+    file_name: string | null,
+    file_url: string | null,
     file_type?: string | null
-  }[],
+  }[] | null,
   app_user_connector_configs?: {
-    connector_id: string | number,
-    enabled?: boolean
-  }[],
-  selected_skill_names?: string[],
-  selected_workspace_skill_ids?: string[],
-  workspace_skill_attachments?: Record<string, JsonValue>,
-  model?: string,
+    connector_id: string | number | null,
+    enabled?: boolean | null
+  }[] | null,
+  selected_skill_names?: string[] | null,
+  selected_workspace_skill_ids?: string[] | null,
+  workspace_skill_attachments?: Record<string, JsonValue> | null,
+  model?: string | null,
   whatsapp_greeting?: string | null,
   telegram_greeting?: string | null,
   line_greeting?: string | null,
   memory_config?: {
-    enabled?: boolean,
-    scope?: global | user | both,
-    include_other_conversation_context?: boolean,
+    enabled?: boolean | null,
+    scope?: global | user | both | null,
+    include_other_conversation_context?: boolean | null,
     instructions?: string | null
-  },
+  } | null,
   voice_config?: {
     voice_id?: string | number | null
-  },
-  allow_anonymous_access?: boolean,
+  } | null,
+  allow_anonymous_access?: boolean | null,
   definition_version?: number | null,
   access?: {
-    visitors?: boolean,
+    visitors?: boolean | null,
     app_roles?: string[] | null
-  } | null
+  } | null,
+  name?: JsonValue
 }
 ```
 </Accordion>

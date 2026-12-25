@@ -306,7 +306,7 @@ type SafeHook = {
 	) => void | Promise<void>;
 };
 export type SafeHooks = {
-	[G in Exclude<keyof typeof webhooks, 'setup'>]?: {
+	[G in keyof typeof webhooks]?: {
 		[K in keyof (typeof webhooks)[G]]?: SafeHook;
 	};
 };
@@ -329,13 +329,18 @@ export function protectHooks(hooks: SafeHooks | undefined): Hooks {
 								request: WebhookRequest<Incoming>,
 							) {
 								if (request.hubVerified === true || verify(request, ctx.key)) {
-									const payload = parse(
-										request.rawBody ?? request.payload,
-										request.headers,
-									);
+									const isTest =
+										group === 'setup' &&
+										Boolean(readTest(request.rawBody ?? request.payload));
+									const payload = isTest
+										? ({} as Payload)
+										: parse(
+												request.rawBody ?? request.payload,
+												request.headers,
+											);
 									if (
 										payload &&
-										events[payload.kind] === group + '.' + action
+										(isTest || events[payload.kind] === group + '.' + action)
 									) {
 										const next = await before(ctx, {
 											headers: {},

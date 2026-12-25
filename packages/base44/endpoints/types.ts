@@ -25,6 +25,30 @@ const pagePath = z
 			value.split('/').every((part) => part && part !== '.' && part !== '..') &&
 			!/[\\\x00-\x1f\x7f]/.test(value),
 	);
+// {"$and":[]} and {"$or":[{}]} name no condition, and may match every record.
+function narrows(filter: Record<string, unknown>): boolean {
+	const parts = Object.entries(filter);
+	return (
+		parts.length > 0 &&
+		parts.every(
+			([name, value]) =>
+				!name.startsWith('$') ||
+				!Array.isArray(value) ||
+				(value.length > 0 &&
+					value.every(
+						(part) =>
+							typeof part !== 'object' ||
+							part === null ||
+							narrows(part as Record<string, unknown>),
+					)),
+		)
+	);
+}
+// Comes with a read and can not be changed here. It is accepted, so a record can be sent back whole, and left out of the request.
+const fromRead = z
+	.json()
+	.optional()
+	.describe("From the read. It can't be changed here, so it is not sent.");
 export const base44EndpointInputSchemas = {
 	'apps.list': z.strictObject({
 		workspace_id: identifier
@@ -549,6 +573,7 @@ export const base44EndpointInputSchemas = {
 		body: z.strictObject({
 			app_ids: z
 				.array(z.string())
+				.min(1)
 				.max(500)
 				.describe('IDs of the apps to put in the folder, up to 500.'),
 		}),
@@ -1563,6 +1588,7 @@ export const base44EndpointInputSchemas = {
 		body: z.strictObject({
 			records: z
 				.array(z.record(z.string(), z.json()))
+				.min(1)
 				.describe(
 					"The records to create or update, up to 500, each a flat JSON object of the fields the entity's schema declares. Every record needs a value for each `key` field.",
 				),
@@ -1608,8 +1634,8 @@ export const base44EndpointInputSchemas = {
 			query: z
 				.record(z.string(), z.json())
 				.refine(
-					(v) => Object.keys(v).length > 0,
-					'An empty filter means every record, so it is refused',
+					(v) => narrows(v),
+					'An empty filter or condition can mean every record, so it is refused',
 				)
 				.describe('Records to change, such as {"status":"open"}.'),
 			data: z
@@ -1631,8 +1657,8 @@ export const base44EndpointInputSchemas = {
 		body: z
 			.record(z.string(), z.json())
 			.refine(
-				(v) => Object.keys(v).length > 0,
-				'An empty filter means every record, so it is refused',
+				(v) => narrows(v),
+				'An empty filter or condition can mean every record, so it is refused',
 			)
 			.describe('Records to delete, such as {"status":"draft"}.'),
 	}),
@@ -1736,6 +1762,7 @@ export const base44EndpointInputSchemas = {
 		body: z.strictObject({
 			entity_names: z
 				.array(z.string())
+				.min(1)
 				.describe(
 					"Entities to restore, as List entity schemas reports them. Name at least one and at most 300. They don't have to include the entity the checkpoint belongs to.",
 				),
@@ -1835,6 +1862,7 @@ export const base44EndpointInputSchemas = {
 				),
 			user_emails: z
 				.array(z.string())
+				.min(1)
 				.max(50)
 				.describe('Email addresses to invite, up to 50 per call.'),
 			role: z
@@ -5066,27 +5094,6 @@ export const base44EndpointInputSchemas = {
 				.describe(
 					'`1` for an agent in the newer format, which keeps its settings in `access`, `capabilities` and `channels` instead of `tool_configs`, `allow_anonymous_access` and the other older settings. Left out for an agent in the older format. Send it to create an agent in the newer format',
 				),
-			access: z
-				.strictObject({
-					visitors: z
-						.boolean()
-						.optional()
-						.describe(
-							"Whether visitors who aren't signed in may chat with the agent",
-						),
-					app_roles: z
-						.array(z.string())
-						.nullable()
-						.optional()
-						.describe(
-							'App user roles that may chat with the agent. Null or empty lets every signed-in app user in',
-						),
-				})
-				.nullable()
-				.optional()
-				.describe(
-					"Newer format only: who of the app's own people may chat with the agent",
-				),
 			name: z.string().max(100).describe('Unique name for the agent'),
 		}),
 		idempotencyKey: z
@@ -5104,11 +5111,13 @@ export const base44EndpointInputSchemas = {
 		body: z.strictObject({
 			description: z
 				.string()
+				.nullable()
 				.describe(
 					"This is the system prompt that defines the agent's behavior",
 				),
 			instructions: z
 				.string()
+				.nullable()
 				.describe('Specific guidelines and rules the agent should follow'),
 			tool_configs: z
 				.array(
@@ -5157,18 +5166,23 @@ export const base44EndpointInputSchemas = {
 						}),
 					]),
 				)
+				.nullable()
 				.optional()
 				.describe('Configure what tools and data this agent can access'),
 			context_files: z
 				.array(
 					z.strictObject({
-						asset_id: identifier.describe(
-							'Asset library ID for this context file',
-						),
+						asset_id: identifier
+							.nullable()
+							.describe('Asset library ID for this context file'),
 						file_name: z
 							.string()
+							.nullable()
 							.describe('Display name of the selected asset'),
-						file_url: z.string().describe('Storage URL for the selected asset'),
+						file_url: z
+							.string()
+							.nullable()
+							.describe('Storage URL for the selected asset'),
 						file_type: z
 							.string()
 							.nullable()
@@ -5177,6 +5191,7 @@ export const base44EndpointInputSchemas = {
 					}),
 				)
 				.max(10)
+				.nullable()
 				.optional()
 				.describe(
 					'App library files available to this agent as readable context',
@@ -5184,37 +5199,45 @@ export const base44EndpointInputSchemas = {
 			app_user_connector_configs: z
 				.array(
 					z.strictObject({
-						connector_id: identifier.describe(
-							'ID of a workspace connector the agent can offer app users to connect',
-						),
+						connector_id: identifier
+							.nullable()
+							.describe(
+								'ID of a workspace connector the agent can offer app users to connect',
+							),
 						enabled: z
 							.boolean()
+							.nullable()
 							.optional()
 							.describe(
 								'Whether this agent is aware of this app-user connector',
 							),
 					}),
 				)
+				.nullable()
 				.optional()
 				.describe(
 					'App-user OAuth connectors this agent can mention to app users',
 				),
 			selected_skill_names: z
 				.array(z.string())
+				.nullable()
 				.optional()
 				.describe('Names of app-level skills selected for this agent'),
 			selected_workspace_skill_ids: z
 				.array(z.string())
+				.nullable()
 				.optional()
 				.describe('Workspace skill IDs selected for this agent'),
 			workspace_skill_attachments: z
 				.record(z.string(), z.json())
+				.nullable()
 				.optional()
 				.describe(
 					'Agent Builder only. Maps workspace skill IDs to editors, signed_in or everyone. Grants that audience the published instructions and all files, including future updates, independently of the workspace default. Use an empty object to remove all grants. Republish the app for changes to reach its deployed agent.',
 				),
 			model: z
 				.string()
+				.nullable()
 				.optional()
 				.describe(
 					'Model to use. Options: automatic, gemini_3_8_flash, gpt_6_luna, claude-sonnet-5, claude_opus_5_5, gpt_6_sol, claude_fable_5_1, glm_5_2, gpt_6_3_astra',
@@ -5238,14 +5261,17 @@ export const base44EndpointInputSchemas = {
 				.strictObject({
 					enabled: z
 						.boolean()
+						.nullable()
 						.optional()
 						.describe('Whether memory is enabled for this agent'),
 					scope: z
 						.enum(['global', 'user', 'both'])
+						.nullable()
 						.optional()
 						.describe('Whether memory is per-user, global, or both'),
 					include_other_conversation_context: z
 						.boolean()
+						.nullable()
 						.optional()
 						.describe(
 							'Whether prompts may include memory, facts, and sessions from other conversations',
@@ -5258,6 +5284,7 @@ export const base44EndpointInputSchemas = {
 							'Optional instructions for when to save memories and what to include',
 						),
 				})
+				.nullable()
 				.optional()
 				.describe('Memory configuration for this agent'),
 			voice_config: z
@@ -5267,10 +5294,12 @@ export const base44EndpointInputSchemas = {
 						.optional()
 						.describe('Voice ID to use for TTS. None means platform default.'),
 				})
+				.nullable()
 				.optional()
 				.describe('Voice configuration for TTS'),
 			allow_anonymous_access: z
 				.boolean()
+				.nullable()
 				.optional()
 				.describe(
 					'Allow unauthenticated visitors to chat with this agent (web + 1:1 channels)',
@@ -5287,6 +5316,7 @@ export const base44EndpointInputSchemas = {
 				.strictObject({
 					visitors: z
 						.boolean()
+						.nullable()
 						.optional()
 						.describe(
 							"Whether visitors who aren't signed in may chat with the agent",
@@ -5304,6 +5334,7 @@ export const base44EndpointInputSchemas = {
 				.describe(
 					"Newer format only: who of the app's own people may chat with the agent",
 				),
+			name: fromRead,
 		}),
 	}),
 	'agents.remove': z.strictObject({
@@ -5922,15 +5953,23 @@ export const base44EndpointInputSchemas = {
 		body: z.strictObject({
 			kit: z
 				.record(z.string(), z.json())
+				.nullable()
 				.describe(
 					"The brand's identity. It needs a non-empty `title`, which becomes the brand's title, and a `description`. Brands Base44 generates also carry `tagLine`, `values`, `toneOfVoice`, `designGuidelines`, `componentStyle`, and a `logo` with its `url`: the primary logo, one of the brand's logos (see the design system's `logos`). Nothing else in it is checked.",
 				),
 			design_system: z
 				.record(z.string(), z.json())
+				.nullable()
 				.optional()
 				.describe(
 					"The brand's design system: its `tokens`, such as `colors` and `fonts`, its component sections, and `logos`, the brand's logos as a list of `{name, url}`. The editor shows them with `kit.logo`, the primary, first: to add a logo, append it here and keep `kit.logo`. It's stored as you send it. When you include `tokens`, send it as an object. Defaults to an empty object.",
 				),
+			id: fromRead,
+			title: fromRead,
+			status: fromRead,
+			generation_step: fromRead,
+			failure_message: fromRead,
+			preview: fromRead,
 		}),
 	}),
 	'brands.remove': z.strictObject({
@@ -6523,7 +6562,6 @@ export const base44EndpointOutputSchemas = {
 	}),
 	'apps.getPreviewUrl': z.object({
 		preview_url: z.string().nullish(),
-		preview_token: z.string().nullable().nullish(),
 		sandbox_info: z
 			.object({
 				cold_start: z.boolean().nullish(),
@@ -7922,9 +7960,6 @@ export const base44EndpointOutputSchemas = {
 						z.json(),
 					])
 					.nullish(),
-				order_number: z.string().nullish(),
-				status: z.string().nullish(),
-				amount: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 	}),

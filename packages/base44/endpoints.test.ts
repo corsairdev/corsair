@@ -16,6 +16,7 @@ type Sample = {
 	method: string;
 	status: number;
 	risk: string;
+	full?: Record<string, unknown>[];
 };
 const wire: Sample[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -333,6 +334,197 @@ it('returns only documented fields of an app', async () => {
 	reply(Response.json({ ...(t.response as object), internal_key: 'x' }));
 	expect(await call(t.id, t.args)).toEqual(t.response);
 });
+it('never reports a saved record as unread, whatever its error field holds', async () => {
+	const odd = {
+		id: 'r',
+		error: { message: 'x', details: { errors: [{ loc: 'field' }] } },
+	};
+	for (const id of [
+		'records.create',
+		'records.get',
+		'records.update',
+	] as Id[]) {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(Response.json(odd));
+		expect(await call(id, wire.find((t) => t.id === id)!.args)).toMatchObject(
+			odd,
+		);
+		mock.mockRestore();
+	}
+});
+it('returns a video that failed with its reason', async () => {
+	const failed = {
+		id: 'video_1',
+		status: 'failed',
+		error: { code: 'content_blocked', message: 'The prompt was refused.' },
+	};
+	for (const id of ['media.getVideo', 'media.generateVideo'] as Id[]) {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(Response.json(failed));
+		expect(await call(id, wire.find((t) => t.id === id)!.args)).toMatchObject(
+			failed,
+		);
+		mock.mockRestore();
+	}
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ error: { code: 'not_found', message: 'x' } },
+			{ status: 404 },
+		),
+	);
+	await expect(
+		call('media.getVideo', wire.find((t) => t.id === 'media.getVideo')!.args),
+	).rejects.toMatchObject({ status: 404 });
+});
+it('keeps the token that opens an unpublished app', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({
+			preview_url: 'p.base44.app',
+			preview_token: 'private',
+			bridge_injected: true,
+		}),
+	);
+	const said = await app.base44.api.apps.getPreviewUrl(
+		wire.find((t) => t.id === 'apps.getPreviewUrl')!.args as { app_id: string },
+	);
+	expect(said).toEqual({ preview_url: 'p.base44.app', bridge_injected: true });
+});
+it('takes back an entity as the read returns it', async () => {
+	const read = {
+		name: 'Invoice',
+		type: 'object',
+		properties: { amount: { type: 'number' } },
+		required: ['amount'],
+		rls: { read: { created_by_id: '{{user.id}}' } },
+		'x-other': [1, { a: null }],
+	};
+	const mock = intercept();
+	mock
+		.mockResolvedValueOnce(Response.json(read))
+		.mockResolvedValueOnce(Response.json(read));
+	const entity_schema = await call(
+		'entities.get',
+		wire.find((t) => t.id === 'entities.get')!.args,
+	);
+	await call('entities.replace', {
+		app_id: 'a',
+		entity_name: 'Invoice',
+		body: { entity_schema },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+		entity_schema: read,
+	});
+	expect(endpointMeta['entities.replace'].description).toMatch(
+		/as entity_schema/,
+	);
+});
+it('reads upserted records with any type of field', () => {
+	expect(
+		schemas['records.upsert'].output.safeParse({
+			created: 1,
+			updated: 0,
+			records: [{ id: 'r', status: false, amount: '12', order_number: 7 }],
+		}).success,
+	).toBe(true);
+});
+it('refuses a filter without a condition, however it is wrapped', () => {
+	const ok = (query: object) => [
+		schemas['records.removeWhere'].input.safeParse({
+			app_id: 'a',
+			entity_name: 'Log',
+			body: query,
+		}).success,
+		schemas['records.updateWhere'].input.safeParse({
+			app_id: 'a',
+			entity_name: 'Log',
+			body: { query, data: { done: true } },
+		}).success,
+	];
+	for (const query of [
+		{},
+		{ $and: [] },
+		{ $or: [{}] },
+		{ $and: [{ status: 'open' }, {}] },
+		{ $and: [{ $or: [] }] },
+	])
+		expect([query, ok(query)]).toEqual([query, [false, false]]);
+	for (const query of [
+		{ status: 'open' },
+		{ $and: [{ status: 'open' }, { age: { $gt: 3 } }] },
+		{ status: { $in: ['a'] } },
+	])
+		expect([query, ok(query)]).toEqual([query, [true, true]]);
+	for (const [id, body] of [
+		['users.invite', { user_emails: [] }],
+		['dataHistory.restore', { entity_names: [] }],
+	] as [Id, object][]) {
+		const args = wire.find((t) => t.id === id)!.args;
+		expect([
+			id,
+			schemas[id].input.safeParse({
+				...args,
+				body: { ...(args.body as object), ...body },
+			}).success,
+		]).toEqual([id, false]);
+	}
+});
+it('asks for approval before an agent is opened to visitors or a waiting instruction changes', () => {
+	for (const extra of [
+		{ access: { visitors: true } },
+		{ allow_anonymous_access: true },
+	])
+		expect(
+			schemas['agents.create'].input.safeParse({
+				app_id: 'a',
+				body: {
+					name: 'helper',
+					description: 'd',
+					instructions: 'i',
+					definition_version: 1,
+					...extra,
+				},
+			}).success,
+		).toBe(false);
+	for (const id of [
+		'agents.replace',
+		'chat.updateQueued',
+		'code.saveFile',
+		'functions.deploy',
+	] as Id[])
+		expect([id, endpointMeta[id].riskLevel]).toEqual([id, 'destructive']);
+});
+it('says what Base44 does by itself', () => {
+	for (const [id, text] of [
+		[
+			'functions.deploy',
+			/Workflows and automations use the new code right away/,
+		],
+		[
+			'code.saveFile',
+			/function, entity, agent or workflow takes effect right away/,
+		],
+		['checkpoints.restore', /dropped and do not come back/],
+		['apps.remove', /custom domains/],
+		['apps.restore', /reconnect_needed/],
+		['records.importCsv', /read status first/],
+		['records.importCsv', /workflows do not run/],
+		['records.createMany', /workflows do not run/],
+		['records.updateMany', /workflows do not run/],
+		['records.upsert', /workflows do not run/],
+		['records.restore', /workflows do not run/],
+		['records.create', /can run on it and message people/],
+		['records.remove', /can run on it and message people/],
+		['users.invite', /Check success/],
+		['agents.replace', /access\.visitors/],
+		['ownership.start', /lose access/],
+	] as [Id, RegExp][])
+		expect([id, endpointMeta[id].description]).toEqual([
+			id,
+			expect.stringMatching(text),
+		]);
+});
 it('keeps a saved record whose own fields look like an error', async () => {
 	const mock = intercept();
 	mock.mockResolvedValueOnce(
@@ -467,3 +659,35 @@ it('does not take an error in a success reply for a finished change', async () =
 		await expect(call(t.id, t.args)).rejects.toThrow();
 	}
 });
+
+// These descriptions say to read the record first and send it back, so everything a read returns has to be accepted.
+it.each(wire.filter((t) => t.full))(
+	'$id takes back everything the read returns',
+	async (t) => {
+		for (const body of t.full!) {
+			expect(
+				schemas[t.id].input.safeParse({ ...t.args, body }).error?.issues ?? [],
+			).toEqual([]);
+			const mock = intercept();
+			mock.mockResolvedValueOnce(
+				t.response === null
+					? new Response(null, { status: 204 })
+					: Response.json(t.response, { status: t.status }),
+			);
+			await call(t.id, { ...t.args, body });
+			const sent = JSON.parse(
+				String(mock.mock.calls.at(-1)![1]?.body),
+			) as Record<string, unknown>;
+			const { readOnly = {} } = routes[t.id] as {
+				readOnly?: Record<string, unknown>;
+			};
+			const dropped = Object.keys(readOnly).filter(
+				(name) => readOnly[name] === 1,
+			);
+			for (const name of dropped) expect(sent).not.toHaveProperty([name]);
+			for (const name of Object.keys(body))
+				if (!(name in readOnly)) expect(sent).toHaveProperty([name]);
+			mock.mockRestore();
+		}
+	},
+);

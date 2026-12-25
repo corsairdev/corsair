@@ -179,6 +179,31 @@ it('answers the same test on a server of your own', async () => {
 	expect(forged.response).toMatchObject({ success: false });
 	expect(JSON.stringify(forged.response)).not.toContain('8f14e45f');
 });
+it('lets a hook run on the signed test, but only on a signed one', async () => {
+	const before = jest.fn(async (ctx, args) => ({ ctx, args })),
+		after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			base44({
+				key: 'fixture',
+				webhookSecret: secret,
+				webhookHooks: { setup: { test: { before, after } } },
+			}),
+		],
+	});
+	const body = JSON.stringify(
+		created({
+			type: 'webhook.test.v1',
+			data: { endpoint_id: 'e', challenge: '8f14e45f' },
+		}),
+	);
+	expect(
+		(await processWebhook(app, signWith(body), body)).response,
+	).toMatchObject({ success: true, challenge: '8f14e45f' });
+	expect([before.mock.calls.length, after.mock.calls.length]).toEqual([1, 1]);
+	await processWebhook(app, signWith(body, makeKey().privateKey), body);
+	expect(before).toHaveBeenCalledTimes(1);
+});
 
 it('publishes the record a before hook receives, for every event', async () => {
 	const bodies = [

@@ -36,6 +36,8 @@ export async function send(
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	if ('readOnly' in route)
+		args = { ...args, body: withoutRead(args.body, route.readOnly) };
 	let body: string | FormData | undefined =
 		args.body === undefined
 			? undefined
@@ -99,10 +101,13 @@ export async function send(
 				return '';
 			});
 			const data = text.trim() ? parseJson(text) : undefined;
-			const info = errorInfo(data);
+			// Some replies hold an error field that is not about the request: an app names its own fields, and a video job can fail.
+			const info =
+				res.ok && 'ownError' in route
+					? { failed: false, code: undefined, field: undefined, status: 400 }
+					: errorInfo(data);
 
-			// A record has fields the app's owner named, and error_type can be one of them.
-			if (!res.ok || (info.failed && !id.startsWith('records.'))) {
+			if (!res.ok || info.failed) {
 				const status = res.ok ? info.status : res.status;
 				const secrets = [key, authorization, authorization.split(' ').at(-1)];
 				// Error bodies vary: a code can be text, a number or missing.
@@ -239,6 +244,8 @@ function errorInfo(data: unknown) {
 function hideSecrets(id: string, data: unknown) {
 	if (!data || typeof data !== 'object') return;
 	// Whoever opens this link takes over the Stripe test account. payments.installStripe returns it once.
+	if (id === 'apps.getPreviewUrl')
+		Reflect.deleteProperty(data, 'preview_token');
 	if (id === 'payments.getStripeStatus')
 		Reflect.deleteProperty(data, 'sandbox_claim_url');
 	if (id === 'sso.get' || id === 'sso.update') {
@@ -254,6 +261,25 @@ function filename(res: Response) {
 		if (encoded) return decodeURIComponent(encoded.replaceAll('"', ''));
 	} catch {}
 	return /filename="?([^";]+)"?/i.exec(header)?.[1];
+}
+
+// A record from a read holds fields the change does not take. The tree names them, and a list applies to each entry.
+type ReadOnly = { readonly [name: string]: 1 | ReadOnly };
+function withoutRead(value: unknown, tree: ReadOnly): unknown {
+	if (Array.isArray(value))
+		return value.map((entry) => withoutRead(entry, tree));
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([name]) => tree[name] !== 1)
+			.map(([name, part]) => {
+				const below = tree[name];
+				return [
+					name,
+					typeof below === 'object' ? withoutRead(part, below) : part,
+				];
+			}),
+	);
 }
 
 function retryAfter(response: Response) {
