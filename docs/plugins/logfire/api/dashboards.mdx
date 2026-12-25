@@ -1,0 +1,532 @@
+---
+title: "Pydantic Logfire API: Dashboards"
+sidebarTitle: "Dashboards"
+description: "Pydantic Logfire API reference for Dashboards: 8 `logfire.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pydantic Logfire API reference](/plugins/logfire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dashboards.create`
+
+Create a dashboard from a definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.logfire.api.dashboards.create({
+	project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {
+		name: 'Checkout',
+		slug: 'checkout',
+		definition: {
+			kind: 'Dashboard',
+			spec: {
+				display: { name: 'Checkout' },
+				panels: {},
+				layouts: [{
+					kind: 'Grid',
+					spec: {
+						items: [],
+					},
+				}],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  slug: string,
+  definition: {
+    kind: Dashboard,
+    metadata?: Record<string, JsonValue>,
+    spec: {
+      layouts: {
+        kind: Grid
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `dashboard_name` | `string \| null` | No | — |
+| `dashboard_slug` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `managed_by` | `string \| null` | No | — |
+| `managed_by_name` | `string \| null` | No | — |
+| `managed_allow_edits` | `boolean \| null` | No | — |
+| `definition` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`dashboards.delete`
+
+Delete a dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.dashboards.delete({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', dashboard_id: '3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `dashboard_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`dashboards.get`
+
+Read one dashboard with its panels and queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.dashboards.get({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', dashboard_id: '3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `dashboard_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dashboard full type">
+
+```text
+{
+  kind?: string | null,
+  metadata?: {
+    name?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    version?: number | string | null,
+    project?: string | null,
+    managedBy?: string | null,
+    managedByName?: string | null,
+    managedAllowEdits?: boolean | null,
+    layoutUpdatedAt?: string | null
+  } | null,
+  spec?: {
+    display?: {
+      name?: string | null,
+      description?: string | null
+    } | null,
+    datasources?: Record<string, {
+      display?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null
+      } | null,
+      default?: boolean | null,
+      plugin?: {
+        kind?: string | null,
+        spec?: JsonValue | null
+      } | null
+    }> | null,
+    variables?: (
+      {
+        kind?: string | null,
+        spec?: {
+          name?: string | null,
+          display?: {
+            name?: JsonValue | null,
+            description?: JsonValue | null,
+            hidden?: JsonValue | null
+          } | null,
+          value?: string | null,
+          constant?: boolean | null
+        } | null
+      } | {
+        kind?: string | null,
+        spec?: {
+          name?: string | null,
+          display?: {
+            name?: JsonValue | null,
+            description?: JsonValue | null,
+            hidden?: JsonValue | null
+          } | null,
+          defaultValue?: JsonValue | JsonValue[] | null,
+          allowMultiple?: boolean | null,
+          allowAllValue?: boolean | null,
+          customAllValue?: string | null,
+          capturingRegexp?: string | null,
+          sort?: string | null,
+          plugin?: {
+            kind?: JsonValue | null,
+            spec?: JsonValue | null
+          } | null
+        } | null
+      }
+    )[] | null,
+    panels?: Record<string, {
+      kind?: string | null,
+      spec?: {
+        display?: {
+          name?: JsonValue | null,
+          description?: JsonValue | null
+        } | null,
+        plugin?: {
+          kind?: JsonValue | null,
+          spec?: JsonValue | null
+        } | null,
+        queries?: {
+          kind?: JsonValue | null,
+          spec?: JsonValue | null
+        }[] | null,
+        links?: {
+          name?: JsonValue | null,
+          url?: JsonValue | null,
+          tooltip?: JsonValue | null,
+          renderVariables?: JsonValue | null,
+          targetBlank?: JsonValue | null
+        }[] | null,
+        variables?: JsonValue[] | null
+      } | null
+    }> | null,
+    layouts?: {
+      kind?: string | null,
+      spec?: {
+        display?: {
+          title?: string | null,
+          collapse?: {
+            open?: JsonValue | null
+          } | null
+        } | null,
+        items?: {
+          x?: JsonValue | null,
+          y?: JsonValue | null,
+          width?: JsonValue | null,
+          height?: JsonValue | null,
+          content?: {
+            $ref?: JsonValue | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null,
+    duration?: string | null,
+    refreshInterval?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`dashboards.getVersion`
+
+Read an earlier version of a dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.dashboards.getVersion({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', dashboard_id: '3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44', version: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `dashboard_id` | `number \| string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| string \| null` | No | — |
+| `dashboard_name` | `string \| null` | No | — |
+| `saved_at` | `string \| null` | No | — |
+| `saved_by_name` | `string \| null` | No | — |
+| `definition` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## list
+
+`dashboards.list`
+
+List the dashboards of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.dashboards.list({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  project_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_name?: string | null,
+  updated_by_name?: string | null,
+  dashboard_name?: string | null,
+  dashboard_slug?: string | null,
+  version?: number | string | null,
+  managed_by?: string | null,
+  managed_by_name?: string | null,
+  managed_allow_edits?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVersions
+
+`dashboards.listVersions`
+
+List the earlier versions of a dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.dashboards.listVersions({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', dashboard_id: '3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `dashboard_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  version?: number | string | null,
+  dashboard_name?: string | null,
+  saved_at?: string | null,
+  saved_by_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreVersion
+
+`dashboards.restoreVersion`
+
+Make an earlier version of a dashboard the current one. The present one stays in the versions. Saved panel positions are lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.dashboards.restoreVersion({
+	project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	dashboard_id: '3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44',
+	version: 3,
+	body: { version: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `dashboard_id` | `number \| string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  version: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `dashboard_name` | `string \| null` | No | — |
+| `dashboard_slug` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `managed_by` | `string \| null` | No | — |
+| `managed_by_name` | `string \| null` | No | — |
+| `managed_allow_edits` | `boolean \| null` | No | — |
+| `definition` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## update
+
+`dashboards.update`
+
+Change the name or the whole definition of a dashboard. A definition replaces the old one, also on a dashboard that Terraform or another tool manages. Send the version you read, so that you do not overwrite a newer one. dashboards.restoreVersion takes it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.dashboards.update({
+	project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	dashboard_id: '3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44',
+	replace_layout: false,
+	body: { name: 'Checkout EU', version: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `dashboard_id` | `number \| string` | Yes | — |
+| `replace_layout` | `boolean` | No | Replace saved panel positions and visibility with the supplied definition. The default is false. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  definition?: {
+    kind: Dashboard,
+    metadata?: Record<string, JsonValue>,
+    spec: {
+      layouts: {
+        kind: Grid
+      }[]
+    }
+  },
+  version: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `dashboard_name` | `string \| null` | No | — |
+| `dashboard_slug` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `managed_by` | `string \| null` | No | — |
+| `managed_by_name` | `string \| null` | No | — |
+| `managed_allow_edits` | `boolean \| null` | No | — |
+| `definition` | `JsonValue \| null` | No | — |
+
+
+
+---
+

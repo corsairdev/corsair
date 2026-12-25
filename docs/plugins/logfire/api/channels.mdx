@@ -1,0 +1,387 @@
+---
+title: "Pydantic Logfire API: Channels"
+sidebarTitle: "Channels"
+description: "Pydantic Logfire API reference for Channels: 5 `logfire.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pydantic Logfire API reference](/plugins/logfire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`channels.create`
+
+Create a channel. Alerts that use it send what they find to it, and that can be data of the app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.channels.create({
+	body: {
+		label: 'On call',
+		config: {
+			type: 'email',
+			recipients: ['oncall@example.com'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label: string,
+  config: {
+    type: webhook,
+    format: auto | slack-blockkit | slack-legacy | raw-data,
+    url: string
+  } | {
+    type: email,
+    recipients: string[]
+  } | {
+    type: slack-integration,
+    install_id: string,
+    channel_id: string,
+    include_agent_prompt?: boolean
+  } | {
+    type: pagerduty-integration,
+    install_id: string,
+    service_id: string
+  } | {
+    type: notification,
+    recipients: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type?: string | null,
+  format?: string | null,
+  url?: string | null
+} | {
+  type?: string | null,
+  auth_key?: string | null,
+  base_url?: string | null
+} | {
+  type?: string | null,
+  routing_key?: string | null,
+  region?: string | null
+} | {
+  type?: string | null,
+  install_id?: number | string | null,
+  service_id?: number | string | null
+} | {
+  type?: string | null,
+  recipients?: string[] | null
+} | {
+  type?: string | null,
+  install_id?: number | string | null,
+  channel_id?: number | string | null,
+  include_agent_prompt?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`channels.delete`
+
+Delete a channel. Alerts that use it no longer reach anyone through it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.channels.delete({ channel_id: '0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`channels.get`
+
+Read one notification channel, without its keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.channels.get({ channel_id: '0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type?: string | null,
+  format?: string | null,
+  url?: string | null
+} | {
+  type?: string | null,
+  auth_key?: string | null,
+  base_url?: string | null
+} | {
+  type?: string | null,
+  routing_key?: string | null,
+  region?: string | null
+} | {
+  type?: string | null,
+  install_id?: number | string | null,
+  service_id?: number | string | null
+} | {
+  type?: string | null,
+  recipients?: string[] | null
+} | {
+  type?: string | null,
+  install_id?: number | string | null,
+  channel_id?: number | string | null,
+  include_agent_prompt?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`channels.list`
+
+List the notification channels, such as Slack, email and webhooks. Keys are left out, and only the host of each address shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.channels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  organization_id?: number | string | null,
+  label?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_name?: string | null,
+  updated_by_name?: string | null,
+  config?: {
+    type?: string | null,
+    format?: string | null,
+    url?: string | null
+  } | {
+    type?: string | null,
+    auth_key?: string | null,
+    base_url?: string | null
+  } | {
+    type?: string | null,
+    routing_key?: string | null,
+    region?: string | null
+  } | {
+    type?: string | null,
+    install_id?: number | string | null,
+    service_id?: number | string | null
+  } | {
+    type?: string | null,
+    recipients?: string[] | null
+  } | {
+    type?: string | null,
+    install_id?: number | string | null,
+    channel_id?: number | string | null,
+    include_agent_prompt?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`channels.update`
+
+Change a channel, or turn it on or off. A config replaces the old one. While it is off, its alerts tell nobody.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.channels.update({
+	channel_id: '0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10',
+	body: { active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label?: string,
+  config?: {
+    type: webhook,
+    format: auto | slack-blockkit | slack-legacy | raw-data,
+    url: string
+  } | {
+    type: email,
+    recipients: string[]
+  } | {
+    type: slack-integration,
+    install_id: string,
+    channel_id: string,
+    include_agent_prompt?: boolean
+  } | {
+    type: pagerduty-integration,
+    install_id: string,
+    service_id: string
+  } | {
+    type: notification,
+    recipients: string[]
+  },
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type?: string | null,
+  format?: string | null,
+  url?: string | null
+} | {
+  type?: string | null,
+  auth_key?: string | null,
+  base_url?: string | null
+} | {
+  type?: string | null,
+  routing_key?: string | null,
+  region?: string | null
+} | {
+  type?: string | null,
+  install_id?: number | string | null,
+  service_id?: number | string | null
+} | {
+  type?: string | null,
+  recipients?: string[] | null
+} | {
+  type?: string | null,
+  install_id?: number | string | null,
+  channel_id?: number | string | null,
+  include_agent_prompt?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

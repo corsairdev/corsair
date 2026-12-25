@@ -1,0 +1,307 @@
+displayName: Pydantic Logfire
+domain: pydantic.dev
+description: Query traces, logs and metrics, and manage alerts, dashboards and projects in Pydantic Logfire.
+category: developer
+docsUrl: https://pydantic.dev/docs/logfire
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: In Logfire, open the settings of your organization, then OAuth apps, and create a confidential app with your Corsair redirect URL. Select the scopes listed in the
+    overview, then copy the client ID and the client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for logfire. Until both are enabled, use your own OAuth app.
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+    region:
+      label: Data region (us or eu)
+      placeholder: us
+  check:
+    op: projects.list
+overviewNote: 'Logfire keeps the US and the EU apart. The address you sign in at says where your account is: logfire-us.pydantic.dev or logfire-eu.pydantic.dev.
+
+
+  - **API key.** In Logfire, open the settings of your organization, then Security & access, then API keys. Choose the rights you need, project read at least. To run queries,
+  make the key for one project and add Query telemetry. Set the region to `eu` if your account is there.
+
+  - **OAuth app.** An OAuth app belongs to one region. The sign-in here is for the US region, so accounts in the EU use a key.
+
+
+  `query.run` takes SQL and only reads: a statement that changes something is refused before it is sent. The tables are `records`, for spans and logs, and `metrics`. It returns
+  100 rows unless you set `limit`. Rows can hold what people typed into your app, so select the columns you need.
+
+
+  Every plan has a daily budget for queries. When it is used up, Logfire answers 429 and says how long to wait.
+
+
+  An alert runs its query again and again and notifies the people behind its channels. Tokens are shown once, when you make them.
+
+
+  Scopes for an OAuth application: `organization:create_project`, `organization:read`, `organization:read_channel`, `organization:read_invitation`, `organization:read_member`,
+  `organization:write_channel`, `organization:write_invitation`, `organization:write_member`, `project:read`, `project:read_alert`, `project:read_dashboard`, `project:read_otlp`,
+  `project:read_token`, `project:read_variables`, `project:write`, `project:write_alert`, `project:write_dashboard`, `project:write_token`, `project:write_variables`.'
+examples:
+  read:
+    path: projects.list
+    title: List the projects
+    args: {}
+  write:
+    path: projects.create
+    title: Create a project
+    args:
+      body:
+        project_name: checkout
+        visibility: private
+apiExamples:
+  query.run:
+    args:
+      body:
+        sql: SELECT start_timestamp, message FROM records WHERE is_exception ORDER BY start_timestamp DESC
+        min_timestamp: '2027-01-04T00:00:00Z'
+        limit: 200
+  projects.get:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  projects.create:
+    args:
+      body:
+        project_name: checkout
+        visibility: private
+  projects.update:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        project_name: checkout-eu
+  projects.delete:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  dashboards.list:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  dashboards.get:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      dashboard_id: 3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44
+  dashboards.create:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        name: Checkout
+        slug: checkout
+        definition:
+          kind: Dashboard
+          spec:
+            display:
+              name: Checkout
+            panels: {}
+            layouts:
+            - kind: Grid
+              spec:
+                items: []
+  dashboards.update:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      dashboard_id: 3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44
+      replace_layout: false
+      body:
+        name: Checkout EU
+        version: 3
+  dashboards.delete:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      dashboard_id: 3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44
+  dashboards.listVersions:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      dashboard_id: 3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44
+  dashboards.getVersion:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      dashboard_id: 3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44
+      version: 3
+  dashboards.restoreVersion:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      dashboard_id: 3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44
+      version: 3
+      body:
+        version: 4
+  alerts.list:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  alerts.get:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      alert_id: d2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33
+  alerts.create:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        name: Errors in checkout
+        query: SELECT message FROM records WHERE is_exception AND service_name = 'checkout'
+        time_window: PT5M
+        frequency: PT5M
+        watermark: PT1M
+        active: true
+        channel_assignments:
+        - channel_id: 0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10
+        notify_when: starts_having_matches
+  alerts.update:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      alert_id: d2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33
+      body:
+        active: false
+  alerts.delete:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      alert_id: d2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33
+  slos.list:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  slos.get:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      slo_id: c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77
+  slos.create:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        scope_kind: service
+        scope_value: checkout
+        name: Checkout works
+        total_query: span_name = 'POST /checkout'
+        bad_query: is_exception
+        target_percent: '99.9'
+        rolling_window_seconds: 2592000
+  slos.update:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      slo_id: c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77
+      body:
+        target_percent: '99.5'
+  slos.delete:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      slo_id: c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77
+  channels.get:
+    args:
+      channel_id: 0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10
+  channels.create:
+    args:
+      body:
+        label: On call
+        config:
+          type: email
+          recipients:
+          - oncall@example.com
+  channels.update:
+    args:
+      channel_id: 0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10
+      body:
+        active: false
+  channels.delete:
+    args:
+      channel_id: 0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10
+  notificationWindows.get:
+    args:
+      schedule_id: 7c0a9f3e-1f5d-4f0b-8a55-0c5f3c1a7e21
+  notificationWindows.create:
+    args:
+      body:
+        label: Office hours
+        timezone: Europe/London
+        windows:
+        - days:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          start_time: 09:00
+          end_time: '17:00'
+  notificationWindows.update:
+    args:
+      schedule_id: 7c0a9f3e-1f5d-4f0b-8a55-0c5f3c1a7e21
+      body:
+        windows:
+        - days:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          start_time: 08:00
+          end_time: '18:00'
+  notificationWindows.delete:
+    args:
+      schedule_id: 7c0a9f3e-1f5d-4f0b-8a55-0c5f3c1a7e21
+  variables.list:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  variables.get:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      name: checkout-prompt
+  variables.create:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        name: checkout_prompt
+        description: Text for the assistant
+        json_schema:
+          type: string
+        rollout:
+          labels: {}
+        overrides: []
+        initial_serialized_value: '"Be brief"'
+  variables.setRollout:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      name: checkout-prompt
+      body:
+        rollout:
+          labels:
+            production: 1
+  variables.delete:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      name: checkout-prompt
+  writeTokens.list:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  writeTokens.create:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        expires_at: '2027-06-30T00:00:00Z'
+  writeTokens.revoke:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      token_id: e5a8b061-2c4d-4e6f-8a1b-3c5d7e9f1a2b
+  readTokens.list:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  readTokens.create:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        expires_at: '2027-06-30T00:00:00Z'
+  readTokens.revoke:
+    args:
+      project_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      token_id: e5a8b061-2c4d-4e6f-8a1b-3c5d7e9f1a2b
+  members.setRole:
+    args:
+      user_id: 51546f60-dd71-4223-9312-4efede68a497
+      body:
+        role: member
+  members.remove:
+    args:
+      user_id: 51546f60-dd71-4223-9312-4efede68a497
+  invitations.create:
+    args:
+      body:
+        role: member
+        expiration: '2027-01-31T00:00:00Z'
+        max_usage_count: 1

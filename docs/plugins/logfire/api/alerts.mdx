@@ -1,0 +1,714 @@
+---
+title: "Pydantic Logfire API: Alerts"
+sidebarTitle: "Alerts"
+description: "Pydantic Logfire API reference for Alerts: 5 `logfire.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pydantic Logfire API reference](/plugins/logfire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alerts.create`
+
+Create an alert that runs an SQL query again and again. It runs by itself and notifies the people behind its channels. With active false it waits until you turn it on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.alerts.create({
+	project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {
+		name: 'Errors in checkout',
+		query: 'SELECT message FROM records WHERE is_exception AND service_name = \'checkout\'',
+		time_window: 'PT5M',
+		frequency: 'PT5M',
+		watermark: 'PT1M',
+		active: true,
+		channel_assignments: [{ channel_id: '0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10' }],
+		notify_when: 'starts_having_matches',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  query: string,
+  time_window: string,
+  frequency: string,
+  watermark: string,
+  active: boolean,
+  channel_assignments: {
+    channel_id: string,
+    schedule_id?: string | null
+  }[],
+  notify_when: has_matches | has_matches_changed | matches_changed | starts_having_matches | instances_changed,
+  description?: string,
+  environments?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `query` | `string \| null` | No | — |
+| `time_window` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `watermark` | `string \| null` | No | — |
+| `environments` | `string[]` | Yes | — |
+| `channels` | `object[]` | Yes | — |
+| `channel_assignments` | `object[]` | Yes | — |
+| `notify_when` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `routes` | `object[] \| null` | No | — |
+| `slo_id` | `number \| string \| null` | No | — |
+| `instance_policy` | `object \| null` | No | — |
+| `integration_id` | `number \| string \| null` | No | — |
+| `schedule_warning` | `string \| null` | No | — |
+| `slo_tier` | `number \| string \| null` | No | — |
+| `slo_tier_viable` | `boolean \| null` | No | — |
+| `slo_bucket_tier` | `number \| string \| null` | No | — |
+| `snoozed_until` | `string \| null` | No | — |
+| `suppression` | `object \| null` | No | — |
+| `query_check` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  id?: number | string | null,
+  organization_id?: number | string | null,
+  label?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_name?: string | null,
+  updated_by_name?: string | null,
+  config?: {
+    type?: string | null,
+    format?: string | null,
+    url?: string | null
+  } | {
+    type?: string | null,
+    auth_key?: string | null,
+    base_url?: string | null
+  } | {
+    type?: string | null,
+    routing_key?: string | null,
+    region?: string | null
+  } | {
+    type?: string | null,
+    install_id?: number | string | null,
+    service_id?: number | string | null
+  } | {
+    type?: string | null,
+    recipients?: string[] | null
+  } | {
+    type?: string | null,
+    install_id?: number | string | null,
+    channel_id?: number | string | null,
+    include_agent_prompt?: boolean | null
+  } | null,
+  schedule_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="channel_assignments full type">
+
+```text
+{
+  channel_id?: number | string | null,
+  schedule_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="routes full type">
+
+```text
+{
+  position?: number | string | null,
+  conditions?: JsonValue | null,
+  match?: string | null,
+  channel_assignments?: {
+    channel_id?: number | string | null,
+    schedule_id?: number | string | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instance_policy full type">
+
+```text
+{
+  identity_columns?: string[] | null,
+  pending_runs?: number | string | null,
+  missing_runs?: number | string | null,
+  missing_behavior?: string | null,
+  continuity_runs?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="suppression full type">
+
+```text
+{
+  reason?: string | null,
+  until?: string | null,
+  evaluated?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="query_check full type">
+
+```text
+{
+  status?: string | null,
+  duration_ms?: number | string | null,
+  timed_out?: boolean | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`alerts.delete`
+
+Delete an alert. Nobody is told about the problem any more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.alerts.delete({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', alert_id: 'd2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `alert_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`alerts.get`
+
+Read one alert with its query and channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.alerts.get({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', alert_id: 'd2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `alert_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `query` | `string \| null` | No | — |
+| `time_window` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `watermark` | `string \| null` | No | — |
+| `environments` | `string[]` | Yes | — |
+| `channels` | `object[]` | Yes | — |
+| `channel_assignments` | `object[]` | Yes | — |
+| `notify_when` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `routes` | `object[] \| null` | No | — |
+| `slo_id` | `number \| string \| null` | No | — |
+| `instance_policy` | `object \| null` | No | — |
+| `integration_id` | `number \| string \| null` | No | — |
+| `schedule_warning` | `string \| null` | No | — |
+| `slo_tier` | `number \| string \| null` | No | — |
+| `slo_tier_viable` | `boolean \| null` | No | — |
+| `slo_bucket_tier` | `number \| string \| null` | No | — |
+| `snoozed_until` | `string \| null` | No | — |
+| `suppression` | `object \| null` | No | — |
+| `last_run` | `string \| null` | No | — |
+| `has_matches` | `boolean \| null` | No | — |
+| `fired` | `boolean \| null` | No | — |
+| `has_errors` | `boolean \| null` | No | — |
+| `result_length` | `number \| string \| null` | No | — |
+| `result` | `Record<string, Record<string, Record<string, Record<string, JsonValue> \| JsonValue[] \| JsonValue> \| (Record<string, JsonValue> \| JsonValue[] \| JsonValue)[] \| string \| number \| string \| boolean \| null> \| (Record<string, Record<string, JsonValue> \| JsonValue[] \| JsonValue> \| (Record<string, JsonValue> \| JsonValue[] \| JsonValue)[] \| string \| number \| string \| boolean \| null)[] \| string \| number \| string \| boolean \| null> \| (Record<string, Record<string, Record<string, JsonValue> \| JsonValue[] \| JsonValue> \| (Record<string, JsonValue> \| JsonValue[] \| JsonValue)[] \| string \| number \| string \| boolean \| null> \| (Record<string, Record<string, JsonValue> \| JsonValue[] \| JsonValue> \| (Record<string, JsonValue> \| JsonValue[] \| JsonValue)[] \| string \| number \| string \| boolean \| null)[] \| string \| number \| string \| boolean \| null)[] \| string \| number \| string \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  id?: number | string | null,
+  organization_id?: number | string | null,
+  label?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_name?: string | null,
+  updated_by_name?: string | null,
+  config?: {
+    type?: string | null,
+    format?: string | null,
+    url?: string | null
+  } | {
+    type?: string | null,
+    auth_key?: string | null,
+    base_url?: string | null
+  } | {
+    type?: string | null,
+    routing_key?: string | null,
+    region?: string | null
+  } | {
+    type?: string | null,
+    install_id?: number | string | null,
+    service_id?: number | string | null
+  } | {
+    type?: string | null,
+    recipients?: string[] | null
+  } | {
+    type?: string | null,
+    install_id?: number | string | null,
+    channel_id?: number | string | null,
+    include_agent_prompt?: boolean | null
+  } | null,
+  schedule_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="channel_assignments full type">
+
+```text
+{
+  channel_id?: number | string | null,
+  schedule_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="routes full type">
+
+```text
+{
+  position?: number | string | null,
+  conditions?: JsonValue | null,
+  match?: string | null,
+  channel_assignments?: {
+    channel_id?: number | string | null,
+    schedule_id?: number | string | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instance_policy full type">
+
+```text
+{
+  identity_columns?: string[] | null,
+  pending_runs?: number | string | null,
+  missing_runs?: number | string | null,
+  missing_behavior?: string | null,
+  continuity_runs?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="suppression full type">
+
+```text
+{
+  reason?: string | null,
+  until?: string | null,
+  evaluated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`alerts.list`
+
+List the alerts of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.alerts.list({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  organization_id?: number | string | null,
+  project_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_name?: string | null,
+  updated_by_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  query?: string | null,
+  time_window?: string | null,
+  frequency?: string | null,
+  watermark?: string | null,
+  environments?: string[] | null,
+  channels?: {
+    id?: number | string | null,
+    organization_id?: number | string | null,
+    label?: string | null,
+    active?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    created_by_name?: string | null,
+    updated_by_name?: string | null,
+    config?: {
+      type?: string | null,
+      format?: string | null,
+      url?: string | null
+    } | {
+      type?: string | null,
+      auth_key?: string | null,
+      base_url?: string | null
+    } | {
+      type?: string | null,
+      routing_key?: string | null,
+      region?: string | null
+    } | {
+      type?: string | null,
+      install_id?: number | string | null,
+      service_id?: number | string | null
+    } | {
+      type?: string | null,
+      recipients?: string[] | null
+    } | {
+      type?: string | null,
+      install_id?: number | string | null,
+      channel_id?: number | string | null,
+      include_agent_prompt?: boolean | null
+    } | null,
+    schedule_id?: number | string | null
+  }[] | null,
+  channel_assignments?: {
+    channel_id?: number | string | null,
+    schedule_id?: number | string | null
+  }[] | null,
+  notify_when?: string | null,
+  active?: boolean | null,
+  routes?: {
+    position?: number | string | null,
+    conditions?: JsonValue | null,
+    match?: string | null,
+    channel_assignments?: {
+      channel_id?: number | string | null,
+      schedule_id?: number | string | null,
+      label?: string | null
+    }[] | null
+  }[] | null,
+  slo_id?: number | string | null,
+  instance_policy?: {
+    identity_columns?: string[] | null,
+    pending_runs?: number | string | null,
+    missing_runs?: number | string | null,
+    missing_behavior?: string | null,
+    continuity_runs?: number | string | null
+  } | null,
+  integration_id?: number | string | null,
+  schedule_warning?: string | null,
+  slo_tier?: number | string | null,
+  slo_tier_viable?: boolean | null,
+  slo_bucket_tier?: number | string | null,
+  snoozed_until?: string | null,
+  suppression?: {
+    reason?: string | null,
+    until?: string | null,
+    evaluated?: boolean | null
+  } | null,
+  last_run?: string | null,
+  has_matches?: boolean | null,
+  fired?: boolean | null,
+  has_errors?: boolean | null,
+  result_length?: number | string | null,
+  result?: Record<string, Record<string, Record<string, JsonValue> | JsonValue[] | string | number | string | boolean | null> | (Record<string, JsonValue> | JsonValue[] | string | number | string | boolean | null)[] | string | number | string | boolean | null> | (Record<string, Record<string, JsonValue> | JsonValue[] | string | number | string | boolean | null> | (Record<string, JsonValue> | JsonValue[] | string | number | string | boolean | null)[] | string | number | string | boolean | null)[] | string | number | string | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`alerts.update`
+
+Change an alert, or turn it on or off. Fields you leave out stay. channel_assignments replaces the channels. It runs by itself and notifies the people behind its channels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.alerts.update({
+	project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	alert_id: 'd2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33',
+	body: { active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `alert_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  query?: string,
+  time_window?: string,
+  frequency?: string,
+  watermark?: string,
+  active?: boolean,
+  channel_assignments?: {
+    channel_id: string,
+    schedule_id?: string | null
+  }[],
+  notify_when?: has_matches | has_matches_changed | matches_changed | starts_having_matches | instances_changed,
+  description?: string,
+  environments?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `query` | `string \| null` | No | — |
+| `time_window` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `watermark` | `string \| null` | No | — |
+| `environments` | `string[]` | Yes | — |
+| `channels` | `object[]` | Yes | — |
+| `channel_assignments` | `object[]` | Yes | — |
+| `notify_when` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `routes` | `object[] \| null` | No | — |
+| `slo_id` | `number \| string \| null` | No | — |
+| `instance_policy` | `object \| null` | No | — |
+| `integration_id` | `number \| string \| null` | No | — |
+| `schedule_warning` | `string \| null` | No | — |
+| `slo_tier` | `number \| string \| null` | No | — |
+| `slo_tier_viable` | `boolean \| null` | No | — |
+| `slo_bucket_tier` | `number \| string \| null` | No | — |
+| `snoozed_until` | `string \| null` | No | — |
+| `suppression` | `object \| null` | No | — |
+| `query_check` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  id?: number | string | null,
+  organization_id?: number | string | null,
+  label?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_name?: string | null,
+  updated_by_name?: string | null,
+  config?: {
+    type?: string | null,
+    format?: string | null,
+    url?: string | null
+  } | {
+    type?: string | null,
+    auth_key?: string | null,
+    base_url?: string | null
+  } | {
+    type?: string | null,
+    routing_key?: string | null,
+    region?: string | null
+  } | {
+    type?: string | null,
+    install_id?: number | string | null,
+    service_id?: number | string | null
+  } | {
+    type?: string | null,
+    recipients?: string[] | null
+  } | {
+    type?: string | null,
+    install_id?: number | string | null,
+    channel_id?: number | string | null,
+    include_agent_prompt?: boolean | null
+  } | null,
+  schedule_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="channel_assignments full type">
+
+```text
+{
+  channel_id?: number | string | null,
+  schedule_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="routes full type">
+
+```text
+{
+  position?: number | string | null,
+  conditions?: JsonValue | null,
+  match?: string | null,
+  channel_assignments?: {
+    channel_id?: number | string | null,
+    schedule_id?: number | string | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instance_policy full type">
+
+```text
+{
+  identity_columns?: string[] | null,
+  pending_runs?: number | string | null,
+  missing_runs?: number | string | null,
+  missing_behavior?: string | null,
+  continuity_runs?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="suppression full type">
+
+```text
+{
+  reason?: string | null,
+  until?: string | null,
+  evaluated?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="query_check full type">
+
+```text
+{
+  status?: string | null,
+  duration_ms?: number | string | null,
+  timed_out?: boolean | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

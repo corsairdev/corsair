@@ -1,0 +1,170 @@
+---
+title: "Pydantic Logfire plugin"
+sidebarTitle: "Overview"
+description: "Query traces, logs and metrics, and manage alerts, dashboards and projects in Pydantic Logfire."
+---
+
+Use **Pydantic Logfire** through Corsair: one client, typed API calls.
+
+Logfire keeps the US and the EU apart. The address you sign in at says where your account is: logfire-us.pydantic.dev or logfire-eu.pydantic.dev.
+
+- **API key.** In Logfire, open the settings of your organization, then Security & access, then API keys. Choose the rights you need, project read at least. To run queries, make the key for one project and add Query telemetry. Set the region to `eu` if your account is there.
+- **OAuth app.** An OAuth app belongs to one region. The sign-in here is for the US region, so accounts in the EU use a key.
+
+`query.run` takes SQL and only reads: a statement that changes something is refused before it is sent. The tables are `records`, for spans and logs, and `metrics`. It returns 100 rows unless you set `limit`. Rows can hold what people typed into your app, so select the columns you need.
+
+Every plan has a daily budget for queries. When it is used up, Logfire answers 429 and says how long to wait.
+
+An alert runs its query again and again and notifies the people behind its channels. Tokens are shown once, when you make them.
+
+Scopes for an OAuth application: `organization:create_project`, `organization:read`, `organization:read_channel`, `organization:read_invitation`, `organization:read_member`, `organization:write_channel`, `organization:write_invitation`, `organization:write_member`, `project:read`, `project:read_alert`, `project:read_dashboard`, `project:read_otlp`, `project:read_token`, `project:read_variables`, `project:write`, `project:write_alert`, `project:write_dashboard`, `project:write_token`, `project:write_variables`.
+
+**What you get:**
+
+- 50 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/logfire better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/logfire better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/logfire better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/logfire better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { logfire } from '@corsair-dev/logfire';
+
+export const corsair = createCorsair({
+	plugins: [
+		logfire({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Pydantic Logfire credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+logfire({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for logfire. Until both are enabled, use your own OAuth app.
+
+```ts
+logfire({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+In Logfire, open the settings of your organization, then OAuth apps, and create a confidential app with your Corsair redirect URL. Select the scopes listed in the overview, then copy the client ID and the client secret.
+
+```ts
+logfire()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'logfire',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the projects**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.logfire.api.projects.list({});
+```
+
+
+**Create a project**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.logfire.api.projects.create({
+	body: { project_name: 'checkout', visibility: 'private' },
+});
+```
+
+
+See the full list on the [API](/plugins/logfire/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/logfire/api">
+    Every `logfire.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

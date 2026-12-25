@@ -1,0 +1,75 @@
+---
+title: "Pydantic Logfire API: Query"
+sidebarTitle: "Query"
+description: "Pydantic Logfire API reference for Query: 1 `logfire.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pydantic Logfire API reference](/plugins/logfire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## run
+
+`query.run`
+
+Read traces, logs and metrics with SQL. The tables are records for spans and logs, and metrics. Write a query that reads, in the PostgreSQL style: anything that changes data is refused. An API key needs the Query telemetry right and belongs to one project then. Each plan has a daily budget for queries, so keep the period short. Rows can hold what users of the app typed.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.query.run({
+	body: { sql: 'SELECT start_timestamp, message FROM records WHERE is_exception ORDER BY start_timestamp DESC', min_timestamp: '2027-01-04T00:00:00Z', limit: 200 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sql: string,
+  min_timestamp: string,
+  max_timestamp?: string,
+  limit?: number,
+  timezone?: string,
+  deployment_environment?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `object \| null` | No | — |
+| `data` | `Record<string, JsonValue>[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  fields: {
+    name: string,
+    data_type: JsonValue,
+    nullable?: boolean | null
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

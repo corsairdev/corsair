@@ -1,0 +1,471 @@
+---
+title: "Pydantic Logfire API: Slos"
+sidebarTitle: "Slos"
+description: "Pydantic Logfire API reference for Slos: 5 `logfire.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pydantic Logfire API reference](/plugins/logfire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`slos.create`
+
+Create an SLO, a target such as 99.9 percent of requests without an error. Logfire makes three alerts for it. It runs by itself and notifies the people behind its channels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.slos.create({
+	project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {
+		scope_kind: 'service',
+		scope_value: 'checkout',
+		name: 'Checkout works',
+		total_query: 'span_name = \'POST /checkout\'',
+		bad_query: 'is_exception',
+		target_percent: '99.9',
+		rolling_window_seconds: 2592000,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scope_kind: service | provider,
+  scope_value: string,
+  name: string,
+  description?: string | null,
+  total_query: string,
+  bad_query: string,
+  target_percent: string,
+  rolling_window_seconds: number,
+  environments?: string[],
+  alerts?: {
+    fast?: {
+      channel_assignments: {
+        channel_id: string,
+        schedule_id?: string | null
+      }[]
+    },
+    medium?: {
+      channel_assignments: {
+        channel_id: string,
+        schedule_id?: string | null
+      }[]
+    },
+    slow?: {
+      channel_assignments: {
+        channel_id: string,
+        schedule_id?: string | null
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `scope_kind` | `string \| null` | No | — |
+| `scope_value` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `metric_aggregation` | `string \| null` | No | — |
+| `total_query` | `string \| null` | No | — |
+| `bad_query` | `string \| null` | No | — |
+| `threshold` | `string \| null` | No | — |
+| `comparison` | `string \| null` | No | — |
+| `target_percent` | `string \| null` | No | — |
+| `rolling_window` | `string \| null` | No | — |
+| `environments` | `string[]` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `current_sli_percent` | `string \| null` | No | — |
+| `budget_remaining_percent` | `string \| null` | No | — |
+| `last_checked_at` | `string \| null` | No | — |
+| `predicate_version` | `number \| string \| null` | No | — |
+| `alerts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  fast?: {
+    alert_id?: number | string | null,
+    severity?: string | null,
+    viable?: boolean | null,
+    channel_assignments?: {
+      channel_id?: number | string | null,
+      schedule_id?: number | string | null
+    }[] | null
+  } | null,
+  medium?: {
+    alert_id?: number | string | null,
+    severity?: string | null,
+    viable?: boolean | null,
+    channel_assignments?: {
+      channel_id?: number | string | null,
+      schedule_id?: number | string | null
+    }[] | null
+  } | null,
+  slow?: {
+    alert_id?: number | string | null,
+    severity?: string | null,
+    viable?: boolean | null,
+    channel_assignments?: {
+      channel_id?: number | string | null,
+      schedule_id?: number | string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`slos.delete`
+
+Delete an SLO with its alerts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.slos.delete({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', slo_id: 'c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `slo_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`slos.get`
+
+Read one SLO.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.slos.get({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', slo_id: 'c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `slo_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `scope_kind` | `string \| null` | No | — |
+| `scope_value` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `metric_aggregation` | `string \| null` | No | — |
+| `total_query` | `string \| null` | No | — |
+| `bad_query` | `string \| null` | No | — |
+| `threshold` | `string \| null` | No | — |
+| `comparison` | `string \| null` | No | — |
+| `target_percent` | `string \| null` | No | — |
+| `rolling_window` | `string \| null` | No | — |
+| `environments` | `string[]` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `current_sli_percent` | `string \| null` | No | — |
+| `budget_remaining_percent` | `string \| null` | No | — |
+| `last_checked_at` | `string \| null` | No | — |
+| `predicate_version` | `number \| string \| null` | No | — |
+| `alerts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  fast?: {
+    alert_id?: number | string | null,
+    severity?: string | null,
+    viable?: boolean | null,
+    channel_assignments?: {
+      channel_id?: number | string | null,
+      schedule_id?: number | string | null
+    }[] | null
+  } | null,
+  medium?: {
+    alert_id?: number | string | null,
+    severity?: string | null,
+    viable?: boolean | null,
+    channel_assignments?: {
+      channel_id?: number | string | null,
+      schedule_id?: number | string | null
+    }[] | null
+  } | null,
+  slow?: {
+    alert_id?: number | string | null,
+    severity?: string | null,
+    viable?: boolean | null,
+    channel_assignments?: {
+      channel_id?: number | string | null,
+      schedule_id?: number | string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`slos.list`
+
+List the service level objectives (SLOs) of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.slos.list({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `scope_kind` | `service \| provider \| null` | No | — |
+| `scope_value` | `string \| null` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  project_id?: number | string | null,
+  scope_kind?: string | null,
+  scope_value?: string | null,
+  name?: string | null,
+  description?: string | null,
+  source?: string | null,
+  metric_aggregation?: string | null,
+  total_query?: string | null,
+  bad_query?: string | null,
+  threshold?: string | null,
+  comparison?: string | null,
+  target_percent?: string | null,
+  rolling_window?: string | null,
+  environments?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_name?: string | null,
+  updated_by_name?: string | null,
+  current_sli_percent?: string | null,
+  budget_remaining_percent?: string | null,
+  last_checked_at?: string | null,
+  predicate_version?: number | string | null,
+  alerts?: {
+    fast?: {
+      alert_id?: number | string | null,
+      severity?: string | null,
+      viable?: boolean | null,
+      channel_assignments?: {
+        channel_id?: number | string | null,
+        schedule_id?: number | string | null
+      }[] | null
+    } | null,
+    medium?: {
+      alert_id?: number | string | null,
+      severity?: string | null,
+      viable?: boolean | null,
+      channel_assignments?: {
+        channel_id?: number | string | null,
+        schedule_id?: number | string | null
+      }[] | null
+    } | null,
+    slow?: {
+      alert_id?: number | string | null,
+      severity?: string | null,
+      viable?: boolean | null,
+      channel_assignments?: {
+        channel_id?: number | string | null,
+        schedule_id?: number | string | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`slos.update`
+
+Change an SLO. Logfire makes its three alerts again. It runs by itself and notifies the people behind its channels. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.slos.update({
+	project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	slo_id: 'c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77',
+	body: { target_percent: '99.5' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `slo_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  total_query?: string,
+  bad_query?: string,
+  target_percent?: string,
+  rolling_window_seconds?: number,
+  environments?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `scope_kind` | `string \| null` | No | — |
+| `scope_value` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `metric_aggregation` | `string \| null` | No | — |
+| `total_query` | `string \| null` | No | — |
+| `bad_query` | `string \| null` | No | — |
+| `threshold` | `string \| null` | No | — |
+| `comparison` | `string \| null` | No | — |
+| `target_percent` | `string \| null` | No | — |
+| `rolling_window` | `string \| null` | No | — |
+| `environments` | `string[]` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_name` | `string \| null` | No | — |
+| `updated_by_name` | `string \| null` | No | — |
+| `current_sli_percent` | `string \| null` | No | — |
+| `budget_remaining_percent` | `string \| null` | No | — |
+| `last_checked_at` | `string \| null` | No | — |
+| `predicate_version` | `number \| string \| null` | No | — |
+| `alerts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  fast?: {
+    alert_id?: number | string | null,
+    severity?: string | null,
+    viable?: boolean | null,
+    channel_assignments?: {
+      channel_id?: number | string | null,
+      schedule_id?: number | string | null
+    }[] | null
+  } | null,
+  medium?: {
+    alert_id?: number | string | null,
+    severity?: string | null,
+    viable?: boolean | null,
+    channel_assignments?: {
+      channel_id?: number | string | null,
+      schedule_id?: number | string | null
+    }[] | null
+  } | null,
+  slow?: {
+    alert_id?: number | string | null,
+    severity?: string | null,
+    viable?: boolean | null,
+    channel_assignments?: {
+      channel_id?: number | string | null,
+      schedule_id?: number | string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,134 @@
+---
+title: "Pydantic Logfire API: Write Tokens"
+sidebarTitle: "Write Tokens"
+description: "Pydantic Logfire API reference for Write Tokens: 3 `logfire.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pydantic Logfire API reference](/plugins/logfire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`writeTokens.create`
+
+Make a token that can send data to a project. The reply shows it once, and whoever has it can use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.writeTokens.create({
+	project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: { expires_at: '2027-06-30T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  expires_at: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `token` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`writeTokens.list`
+
+List the tokens that send data to a project. The tokens themselves are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.writeTokens.list({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  project_id?: number | string | null,
+  created_at?: string | null,
+  description?: string | null,
+  expires_at?: string | null,
+  project_name?: string | null,
+  created_by_name?: string | null,
+  token_prefix?: string | null,
+  active?: boolean | null,
+  frontend_application_id?: number | string | null,
+  frontend_application_name?: string | null,
+  frontend_application_deleted?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revoke
+
+`writeTokens.revoke`
+
+End a token at once. Everything that uses it stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.writeTokens.revoke({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', token_id: 'e5a8b061-2c4d-4e6f-8a1b-3c5d7e9f1a2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `token_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
