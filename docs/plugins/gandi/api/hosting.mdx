@@ -25,6 +25,7 @@ await corsair.gandi.api.hosting.create({
 	},
 	size: 'starter',
 	location: 'FR',
+	dry_run: true,
 });
 ```
 
@@ -217,6 +218,7 @@ await corsair.gandi.api.hosting.create({
 | `id` | `string \| number \| null` | No | — |
 | `href` | `string \| number \| null` | No | — |
 | `location` | `string \| number \| null` | No | — |
+| `warning` | `string \| number \| null` | No | — |
 
 
 
@@ -518,7 +520,7 @@ await corsair.gandi.api.hosting.getUsage({ instance_id: '5a53edc7-b514-416a-98c2
 
 `hosting.list`
 
-List the web hosting instances.
+List the web hosting instances. This is one page: total says how many there are, and page gets the next ones.
 
 **Risk:** `read`
 
@@ -541,10 +543,15 @@ await corsair.gandi.api.hosting.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| null` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -603,6 +610,7 @@ await corsair.gandi.api.hosting.list({});
 </AccordionGroup>
 
 
+
 ---
 
 ## runAction
@@ -640,7 +648,7 @@ await corsair.gandi.api.hosting.runAction({ instance_id: '5a53edc7-b514-416a-98c
 
 `hosting.update`
 
-Change a web hosting instance. Another size, a booster or more storage costs money.
+Change a web hosting instance. Another size, a booster or more storage costs money, and storage can only grow.
 
 **Risk:** `destructive`
 
@@ -657,7 +665,7 @@ await corsair.gandi.api.hosting.update({ instance_id: '5a53edc7-b514-416a-98c2-2
 | `password` | `string` | No | The password for sftp, git and advanced control panel access. Hashed passwords are not accepted. |
 | `snapshot_enabled` | `boolean` | No | If true, automatic snapshots will be enabled for this instance. |
 | `size` | `s+ \| m \| l \| xxl` | No | Resize the instance (triggering a payment). Only supported for s, s+, m, l, xl, and xxl instances. |
-| `storage_additional_size` | `number` | No | Additional storage amount for the instance in GB. Note that only increases are supported. |
+| `storage_additional_size` | `number` | No | More storage in GB. It costs money and can only grow |
 | `language_id` | `string` | No | UUID of the language to upgrade to. This value can be found in the upgrade_to field of the return of a GET of this instance (which lists the available upgrades). |
 | `booster` | `boolean` | No | — |
 | `booster_options` | `object` | No | — |

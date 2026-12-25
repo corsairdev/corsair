@@ -13,7 +13,7 @@ Part of the [Gandi API reference](/plugins/gandi/api), which lists every operati
 
 `mailboxes.create`
 
-Create a mailbox. It needs a free slot: see mailSlots.getUsage. The person needs the password you set here.
+Create a mailbox. It needs a free slot: see mailSlots.getUsage. The person needs the password you set here. For a domain on LiveDNS Gandi adds its mail records to the live zone by itself, MX records too, so email that another provider receives now can go to Gandi. See mailDomains.get first. The alias * catches every address of the domain that nobody else has.
 
 **Risk:** `destructive`
 
@@ -30,7 +30,7 @@ await corsair.gandi.api.mailboxes.create({ config_name: 'standard', email: 'hell
 | `duration_month` | `1 \| 12` | No | The duration of the subscription 1 or 12 month(s). |
 | `email` | `string` | Yes | — |
 | `password` | `string` | Yes | Password of the mailbox. |
-| `aliases` | `string[]` | No | — |
+| `aliases` | `string[]` | No | Other names before the @, such as info. * catches every address of the domain that nobody else has |
 
 
 
@@ -169,7 +169,7 @@ await corsair.gandi.api.mailboxes.get({ email: 'alice@example.com' });
 
 `mailboxes.list`
 
-List the mailboxes with size used and end date.
+List the mailboxes with size used and end date. This is one page: total says how many there are, and page gets the next ones.
 
 **Risk:** `read`
 
@@ -192,10 +192,15 @@ await corsair.gandi.api.mailboxes.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| null` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -239,6 +244,7 @@ await corsair.gandi.api.mailboxes.list({});
 </AccordionGroup>
 
 
+
 ---
 
 ## renew
@@ -250,7 +256,7 @@ Renew a mailbox. This is not free. Set dry_run to true first to only check the o
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.gandi.api.mailboxes.renew({ email: 'alice@example.com', duration: 1 });
+await corsair.gandi.api.mailboxes.renew({ email: 'alice@example.com', duration: 1, dry_run: true });
 ```
 
 **Input**
@@ -259,7 +265,7 @@ await corsair.gandi.api.mailboxes.renew({ email: 'alice@example.com', duration: 
 |------|------|----------|-------------|
 | `email` | `string \| number` | Yes | The email address |
 | `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
-| `duration` | `1 \| 12` | Yes | Month duration |
+| `duration` | `1 \| 12` | Yes | Months to add, 12 if you leave it out |
 | `dry_run` | `boolean` | No | If true, Gandi only checks the values and does not do it. The answer then has status and errors |
 
 
@@ -274,6 +280,7 @@ await corsair.gandi.api.mailboxes.renew({ email: 'alice@example.com', duration: 
 | `id` | `string \| number \| null` | No | — |
 | `href` | `string \| number \| null` | No | — |
 | `location` | `string \| number \| null` | No | — |
+| `warning` | `string \| number \| null` | No | — |
 
 
 
@@ -283,7 +290,7 @@ await corsair.gandi.api.mailboxes.renew({ email: 'alice@example.com', duration: 
 
 `mailboxes.update`
 
-Change a mailbox: size, password, aliases, spam filter, automatic renewal or auto-reply. An auto-reply answers everybody who writes.
+Change a mailbox: size, password, aliases, spam filter, automatic renewal or auto-reply. An auto-reply answers everybody who writes. The alias * catches every address of the domain that nobody else has.
 
 **Risk:** `destructive`
 
@@ -298,7 +305,7 @@ await corsair.gandi.api.mailboxes.update({ email: 'alice@example.com', antispam:
 | `email` | `string \| number` | Yes | The email address |
 | `config_name` | `standard \| premium` | No | You can change the offer of your mailbox updating your config_name it can be standard (10GB) or premium (50 GB). |
 | `password` | `string` | No | New password: 8 to 200 characters with an upper-case letter, 3 numbers and a special character. The old one stops working |
-| `aliases` | `string[]` | No | Other names before the @ of this mailbox, such as info. Give the whole list from mailboxes.get with your change, since Gandi does not say what happens to names left out |
+| `aliases` | `string[]` | No | Other names before the @ of this mailbox, such as info. * catches every address that nobody else has. Give the whole list from mailboxes.get with your change, since Gandi does not say what happens to names left out |
 | `autorenew` | `object` | No | — |
 | `responder` | `object` | No | — |
 | `antispam` | `boolean` | No | Enable or disable antispam. |

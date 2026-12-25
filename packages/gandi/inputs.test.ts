@@ -14,6 +14,16 @@ const contact = {
 	country: 'FR',
 	type: 'individual',
 };
+const subscription = {
+	sharing_id: 'a',
+	name: 'a',
+	provider: 'sectigo',
+	validation_type: 'dv',
+	grid: 'A',
+	currency: 'EUR',
+	country: 'FR',
+	domains: ['a.com'],
+};
 
 test.each([
 	['dnsRecords.replace', { ...one, rrset_values: ['192.0.2.1'] }],
@@ -38,6 +48,13 @@ test.each([
 		{ config_name: 'standard', duration_month: 12, quantity: 1 },
 	],
 	['acme.listSubscriptions', { sharing_id: 'a' }],
+	['acme.createSubscription', { ...subscription, duration: 1 }],
+	['linkedZones.linkDomains', { zone_id: 'a', domains: ['a.com'] }],
+	[
+		'dnsRecords.addVerification',
+		{ ...one, rrset_type: 'TXT', rrset_values: ['a'] },
+	],
+	['hosting.update', { instance_id: 'a', storage_additional_size: 5 }],
 ] as const)('%s takes %j', (id, value) => {
 	expect(good(id, value)).toBe(true);
 });
@@ -108,6 +125,16 @@ test.each([
 		{ domain: 'a.com', host: 'www.a.com', override: true },
 	],
 	['zoneKeys.create', { ...at, flags: 1 }],
+	['linkedZones.update', { zone_id: 'a', record_list: [] }],
+	['linkedZones.linkDomains', { zone_id: 'a', domains: [] }],
+	['linkedZones.unlinkDomains', { domains: [] }],
+	['dnsRecords.addVerification', { ...one, rrset_values: ['192.0.2.1'] }],
+	['hosting.update', { instance_id: 'a', storage_additional_size: -5 }],
+	['acme.createSubscription', { ...subscription, duration: 0 }],
+	// Gandi does not say what these do.
+	['domains.register', { ...at, owner: contact, price: 12 }],
+	['domainTransfers.start', { ...at, owner: contact, change_owner: true }],
+	['domains.setAutorenew', { domain: 'a.com', enabled: true, org_id: 'a' }],
 ] as const)('%s refuses %j', (id, value) => {
 	expect(good(id, value)).toBe(false);
 });

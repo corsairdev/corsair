@@ -6,6 +6,8 @@ export type Route = {
 	path: string;
 	/** What the reply is when the server points to the finished record. */
 	moved?: Readonly<Record<string, string>>;
+	/** A header of the reply says how many rows there are in all. */
+	counted?: boolean;
 	query?: readonly string[];
 	/** Query lists sent as one comma-separated value. */
 	comma?: readonly string[];
@@ -19,6 +21,8 @@ export type Route = {
 	accept?: string;
 	reply?: 'json' | 'text' | 'file';
 	empty?: boolean;
+	/** Plain words, in small letters, the API answers a change with once it is done. */
+	words?: readonly string[];
 	/** The reply has a documented place for what failed, beside what worked. */
 	mixed?: boolean;
 	riskLevel: 'read' | 'write' | 'destructive';
@@ -116,7 +120,8 @@ function segment(name: string, value: unknown) {
 	if (
 		(typeof value !== 'string' && typeof value !== 'number') ||
 		!text ||
-		/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(text)
+		text.includes('[set]') ||
+		/^\.{1,2}$|[\\/%?#\u0000-\u001f\u007f]/.test(text)
 	)
 		throw new Error(`Invalid ${name}`);
 	return encodeURIComponent(text);
@@ -139,6 +144,21 @@ function* pairs(name: string, value: unknown): Generator<[string, string]> {
 	else yield [name, String(value)];
 }
 
+async function readFile(input: FileInput) {
+	try {
+		return await resolveFileInput(input, {
+			maxBytes: 100 * MB,
+			httpsOnly: true,
+		});
+	} catch (error) {
+		// The error of a download can hold the whole address with its key, so only the sentences of core go on.
+		const said = error instanceof Error ? error.message : '';
+		throw new Error(
+			`${/^(The file|Could not) /.test(said) ? said : 'The file could not be read.'} Nothing was sent.`,
+		);
+	}
+}
+
 async function encode(
 	route: Route,
 	// Arguments are typed per operation; here they are looked up by name.
@@ -156,10 +176,7 @@ async function encode(
 	}
 	if (route.body === 'raw') {
 		// The input schema for a raw body is FileInputSchema.
-		const file = await resolveFileInput(whole as FileInput, {
-			maxBytes: 100 * MB,
-			httpsOnly: true,
-		});
+		const file = await readFile(whole as FileInput);
 		headers['Content-Type'] = file.contentType;
 		return new Uint8Array(file.bytes);
 	}
@@ -180,12 +197,7 @@ async function encode(
 			form.append(
 				many ? `${name}[]` : name,
 				// The input schema for a file field is FileInputSchema.
-				(
-					await resolveFileInput(item as FileInput, {
-						maxBytes: 100 * MB,
-						httpsOnly: true,
-					})
-				).file,
+				(await readFile(item as FileInput)).file,
 			);
 	}
 	return form;
@@ -245,6 +257,16 @@ export async function run(
 	}
 	const { status } = response;
 	if (route.moved && status === 303) return route.moved;
+	const place = warning
+		? (response.headers.get('Location') ??
+			response.headers.get('Content-Location'))
+		: null;
+	const known =
+		place &&
+		/^[\w./:%@-]{1,300}$/.test(place) &&
+		!target.secrets.some((secret) => secret && place.includes(secret))
+			? ` The record is at ${place}.`
+			: '';
 	// The body has passed no schema; only its code and field names are repeated.
 	const explain = (body: unknown) => {
 		const found = problem(status, body, id);
@@ -292,7 +314,7 @@ export async function run(
 		bytes = await read(response, (file ? 100 : 25) * MB);
 	} catch (error) {
 		throw new Error(
-			`Gandi ${id}: ${error instanceof TooLarge ? 'the answer is too large to read' : 'the answer broke off'}.${warning}`,
+			`Gandi ${id}: ${error instanceof TooLarge ? 'the answer is too large to read' : 'the answer broke off'}.${known}${warning}`,
 		);
 	}
 	const type = response.headers.get('Content-Type')?.split(';')[0]?.trim();
@@ -317,31 +339,45 @@ export async function run(
 		});
 	}
 	const text = bytes.toString('utf8');
-	if (route.reply === 'text') {
-		checked(parse(text));
-		return text;
-	}
-	const place =
-		response.headers.get('Location') ??
-		response.headers.get('Content-Location');
-	if (route.empty && !text.trim())
+	const said = text.trim();
+	if (route.empty && (!said || (warning && said === '{}')))
 		return route.method === 'POST' && place ? { location: place } : null;
-	const data = parse(text);
+	let data = parse(text);
+	if (route.reply === 'text') {
+		checked(data);
+		// Where a sentence says that a change is done, JSON or a page is another answer.
+		if (
+			!route.empty ||
+			!warning ||
+			(data === undefined && !/^[<{[]/.test(said))
+		)
+			return text;
+		data = undefined;
+	}
+	if (data === undefined && route.words?.includes(said.toLowerCase()))
+		return said;
 	if (data === undefined)
 		throw new Error(
 			warning
-				? `Gandi accepted ${id}, but its reply could not be read.${warning}`
+				? `Gandi accepted ${id}, but its reply could not be read.${known}${warning}`
 				: `Gandi ${id}: the answer was not JSON.`,
 		);
 	const found = checked(data);
-	if (
-		route.method === 'GET' ||
-		!place ||
-		!found ||
-		typeof found !== 'object' ||
-		Array.isArray(found)
-	)
+	if (route.counted) {
+		const count = ['Filtered-Count', 'Total-Count', 'X-Total-Count']
+			.map((name) => response.headers.get(name))
+			.find(Boolean);
+		const total = /^\d+$/.test(count ?? '') ? Number(count) : null;
+		if (Array.isArray(found)) return { items: found, total };
+		return found && typeof found === 'object' ? { ...found, total } : found;
+	}
+	if (!warning || !found || typeof found !== 'object' || Array.isArray(found))
 		return found;
 	// Often the only place where the ID of a new record is.
-	return { ...found, location: place };
+	const notice = response.headers.get('Warning');
+	return {
+		...found,
+		...(place && { location: place }),
+		...(notice && { warning: notice }),
+	};
 }

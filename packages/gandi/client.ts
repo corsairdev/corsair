@@ -31,6 +31,9 @@ function prepare(id: Id, { dry_run: _, ...args }: Loose): Loose {
 		return { ...args, action: 'resend' };
 	if (id === 'zoneKeys.restore') return { ...args, deleted: false };
 	if (id === 'domainTemplates.apply') return { ...args, object_type: 'domain' };
+	// Gandi itself adds two mailboxes that cost money after a year.
+	if (id === 'domains.register' || id === 'domainTransfers.start')
+		return { ...args, mailbox_optin: args.mailbox_optin ?? false };
 	if (id === 'customers.release') {
 		const { customer_id, ...rest } = args;
 		return {
@@ -42,22 +45,32 @@ function prepare(id: Id, { dry_run: _, ...args }: Loose): Loose {
 	return args;
 }
 
-/** Who has the transfer code can move the domain away, and a TSIG secret opens the zone. */
+/**
+ * Who has the transfer code can move the domain away, a TSIG secret opens the zone,
+ * and an HMAC key orders certificates on the subscription.
+ */
+const SECRETS: Record<string, string> = {
+	'domains.get': 'authinfo',
+	tsigKeys: 'secret',
+	acme: 'eab_hmac',
+};
+// The reply is checked by the operation's output schema after this returns.
 function closed(id: Id, reply: unknown): unknown {
-	const name =
-		id === 'domains.get'
-			? 'authinfo'
-			: id.startsWith('tsigKeys.')
-				? 'secret'
-				: undefined;
+	const name = SECRETS[id] ?? SECRETS[id.split('.')[0] ?? ''];
+	if (!name) return reply;
+	// One record of a reply that has passed no schema yet.
 	const hide = (one: unknown) =>
-		name && Object(one)[name] ? { ...Object(one), [name]: '[set]' } : one;
-	return Array.isArray(reply) ? reply.map(hide) : hide(reply);
+		Object(one)[name] ? { ...Object(one), [name]: '[set]' } : one;
+	if (Array.isArray(reply)) return reply.map(hide);
+	const { items } = Object(reply);
+	return Array.isArray(items)
+		? { ...Object(reply), items: items.map(hide) }
+		: hide(reply);
 }
 
 export async function send(resolved: string, id: Id, args: Loose) {
-	const { key, environment = 'live' } = JSON.parse(resolved);
-	const base = HOSTS[environment.toLowerCase()];
+	const { key, environment } = JSON.parse(resolved);
+	const base = HOSTS[(environment || 'live').toLowerCase()];
 	if (!base) throw new AuthMissingError('gandi', 'environment');
 	const route: Route = routes[id];
 	const dry = args.dry_run === true;

@@ -1,12 +1,21 @@
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part or is encoded already, such as a slash, ".." or %2F. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|\[set\]|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+/** The reply of a change that may also stay blank. It has to carry one of the names the API documents. */
+const told = <S extends z.ZodRawShape>(shape: S) =>
+	z
+		.looseObject(shape)
+		.refine(
+			(value) => Object.keys(shape).some((name) => name in value),
+			'Not a documented reply',
+		);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -54,6 +63,9 @@ const recordType = () =>
 		'TXT',
 		'WKS',
 	]);
+/** One page of a list, with the number of rows on all pages when Gandi says it. */
+const counted = <T extends z.ZodType>(items: T) =>
+	z.object({ items, total: z.number().nullable() });
 
 const domainsDomainContactCreateInput = z.strictObject({
 	brand_number: z.string().min(1).optional(),
@@ -62,7 +74,9 @@ const domainsDomainContactCreateInput = z.strictObject({
 	data_obfuscated: z
 		.boolean()
 		.optional()
-		.describe('Learn more about WHOIS privacy at Gandi here.'),
+		.describe(
+			'Hide the details in the public WHOIS. Gandi hides them if you leave it out',
+		),
 	email: z.email(),
 	extra_parameters: map
 		.optional()
@@ -110,7 +124,9 @@ const domainsContactChangeOwnerInput = z.strictObject({
 	data_obfuscated: z
 		.boolean()
 		.optional()
-		.describe('Hide the details in the public WHOIS'),
+		.describe(
+			'Hide the details in the public WHOIS. Gandi hides them if you leave it out',
+		),
 	email: z.email(),
 	extra_parameters: map
 		.optional()
@@ -141,7 +157,7 @@ const domainsContactChangeOwnerInput = z.strictObject({
 		.boolean()
 		.optional()
 		.describe(
-			'The contact allows Gandi to confirm the change of its details in its name. Set true only if the contact agrees',
+			'The contact allows Gandi to confirm the change of its details in its name. Gandi needs true to change the email address. Set it only if the contact agrees',
 		),
 	orgname: z
 		.string()
@@ -270,7 +286,9 @@ const simplehostingInstanceDomainDomainContactCreateInput = z.strictObject({
 	data_obfuscated: z
 		.boolean()
 		.optional()
-		.describe('Learn more about WHOIS privacy at Gandi here.'),
+		.describe(
+			'Hide the details in the public WHOIS. Gandi hides them if you leave it out',
+		),
 	email: z.email(),
 	extra_parameters: map
 		.optional()
@@ -1403,7 +1421,7 @@ export const gandiEndpointInputSchemas = {
 		validation_type: z.enum(['dv', 'ov']),
 		grid: z.string().min(1),
 		currency: z.string().min(1),
-		duration: z.number().int().describe('duration in years'),
+		duration: z.number().int().min(1).describe('Years to pay for'),
 		country: z.string().min(1),
 		domains: z.array(z.string().min(1)).min(1),
 	}),
@@ -1538,6 +1556,7 @@ export const gandiEndpointInputSchemas = {
 	'certificates.previewValidation': z.strictObject({
 		altnames: z
 			.array(z.string().min(1))
+			.min(1)
 			.optional()
 			.describe('Alt Name list, when the certificate package permits it'),
 		csr: z.string().min(1).optional().describe('Certificate Signing Request'),
@@ -1620,6 +1639,7 @@ export const gandiEndpointInputSchemas = {
 				),
 			altnames: z
 				.array(z.string().min(1))
+				.min(1)
 				.optional()
 				.describe('Alt Name list, when the certificate package permits it'),
 			apex_only: z
@@ -1860,11 +1880,19 @@ export const gandiEndpointInputSchemas = {
 		admin: domainsDomainContactCreateInput.optional(),
 		bill: domainsDomainContactCreateInput.optional(),
 		currency: z.enum(['EUR', 'USD', 'GBP', 'TWD', 'CNY']).optional(),
-		duration: z.number().int().min(1).max(10).optional(),
+		duration: z
+			.number()
+			.int()
+			.min(1)
+			.max(10)
+			.optional()
+			.describe('Years to pay for'),
 		enforce_premium: z
 			.boolean()
 			.optional()
-			.describe('Must be set to true if the domain is a premium domain.'),
+			.describe(
+				'Must be true for a premium name. Such a name costs more: read its price in domains.checkAvailability first',
+			),
 		extra_parameters: map
 			.optional()
 			.describe(
@@ -1878,7 +1906,6 @@ export const gandiEndpointInputSchemas = {
 				'Only for glue records: the IP addresses of each nameserver under this domain',
 			),
 		owner: domainsDomainContactCreateInput,
-		price: z.number().optional(),
 		resellee_id: z.string().min(1).optional(),
 		tech: domainsDomainContactCreateInput.optional(),
 		template_id: z
@@ -1892,7 +1919,7 @@ export const gandiEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'This parameter enables you to add two mailboxes offered for the first year when purchasing or transferring in a domain.',
+				'True adds two mailboxes, which are free for the first year only. Left out, this plugin asks for none',
 			),
 		claims: z
 			.string()
@@ -1956,8 +1983,13 @@ export const gandiEndpointInputSchemas = {
 	'domains.setAutorenew': z.strictObject({
 		domain: segment.describe('Domain name.'),
 		enabled: z.boolean(),
-		duration: z.number().int().min(1).max(9).optional(),
-		org_id: z.string().min(1).optional(),
+		duration: z
+			.number()
+			.int()
+			.min(1)
+			.max(9)
+			.optional()
+			.describe('Years of each renewal, 1 if you leave it out'),
 	}),
 	'domains.getClaims': z.strictObject({
 		domain: segment.describe('Domain name.'),
@@ -1982,7 +2014,9 @@ export const gandiEndpointInputSchemas = {
 					data_obfuscated: z
 						.boolean()
 						.optional()
-						.describe('Hide the details in the public WHOIS'),
+						.describe(
+							'Hide the details in the public WHOIS. Gandi hides them if you leave it out',
+						),
 					email: z.email(),
 					extra_parameters: map
 						.optional()
@@ -2017,7 +2051,7 @@ export const gandiEndpointInputSchemas = {
 						.boolean()
 						.optional()
 						.describe(
-							'The contact allows Gandi to confirm the change of its details in its name. Set true only if the contact agrees',
+							'The contact allows Gandi to confirm the change of its details in its name. Gandi needs true to change the email address. Set it only if the contact agrees',
 						),
 					orgname: z
 						.string()
@@ -2040,7 +2074,9 @@ export const gandiEndpointInputSchemas = {
 					data_obfuscated: z
 						.boolean()
 						.optional()
-						.describe('Hide the details in the public WHOIS'),
+						.describe(
+							'Hide the details in the public WHOIS. Gandi hides them if you leave it out',
+						),
 					email: z.email(),
 					extra_parameters: map
 						.optional()
@@ -2075,7 +2111,7 @@ export const gandiEndpointInputSchemas = {
 						.boolean()
 						.optional()
 						.describe(
-							'The contact allows Gandi to confirm the change of its details in its name. Set true only if the contact agrees',
+							'The contact allows Gandi to confirm the change of its details in its name. Gandi needs true to change the email address. Set it only if the contact agrees',
 						),
 					orgname: z
 						.string()
@@ -2098,7 +2134,9 @@ export const gandiEndpointInputSchemas = {
 					data_obfuscated: z
 						.boolean()
 						.optional()
-						.describe('Hide the details in the public WHOIS'),
+						.describe(
+							'Hide the details in the public WHOIS. Gandi hides them if you leave it out',
+						),
 					email: z.email(),
 					extra_parameters: map
 						.optional()
@@ -2133,7 +2171,7 @@ export const gandiEndpointInputSchemas = {
 						.boolean()
 						.optional()
 						.describe(
-							'The contact allows Gandi to confirm the change of its details in its name. Set true only if the contact agrees',
+							'The contact allows Gandi to confirm the change of its details in its name. Gandi needs true to change the email address. Set it only if the contact agrees',
 						),
 					orgname: z
 						.string()
@@ -2155,7 +2193,9 @@ export const gandiEndpointInputSchemas = {
 		data_obfuscated: z
 			.boolean()
 			.optional()
-			.describe('Hide the details in the public WHOIS'),
+			.describe(
+				'Hide the details in the public WHOIS. Gandi hides them if you leave it out',
+			),
 		email: z.email(),
 		extra_parameters: map
 			.optional()
@@ -2188,7 +2228,7 @@ export const gandiEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'The contact allows Gandi to confirm the change of its details in its name. Set true only if the contact agrees',
+				'The contact allows Gandi to confirm the change of its details in its name. Gandi needs true to change the email address. Set it only if the contact agrees',
 			),
 		dry_run: z
 			.boolean()
@@ -2302,7 +2342,7 @@ export const gandiEndpointInputSchemas = {
 			.min(1)
 			.max(9)
 			.optional()
-			.describe('The duration (in years) of the renewal.'),
+			.describe('Years to add, 1 if you leave it out'),
 		dry_run: z
 			.boolean()
 			.optional()
@@ -2483,11 +2523,19 @@ export const gandiEndpointInputSchemas = {
 		admin: domainsDomainContactCreateInput.optional(),
 		bill: domainsDomainContactCreateInput.optional(),
 		currency: z.enum(['EUR', 'USD', 'GBP', 'TWD', 'CNY']).optional(),
-		duration: z.number().int().min(1).max(10).optional(),
+		duration: z
+			.number()
+			.int()
+			.min(1)
+			.max(10)
+			.optional()
+			.describe('Years to pay for'),
 		enforce_premium: z
 			.boolean()
 			.optional()
-			.describe('Must be set to true if the domain is a premium domain.'),
+			.describe(
+				'Must be true for a premium name. Such a name costs more: read its price in domains.checkAvailability first',
+			),
 		extra_parameters: map
 			.optional()
 			.describe(
@@ -2501,7 +2549,6 @@ export const gandiEndpointInputSchemas = {
 				'Only for glue records: the IP addresses of each nameserver under this domain',
 			),
 		owner: domainsDomainContactCreateInput,
-		price: z.number().optional(),
 		resellee_id: z.string().min(1).optional(),
 		tech: domainsDomainContactCreateInput.optional(),
 		template_id: z
@@ -2515,10 +2562,9 @@ export const gandiEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'This parameter enables you to add two mailboxes offered for the first year when purchasing or transferring in a domain.',
+				'True adds two mailboxes, which are free for the first year only. Left out, this plugin asks for none',
 			),
 		authinfo: z.string().min(1).optional(),
-		change_owner: z.boolean().optional(),
 		nameservers: z
 			.array(z.string().min(1))
 			.min(1)
@@ -2619,7 +2665,7 @@ export const gandiEndpointInputSchemas = {
 		domain: segment.describe('Domain name.'),
 	}),
 	'linkedZones.unlinkDomains': z.strictObject({
-		domains: z.array(z.string().min(1)),
+		domains: z.array(z.string().min(1)).min(1),
 	}),
 	'linkedZones.listTasks': z.strictObject({
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
@@ -2683,6 +2729,7 @@ export const gandiEndpointInputSchemas = {
 							.min(1),
 					}),
 				)
+				.min(1)
 				.optional(),
 			record_text: z
 				.string()
@@ -2771,6 +2818,7 @@ export const gandiEndpointInputSchemas = {
 							.min(1),
 					}),
 				)
+				.min(1)
 				.optional(),
 		})
 		.refine((value) => changes(value, ['zone_id']), ANY)
@@ -2783,7 +2831,7 @@ export const gandiEndpointInputSchemas = {
 	}),
 	'linkedZones.linkDomains': z.strictObject({
 		zone_id: segment.describe('The identifier of the zone resource.'),
-		domains: z.array(z.string().min(1)),
+		domains: z.array(z.string().min(1)).min(1),
 	}),
 	'dnsZones.list': z.strictObject({
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
@@ -2807,7 +2855,7 @@ export const gandiEndpointInputSchemas = {
 		fqdn: z.string().min(1).describe('The domain name'),
 		zone: z
 			.strictObject({
-				items: z.array(dnsRecordInput).optional(),
+				items: z.array(dnsRecordInput).min(1).optional(),
 				ttl: z
 					.number()
 					.int()
@@ -3170,7 +3218,9 @@ export const gandiEndpointInputSchemas = {
 		rrset_name: segment.describe(
 			'The name of the validation record (e.g., _acme-challenge)',
 		),
-		rrset_type: recordType().describe('The type of the validation record'),
+		rrset_type: z
+			.enum(['TXT', 'CNAME'])
+			.describe('The type of the validation record'),
 		rrset_values: z
 			.array(z.string().min(1))
 			.min(1)
@@ -3311,7 +3361,12 @@ export const gandiEndpointInputSchemas = {
 			.describe('The duration of the subscription 1 or 12 month(s).'),
 		email: z.email(),
 		password: z.string().min(8).max(200).describe('Password of the mailbox.'),
-		aliases: z.array(z.string().min(1)).optional(),
+		aliases: z
+			.array(z.string().min(1))
+			.optional()
+			.describe(
+				'Other names before the @, such as info. * catches every address of the domain that nobody else has',
+			),
 	}),
 	'mailboxes.get': z.strictObject({
 		email: segment.describe('The email address'),
@@ -3344,7 +3399,7 @@ export const gandiEndpointInputSchemas = {
 				.array(z.string().min(1))
 				.optional()
 				.describe(
-					'Other names before the @ of this mailbox, such as info. Give the whole list from mailboxes.get with your change, since Gandi does not say what happens to names left out',
+					'Other names before the @ of this mailbox, such as info. * catches every address that nobody else has. Give the whole list from mailboxes.get with your change, since Gandi does not say what happens to names left out',
 				),
 			autorenew: mailboxMailboxAutorenewInput.optional(),
 			responder: mailboxResponderInput.optional(),
@@ -3378,7 +3433,9 @@ export const gandiEndpointInputSchemas = {
 			.describe(
 				'Organization ID, from organizations.list. This organization owns the result and pays for it',
 			),
-		duration: z.union([z.literal(1), z.literal(12)]).describe('Month duration'),
+		duration: z
+			.union([z.literal(1), z.literal(12)])
+			.describe('Months to add, 12 if you leave it out'),
 		dry_run: z
 			.boolean()
 			.optional()
@@ -4071,10 +4128,9 @@ export const gandiEndpointInputSchemas = {
 			storage_additional_size: z
 				.number()
 				.int()
+				.min(1)
 				.optional()
-				.describe(
-					'Additional storage amount for the instance in GB. Note that only increases are supported.',
-				),
+				.describe('More storage in GB. It costs money and can only grow'),
 			language_id: z
 				.string()
 				.min(1)
@@ -4236,7 +4292,7 @@ export const gandiEndpointInputSchemas = {
 		object_id: z
 			.string()
 			.min(1)
-			.describe('The ID of the object to which the template applies.'),
+			.describe('The id of the domain from domains.list, not its name'),
 	}),
 	'domainTemplates.update': z
 		.strictObject({
@@ -4338,20 +4394,22 @@ export const gandiEndpointOutputSchemas = {
 			quantity: count.nullish(),
 		}),
 	),
-	'acme.listSubscriptions': z.array(
-		z.looseObject({
-			subscription_id: text.nullish(),
-			provider: text.nullish(),
-			validation_type: text.nullish(),
-			status: text.nullish(),
-			eab_id: text.nullish(),
-			eab_hmac: text.nullish(),
-			created_at: text.nullish(),
-			ends_at: text.nullish(),
-			years: text.nullish(),
-			name: text.nullish(),
-			server_url: text.nullish(),
-		}),
+	'acme.listSubscriptions': counted(
+		z.array(
+			z.looseObject({
+				subscription_id: text.nullish(),
+				provider: text.nullish(),
+				validation_type: text.nullish(),
+				status: text.nullish(),
+				eab_id: text.nullish(),
+				eab_hmac: text.nullish(),
+				created_at: text.nullish(),
+				ends_at: text.nullish(),
+				years: text.nullish(),
+				name: text.nullish(),
+				server_url: text.nullish(),
+			}),
+		),
 	),
 	'acme.createSubscription': z.looseObject({ message: text }),
 	'acme.getSubscription': z.looseObject({
@@ -4368,18 +4426,20 @@ export const gandiEndpointOutputSchemas = {
 		server_url: text.nullish(),
 	}),
 	'acme.renameSubscription': z.looseObject({ message: text }),
-	'acme.deleteSubscription': text,
-	'acme.listAccounts': z.array(
-		z.looseObject({
-			id: text.nullish(),
-			external_id: text.nullish(),
-			status: text.nullish(),
-			created_at: text.nullish(),
-			deleted_at: text.nullish(),
-			ip: text.nullish(),
-			last_activity: text.nullish(),
-			subscription_id: text.nullish(),
-		}),
+	'acme.deleteSubscription': z.string().regex(/^$/).nullable(),
+	'acme.listAccounts': counted(
+		z.array(
+			z.looseObject({
+				id: text.nullish(),
+				external_id: text.nullish(),
+				status: text.nullish(),
+				created_at: text.nullish(),
+				deleted_at: text.nullish(),
+				ip: text.nullish(),
+				last_activity: text.nullish(),
+				subscription_id: text.nullish(),
+			}),
+		),
 	),
 	'acme.getAccount': z.looseObject({
 		id: text,
@@ -4391,16 +4451,18 @@ export const gandiEndpointOutputSchemas = {
 		last_activity: text.nullish(),
 		subscription_id: text.nullish(),
 	}),
-	'acme.listDomains': z.array(
-		z.looseObject({
-			hostname: text.nullish(),
-			hostname_ulabel: text.nullish(),
-			is_wildcard: text.nullish(),
-			status: text.nullish(),
-			created_at: text.nullish(),
-			deleted_at: text.nullish(),
-			subscription_id: text.nullish(),
-		}),
+	'acme.listDomains': counted(
+		z.array(
+			z.looseObject({
+				hostname: text.nullish(),
+				hostname_ulabel: text.nullish(),
+				is_wildcard: text.nullish(),
+				status: text.nullish(),
+				created_at: text.nullish(),
+				deleted_at: text.nullish(),
+				subscription_id: text.nullish(),
+			}),
+		),
 	),
 	'acme.updateDomains': z.looseObject({ message: text }),
 	'acme.getDomain': z.looseObject({
@@ -4430,7 +4492,7 @@ export const gandiEndpointOutputSchemas = {
 		raw_messages: z.array(z.array(text)).nullish(),
 		sha256: text.nullish(),
 	}),
-	'certificates.list': z.array(certCertInfoReply),
+	'certificates.list': counted(z.array(certCertInfoReply)),
 	'certificates.create': z.looseObject({
 		message: text.nullish(),
 		status: text.nullish(),
@@ -4438,6 +4500,7 @@ export const gandiEndpointOutputSchemas = {
 		id: text.nullish(),
 		href: text.nullish(),
 		location: text.nullish(),
+		warning: text.nullish(),
 	}),
 	'certificates.get': z.looseObject({
 		altnames: z.array(text).nullish(),
@@ -4537,6 +4600,7 @@ export const gandiEndpointOutputSchemas = {
 		id: text.nullish(),
 		href: text.nullish(),
 		location: text.nullish(),
+		warning: text.nullish(),
 	}),
 	'certificates.update': z.looseObject({
 		message: text.nullish(),
@@ -4545,6 +4609,7 @@ export const gandiEndpointOutputSchemas = {
 		id: text.nullish(),
 		href: text.nullish(),
 		location: text.nullish(),
+		warning: text.nullish(),
 	}),
 	'certificates.revoke': z.null(),
 	'certificates.listTags': z.array(text),
@@ -4566,7 +4631,7 @@ export const gandiEndpointOutputSchemas = {
 		sha256: text.nullish(),
 		unique_value: text.nullish(),
 	}),
-	'certificatePackages.list': z.array(certPackageInfoReply),
+	'certificatePackages.list': counted(z.array(certPackageInfoReply)),
 	'certificatePackages.get': certPackageInfoReply,
 	'certificatePackages.getIntermediate': z.string(),
 	'certificatePackages.getIntermediateFile': z.string(),
@@ -4584,30 +4649,33 @@ export const gandiEndpointOutputSchemas = {
 		id: text.nullish(),
 		href: text.nullish(),
 		location: text.nullish(),
+		warning: text.nullish(),
 	}),
 	'comments.delete': z.null(),
-	'domains.list': z.array(
-		z.looseObject({
-			dates: domainsDomainDatesReply.nullish(),
-			fqdn: text.nullish(),
-			fqdn_unicode: text.nullish(),
-			sharing_id: text.nullish(),
-			status: z.array(text).nullish(),
-			tags: z.array(text).nullish(),
-			tld: text.nullish(),
-			href: text.nullish(),
-			autorenew: flag.nullish(),
-			domain_owner: text.nullish(),
-			orga_owner: text.nullish(),
-			owner: text.nullish(),
-			id: text.nullish(),
-			nameserver: z
-				.looseObject({
-					current: text.nullish(),
-					hosts: z.array(text).nullish(),
-				})
-				.nullish(),
-		}),
+	'domains.list': counted(
+		z.array(
+			z.looseObject({
+				dates: domainsDomainDatesReply.nullish(),
+				fqdn: text.nullish(),
+				fqdn_unicode: text.nullish(),
+				sharing_id: text.nullish(),
+				status: z.array(text).nullish(),
+				tags: z.array(text).nullish(),
+				tld: text.nullish(),
+				href: text.nullish(),
+				autorenew: flag.nullish(),
+				domain_owner: text.nullish(),
+				orga_owner: text.nullish(),
+				owner: text.nullish(),
+				id: text.nullish(),
+				nameserver: z
+					.looseObject({
+						current: text.nullish(),
+						hosts: z.array(text).nullish(),
+					})
+					.nullish(),
+			}),
+		),
 	),
 	'domains.register': z.looseObject({
 		message: text.nullish(),
@@ -4616,6 +4684,7 @@ export const gandiEndpointOutputSchemas = {
 		id: text.nullish(),
 		href: text.nullish(),
 		location: text.nullish(),
+		warning: text.nullish(),
 	}),
 	'domains.get': z.looseObject({
 		dates: domainsDomainDatesReply.nullish(),
@@ -4686,14 +4755,18 @@ export const gandiEndpointOutputSchemas = {
 		id: text.nullish(),
 		href: text.nullish(),
 		location: text.nullish(),
+		warning: text.nullish(),
 	}),
 	'domains.getOrderStatus': domainsDomainCreateStatusReply,
-	'dnssecKeys.list': z.array(domainsDnsKeyInfoReply),
+	'dnssecKeys.list': counted(z.array(domainsDnsKeyInfoReply)),
 	'dnssecKeys.create': z.looseObject({ message: text }),
 	'dnssecKeys.replaceAll': z.looseObject({ message: text }),
 	'dnssecKeys.delete': z.looseObject({ message: text }),
-	'glueRecords.list': z.array(domainsDomainHostInfoReply),
-	'glueRecords.create': z.looseObject({ location: text.nullish() }).nullable(),
+	'glueRecords.list': counted(z.array(domainsDomainHostInfoReply)),
+	'glueRecords.create': told({
+		message: text.nullish(),
+		location: text.nullish(),
+	}).nullable(),
 	'glueRecords.get': z.looseObject({
 		fqdn: text.nullish(),
 		fqdn_unicode: text.nullish(),
@@ -4726,6 +4799,7 @@ export const gandiEndpointOutputSchemas = {
 		id: text.nullish(),
 		href: text.nullish(),
 		location: text.nullish(),
+		warning: text.nullish(),
 	}),
 	'domains.getRestore': domainsDomainRestoreInfoReply,
 	'domains.restore': z.looseObject({ message: text }),
@@ -4735,8 +4809,11 @@ export const gandiEndpointOutputSchemas = {
 	'domains.updateTags': z.looseObject({ message: text }),
 	'domains.removeTags': z.looseObject({ message: text }),
 	'domains.setTransferLock': z.looseObject({ message: text }),
-	'webRedirects.list': z.array(domainsWebredirInfoReply),
-	'webRedirects.create': z.looseObject({ location: text.nullish() }).nullable(),
+	'webRedirects.list': counted(z.array(domainsWebredirInfoReply)),
+	'webRedirects.create': told({
+		message: text.nullish(),
+		location: text.nullish(),
+	}).nullable(),
 	'webRedirects.get': domainsWebredirInfoReply,
 	'webRedirects.update': z.looseObject({ message: text }),
 	'webRedirects.delete': z.looseObject({ message: text }),
@@ -4748,7 +4825,7 @@ export const gandiEndpointOutputSchemas = {
 		taxes: z.array(pricesProductTaxReply),
 		products: z.array(pricesBaseProductReturnReply),
 	}),
-	'tlds.list': z.array(domainsTldSummaryReply),
+	'tlds.list': counted(z.array(domainsTldSummaryReply)),
 	'tlds.get': domainsTldInfoReply,
 	'domainTransfers.start': z.looseObject({
 		message: text.nullish(),
@@ -4757,6 +4834,7 @@ export const gandiEndpointOutputSchemas = {
 		id: text.nullish(),
 		href: text.nullish(),
 		location: text.nullish(),
+		warning: text.nullish(),
 	}),
 	'domainTransfers.get': domainsDomainTransferInStatusReply,
 	'domainTransfers.restart': z.looseObject({ message: text }),
@@ -4771,9 +4849,12 @@ export const gandiEndpointOutputSchemas = {
 		id: text.nullish(),
 		href: text.nullish(),
 		location: text.nullish(),
+		warning: text.nullish(),
 	}),
 	'domainOwner.resendApproval': z.looseObject({ message: text }),
-	'linkedZones.listDomains': z.array(linkedzonesDomainLinkedToAzoneReply),
+	'linkedZones.listDomains': counted(
+		z.array(linkedzonesDomainLinkedToAzoneReply),
+	),
 	'linkedZones.getDomain': z.looseObject({
 		id: text,
 		deployed: flag.nullish(),
@@ -4791,7 +4872,7 @@ export const gandiEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'linkedZones.listTasks': z.array(linkedzonesTaskReply),
+	'linkedZones.listTasks': counted(z.array(linkedzonesTaskReply)),
 	'linkedZones.getTask': z.looseObject({
 		id: text,
 		type: text.nullish(),
@@ -4815,7 +4896,7 @@ export const gandiEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'linkedZones.list': z.array(linkedzonesZoneReply),
+	'linkedZones.list': counted(z.array(linkedzonesZoneReply)),
 	'linkedZones.create': z.looseObject({ message: text }),
 	'linkedZones.get': z.looseObject({
 		id: text,
@@ -4854,11 +4935,11 @@ export const gandiEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'dnsZones.list': z.array(dnsDomainSummaryReply),
+	'dnsZones.list': counted(z.array(dnsDomainSummaryReply)),
 	'dnsZones.create': z.looseObject({ message: text }),
 	'dnsZones.get': dnsDomainInfoReply,
 	'dnsZones.setAutomaticSnapshots': z.looseObject({ message: text }),
-	'dnsRecords.list': z.array(dnsRecordReturnReply),
+	'dnsRecords.list': counted(z.array(dnsRecordReturnReply)),
 	'dnsRecords.create': z.looseObject({ message: text }),
 	'dnsRecords.replaceAll': z.looseObject({ message: text }),
 	'dnsRecords.deleteAll': z.null(),
@@ -4875,15 +4956,13 @@ export const gandiEndpointOutputSchemas = {
 	}),
 	'dnsRecords.createForType': z.looseObject({ message: text }),
 	'dnsRecords.replace': z.looseObject({ message: text }),
-	'dnsRecords.changeValues': z
-		.looseObject({
-			rrset_ttl: count.nullish(),
-			rrset_values: z.array(text),
-			rrset_type: text.nullish(),
-			rrset_name: text.nullish(),
-			rrset_href: text.nullish(),
-		})
-		.nullable(),
+	'dnsRecords.changeValues': told({
+		rrset_ttl: count.nullish(),
+		rrset_values: z.array(text),
+		rrset_type: text.nullish(),
+		rrset_name: text.nullish(),
+		rrset_href: text.nullish(),
+	}).nullable(),
 	'dnsRecords.delete': z.null(),
 	'dnsZones.getNameservers': z.array(text),
 	'zoneKeys.list': z.array(dnsDnskeyBaseReply),
@@ -4910,7 +4989,7 @@ export const gandiEndpointOutputSchemas = {
 	'tsigKeys.listForDomain': z.array(dnsTsigkeyBaseReply),
 	'tsigKeys.attach': z.looseObject({ message: text }),
 	'tsigKeys.detach': z.null(),
-	'dnsSnapshots.list': z.array(dnsSnapshotBaseReply),
+	'dnsSnapshots.list': counted(z.array(dnsSnapshotBaseReply)),
 	'dnsSnapshots.create': z.looseObject({ message: text.nullish(), id: text }),
 	'dnsSnapshots.get': z.looseObject({
 		id: text,
@@ -4950,19 +5029,21 @@ export const gandiEndpointOutputSchemas = {
 	}),
 	'dnsZones.getDefaultNameservers': z.array(text),
 	'dnsRecords.listTypes': z.array(text),
-	'mailDomains.list': z.array(
-		z.looseObject({
-			owner: mailboxOwnerMailboxSaReply.nullish(),
-			fqdns: z
-				.array(
-					z.looseObject({
-						fqdn: text.nullish(),
-						pending_change_owner: flag.nullish(),
-						available_free_slots_count: count.nullish(),
-					}),
-				)
-				.nullish(),
-		}),
+	'mailDomains.list': counted(
+		z.array(
+			z.looseObject({
+				owner: mailboxOwnerMailboxSaReply.nullish(),
+				fqdns: z
+					.array(
+						z.looseObject({
+							fqdn: text.nullish(),
+							pending_change_owner: flag.nullish(),
+							available_free_slots_count: count.nullish(),
+						}),
+					)
+					.nullish(),
+			}),
+		),
 	),
 	'mailDomains.get': z.looseObject({
 		dkim: flag.nullish(),
@@ -4976,33 +5057,37 @@ export const gandiEndpointOutputSchemas = {
 		configuration: z.array(mailboxDomainConfigurationReply),
 	}),
 	'mailDomains.validate': z.looseObject({ message: text }),
-	'mailForwards.list': z.array(
-		z.looseObject({ source: text.nullish(), destinations: text.nullish() }),
+	'mailForwards.list': counted(
+		z.array(
+			z.looseObject({ source: text.nullish(), destinations: text.nullish() }),
+		),
 	),
 	'mailForwards.create': z.looseObject({ message: text }),
 	'mailForwards.update': z.looseObject({ message: text }),
 	'mailForwards.delete': z.looseObject({ message: text }),
-	'mailboxes.list': z.array(
-		z.looseObject({
-			uuid: text.nullish(),
-			local_part: text.nullish(),
-			domain_part: text.nullish(),
-			address: text.nullish(),
-			internal_domain: flag.nullish(),
-			antispam: flag.nullish(),
-			autorenew: mailboxAutorenewDetailReply.nullish(),
-			created_at: text.nullish(),
-			data_access: flag.nullish(),
-			expires_at: text.nullish(),
-			last_paid_duration: count.nullish(),
-			config: mailboxConfigMailboxReply.nullish(),
-			quota: count.nullish(),
-			quota_used: count.nullish(),
-			updated_at: text.nullish(),
-			issues: z.array(text).nullish(),
-			responder: mailboxResponderMailboxSaReply.nullish(),
-			owner: mailboxOwnerMailboxSaReply.nullish(),
-		}),
+	'mailboxes.list': counted(
+		z.array(
+			z.looseObject({
+				uuid: text.nullish(),
+				local_part: text.nullish(),
+				domain_part: text.nullish(),
+				address: text.nullish(),
+				internal_domain: flag.nullish(),
+				antispam: flag.nullish(),
+				autorenew: mailboxAutorenewDetailReply.nullish(),
+				created_at: text.nullish(),
+				data_access: flag.nullish(),
+				expires_at: text.nullish(),
+				last_paid_duration: count.nullish(),
+				config: mailboxConfigMailboxReply.nullish(),
+				quota: count.nullish(),
+				quota_used: count.nullish(),
+				updated_at: text.nullish(),
+				issues: z.array(text).nullish(),
+				responder: mailboxResponderMailboxSaReply.nullish(),
+				owner: mailboxOwnerMailboxSaReply.nullish(),
+			}),
+		),
 	),
 	'mailboxes.create': z.looseObject({ message: text }),
 	'mailboxes.get': mailboxMailboxDetailSaReply,
@@ -5015,11 +5100,12 @@ export const gandiEndpointOutputSchemas = {
 		id: text.nullish(),
 		href: text.nullish(),
 		location: text.nullish(),
+		warning: text.nullish(),
 	}),
-	'mailSlots.listProducts': z.array(mailboxProductDetailsReply),
+	'mailSlots.listProducts': counted(z.array(mailboxProductDetailsReply)),
 	'mailSlots.buy': z.looseObject({ message: text }),
 	'mailSlots.getUsage': z.array(mailboxQuotaDetailReply),
-	'mailSlots.list': z.array(mailboxSlotDetailsReply),
+	'mailSlots.list': counted(z.array(mailboxSlotDetailsReply)),
 	'mailSlots.get': mailboxSlotDetailsReply,
 	'organizations.getUser': z.looseObject({
 		id: text,
@@ -5078,16 +5164,18 @@ export const gandiEndpointOutputSchemas = {
 	}),
 	'organizations.update': z.looseObject({ message: text }),
 	'organizations.delete': z.null(),
-	'customers.list': z.array(
-		z.looseObject({
-			id: text.nullish(),
-			type: text.nullish(),
-			name: text.nullish(),
-			firstname: text.nullish(),
-			lastname: text.nullish(),
-			orgname: text.nullish(),
-			email: text.nullish(),
-		}),
+	'customers.list': counted(
+		z.array(
+			z.looseObject({
+				id: text.nullish(),
+				type: text.nullish(),
+				name: text.nullish(),
+				firstname: text.nullish(),
+				lastname: text.nullish(),
+				orgname: text.nullish(),
+				email: text.nullish(),
+			}),
+		),
 	),
 	'customers.create': z.looseObject({ message: text.nullish(), id: text }),
 	'customers.get': z.looseObject({
@@ -5111,7 +5199,7 @@ export const gandiEndpointOutputSchemas = {
 	'customers.update': z.looseObject({ message: text }),
 	'customers.delete': z.null(),
 	'customers.release': z.looseObject({ message: text }),
-	'hostingApps.list': z.array(simplehostingApplicationSummaryReply),
+	'hostingApps.list': counted(z.array(simplehostingApplicationSummaryReply)),
 	'hostingApps.get': z.looseObject({
 		name: text.nullish(),
 		name_label: text.nullish(),
@@ -5123,7 +5211,7 @@ export const gandiEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'hosting.list': z.array(simplehostingInstanceBaseReply),
+	'hosting.list': counted(z.array(simplehostingInstanceBaseReply)),
 	'hosting.create': z.looseObject({
 		message: text.nullish(),
 		status: text.nullish(),
@@ -5131,6 +5219,7 @@ export const gandiEndpointOutputSchemas = {
 		id: text.nullish(),
 		href: text.nullish(),
 		location: text.nullish(),
+		warning: text.nullish(),
 	}),
 	'hosting.get': z.looseObject({
 		autorenew: simplehostingAutorenewBaseReply.nullish(),
@@ -5227,18 +5316,18 @@ export const gandiEndpointOutputSchemas = {
 	}),
 	'hosting.update': z.looseObject({ message: text }),
 	'hosting.delete': z.null(),
-	'hosting.runAction': z.looseObject({ message: text }).nullable(),
+	'hosting.runAction': z.looseObject({ message: text }),
 	'hosting.getUsage': z.looseObject({
 		disk_size_bytes: count.nullish(),
 		disk_used_bytes: count.nullish(),
 	}),
-	'hostingSites.list': z.array(simplehostingInstanceVhostSummaryReply),
+	'hostingSites.list': counted(z.array(simplehostingInstanceVhostSummaryReply)),
 	'hostingSites.create': simplehostingInstanceVhostUpdateReply,
 	'hostingSites.get': simplehostingInstanceVhostDetailsReply,
 	'hostingSites.update': simplehostingInstanceVhostUpdateReply,
 	'hostingSites.delete': z.null(),
 	'hostingSites.clearCache': z.null(),
-	'domainTemplates.list': z.array(templateTemplateSummaryReply),
+	'domainTemplates.list': counted(z.array(templateTemplateSummaryReply)),
 	'domainTemplates.create': z.looseObject({ message: text }),
 	'domainTemplates.get': z.looseObject({
 		description: text.nullish(),

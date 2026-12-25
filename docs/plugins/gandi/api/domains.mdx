@@ -79,7 +79,7 @@ See whether a domain name is free and what it costs.
 **Risk:** `read`
 
 ```ts
-await corsair.gandi.api.domains.checkAvailability({ name: 'Example' });
+await corsair.gandi.api.domains.checkAvailability({ name: 'example.com' });
 ```
 
 **Input**
@@ -607,7 +607,7 @@ await corsair.gandi.api.domains.getRestore({ domain: 'example.com' });
 
 `domains.list`
 
-List your domains with their end dates and nameservers.
+List your domains with their end dates and nameservers. This is one page: total says how many there are, and page gets the next ones.
 
 **Risk:** `read`
 
@@ -630,10 +630,15 @@ await corsair.gandi.api.domains.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| null` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -672,6 +677,7 @@ await corsair.gandi.api.domains.list({});
 </AccordionGroup>
 
 
+
 ---
 
 ## listTags
@@ -703,7 +709,7 @@ await corsair.gandi.api.domains.listTags({ domain: 'example.com' });
 
 `domains.register`
 
-Buy a domain name. This is not free: Gandi charges the prepaid account. Set dry_run to true first to only check the order.
+Buy a domain name. This is not free: Gandi charges the prepaid account. Set dry_run to true first to only check the order. A premium name costs more: read the price in domains.checkAvailability before. mailbox_optin adds two mailboxes, free for the first year only.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -722,6 +728,7 @@ await corsair.gandi.api.domains.register({
 		type: 'individual',
 		email: 'alice@example.org',
 	},
+	dry_run: true,
 });
 ```
 
@@ -733,17 +740,16 @@ await corsair.gandi.api.domains.register({
 | `admin` | `object` | No | — |
 | `bill` | `object` | No | — |
 | `currency` | `EUR \| USD \| GBP \| TWD \| CNY` | No | — |
-| `duration` | `number` | No | — |
-| `enforce_premium` | `boolean` | No | Must be set to true if the domain is a premium domain. |
+| `duration` | `number` | No | Years to pay for |
+| `enforce_premium` | `boolean` | No | Must be true for a premium name. Such a name costs more: read its price in domains.checkAvailability first |
 | `extra_parameters` | `Record<string, JsonValue>` | No | Extra parameters needed for some extensions. See this list for possible values. |
 | `fqdn` | `string` | Yes | — |
 | `nameservers_ips` | `Record<string, (string \| string)[]>` | No | Only for glue records: the IP addresses of each nameserver under this domain |
 | `owner` | `object` | Yes | — |
-| `price` | `number` | No | — |
 | `resellee_id` | `string` | No | — |
 | `tech` | `object` | No | — |
 | `template_id` | `string` | No | Template applied when the process is done. It must be a template ID as you can retrieve it using the Template API. |
-| `mailbox_optin` | `boolean` | No | This parameter enables you to add two mailboxes offered for the first year when purchasing or transferring in a domain. |
+| `mailbox_optin` | `boolean` | No | True adds two mailboxes, which are free for the first year only. Left out, this plugin asks for none |
 | `claims` | `string` | No | The value of the notice_id returned by the claims route. Warning Make sure your customer did read the notice information about the trademark owner |
 | `lang` | `string` | No | ISO-639-2 language code of the domain, required for some IDN domains. |
 | `smd` | `string` | No | Contents of a Signed Mark Data file (used for newgtld sunrises, tld_period must be sunrise) |
@@ -889,6 +895,7 @@ await corsair.gandi.api.domains.register({
 | `id` | `string \| number \| null` | No | — |
 | `href` | `string \| number \| null` | No | — |
 | `location` | `string \| number \| null` | No | — |
+| `warning` | `string \| number \| null` | No | — |
 
 
 
@@ -933,7 +940,7 @@ Renew a domain. This is not free: Gandi charges the prepaid account. Set dry_run
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.gandi.api.domains.renew({ domain: 'example.com' });
+await corsair.gandi.api.domains.renew({ domain: 'example.com', dry_run: true });
 ```
 
 **Input**
@@ -942,7 +949,7 @@ await corsair.gandi.api.domains.renew({ domain: 'example.com' });
 |------|------|----------|-------------|
 | `domain` | `string \| number` | Yes | Domain name. |
 | `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
-| `duration` | `number` | No | The duration (in years) of the renewal. |
+| `duration` | `number` | No | Years to add, 1 if you leave it out |
 | `dry_run` | `boolean` | No | If true, Gandi only checks the values and does not do it. The answer then has status and errors |
 
 
@@ -957,6 +964,7 @@ await corsair.gandi.api.domains.renew({ domain: 'example.com' });
 | `id` | `string \| number \| null` | No | — |
 | `href` | `string \| number \| null` | No | — |
 | `location` | `string \| number \| null` | No | — |
+| `warning` | `string \| number \| null` | No | — |
 
 
 
@@ -1100,8 +1108,7 @@ await corsair.gandi.api.domains.setAutorenew({ domain: 'example.com', enabled: t
 |------|------|----------|-------------|
 | `domain` | `string \| number` | Yes | Domain name. |
 | `enabled` | `boolean` | Yes | — |
-| `duration` | `number` | No | — |
-| `org_id` | `string` | No | — |
+| `duration` | `number` | No | Years of each renewal, 1 if you leave it out |
 
 
 

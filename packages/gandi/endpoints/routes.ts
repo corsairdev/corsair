@@ -40,8 +40,10 @@ export const routes = {
 			'validation_type',
 			'years',
 		],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the ACME certificate subscriptions of an organization.',
+		description:
+			'List the ACME certificate subscriptions of an organization. total says how many there are.',
 	},
 	'acme.createSubscription': {
 		method: 'POST',
@@ -57,7 +59,8 @@ export const routes = {
 		path: '/acme/subscriptions/{subscription_id}',
 		query: ['sharing_id'],
 		riskLevel: 'read',
-		description: 'Get one ACME subscription.',
+		description:
+			'Get one ACME subscription. The key that an ACME client signs in with (eab_hmac) shows as [set]: look at the subscription in the Gandi API itself for it.',
 	},
 	'acme.renameSubscription': {
 		method: 'PATCH',
@@ -71,6 +74,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/acme/subscriptions/{subscription_id}',
 		query: ['sharing_id'],
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an ACME subscription.',
@@ -79,8 +83,10 @@ export const routes = {
 		method: 'GET',
 		path: '/acme/subscriptions/{subscription_id}/accounts',
 		query: ['sharing_id'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the ACME accounts of a subscription.',
+		description:
+			'List the ACME accounts of a subscription. total says how many there are.',
 	},
 	'acme.getAccount': {
 		method: 'GET',
@@ -93,8 +99,10 @@ export const routes = {
 		method: 'GET',
 		path: '/acme/subscriptions/{subscription_id}/domains',
 		query: ['domain', 'sharing_id'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the domains of an ACME subscription.',
+		description:
+			'List the domains of an ACME subscription. total says how many there are.',
 	},
 	'acme.updateDomains': {
 		method: 'PATCH',
@@ -145,9 +153,10 @@ export const routes = {
 			'page',
 			'per_page',
 		],
+		counted: true,
 		riskLevel: 'read',
 		description:
-			'Look up prices of domains, certificates, mailboxes, hosting and other products.',
+			'Look up prices of domains, certificates, mailboxes, hosting and other products. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'certificates.previewValidation': {
 		method: 'POST',
@@ -171,8 +180,10 @@ export const routes = {
 			'per_page',
 			'sharing_id',
 		],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List certificates with status and end date.',
+		description:
+			'List certificates with status and end date. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'certificates.create': {
 		method: 'POST',
@@ -296,8 +307,10 @@ export const routes = {
 			'page',
 			'per_page',
 		],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the certificate products you can order.',
+		description:
+			'List the certificate products you can order. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'certificatePackages.get': {
 		method: 'GET',
@@ -359,8 +372,10 @@ export const routes = {
 			'per_page',
 			'sharing_id',
 		],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List your domains with their end dates and nameservers.',
+		description:
+			'List your domains with their end dates and nameservers. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'domains.register': {
 		method: 'POST',
@@ -370,7 +385,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Buy a domain name. This is not free: Gandi charges the prepaid account. Set dry_run to true first to only check the order.',
+			'Buy a domain name. This is not free: Gandi charges the prepaid account. Set dry_run to true first to only check the order. A premium name costs more: read the price in domains.checkAvailability before. mailbox_optin adds two mailboxes, free for the first year only.',
 	},
 	'domains.get': {
 		method: 'GET',
@@ -450,8 +465,10 @@ export const routes = {
 		method: 'GET',
 		path: '/domain/domains/{domain}/dnskeys',
 		query: ['page', 'per_page'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the DNSSEC keys that the registry has for a domain.',
+		description:
+			'List the DNSSEC keys that the registry has for a domain. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'dnssecKeys.create': {
 		method: 'POST',
@@ -480,9 +497,10 @@ export const routes = {
 		method: 'GET',
 		path: '/domain/domains/{domain}/hosts',
 		query: ['page', 'per_page'],
+		counted: true,
 		riskLevel: 'read',
 		description:
-			'List the glue records of a domain: nameservers under the domain itself with their IP addresses.',
+			'List the glue records of a domain: nameservers under the domain itself with their IP addresses. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'glueRecords.create': {
 		method: 'POST',
@@ -526,7 +544,7 @@ export const routes = {
 		path: '/domain/domains/{domain}/livedns',
 		riskLevel: 'destructive',
 		description:
-			"Move a domain to Gandi's LiveDNS nameservers. Records at another DNS provider no longer count. From classic Gandi DNS the records are copied.",
+			"Move a domain to Gandi's LiveDNS nameservers. Records at another DNS provider no longer count. From classic Gandi DNS the records are copied. Remove old DNSSEC keys at the registry first (dnssecKeys.list), or the domain stops working.",
 	},
 	'livednsDnssec.getStatus': {
 		method: 'GET',
@@ -561,7 +579,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Change the nameservers of a domain. The list replaces the old one. The site and email of the domain stop if the new servers don't have its records.",
+			"Change the nameservers of a domain. The list replaces the old one. The site and email of the domain stop if the new servers don't have its records. Remove old DNSSEC keys at the registry first (dnssecKeys.list): with a key that does not fit the new servers the domain stops working.",
 	},
 	'domains.getRenewal': {
 		method: 'GET',
@@ -641,8 +659,10 @@ export const routes = {
 		method: 'GET',
 		path: '/domain/domains/{domain}/webredirs',
 		query: ['page', 'per_page'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the web redirects of a domain.',
+		description:
+			'List the web redirects of a domain. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'webRedirects.create': {
 		method: 'POST',
@@ -715,8 +735,10 @@ export const routes = {
 		method: 'GET',
 		path: '/domain/tlds',
 		query: ['category', 'page', 'per_page'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the domain endings Gandi sells.',
+		description:
+			'List the domain endings Gandi sells. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'tlds.get': {
 		method: 'GET',
@@ -733,7 +755,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Move a domain to Gandi. This is not free: Gandi charges the prepaid account. Set dry_run to true first to only check the order.',
+			'Move a domain to Gandi. This is not free: Gandi charges the prepaid account. Set dry_run to true first to only check the order. mailbox_optin adds two mailboxes, free for the first year only.',
 	},
 	'domainTransfers.get': {
 		method: 'GET',
@@ -786,7 +808,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Start to give a domain to another owner. This is not always free, and both owners get emails. A domain of a Website Pack leaves that pack.',
+			'Start to give a domain to another owner. This is not always free, and both owners get emails. A domain of a Website Pack leaves that pack. In the first two months the pack is split and the domain is made unavailable.',
 	},
 	'domainOwner.resendApproval': {
 		method: 'POST',
@@ -800,8 +822,10 @@ export const routes = {
 		method: 'GET',
 		path: '/linkedzone/domains',
 		query: ['sharing_id', 'page', 'per_page', 'name', 'zone_id'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the domains that share a linked zone.',
+		description:
+			'List the domains that share a linked zone. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'linkedZones.getDomain': {
 		method: 'GET',
@@ -821,8 +845,10 @@ export const routes = {
 		method: 'GET',
 		path: '/linkedzone/tasks',
 		query: ['page', 'per_page'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the jobs that put linked zones live or take them down.',
+		description:
+			'List the jobs that put linked zones live or take them down. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'linkedZones.getTask': {
 		method: 'GET',
@@ -834,9 +860,10 @@ export const routes = {
 		method: 'GET',
 		path: '/linkedzone/zones',
 		query: ['sharing_id', 'page', 'per_page'],
+		counted: true,
 		riskLevel: 'read',
 		description:
-			'List the linked zones: one set of DNS records for many domains.',
+			'List the linked zones: one set of DNS records for many domains. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'linkedZones.create': {
 		method: 'POST',
@@ -888,9 +915,10 @@ export const routes = {
 		method: 'GET',
 		path: '/livedns/domains',
 		query: ['page', 'per_page', 'sharing_id'],
+		counted: true,
 		riskLevel: 'read',
 		description:
-			'List the domains with a zone at LiveDNS. Without sharing_id only those of your own organization come back.',
+			'List the domains with a zone at LiveDNS. Without sharing_id only those of your own organization come back. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'dnsZones.create': {
 		method: 'POST',
@@ -918,8 +946,10 @@ export const routes = {
 		method: 'GET',
 		path: '/livedns/domains/{fqdn}/records',
 		query: ['page', 'per_page', 'rrset_type', 'sort_by'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the DNS records of a domain.',
+		description:
+			'List the DNS records of a domain. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'dnsRecords.create': {
 		method: 'POST',
@@ -935,7 +965,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace every DNS record of a domain. Records you leave out are gone, and with them the site or email that used them.',
+			'Replace every DNS record of a domain. Records you leave out are gone, and with them the site or email that used them. Read every page of dnsRecords.list first: a record you have not seen is a record you delete.',
 	},
 	'dnsRecords.deleteAll': {
 		method: 'DELETE',
@@ -1102,8 +1132,10 @@ export const routes = {
 		method: 'GET',
 		path: '/livedns/domains/{fqdn}/snapshots',
 		query: ['page', 'per_page', 'automatic', 'sort_by'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the saved copies of a zone.',
+		description:
+			'List the saved copies of a zone. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'dnsSnapshots.create': {
 		method: 'POST',
@@ -1140,7 +1172,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Add values to a DNS record to prove to another service that you own the domain.',
+			'Add values to a TXT or CNAME record to prove to another service that you own the domain.',
 	},
 	'tsigKeys.list': {
 		method: 'GET',
@@ -1156,7 +1188,7 @@ export const routes = {
 		query: ['sharing_id'],
 		riskLevel: 'write',
 		description:
-			'Create a TSIG key that a secondary DNS server signs with. Gandi makes the secret.',
+			'Create a TSIG key that a secondary DNS server signs with. Gandi makes the secret. The reply hides the secret. GET /livedns/axfr/tsig/{id} of the Gandi API itself has it.',
 	},
 	'tsigKeys.get': {
 		method: 'GET',
@@ -1182,8 +1214,10 @@ export const routes = {
 		method: 'GET',
 		path: '/mailbox/domains',
 		query: ['page', 'per_page'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the domains you can use for mailboxes.',
+		description:
+			'List the domains you can use for mailboxes. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'mailDomains.get': {
 		method: 'GET',
@@ -1204,8 +1238,10 @@ export const routes = {
 		method: 'GET',
 		path: '/mailbox/forwards',
 		query: ['search', 'sort_by', 'sharing_id', 'page', 'per_page'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the forwarding addresses.',
+		description:
+			'List the forwarding addresses. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'mailForwards.create': {
 		method: 'POST',
@@ -1243,8 +1279,10 @@ export const routes = {
 			'page',
 			'per_page',
 		],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the mailboxes with size used and end date.',
+		description:
+			'List the mailboxes with size used and end date. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'mailboxes.create': {
 		method: 'POST',
@@ -1253,7 +1291,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create a mailbox. It needs a free slot: see mailSlots.getUsage. The person needs the password you set here.',
+			'Create a mailbox. It needs a free slot: see mailSlots.getUsage. The person needs the password you set here. For a domain on LiveDNS Gandi adds its mail records to the live zone by itself, MX records too, so email that another provider receives now can go to Gandi. See mailDomains.get first. The alias * catches every address of the domain that nobody else has.',
 	},
 	'mailboxes.get': {
 		method: 'GET',
@@ -1269,7 +1307,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Change a mailbox: size, password, aliases, spam filter, automatic renewal or auto-reply. An auto-reply answers everybody who writes.',
+			'Change a mailbox: size, password, aliases, spam filter, automatic renewal or auto-reply. An auto-reply answers everybody who writes. The alias * catches every address of the domain that nobody else has.',
 	},
 	'mailboxes.delete': {
 		method: 'DELETE',
@@ -1295,8 +1333,10 @@ export const routes = {
 		method: 'GET',
 		path: '/mailbox/products',
 		query: ['sharing_id'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the mailbox products you can buy.',
+		description:
+			'List the mailbox products you can buy. total says how many there are.',
 	},
 	'mailSlots.buy': {
 		method: 'POST',
@@ -1329,8 +1369,10 @@ export const routes = {
 			'page',
 			'per_page',
 		],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the mailbox slots you have bought.',
+		description:
+			'List the mailbox slots you have bought. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'mailSlots.get': {
 		method: 'GET',
@@ -1387,8 +1429,10 @@ export const routes = {
 		method: 'GET',
 		path: '/organization/organizations/{org_id}/customers',
 		query: ['permission', 'name', 'sort_by', 'page', 'per_page'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the customers of a reseller organization.',
+		description:
+			'List the customers of a reseller organization. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'customers.create': {
 		method: 'POST',
@@ -1441,9 +1485,10 @@ export const routes = {
 			'page',
 			'per_page',
 		],
+		counted: true,
 		riskLevel: 'read',
 		description:
-			'List the applications you can install on web hosting, such as WordPress.',
+			'List the applications you can install on web hosting, such as WordPress. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'hostingApps.get': {
 		method: 'GET',
@@ -1464,8 +1509,10 @@ export const routes = {
 			'page',
 			'per_page',
 		],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the web hosting instances.',
+		description:
+			'List the web hosting instances. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'hosting.create': {
 		method: 'POST',
@@ -1489,7 +1536,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a web hosting instance. Another size, a booster or more storage costs money.',
+			'Change a web hosting instance. Another size, a booster or more storage costs money, and storage can only grow.',
 	},
 	'hosting.delete': {
 		method: 'DELETE',
@@ -1504,7 +1551,6 @@ export const routes = {
 		method: 'POST',
 		path: '/simplehosting/instances/{instance_id}/action',
 		body: 'json',
-		empty: true,
 		riskLevel: 'destructive',
 		description:
 			'Restart an instance, open its emergency console or reset the database password. Sites that use the old database password stop.',
@@ -1520,8 +1566,10 @@ export const routes = {
 		method: 'GET',
 		path: '/simplehosting/instances/{instance_id}/vhosts',
 		query: ['fqdn', 'sort_by', 'status', 'page', 'per_page'],
+		counted: true,
 		riskLevel: 'read',
-		description: 'List the sites of a web hosting instance.',
+		description:
+			'List the sites of a web hosting instance. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'hostingSites.create': {
 		method: 'POST',
@@ -1564,9 +1612,10 @@ export const routes = {
 		method: 'GET',
 		path: '/template/templates',
 		query: ['page', 'per_page'],
+		counted: true,
 		riskLevel: 'read',
 		description:
-			'List the templates: sets of DNS records, nameservers, mailboxes and redirects for a domain.',
+			'List the templates: sets of DNS records, nameservers, mailboxes and redirects for a domain. This is one page: total says how many there are, and page gets the next ones.',
 	},
 	'domainTemplates.create': {
 		method: 'POST',
@@ -1588,7 +1637,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Apply a template to a domain. It can replace the DNS records, nameservers and redirects of the domain.',
+			'Apply a template to a domain. It can replace the DNS records, nameservers and redirects of the domain. object_id is the id of the domain from domains.list, not its name.',
 	},
 	'domainTemplates.update': {
 		method: 'PATCH',

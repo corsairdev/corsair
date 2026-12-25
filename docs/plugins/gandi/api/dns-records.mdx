@@ -13,16 +13,16 @@ Part of the [Gandi API reference](/plugins/gandi/api), which lists every operati
 
 `dnsRecords.addVerification`
 
-Add values to a DNS record to prove to another service that you own the domain.
+Add values to a TXT or CNAME record to prove to another service that you own the domain.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.gandi.api.dnsRecords.addVerification({
 	fqdn: 'example.com',
-	rrset_name: 'www',
+	rrset_name: '@',
 	rrset_type: 'TXT',
-	rrset_values: ['"b7cebcf661243ff8f6bf5a29c7f97ba00847edaf6e48a3eac90213ac4ee0c9c9"'],
+	rrset_values: ['shop-verification=1a2b3c'],
 });
 ```
 
@@ -32,7 +32,7 @@ await corsair.gandi.api.dnsRecords.addVerification({
 |------|------|----------|-------------|
 | `fqdn` | `string \| number` | Yes | Domain name. |
 | `rrset_name` | `string \| number` | Yes | The name of the validation record (e.g., _acme-challenge) |
-| `rrset_type` | `A \| AAAA \| ALIAS \| CAA \| CDS \| CNAME \| DNAME \| DS \| HTTPS \| KEY \| LOC \| MX \| NAPTR \| NS \| OPENPGPKEY \| PTR \| RP \| SOA \| SPF \| SRV \| SSHFP \| SVCB \| TLSA \| TXT \| WKS` | Yes | The type of the validation record |
+| `rrset_type` | `TXT \| CNAME` | Yes | The type of the validation record |
 | `rrset_values` | `string[]` | Yes | List of values to add to the record. |
 
 
@@ -330,7 +330,7 @@ await corsair.gandi.api.dnsRecords.get({ fqdn: 'example.com', rrset_name: 'www',
 
 `dnsRecords.list`
 
-List the DNS records of a domain.
+List the DNS records of a domain. This is one page: total says how many there are, and page gets the next ones.
 
 **Risk:** `read`
 
@@ -350,10 +350,15 @@ await corsair.gandi.api.dnsRecords.list({ fqdn: 'example.com' });
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| null` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -366,6 +371,7 @@ await corsair.gandi.api.dnsRecords.list({ fqdn: 'example.com' });
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -474,7 +480,7 @@ await corsair.gandi.api.dnsRecords.replace({
 
 `dnsRecords.replaceAll`
 
-Replace every DNS record of a domain. Records you leave out are gone, and with them the site or email that used them.
+Replace every DNS record of a domain. Records you leave out are gone, and with them the site or email that used them. Read every page of dnsRecords.list first: a record you have not seen is a record you delete.
 
 **Risk:** `destructive`
 
