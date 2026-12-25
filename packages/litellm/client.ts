@@ -77,13 +77,18 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 	],
 ];
 
+/** The server answers 401 for a missing right as well. The key is good then, and connecting again would not help. */
+const RIGHTS =
+	/Only proxy admin|not allowed to call this route|Your role=|Enterprise/i;
+
 // The body of a failed reply can be anything: {error: {message}}, {detail: "..."}, {detail: {error}} or a list of fields.
-function problem(_status: number, body: unknown): Problem {
+function problem(status: number, body: unknown): Problem {
 	const { error, detail } = Object(body);
 	const said = [Object(error).message, Object(detail).error, detail].find(
 		(value) => typeof value === 'string',
 	);
 	return {
+		...(status === 401 && RIGHTS.test(said ?? '') && { status: 403 }),
 		text: SAYS.find(([says]) => says.test(said ?? ''))?.[1],
 		fields: (Array.isArray(detail) ? detail : [])
 			.map((issue) => Object(issue).loc)
@@ -95,9 +100,10 @@ function problem(_status: number, body: unknown): Problem {
 }
 
 const HIDDEN = '[hidden]';
+const EXAMPLE = 'sk-made-up-value-0123456789abcdef';
 const HASH = /^[a-f0-9]{64}$/;
 const SECRET =
-	/(secret|password|passwd|api_?key|token|credentials?|authorization)$/i;
+	/(secret|password|passwd|_key|apikey|token|credentials?|authorization|webhook(_url)?|redis_url|database_url|connection_string|dsn)$/i;
 // Callback settings hold the keys of logging services.
 const SEALED =
 	/^(logging|callback_vars|callback_settings|credential_values|config|extra_headers|headers|environment_variables)$/;
@@ -157,6 +163,17 @@ const LOG = [
 	'status',
 ];
 
+/** Leaves logins, keys and the path of an address out of a text such as an error message. */
+const plain = (value: string) =>
+	value
+		.replace(/(:\/\/)\S*@/g, `$1${HIDDEN}@`)
+		.replace(
+			/([?&][\w-]*(?:key|secret|token|password|sig|auth)[\w-]*=)[^&\s"']+/gi,
+			`$1${HIDDEN}`,
+		)
+		.replace(/\b(Bearer\s+)\S+/gi, `$1${HIDDEN}`)
+		.replace(/\bsk-(?!\.\.\.)[\w-]{8,}/g, HIDDEN);
+
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
 function pick(value: unknown, names: readonly string[]) {
@@ -170,10 +187,9 @@ function pick(value: unknown, names: readonly string[]) {
 function clean(value: unknown, name = ''): unknown {
 	if (Array.isArray(value)) return value.map((item) => clean(item, name));
 	if (typeof value === 'string') {
-		const secret =
-			/^sk-(?!\.\.\.)\S{8,}$/.test(value) ||
-			(SECRET.test(name) && !HASH.test(value));
-		return value && secret ? HIDDEN : value;
+		return value && SECRET.test(name) && !HASH.test(value)
+			? HIDDEN
+			: plain(value);
 	}
 	if (typeof value !== 'object' || value === null) return value;
 	if (SEALED.test(name))
@@ -208,6 +224,8 @@ function show(id: Id, reply: unknown): unknown {
 			);
 		case 'models.create':
 		case 'models.update':
+		case 'models.block':
+		case 'models.unblock':
 			// The server gives the saved form back, with every setting encrypted.
 			return pick(reply, [
 				'model_id',
@@ -232,8 +250,24 @@ function show(id: Id, reply: unknown): unknown {
 	return clean(reply);
 }
 
+const UUID = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const NO_TEAM =
+	'all-team-models is for the key of a team. LiteLLM lets a key without a team use every model then, so nothing was saved. Give team_id as well, or name the models.';
+/** Reads one deployment by its id, before it is deleted. */
+const DEPLOYMENT: Route = {
+	method: 'GET',
+	path: '/v2/model/info',
+	query: ['modelId'],
+	riskLevel: 'read',
+	description: '',
+};
+
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, key } = JSON.parse(resolved);
+	if (args.key === EXAMPLE)
+		throw new Error(
+			'This is the value from the example in the docs, which everybody can read. Take one from a random generator.',
+		);
 	if (JSON.stringify(args).includes(HIDDEN))
 		throw new Error(
 			`${HIDDEN} stands for a value this plugin does not show, so it cannot be saved.`,
@@ -265,9 +299,77 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		);
 		if (found) throw new Error(words);
 	};
+	/** Refuses a new limit when others can have the same budget: the server would change it for all of them. */
+	// The record has passed no schema yet.
+	const own = (record: unknown, use: string) => {
+		const { litellm_budget_table: table, budget_id = Object(table).budget_id } =
+			Object(record);
+		// The server numbers a budget it makes for one record. One with a name was made to be shared.
+		if (budget_id && !UUID.test(budget_id))
+			throw new Error(
+				`This one uses the budget ${budget_id}, which others can have too, so nothing was changed. Change it for everybody with budgets.update${use}.`,
+			);
+	};
+	const everything = (models: unknown) =>
+		Array.isArray(models) && models.includes('all-team-models');
 	switch (id) {
+		case 'keys.update':
+			if (
+				everything(args.models) &&
+				!Object(Object(await call('keys.get', { key: args.key })).info).team_id
+			)
+				throw new Error(NO_TEAM);
+			break;
+		case 'customers.update': {
+			if (args.max_budget === undefined) break;
+			const customer = Object(
+				await call('customers.get', { end_user_id: args.user_id }),
+			);
+			if (customer.user_id !== args.user_id)
+				throw new Error(
+					'The customer could not be read, so nothing was changed.',
+				);
+			own(customer, ', or give this customer another budget_id');
+			break;
+		}
+		case 'tags.update': {
+			if (args.max_budget === undefined && args.budget_duration === undefined)
+				break;
+			const tag = Object(await call('tags.get', { names: [args.name] }))[
+				String(args.name)
+			];
+			if (!tag)
+				throw new Error('The tag could not be read, so nothing was changed.');
+			own(tag, '');
+			break;
+		}
+		case 'models.delete': {
+			const { data } = Object(
+				await run(id, DEPLOYMENT, target, { modelId: args.id }, problem),
+			);
+			if (!Array.isArray(data))
+				throw new Error(
+					'The deployment could not be read, so nothing was deleted.',
+				);
+			const info = Object(Object(data[0]).model_info);
+			if (!info.team_id) break;
+			const { team_info } = Object(
+				await call('teams.get', { team_id: info.team_id }),
+			);
+			const { models } = Object(team_info);
+			if (
+				!Array.isArray(models) ||
+				(models.length > 0 &&
+					models.every((name) => name === info.team_public_model_name))
+			)
+				throw new Error(
+					'This is the only model of a team. Without it the list of the team is empty, and LiteLLM reads that as every model. Nothing was deleted. Give the team another model first with teams.addModels, or block it.',
+				);
+			break;
+		}
 		case 'keys.create':
 		case 'keys.createServiceAccount':
+			if (everything(args.models) && !args.team_id) throw new Error(NO_TEAM);
 			// The server answers as if it had made the key, but changes nothing.
 			await unused(
 				'keys.get',
@@ -318,7 +420,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		}
 		case 'guardrails.test':
 			return call(id, args).then(
-				(reply) => ({ blocked: false, text: Object(reply).response_text }),
+				(reply) => {
+					const { response_text: text } = Object(reply);
+					return typeof text === 'string' ? { blocked: false, text } : reply;
+				},
 				(error) => {
 					if (error instanceof ApiError && error.message.includes(BLOCKED))
 						return { blocked: true };
@@ -348,7 +453,18 @@ function prepare(id: Id, args: Loose): Loose {
 			};
 		case 'keys.create':
 		case 'keys.createServiceAccount':
-			return { ...args, send_invite_email: false };
+			// Without a type the key of a proxy admin would control the whole proxy.
+			return { ...args, key_type: 'llm_api', send_invite_email: false };
+		case 'spend.getDaily':
+		case 'spend.getDailyByTeam':
+		case 'spend.getDailyByCustomer':
+		case 'spend.getDailyByTag':
+			return { ...args, page_size: args.page_size ?? 1000 };
+		case 'prompts.getVersion':
+			return {
+				prompt_id: `${args.prompt_id}.v${args.version}`,
+				environment: args.environment,
+			};
 		case 'users.create':
 			// Without this the server makes a key that nobody would see.
 			return { ...args, auto_create_key: false, send_invite_email: false };
@@ -382,7 +498,7 @@ function prepare(id: Id, args: Loose): Loose {
 		}
 		case 'prompts.create':
 		case 'prompts.update': {
-			const { prompt_id, dotprompt_content } = args;
+			const { prompt_id, environment, dotprompt_content } = args;
 			return {
 				prompt_id,
 				litellm_params: {
@@ -390,7 +506,7 @@ function prepare(id: Id, args: Loose): Loose {
 					prompt_integration: 'dotprompt',
 					dotprompt_content,
 				},
-				prompt_info: { prompt_type: 'db' },
+				prompt_info: { prompt_type: 'db', environment },
 			};
 		}
 	}

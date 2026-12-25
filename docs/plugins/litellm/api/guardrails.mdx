@@ -41,8 +41,10 @@ await corsair.litellm.api.guardrails.createFilter({
 
 ```text
 {
-  pattern_type: prebuilt,
-  pattern_name: string,
+  pattern_type: prebuilt | regex,
+  pattern_name?: string,
+  pattern?: string,
+  name?: string,
   action: BLOCK | MASK
 }[]
 ```
@@ -68,7 +70,7 @@ await corsair.litellm.api.guardrails.createFilter({
 |------|------|----------|-------------|
 | `guardrail_name` | `string \| number \| null` | No | — |
 | `litellm_params` | `object \| null` | No | — |
-| `guardrail_id` | `string \| number \| null` | No | — |
+| `guardrail_id` | `string \| number` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="litellm_params full type">
@@ -123,7 +125,7 @@ await corsair.litellm.api.guardrails.delete({ guardrail_id: '3e16a65b-3e1e-4b55-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string` | Yes | — |
 
 
 
@@ -166,7 +168,12 @@ await corsair.litellm.api.guardrails.get({ guardrail_id: '3e16a65b-3e1e-4b55-a4d
 
 ```text
 {
-  patterns?: JsonValue[] | null,
+  patterns?: {
+    pattern_type?: string | number | null,
+    pattern?: string | number | null,
+    name?: string | number | null,
+    action?: string | number | null
+  }[] | null,
   blocked_words?: {
     keyword?: string | number | null,
     action?: string | number | null
@@ -292,7 +299,12 @@ await corsair.litellm.api.guardrails.list({});
     }[] | null,
     default_on?: boolean | number | string | null,
     fail_on_error?: boolean | number | string | null,
-    patterns?: JsonValue[] | null,
+    patterns?: {
+      pattern_type?: string | number | null,
+      pattern?: string | number | null,
+      name?: string | number | null,
+      action?: string | number | null
+    }[] | null,
     unreachable_fallback?: string | number | null,
     mode?: JsonValue | null,
     guardrail?: string | number | null,
@@ -312,7 +324,7 @@ await corsair.litellm.api.guardrails.list({});
 
 `guardrails.setFilterRules`
 
-Replaces what a guardrail from guardrails.createFilter looks for. Another kind of guardrail is refused.
+Replaces what a guardrail from guardrails.createFilter looks for, also patterns that were made in the web page. Another kind of guardrail is refused.
 
 **Risk:** `destructive`
 
@@ -337,8 +349,10 @@ await corsair.litellm.api.guardrails.setFilterRules({
 
 ```text
 {
-  pattern_type: prebuilt,
-  pattern_name: string,
+  pattern_type: prebuilt | regex,
+  pattern_name?: string,
+  pattern?: string,
+  name?: string,
   action: BLOCK | MASK
 }[]
 ```
@@ -362,7 +376,7 @@ await corsair.litellm.api.guardrails.setFilterRules({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `guardrail_id` | `string \| number \| null` | No | — |
+| `guardrail_id` | `string \| number` | Yes | — |
 | `guardrail_name` | `string \| number \| null` | No | — |
 | `litellm_params` | `object \| null` | No | — |
 | `guardrail_info` | `JsonValue \| null` | No | — |
@@ -376,7 +390,12 @@ await corsair.litellm.api.guardrails.setFilterRules({
 ```text
 {
   mode?: JsonValue | null,
-  patterns?: JsonValue[] | null,
+  patterns?: {
+    name?: string | number | null,
+    action?: string | number | null,
+    pattern?: string | number | null,
+    pattern_type?: string | number | null
+  }[] | null,
   guardrail?: string | number | null,
   default_on?: boolean | number | string | null,
   blocked_words?: {
@@ -401,7 +420,7 @@ await corsair.litellm.api.guardrails.setFilterRules({
 
 Runs a guardrail on a text and tells whether it blocks it or what it leaves. The text goes to the service behind the guardrail, which can charge for it.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.litellm.api.guardrails.test({ guardrail_name: 'no-mail-addresses', text: 'Write to kim@example.org' });
@@ -421,7 +440,7 @@ await corsair.litellm.api.guardrails.test({ guardrail_name: 'no-mail-addresses',
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `blocked` | `boolean \| number \| string \| null` | No | — |
+| `blocked` | `boolean \| number \| string` | Yes | — |
 | `text` | `string \| number \| null` | No | — |
 
 
@@ -455,7 +474,7 @@ await corsair.litellm.api.guardrails.update({ guardrail_id: '3e16a65b-3e1e-4b55-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `guardrail_id` | `string \| number \| null` | No | — |
+| `guardrail_id` | `string \| number` | Yes | — |
 | `guardrail_name` | `string \| number \| null` | No | — |
 | `litellm_params` | `object \| null` | No | — |
 | `guardrail_info` | `JsonValue \| null` | No | — |
@@ -469,7 +488,12 @@ await corsair.litellm.api.guardrails.update({ guardrail_id: '3e16a65b-3e1e-4b55-
 ```text
 {
   mode?: JsonValue | null,
-  patterns?: JsonValue[] | null,
+  patterns?: {
+    name?: string | number | null,
+    action?: string | number | null,
+    pattern?: string | number | null,
+    pattern_type?: string | number | null
+  }[] | null,
   guardrail?: string | number | null,
   default_on?: boolean | number | string | null,
   blocked_words?: {

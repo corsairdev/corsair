@@ -34,7 +34,7 @@ await corsair.litellm.api.keys.block({ key: 'e91a01e114c4ba7507581d76b356de62a55
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `key_id` | `string \| number \| null` | No | — |
-| `token` | `string \| number \| null` | No | — |
+| `token` | `string \| number` | Yes | — |
 | `key_name` | `string \| number \| null` | No | — |
 | `key_alias` | `string \| number \| null` | No | — |
 | `spend` | `number \| string \| null` | No | — |
@@ -51,7 +51,7 @@ await corsair.litellm.api.keys.block({ key: 'e91a01e114c4ba7507581d76b356de62a55
 | `budget_duration` | `string \| number \| null` | No | — |
 | `budget_reset_at` | `string \| number \| null` | No | — |
 | `allowed_cache_controls` | `JsonValue[] \| null` | No | — |
-| `allowed_routes` | `JsonValue[] \| null` | No | — |
+| `allowed_routes` | `(string \| number)[] \| null` | No | — |
 | `allowed_ips` | `JsonValue[] \| null` | No | — |
 | `key_type` | `string \| number \| null` | No | — |
 | `permissions` | `Record<string, JsonValue> \| null` | No | — |
@@ -78,7 +78,7 @@ await corsair.litellm.api.keys.block({ key: 'e91a01e114c4ba7507581d76b356de62a55
 
 `keys.create`
 
-Makes a virtual key from a value you choose. Whoever has it can spend money through the proxy, up to its budget.
+Makes a virtual key from a value you choose. Whoever has it can call models and spend money through the proxy, up to its budget. It cannot manage the proxy, not even when it belongs to a proxy admin.
 
 **Risk:** `destructive`
 
@@ -96,16 +96,16 @@ await corsair.litellm.api.keys.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `key` | `string` | Yes | The value of the new key, which you choose: sk- and at least 24 random letters and digits. Keep it, because no reply shows it again |
+| `key` | `string` | Yes | The value of the new key: sk- and at least 24 letters and digits from a random generator, not made up. Keep it, because no reply shows it again |
 | `key_alias` | `string` | Yes | Name, which no other key has |
-| `models` | `string[]` | Yes | Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team |
-| `max_budget` | `number \| null` | Yes | Most the key can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all |
+| `models` | `string[]` | Yes | Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team, which only a key of a team can have |
+| `max_budget` | `number \| null` | Yes | Most the key can spend, in US dollars, until the budget starts again. null means no limit, unless the config of the server has one for this. 0 stops all spending |
 | `budget_duration` | `string` | No | How often the budget starts again. Left out, it never does (24h, 7d or 1mo) |
 | `rpm_limit` | `number \| null` | No | Requests a minute. null means no limit, 0 means none are let through |
 | `tpm_limit` | `number \| null` | No | Tokens a minute. null means no limit, 0 means none are let through |
 | `duration` | `string \| null` | Yes | How long the key works. null means until someone deletes it (24h, 7d or 1mo) |
 | `max_parallel_requests` | `number \| null` | No | Requests at the same time. null means no limit |
-| `metadata` | `Record<string, JsonValue>` | No | Your own notes as names with values. No secrets, because the members can read them |
+| `metadata` | `Record<string, string \| number>` | No | Your own notes as names with texts or numbers. No secrets, because the members can read them. Names LiteLLM reads as settings, such as guardrails, tags or logging, are refused |
 | `user_id` | `string` | No | User the key belongs to, from users.list |
 | `team_id` | `string` | No | Team the key belongs to, from teams.list. The limits of the team count too |
 
@@ -131,7 +131,7 @@ await corsair.litellm.api.keys.create({
 | `budget_fallbacks` | `Record<string, JsonValue> \| null` | No | — |
 | `aliases` | `Record<string, JsonValue> \| null` | No | — |
 | `key` | `string \| number \| null` | No | — |
-| `allowed_routes` | `JsonValue[] \| null` | No | — |
+| `allowed_routes` | `(string \| number)[] \| null` | No | — |
 | `allowed_ips` | `JsonValue[] \| null` | No | — |
 | `router_settings` | `JsonValue \| null` | No | — |
 | `access_group_ids` | `JsonValue[] \| null` | No | — |
@@ -139,7 +139,7 @@ await corsair.litellm.api.keys.create({
 | `key_type` | `string \| number \| null` | No | — |
 | `expires` | `string \| number \| null` | No | — |
 | `token_id` | `string \| number \| null` | No | — |
-| `token` | `string \| number \| null` | No | — |
+| `token` | `string \| number` | Yes | — |
 | `created_by` | `string \| number \| null` | No | — |
 | `updated_by` | `string \| number \| null` | No | — |
 | `created_at` | `string \| number \| null` | No | — |
@@ -153,7 +153,7 @@ await corsair.litellm.api.keys.create({
 
 `keys.createServiceAccount`
 
-Makes a virtual key for a team that belongs to no person, from a value you choose. It keeps working when people leave.
+Makes a virtual key for a team that belongs to no person, from a value you choose. It can call models and nothing else, and keeps working when people leave.
 
 **Risk:** `destructive`
 
@@ -173,16 +173,16 @@ await corsair.litellm.api.keys.createServiceAccount({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `team_id` | `string` | Yes | Team the key belongs to, from teams.list |
-| `key` | `string` | Yes | The value of the new key, which you choose: sk- and at least 24 random letters and digits. Keep it, because no reply shows it again |
+| `key` | `string` | Yes | The value of the new key: sk- and at least 24 letters and digits from a random generator, not made up. Keep it, because no reply shows it again |
 | `key_alias` | `string` | Yes | Name, which no other key has |
-| `models` | `string[]` | Yes | Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team |
-| `max_budget` | `number \| null` | Yes | Most the key can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all |
+| `models` | `string[]` | Yes | Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team, which only a key of a team can have |
+| `max_budget` | `number \| null` | Yes | Most the key can spend, in US dollars, until the budget starts again. null means no limit, unless the config of the server has one for this. 0 stops all spending |
 | `budget_duration` | `string` | No | How often the budget starts again. Left out, it never does (24h, 7d or 1mo) |
 | `rpm_limit` | `number \| null` | No | Requests a minute. null means no limit, 0 means none are let through |
 | `tpm_limit` | `number \| null` | No | Tokens a minute. null means no limit, 0 means none are let through |
 | `duration` | `string \| null` | Yes | How long the key works. null means until someone deletes it (24h, 7d or 1mo) |
 | `max_parallel_requests` | `number \| null` | No | Requests at the same time. null means no limit |
-| `metadata` | `Record<string, JsonValue>` | No | Your own notes as names with values. No secrets, because the members can read them |
+| `metadata` | `Record<string, string \| number>` | No | Your own notes as names with texts or numbers. No secrets, because the members can read them. Names LiteLLM reads as settings, such as guardrails, tags or logging, are refused |
 
 
 
@@ -202,14 +202,14 @@ await corsair.litellm.api.keys.createServiceAccount({
 | `budget_fallbacks` | `Record<string, JsonValue> \| null` | No | — |
 | `aliases` | `Record<string, JsonValue> \| null` | No | — |
 | `key` | `string \| number \| null` | No | — |
-| `allowed_routes` | `JsonValue[] \| null` | No | — |
+| `allowed_routes` | `(string \| number)[] \| null` | No | — |
 | `allowed_ips` | `JsonValue[] \| null` | No | — |
 | `router_settings` | `JsonValue \| null` | No | — |
 | `access_group_ids` | `JsonValue[] \| null` | No | — |
 | `key_name` | `string \| number \| null` | No | — |
 | `key_type` | `string \| number \| null` | No | — |
 | `token_id` | `string \| number \| null` | No | — |
-| `token` | `string \| number \| null` | No | — |
+| `token` | `string \| number` | Yes | — |
 | `created_by` | `string \| number \| null` | No | — |
 | `updated_by` | `string \| number \| null` | No | — |
 | `created_at` | `string \| number \| null` | No | — |
@@ -303,7 +303,7 @@ await corsair.litellm.api.keys.get({ key: 'e91a01e114c4ba7507581d76b356de62a55c6
   budget_duration?: string | number | null,
   budget_reset_at?: string | number | null,
   allowed_cache_controls?: JsonValue[] | null,
-  allowed_routes?: JsonValue[] | null,
+  allowed_routes?: (string | number)[] | null,
   allowed_ips?: JsonValue[] | null,
   key_type?: string | number | null,
   access_group_ids?: JsonValue[] | null,
@@ -385,7 +385,7 @@ await corsair.litellm.api.keys.list({});
   team_id?: string | number | null,
   metadata?: Record<string, JsonValue> | null,
   allowed_cache_controls?: JsonValue[] | null,
-  allowed_routes?: JsonValue[] | null,
+  allowed_routes?: (string | number)[] | null,
   allowed_ips?: JsonValue[] | null,
   key_type?: string | number | null,
   permissions?: Record<string, JsonValue> | null,
@@ -411,7 +411,8 @@ await corsair.litellm.api.keys.list({});
   budget_duration?: string | number | null,
   budget_reset_at?: string | number | null,
   blocked?: boolean | number | string | null,
-  settings_updated_at?: string | number | null
+  settings_updated_at?: string | number | null,
+  last_active?: string | number | null
 }[]
 ```
 </Accordion>
@@ -425,7 +426,7 @@ await corsair.litellm.api.keys.list({});
 
 `keys.resetSpend`
 
-Lowers what counts as spent on a virtual key, so that it can spend again. The request log stays.
+Lowers what counts as spent on a virtual key, so that it can spend again. Its budgets for a day or a week start again at 0 too. The request log stays.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -446,7 +447,7 @@ await corsair.litellm.api.keys.resetSpend({ key: 'e91a01e114c4ba7507581d76b356de
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `key_hash` | `string \| number \| null` | No | — |
+| `key_hash` | `string \| number` | Yes | — |
 | `spend` | `number \| string \| null` | No | — |
 | `previous_spend` | `number \| string \| null` | No | — |
 | `max_budget` | `number \| string \| null` | No | — |
@@ -481,7 +482,7 @@ await corsair.litellm.api.keys.unblock({ key: 'e91a01e114c4ba7507581d76b356de62a
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `key_id` | `string \| number \| null` | No | — |
-| `token` | `string \| number \| null` | No | — |
+| `token` | `string \| number` | Yes | — |
 | `key_name` | `string \| number \| null` | No | — |
 | `key_alias` | `string \| number \| null` | No | — |
 | `soft_budget_cooldown` | `boolean \| number \| string \| null` | No | — |
@@ -502,7 +503,7 @@ await corsair.litellm.api.keys.unblock({ key: 'e91a01e114c4ba7507581d76b356de62a
 | `budget_duration` | `string \| number \| null` | No | — |
 | `budget_reset_at` | `string \| number \| null` | No | — |
 | `allowed_cache_controls` | `JsonValue[] \| null` | No | — |
-| `allowed_routes` | `JsonValue[] \| null` | No | — |
+| `allowed_routes` | `(string \| number)[] \| null` | No | — |
 | `allowed_ips` | `JsonValue[] \| null` | No | — |
 | `key_type` | `string \| number \| null` | No | — |
 | `policies` | `JsonValue[] \| null` | No | — |
@@ -541,7 +542,7 @@ await corsair.litellm.api.keys.update({ key: 'e91a01e114c4ba7507581d76b356de62a5
 | `key` | `string` | Yes | Id of the key: the hash that keys.list gives as token. Never the key itself |
 | `key_alias` | `string` | No | New name, which no other key has |
 | `models` | `string[]` | No | Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team. The whole new list |
-| `max_budget` | `number \| null` | No | New limit for what the key can spend, in US dollars. null takes the limit away, 0 stops all spending |
+| `max_budget` | `number \| null` | No | New limit for what the key can spend, in US dollars. null takes the limit away. 0 stops all spending |
 | `budget_duration` | `string` | No | How often the budget starts again (24h, 7d or 1mo) |
 | `rpm_limit` | `number \| null` | No | Requests a minute. null takes the limit away, 0 lets none through |
 | `tpm_limit` | `number \| null` | No | Tokens a minute. null takes the limit away, 0 lets none through |
@@ -556,7 +557,7 @@ await corsair.litellm.api.keys.update({ key: 'e91a01e114c4ba7507581d76b356de62a5
 |------|------|----------|-------------|
 | `key` | `string \| number \| null` | No | — |
 | `key_id` | `string \| number \| null` | No | — |
-| `token` | `string \| number \| null` | No | — |
+| `token` | `string \| number` | Yes | — |
 | `key_name` | `string \| number \| null` | No | — |
 | `key_alias` | `string \| number \| null` | No | — |
 | `soft_budget_cooldown` | `boolean \| number \| string \| null` | No | — |
@@ -576,7 +577,7 @@ await corsair.litellm.api.keys.update({ key: 'e91a01e114c4ba7507581d76b356de62a5
 | `budget_duration` | `string \| number \| null` | No | — |
 | `budget_reset_at` | `string \| number \| null` | No | — |
 | `allowed_cache_controls` | `JsonValue[] \| null` | No | — |
-| `allowed_routes` | `JsonValue[] \| null` | No | — |
+| `allowed_routes` | `(string \| number)[] \| null` | No | — |
 | `allowed_ips` | `JsonValue[] \| null` | No | — |
 | `key_type` | `string \| number \| null` | No | — |
 | `policies` | `JsonValue[] \| null` | No | — |

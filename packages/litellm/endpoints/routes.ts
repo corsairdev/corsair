@@ -47,7 +47,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a stored credential. Models that use it stop working.',
+			'Deletes a stored credential. Models that use it fail, or go on with a key from the environment of the server and cost money there.',
 	},
 	'health.listChecks': {
 		method: 'GET',
@@ -69,7 +69,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a virtual key from a value you choose. Whoever has it can spend money through the proxy, up to its budget.',
+			'Makes a virtual key from a value you choose. Whoever has it can call models and spend money through the proxy, up to its budget. It cannot manage the proxy, not even when it belongs to a proxy admin.',
 	},
 	'keys.createServiceAccount': {
 		method: 'POST',
@@ -77,7 +77,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a virtual key for a team that belongs to no person, from a value you choose. It keeps working when people leave.',
+			'Makes a virtual key for a team that belongs to no person, from a value you choose. It can call models and nothing else, and keeps working when people leave.',
 	},
 	'keys.update': {
 		method: 'POST',
@@ -111,7 +111,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Lowers what counts as spent on a virtual key, so that it can spend again. The request log stays.',
+			'Lowers what counts as spent on a virtual key, so that it can spend again. Its budgets for a day or a week start again at 0 too. The request log stays.',
 	},
 	'keys.list': {
 		method: 'GET',
@@ -150,7 +150,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds a person with a role. No key is made and no mail is sent. The person signs in the way your proxy is set up.',
+			'Adds a person with a role. No key is made and no mail is sent. The person signs in the way your proxy is set up, and joins the teams its config names for new people.',
 	},
 	'users.get': {
 		method: 'GET',
@@ -172,7 +172,8 @@ export const routes = {
 		path: '/user/update',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Changes what a person may do on the proxy.',
+		description:
+			'Changes what a person may do on the proxy. The keys the person has get the new rights too: with proxy_admin, a key without limited routes controls the whole proxy.',
 	},
 	'users.list': {
 		method: 'GET',
@@ -213,7 +214,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Gives spend, tokens and requests of each day, split by model, provider and key.',
+			'Gives spend, tokens and requests of each day, split by model, provider and key. The totals in metadata are those of the page, so read on while has_more is true, or use spend.getTotal.',
 	},
 	'spend.getTotal': {
 		method: 'GET',
@@ -279,7 +280,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes teams for good, with every key that belongs to them. The people stay.',
+			'Deletes teams for good, with every key that belongs to them and the models that were added for the team alone, with their provider settings. The people stay.',
 	},
 	'teams.get': {
 		method: 'GET',
@@ -339,7 +340,8 @@ export const routes = {
 		],
 		comma: ['team_ids'],
 		riskLevel: 'read',
-		description: 'Gives spend, tokens and requests of each day, split by team.',
+		description:
+			'Gives spend, tokens and requests of each day, split by team. The totals in metadata are those of the page, so read on while has_more is true.',
 	},
 	'spend.getTeamByUser': {
 		method: 'GET',
@@ -355,7 +357,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Blocks customers. Requests your app sends for them fail. An id nobody has is added as a blocked customer.',
+			'Marks customers as blocked. LiteLLM answers their requests all the same, unless the check for blocked users is turned on in its config. To stop a customer in any case, set their budget to 0 with budgets.update. An id nobody has is added as a blocked customer.',
 	},
 	'customers.create': {
 		method: 'POST',
@@ -384,7 +386,7 @@ export const routes = {
 		path: '/customer/update',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Lets a blocked customer send requests again.',
+		description: 'Takes the mark of customers.block away.',
 	},
 	'customers.delete': {
 		method: 'POST',
@@ -419,7 +421,7 @@ export const routes = {
 		comma: ['end_user_ids', 'team_ids'],
 		riskLevel: 'read',
 		description:
-			'Gives spend, tokens and requests of each day, split by customer.',
+			'Gives spend, tokens and requests of each day, split by customer. The totals in metadata are those of the page, so read on while has_more is true.',
 	},
 	'budgets.list': {
 		method: 'GET',
@@ -523,7 +525,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a deployment. Requests for its name fail when no other deployment has it. One from the config file cannot be deleted here.',
+			'Deletes a deployment. Requests for its name fail when no other deployment has it. One from the config file cannot be deleted here. The only model of a team is refused, because LiteLLM reads an empty list as every model.',
 	},
 	'models.create': {
 		method: 'POST',
@@ -570,7 +572,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a tag with its budget. The spend that was logged stays.',
+			'Deletes a tag. Its budget and the spend that was logged stay, and requests with the tag are no longer limited by it.',
 	},
 	'spend.getDailyByTag': {
 		method: 'GET',
@@ -586,7 +588,8 @@ export const routes = {
 		],
 		comma: ['tags'],
 		riskLevel: 'read',
-		description: 'Gives spend, tokens and requests of each day, split by tag.',
+		description:
+			'Gives spend, tokens and requests of each day, split by tag. The totals in metadata are those of the page, so read on while has_more is true.',
 	},
 	'spend.estimate': {
 		method: 'POST',
@@ -630,7 +633,7 @@ export const routes = {
 		method: 'POST',
 		path: '/guardrails/apply_guardrail',
 		body: 'json',
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Runs a guardrail on a text and tells whether it blocks it or what it leaves. The text goes to the service behind the guardrail, which can charge for it.',
 	},
@@ -662,7 +665,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replaces what a guardrail from guardrails.createFilter looks for. Another kind of guardrail is refused.',
+			'Replaces what a guardrail from guardrails.createFilter looks for, also patterns that were made in the web page. Another kind of guardrail is refused.',
 	},
 	'guardrails.delete': {
 		method: 'DELETE',
@@ -691,22 +694,29 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Adds a prompt that apps can call by its id. An id that is there already is refused.',
+			'Adds a prompt to one environment. Apps can call it by its id. An id that is there already, in any environment, is refused.',
 	},
 	'prompts.list': {
 		method: 'GET',
 		path: '/prompts/list',
 		query: ['environment'],
 		riskLevel: 'read',
-		description: 'Lists the prompts, each in its newest version.',
+		description:
+			'Lists the prompts, each in its newest version in every environment it is in.',
 	},
 	'prompts.get': {
 		method: 'GET',
 		path: '/prompts/{prompt_id}',
 		query: ['environment'],
 		riskLevel: 'read',
-		description:
-			'Gives a prompt in its newest version, or an older one with .v2 after the id.',
+		description: 'Gives a prompt in its newest version in one environment.',
+	},
+	'prompts.getVersion': {
+		method: 'GET',
+		path: '/prompts/{prompt_id}',
+		query: ['environment', 'version'],
+		riskLevel: 'read',
+		description: 'Gives one version of a prompt in one environment.',
 	},
 	'prompts.update': {
 		method: 'PUT',
@@ -715,7 +725,7 @@ export const routes = {
 		repeat: ['prompt_id'],
 		riskLevel: 'destructive',
 		description:
-			'Saves a new version of a prompt. Apps that call it get the new version at once. The versions before stay.',
+			'Saves a new version of a prompt in one environment. Apps that use this environment get it at once. An app that names none gets production, or else staging, or else development. The versions before stay.',
 	},
 	'prompts.delete': {
 		method: 'DELETE',
@@ -723,14 +733,15 @@ export const routes = {
 		query: ['environment'],
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a prompt with all its versions.',
+		description:
+			'Deletes a prompt with all its versions in one environment. Apps that call it there fail, or get it from the next environment. One version alone cannot be deleted.',
 	},
 	'prompts.listVersions': {
 		method: 'GET',
 		path: '/prompts/{prompt_id}/versions',
 		query: ['environment'],
 		riskLevel: 'read',
-		description: 'Lists all versions of a prompt.',
+		description: 'Lists the versions of a prompt in one environment.',
 	},
 	'accessGroups.list': {
 		method: 'GET',

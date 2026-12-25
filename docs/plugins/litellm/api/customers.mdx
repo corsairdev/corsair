@@ -13,7 +13,7 @@ Part of the [LiteLLM API reference](/plugins/litellm/api), which lists every ope
 
 `customers.block`
 
-Blocks customers. Requests your app sends for them fail. An id nobody has is added as a blocked customer.
+Marks customers as blocked. LiteLLM answers their requests all the same, unless the check for blocked users is turned on in its config. To stop a customer in any case, set their budget to 0 with budgets.update. An id nobody has is added as a blocked customer.
 
 **Risk:** `destructive`
 
@@ -44,7 +44,6 @@ await corsair.litellm.api.customers.block({
 {
   user_id?: string | number | null,
   blocked?: boolean | number | string | null,
-  alias?: string | number | null,
   spend?: number | string | null,
   models?: JsonValue[] | null,
   budget_id?: string | number | null
@@ -75,7 +74,7 @@ await corsair.litellm.api.customers.create({ user_id: 'customer-17' });
 |------|------|----------|-------------|
 | `user_id` | `string` | Yes | Id your app sends in the user field of its requests |
 | `alias` | `string` | No | Name to show |
-| `max_budget` | `number` | No | Most the customer can spend, in US dollars, until the budget starts again. Left out, no limit. 0 means nothing at all |
+| `max_budget` | `number` | No | Most the customer can spend, in US dollars, until the budget starts again. Left out, no limit. 0 stops requests once one of them has cost something |
 | `budget_duration` | `string` | No | How often the budget starts again. Left out, it never does (24h, 7d or 1mo) |
 | `budget_id` | `string` | No | Budget to use in place of an own one, from budgets.list |
 | `default_model` | `string` | No | Model used for every request of this customer, whatever the app asks for |
@@ -86,7 +85,7 @@ await corsair.litellm.api.customers.create({ user_id: 'customer-17' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `user_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number` | Yes | — |
 | `blocked` | `boolean \| number \| string \| null` | No | — |
 | `alias` | `string \| number \| null` | No | — |
 | `spend` | `number \| string \| null` | No | — |
@@ -140,7 +139,7 @@ await corsair.litellm.api.customers.delete({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deleted_customers` | `number \| string \| null` | No | — |
+| `deleted_customers` | `number \| string` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
 
 
@@ -173,7 +172,6 @@ await corsair.litellm.api.customers.get({ end_user_id: 'customer-17' });
 |------|------|----------|-------------|
 | `user_id` | `string \| number \| null` | No | — |
 | `blocked` | `boolean \| number \| string \| null` | No | — |
-| `alias` | `string \| number \| null` | No | — |
 | `spend` | `number \| string \| null` | No | — |
 | `models` | `JsonValue[] \| null` | No | — |
 | `budget_id` | `string \| number \| null` | No | — |
@@ -186,10 +184,7 @@ await corsair.litellm.api.customers.get({ end_user_id: 'customer-17' });
 {
   budget_id?: string | number | null,
   max_budget?: number | string | null,
-  rpm_limit?: number | string | null,
-  budget_duration?: string | number | null,
   allowed_models?: JsonValue[] | null,
-  budget_reset_at?: string | number | null,
   created_at?: string | number | null
 } | null
 ```
@@ -233,15 +228,11 @@ await corsair.litellm.api.customers.list({});
   blocked?: boolean | number | string | null,
   spend?: number | string | null,
   models?: JsonValue[] | null,
-  alias?: string | number | null,
   budget_id?: string | number | null,
   litellm_budget_table?: {
     budget_id?: string | number | null,
     max_budget?: number | string | null,
-    rpm_limit?: number | string | null,
-    budget_duration?: string | number | null,
     allowed_models?: JsonValue[] | null,
-    budget_reset_at?: string | number | null,
     created_at?: string | number | null
   } | null
 }[]
@@ -256,7 +247,7 @@ await corsair.litellm.api.customers.list({});
 
 `customers.unblock`
 
-Lets a blocked customer send requests again.
+Takes the mark of customers.block away.
 
 **Risk:** `destructive`
 
@@ -276,9 +267,8 @@ await corsair.litellm.api.customers.unblock({ user_id: 'customer-17' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `user_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number` | Yes | — |
 | `blocked` | `boolean \| number \| string \| null` | No | — |
-| `alias` | `string \| number \| null` | No | — |
 | `spend` | `number \| string \| null` | No | — |
 | `models` | `JsonValue[] \| null` | No | — |
 | `budget_id` | `string \| number \| null` | No | — |
@@ -291,10 +281,7 @@ await corsair.litellm.api.customers.unblock({ user_id: 'customer-17' });
 {
   budget_id?: string | number | null,
   max_budget?: number | string | null,
-  rpm_limit?: number | string | null,
-  budget_duration?: string | number | null,
   allowed_models?: JsonValue[] | null,
-  budget_reset_at?: string | number | null,
   created_at?: string | number | null
 } | null
 ```
@@ -323,7 +310,7 @@ await corsair.litellm.api.customers.update({ user_id: 'customer-17', alias: 'Kim
 |------|------|----------|-------------|
 | `user_id` | `string` | Yes | Customer, from customers.list |
 | `alias` | `string` | No | New name to show |
-| `max_budget` | `number` | No | New limit for what the customer can spend, in US dollars. 0 stops all spending |
+| `max_budget` | `number` | No | New limit for what the customer can spend, in US dollars. LiteLLM skips a 0 here: to stop the customer, set the budget_id that customers.get shows to 0 with budgets.update. Refused while the customer has a budget that others can have too: change that with budgets.update, or give another budget_id |
 | `budget_id` | `string` | No | Budget to use from now on, from budgets.list |
 | `default_model` | `string` | No | Model used for every request of this customer |
 
@@ -333,7 +320,7 @@ await corsair.litellm.api.customers.update({ user_id: 'customer-17', alias: 'Kim
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `user_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number` | Yes | — |
 | `blocked` | `boolean \| number \| string \| null` | No | — |
 | `alias` | `string \| number \| null` | No | — |
 | `spend` | `number \| string \| null` | No | — |

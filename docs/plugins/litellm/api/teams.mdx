@@ -31,7 +31,7 @@ await corsair.litellm.api.teams.addMembers({
 |------|------|----------|-------------|
 | `team_id` | `string` | Yes | Team, from teams.list |
 | `member` | `object[]` | Yes | People to add |
-| `max_budget_in_team` | `number \| null` | Yes | Most each of them can spend in this team, in US dollars. null means only the limit of the team counts |
+| `max_budget_in_team` | `number \| null` | Yes | Most each of them can spend in this team, in US dollars. null means the budget the team has for each member, or else only the limit of the team |
 | `budget_duration` | `string` | No | How often that budget starts again. Left out, it never does (24h, 7d or 1mo) |
 
 <AccordionGroup>
@@ -52,7 +52,7 @@ await corsair.litellm.api.teams.addMembers({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `team_alias` | `string \| number \| null` | No | — |
-| `team_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number` | Yes | — |
 | `admins` | `JsonValue[] \| null` | No | — |
 | `members` | `JsonValue[] \| null` | No | — |
 | `members_with_roles` | `object[] \| null` | No | — |
@@ -164,7 +164,7 @@ await corsair.litellm.api.teams.addModels({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `team_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number` | Yes | — |
 | `team_alias` | `string \| number \| null` | No | — |
 | `admins` | `JsonValue[] \| null` | No | — |
 | `members` | `JsonValue[] \| null` | No | — |
@@ -227,7 +227,7 @@ await corsair.litellm.api.teams.block({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `team_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number` | Yes | — |
 | `team_alias` | `string \| number \| null` | No | — |
 | `admins` | `JsonValue[] \| null` | No | — |
 | `members` | `JsonValue[] \| null` | No | — |
@@ -290,11 +290,11 @@ await corsair.litellm.api.teams.create({
 | `team_alias` | `string` | Yes | Name |
 | `team_id` | `string` | No | Your own id for it. Left out, the server makes one |
 | `models` | `string[]` | Yes | Names of the models the team can use, from models.list. all-proxy-models means every model |
-| `max_budget` | `number \| null` | Yes | Most the team can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all |
+| `max_budget` | `number \| null` | Yes | Most the team can spend, in US dollars, until the budget starts again. null means no limit, unless the config of the server has one for this. 0 stops requests once one of them has cost something |
 | `budget_duration` | `string` | No | How often the budget starts again. Left out, it never does (24h, 7d or 1mo) |
 | `rpm_limit` | `number \| null` | No | Requests a minute. null means no limit, 0 means none are let through |
 | `tpm_limit` | `number \| null` | No | Tokens a minute. null means no limit, 0 means none are let through |
-| `metadata` | `Record<string, JsonValue>` | No | Your own notes as names with values. No secrets, because the members can read them |
+| `metadata` | `Record<string, string \| number>` | No | Your own notes as names with texts or numbers. No secrets, because the members can read them. Names LiteLLM reads as settings, such as guardrails, tags or logging, are refused |
 
 
 
@@ -303,7 +303,7 @@ await corsair.litellm.api.teams.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `team_alias` | `string \| number \| null` | No | — |
-| `team_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number` | Yes | — |
 | `admins` | `JsonValue[] \| null` | No | — |
 | `members` | `JsonValue[] \| null` | No | — |
 | `members_with_roles` | `object[] \| null` | No | — |
@@ -345,7 +345,7 @@ await corsair.litellm.api.teams.create({
 
 `teams.delete`
 
-Deletes teams for good, with every key that belongs to them. The people stay.
+Deletes teams for good, with every key that belongs to them and the models that were added for the team alone, with their provider settings. The people stay.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -424,7 +424,7 @@ await corsair.litellm.api.teams.get({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc44
   models?: (string | number)[] | null,
   blocked?: boolean | number | string | null,
   router_settings?: JsonValue | null,
-  access_group_ids?: JsonValue[] | null,
+  access_group_ids?: (string | number)[] | null,
   default_team_member_models?: JsonValue[] | null,
   spend?: number | string | null,
   budget_reset_at?: string | number | null,
@@ -437,7 +437,22 @@ await corsair.litellm.api.teams.get({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc44
   model_max_budget_usage?: Record<string, JsonValue> | null,
   caller_edit_access?: {
     kind?: string | number | null
-  } | null
+  } | null,
+  access_group_models?: (string | number)[] | null,
+  access_group_mcp_server_ids?: JsonValue[] | null,
+  access_group_agent_ids?: JsonValue[] | null,
+  access_group_skill_names?: JsonValue[] | null,
+  access_group_vector_store_ids?: JsonValue[] | null,
+  unresolved_access_group_ids?: JsonValue[] | null,
+  access_group_details?: {
+    access_group_id?: string | number | null,
+    access_group_name?: string | number | null,
+    models?: (string | number)[] | null,
+    mcp_server_ids?: JsonValue[] | null,
+    agent_ids?: JsonValue[] | null,
+    skill_names?: JsonValue[] | null,
+    vector_store_ids?: JsonValue[] | null
+  }[] | null
 } | null
 ```
 </Accordion>
@@ -461,7 +476,7 @@ await corsair.litellm.api.teams.get({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc44
   permissions?: Record<string, JsonValue> | null,
   metadata?: Record<string, JsonValue> | null,
   allowed_cache_controls?: JsonValue[] | null,
-  allowed_routes?: JsonValue[] | null,
+  allowed_routes?: (string | number)[] | null,
   allowed_ips?: JsonValue[] | null,
   key_type?: string | number | null,
   policies?: JsonValue[] | null,
@@ -475,14 +490,14 @@ await corsair.litellm.api.teams.get({ team_id: 'cb20b53b-33c3-492b-a94b-c443bc44
   updated_by?: string | number | null,
   rotation_count?: number | string | null,
   auto_rotate?: boolean | number | string | null,
+  settings_updated_at?: string | number | null,
   expires?: string | number | null,
   user_id?: string | number | null,
   blocked?: boolean | number | string | null,
   rpm_limit?: number | string | null,
   max_budget?: number | string | null,
   budget_duration?: string | number | null,
-  budget_reset_at?: string | number | null,
-  settings_updated_at?: string | number | null
+  budget_reset_at?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -704,7 +719,7 @@ await corsair.litellm.api.teams.removeMember({ team_id: 'cb20b53b-33c3-492b-a94b
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `team_alias` | `string \| number \| null` | No | — |
-| `team_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number` | Yes | — |
 | `admins` | `JsonValue[] \| null` | No | — |
 | `members` | `JsonValue[] \| null` | No | — |
 | `members_with_roles` | `object[] \| null` | No | — |
@@ -770,7 +785,7 @@ await corsair.litellm.api.teams.removeModels({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `team_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number` | Yes | — |
 | `team_alias` | `string \| number \| null` | No | — |
 | `admins` | `JsonValue[] \| null` | No | — |
 | `members` | `JsonValue[] \| null` | No | — |
@@ -833,7 +848,7 @@ await corsair.litellm.api.teams.unblock({ team_id: 'cb20b53b-33c3-492b-a94b-c443
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `team_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number` | Yes | — |
 | `team_alias` | `string \| number \| null` | No | — |
 | `admins` | `JsonValue[] \| null` | No | — |
 | `members` | `JsonValue[] \| null` | No | — |
@@ -892,7 +907,7 @@ await corsair.litellm.api.teams.update({ team_id: 'cb20b53b-33c3-492b-a94b-c443b
 | `team_id` | `string` | Yes | Team, from teams.list |
 | `team_alias` | `string` | No | New name |
 | `models` | `string[]` | No | Names of the models the team can use, from models.list. all-proxy-models means every model. The whole new list |
-| `max_budget` | `number \| null` | No | New limit for what the team can spend, in US dollars. null takes the limit away, 0 stops all spending |
+| `max_budget` | `number \| null` | No | New limit for what the team can spend, in US dollars. null takes the limit away. 0 stops requests once one of them has cost something |
 | `budget_duration` | `string` | No | How often the budget starts again (24h, 7d or 1mo) |
 | `rpm_limit` | `number \| null` | No | Requests a minute. null takes the limit away, 0 lets none through |
 | `tpm_limit` | `number \| null` | No | Tokens a minute. null takes the limit away, 0 lets none through |
@@ -904,7 +919,7 @@ await corsair.litellm.api.teams.update({ team_id: 'cb20b53b-33c3-492b-a94b-c443b
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `team_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number` | Yes | — |
 | `data` | `object \| null` | No | — |
 
 <AccordionGroup>
@@ -975,7 +990,7 @@ await corsair.litellm.api.teams.updateMember({ team_id: 'cb20b53b-33c3-492b-a94b
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `user_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number` | Yes | — |
 | `team_id` | `string \| number \| null` | No | — |
 | `max_budget_in_team` | `number \| string \| null` | No | — |
 

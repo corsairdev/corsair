@@ -26,7 +26,7 @@ await corsair.litellm.api.budgets.create({ budget_id: 'trial-customers', max_bud
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `budget_id` | `string` | Yes | Name for it, which no other budget has |
-| `max_budget` | `number \| null` | Yes | Most whoever has this budget can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all |
+| `max_budget` | `number \| null` | Yes | Most whoever has this budget can spend, in US dollars, until the budget starts again. null means no limit, unless the config of the server has one for this. 0 stops requests once one of them has cost something |
 | `budget_duration` | `string` | No | How often the budget starts again. Left out, it never does (24h, 7d or 1mo) |
 | `rpm_limit` | `number \| null` | No | Requests a minute. null means no limit, 0 means none are let through |
 | `tpm_limit` | `number \| null` | No | Tokens a minute. null means no limit, 0 means none are let through |
@@ -39,7 +39,7 @@ await corsair.litellm.api.budgets.create({ budget_id: 'trial-customers', max_bud
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `budget_id` | `string \| number \| null` | No | — |
+| `budget_id` | `string \| number` | Yes | — |
 | `max_budget` | `number \| string \| null` | No | — |
 | `rpm_limit` | `number \| string \| null` | No | — |
 | `budget_duration` | `string \| number \| null` | No | — |
@@ -79,7 +79,7 @@ await corsair.litellm.api.budgets.delete({ id: 'trial-customers' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `budget_id` | `string \| number \| null` | No | — |
+| `budget_id` | `string \| number` | Yes | — |
 | `max_budget` | `number \| string \| null` | No | — |
 | `rpm_limit` | `number \| string \| null` | No | — |
 | `budget_duration` | `string \| number \| null` | No | — |
@@ -183,8 +183,7 @@ await corsair.litellm.api.budgets.list({});
   budget_duration?: string | number | null,
   budget_reset_at?: string | number | null,
   created_at?: string | number | null,
-  updated_at?: string | number | null,
-  soft_budget?: number | string | null
+  updated_at?: string | number | null
 }[]
 ```
 </Accordion>
@@ -234,7 +233,7 @@ await corsair.litellm.api.budgets.update({ budget_id: 'trial-customers', max_bud
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `budget_id` | `string` | Yes | Budget, from budgets.list |
-| `max_budget` | `number \| null` | No | New limit for what whoever has this budget can spend, in US dollars. null takes the limit away, 0 stops all spending |
+| `max_budget` | `number \| null` | No | New limit for what whoever has this budget can spend, in US dollars. null takes the limit away. 0 stops requests once one of them has cost something |
 | `budget_duration` | `string` | No | How often the budget starts again (24h, 7d or 1mo) |
 | `rpm_limit` | `number \| null` | No | Requests a minute. null takes the limit away, 0 lets none through |
 | `tpm_limit` | `number \| null` | No | Tokens a minute. null takes the limit away, 0 lets none through |
@@ -247,11 +246,8 @@ await corsair.litellm.api.budgets.update({ budget_id: 'trial-customers', max_bud
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `budget_id` | `string \| number \| null` | No | — |
+| `budget_id` | `string \| number` | Yes | — |
 | `max_budget` | `number \| string \| null` | No | — |
-| `rpm_limit` | `number \| string \| null` | No | — |
-| `budget_duration` | `string \| number \| null` | No | — |
-| `budget_reset_at` | `string \| number \| null` | No | — |
 | `budget_reset_count` | `number \| string \| null` | No | — |
 | `allowed_models` | `JsonValue[] \| null` | No | — |
 | `created_at` | `string \| number \| null` | No | — |

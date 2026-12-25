@@ -4,7 +4,8 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|^\s|\s$|[\\/%?#\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -29,6 +30,25 @@ const keyId = z
 const span = z
 	.string()
 	.regex(/^[1-9]\d*(s|m|h|d|w|mo)$/, 'Write it as 30m, 24h, 7d or 1mo');
+/** Names the server reads as settings: which guardrails run, where questions and answers are logged, which routes are open. */
+const settings =
+	/^(_|litellm_|user_api_|pillar_)|guardrail|callback|logging|passthrough|budget|_limit|^(tags|inherited_tags|policies|prompts|model_config|model_info|headers|secret_manager_settings|service_account_id|priority|max_iterations|key_expiry_alert_days|disable_fallbacks|enforced_.*|allowed_.*|denied_.*|enable_.*|require_.*|throttle_.*|default_estimated_.*|rpm_limit_type|tpm_limit_type|team_member_.*|billing_agent_id|agent_id|scim_active|password_reset_required|soft_budget_alerting_emails|zguard_policy_id|profile_(id|name)|model_tpm_limit_counts_cached_tokens)$/i;
+const notes = z
+	.record(z.string(), z.union([z.string(), z.number()]))
+	.refine(
+		(value) => !Object.keys(value).some((name) => settings.test(name)),
+		'LiteLLM reads one of these names as a setting. Choose another name',
+	);
+/** An amount above 0, because the server skips a 0 without a word. */
+const more = z.number().positive();
+/** The server cuts an id at ".v" and "_v", wherever they stand: greeting.v2 and welcome_video mean greeting and welcome, also when it deletes. */
+const prompt = z
+	.string()
+	.min(1)
+	.regex(
+		/^(?!.*[._]v|\.{1,2}$)[^\\/%?#\s]+$/,
+		'LiteLLM cuts an id at ".v" and "_v", so give one without them. prompts.getVersion reads one version',
+	);
 
 export const litellmEndpointInputSchemas = {
 	'models.list': z.strictObject({
@@ -121,21 +141,21 @@ export const litellmEndpointInputSchemas = {
 				'Start with sk- and add at least 24 letters and digits',
 			)
 			.describe(
-				'The value of the new key, which you choose: sk- and at least 24 random letters and digits. Keep it, because no reply shows it again',
+				'The value of the new key: sk- and at least 24 letters and digits from a random generator, not made up. Keep it, because no reply shows it again',
 			),
 		key_alias: z.string().min(1).describe('Name, which no other key has'),
 		models: z
 			.array(z.string().min(1))
 			.min(1)
 			.describe(
-				'Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team',
+				'Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team, which only a key of a team can have',
 			),
 		max_budget: z
 			.number()
 			.min(0)
 			.nullable()
 			.describe(
-				'Most the key can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all',
+				'Most the key can spend, in US dollars, until the budget starts again. null means no limit, unless the config of the server has one for this. 0 stops all spending',
 			),
 		budget_duration: span
 			.optional()
@@ -172,11 +192,10 @@ export const litellmEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe('Requests at the same time. null means no limit'),
-		metadata: z
-			.record(z.string(), open)
+		metadata: notes
 			.optional()
 			.describe(
-				'Your own notes as names with values. No secrets, because the members can read them',
+				'Your own notes as names with texts or numbers. No secrets, because the members can read them. Names LiteLLM reads as settings, such as guardrails, tags or logging, are refused',
 			),
 		user_id: z
 			.string()
@@ -203,21 +222,21 @@ export const litellmEndpointInputSchemas = {
 				'Start with sk- and add at least 24 letters and digits',
 			)
 			.describe(
-				'The value of the new key, which you choose: sk- and at least 24 random letters and digits. Keep it, because no reply shows it again',
+				'The value of the new key: sk- and at least 24 letters and digits from a random generator, not made up. Keep it, because no reply shows it again',
 			),
 		key_alias: z.string().min(1).describe('Name, which no other key has'),
 		models: z
 			.array(z.string().min(1))
 			.min(1)
 			.describe(
-				'Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team',
+				'Names of the models the key can use, from models.list. all-proxy-models means every model, and all-team-models those of its team, which only a key of a team can have',
 			),
 		max_budget: z
 			.number()
 			.min(0)
 			.nullable()
 			.describe(
-				'Most the key can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all',
+				'Most the key can spend, in US dollars, until the budget starts again. null means no limit, unless the config of the server has one for this. 0 stops all spending',
 			),
 		budget_duration: span
 			.optional()
@@ -254,11 +273,10 @@ export const litellmEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe('Requests at the same time. null means no limit'),
-		metadata: z
-			.record(z.string(), open)
+		metadata: notes
 			.optional()
 			.describe(
-				'Your own notes as names with values. No secrets, because the members can read them',
+				'Your own notes as names with texts or numbers. No secrets, because the members can read them. Names LiteLLM reads as settings, such as guardrails, tags or logging, are refused',
 			),
 	}),
 	'keys.update': z
@@ -284,7 +302,7 @@ export const litellmEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'New limit for what the key can spend, in US dollars. null takes the limit away, 0 stops all spending',
+					'New limit for what the key can spend, in US dollars. null takes the limit away. 0 stops all spending',
 				),
 			budget_duration: span
 				.optional()
@@ -416,7 +434,7 @@ export const litellmEndpointInputSchemas = {
 			.min(0)
 			.nullable()
 			.describe(
-				'Most the person can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all',
+				'Most the person can spend, in US dollars, until the budget starts again. null means no limit, unless the config of the server has one for this. 0 stops all spending',
 			),
 		budget_duration: span
 			.optional()
@@ -441,11 +459,10 @@ export const litellmEndpointInputSchemas = {
 			.describe(
 				'Tokens a minute. null means no limit, 0 means none are let through',
 			),
-		metadata: z
-			.record(z.string(), open)
+		metadata: notes
 			.optional()
 			.describe(
-				'Your own notes as names with values. No secrets, because the members can read them',
+				'Your own notes as names with texts or numbers. No secrets, because the members can read them. Names LiteLLM reads as settings, such as guardrails, tags or logging, are refused',
 			),
 	}),
 	'users.get': z.strictObject({
@@ -469,7 +486,7 @@ export const litellmEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'New limit for what the person can spend, in US dollars. null takes the limit away, 0 stops all spending',
+					'New limit for what the person can spend, in US dollars. null takes the limit away. 0 stops all spending',
 				),
 			budget_duration: span
 				.optional()
@@ -577,7 +594,7 @@ export const litellmEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
+			.describe('Records on one page, up to 1000. Left out, 1000'),
 	}),
 	'spend.getTotal': z.strictObject({
 		page: z.number().int().min(1).optional().describe('Page to give, from 1'),
@@ -624,7 +641,7 @@ export const litellmEndpointInputSchemas = {
 			.min(0)
 			.nullable()
 			.describe(
-				'Most the team can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all',
+				'Most the team can spend, in US dollars, until the budget starts again. null means no limit, unless the config of the server has one for this. 0 stops requests once one of them has cost something',
 			),
 		budget_duration: span
 			.optional()
@@ -649,11 +666,10 @@ export const litellmEndpointInputSchemas = {
 			.describe(
 				'Tokens a minute. null means no limit, 0 means none are let through',
 			),
-		metadata: z
-			.record(z.string(), open)
+		metadata: notes
 			.optional()
 			.describe(
-				'Your own notes as names with values. No secrets, because the members can read them',
+				'Your own notes as names with texts or numbers. No secrets, because the members can read them. Names LiteLLM reads as settings, such as guardrails, tags or logging, are refused',
 			),
 	}),
 	'teams.update': z
@@ -673,7 +689,7 @@ export const litellmEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'New limit for what the team can spend, in US dollars. null takes the limit away, 0 stops all spending',
+					'New limit for what the team can spend, in US dollars. null takes the limit away. 0 stops requests once one of them has cost something',
 				),
 			budget_duration: span
 				.optional()
@@ -728,7 +744,7 @@ export const litellmEndpointInputSchemas = {
 			.min(0)
 			.nullable()
 			.describe(
-				'Most each of them can spend in this team, in US dollars. null means only the limit of the team counts',
+				'Most each of them can spend in this team, in US dollars. null means the budget the team has for each member, or else only the limit of the team',
 			),
 		budget_duration: span
 			.optional()
@@ -843,9 +859,9 @@ export const litellmEndpointInputSchemas = {
 			.number()
 			.int()
 			.min(1)
-			.max(100)
+			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 100. Left out, 10'),
+			.describe('Records on one page, up to 1000. Left out, 1000'),
 	}),
 	'spend.getTeamByUser': z.strictObject({
 		team_ids: z
@@ -873,7 +889,7 @@ export const litellmEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe(
-					'Most the customer can spend, in US dollars, until the budget starts again. Left out, no limit. 0 means nothing at all',
+					'Most the customer can spend, in US dollars, until the budget starts again. Left out, no limit. 0 stops requests once one of them has cost something',
 				),
 			budget_duration: span
 				.optional()
@@ -905,12 +921,10 @@ export const litellmEndpointInputSchemas = {
 		.strictObject({
 			user_id: z.string().min(1).describe('Customer, from customers.list'),
 			alias: z.string().min(1).optional().describe('New name to show'),
-			max_budget: z
-				.number()
-				.min(0)
+			max_budget: more
 				.optional()
 				.describe(
-					'New limit for what the customer can spend, in US dollars. 0 stops all spending',
+					'New limit for what the customer can spend, in US dollars. LiteLLM skips a 0 here: to stop the customer, set the budget_id that customers.get shows to 0 with budgets.update. Refused while the customer has a budget that others can have too: change that with budgets.update, or give another budget_id',
 				),
 			budget_id: z
 				.string()
@@ -976,9 +990,9 @@ export const litellmEndpointInputSchemas = {
 			.number()
 			.int()
 			.min(1)
-			.max(100)
+			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 100. Left out, 10'),
+			.describe('Records on one page, up to 1000. Left out, 1000'),
 		team_ids: z
 			.array(z.string().regex(/^[^,]+$/))
 			.min(1)
@@ -1087,7 +1101,7 @@ export const litellmEndpointInputSchemas = {
 			.min(0)
 			.nullable()
 			.describe(
-				'Most whoever has this budget can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all',
+				'Most whoever has this budget can spend, in US dollars, until the budget starts again. null means no limit, unless the config of the server has one for this. 0 stops requests once one of them has cost something',
 			),
 		budget_duration: span
 			.optional()
@@ -1135,7 +1149,7 @@ export const litellmEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'New limit for what whoever has this budget can spend, in US dollars. null takes the limit away, 0 stops all spending',
+					'New limit for what whoever has this budget can spend, in US dollars. null takes the limit away. 0 stops requests once one of them has cost something',
 				),
 			budget_duration: span
 				.optional()
@@ -1372,7 +1386,7 @@ export const litellmEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe(
-					'Most that requests with this tag can cost, in US dollars. 0 stops all spending',
+					'Most that requests with this tag can cost, in US dollars. 0 stops requests once one of them has cost something. Refused while the tag has a budget that others can have too',
 				),
 			budget_duration: span
 				.optional()
@@ -1416,9 +1430,9 @@ export const litellmEndpointInputSchemas = {
 			.number()
 			.int()
 			.min(1)
-			.max(100)
+			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 100. Left out, 10'),
+			.describe('Records on one page, up to 1000. Left out, 1000'),
 	}),
 	'spend.estimate': z.strictObject({
 		model: z
@@ -1488,13 +1502,28 @@ export const litellmEndpointInputSchemas = {
 			patterns: z
 				.array(
 					z.strictObject({
-						pattern_type: z.enum(['prebuilt']).describe('prebuilt'),
+						pattern_type: z
+							.enum(['prebuilt', 'regex'])
+							.describe(
+								'prebuilt looks for a known kind, by pattern_name. regex looks for an own expression, in pattern',
+							),
 						pattern_name: z
 							.string()
 							.min(1)
+							.optional()
 							.describe(
-								'What to look for, such as email, us_ssn, visa or ipv4',
+								'For prebuilt: what to look for, such as email, us_ssn, visa or ipv4',
 							),
+						pattern: z
+							.string()
+							.min(1)
+							.optional()
+							.describe('For regex: the expression, as Python writes it'),
+						name: z
+							.string()
+							.min(1)
+							.optional()
+							.describe('For regex: the name shown in logs'),
 						action: z
 							.enum(['BLOCK', 'MASK'])
 							.describe('BLOCK turns the request away, MASK hides the match'),
@@ -1520,6 +1549,15 @@ export const litellmEndpointInputSchemas = {
 		.refine(
 			(value) => value.patterns || value.blocked_words,
 			'Give patterns or blocked_words',
+		)
+		.refine(
+			({ patterns }) =>
+				(patterns ?? []).every((item) =>
+					item.pattern_type === 'regex'
+						? item.pattern && !item.pattern_name
+						: item.pattern_name && !item.pattern,
+				),
+			'Give pattern_name with prebuilt, or pattern with regex',
 		),
 	'guardrails.test': z.strictObject({
 		guardrail_name: z
@@ -1568,46 +1606,80 @@ export const litellmEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
-	'guardrails.setFilterRules': z.strictObject({
-		guardrail_id: segment.describe('Guardrail, from guardrails.list'),
-		patterns: z
-			.array(
-				z.strictObject({
-					pattern_type: z.enum(['prebuilt']).describe('prebuilt'),
-					pattern_name: z
-						.string()
-						.min(1)
-						.describe('What to look for, such as email, us_ssn, visa or ipv4'),
-					action: z
-						.enum(['BLOCK', 'MASK'])
-						.describe('BLOCK turns the request away, MASK hides the match'),
-				}),
-			)
-			.min(0)
-			.describe('All kinds of data to look for. An empty list looks for none'),
-		blocked_words: z
-			.array(
-				z.strictObject({
-					keyword: z.string().min(1).describe('Word to look for'),
-					action: z
-						.enum(['BLOCK', 'MASK'])
-						.describe('BLOCK turns the request away, MASK hides the word'),
-					description: z.string().min(1).optional().describe('Why'),
-				}),
-			)
-			.min(0)
-			.describe('All words to look for. An empty list looks for none'),
-	}),
+	'guardrails.setFilterRules': z
+		.strictObject({
+			guardrail_id: segment.describe('Guardrail, from guardrails.list'),
+			patterns: z
+				.array(
+					z.strictObject({
+						pattern_type: z
+							.enum(['prebuilt', 'regex'])
+							.describe(
+								'prebuilt looks for a known kind, by pattern_name. regex looks for an own expression, in pattern',
+							),
+						pattern_name: z
+							.string()
+							.min(1)
+							.optional()
+							.describe(
+								'For prebuilt: what to look for, such as email, us_ssn, visa or ipv4',
+							),
+						pattern: z
+							.string()
+							.min(1)
+							.optional()
+							.describe('For regex: the expression, as Python writes it'),
+						name: z
+							.string()
+							.min(1)
+							.optional()
+							.describe('For regex: the name shown in logs'),
+						action: z
+							.enum(['BLOCK', 'MASK'])
+							.describe('BLOCK turns the request away, MASK hides the match'),
+					}),
+				)
+				.min(0)
+				.describe(
+					'All kinds of data to look for. An empty list looks for none',
+				),
+			blocked_words: z
+				.array(
+					z.strictObject({
+						keyword: z.string().min(1).describe('Word to look for'),
+						action: z
+							.enum(['BLOCK', 'MASK'])
+							.describe('BLOCK turns the request away, MASK hides the word'),
+						description: z.string().min(1).optional().describe('Why'),
+					}),
+				)
+				.min(0)
+				.describe('All words to look for. An empty list looks for none'),
+		})
+		.refine(
+			({ patterns }) =>
+				(patterns ?? []).every((item) =>
+					item.pattern_type === 'regex'
+						? item.pattern && !item.pattern_name
+						: item.pattern_name && !item.pattern,
+				),
+			'Give pattern_name with prebuilt, or pattern with regex',
+		),
 	'guardrails.delete': z.strictObject({
 		guardrail_id: segment.describe('Guardrail, from guardrails.list'),
 	}),
 	'guardrails.list': z.strictObject({}),
 	'policies.list': z.strictObject({}),
 	'prompts.create': z.strictObject({
-		prompt_id: z
+		prompt_id: prompt.describe(
+			'Id your apps use. Without ".v" or "_v" in it, because LiteLLM cuts it there',
+		),
+		environment: z
 			.string()
-			.regex(/^(?!.*\.v\d+$)[\w.-]+$/)
-			.describe('Id your apps use, without a version at the end'),
+			.min(1)
+			.describe(
+				'Environment to save it in, such as production, staging or development. Apps that name none use production when the prompt is there',
+			),
 		dotprompt_content: z
 			.string()
 			.regex(
@@ -1624,21 +1696,40 @@ export const litellmEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Environment of the prompt, such as production. Left out, development',
+				'Environment of the prompt, such as production, staging or development',
 			),
 	}),
 	'prompts.get': z.strictObject({
-		prompt_id: segment.describe('Id of the prompt, from prompts.list'),
+		prompt_id: prompt.describe('Id of the prompt, from prompts.list'),
 		environment: z
 			.string()
 			.min(1)
-			.optional()
 			.describe(
-				'Environment of the prompt, such as production. Left out, development',
+				'Environment of the prompt, such as production, staging or development',
 			),
 	}),
+	'prompts.getVersion': z.strictObject({
+		prompt_id: prompt.describe('Id of the prompt, from prompts.list'),
+		environment: z
+			.string()
+			.min(1)
+			.describe(
+				'Environment of the prompt, such as production, staging or development',
+			),
+		version: z
+			.number()
+			.int()
+			.min(1)
+			.describe('Number of the version, from prompts.listVersions'),
+	}),
 	'prompts.update': z.strictObject({
-		prompt_id: segment.describe('Id of the prompt, from prompts.list'),
+		prompt_id: prompt.describe('Id of the prompt, from prompts.list'),
+		environment: z
+			.string()
+			.min(1)
+			.describe(
+				'Environment to save it in, such as production, staging or development. Apps that name none use production when the prompt is there',
+			),
 		dotprompt_content: z
 			.string()
 			.regex(
@@ -1650,23 +1741,21 @@ export const litellmEndpointInputSchemas = {
 			),
 	}),
 	'prompts.delete': z.strictObject({
-		prompt_id: segment.describe('Id of the prompt, from prompts.list'),
+		prompt_id: prompt.describe('Id of the prompt, from prompts.list'),
 		environment: z
 			.string()
 			.min(1)
-			.optional()
 			.describe(
-				'Environment of the prompt, such as production. Left out, development',
+				'Environment of the prompt, such as production, staging or development',
 			),
 	}),
 	'prompts.listVersions': z.strictObject({
-		prompt_id: segment.describe('Id of the prompt, from prompts.list'),
+		prompt_id: prompt.describe('Id of the prompt, from prompts.list'),
 		environment: z
 			.string()
 			.min(1)
-			.optional()
 			.describe(
-				'Environment of the prompt, such as production. Left out, development',
+				'Environment of the prompt, such as production, staging or development',
 			),
 	}),
 	'accessGroups.list': z.strictObject({}),
@@ -1876,10 +1965,7 @@ export const litellmEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'credentials.delete': z.looseObject({
-		success: flag.nullish(),
-		message: text.nullish(),
-	}),
+	'credentials.delete': z.looseObject({ success: z.literal(true) }),
 	'health.listChecks': z.looseObject({
 		health_checks: z.array(open),
 		total_records: count.nullish(),
@@ -1907,7 +1993,7 @@ export const litellmEndpointOutputSchemas = {
 		budget_fallbacks: map.nullish(),
 		aliases: map.nullish(),
 		key: text.nullish(),
-		allowed_routes: z.array(open).nullish(),
+		allowed_routes: z.array(text).nullish(),
 		allowed_ips: z.array(open).nullish(),
 		router_settings: open.nullish(),
 		access_group_ids: z.array(open).nullish(),
@@ -1915,7 +2001,7 @@ export const litellmEndpointOutputSchemas = {
 		key_type: text.nullish(),
 		expires: text.nullish(),
 		token_id: text.nullish(),
-		token: text.nullish(),
+		token: text,
 		created_by: text.nullish(),
 		updated_by: text.nullish(),
 		created_at: text.nullish(),
@@ -1934,14 +2020,14 @@ export const litellmEndpointOutputSchemas = {
 		budget_fallbacks: map.nullish(),
 		aliases: map.nullish(),
 		key: text.nullish(),
-		allowed_routes: z.array(open).nullish(),
+		allowed_routes: z.array(text).nullish(),
 		allowed_ips: z.array(open).nullish(),
 		router_settings: open.nullish(),
 		access_group_ids: z.array(open).nullish(),
 		key_name: text.nullish(),
 		key_type: text.nullish(),
 		token_id: text.nullish(),
-		token: text.nullish(),
+		token: text,
 		created_by: text.nullish(),
 		updated_by: text.nullish(),
 		created_at: text.nullish(),
@@ -1950,7 +2036,7 @@ export const litellmEndpointOutputSchemas = {
 	'keys.update': z.looseObject({
 		key: text.nullish(),
 		key_id: text.nullish(),
-		token: text.nullish(),
+		token: text,
 		key_name: text.nullish(),
 		key_alias: text.nullish(),
 		soft_budget_cooldown: flag.nullish(),
@@ -1970,7 +2056,7 @@ export const litellmEndpointOutputSchemas = {
 		budget_duration: text.nullish(),
 		budget_reset_at: text.nullish(),
 		allowed_cache_controls: z.array(open).nullish(),
-		allowed_routes: z.array(open).nullish(),
+		allowed_routes: z.array(text).nullish(),
 		allowed_ips: z.array(open).nullish(),
 		key_type: text.nullish(),
 		policies: z.array(open).nullish(),
@@ -2011,7 +2097,7 @@ export const litellmEndpointOutputSchemas = {
 				budget_duration: text.nullish(),
 				budget_reset_at: text.nullish(),
 				allowed_cache_controls: z.array(open).nullish(),
-				allowed_routes: z.array(open).nullish(),
+				allowed_routes: z.array(text).nullish(),
 				allowed_ips: z.array(open).nullish(),
 				key_type: text.nullish(),
 				access_group_ids: z.array(open).nullish(),
@@ -2036,7 +2122,7 @@ export const litellmEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'keys.resetSpend': z.looseObject({
-		key_hash: text.nullish(),
+		key_hash: text,
 		spend: count.nullish(),
 		previous_spend: count.nullish(),
 		max_budget: count.nullish(),
@@ -2057,7 +2143,7 @@ export const litellmEndpointOutputSchemas = {
 				team_id: text.nullish(),
 				metadata: map.nullish(),
 				allowed_cache_controls: z.array(open).nullish(),
-				allowed_routes: z.array(open).nullish(),
+				allowed_routes: z.array(text).nullish(),
 				allowed_ips: z.array(open).nullish(),
 				key_type: text.nullish(),
 				permissions: map.nullish(),
@@ -2084,6 +2170,7 @@ export const litellmEndpointOutputSchemas = {
 				budget_reset_at: text.nullish(),
 				blocked: flag.nullish(),
 				settings_updated_at: text.nullish(),
+				last_active: text.nullish(),
 			}),
 		),
 		total_count: count.nullish(),
@@ -2092,7 +2179,7 @@ export const litellmEndpointOutputSchemas = {
 	}),
 	'keys.block': z.looseObject({
 		key_id: text.nullish(),
-		token: text.nullish(),
+		token: text,
 		key_name: text.nullish(),
 		key_alias: text.nullish(),
 		spend: count.nullish(),
@@ -2109,7 +2196,7 @@ export const litellmEndpointOutputSchemas = {
 		budget_duration: text.nullish(),
 		budget_reset_at: text.nullish(),
 		allowed_cache_controls: z.array(open).nullish(),
-		allowed_routes: z.array(open).nullish(),
+		allowed_routes: z.array(text).nullish(),
 		allowed_ips: z.array(open).nullish(),
 		key_type: text.nullish(),
 		permissions: map.nullish(),
@@ -2130,7 +2217,7 @@ export const litellmEndpointOutputSchemas = {
 	}),
 	'keys.unblock': z.looseObject({
 		key_id: text.nullish(),
-		token: text.nullish(),
+		token: text,
 		key_name: text.nullish(),
 		key_alias: text.nullish(),
 		soft_budget_cooldown: flag.nullish(),
@@ -2151,7 +2238,7 @@ export const litellmEndpointOutputSchemas = {
 		budget_duration: text.nullish(),
 		budget_reset_at: text.nullish(),
 		allowed_cache_controls: z.array(open).nullish(),
-		allowed_routes: z.array(open).nullish(),
+		allowed_routes: z.array(text).nullish(),
 		allowed_ips: z.array(open).nullish(),
 		key_type: text.nullish(),
 		policies: z.array(open).nullish(),
@@ -2171,7 +2258,7 @@ export const litellmEndpointOutputSchemas = {
 		models: z.array(text).nullish(),
 		spend: count.nullish(),
 		max_budget: count.nullish(),
-		user_id: text.nullish(),
+		user_id: text,
 		metadata: map.nullish(),
 		allowed_cache_controls: z.array(open).nullish(),
 		config: map.nullish(),
@@ -2198,7 +2285,7 @@ export const litellmEndpointOutputSchemas = {
 		model_max_budget_usage: map.nullish(),
 	}),
 	'users.update': z.looseObject({
-		user_id: text.nullish(),
+		user_id: text,
 		data: z
 			.looseObject({
 				user_id: text.nullish(),
@@ -2219,7 +2306,7 @@ export const litellmEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'users.setRole': z.looseObject({
-		user_id: text.nullish(),
+		user_id: text,
 		data: z
 			.looseObject({
 				user_id: text.nullish(),
@@ -2257,6 +2344,7 @@ export const litellmEndpointOutputSchemas = {
 				created_at: text.nullish(),
 				updated_at: text.nullish(),
 				key_count: count.nullish(),
+				max_budget: count.nullish(),
 			}),
 		),
 		total: count.nullish(),
@@ -2264,7 +2352,7 @@ export const litellmEndpointOutputSchemas = {
 		page_size: count.nullish(),
 		total_pages: count.nullish(),
 	}),
-	'users.delete': id,
+	'users.delete': z.number().int().min(1),
 	'spend.getDaily': z.looseObject({
 		results: z
 			.array(
@@ -2363,7 +2451,7 @@ export const litellmEndpointOutputSchemas = {
 	}),
 	'teams.create': z.looseObject({
 		team_alias: text.nullish(),
-		team_id: text.nullish(),
+		team_id: text,
 		admins: z.array(open).nullish(),
 		members: z.array(open).nullish(),
 		members_with_roles: z
@@ -2388,7 +2476,7 @@ export const litellmEndpointOutputSchemas = {
 		created_at: text.nullish(),
 	}),
 	'teams.update': z.looseObject({
-		team_id: text.nullish(),
+		team_id: text,
 		data: z
 			.looseObject({
 				team_id: text.nullish(),
@@ -2422,7 +2510,7 @@ export const litellmEndpointOutputSchemas = {
 	}),
 	'teams.addMembers': z.looseObject({
 		team_alias: text.nullish(),
-		team_id: text.nullish(),
+		team_id: text,
 		admins: z.array(open).nullish(),
 		members: z.array(open).nullish(),
 		members_with_roles: z
@@ -2495,7 +2583,7 @@ export const litellmEndpointOutputSchemas = {
 	}),
 	'teams.removeMember': z.looseObject({
 		team_alias: text.nullish(),
-		team_id: text.nullish(),
+		team_id: text,
 		admins: z.array(open).nullish(),
 		members: z.array(open).nullish(),
 		members_with_roles: z
@@ -2520,7 +2608,7 @@ export const litellmEndpointOutputSchemas = {
 		created_at: text.nullish(),
 	}),
 	'teams.updateMember': z.looseObject({
-		user_id: text.nullish(),
+		user_id: text,
 		team_id: text.nullish(),
 		max_budget_in_team: count.nullish(),
 	}),
@@ -2550,7 +2638,7 @@ export const litellmEndpointOutputSchemas = {
 				models: z.array(text).nullish(),
 				blocked: flag.nullish(),
 				router_settings: open.nullish(),
-				access_group_ids: z.array(open).nullish(),
+				access_group_ids: z.array(text).nullish(),
 				default_team_member_models: z.array(open).nullish(),
 				spend: count.nullish(),
 				budget_reset_at: text.nullish(),
@@ -2562,6 +2650,25 @@ export const litellmEndpointOutputSchemas = {
 				created_at: text.nullish(),
 				model_max_budget_usage: map.nullish(),
 				caller_edit_access: z.looseObject({ kind: text.nullish() }).nullish(),
+				access_group_models: z.array(text).nullish(),
+				access_group_mcp_server_ids: z.array(open).nullish(),
+				access_group_agent_ids: z.array(open).nullish(),
+				access_group_skill_names: z.array(open).nullish(),
+				access_group_vector_store_ids: z.array(open).nullish(),
+				unresolved_access_group_ids: z.array(open).nullish(),
+				access_group_details: z
+					.array(
+						z.looseObject({
+							access_group_id: text.nullish(),
+							access_group_name: text.nullish(),
+							models: z.array(text).nullish(),
+							mcp_server_ids: z.array(open).nullish(),
+							agent_ids: z.array(open).nullish(),
+							skill_names: z.array(open).nullish(),
+							vector_store_ids: z.array(open).nullish(),
+						}),
+					)
+					.nullish(),
 			})
 			.nullish(),
 		keys: z
@@ -2582,7 +2689,7 @@ export const litellmEndpointOutputSchemas = {
 					permissions: map.nullish(),
 					metadata: map.nullish(),
 					allowed_cache_controls: z.array(open).nullish(),
-					allowed_routes: z.array(open).nullish(),
+					allowed_routes: z.array(text).nullish(),
 					allowed_ips: z.array(open).nullish(),
 					key_type: text.nullish(),
 					policies: z.array(open).nullish(),
@@ -2596,6 +2703,7 @@ export const litellmEndpointOutputSchemas = {
 					updated_by: text.nullish(),
 					rotation_count: count.nullish(),
 					auto_rotate: flag.nullish(),
+					settings_updated_at: text.nullish(),
 					expires: text.nullish(),
 					user_id: text.nullish(),
 					blocked: flag.nullish(),
@@ -2603,7 +2711,6 @@ export const litellmEndpointOutputSchemas = {
 					max_budget: count.nullish(),
 					budget_duration: text.nullish(),
 					budget_reset_at: text.nullish(),
-					settings_updated_at: text.nullish(),
 				}),
 			)
 			.nullish(),
@@ -2631,7 +2738,7 @@ export const litellmEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'teams.block': z.looseObject({
-		team_id: text.nullish(),
+		team_id: text,
 		team_alias: text.nullish(),
 		admins: z.array(open).nullish(),
 		members: z.array(open).nullish(),
@@ -2663,7 +2770,7 @@ export const litellmEndpointOutputSchemas = {
 		allow_team_guardrail_config: flag.nullish(),
 	}),
 	'teams.unblock': z.looseObject({
-		team_id: text.nullish(),
+		team_id: text,
 		team_alias: text.nullish(),
 		admins: z.array(open).nullish(),
 		members: z.array(open).nullish(),
@@ -2738,7 +2845,7 @@ export const litellmEndpointOutputSchemas = {
 		total_pages: count.nullish(),
 	}),
 	'teams.addModels': z.looseObject({
-		team_id: text.nullish(),
+		team_id: text,
 		team_alias: text.nullish(),
 		admins: z.array(open).nullish(),
 		members: z.array(open).nullish(),
@@ -2764,7 +2871,7 @@ export const litellmEndpointOutputSchemas = {
 		allow_team_guardrail_config: flag.nullish(),
 	}),
 	'teams.removeModels': z.looseObject({
-		team_id: text.nullish(),
+		team_id: text,
 		team_alias: text.nullish(),
 		admins: z.array(open).nullish(),
 		members: z.array(open).nullish(),
@@ -2864,7 +2971,6 @@ export const litellmEndpointOutputSchemas = {
 			z.looseObject({
 				user_id: text.nullish(),
 				blocked: flag.nullish(),
-				alias: text.nullish(),
 				spend: count.nullish(),
 				models: z.array(open).nullish(),
 				budget_id: text.nullish(),
@@ -2872,7 +2978,7 @@ export const litellmEndpointOutputSchemas = {
 		),
 	}),
 	'customers.create': z.looseObject({
-		user_id: text.nullish(),
+		user_id: text,
 		blocked: flag.nullish(),
 		alias: text.nullish(),
 		spend: count.nullish(),
@@ -2892,7 +2998,6 @@ export const litellmEndpointOutputSchemas = {
 	'customers.get': z.looseObject({
 		user_id: text.nullish(),
 		blocked: flag.nullish(),
-		alias: text.nullish(),
 		spend: count.nullish(),
 		models: z.array(open).nullish(),
 		budget_id: text.nullish(),
@@ -2900,16 +3005,13 @@ export const litellmEndpointOutputSchemas = {
 			.looseObject({
 				budget_id: text.nullish(),
 				max_budget: count.nullish(),
-				rpm_limit: count.nullish(),
-				budget_duration: text.nullish(),
 				allowed_models: z.array(open).nullish(),
-				budget_reset_at: text.nullish(),
 				created_at: text.nullish(),
 			})
 			.nullish(),
 	}),
 	'customers.update': z.looseObject({
-		user_id: text.nullish(),
+		user_id: text,
 		blocked: flag.nullish(),
 		alias: text.nullish(),
 		spend: count.nullish(),
@@ -2927,9 +3029,8 @@ export const litellmEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'customers.unblock': z.looseObject({
-		user_id: text.nullish(),
+		user_id: text,
 		blocked: flag.nullish(),
-		alias: text.nullish(),
 		spend: count.nullish(),
 		models: z.array(open).nullish(),
 		budget_id: text.nullish(),
@@ -2937,16 +3038,13 @@ export const litellmEndpointOutputSchemas = {
 			.looseObject({
 				budget_id: text.nullish(),
 				max_budget: count.nullish(),
-				rpm_limit: count.nullish(),
-				budget_duration: text.nullish(),
 				allowed_models: z.array(open).nullish(),
-				budget_reset_at: text.nullish(),
 				created_at: text.nullish(),
 			})
 			.nullish(),
 	}),
 	'customers.delete': z.looseObject({
-		deleted_customers: count.nullish(),
+		deleted_customers: count,
 		message: text.nullish(),
 	}),
 	'customers.list': z.array(
@@ -2955,16 +3053,12 @@ export const litellmEndpointOutputSchemas = {
 			blocked: flag.nullish(),
 			spend: count.nullish(),
 			models: z.array(open).nullish(),
-			alias: text.nullish(),
 			budget_id: text.nullish(),
 			litellm_budget_table: z
 				.looseObject({
 					budget_id: text.nullish(),
 					max_budget: count.nullish(),
-					rpm_limit: count.nullish(),
-					budget_duration: text.nullish(),
 					allowed_models: z.array(open).nullish(),
-					budget_reset_at: text.nullish(),
 					created_at: text.nullish(),
 				})
 				.nullish(),
@@ -3038,7 +3132,6 @@ export const litellmEndpointOutputSchemas = {
 				budget_reset_at: text.nullish(),
 				created_at: text.nullish(),
 				updated_at: text.nullish(),
-				soft_budget: count.nullish(),
 			}),
 		),
 		meta: z
@@ -3132,7 +3225,7 @@ export const litellmEndpointOutputSchemas = {
 		total_is_capped: flag.nullish(),
 	}),
 	'budgets.create': z.looseObject({
-		budget_id: text.nullish(),
+		budget_id: text,
 		max_budget: count.nullish(),
 		rpm_limit: count.nullish(),
 		budget_duration: text.nullish(),
@@ -3145,11 +3238,8 @@ export const litellmEndpointOutputSchemas = {
 		updated_by: text.nullish(),
 	}),
 	'budgets.update': z.looseObject({
-		budget_id: text.nullish(),
+		budget_id: text,
 		max_budget: count.nullish(),
-		rpm_limit: count.nullish(),
-		budget_duration: text.nullish(),
-		budget_reset_at: text.nullish(),
 		budget_reset_count: count.nullish(),
 		allowed_models: z.array(open).nullish(),
 		created_at: text.nullish(),
@@ -3173,7 +3263,7 @@ export const litellmEndpointOutputSchemas = {
 		}),
 	),
 	'budgets.delete': z.looseObject({
-		budget_id: text.nullish(),
+		budget_id: text,
 		max_budget: count.nullish(),
 		rpm_limit: count.nullish(),
 		budget_duration: text.nullish(),
@@ -3186,61 +3276,31 @@ export const litellmEndpointOutputSchemas = {
 		updated_by: text.nullish(),
 	}),
 	'models.update': z.looseObject({
-		model_id: text.nullish(),
+		model_id: text,
 		model_name: text.nullish(),
 		blocked: flag.nullish(),
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
 	'models.block': z.looseObject({
-		model_id: text.nullish(),
+		model_id: text,
 		model_name: text.nullish(),
-		litellm_params: z
-			.looseObject({
-				rpm: count.nullish(),
-				model: text.nullish(),
-				litellm_credential_name: text.nullish(),
-			})
-			.nullish(),
-		model_info: z
-			.looseObject({
-				id: text.nullish(),
-				db_model: flag.nullish(),
-				member_auto_router: flag.nullish(),
-			})
-			.nullish(),
 		blocked: flag.nullish(),
 		created_at: text.nullish(),
-		created_by: text.nullish(),
 		updated_at: text.nullish(),
-		updated_by: text.nullish(),
 	}),
 	'models.unblock': z.looseObject({
-		model_id: text.nullish(),
+		model_id: text,
 		model_name: text.nullish(),
-		litellm_params: z
-			.looseObject({
-				rpm: count.nullish(),
-				model: text.nullish(),
-				litellm_credential_name: text.nullish(),
-			})
-			.nullish(),
-		model_info: z
-			.looseObject({
-				id: text.nullish(),
-				db_model: flag.nullish(),
-				member_auto_router: flag.nullish(),
-			})
-			.nullish(),
 		blocked: flag.nullish(),
 		created_at: text.nullish(),
-		created_by: text.nullish(),
 		updated_at: text.nullish(),
-		updated_by: text.nullish(),
 	}),
-	'models.delete': z.looseObject({ message: text }),
+	'models.delete': z.looseObject({
+		message: z.string().regex(/deleted successfully/),
+	}),
 	'models.create': z.looseObject({
-		model_id: text.nullish(),
+		model_id: text,
 		model_name: text.nullish(),
 		blocked: flag.nullish(),
 		created_at: text.nullish(),
@@ -3248,31 +3308,27 @@ export const litellmEndpointOutputSchemas = {
 	}),
 	'tags.create': z.looseObject({
 		message: text.nullish(),
-		tag: z
-			.looseObject({
-				name: text.nullish(),
-				description: text.nullish(),
-				models: z.array(open).nullish(),
-				model_info: map.nullish(),
-				created_at: text.nullish(),
-				updated_at: text.nullish(),
-				created_by: text.nullish(),
-			})
-			.nullish(),
+		tag: z.looseObject({
+			name: text.nullish(),
+			description: text.nullish(),
+			models: z.array(open).nullish(),
+			model_info: map.nullish(),
+			created_at: text.nullish(),
+			updated_at: text.nullish(),
+			created_by: text.nullish(),
+		}),
 	}),
 	'tags.update': z.looseObject({
 		message: text.nullish(),
-		tag: z
-			.looseObject({
-				name: text.nullish(),
-				description: text.nullish(),
-				models: z.array(open).nullish(),
-				model_info: map.nullish(),
-				created_at: text.nullish(),
-				updated_at: text.nullish(),
-				created_by: text.nullish(),
-			})
-			.nullish(),
+		tag: z.looseObject({
+			name: text.nullish(),
+			description: text.nullish(),
+			models: z.array(open).nullish(),
+			model_info: map.nullish(),
+			created_at: text.nullish(),
+			updated_at: text.nullish(),
+			created_by: text.nullish(),
+		}),
 	}),
 	'tags.get': z.record(
 		z.string(),
@@ -3303,7 +3359,6 @@ export const litellmEndpointOutputSchemas = {
 	'tags.list': z.array(
 		z.looseObject({
 			name: text.nullish(),
-			description: text.nullish(),
 			models: z.array(open).nullish(),
 			model_info: map.nullish(),
 			created_at: text.nullish(),
@@ -3313,19 +3368,22 @@ export const litellmEndpointOutputSchemas = {
 				.looseObject({
 					budget_id: text.nullish(),
 					max_budget: count.nullish(),
-					budget_duration: text.nullish(),
-					budget_reset_at: text.nullish(),
 					budget_reset_count: count.nullish(),
 					allowed_models: z.array(open).nullish(),
 					created_at: text.nullish(),
 					created_by: text.nullish(),
 					updated_at: text.nullish(),
 					updated_by: text.nullish(),
+					budget_duration: text.nullish(),
+					budget_reset_at: text.nullish(),
 				})
 				.nullish(),
+			description: text.nullish(),
 		}),
 	),
-	'tags.delete': z.looseObject({ message: text }),
+	'tags.delete': z.looseObject({
+		message: z.string().regex(/deleted successfully/),
+	}),
 	'spend.getDailyByTag': z.looseObject({
 		results: z
 			.array(
@@ -3404,7 +3462,7 @@ export const litellmEndpointOutputSchemas = {
 		provider: text.nullish(),
 	}),
 	'fallbacks.set': z.looseObject({
-		model: text.nullish(),
+		model: text,
 		fallback_models: z.array(text).nullish(),
 		fallback_type: text.nullish(),
 		message: text.nullish(),
@@ -3415,7 +3473,7 @@ export const litellmEndpointOutputSchemas = {
 		fallback_type: text.nullish(),
 	}),
 	'fallbacks.delete': z.looseObject({
-		model: text.nullish(),
+		model: text,
 		fallback_type: text.nullish(),
 		message: text.nullish(),
 	}),
@@ -3445,12 +3503,9 @@ export const litellmEndpointOutputSchemas = {
 				mode: open.nullish(),
 			})
 			.nullish(),
-		guardrail_id: text.nullish(),
+		guardrail_id: text,
 	}),
-	'guardrails.test': z.looseObject({
-		blocked: flag.nullish(),
-		text: text.nullish(),
-	}),
+	'guardrails.test': z.looseObject({ blocked: flag, text: text.nullish() }),
 	'guardrails.getUsage': z.looseObject({
 		chart: z
 			.array(
@@ -3488,7 +3543,16 @@ export const litellmEndpointOutputSchemas = {
 		guardrail_name: text.nullish(),
 		litellm_params: z
 			.looseObject({
-				patterns: z.array(open).nullish(),
+				patterns: z
+					.array(
+						z.looseObject({
+							pattern_type: text.nullish(),
+							pattern: text.nullish(),
+							name: text.nullish(),
+							action: text.nullish(),
+						}),
+					)
+					.nullish(),
 				blocked_words: z
 					.array(
 						z.looseObject({ keyword: text.nullish(), action: text.nullish() }),
@@ -3508,12 +3572,21 @@ export const litellmEndpointOutputSchemas = {
 		guardrail_definition_location: text.nullish(),
 	}),
 	'guardrails.update': z.looseObject({
-		guardrail_id: text.nullish(),
+		guardrail_id: text,
 		guardrail_name: text.nullish(),
 		litellm_params: z
 			.looseObject({
 				mode: open.nullish(),
-				patterns: z.array(open).nullish(),
+				patterns: z
+					.array(
+						z.looseObject({
+							name: text.nullish(),
+							action: text.nullish(),
+							pattern: text.nullish(),
+							pattern_type: text.nullish(),
+						}),
+					)
+					.nullish(),
 				guardrail: text.nullish(),
 				default_on: flag.nullish(),
 				blocked_words: z
@@ -3532,12 +3605,21 @@ export const litellmEndpointOutputSchemas = {
 		status: text.nullish(),
 	}),
 	'guardrails.setFilterRules': z.looseObject({
-		guardrail_id: text.nullish(),
+		guardrail_id: text,
 		guardrail_name: text.nullish(),
 		litellm_params: z
 			.looseObject({
 				mode: open.nullish(),
-				patterns: z.array(open).nullish(),
+				patterns: z
+					.array(
+						z.looseObject({
+							name: text.nullish(),
+							action: text.nullish(),
+							pattern: text.nullish(),
+							pattern_type: text.nullish(),
+						}),
+					)
+					.nullish(),
 				guardrail: text.nullish(),
 				default_on: flag.nullish(),
 				blocked_words: z
@@ -3555,7 +3637,9 @@ export const litellmEndpointOutputSchemas = {
 		updated_at: text.nullish(),
 		status: text.nullish(),
 	}),
-	'guardrails.delete': z.looseObject({ message: text }),
+	'guardrails.delete': z.looseObject({
+		message: z.string().regex(/deleted successfully/),
+	}),
 	'guardrails.list': z.looseObject({
 		guardrails: z.array(
 			z.looseObject({
@@ -3576,7 +3660,16 @@ export const litellmEndpointOutputSchemas = {
 							.nullish(),
 						default_on: flag.nullish(),
 						fail_on_error: flag.nullish(),
-						patterns: z.array(open).nullish(),
+						patterns: z
+							.array(
+								z.looseObject({
+									pattern_type: text.nullish(),
+									pattern: text.nullish(),
+									name: text.nullish(),
+									action: text.nullish(),
+								}),
+							)
+							.nullish(),
 						unreachable_fallback: text.nullish(),
 						mode: open.nullish(),
 						guardrail: text.nullish(),
@@ -3592,7 +3685,7 @@ export const litellmEndpointOutputSchemas = {
 		total_count: count.nullish(),
 	}),
 	'prompts.create': z.looseObject({
-		prompt_id: text.nullish(),
+		prompt_id: text,
 		litellm_params: z
 			.looseObject({
 				prompt_id: text.nullish(),
@@ -3666,8 +3759,41 @@ export const litellmEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
+	'prompts.getVersion': z.looseObject({
+		environments: z.array(text).nullish(),
+		prompt_spec: z
+			.looseObject({
+				created_at: text.nullish(),
+				created_by: text.nullish(),
+				environment: text.nullish(),
+				litellm_params: z
+					.looseObject({
+						dotprompt_content: text.nullish(),
+						prompt_id: text.nullish(),
+						prompt_integration: text.nullish(),
+					})
+					.nullish(),
+				prompt_id: text.nullish(),
+				prompt_info: z
+					.looseObject({
+						environment: text.nullish(),
+						prompt_type: text.nullish(),
+					})
+					.nullish(),
+				updated_at: text.nullish(),
+				version: count.nullish(),
+			})
+			.nullish(),
+		raw_prompt_template: z
+			.looseObject({
+				content: text.nullish(),
+				litellm_prompt_id: text.nullish(),
+				metadata: map.nullish(),
+			})
+			.nullish(),
+	}),
 	'prompts.update': z.looseObject({
-		prompt_id: text.nullish(),
+		prompt_id: text,
 		litellm_params: z
 			.looseObject({
 				prompt_id: text.nullish(),
@@ -3684,7 +3810,9 @@ export const litellmEndpointOutputSchemas = {
 		environment: text.nullish(),
 		created_by: text.nullish(),
 	}),
-	'prompts.delete': z.looseObject({ message: text }),
+	'prompts.delete': z.looseObject({
+		message: z.string().regex(/deleted successfully/),
+	}),
 	'prompts.listVersions': z.looseObject({
 		prompts: z.array(
 			z.looseObject({
@@ -3738,7 +3866,7 @@ export const litellmEndpointOutputSchemas = {
 	'accessGroups.create': z.looseObject({
 		access_agent_ids: z.array(open).nullish(),
 		access_agents: z.array(open).nullish(),
-		access_group_id: text.nullish(),
+		access_group_id: text,
 		access_group_name: text.nullish(),
 		access_mcp_server_ids: z.array(open).nullish(),
 		access_mcp_servers: z.array(open).nullish(),
@@ -3784,7 +3912,7 @@ export const litellmEndpointOutputSchemas = {
 	'accessGroups.update': z.looseObject({
 		access_agent_ids: z.array(open).nullish(),
 		access_agents: z.array(open).nullish(),
-		access_group_id: text.nullish(),
+		access_group_id: text,
 		access_group_name: text.nullish(),
 		access_mcp_server_ids: z.array(open).nullish(),
 		access_mcp_servers: z.array(open).nullish(),

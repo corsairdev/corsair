@@ -8,7 +8,7 @@ description: "API reference for the LiteLLM plugin in Corsair: every `litellm.ap
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-LiteLLM has 89 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+LiteLLM has 90 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
 
 ## Access Groups
 
@@ -49,12 +49,12 @@ Reference: [Customers](/plugins/litellm/api/customers)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`customers.block`](/plugins/litellm/api/customers#block) | `destructive` | Blocks customers. |
+| [`customers.block`](/plugins/litellm/api/customers#block) | `destructive` | Marks customers as blocked. |
 | [`customers.create`](/plugins/litellm/api/customers#create) | `write` | Adds a customer of your app with an own limit. |
 | [`customers.delete`](/plugins/litellm/api/customers#delete) | `destructive` · irreversible | Deletes customers for good. |
 | [`customers.get`](/plugins/litellm/api/customers#get) | `read` | Gives one customer with budget and spend. |
 | [`customers.list`](/plugins/litellm/api/customers#list) | `read` | Lists the customers of your apps, with their budget and spend. |
-| [`customers.unblock`](/plugins/litellm/api/customers#unblock) | `destructive` | Lets a blocked customer send requests again. |
+| [`customers.unblock`](/plugins/litellm/api/customers#unblock) | `destructive` | Takes the mark of customers.block away. |
 | [`customers.update`](/plugins/litellm/api/customers#update) | `destructive` | Changes the name, budget or default model of a customer. |
 
 ## Fallbacks
@@ -78,8 +78,8 @@ Reference: [Guardrails](/plugins/litellm/api/guardrails)
 | [`guardrails.get`](/plugins/litellm/api/guardrails#get) | `read` | Gives one guardrail. |
 | [`guardrails.getUsage`](/plugins/litellm/api/guardrails#getusage) | `read` | Counts how often each guardrail ran and how often it stepped in. |
 | [`guardrails.list`](/plugins/litellm/api/guardrails#list) | `read` | Lists the guardrails with when they run and what they look for. |
-| [`guardrails.setFilterRules`](/plugins/litellm/api/guardrails#setfilterrules) | `destructive` | Replaces what a guardrail from guardrails.createFilter looks for. |
-| [`guardrails.test`](/plugins/litellm/api/guardrails#test) | `read` | Runs a guardrail on a text and tells whether it blocks it or what it leaves. |
+| [`guardrails.setFilterRules`](/plugins/litellm/api/guardrails#setfilterrules) | `destructive` | Replaces what a guardrail from guardrails.createFilter looks for, also patterns that were made in the web page. |
+| [`guardrails.test`](/plugins/litellm/api/guardrails#test) | `destructive` | Runs a guardrail on a text and tells whether it blocks it or what it leaves. |
 | [`guardrails.update`](/plugins/litellm/api/guardrails#update) | `destructive` | Changes the name of a guardrail, when it runs, and whether it checks every request. |
 
 ## Health
@@ -137,12 +137,13 @@ Reference: [Prompts](/plugins/litellm/api/prompts)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`prompts.create`](/plugins/litellm/api/prompts#create) | `write` | Adds a prompt that apps can call by its id. |
-| [`prompts.delete`](/plugins/litellm/api/prompts#delete) | `destructive` · irreversible | Deletes a prompt with all its versions. |
-| [`prompts.get`](/plugins/litellm/api/prompts#get) | `read` | Gives a prompt in its newest version, or an older one with .v2 after the id. |
-| [`prompts.list`](/plugins/litellm/api/prompts#list) | `read` | Lists the prompts, each in its newest version. |
-| [`prompts.listVersions`](/plugins/litellm/api/prompts#listversions) | `read` | Lists all versions of a prompt. |
-| [`prompts.update`](/plugins/litellm/api/prompts#update) | `destructive` | Saves a new version of a prompt. |
+| [`prompts.create`](/plugins/litellm/api/prompts#create) | `write` | Adds a prompt to one environment. |
+| [`prompts.delete`](/plugins/litellm/api/prompts#delete) | `destructive` · irreversible | Deletes a prompt with all its versions in one environment. |
+| [`prompts.get`](/plugins/litellm/api/prompts#get) | `read` | Gives a prompt in its newest version in one environment. |
+| [`prompts.getVersion`](/plugins/litellm/api/prompts#getversion) | `read` | Gives one version of a prompt in one environment. |
+| [`prompts.list`](/plugins/litellm/api/prompts#list) | `read` | Lists the prompts, each in its newest version in every environment it is in. |
+| [`prompts.listVersions`](/plugins/litellm/api/prompts#listversions) | `read` | Lists the versions of a prompt in one environment. |
+| [`prompts.update`](/plugins/litellm/api/prompts#update) | `destructive` | Saves a new version of a prompt in one environment. |
 
 ## Spend
 
@@ -166,7 +167,7 @@ Reference: [Tags](/plugins/litellm/api/tags)
 | Operation | Risk | Summary |
 |-----------|------|---------|
 | [`tags.create`](/plugins/litellm/api/tags#create) | `write` | Adds a tag that requests can carry, with an own budget. |
-| [`tags.delete`](/plugins/litellm/api/tags#delete) | `destructive` · irreversible | Deletes a tag with its budget. |
+| [`tags.delete`](/plugins/litellm/api/tags#delete) | `destructive` · irreversible | Deletes a tag. |
 | [`tags.get`](/plugins/litellm/api/tags#get) | `read` | Gives tags by name with their models and budget. |
 | [`tags.list`](/plugins/litellm/api/tags#list) | `read` | Lists the tags that requests can carry, with their budget. |
 | [`tags.update`](/plugins/litellm/api/tags#update) | `destructive` | Changes the description, deployments or budget of a tag. |
@@ -181,7 +182,7 @@ Reference: [Teams](/plugins/litellm/api/teams)
 | [`teams.addModels`](/plugins/litellm/api/teams#addmodels) | `destructive` | Lets a team use more models. |
 | [`teams.block`](/plugins/litellm/api/teams#block) | `destructive` | Blocks a team. |
 | [`teams.create`](/plugins/litellm/api/teams#create) | `write` | Adds a team. |
-| [`teams.delete`](/plugins/litellm/api/teams#delete) | `destructive` · irreversible | Deletes teams for good, with every key that belongs to them. |
+| [`teams.delete`](/plugins/litellm/api/teams#delete) | `destructive` · irreversible | Deletes teams for good, with every key that belongs to them and the models that were added for the team alone, with their provider settings. |
 | [`teams.get`](/plugins/litellm/api/teams#get) | `read` | Gives one team with its members, their budgets and its keys. |
 | [`teams.list`](/plugins/litellm/api/teams#list) | `read` | Lists the teams with their models, limits and spend. |
 | [`teams.listMembers`](/plugins/litellm/api/teams#listmembers) | `read` | Lists the members of a team with their role, spend and budget there. |

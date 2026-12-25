@@ -77,11 +77,6 @@ test.each([
 		'credentials were not accepted',
 	],
 	[
-		401,
-		{ error: { message: 'Only proxy admin can be used to generate, private' } },
-		'a proxy admin has',
-	],
-	[
 		400,
 		{ error: { message: 'Tag private already exists' } },
 		'one with this name or id already',
@@ -115,6 +110,18 @@ test.each([
 	expect(error.message).not.toContain('private');
 });
 
+test.each([
+	'Only proxy admin can be used to generate, private',
+	'user not allowed to access this route. Your role=internal_user private',
+	'This is an Enterprise feature, private',
+])('a missing right is no broken key: %s', async (message) => {
+	replies = [json({ error: { message } }, 401)];
+	const error = await failure(send(options, 'teams.get', { team_id: 't1' }));
+	expect(error).toMatchObject({ status: 403 });
+	expect(error.message).toMatch(/a proxy admin has|Enterprise licence/);
+	expect(error.message).not.toContain('private');
+});
+
 const VALUE = 'sk-made-up-value-of-one-key-0001';
 const HASH = createHash('sha256').update(VALUE).digest('hex');
 const key = { key: VALUE, models: ['demo'], max_budget: 5 };
@@ -130,7 +137,11 @@ test('makes a key only when no key has its value, and never shows it', async () 
 		key_name: 'sk-...0001',
 	});
 	expect(paths()).toEqual([`GET key/info?key=${HASH}`, 'POST key/generate']);
-	expect(calls[1]?.body).toMatchObject({ send_invite_email: false });
+	// Without a type, the key of a proxy admin would control the whole proxy.
+	expect(calls[1]?.body).toMatchObject({
+		key_type: 'llm_api',
+		send_invite_email: false,
+	});
 
 	calls = [];
 	replies = [json({ key: HASH, info: {} })];
@@ -149,7 +160,12 @@ test('makes nothing when the check for an existing record fails', async () => {
 });
 
 test('a prompt that is there is not written over', async () => {
-	const args = { prompt_id: 'hi', dotprompt_content: 'User: hi' };
+	const content = 'User: hi';
+	const args = {
+		prompt_id: 'hi',
+		environment: 'staging',
+		dotprompt_content: content,
+	};
 	replies = [json({ prompt_spec: {} })];
 	const error = await failure(send(options, 'prompts.create', args));
 	expect(error.message).toContain('nothing was saved');
@@ -160,9 +176,211 @@ test('a prompt that is there is not written over', async () => {
 	await send(options, 'prompts.create', args);
 	expect(calls[1]?.body).toEqual({
 		prompt_id: 'hi',
-		litellm_params: { ...args, prompt_integration: 'dotprompt' },
-		prompt_info: { prompt_type: 'db' },
+		litellm_params: {
+			prompt_id: 'hi',
+			dotprompt_content: content,
+			prompt_integration: 'dotprompt',
+		},
+		prompt_info: { prompt_type: 'db', environment: 'staging' },
 	});
+});
+
+test('a prompt goes by its environment, never by a version in its id', async () => {
+	const args = { prompt_id: 'greeting', environment: 'production' };
+	for (const id of [
+		'prompts.delete',
+		'prompts.get',
+		'prompts.listVersions',
+	] as const) {
+		expect(inputs[id].safeParse(args).success).toBe(true);
+		expect(inputs[id].safeParse({ prompt_id: 'greeting' }).success).toBe(false);
+		// The server cuts all of these to "greeting", and a delete would take the whole prompt.
+		for (const prompt_id of ['greeting.v1', 'greeting_v2', 'greeting_video'])
+			expect(inputs[id].safeParse({ ...args, prompt_id }).success).toBe(false);
+	}
+	await send(options, 'prompts.delete', args);
+	await send(options, 'prompts.getVersion', { ...args, version: 3 });
+	await send(options, 'prompts.update', {
+		...args,
+		dotprompt_content: 'User: hi',
+	});
+	expect(paths()).toEqual([
+		'DELETE prompts/greeting?environment=production',
+		'GET prompts/greeting.v3?environment=production',
+		'PUT prompts/greeting',
+	]);
+	expect(calls[2]?.body).toMatchObject({
+		prompt_info: { environment: 'production' },
+	});
+});
+
+test('all-team-models is refused for a key without a team', async () => {
+	const all = { ...key, models: ['all-team-models'] };
+	expect((await failure(send(options, 'keys.create', all))).message).toContain(
+		'every model',
+	);
+	expect(calls).toHaveLength(0);
+	replies = [missing()];
+	await send(options, 'keys.create', { ...all, team_id: 't1' });
+	expect(calls).toHaveLength(2);
+
+	calls = [];
+	const change = { key: HASH, models: ['all-team-models'] };
+	replies = [json({ info: { team_id: null } })];
+	expect(
+		(await failure(send(options, 'keys.update', change))).message,
+	).toContain('every model');
+	expect(calls).toHaveLength(1);
+	replies = [json({ info: { team_id: 't1' } })];
+	await send(options, 'keys.update', change);
+	expect(paths()[2]).toBe('POST key/update');
+});
+
+test('notes cannot carry a setting of the server', () => {
+	const team = { team_alias: 'x', models: ['m'], max_budget: null };
+	const create = inputs['teams.create'];
+	expect(
+		create.safeParse({ ...team, metadata: { cost_center: 'docs', floor: 3 } })
+			.success,
+	).toBe(true);
+	for (const metadata of [
+		{ disable_global_guardrails: 'true' },
+		{ opted_out_global_guardrails: 'x' },
+		{ logging: 'x' },
+		{ callback_settings: 'x' },
+		{ tags: 'x' },
+		{ service_account_id: 'x' },
+		{ model_rpm_limit: 5 },
+		{ note: [{ callback_name: 'langfuse' }] },
+		{ note: true },
+	])
+		expect([metadata, create.safeParse({ ...team, metadata }).success]).toEqual(
+			[metadata, false],
+		);
+	for (const id of [
+		'keys.create',
+		'keys.createServiceAccount',
+		'users.create',
+	] as const)
+		expect(
+			JSON.stringify(
+				inputs[id].safeParse({ metadata: { logging: 'x' } }).error?.issues,
+			),
+		).toContain('reads one of these names');
+});
+
+test('a budget others have too is not changed through one customer or tag', async () => {
+	const uuid = 'c81e5bf8-9d85-47ae-9570-52c4c0df6ae5';
+	for (const [id, args, record] of [
+		[
+			'customers.update',
+			{ user_id: 'c1', max_budget: 1000 },
+			(budget_id?: string) => ({ user_id: 'c1', budget_id }),
+		],
+		[
+			'tags.update',
+			{ name: 'blue', max_budget: 1000 },
+			(budget_id?: string) => ({
+				blue: { litellm_budget_table: { budget_id } },
+			}),
+		],
+	] as const) {
+		calls = [];
+		replies = [json(record('trial-customers'))];
+		expect((await failure(send(options, id, args))).message).toContain(
+			'budgets.update',
+		);
+		expect(calls).toHaveLength(1);
+		for (const budget of [uuid, undefined]) {
+			calls = [];
+			replies = [json(record(budget))];
+			await send(options, id, args);
+			expect(calls).toHaveLength(2);
+		}
+		calls = [];
+		replies = [json({})];
+		expect((await failure(send(options, id, args))).message).toContain(
+			'nothing was changed',
+		);
+		expect(calls).toHaveLength(1);
+	}
+	calls = [];
+	await send(options, 'customers.update', { user_id: 'c1', budget_id: 'gold' });
+	expect(calls).toHaveLength(1);
+});
+
+test('the only model of a team is not deleted', async () => {
+	const found = json({
+		data: [{ model_info: { team_id: 't1', team_public_model_name: 'own' } }],
+	});
+	replies = [found.clone(), json({ team_info: { models: ['own'] } })];
+	expect(
+		(await failure(send(options, 'models.delete', { id: 'm1' }))).message,
+	).toContain('every model');
+	expect(paths()).toEqual([
+		'GET v2/model/info?modelId=m1',
+		'GET team/info?team_id=t1',
+	]);
+
+	calls = [];
+	replies = [found.clone(), json({ team_info: { models: ['own', 'demo'] } })];
+	await send(options, 'models.delete', { id: 'm1' });
+	expect(paths()[2]).toBe('POST model/delete');
+
+	calls = [];
+	replies = [json({ detail: 'x' })];
+	expect(
+		(await failure(send(options, 'models.delete', { id: 'm1' }))).message,
+	).toContain('nothing was deleted');
+	expect(calls).toHaveLength(1);
+});
+
+test('gives the largest page of daily spend, because its totals are those of the page', async () => {
+	for (const id of [
+		'spend.getDaily',
+		'spend.getDailyByTeam',
+		'spend.getDailyByCustomer',
+		'spend.getDailyByTag',
+	] as const) {
+		await send(options, id, {
+			start_date: '2026-12-01',
+			end_date: '2026-12-07',
+		});
+		await send(options, id, {
+			start_date: '2026-12-01',
+			end_date: '2026-12-07',
+			page_size: 5,
+		});
+	}
+	expect(
+		calls.map(({ url }) =>
+			new URLSearchParams(url.split('?')[1]).get('page_size'),
+		),
+	).toEqual(['1000', '5', '1000', '5', '1000', '5', '1000', '5']);
+});
+
+test('the value from the docs makes no key', async () => {
+	const error = await failure(
+		send(options, 'keys.create', {
+			...key,
+			key: 'sk-made-up-value-0123456789abcdef',
+		}),
+	);
+	expect(error.message).toContain('random generator');
+	expect(calls).toHaveLength(0);
+});
+
+test('a filter rule names a known kind or gives an expression', () => {
+	const rules = (rule: object) =>
+		inputs['guardrails.setFilterRules'].safeParse({
+			guardrail_id: 'g',
+			patterns: [{ action: 'MASK', ...rule }],
+			blocked_words: [],
+		}).success;
+	expect(rules({ pattern_type: 'prebuilt', pattern_name: 'email' })).toBe(true);
+	expect(rules({ pattern_type: 'regex', pattern: 'PRJ-[0-9]+' })).toBe(true);
+	expect(rules({ pattern_type: 'regex', pattern_name: 'email' })).toBe(false);
+	expect(rules({ pattern_type: 'prebuilt' })).toBe(false);
 });
 
 test.each(['users.update', 'users.setRole'] as const)(
@@ -280,11 +498,7 @@ test('a text the guardrail stops is an answer, not a failure', async () => {
 });
 
 test('makes a key for a service account of a team, once', async () => {
-	const args = {
-		team_id: 't1',
-		key: 'sk-made-up-value-0123456789abcdef',
-		key_alias: 'ci',
-	};
+	const args = { team_id: 't1', key: VALUE, key_alias: 'ci' };
 	replies = [
 		missing(),
 		json({ token: HASH, key: args.key }),
@@ -297,7 +511,7 @@ test('makes a key for a service account of a team, once', async () => {
 	expect(calls[1]).toMatchObject({
 		method: 'POST',
 		url: expect.stringContaining('key/service-account/generate'),
-		body: args,
+		body: { ...args, key_type: 'llm_api' },
 	});
 	expect(
 		(await failure(send(options, 'keys.createServiceAccount', args))).message,
@@ -385,6 +599,46 @@ test('keeps secrets out of replies', async () => {
 	];
 	expect(await send(options, 'models.create', { model_name: 'demo' })).toEqual({
 		model_id: 'm1',
+	});
+});
+
+test('keeps logins and keys out of settings and error texts', async () => {
+	replies = [
+		json({
+			info: {
+				token: HASH,
+				metadata: {
+					langfuse_secret_key: 'private',
+					aws_secret_access_key: 'private',
+					private_key: 'private',
+					slack_webhook_url: 'https://hooks.example.org/private',
+					redis_url: 'redis://:private@h',
+					site: 'https://bob:private@h.example/x',
+				},
+			},
+		}),
+	];
+	const reply = await send(options, 'keys.get', { key: HASH });
+	expect(JSON.stringify(reply)).not.toContain('private"');
+	expect(JSON.stringify(reply)).not.toContain('private@');
+	replies = [
+		json({
+			data: [
+				{
+					error_message:
+						'failed: https://sam:private@h.example/v1?api_key=private Bearer private with sk-private-0123456',
+				},
+			],
+		}),
+	];
+	const checks = await send(options, 'health.listChecks', {});
+	expect(checks).toEqual({
+		data: [
+			{
+				error_message:
+					'failed: https://[hidden]@h.example/v1?api_key=[hidden] Bearer [hidden] with [hidden]',
+			},
+		],
 	});
 });
 
@@ -486,4 +740,15 @@ test('takes the requests of the LiteLLM reference', () => {
 			id,
 			undefined,
 		]);
+});
+
+test('refuses a budget of 0 where LiteLLM would skip it', () => {
+	expect(
+		inputs['customers.update'].safeParse({ user_id: 'c1', max_budget: 0 })
+			.success,
+	).toBe(false);
+	expect(
+		inputs['budgets.update'].safeParse({ budget_id: 'gold', max_budget: 0 })
+			.success,
+	).toBe(true);
 });

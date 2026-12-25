@@ -1,7 +1,7 @@
 ---
 title: "LiteLLM API: Prompts"
 sidebarTitle: "Prompts"
-description: "LiteLLM API reference for Prompts: 6 `litellm.api.*` operations with input and output types."
+description: "LiteLLM API reference for Prompts: 7 `litellm.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,19 +13,20 @@ Part of the [LiteLLM API reference](/plugins/litellm/api), which lists every ope
 
 `prompts.create`
 
-Adds a prompt that apps can call by its id. An id that is there already is refused.
+Adds a prompt to one environment. Apps can call it by its id. An id that is there already, in any environment, is refused.
 
 **Risk:** `write`
 
 ```ts
-await corsair.litellm.api.prompts.create({ prompt_id: 'greeting', dotprompt_content: '---\nmodel: demo-chat\n---\nUser: Say hello to {{name}}' });
+await corsair.litellm.api.prompts.create({ prompt_id: 'greeting', environment: 'development', dotprompt_content: '---\nmodel: demo-chat\n---\nUser: Say hello to {{name}}' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `prompt_id` | `string` | Yes | Id your apps use, without a version at the end |
+| `prompt_id` | `string` | Yes | Id your apps use. Without ".v" or "_v" in it, because LiteLLM cuts it there |
+| `environment` | `string` | Yes | Environment to save it in, such as production, staging or development. Apps that name none use production when the prompt is there |
 | `dotprompt_content` | `string` | Yes | The prompt in the dotprompt format: a block between two lines of --- that names the model, then the text, with &#123;&#123;name&#125;&#125; for each value |
 
 
@@ -34,7 +35,7 @@ await corsair.litellm.api.prompts.create({ prompt_id: 'greeting', dotprompt_cont
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `prompt_id` | `string \| number \| null` | No | — |
+| `prompt_id` | `string \| number` | Yes | — |
 | `litellm_params` | `object \| null` | No | — |
 | `prompt_info` | `object \| null` | No | — |
 | `created_at` | `string \| number \| null` | No | — |
@@ -74,20 +75,20 @@ await corsair.litellm.api.prompts.create({ prompt_id: 'greeting', dotprompt_cont
 
 `prompts.delete`
 
-Deletes a prompt with all its versions.
+Deletes a prompt with all its versions in one environment. Apps that call it there fail, or get it from the next environment. One version alone cannot be deleted.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.litellm.api.prompts.delete({ prompt_id: 'greeting' });
+await corsair.litellm.api.prompts.delete({ prompt_id: 'greeting', environment: 'development' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `prompt_id` | `string \| number` | Yes | Id of the prompt, from prompts.list |
-| `environment` | `string` | No | Environment of the prompt, such as production. Left out, development |
+| `prompt_id` | `string` | Yes | Id of the prompt, from prompts.list |
+| `environment` | `string` | Yes | Environment of the prompt, such as production, staging or development |
 
 
 
@@ -95,7 +96,7 @@ await corsair.litellm.api.prompts.delete({ prompt_id: 'greeting' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string` | Yes | — |
 
 
 
@@ -105,20 +106,90 @@ await corsair.litellm.api.prompts.delete({ prompt_id: 'greeting' });
 
 `prompts.get`
 
-Gives a prompt in its newest version, or an older one with .v2 after the id.
+Gives a prompt in its newest version in one environment.
 
 **Risk:** `read`
 
 ```ts
-await corsair.litellm.api.prompts.get({ prompt_id: 'greeting' });
+await corsair.litellm.api.prompts.get({ prompt_id: 'greeting', environment: 'production' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `prompt_id` | `string \| number` | Yes | Id of the prompt, from prompts.list |
-| `environment` | `string` | No | Environment of the prompt, such as production. Left out, development |
+| `prompt_id` | `string` | Yes | Id of the prompt, from prompts.list |
+| `environment` | `string` | Yes | Environment of the prompt, such as production, staging or development |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environments` | `(string \| number)[] \| null` | No | — |
+| `prompt_spec` | `object \| null` | No | — |
+| `raw_prompt_template` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prompt_spec full type">
+
+```text
+{
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  environment?: string | number | null,
+  litellm_params?: {
+    dotprompt_content?: string | number | null,
+    prompt_id?: string | number | null,
+    prompt_integration?: string | number | null
+  } | null,
+  prompt_id?: string | number | null,
+  prompt_info?: {
+    environment?: string | number | null,
+    prompt_type?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  version?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="raw_prompt_template full type">
+
+```text
+{
+  content?: string | number | null,
+  litellm_prompt_id?: string | number | null,
+  metadata?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`prompts.getVersion`
+
+Gives one version of a prompt in one environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.litellm.api.prompts.getVersion({ prompt_id: 'greeting', environment: 'production', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt_id` | `string` | Yes | Id of the prompt, from prompts.list |
+| `environment` | `string` | Yes | Environment of the prompt, such as production, staging or development |
+| `version` | `number` | Yes | Number of the version, from prompts.listVersions |
 
 
 
@@ -174,7 +245,7 @@ await corsair.litellm.api.prompts.get({ prompt_id: 'greeting' });
 
 `prompts.list`
 
-Lists the prompts, each in its newest version.
+Lists the prompts, each in its newest version in every environment it is in.
 
 **Risk:** `read`
 
@@ -186,7 +257,7 @@ await corsair.litellm.api.prompts.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `environment` | `string` | No | Environment of the prompt, such as production. Left out, development |
+| `environment` | `string` | No | Environment of the prompt, such as production, staging or development |
 
 
 
@@ -228,20 +299,20 @@ await corsair.litellm.api.prompts.list({});
 
 `prompts.listVersions`
 
-Lists all versions of a prompt.
+Lists the versions of a prompt in one environment.
 
 **Risk:** `read`
 
 ```ts
-await corsair.litellm.api.prompts.listVersions({ prompt_id: 'greeting' });
+await corsair.litellm.api.prompts.listVersions({ prompt_id: 'greeting', environment: 'production' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `prompt_id` | `string \| number` | Yes | Id of the prompt, from prompts.list |
-| `environment` | `string` | No | Environment of the prompt, such as production. Left out, development |
+| `prompt_id` | `string` | Yes | Id of the prompt, from prompts.list |
+| `environment` | `string` | Yes | Environment of the prompt, such as production, staging or development |
 
 
 
@@ -284,19 +355,20 @@ await corsair.litellm.api.prompts.listVersions({ prompt_id: 'greeting' });
 
 `prompts.update`
 
-Saves a new version of a prompt. Apps that call it get the new version at once. The versions before stay.
+Saves a new version of a prompt in one environment. Apps that use this environment get it at once. An app that names none gets production, or else staging, or else development. The versions before stay.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.litellm.api.prompts.update({ prompt_id: 'greeting', dotprompt_content: '---\nmodel: demo-chat\n---\nUser: Say hello to {{name}}' });
+await corsair.litellm.api.prompts.update({ prompt_id: 'greeting', environment: 'development', dotprompt_content: '---\nmodel: demo-chat\n---\nUser: Say hello to {{name}}' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `prompt_id` | `string \| number` | Yes | Id of the prompt, from prompts.list |
+| `prompt_id` | `string` | Yes | Id of the prompt, from prompts.list |
+| `environment` | `string` | Yes | Environment to save it in, such as production, staging or development. Apps that name none use production when the prompt is there |
 | `dotprompt_content` | `string` | Yes | The prompt in the dotprompt format: a block between two lines of --- that names the model, then the text, with &#123;&#123;name&#125;&#125; for each value |
 
 
@@ -305,7 +377,7 @@ await corsair.litellm.api.prompts.update({ prompt_id: 'greeting', dotprompt_cont
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `prompt_id` | `string \| number \| null` | No | — |
+| `prompt_id` | `string \| number` | Yes | — |
 | `litellm_params` | `object \| null` | No | — |
 | `prompt_info` | `object \| null` | No | — |
 | `created_at` | `string \| number \| null` | No | — |

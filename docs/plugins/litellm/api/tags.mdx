@@ -38,7 +38,7 @@ await corsair.litellm.api.tags.create({ name: 'blue' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `message` | `string \| number \| null` | No | — |
-| `tag` | `object \| null` | No | — |
+| `tag` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="tag full type">
@@ -52,7 +52,7 @@ await corsair.litellm.api.tags.create({ name: 'blue' });
   created_at?: string | number | null,
   updated_at?: string | number | null,
   created_by?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -65,7 +65,7 @@ await corsair.litellm.api.tags.create({ name: 'blue' });
 
 `tags.delete`
 
-Deletes a tag with its budget. The spend that was logged stays.
+Deletes a tag. Its budget and the spend that was logged stay, and requests with the tag are no longer limited by it.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -85,7 +85,7 @@ await corsair.litellm.api.tags.delete({ name: 'blue' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string` | Yes | — |
 
 
 
@@ -176,7 +176,6 @@ await corsair.litellm.api.tags.list({});
 ```text
 {
   name?: string | number | null,
-  description?: string | number | null,
   models?: JsonValue[] | null,
   model_info?: Record<string, JsonValue> | null,
   created_at?: string | number | null,
@@ -185,15 +184,16 @@ await corsair.litellm.api.tags.list({});
   litellm_budget_table?: {
     budget_id?: string | number | null,
     max_budget?: number | string | null,
-    budget_duration?: string | number | null,
-    budget_reset_at?: string | number | null,
     budget_reset_count?: number | string | null,
     allowed_models?: JsonValue[] | null,
     created_at?: string | number | null,
     created_by?: string | number | null,
     updated_at?: string | number | null,
-    updated_by?: string | number | null
-  } | null
+    updated_by?: string | number | null,
+    budget_duration?: string | number | null,
+    budget_reset_at?: string | number | null
+  } | null,
+  description?: string | number | null
 }[]
 ```
 </Accordion>
@@ -221,7 +221,7 @@ await corsair.litellm.api.tags.update({ name: 'blue', description: 'Requests of 
 | `name` | `string` | Yes | The tag, from tags.list |
 | `description` | `string` | No | What it is for |
 | `models` | `string[]` | No | Ids of the deployments that take requests with this tag. The whole new list |
-| `max_budget` | `number` | No | Most that requests with this tag can cost, in US dollars. 0 stops all spending |
+| `max_budget` | `number` | No | Most that requests with this tag can cost, in US dollars. 0 stops requests once one of them has cost something. Refused while the tag has a budget that others can have too |
 | `budget_duration` | `string` | No | How often the budget starts again (24h, 7d or 1mo) |
 
 
@@ -231,7 +231,7 @@ await corsair.litellm.api.tags.update({ name: 'blue', description: 'Requests of 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `message` | `string \| number \| null` | No | — |
-| `tag` | `object \| null` | No | — |
+| `tag` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="tag full type">
@@ -245,7 +245,7 @@ await corsair.litellm.api.tags.update({ name: 'blue', description: 'Requests of 
   created_at?: string | number | null,
   updated_at?: string | number | null,
   created_by?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
