@@ -124,8 +124,9 @@ it('refuses what Manus did not sign', async () => {
 		[{ ...good, rawBody: `${good.rawBody} ` }, publicKey],
 		[{ ...good, url: 'https://hooks.example.org/manus' }, publicKey],
 		[delivery(created, now, 'https://other.example.org/'), publicKey],
-		[delivery(created, now - 301), publicKey],
-		[delivery(created, now + 301), publicKey],
+		// Well past the 300 seconds, since making the keys can take a second.
+		[delivery(created, now - 330), publicKey],
+		[delivery(created, now + 330), publicKey],
 		[good, pair().publicKey],
 		[good, 'not a key'],
 		[good, ''],
