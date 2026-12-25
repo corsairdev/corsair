@@ -1,0 +1,701 @@
+displayName: Paychex
+domain: paychex.com
+description: Look up workers, pay, checks, taxes, time off and company setup in Paychex Flex, and prepare workers, pay rates and checks for payroll.
+category: hr
+docsUrl: https://developer.paychex.com/documentation
+readmeAuthLine: The API key and the secret of an app you create in Paychex Flex under Company Settings, Integrated Apps.
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id:
+      required: true
+      label: API key (client ID)
+    api_key:
+      required: true
+      label: Secret
+  check:
+    op: companies.list
+overviewNote: 'In Paychex Flex, open **Company Settings**, then **Integrated Apps**, and create an app of your own. You need the Super Admin or Security Admin role. Choose
+  the access the app gets, and copy its API key (the client ID) and its secret.
+
+
+  Start with `companies.list`: almost every call needs a `companyId`. `workers.list` finds a worker by name, employee ID or the last 4 digits of the tax ID.
+
+
+  **This is real payroll.** Checks, pay rates, deductions and bank accounts change what people are paid. A check lands in the pay period you name, so read `payPeriods.get`
+  first and look at its dates and status. Repeating deductions and additions apply from their start date on.
+
+
+  Tax IDs, bank account numbers and routing numbers come back as their last 4 digits only, such as `***6789`. Such a value can''t be saved back. Birth dates, addresses and
+  pay are returned in full.
+
+
+  All amounts are US dollars, written as `40.20`. A percentage of `5` is 5 %.
+
+
+  New workers start as IN_PROGRESS. Someone has to complete them in Flex before they are paid.
+
+
+  When a list is empty, Paychex can answer that nothing was found. The error says so.'
+examples:
+  read:
+    path: companies.list
+    title: List the companies this app can reach, with their IDs
+    args: {}
+  write:
+    path: jobs.create
+    title: Add a job that hours and pay can be booked to
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      body:
+        jobName: My job A
+        jobNumber:
+          segment1: A-12345678
+apiExamples:
+  companies.get:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  jobs.list:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      asof: '2020-01-04T00:00:00Z'
+  jobTitles.list:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  laborAssignments.list:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      asof: '2020-01-04T00:00:00Z'
+  locations.list:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      asof: '2020-01-04T00:00:00Z'
+  organizations.list:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      asof: '2020-01-04T00:00:00Z'
+  workerStatuses.list:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  jobs.get:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      jobId: '970001557916904'
+      asof: '2020-01-04T00:00:00Z'
+  jobTitles.get:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      jobTitleId: '970004186138361'
+  laborAssignments.get:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      laborAssignmentId: '970004186138361'
+      asof: '2020-01-04T00:00:00Z'
+  locations.get:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      locationId: '970004186138361'
+      asof: '2020-01-04T00:00:00Z'
+  organizations.get:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      organizationId: '970004186138361'
+      asof: '2020-01-04T00:00:00Z'
+  workerStatuses.get:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      workerStatusId: '970004186138361'
+  jobs.create:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      body:
+        jobName: My job A
+        jobNumber:
+          segment1: A-12345678
+  jobs.update:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      jobId: '970001557916904'
+      body:
+        jobName: My job B
+  jobs.getSegments:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  companies.listStateTaxes:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  companies.listEmploymentTypes:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  companies.listContactTypes:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  companies.listDocumentCategories:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  payPeriods.list:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-03-31T00:00:00Z'
+  payPeriods.get:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      payperiodId: '970004186138361'
+  payPeriods.listFrequencies:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  companyPayComponents.list:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      asof: '2020-01-04T00:00:00Z'
+  companyPayComponents.get:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      paycomponentId: '970004186138361'
+      asof: '2020-01-04T00:00:00Z'
+  companyPayComponents.listCalculationBases:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  customFields.list:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  customFields.get:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      customFieldId: '970004186138361'
+  customFields.create:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      body:
+        customFieldName: Allowance
+        categoryId: '1040014179116276'
+        required: false
+        checkStub: false
+        employeeEditable: false
+        type: NUMERIC__0_00_
+        numericValue: 50
+  customFields.update:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      customfieldid: '970004186138361'
+      body:
+        customFieldName: Allowance
+        categoryId: '1040014179116276'
+        required: false
+        checkStub: false
+        employeeEditable: false
+        type: NUMERIC__0_00_
+        numericValue: 50
+  customFields.delete:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      customfieldid: '970004186138361'
+  customFieldCategories.list:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+  customFieldCategories.get:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      categoryId: '970004186138361'
+  customFieldCategories.create:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      body:
+        categoryName: Benefits
+  customFieldCategories.update:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      categoryid: '970004186138361'
+      body:
+        categoryName: Benefits
+  customFieldCategories.delete:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      categoryid: '970004186138361'
+  workers.list:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      familyname: Bliss
+      status: ACTIVE
+  workers.get:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  workers.listStatuses:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  workers.create:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      body:
+      - employmentType: PART_TIME
+        hireDate: '2020-12-12T00:00:00Z'
+        exemptionType: NON_EXEMPT
+        workerType: EMPLOYEE
+        sex: MALE
+        employeeId: '11012657'
+        ethnicityCode: ASIAN_OR_PACIFIC_ISLANDER
+        name:
+          familyName: Bliss
+          middleName: J
+          givenName: Pluto
+          preferredName: Pluto
+          preferredLastName: Bliss
+          qualificationAffixCode: Sr.
+          titleAffixCode: Dr.
+        profileImageURL: https://cdn.url/demophotoid.jpg
+        legalId:
+          legalIdType: SSN
+          legalIdValue: '432066789'
+        job:
+          jobTitleId: '970003436212358'
+          title: Developer
+        communications:
+        - type: EMAIL
+          usageType: BUSINESS
+          uri: Pluto_Bliss@amz.com
+        - type: STREET_ADDRESS
+          streetLineOne: 184 Cartwright St
+          city: Marniville
+          postalCode: '14270'
+          postalCodeExtension: '7890'
+          countrySubdivisionCode: HI
+          countryCode: JP
+  workers.update:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+        employeeId: '10'
+        employmentType: PART_TIME
+        birthDate: '1987-06-22T11:36:39Z'
+        sex: MALE
+        clockId: '2'
+        name:
+          familyName: john
+          middleName: A
+          givenName: Joe
+          preferredName: john
+          preferredLastName: joe
+          qualificationAffixCode: Dr
+          titleAffixCode: III
+          pronoun: He/him/his
+        job:
+          jobTitleId: '850002407928162'
+          title: Archaeologist
+        organization:
+          organizationId: '850001539951646'
+          name: Company
+  workers.setStatus:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+        currentStatus:
+          workerStatusId: 00DWS906IMW2JSH8AQJA
+          statusType: ACTIVE
+          statusReason: RETURN_TO_WORK
+  workers.deleteInProgress:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  workers.getI9Status:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  workers.listTimeOff:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  workers.listAssignmentDistributions:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  communications.list:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  communications.get:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      communicationId: '970004186138361'
+  communications.create:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+        type: STREET_ADDRESS
+        usageType: BUSINESS
+        streetLineOne: 1232 SAFE RD
+        streetLineTwo: SPACE 1122
+        city: ROCHESTER
+        postalCode: '14607'
+        countrySubdivisionCode: NY
+        countryCode: US
+  communications.update:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      communicationId: '970004186138361'
+      body:
+        streetLineOne: ALCOA RD
+        streetLineTwo: SPACE 1122
+        city: ROCHESTER
+        postalCode: '14607'
+        countryCode: US
+  communications.delete:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      communicationId: '970004186138361'
+  contacts.list:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  contacts.get:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      contactId: '970004186138361'
+  contacts.create:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+      - contactType:
+          contactTypeId: '82450'
+        relationship:
+          relationshipType:
+            relationshipTypeId: '458810'
+          primary: false
+          person:
+            name:
+              familyName: Pickett
+              givenName: Daniel
+            communication:
+              telecom:
+              - dialCountry: '1'
+                dialArea: '585'
+                dialNumber: '5552222'
+                type: PHONE
+                usageType: PERSONAL
+              postal:
+              - postOfficeBox: 123 Main St
+                city: Rochester
+                postalCode: '123456'
+                countrySubdivisionCode: NY
+                countryCode: US
+              email:
+              - uri: fake@test.com
+                usageType: PERSONAL
+        notifyIfArrestedOrDetained: true
+  contacts.update:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      contactId: '970004186138361'
+      body:
+        relationship:
+          entity:
+            entityName: Busy Inc.
+  contacts.delete:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      contactId: '970004186138361'
+  workerCustomFields.list:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      asof: '2020-01-04T00:00:00Z'
+  workerCustomFields.get:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      workerCustomFieldId: '970004186138361'
+      asof: '2020-01-04T00:00:00Z'
+  workerCustomFields.create:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+        customFieldId: '970004186138361'
+        dropdownId: '970004186138363'
+        dropdownValue: Football
+  workerCustomFields.update:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      workerCustomFieldId: '970004186138361'
+      body:
+        customFieldId: '970004186138361'
+        dropdownId: '970004186138363'
+        dropdownValue: Football
+  workerCustomFields.delete:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      workerCustomFieldId: '970004186138361'
+  payRates.list:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      asof: '2020-01-04T00:00:00Z'
+  payRates.get:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      rateId: '850002318509797'
+      asof: '2020-01-04T00:00:00Z'
+  payRates.create:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+        rateNumber: RATE_1
+        rateType: HOURLY_RATE
+        amount: '40.20'
+  payRates.update:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      rateId: '850002318509797'
+      body:
+        rateNumber: RATE_1
+        rateType: HOURLY_RATE
+        amount: '40.20'
+  payRates.delete:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      rateId: '850002318509797'
+  payRates.getCompensation:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      asof: '2020-01-04T00:00:00Z'
+  payRates.getStandards:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  workerPayComponents.list:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      asof: '2020-01-04T00:00:00Z'
+  workerPayComponents.get:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      workerComponentId: '970000223656831'
+      asof: '2020-01-04T00:00:00Z'
+  workerPayComponents.create:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+        componentId: '850001659458001'
+        calculationType: PERCENTAGE
+        calculationBaseId: 00DCE1NVJEOMDPV36GDY
+        value: 5
+        startDate: '2026-01-01T00:00:00Z'
+        frequency:
+          applied: BY_PAY_PERIOD
+          occurrence: QUARTERLY
+          occurrenceIntervals:
+            interval1: '1'
+            interval2: '1'
+          effectedChecks: EVERY_CHECK
+  workerPayComponents.update:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      workerComponentId: '970000223656831'
+      body:
+        value: 6
+        startDate: '2026-01-01T00:00:00Z'
+  workerPayComponents.updateMany:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+      - workerComponentId: '970000223656831'
+        value: 250.75
+      - workerComponentId: '970000224745559'
+        value: 5
+      - workerComponentId: '970000223656812'
+        value: 3
+  workerPayComponents.delete:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      workerComponentId: '970000223656831'
+  directDeposits.list:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      effectivitydate: '2020-01-04'
+      asof: '2020-01-04T00:00:00Z'
+  directDeposits.get:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      directDepositId: '1020026420675252'
+      effectivitydate: '2020-01-04'
+  directDeposits.create:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+        paymentType: FLAT_DOLLAR_AMOUNT
+        accountType: CHECKING
+        value: '100'
+        routingNumber: '122100024'
+        accountNumber: '1234567865'
+        priority: '1'
+  directDeposits.update:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      directDepositId: '1020026420675252'
+      effectivitydate: '2020-01-31'
+      body:
+        paymentType: PERCENTAGE
+        value: '50'
+  directDeposits.updateMany:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      effectivitydate: '2020-01-31'
+      body:
+      - directDepositId: '1020026420675252'
+        value: 75
+        paymentType: PERCENTAGE
+      - directDepositId: '1020026420675254'
+        paymentType: REMAINDER
+  directDeposits.delete:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      directDepositId: '1020026420675252'
+      effectivitydate: '2020-01-31'
+  federalTax.get:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  federalTax.update:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+        filingStatus: MARRIED_FILING_JOINTLY
+        multipleJobs: 'false'
+        dependentsAmount: '123.45'
+        otherIncome: '23.45'
+        deductionsAmount: '2.45'
+        taxesWithheld: 'true'
+        extraWithholdingAmount: '3.45'
+        extraWithholdingPercentage: '19.45'
+  stateTaxes.list:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  checks.listForCompany:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      payperiodid: '970002369233004'
+      offset: 0
+      limit: 50
+  checks.listForWorker:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      payperiodid: '970002369233004'
+  checks.get:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      externalCheckId: '970004186138361'
+  checks.createForWorker:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+        payPeriodId: '970002369233004'
+        earnings:
+        - componentId: '970002369232910'
+          effectOnPay: ADDITION
+          payAmount: '889.00'
+  checks.createForCompany:
+    args:
+      companyId: 00H2A1IUK695XL45NDO6
+      body:
+      - payPeriodId: '850002407928035'
+        workerId: 00DCE1NVK4DFN01LEJE5
+        checkCorrelationId: '1'
+        blockAutoDistribution: false
+        earnings:
+        - componentId: '850001539952899'
+          payHours: '4'
+        - componentId: '850001539952899'
+          payHours: '5'
+          payRate: '22.50'
+        - componentId: '850001539952899'
+          payHours: '6'
+          payRateId: '850002318509797'
+        - componentId: '850001539952899'
+          payUnits: '7'
+        - componentId: '1020021373899133'
+          payAmount: '100'
+          jobId: '970001557916904'
+        - componentId: '1020021373899133'
+          payAmount: '150'
+          laborAssignmentId: '970001701620720'
+        - componentId: '850001539952899'
+          payUnits: '8'
+          payRate: '7.25'
+        - componentId: '850001539952899'
+          payUnits: '9'
+          payRateId: '850002378335313'
+        - componentId: '850001539952938'
+          payAmount: '300.60'
+      - payPeriodId: '850002407928035'
+        workerId: 00DCE1NVK4DN3TC3ELLE
+        checkCorrelationId: '2'
+        blockAutoDistribution: true
+        earnings:
+        - componentId: '850001539952899'
+          payAmount: '250.00'
+        - componentId: '850001539952899'
+          payAmount: '80.00'
+          payHours: '2'
+          lineDate: '2020-09-20T00:00:00Z'
+          memoed: true
+        - componentId: '850001539952899'
+          payAmount: '100'
+          jobId: '850002378235915'
+        - componentId: '850001539952899'
+          payAmount: '150'
+          laborAssignmentId: '850001648338637'
+  checks.delete:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      externalCheckId: '970004186138361'
+  checks.deleteAllFromApp:
+    args:
+      payperiodid: '970002369233004'
+  checks.addComponent:
+    args:
+      checkId: '970002369233010'
+      body:
+        componentId: '970002369232910'
+        lineDate: '2019-08-24T14:15:22Z'
+        name: Bonus
+        classificationType: SUPPLEMENTAL
+        effectOnPay: ADDITION
+        payAmount: '11.00'
+        memoed: false
+  checks.updateComponent:
+    args:
+      checkId: '970002369233010'
+      checkComponentId: '1020026552555441'
+      body:
+        name: Bonus
+        classificationType: SUPPLEMENTAL
+        effectOnPay: ADDITION
+        payAmount: '11.00'
+        memoed: false
+        lineDate: '2019-08-24T00:00:00Z'
+  checks.removeComponent:
+    args:
+      checkId: '970002369233010'
+      checkComponentId: '1020026552555441'
+  documents.list:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+  documents.delete:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      documentId: '97155644'
+  stateTaxes.add:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      body:
+        countrySubdivisionCode: OH
+        isResidentState: true
+        stateAllocationPercent: 30
+        taxStatusType: WITHHOLD
+        flatDollarOverride: 88
+  stateTaxes.update:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      workerTaxId: 679952e145cb7f7e11917e18
+      body:
+        isResidentState: false
+        stateAllocationPercent: 70
+        additionalAmount: 25
+  documents.download:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      documentId: '97155644'
+  documents.upload:
+    args:
+      workerId: 00DCE1NVK4DFN01LEJE5
+      file: https://example.org/offer.pdf
+      category: '15'
+      workerVisible: false

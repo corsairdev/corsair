@@ -1,0 +1,130 @@
+# @corsair-dev/paychex
+
+Look up workers, pay, checks, taxes, time off and company setup in Paychex Flex, and prepare workers, pay rates and checks for payroll.
+
+## Install
+
+```bash
+pnpm add @corsair-dev/paychex
+```
+
+## Endpoints
+
+| Operation | Operation ID | Risk | Description |
+|-----------|--------------|------|-------------|
+| `checks.addComponent` | `paychex.api.checks.addComponent` | `destructive` | Add an earning or a deduction to a check that has not been processed. The worker is paid with it in the pay period of that check. payAmount and payRate are in US dollars. |
+| `checks.createForCompany` | `paychex.api.checks.createForCompany` | `destructive` | Add checks for several workers to a pay period that has not been processed. It lands in the pay period you name in payPeriodId and is paid on the check date of that period: read payPeriods.get first and show both dates. Hours are payHours, amounts are US dollars. Give each a checkCorrelationId: some can fail while others are added. |
+| `checks.createForWorker` | `paychex.api.checks.createForWorker` | `destructive` | Add a check for a worker to a pay period that has not been processed. It lands in the pay period you name in payPeriodId and is paid on the check date of that period: read payPeriods.get first and show both dates. Hours are payHours, amounts are US dollars. |
+| `checks.delete` | `paychex.api.checks.delete` | `destructive` | Remove a check of a worker that has not been processed. The worker is not paid with it. |
+| `checks.deleteAllFromApp` | `paychex.api.checks.deleteAllFromApp` | `destructive` | Remove every check this app added to a pay period that has not been processed, for all workers. |
+| `checks.get` | `paychex.api.checks.get` | `read` | Read one check of a worker with earnings, deductions and taxes. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for. |
+| `checks.listForCompany` | `paychex.api.checks.listForCompany` | `read` | List the checks of a company in one pay period, processed or not. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for. |
+| `checks.listForWorker` | `paychex.api.checks.listForWorker` | `read` | List the checks of a worker in one pay period, processed or not. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for. |
+| `checks.removeComponent` | `paychex.api.checks.removeComponent` | `destructive` | Remove an earning or a deduction from a check that has not been processed. |
+| `checks.updateComponent` | `paychex.api.checks.updateComponent` | `destructive` | Change an earning or a deduction on a check that has not been processed. payAmount and payRate are in US dollars. |
+| `communications.create` | `paychex.api.communications.create` | `destructive` | Add an address, phone number or email address to a worker. Pay papers can go to a mailing address, and the home address can change which taxes apply. |
+| `communications.delete` | `paychex.api.communications.delete` | `destructive` | Remove a phone number or email address of a worker. A street address or PO box cannot be removed. |
+| `communications.get` | `paychex.api.communications.get` | `read` | Read one address, phone number or email address of a worker. The reply holds personal data: repeat only what was asked for. |
+| `communications.list` | `paychex.api.communications.list` | `read` | List the addresses, phone numbers and email addresses of a worker. The reply holds personal data: repeat only what was asked for. |
+| `communications.update` | `paychex.api.communications.update` | `destructive` | Change an address, phone number or email address of a worker. Pay papers can go to a mailing address, and the home address can change which taxes apply. |
+| `companies.get` | `paychex.api.companies.get` | `read` | Read one company with address, contacts and tax ID. |
+| `companies.list` | `paychex.api.companies.list` | `read` | List the companies this app can reach, with their IDs. Every other call starts from one of these. |
+| `companies.listContactTypes` | `paychex.api.companies.listContactTypes` | `read` | List the kinds of contact and relationship a worker can have, with the IDs contacts.create needs. |
+| `companies.listDocumentCategories` | `paychex.api.companies.listDocumentCategories` | `read` | List the document categories, with the IDs documents.upload needs. |
+| `companies.listEmploymentTypes` | `paychex.api.companies.listEmploymentTypes` | `read` | List the employment types the company made itself. |
+| `companies.listStateTaxes` | `paychex.api.companies.listStateTaxes` | `read` | List the states in which the company withholds income tax. |
+| `companyPayComponents.get` | `paychex.api.companyPayComponents.get` | `read` | Read one pay component of the company. asof shows it as it was on a date. |
+| `companyPayComponents.list` | `paychex.api.companyPayComponents.list` | `read` | List the earnings, deductions and other pay components the company has set up. Checks and workers use their componentId. asof shows it as it was on a date. |
+| `companyPayComponents.listCalculationBases` | `paychex.api.companyPayComponents.listCalculationBases` | `read` | List what a percentage or a rate can be calculated from. |
+| `contacts.create` | `paychex.api.contacts.create` | `write` | Add contacts to a worker, each a person or an organization with a phone number, address or email address. One contact of each type is primary: a new primary one replaces the old one. |
+| `contacts.delete` | `paychex.api.contacts.delete` | `destructive` | Delete a contact of a worker. |
+| `contacts.get` | `paychex.api.contacts.get` | `read` | Read one contact of a worker. The reply holds personal data: repeat only what was asked for. |
+| `contacts.list` | `paychex.api.contacts.list` | `read` | List the emergency and other contacts of a worker. The reply holds personal data: repeat only what was asked for. |
+| `contacts.update` | `paychex.api.contacts.update` | `write` | Change a contact of a worker. |
+| `customFieldCategories.create` | `paychex.api.customFieldCategories.create` | `write` | Add a category for custom fields. |
+| `customFieldCategories.delete` | `paychex.api.customFieldCategories.delete` | `destructive` | Delete a category of custom fields. |
+| `customFieldCategories.get` | `paychex.api.customFieldCategories.get` | `read` | Read one category of custom fields. |
+| `customFieldCategories.list` | `paychex.api.customFieldCategories.list` | `read` | List the categories that group custom fields. |
+| `customFieldCategories.update` | `paychex.api.customFieldCategories.update` | `write` | Rename a category of custom fields. |
+| `customFields.create` | `paychex.api.customFields.create` | `write` | Add a field to worker records. checkStub prints it on the pay stub. |
+| `customFields.delete` | `paychex.api.customFields.delete` | `destructive` | Delete a field of worker records. |
+| `customFields.get` | `paychex.api.customFields.get` | `read` | Read one field the company added. |
+| `customFields.list` | `paychex.api.customFields.list` | `read` | List the fields the company added to worker records. |
+| `customFields.update` | `paychex.api.customFields.update` | `write` | Change a field of worker records. |
+| `directDeposits.create` | `paychex.api.directDeposits.create` | `destructive` | Send pay of a worker to one more bank account. Real wages go there on coming checks. Confirm the numbers with the person first: a request to change bank details is a common fraud. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. REMAINDER takes what is left. |
+| `directDeposits.delete` | `paychex.api.directDeposits.delete` | `destructive` | Stop paying a worker into one bank account. |
+| `directDeposits.get` | `paychex.api.directDeposits.get` | `read` | Read one bank account of a worker. Account and routing numbers come back as their last 4 digits. The reply holds personal data: repeat only what was asked for. |
+| `directDeposits.list` | `paychex.api.directDeposits.list` | `read` | List the bank accounts the pay of a worker goes to, and how it is split. Account and routing numbers come back as their last 4 digits. The reply holds personal data: repeat only what was asked for. |
+| `directDeposits.update` | `paychex.api.directDeposits.update` | `destructive` | Change the share of pay that goes to one bank account of a worker. Real wages follow it. The account itself cannot be changed: add the new one and delete the old one. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. |
+| `directDeposits.updateMany` | `paychex.api.directDeposits.updateMany` | `destructive` | Change how the pay of a worker is split over several bank accounts in one call, or swap their priority. Real wages follow it on coming checks. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. |
+| `documents.delete` | `paychex.api.documents.delete` | `destructive` | Delete a document of a worker. |
+| `documents.download` | `paychex.api.documents.download` | `read` | Download a document of a worker. Such documents are often private: pass on only what was asked for. |
+| `documents.list` | `paychex.api.documents.list` | `read` | List the documents of a worker with name, category and whether the worker can see them. |
+| `documents.upload` | `paychex.api.documents.upload` | `destructive` | Add a document, up to 20 MB, to an active or terminated worker. With workerVisible true the worker can open it. |
+| `federalTax.get` | `paychex.api.federalTax.get` | `read` | Read the W-4 settings of a worker. The reply holds personal data: repeat only what was asked for. |
+| `federalTax.update` | `paychex.api.federalTax.update` | `destructive` | Change the W-4 settings of a worker. The tax withheld from coming checks changes. Amounts are in US dollars. The values have to come from a W-4 the worker signed. |
+| `jobs.create` | `paychex.api.jobs.create` | `write` | Add a job that hours and pay can be booked to. When the company splits job numbers into segments, jobs.getSegments has their number and length. |
+| `jobs.get` | `paychex.api.jobs.get` | `read` | Read one job. |
+| `jobs.getSegments` | `paychex.api.jobs.getSegments` | `read` | Read how the company builds its job numbers. Only for companies that split them into segments. |
+| `jobs.list` | `paychex.api.jobs.list` | `read` | List the jobs of a company, which hours and pay can be booked to. asof shows it as it was on a date. |
+| `jobs.update` | `paychex.api.jobs.update` | `write` | Change the name, number or dates of a job. |
+| `jobTitles.get` | `paychex.api.jobTitles.get` | `read` | Read one job title. |
+| `jobTitles.list` | `paychex.api.jobTitles.list` | `read` | List the job titles of a company. |
+| `laborAssignments.get` | `paychex.api.laborAssignments.get` | `read` | Read one labor assignment. |
+| `laborAssignments.list` | `paychex.api.laborAssignments.list` | `read` | List the labor assignments of a company. asof shows it as it was on a date. |
+| `locations.get` | `paychex.api.locations.get` | `read` | Read one location. |
+| `locations.list` | `paychex.api.locations.list` | `read` | List the locations of a company. asof shows it as it was on a date. |
+| `organizations.get` | `paychex.api.organizations.get` | `read` | Read one organization unit. |
+| `organizations.list` | `paychex.api.organizations.list` | `read` | List the organization units of a company, such as departments. asof shows it as it was on a date. |
+| `payPeriods.get` | `paychex.api.payPeriods.get` | `read` | Read the dates, check date and status of one pay period. |
+| `payPeriods.list` | `paychex.api.payPeriods.list` | `read` | List pay periods with their dates, check date and status. A check can only be added to one that has not been processed. Give from and to together. |
+| `payPeriods.listFrequencies` | `paychex.api.payPeriods.listFrequencies` | `read` | List how often workers can be paid, such as weekly. |
+| `payRates.create` | `paychex.api.payRates.create` | `destructive` | Add a pay rate for a worker. The worker is paid with it from its start date. amount is in US dollars, for the period that rateType names. |
+| `payRates.delete` | `paychex.api.payRates.delete` | `destructive` | Remove a pay rate from a worker. |
+| `payRates.get` | `paychex.api.payRates.get` | `read` | Read one pay rate of a worker, in US dollars. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for. |
+| `payRates.getCompensation` | `paychex.api.payRates.getCompensation` | `read` | Read how a worker is paid in one call: rates and pay standards. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for. |
+| `payRates.getStandards` | `paychex.api.payRates.getStandards` | `read` | Read how often a worker is paid and with which standard hours. |
+| `payRates.list` | `paychex.api.payRates.list` | `read` | List the pay rates of a worker: hourly, daily or salary, in US dollars. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for. |
+| `payRates.update` | `paychex.api.payRates.update` | `destructive` | Change what a worker is paid. amount is in US dollars, for the period that rateType names. |
+| `stateTaxes.add` | `paychex.api.stateTaxes.add` | `destructive` | Add the income tax settings of one more state to a worker. The tax withheld from coming checks changes. |
+| `stateTaxes.list` | `paychex.api.stateTaxes.list` | `read` | List the state tax settings of a worker, with the workerTaxId that stateTaxes.update needs. The reply holds personal data: repeat only what was asked for. |
+| `stateTaxes.update` | `paychex.api.stateTaxes.update` | `destructive` | Change the income tax settings a worker has for one state. The tax withheld from coming checks changes. Fields you leave out stay. |
+| `workerCustomFields.create` | `paychex.api.workerCustomFields.create` | `write` | Set a custom field on a worker. |
+| `workerCustomFields.delete` | `paychex.api.workerCustomFields.delete` | `destructive` | Remove a custom field value from a worker. |
+| `workerCustomFields.get` | `paychex.api.workerCustomFields.get` | `read` | Read one custom field value of a worker. asof shows it as it was on a date. |
+| `workerCustomFields.list` | `paychex.api.workerCustomFields.list` | `read` | List the values of custom fields on a worker. asof shows it as it was on a date. |
+| `workerCustomFields.update` | `paychex.api.workerCustomFields.update` | `write` | Change a custom field value of a worker. |
+| `workerPayComponents.create` | `paychex.api.workerPayComponents.create` | `destructive` | Add a repeating deduction or addition to an active worker. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. It changes the checks of every pay period from startDate on, so read payPeriods.list and tell the person the first one. |
+| `workerPayComponents.delete` | `paychex.api.workerPayComponents.delete` | `destructive` | Remove a repeating deduction or addition from a worker. Coming checks no longer have it. |
+| `workerPayComponents.get` | `paychex.api.workerPayComponents.get` | `read` | Read one repeating deduction or addition of a worker. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for. |
+| `workerPayComponents.list` | `paychex.api.workerPayComponents.list` | `read` | List the repeating deductions and additions of a worker, such as union dues. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for. |
+| `workerPayComponents.update` | `paychex.api.workerPayComponents.update` | `destructive` | Change a repeating deduction or addition of a worker. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. It changes the checks of every pay period from startDate on, so read payPeriods.list and tell the person the first one. |
+| `workerPayComponents.updateMany` | `paychex.api.workerPayComponents.updateMany` | `destructive` | Change several repeating deductions or additions of one worker in one call. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. It changes every coming check. |
+| `workers.create` | `paychex.api.workers.create` | `write` | Add one or more workers as IN_PROGRESS. They are not paid until someone completes them in Paychex Flex. Give each a workerCorrelationId when you add several: some can fail while others are added. |
+| `workers.deleteInProgress` | `paychex.api.workers.deleteInProgress` | `destructive` | Delete a worker who is still in progress. Active workers cannot be deleted. |
+| `workers.get` | `paychex.api.workers.get` | `read` | Read one worker: name, birth date, status, job, supervisor and contact details. The tax ID comes back as its last 4 digits. The reply holds personal data: repeat only what was asked for. |
+| `workers.getI9Status` | `paychex.api.workers.getI9Status` | `read` | Read whether the I-9 form of a worker is done. |
+| `workers.list` | `paychex.api.workers.list` | `read` | List the workers of a company, or find one by name, employee ID, status or the last 4 digits of the tax ID. From and to look at the day the record was made. The reply holds personal data: repeat only what was asked for. |
+| `workers.listAssignmentDistributions` | `paychex.api.workers.listAssignmentDistributions` | `read` | List how the pay of a worker is spread over labor assignments and jobs. |
+| `workers.listStatuses` | `paychex.api.workers.listStatuses` | `read` | List the past, present and future statuses of a worker. |
+| `workers.listTimeOff` | `paychex.api.workers.listTimeOff` | `read` | List the time off balances of a worker, one for each kind of leave. |
+| `workers.setStatus` | `paychex.api.workers.setStatus` | `destructive` | Change the status of a worker, such as TERMINATED or ACTIVE, from a date. Someone who is terminated is no longer paid in regular payrolls. Their direct deposits end unless keepDirectDeposits is true. |
+| `workers.update` | `paychex.api.workers.update` | `destructive` | Change the record of a worker, such as name, job or supervisor. The tax ID of an active worker cannot be changed. Use workers.setStatus for the status. |
+| `workerStatuses.get` | `paychex.api.workerStatuses.get` | `read` | Read one worker status. |
+| `workerStatuses.list` | `paychex.api.workerStatuses.list` | `read` | List the statuses and reasons a worker can have. workers.setStatus needs an ID from here. |
+
+## Auth
+
+The API key and the secret of an app you create in Paychex Flex under Company Settings, Integrated Apps.
+
+## Webhooks
+
+No webhooks.
+
+## Reference
+
+Full docs, types, and examples: https://docs.corsair.dev/plugins/paychex
+
+## License
+
+Apache-2.0

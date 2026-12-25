@@ -1,0 +1,529 @@
+---
+title: "Paychex API: Worker Pay Components"
+sidebarTitle: "Worker Pay Components"
+description: "Paychex API reference for Worker Pay Components: 6 `paychex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paychex API reference](/plugins/paychex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workerPayComponents.create`
+
+Add a repeating deduction or addition to an active worker. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. It changes the checks of every pay period from startDate on, so read payPeriods.list and tell the person the first one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paychex.api.workerPayComponents.create({
+	workerId: '00DCE1NVK4DFN01LEJE5',
+	body: {
+		componentId: '850001659458001',
+		calculationType: 'PERCENTAGE',
+		calculationBaseId: '00DCE1NVJEOMDPV36GDY',
+		value: 5,
+		startDate: '2026-01-01T00:00:00Z',
+		frequency: {
+			applied: 'BY_PAY_PERIOD',
+			occurrence: 'QUARTERLY',
+			occurrenceIntervals: { interval1: '1', interval2: '1' },
+			effectedChecks: 'EVERY_CHECK',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  componentId: number | string,
+  name?: string,
+  calculationType?: FLAT_DOLLAR_AMOUNT | PERCENTAGE | RATE_X_UNITS | RATE_X_HOURS,
+  calculationBaseId?: number | string,
+  value: number,
+  startDate: string,
+  effectiveDate?: string,
+  endDate?: string,
+  checkLimit?: {
+    type?: NONE | STOPS_AT | STOPS_AT_NEW_AMOUNT | BASED_ON_YTD_CASH_WAGES | AMOUNT_PER_CHECK,
+    startsAt?: string | number,
+    stopsAt?: string,
+    amount?: string
+  },
+  frequency?: {
+    applied?: string,
+    occurrence?: string,
+    occurrenceIntervals?: {
+      interval1?: string,
+      interval2?: string
+    },
+    effectedChecks?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  workerComponentId?: number | string | null,
+  componentId?: number | string | null,
+  name?: string | null,
+  calculationType?: string | null,
+  calculationBaseId?: number | string | null,
+  value?: number | string | null,
+  startDate?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  effectOnPay?: string | null,
+  classificationType?: string | null,
+  checkLimit?: {
+    type?: string | null,
+    startsAt?: string | number | null,
+    stopsAt?: string | null,
+    amount?: string | null
+  } | null,
+  frequency?: {
+    applied?: string | null,
+    occurrence?: string | null,
+    occurrenceIntervals?: {
+      interval1?: string | null,
+      interval2?: string | null
+    } | null,
+    effectedChecks?: string | null
+  } | null,
+  accountNumber?: string | null,
+  routingNumber?: string | null,
+  accountType?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workerPayComponents.delete`
+
+Remove a repeating deduction or addition from a worker. Coming checks no longer have it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paychex.api.workerPayComponents.delete({ workerId: '00DCE1NVK4DFN01LEJE5', workerComponentId: '970000223656831' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `workerComponentId` | `number \| string` | Yes | The id of a single pay component that a workers has. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`workerPayComponents.get`
+
+Read one repeating deduction or addition of a worker. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.workerPayComponents.get({ workerId: '00DCE1NVK4DFN01LEJE5', workerComponentId: '970000223656831', asof: '2020-01-04T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `workerComponentId` | `number \| string` | Yes | The id of a single pay component that a "Active" worker has. |
+| `asof` | `string` | No | Returns pay component as of the date used in the request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  workerComponentId?: number | string | null,
+  componentId?: number | string | null,
+  name?: string | null,
+  calculationType?: string | null,
+  calculationBaseId?: number | string | null,
+  value?: number | string | null,
+  startDate?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  effectOnPay?: string | null,
+  classificationType?: string | null,
+  checkLimit?: {
+    type?: string | null,
+    startsAt?: string | number | null,
+    stopsAt?: string | null,
+    amount?: string | null
+  } | null,
+  frequency?: {
+    applied?: string | null,
+    occurrence?: string | null,
+    occurrenceIntervals?: {
+      interval1?: string | null,
+      interval2?: string | null
+    } | null,
+    effectedChecks?: string | null
+  } | null,
+  accountNumber?: string | null,
+  routingNumber?: string | null,
+  accountType?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workerPayComponents.list`
+
+List the repeating deductions and additions of a worker, such as union dues. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.workerPayComponents.list({ workerId: '00DCE1NVK4DFN01LEJE5', asof: '2020-01-04T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `effectonpay` | `string` | No | What the effect on pay will be (REDUCTION OR ADDITION), currently only reductions are available. |
+| `asof` | `string` | No | Returns all pay components as of the date used in the request |
+| `name` | `string` | No | The name of a pay component that a workers has. |
+| `componentid` | `string` | No | The unique identifier of the pay component. |
+| `classificationtype` | `string` | No | The classification type of a pay component that a worker has. (such as "DEDUCTION", or "REGULAR",) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  contentItemCount?: number | string | null,
+  pagination?: {
+    offset?: number | string | null,
+    limit?: number | string | null,
+    itemCount?: number | string | null,
+    total?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  workerComponentId?: number | string | null,
+  componentId?: number | string | null,
+  name?: string | null,
+  calculationType?: string | null,
+  calculationBaseId?: number | string | null,
+  value?: number | string | null,
+  startDate?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  effectOnPay?: string | null,
+  classificationType?: string | null,
+  checkLimit?: {
+    type?: string | null,
+    startsAt?: string | number | null,
+    stopsAt?: string | null,
+    amount?: string | null
+  } | null,
+  frequency?: {
+    applied?: string | null,
+    occurrence?: string | null,
+    occurrenceIntervals?: {
+      interval1?: string | null,
+      interval2?: string | null
+    } | null,
+    effectedChecks?: string | null
+  } | null,
+  accountNumber?: string | null,
+  routingNumber?: string | null,
+  accountType?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workerPayComponents.update`
+
+Change a repeating deduction or addition of a worker. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. It changes the checks of every pay period from startDate on, so read payPeriods.list and tell the person the first one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paychex.api.workerPayComponents.update({
+	workerId: '00DCE1NVK4DFN01LEJE5',
+	workerComponentId: '970000223656831',
+	body: { value: 6, startDate: '2026-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `workerComponentId` | `number \| string` | Yes | The id of a single pay component that a workers has. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  calculationType?: FLAT_DOLLAR_AMOUNT | PERCENTAGE | RATE_X_UNITS | RATE_X_HOURS,
+  calculationBaseId?: number | string,
+  value?: number,
+  startDate?: string,
+  effectiveDate?: string,
+  endDate?: string,
+  checkLimit?: {
+    type?: NONE | STOPS_AT | STOPS_AT_NEW_AMOUNT | BASED_ON_YTD_CASH_WAGES | AMOUNT_PER_CHECK,
+    startsAt?: string | number,
+    stopsAt?: string,
+    amount?: string
+  },
+  frequency?: {
+    applied?: string,
+    occurrence?: string,
+    occurrenceIntervals?: {
+      interval1?: string,
+      interval2?: string
+    },
+    effectedChecks?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  workerComponentId?: number | string | null,
+  componentId?: number | string | null,
+  name?: string | null,
+  calculationType?: string | null,
+  calculationBaseId?: number | string | null,
+  value?: number | string | null,
+  startDate?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  effectOnPay?: string | null,
+  classificationType?: string | null,
+  checkLimit?: {
+    type?: string | null,
+    startsAt?: string | number | null,
+    stopsAt?: string | null,
+    amount?: string | null
+  } | null,
+  frequency?: {
+    applied?: string | null,
+    occurrence?: string | null,
+    occurrenceIntervals?: {
+      interval1?: string | null,
+      interval2?: string | null
+    } | null,
+    effectedChecks?: string | null
+  } | null,
+  accountNumber?: string | null,
+  routingNumber?: string | null,
+  accountType?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`workerPayComponents.updateMany`
+
+Change several repeating deductions or additions of one worker in one call. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. It changes every coming check.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paychex.api.workerPayComponents.updateMany({
+	workerId: '00DCE1NVK4DFN01LEJE5',
+	body: [{ workerComponentId: '970000223656831', value: 250.75 }, { workerComponentId: '970000224745559', value: 5 }, { workerComponentId: '970000223656812', value: 3 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workerComponentId: number | string,
+  name?: string,
+  calculationType?: FLAT_DOLLAR_AMOUNT | PERCENTAGE | RATE_X_UNITS | RATE_X_HOURS,
+  calculationBaseId?: number | string,
+  value?: number,
+  startDate?: string,
+  effectiveDate?: string,
+  endDate?: string,
+  checkLimit?: {
+    type?: NONE | STOPS_AT | STOPS_AT_NEW_AMOUNT | BASED_ON_YTD_CASH_WAGES | AMOUNT_PER_CHECK,
+    startsAt?: string | number,
+    stopsAt?: string,
+    amount?: string
+  },
+  frequency?: {
+    applied?: string,
+    occurrence?: string,
+    occurrenceIntervals?: {
+      interval1?: string,
+      interval2?: string
+    },
+    effectedChecks?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  workerComponentId?: number | string | null,
+  componentId?: number | string | null,
+  name?: string | null,
+  calculationType?: string | null,
+  calculationBaseId?: number | string | null,
+  value?: number | string | null,
+  startDate?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  effectOnPay?: string | null,
+  classificationType?: string | null,
+  checkLimit?: {
+    type?: string | null,
+    startsAt?: string | number | null,
+    stopsAt?: string | null,
+    amount?: string | null
+  } | null,
+  frequency?: {
+    applied?: string | null,
+    occurrence?: string | null,
+    occurrenceIntervals?: {
+      interval1?: string | null,
+      interval2?: string | null
+    } | null,
+    effectedChecks?: string | null
+  } | null,
+  accountNumber?: string | null,
+  routingNumber?: string | null,
+  accountType?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

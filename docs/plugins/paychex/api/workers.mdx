@@ -1,0 +1,1122 @@
+---
+title: "Paychex API: Workers"
+sidebarTitle: "Workers"
+description: "Paychex API reference for Workers: 10 `paychex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paychex API reference](/plugins/paychex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workers.create`
+
+Add one or more workers as IN_PROGRESS. They are not paid until someone completes them in Paychex Flex. Give each a workerCorrelationId when you add several: some can fail while others are added.
+
+**Risk:** `write`
+
+```ts
+await corsair.paychex.api.workers.create({
+	companyId: '00H2A1IUK695XL45NDO6',
+	body: [{
+		employmentType: 'PART_TIME',
+		hireDate: '2020-12-12T00:00:00Z',
+		exemptionType: 'NON_EXEMPT',
+		workerType: 'EMPLOYEE',
+		sex: 'MALE',
+		employeeId: '11012657',
+		ethnicityCode: 'ASIAN_OR_PACIFIC_ISLANDER',
+		name: {
+			familyName: 'Bliss',
+			middleName: 'J',
+			givenName: 'Pluto',
+			preferredName: 'Pluto',
+			preferredLastName: 'Bliss',
+			qualificationAffixCode: 'Sr.',
+			titleAffixCode: 'Dr.',
+		},
+		profileImageURL: 'https://cdn.url/demophotoid.jpg',
+		legalId: { legalIdType: 'SSN', legalIdValue: '432066789' },
+		job: { jobTitleId: '970003436212358', title: 'Developer' },
+		communications: [{ type: 'EMAIL', usageType: 'BUSINESS', uri: 'Pluto_Bliss@amz.com' }, {
+			type: 'STREET_ADDRESS',
+			streetLineOne: '184 Cartwright St',
+			city: 'Marniville',
+			postalCode: '14270',
+			postalCodeExtension: '7890',
+			countrySubdivisionCode: 'HI',
+			countryCode: 'JP',
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number \| string` | Yes | The id assigned to the company that workers are being requested for. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employeeId?: number | string,
+  workerType: string,
+  employmentType?: FULL_TIME | PART_TIME,
+  exemptionType?: EXEMPT | NON_EXEMPT,
+  birthDate?: string,
+  sex?: MALE | FEMALE | NOT_SPECIFIED,
+  ethnicityCode?: HISPANIC_OR_LATINO | WHITE_NOT_OF_HISPANIC_ORIGIN | BLACK_OR_AFRICAN_AMERICAN | NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLAND | ASIAN | AMERICAN_INDIAN_OR_ALASKAN_NATIVE | TWO_OR_MORE_RACES | PREFER_NOT_TO_ANSWER | ASIAN_OR_PACIFIC_ISLANDER,
+  hireDate?: string,
+  clockId?: number | string,
+  name: {
+    familyName?: string,
+    middleName?: string,
+    givenName?: string,
+    preferredName?: string,
+    preferredLastName?: string,
+    pronoun?: string,
+    qualificationAffixCode?: string,
+    titleAffixCode?: string
+  },
+  profileImageURL?: string,
+  legalId?: {
+    legalIdType?: SSN | FEIN,
+    legalIdValue?: string
+  },
+  laborAssignmentId?: number | string,
+  jobId?: number | string,
+  locationId?: number | string,
+  job?: {
+    jobTitleId?: number | string,
+    title?: string,
+    startDate?: string,
+    endDate?: string
+  } | JsonValue[] | JsonValue[],
+  organization?: {
+    organizationId?: number | string,
+    name?: string,
+    number?: string,
+    level?: string
+  } | JsonValue[] | JsonValue[],
+  supervisor?: {
+    workerId?: number | string,
+    name?: {
+      familyName?: string,
+      middleName?: string,
+      givenName?: string,
+      preferredName?: string,
+      preferredLastName?: string,
+      pronoun?: string,
+      qualificationAffixCode?: string,
+      titleAffixCode?: string
+    }
+  },
+  currentStatus?: {
+    workerStatusId?: number | string,
+    statusType?: ACTIVE | INACTIVE | TERMINATED | PENDING | IN_PROGRESS,
+    statusReason?: string
+  },
+  communications?: {
+    communicationId?: number | string,
+    type?: STREET_ADDRESS | PO_BOX_ADDRESS | PHONE | MOBILE_PHONE | FAX | EMAIL | PAGER,
+    usageType?: PERSONAL | BUSINESS | HOME | WORK | LOCATION_STREET_ADDRESS | MAILING_ADDRESS,
+    dialCountry?: string,
+    dialArea?: string,
+    dialNumber?: string,
+    dialExtension?: string,
+    uri?: string,
+    streetLineOne?: string,
+    streetLineTwo?: string,
+    postOfficeBox?: string,
+    city?: string,
+    postalCode?: string,
+    postalCodeExtension?: string,
+    countrySubdivisionCode?: string,
+    countryCode?: string
+  }[],
+  workerCorrelationId?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  workerId?: number | string | null,
+  employeeId?: number | string | null,
+  workerType?: string | null,
+  employmentType?: string | null,
+  exemptionType?: string | null,
+  birthDate?: string | null,
+  sex?: string | null,
+  ethnicityCode?: string | null,
+  hireDate?: string | null,
+  clockId?: number | string | null,
+  name?: {
+    familyName?: string | null,
+    middleName?: string | null,
+    givenName?: string | null,
+    preferredName?: string | null,
+    preferredLastName?: string | null,
+    pronoun?: string | null,
+    qualificationAffixCode?: string | null,
+    titleAffixCode?: string | null
+  } | null,
+  seniorityDate?: string | null,
+  profileImageURL?: string | null,
+  legalId?: {
+    legalIdType?: string | null,
+    legalIdValue?: string | null
+  } | null,
+  laborAssignmentId?: number | string | null,
+  jobId?: number | string | null,
+  locationId?: number | string | null,
+  job?: {
+    jobTitleId?: number | string | null,
+    title?: string | null,
+    startDate?: string | null,
+    endDate?: string | null
+  } | JsonValue[] | JsonValue[] | null,
+  organization?: {
+    organizationId?: number | string | null,
+    name?: string | null,
+    number?: string | null,
+    level?: string | null
+  } | JsonValue[] | JsonValue[] | null,
+  supervisor?: {
+    workerId?: number | string | null,
+    name?: {
+      familyName?: string | null,
+      middleName?: string | null,
+      givenName?: string | null,
+      preferredName?: string | null,
+      preferredLastName?: string | null,
+      pronoun?: string | null,
+      qualificationAffixCode?: string | null,
+      titleAffixCode?: string | null
+    } | null
+  } | null,
+  currentStatus?: {
+    workerStatusId?: number | string | null,
+    statusType?: string | null,
+    statusReason?: string | null
+  } | null,
+  communications?: {
+    communicationId?: number | string | null,
+    type?: string | null,
+    usageType?: string | null,
+    dialCountry?: string | null,
+    dialArea?: string | null,
+    dialNumber?: string | null,
+    dialExtension?: string | null,
+    uri?: string | null,
+    streetLineOne?: string | null,
+    streetLineTwo?: string | null,
+    postOfficeBox?: string | null,
+    city?: string | null,
+    postalCode?: string | null,
+    postalCodeExtension?: string | null,
+    countrySubdivisionCode?: string | null,
+    countryCode?: string | null
+  }[] | null,
+  workerCorrelationId?: number | string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteInProgress
+
+`workers.deleteInProgress`
+
+Delete a worker who is still in progress. Active workers cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paychex.api.workers.deleteInProgress({ workerId: '00DCE1NVK4DFN01LEJE5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`workers.get`
+
+Read one worker: name, birth date, status, job, supervisor and contact details. The tax ID comes back as its last 4 digits. The reply holds personal data: repeat only what was asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.workers.get({ workerId: '00DCE1NVK4DFN01LEJE5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  workerId?: number | string | null,
+  employeeId?: number | string | null,
+  workerType?: string | null,
+  employmentType?: string | null,
+  customEmploymentType?: {
+    customEmploymentTypeId?: number | string | null,
+    customEmploymentTypeName?: string | null
+  } | null,
+  exemptionType?: string | null,
+  workState?: string | null,
+  birthDate?: string | null,
+  sex?: string | null,
+  ethnicityCode?: string | null,
+  hireDate?: string | null,
+  clockId?: number | string | null,
+  name?: {
+    familyName?: string | null,
+    middleName?: string | null,
+    givenName?: string | null,
+    preferredName?: string | null,
+    preferredLastName?: string | null,
+    pronoun?: string | null,
+    qualificationAffixCode?: string | null,
+    titleAffixCode?: string | null
+  } | null,
+  seniorityDate?: string | null,
+  profileImageURL?: string | null,
+  legalId?: {
+    legalIdType?: string | null,
+    legalIdValue?: string | null
+  } | null,
+  laborAssignmentId?: number | string | null,
+  locationId?: number | string | null,
+  jobId?: number | string | null,
+  job?: {
+    jobTitleId?: number | string | null,
+    title?: string | null
+  } | null,
+  organization?: {
+    organizationId?: number | string | null,
+    name?: string | null,
+    number?: string | null,
+    level?: string | null
+  } | null,
+  supervisor?: {
+    workerId?: number | string | null,
+    name?: {
+      familyName?: string | null,
+      middleName?: string | null,
+      givenName?: string | null,
+      preferredName?: string | null,
+      preferredLastName?: string | null,
+      pronoun?: string | null,
+      qualificationAffixCode?: string | null,
+      titleAffixCode?: string | null
+    } | null
+  } | null,
+  currentStatus?: {
+    workerStatusId?: number | string | null,
+    statusType?: string | null,
+    statusReason?: string | null,
+    effectiveDate?: string | null
+  } | JsonValue[] | JsonValue[] | null,
+  communications?: (
+    {
+      communicationId?: number | string | null,
+      type?: string | null,
+      usageType?: string | null,
+      dialCountry?: string | null,
+      dialArea?: string | null,
+      dialNumber?: string | null,
+      dialExtension?: string | null,
+      uri?: string | null,
+      streetLineOne?: string | null,
+      streetLineTwo?: string | null,
+      postOfficeBox?: string | null,
+      city?: string | null,
+      postalCode?: string | null,
+      postalCodeExtension?: string | null,
+      countrySubdivisionCode?: string | null,
+      countryCode?: string | null
+    } | JsonValue[] | JsonValue[]
+  )[] | null,
+  workerCorrelationId?: number | string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getI9Status
+
+`workers.getI9Status`
+
+Read whether the I-9 form of a worker is done.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.workers.getI9Status({ workerId: '00DCE1NVK4DFN01LEJE5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  status?: string | null,
+  isRemoteI9?: boolean | null,
+  remoteType?: string | null,
+  createdDate?: string | null,
+  lastUpdated?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workers.list`
+
+List the workers of a company, or find one by name, employee ID, status or the last 4 digits of the tax ID. From and to look at the day the record was made. The reply holds personal data: repeat only what was asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.workers.list({ companyId: '00H2A1IUK695XL45NDO6', familyname: 'Bliss', status: 'ACTIVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number \| string` | Yes | The id assigned to the company that workers are being requested for. |
+| `givenname` | `string` | No | The given or first name of the workers to search for. |
+| `familyname` | `string` | No | The family or last name of the workers to search for. |
+| `legallastfour` | `string` | No | The last 4 digits of the workers federal level taxpayer id number of the worker to search for. |
+| `employeeid` | `string` | No | The assigned workers employee ID. |
+| `from` | `string` | No | The beginning of the search date range using for when the worker was created. |
+| `to` | `string` | No | The ending of the search date range using for then the worker was created. |
+| `locationid` | `string` | No | The location id of the worker |
+| `status` | `string` | No | The status of the worker |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  contentItemCount?: number | string | null,
+  pagination?: {
+    offset?: number | string | null,
+    limit?: number | string | null,
+    itemCount?: number | string | null,
+    total?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  workerId?: number | string | null,
+  employeeId?: number | string | null,
+  workerType?: string | null,
+  employmentType?: string | null,
+  exemptionType?: string | null,
+  birthDate?: string | null,
+  sex?: string | null,
+  ethnicityCode?: string | null,
+  hireDate?: string | null,
+  clockId?: number | string | null,
+  name?: {
+    familyName?: string | null,
+    middleName?: string | null,
+    givenName?: string | null,
+    preferredName?: string | null,
+    preferredLastName?: string | null,
+    pronoun?: string | null,
+    qualificationAffixCode?: string | null,
+    titleAffixCode?: string | null
+  } | null,
+  seniorityDate?: string | null,
+  profileImageURL?: string | null,
+  legalId?: {
+    legalIdType?: string | null,
+    legalIdValue?: string | null
+  } | null,
+  laborAssignmentId?: number | string | null,
+  jobId?: number | string | null,
+  locationId?: number | string | null,
+  job?: {
+    jobTitleId?: number | string | null,
+    title?: string | null,
+    startDate?: string | null,
+    endDate?: string | null
+  } | JsonValue[] | JsonValue[] | null,
+  organization?: {
+    organizationId?: number | string | null,
+    name?: string | null,
+    number?: string | null,
+    level?: string | null
+  } | JsonValue[] | JsonValue[] | null,
+  supervisor?: {
+    workerId?: number | string | null,
+    name?: {
+      familyName?: string | null,
+      middleName?: string | null,
+      givenName?: string | null,
+      preferredName?: string | null,
+      preferredLastName?: string | null,
+      pronoun?: string | null,
+      qualificationAffixCode?: string | null,
+      titleAffixCode?: string | null
+    } | null
+  } | null,
+  currentStatus?: {
+    workerStatusId?: number | string | null,
+    statusType?: string | null,
+    statusReason?: string | null
+  } | null,
+  communications?: {
+    communicationId?: number | string | null,
+    type?: string | null,
+    usageType?: string | null,
+    dialCountry?: string | null,
+    dialArea?: string | null,
+    dialNumber?: string | null,
+    dialExtension?: string | null,
+    uri?: string | null,
+    streetLineOne?: string | null,
+    streetLineTwo?: string | null,
+    postOfficeBox?: string | null,
+    city?: string | null,
+    postalCode?: string | null,
+    postalCodeExtension?: string | null,
+    countrySubdivisionCode?: string | null,
+    countryCode?: string | null
+  }[] | null,
+  workerCorrelationId?: number | string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssignmentDistributions
+
+`workers.listAssignmentDistributions`
+
+List how the pay of a worker is spread over labor assignments and jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.workers.listAssignmentDistributions({ workerId: '00DCE1NVK4DFN01LEJE5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | The ID of the worker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  contentItemCount?: number | string | null,
+  pagination?: {
+    offset?: number | string | null,
+    limit?: number | string | null,
+    itemCount?: number | string | null,
+    total?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  jobId?: number | string | null,
+  laborAssignmentId?: number | string | null,
+  value?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatuses
+
+`workers.listStatuses`
+
+List the past, present and future statuses of a worker.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.workers.listStatuses({ workerId: '00DCE1NVK4DFN01LEJE5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  contentItemCount?: number | string | null,
+  pagination?: {
+    offset?: number | string | null,
+    limit?: number | string | null,
+    itemCount?: number | string | null,
+    total?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  workerStatusId?: number | string | null,
+  statusType?: string | null,
+  statusReason?: string | null,
+  effectiveDate?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeOff
+
+`workers.listTimeOff`
+
+List the time off balances of a worker, one for each kind of leave.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.workers.listTimeOff({ workerId: '00DCE1NVK4DFN01LEJE5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | The ID of the worker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  contentItemCount?: number | string | null,
+  pagination?: {
+    offset?: number | string | null,
+    limit?: number | string | null,
+    itemCount?: number | string | null,
+    total?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  policyId?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  balance?: string | null,
+  measure?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`workers.setStatus`
+
+Change the status of a worker, such as TERMINATED or ACTIVE, from a date. Someone who is terminated is no longer paid in regular payrolls. Their direct deposits end unless keepDirectDeposits is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paychex.api.workers.setStatus({
+	workerId: '00DCE1NVK4DFN01LEJE5',
+	body: {
+		currentStatus: { workerStatusId: '00DWS906IMW2JSH8AQJA', statusType: 'ACTIVE', statusReason: 'RETURN_TO_WORK' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  currentStatus: {
+    workerStatusId?: number | string,
+    statusType?: ACTIVE | INACTIVE | TERMINATED | PENDING | IN_PROGRESS,
+    statusReason?: string,
+    effectiveDate?: string,
+    keepDirectDeposits?: boolean
+  } | JsonValue[] | JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  workerId?: number | string | null,
+  employeeId?: number | string | null,
+  workerType?: string | null,
+  employmentType?: string | null,
+  customEmploymentType?: {
+    customEmploymentTypeId?: number | string | null,
+    customEmploymentTypeName?: string | null
+  } | null,
+  exemptionType?: string | null,
+  workState?: string | null,
+  birthDate?: string | null,
+  sex?: string | null,
+  ethnicityCode?: string | null,
+  hireDate?: string | null,
+  clockId?: number | string | null,
+  name?: {
+    familyName?: string | null,
+    middleName?: string | null,
+    givenName?: string | null,
+    preferredName?: string | null,
+    preferredLastName?: string | null,
+    pronoun?: string | null,
+    qualificationAffixCode?: string | null,
+    titleAffixCode?: string | null
+  } | null,
+  seniorityDate?: string | null,
+  profileImageURL?: string | null,
+  legalId?: {
+    legalIdType?: string | null,
+    legalIdValue?: string | null
+  } | null,
+  laborAssignmentId?: number | string | null,
+  locationId?: number | string | null,
+  jobId?: number | string | null,
+  job?: {
+    jobTitleId?: number | string | null,
+    title?: string | null
+  } | null,
+  organization?: {
+    organizationId?: number | string | null,
+    name?: string | null,
+    number?: string | null,
+    level?: string | null
+  } | null,
+  supervisor?: {
+    workerId?: number | string | null,
+    name?: {
+      familyName?: string | null,
+      middleName?: string | null,
+      givenName?: string | null,
+      preferredName?: string | null,
+      preferredLastName?: string | null,
+      pronoun?: string | null,
+      qualificationAffixCode?: string | null,
+      titleAffixCode?: string | null
+    } | null
+  } | null,
+  currentStatus?: {
+    workerStatusId?: number | string | null,
+    statusType?: string | null,
+    statusReason?: string | null,
+    effectiveDate?: string | null
+  } | JsonValue[] | JsonValue[] | null,
+  communications?: (
+    {
+      communicationId?: number | string | null,
+      type?: string | null,
+      usageType?: string | null,
+      dialCountry?: string | null,
+      dialArea?: string | null,
+      dialNumber?: string | null,
+      dialExtension?: string | null,
+      uri?: string | null,
+      streetLineOne?: string | null,
+      streetLineTwo?: string | null,
+      postOfficeBox?: string | null,
+      city?: string | null,
+      postalCode?: string | null,
+      postalCodeExtension?: string | null,
+      countrySubdivisionCode?: string | null,
+      countryCode?: string | null
+    } | JsonValue[] | JsonValue[]
+  )[] | null,
+  workerCorrelationId?: number | string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workers.update`
+
+Change the record of a worker, such as name, job or supervisor. The tax ID of an active worker cannot be changed. Use workers.setStatus for the status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paychex.api.workers.update({
+	workerId: '00DCE1NVK4DFN01LEJE5',
+	body: {
+		employeeId: '10',
+		employmentType: 'PART_TIME',
+		birthDate: '1987-06-22T11:36:39Z',
+		sex: 'MALE',
+		clockId: '2',
+		name: {
+			familyName: 'john',
+			middleName: 'A',
+			givenName: 'Joe',
+			preferredName: 'john',
+			preferredLastName: 'joe',
+			qualificationAffixCode: 'Dr',
+			titleAffixCode: 'III',
+			pronoun: 'He/him/his',
+		},
+		job: { jobTitleId: '850002407928162', title: 'Archaeologist' },
+		organization: { organizationId: '850001539951646', name: 'Company' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employeeId?: number | string,
+  employmentType?: FULL_TIME | PART_TIME,
+  customEmploymentType?: {
+    customEmploymentTypeId?: number | string,
+    customEmploymentTypeName?: string
+  },
+  exemptionType?: EXEMPT | NON_EXEMPT,
+  workState?: string,
+  birthDate?: string,
+  sex?: MALE | FEMALE | NOT_SPECIFIED,
+  ethnicityCode?: string,
+  hireDate?: string,
+  clockId?: number | string,
+  name?: {
+    familyName?: string,
+    middleName?: string,
+    givenName?: string,
+    preferredName?: string,
+    preferredLastName?: string,
+    pronoun?: string,
+    qualificationAffixCode?: string,
+    titleAffixCode?: string
+  },
+  profileImageURL?: string,
+  legalId?: {
+    legalIdType?: SSN | FEIN,
+    legalIdValue?: string
+  },
+  laborAssignmentId?: number | string,
+  locationId?: number | string,
+  jobId?: number | string,
+  job?: {
+    jobTitleId?: number | string,
+    title?: string
+  },
+  organization?: {
+    organizationId?: number | string,
+    name?: string,
+    number?: string,
+    level?: string
+  },
+  supervisor?: {
+    workerId?: number | string,
+    name?: {
+      familyName?: string,
+      middleName?: string,
+      givenName?: string,
+      preferredName?: string,
+      preferredLastName?: string,
+      pronoun?: string,
+      qualificationAffixCode?: string,
+      titleAffixCode?: string
+    }
+  },
+  workerCorrelationId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  workerId?: number | string | null,
+  employeeId?: number | string | null,
+  workerType?: string | null,
+  employmentType?: string | null,
+  customEmploymentType?: {
+    customEmploymentTypeId?: number | string | null,
+    customEmploymentTypeName?: string | null
+  } | null,
+  exemptionType?: string | null,
+  workState?: string | null,
+  birthDate?: string | null,
+  sex?: string | null,
+  ethnicityCode?: string | null,
+  hireDate?: string | null,
+  clockId?: number | string | null,
+  name?: {
+    familyName?: string | null,
+    middleName?: string | null,
+    givenName?: string | null,
+    preferredName?: string | null,
+    preferredLastName?: string | null,
+    pronoun?: string | null,
+    qualificationAffixCode?: string | null,
+    titleAffixCode?: string | null
+  } | null,
+  seniorityDate?: string | null,
+  profileImageURL?: string | null,
+  legalId?: {
+    legalIdType?: string | null,
+    legalIdValue?: string | null
+  } | null,
+  laborAssignmentId?: number | string | null,
+  locationId?: number | string | null,
+  jobId?: number | string | null,
+  job?: {
+    jobTitleId?: number | string | null,
+    title?: string | null
+  } | null,
+  organization?: {
+    organizationId?: number | string | null,
+    name?: string | null,
+    number?: string | null,
+    level?: string | null
+  } | null,
+  supervisor?: {
+    workerId?: number | string | null,
+    name?: {
+      familyName?: string | null,
+      middleName?: string | null,
+      givenName?: string | null,
+      preferredName?: string | null,
+      preferredLastName?: string | null,
+      pronoun?: string | null,
+      qualificationAffixCode?: string | null,
+      titleAffixCode?: string | null
+    } | null
+  } | null,
+  currentStatus?: {
+    workerStatusId?: number | string | null,
+    statusType?: string | null,
+    statusReason?: string | null,
+    effectiveDate?: string | null
+  } | JsonValue[] | JsonValue[] | null,
+  communications?: (
+    {
+      communicationId?: number | string | null,
+      type?: string | null,
+      usageType?: string | null,
+      dialCountry?: string | null,
+      dialArea?: string | null,
+      dialNumber?: string | null,
+      dialExtension?: string | null,
+      uri?: string | null,
+      streetLineOne?: string | null,
+      streetLineTwo?: string | null,
+      postOfficeBox?: string | null,
+      city?: string | null,
+      postalCode?: string | null,
+      postalCodeExtension?: string | null,
+      countrySubdivisionCode?: string | null,
+      countryCode?: string | null
+    } | JsonValue[] | JsonValue[]
+  )[] | null,
+  workerCorrelationId?: number | string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

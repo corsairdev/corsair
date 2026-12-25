@@ -1,0 +1,390 @@
+---
+title: "Paychex API: Pay Rates"
+sidebarTitle: "Pay Rates"
+description: "Paychex API reference for Pay Rates: 7 `paychex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paychex API reference](/plugins/paychex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payRates.create`
+
+Add a pay rate for a worker. The worker is paid with it from its start date. amount is in US dollars, for the period that rateType names.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paychex.api.payRates.create({
+	workerId: '00DCE1NVK4DFN01LEJE5',
+	body: { rateNumber: 'RATE_1', rateType: 'HOURLY_RATE', amount: '40.20' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  rateNumber?: string,
+  rateType: ANNUAL_SALARY | PER_PAY_PERIOD_SALARY | PIECEWORK_RATE | DAILY_RATE | HOURLY_RATE,
+  description?: string,
+  amount: string,
+  standardHours?: string,
+  standardOvertime?: string,
+  default?: boolean,
+  effectiveDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  rateId?: number | string | null,
+  startDate?: string | null,
+  rateNumber?: string | null,
+  rateType?: string | null,
+  description?: string | null,
+  amount?: string | null,
+  standardHours?: string | null,
+  standardOvertime?: string | null,
+  default?: boolean | null,
+  effectiveDate?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`payRates.delete`
+
+Remove a pay rate from a worker.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paychex.api.payRates.delete({ workerId: '00DCE1NVK4DFN01LEJE5', rateId: '850002318509797' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `rateId` | `number \| string` | Yes | The id of a single workers compensation rate. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`payRates.get`
+
+Read one pay rate of a worker, in US dollars. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.payRates.get({ workerId: '00DCE1NVK4DFN01LEJE5', rateId: '850002318509797', asof: '2020-01-04T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `rateId` | `number \| string` | Yes | The id of a single workers compensation rate. |
+| `asof` | `string` | No | Returns compensation as of the date used in the request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  rateId?: number | string | null,
+  startDate?: string | null,
+  rateNumber?: string | null,
+  rateType?: string | null,
+  description?: string | null,
+  amount?: string | null,
+  standardHours?: string | null,
+  standardOvertime?: string | null,
+  default?: boolean | null,
+  effectiveDate?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompensation
+
+`payRates.getCompensation`
+
+Read how a worker is paid in one call: rates and pay standards. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.payRates.getCompensation({ workerId: '00DCE1NVK4DFN01LEJE5', asof: '2020-01-04T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `asof` | `string` | No | Returns worker compensation as of the date used in the request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  metadata?: {
+    contentItemCount?: number | string | null,
+    pagination?: {
+      offset?: number | string | null,
+      limit?: number | string | null,
+      itemCount?: number | string | null,
+      total?: number | string | null
+    } | null
+  } | null,
+  content?: Record<string, JsonValue>[] | null,
+  errors?: {
+    code?: string | null,
+    description?: string | null,
+    resolution?: string | null
+  }[] | null,
+  message?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStandards
+
+`payRates.getStandards`
+
+Read how often a worker is paid and with which standard hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.payRates.getStandards({ workerId: '00DCE1NVK4DFN01LEJE5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  payFrequency?: string | null,
+  overtimeFactor?: string | null,
+  calculatedPayPeriod?: string | null,
+  calculatedAnnualSalary?: string | null,
+  calculatedAnnualSalaryFromHistory?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payRates.list`
+
+List the pay rates of a worker: hourly, daily or salary, in US dollars. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.payRates.list({ workerId: '00DCE1NVK4DFN01LEJE5', asof: '2020-01-04T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `asof` | `string` | No | Returns all pay rates as of the date used in the request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  rateId?: number | string | null,
+  startDate?: string | null,
+  rateNumber?: string | null,
+  rateType?: string | null,
+  description?: string | null,
+  amount?: string | null,
+  standardHours?: string | null,
+  standardOvertime?: string | null,
+  default?: boolean | null,
+  effectiveDate?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payRates.update`
+
+Change what a worker is paid. amount is in US dollars, for the period that rateType names.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paychex.api.payRates.update({
+	workerId: '00DCE1NVK4DFN01LEJE5',
+	rateId: '850002318509797',
+	body: { rateNumber: 'RATE_1', rateType: 'HOURLY_RATE', amount: '40.20' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `rateId` | `number \| string` | Yes | The id of a single workers compensation rate. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  rateNumber?: string,
+  rateType?: ANNUAL_SALARY | PER_PAY_PERIOD_SALARY | PIECEWORK_RATE | DAILY_RATE | HOURLY_RATE,
+  description?: string,
+  amount?: string,
+  standardHours?: string,
+  standardOvertime?: string,
+  default?: boolean,
+  effectiveDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  rateId?: number | string | null,
+  startDate?: string | null,
+  rateNumber?: string | null,
+  rateType?: string | null,
+  description?: string | null,
+  amount?: string | null,
+  standardHours?: string | null,
+  standardOvertime?: string | null,
+  default?: boolean | null,
+  effectiveDate?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,147 @@
+---
+title: "Paychex plugin"
+sidebarTitle: "Overview"
+description: "Look up workers, pay, checks, taxes, time off and company setup in Paychex Flex, and prepare workers, pay rates and checks for payroll."
+---
+
+Use **Paychex** through Corsair: one client, typed API calls.
+
+In Paychex Flex, open **Company Settings**, then **Integrated Apps**, and create an app of your own. You need the Super Admin or Security Admin role. Choose the access the app gets, and copy its API key (the client ID) and its secret.
+
+Start with `companies.list`: almost every call needs a `companyId`. `workers.list` finds a worker by name, employee ID or the last 4 digits of the tax ID.
+
+**This is real payroll.** Checks, pay rates, deductions and bank accounts change what people are paid. A check lands in the pay period you name, so read `payPeriods.get` first and look at its dates and status. Repeating deductions and additions apply from their start date on.
+
+Tax IDs, bank account numbers and routing numbers come back as their last 4 digits only, such as `***6789`. Such a value can't be saved back. Birth dates, addresses and pay are returned in full.
+
+All amounts are US dollars, written as `40.20`. A percentage of `5` is 5 %.
+
+New workers start as IN_PROGRESS. Someone has to complete them in Flex before they are paid.
+
+When a list is empty, Paychex can answer that nothing was found. The error says so.
+
+**What you get:**
+
+- 100 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/paychex better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/paychex better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/paychex better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/paychex better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { paychex } from '@corsair-dev/paychex';
+
+export const corsair = createCorsair({
+	plugins: [
+		paychex(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Paychex credentials for the selected tenant and account. Supply `api_key`, `client_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+paychex()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'paychex',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the companies this app can reach, with their IDs**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.paychex.api.companies.list({});
+```
+
+
+**Add a job that hours and pay can be booked to**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.paychex.api.jobs.create({
+	companyId: '00H2A1IUK695XL45NDO6',
+	body: {
+		jobName: 'My job A',
+		jobNumber: { segment1: 'A-12345678' },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/paychex/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/paychex/api">
+    Every `paychex.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

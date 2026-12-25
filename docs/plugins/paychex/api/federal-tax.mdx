@@ -1,0 +1,147 @@
+---
+title: "Paychex API: Federal Tax"
+sidebarTitle: "Federal Tax"
+description: "Paychex API reference for Federal Tax: 2 `paychex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paychex API reference](/plugins/paychex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`federalTax.get`
+
+Read the W-4 settings of a worker. The reply holds personal data: repeat only what was asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.paychex.api.federalTax.get({ workerId: '00DCE1NVK4DFN01LEJE5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  taxId?: number | string | null,
+  filingStatus?: string | null,
+  multipleJobs?: boolean | string | null,
+  dependentsAmount?: string | null,
+  otherIncome?: string | null,
+  deductionsAmount?: string | null,
+  taxesWithheld?: boolean | string | null,
+  extraWithholdingAmount?: string | null,
+  overrideWithholdingAmount?: string | null,
+  extraWithholdingPercentage?: string | null,
+  overrideWithholdingPercentage?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`federalTax.update`
+
+Change the W-4 settings of a worker. The tax withheld from coming checks changes. Amounts are in US dollars. The values have to come from a W-4 the worker signed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paychex.api.federalTax.update({
+	workerId: '00DCE1NVK4DFN01LEJE5',
+	body: {
+		filingStatus: 'MARRIED_FILING_JOINTLY',
+		multipleJobs: 'false',
+		dependentsAmount: '123.45',
+		otherIncome: '23.45',
+		deductionsAmount: '2.45',
+		taxesWithheld: 'true',
+		extraWithholdingAmount: '3.45',
+		extraWithholdingPercentage: '19.45',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `number \| string` | Yes | ID associated with desired worker. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  taxId?: number | string,
+  filingStatus?: SINGLE_OR_MARRIED_FILING_SEPARATELY | MARRIED_FILING_JOINTLY | HEAD_OF_HOUSEHOLD,
+  multipleJobs?: boolean | string,
+  dependentsAmount?: string,
+  otherIncome?: string,
+  deductionsAmount?: string,
+  taxesWithheld?: boolean | string,
+  extraWithholdingAmount?: string,
+  overrideWithholdingAmount?: string,
+  extraWithholdingPercentage?: string,
+  overrideWithholdingPercentage?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  taxId?: number | string | null,
+  filingStatus?: string | null,
+  multipleJobs?: boolean | string | null,
+  dependentsAmount?: string | null,
+  otherIncome?: string | null,
+  deductionsAmount?: string | null,
+  taxesWithheld?: boolean | string | null,
+  extraWithholdingAmount?: string | null,
+  overrideWithholdingAmount?: string | null,
+  extraWithholdingPercentage?: string | null,
+  overrideWithholdingPercentage?: string | null
+} | JsonValue[] | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
