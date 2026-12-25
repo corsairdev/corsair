@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { createCorsair, exchangeCodeForTokens } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import type { Unchecked } from './client';
 import { tawkto } from './index';
 
 afterEach(() => {
@@ -35,7 +36,7 @@ it('exchanges a code at the documented address', async () => {
 				response.emit('end');
 			},
 		});
-	}) as unknown as typeof import('node:https').request);
+	}) as Unchecked as typeof import('node:https').request);
 	expect(
 		await exchangeCodeForTokens(
 			'code',

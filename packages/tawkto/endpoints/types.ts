@@ -1,21 +1,13 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-// A day that the calendar does not have, such as 2027-02-30, is refused.
-const when = z.string().refine((text) => {
-	const day =
-		/^(?<year>\d{4})-(?<month>\d\d)-(?<date>\d\d)/.exec(text)?.groups ??
-		/^(?<month>\d\d)-(?<date>\d\d)-(?<year>\d{4})/.exec(text)?.groups;
-	if (!day) return true;
-	const { year, month, date } = day;
-	const real = new Date(
-		Date.UTC(Number(year), Number(month) - 1, Number(date)),
-	);
-	return (
-		real.getUTCMonth() + 1 === Number(month) &&
-		real.getUTCDate() === Number(date)
-	);
-}, 'This day does not exist');
+// A day with a time and its zone.
+const time = z.iso.datetime({ offset: true });
+// A day, or a day with a time.
+const moment = z.union([
+	z.iso.date(),
+	z.iso.datetime({ offset: true, local: true }),
+]);
 // The vendor leaves the shape of these objects open: customers and integrations name the keys.
 const map = z.record(z.string(), z.json());
 
@@ -424,8 +416,8 @@ const contentInput5 = z.strictObject({
 			.describe('Video hosting provider'),
 		options: z
 			.strictObject({
-				startTime: when.describe('Start time of video'),
-				endTime: when.optional().describe('End time of video'),
+				startTime: z.string().describe('Start time of video'),
+				endTime: z.string().optional().describe('End time of video'),
 				autoplay: z.boolean().describe('To autoplay video'),
 				mobile: z.boolean().describe('To show video on mobile devices'),
 				mute: z.boolean().describe('To start video muted'),
@@ -542,12 +534,12 @@ const feedbackRecord = z.looseObject({
 	total: z.number().nullish(),
 });
 const createdAtInput = z.strictObject({
-	from: z.string().describe('Filter by start date (inclusive)'),
-	to: z.string().describe('Filter by end date (exclusive)'),
+	from: moment.describe('Filter by start date (inclusive)'),
+	to: moment.describe('Filter by end date (exclusive)'),
 });
 const kbArticleFiltersDateInput = z.strictObject({
-	from: z.string().optional().describe('Filter by start date (inclusive)'),
-	to: z.string().optional().describe('Filter by end date (exclusive)'),
+	from: moment.optional().describe('Filter by start date (inclusive)'),
+	to: moment.optional().describe('Filter by end date (exclusive)'),
 });
 const categorieRecord = z.looseObject({
 	id: z.string().nullish(),
@@ -644,8 +636,8 @@ const reponseTimeRecord = z.looseObject({
 	avg: z.number().nullish(),
 });
 const queryInput = z.strictObject({
-	startTime: when.describe('Start time (Format : datetime)'),
-	endTime: when.describe('End time (Format : datetime)'),
+	startTime: moment.describe('Start time (Format : datetime)'),
+	endTime: moment.describe('End time (Format : datetime)'),
 	timezone: z
 		.number()
 		.int()
@@ -2230,8 +2222,8 @@ export const tawktoEndpointInputSchemas = {
 					),
 				createdOn: z
 					.strictObject({
-						before: when.optional().describe('Only events before this time'),
-						after: when.optional().describe('Only events after this time'),
+						before: moment.optional().describe('Only events before this time'),
+						after: moment.optional().describe('Only events after this time'),
 					})
 					.optional()
 					.describe('Only events that occurred within this range'),
@@ -2267,8 +2259,8 @@ export const tawktoEndpointInputSchemas = {
 			.int()
 			.optional()
 			.describe('Number of entries to return. Min: 1, Max: 1000, Default: 50'),
-		startDate: when.optional().describe('Time from which to return chats'),
-		endDate: when.optional().describe('Time up to which to return chats'),
+		startDate: time.optional().describe('Time from which to return chats'),
+		endDate: time.optional().describe('Time up to which to return chats'),
 		messageCount: z
 			.number()
 			.int()
@@ -2313,8 +2305,8 @@ export const tawktoEndpointInputSchemas = {
 			.int()
 			.optional()
 			.describe('Number of entries to return. Min: 1, Max: 1000, Default: 50'),
-		startDate: when.optional().describe('Time from which to return tickets'),
-		endDate: when.optional().describe('Time up to which to return tickets'),
+		startDate: time.optional().describe('Time from which to return tickets'),
+		endDate: time.optional().describe('Time up to which to return tickets'),
 		deleted: z
 			.boolean()
 			.optional()
@@ -3169,8 +3161,8 @@ export const tawktoEndpointInputSchemas = {
 			.describe('Metrics options'),
 		query: z
 			.strictObject({
-				startTime: when.describe('Start time (Format : datetime)'),
-				endTime: when.describe('End time (Format : datetime)'),
+				startTime: moment.describe('Start time (Format : datetime)'),
+				endTime: moment.describe('End time (Format : datetime)'),
 				timezone: z
 					.number()
 					.int()
@@ -3227,8 +3219,8 @@ export const tawktoEndpointInputSchemas = {
 			.describe('Metrics options'),
 		query: z
 			.strictObject({
-				startTime: when.describe('Start time (Format : datetime)'),
-				endTime: when.describe('End time (Format : datetime)'),
+				startTime: moment.describe('Start time (Format : datetime)'),
+				endTime: moment.describe('End time (Format : datetime)'),
 				timezone: z
 					.number()
 					.int()
@@ -3266,8 +3258,8 @@ export const tawktoEndpointInputSchemas = {
 			.describe('Metrics options'),
 		query: z
 			.strictObject({
-				startTime: when.describe('Start time (Format : datetime)'),
-				endTime: when.describe('End time (Format : datetime)'),
+				startTime: moment.describe('Start time (Format : datetime)'),
+				endTime: moment.describe('End time (Format : datetime)'),
 				timezone: z
 					.number()
 					.int()

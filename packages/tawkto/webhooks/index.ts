@@ -10,6 +10,7 @@ import type {
 import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
+import type { Unchecked } from '../client';
 import { readWebhooks, send } from '../client';
 import type {
 	TawktoContext,
@@ -128,7 +129,7 @@ function header(headers: RawWebhookRequest['headers'], key: string) {
 
 // A delivery is untrusted input until this schema accepts it.
 function parse(
-	body: unknown,
+	body: Unchecked,
 	headers: RawWebhookRequest['headers'] = {},
 ): Payload | undefined {
 	try {
