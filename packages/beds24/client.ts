@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput } from 'corsair/http';
-import { hidden } from './address';
+import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
@@ -64,6 +64,8 @@ function enter(saved: string, id: string) {
 				if (!(error instanceof ApiError && [400, 401].includes(error.status)))
 					throw error;
 				entry.minted = false;
+				// A long life token stays the same, so the exchange is not tried again for an hour.
+				entry.until = Date.now() + 3_600_000;
 				return saved;
 			},
 		),
@@ -97,6 +99,16 @@ const LISTS = [
 	'settings',
 ];
 
+/** Calendar links in the settings of a channel: whoever has one can read the calendar. */
+const LINK = /ical\w*uri\d?$/i;
+// The settings of each channel have their own shape.
+function links(value: unknown): unknown[] {
+	if (typeof value !== 'object' || !value) return [];
+	return Object.entries(value).flatMap(([name, item]) =>
+		LINK.test(name) ? [item] : links(item),
+	);
+}
+
 /** Beds24 takes a list of records in every change. */
 async function prepare(id: Id, args: Loose): Promise<Loose> {
 	if (id === 'calendar.list') {
@@ -115,6 +127,16 @@ async function prepare(id: Id, args: Loose): Promise<Loose> {
 	const route: Route = routes[id];
 	if (!route.whole) return args;
 	const list = LISTS.find((name) => Array.isArray(args[name]));
+	if (id === 'bookings.create')
+		// Beds24 would book a full room as well, so it has to be asked not to.
+		return {
+			body: [args.bookings].flat().map((booking) => {
+				const { actions, ...rest } = Object(booking);
+				const checkAvailability = Object(actions).checkAvailability ?? true;
+				return { ...rest, actions: { ...actions, checkAvailability } };
+			}),
+		};
+	if (id === 'channels.updateSettings') refuseHidden(...links(args.settings));
 	if (list) return { body: args[list] };
 	if (id === 'bookings.deleteInfoItem')
 		return {
@@ -161,7 +183,14 @@ const filled = (value: unknown) =>
 /** Refuses a reply in which nothing worked. When a part did, the reply says which. */
 // The reply has passed no schema yet.
 function settled(id: Id, reply: unknown) {
-	if (!Array.isArray(reply) || !reply.length) return;
+	const { riskLevel, empty }: Route = routes[id];
+	if (riskLevel === 'read' || empty) return;
+	if (!Array.isArray(reply)) return;
+	if (!reply.length)
+		// Beds24 promises one entry for each record.
+		throw new Error(
+			`Beds24 ${id}: the answer does not say what happened. Check the outcome before retrying.`,
+		);
 	const entries = reply.map(Object);
 	// The reference: success false "does not necessarily mean that nothing has changed".
 	const done = entries.some(
@@ -181,7 +210,7 @@ function settled(id: Id, reply: unknown) {
 	);
 }
 
-/** The address of a webhook, only as far as its host: Beds24 signs nothing, so the path can be the secret. */
+/** An address, only as far as its host: the path of a webhook or a calendar link can be its secret. */
 // The reply has passed no schema yet.
 function origin(raw: unknown) {
 	const address = hidden(raw);
@@ -190,9 +219,19 @@ function origin(raw: unknown) {
 		: address;
 }
 
-/** Leaves out the card tokens of a booking and the secret header of a webhook. */
+/** Leaves out the card tokens of a booking and the secret header of a webhook, and shortens private links. */
 // The reply has passed no schema yet.
 function safe(id: Id, reply: unknown) {
+	if (id === 'channels.getSettings')
+		return JSON.parse(JSON.stringify(reply), (name, value) =>
+			// Beds24 makes the links of an export from its seed.
+			name === 'seed' ? undefined : LINK.test(name) ? origin(value) : value,
+		);
+	if (id.startsWith('bookings.') && Array.isArray(reply))
+		// What a change created or modified can repeat a card token.
+		return JSON.parse(JSON.stringify(reply), (name, value) =>
+			['stripeToken', 'pcibookingToken'].includes(name) ? undefined : value,
+		);
 	const { data } = Object(reply);
 	if (
 		!['bookings.list', 'properties.list'].includes(id) ||

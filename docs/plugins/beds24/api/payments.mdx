@@ -13,7 +13,7 @@ Part of the [Beds24 API reference](/plugins/beds24/api), which lists every opera
 
 `payments.capture`
 
-Take an amount that was reserved on a card.
+Take an amount that was reserved on a card. amount is in whole units: 200 is 200.00 EUR, while payments.listCharges shows it as 20000.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -27,7 +27,7 @@ await corsair.beds24.api.payments.capture({ stripeChargeId: 'ch_123456', booking
 |------|------|----------|-------------|
 | `stripeChargeId` | `string \| number` | Yes | Charge id, from payments.listCharges |
 | `bookingId` | `string \| number` | Yes | Booking id |
-| `amount` | `number` | Yes | Amount to take, up to what was reserved |
+| `amount` | `number` | Yes | Amount to take, up to what was reserved. In whole units of the currency, so 200 is 200.00 EUR |
 
 
 
@@ -68,7 +68,7 @@ await corsair.beds24.api.payments.capture({ stripeChargeId: 'ch_123456', booking
 
 `payments.charge`
 
-Charge a saved card of a booking through Stripe.
+Charge a saved card of a booking through Stripe. amount is in whole units: 200 is 200.00 EUR.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -87,7 +87,7 @@ await corsair.beds24.api.payments.charge({
 |------|------|----------|-------------|
 | `stripePaymentMethodId` | `string \| number` | Yes | Payment method id, from payments.listCards |
 | `bookingId` | `string \| number` | Yes | Booking id |
-| `amount` | `number` | Yes | Amount to charge, such as 123.45 |
+| `amount` | `number` | Yes | Amount to charge, such as 123.45. In whole units of the currency, so 200 is 200.00 EUR |
 | `currency` | `string` | Yes | Currency, such as EUR |
 | `description` | `string` | No | Text for the payment |
 | `capture` | `boolean` | No | false only reserves the amount, for payments.capture later |
@@ -132,7 +132,7 @@ await corsair.beds24.api.payments.charge({
 
 `payments.createCheckout`
 
-Create a Stripe checkout where the guest pays for a booking by card. The payment goes on the invoice of the booking.
+Create a Stripe checkout where the guest pays for a booking by card. The payment goes on the invoice of the booking. unit_amount is in the smallest unit of the currency: 20000 is 200.00 EUR.
 
 **Risk:** `destructive`
 
@@ -346,7 +346,7 @@ await corsair.beds24.api.payments.listCards({ bookingId: 25 });
 
 `payments.listCharges`
 
-List the Stripe charges of a booking.
+List the Stripe charges of a booking. Their amounts are in the smallest unit of the currency, so 20000 is 200.00 EUR, while payments.charge, refund and capture take 200.
 
 **Risk:** `read`
 
@@ -426,7 +426,7 @@ await corsair.beds24.api.payments.listCharges({ bookingId: 25 });
 
 `payments.refund`
 
-Pay back a Stripe charge of a booking.
+Pay back a Stripe charge of a booking. amount is in whole units: 200 is 200.00 EUR, while payments.listCharges shows that charge as 20000.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -440,7 +440,7 @@ await corsair.beds24.api.payments.refund({ stripeChargeId: 'ch_123456', bookingI
 |------|------|----------|-------------|
 | `stripeChargeId` | `string \| number` | Yes | Charge id, from payments.listCharges |
 | `bookingId` | `string \| number` | Yes | Booking id |
-| `amount` | `number` | Yes | Amount to pay back, such as 123.45 |
+| `amount` | `number` | Yes | Amount to pay back, such as 123.45. In whole units of the currency, so 200 is 200.00 EUR |
 
 
 

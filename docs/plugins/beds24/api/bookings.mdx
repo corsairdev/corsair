@@ -13,7 +13,7 @@ Part of the [Beds24 API reference](/plugins/beds24/api), which lists every opera
 
 `bookings.changeStay`
 
-Change the status, dates, room, number of guests, price or invoice of bookings. status cancelled cancels a booking and opens its dates. An invoice line with only an id is deleted. actions.notifyGuest emails the guest. The auto actions of the account may message the guest.
+Change the status, dates, room, number of guests, price or invoice of bookings. status cancelled cancels a booking in Beds24 and opens its dates. A booking from a channel may still stand there: cancel it at the channel, or report it with bookingcom.report. masterId null takes a booking out of its group. An invoice line with only an id is deleted. actions.notifyGuest emails the guest. The auto actions of the account may message the guest.
 
 **Risk:** `destructive`
 
@@ -34,7 +34,7 @@ await corsair.beds24.api.bookings.changeStay({
 
 ```text
 {
-  masterId?: string | number,
+  masterId?: string | number | null,
   roomId?: string | number,
   unitId?: string | number,
   roomQty?: number,
@@ -113,7 +113,7 @@ await corsair.beds24.api.bookings.changeStay({
 
 `bookings.create`
 
-Make bookings and close the dates. Beds24 also books a room that is full, unless actions.checkAvailability is true. Give the price, because Beds24 does not calculate it. actions.notifyGuest emails a confirmation. The auto actions of the account may message the guest.
+Make bookings and close the dates. A room that is full is refused, unless actions.checkAvailability is false. Give the price, because Beds24 does not calculate it. actions.notifyGuest emails a confirmation. The auto actions of the account may message the guest.
 
 **Risk:** `destructive`
 
@@ -145,7 +145,7 @@ await corsair.beds24.api.bookings.create({
 
 ```text
 {
-  masterId?: string | number,
+  masterId?: string | number | null,
   roomId: string | number,
   unitId?: string | number,
   roomQty?: number,
@@ -498,10 +498,23 @@ await corsair.beds24.api.bookings.list({});
   pcibookingToken?: string | number | null,
   apiMessage?: string | number | null,
   invoiceItems?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    bookingId?: string | number | null,
+    invoiceeId?: string | number | null,
+    description?: string | number | null,
+    status?: string | number | null,
+    qty?: number | string | null,
+    amount?: number | string | null,
+    vatRate?: number | string | null,
+    createdBy?: number | string | null,
     invoiceId?: string | number | null,
     subType?: number | string | null
   }[] | null,
   infoItems?: {
+    code?: string | number | null,
+    text?: string | number | null,
+    bookingId?: string | number | null,
     id?: string | number | null,
     createTime?: string | number | null
   }[] | null,

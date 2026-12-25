@@ -96,7 +96,11 @@ const priceRulesInput = z.strictObject({
 				.optional()
 				.describe('Set to null to disable the link'),
 			offsetMultiplier: z.number().min(0.1).max(9.99).nullable().optional(),
-			offsetAmount: z.number().nullable().optional(),
+			offsetAmount: z
+				.number()
+				.nullable()
+				.optional()
+				.describe('In whole units of the currency, so 450 is 450.00'),
 		})
 		.optional()
 		.describe('Used to link this price to another price'),
@@ -340,7 +344,10 @@ const priceRulesInput = z.strictObject({
 		.array(
 			z.strictObject({
 				index: z.number().int().optional(),
-				enable: z.boolean().optional(),
+				enable: z
+					.boolean()
+					.optional()
+					.describe('Whether the upsell item is allowed for this price rule'),
 			}),
 		)
 		.optional(),
@@ -384,7 +391,10 @@ const roomInput = z.strictObject({
 		])
 		.optional(),
 	qty: z.number().int().min(1).max(99).optional(),
-	minPrice: z.number().optional(),
+	minPrice: z
+		.number()
+		.optional()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	maxPeople: z.number().int().optional(),
 	maxAdult: z
 		.number()
@@ -410,10 +420,22 @@ const roomInput = z.strictObject({
 	maxStay: z.number().int().min(1).max(365).nullable().optional(),
 	restrictionStrategy: z.enum(['firstNight', 'stayThrough']).optional(),
 	taxPercentage: z.number().optional(),
-	taxPerson: z.number().optional(),
-	rackRate: z.number().optional(),
-	cleaningFee: z.number().optional(),
-	securityDeposit: z.number().optional(),
+	taxPerson: z
+		.number()
+		.optional()
+		.describe('In whole units of the currency, so 450 is 450.00'),
+	rackRate: z
+		.number()
+		.optional()
+		.describe('In whole units of the currency, so 450 is 450.00'),
+	cleaningFee: z
+		.number()
+		.optional()
+		.describe('In whole units of the currency, so 450 is 450.00'),
+	securityDeposit: z
+		.number()
+		.optional()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	sellPriority: z
 		.number()
 		.int()
@@ -463,7 +485,10 @@ const roomInput = z.strictObject({
 						.min(1)
 						.max(99)
 						.nullable()
-						.optional(),
+						.optional()
+						.describe(
+							'Used to specify the number of units value if type is set to numberOfUnitsAvailable or NumberOfUnitsAvailableOrLess',
+						),
 				})
 				.optional(),
 			includeBookingsRoomId1: z.number().int().nullable().optional(),
@@ -501,7 +526,11 @@ const roomInput = z.strictObject({
 							'roomId',
 						])
 						.optional(),
-					roomIdValue: z.number().int().optional(),
+					roomIdValue: z
+						.number()
+						.int()
+						.optional()
+						.describe('used to specify the room id when type is set to roomId'),
 				})
 				.optional(),
 		})
@@ -666,7 +695,9 @@ const invoiceItemReply = z.looseObject({
 	description: text.nullish(),
 	status: text.nullish(),
 	qty: count.nullish(),
-	amount: count.nullish(),
+	amount: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	vatRate: count.nullish(),
 	createdBy: count.nullish(),
 	lineTotal: count.nullish(),
@@ -675,7 +706,9 @@ const invoiceItemReply = z.looseObject({
 const offerResponseReply = z.looseObject({
 	offerId: text.nullish(),
 	offerName: text.nullish(),
-	price: count.nullish(),
+	price: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	unitsAvailable: count.nullish(),
 });
 const availabilityReply = z.looseObject({
@@ -710,20 +743,32 @@ const fixedPriceReply = z.looseObject({
 	allowMultiplier: flag.nullish(),
 	pricesPerNights: count.nullish(),
 	color: text.nullish(),
-	roomPrice: count.nullish(),
+	roomPrice: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	roomPriceEnable: flag.nullish(),
 	roomPriceGuests: count.nullish(),
-	'1PersonPrice': count.nullish(),
+	'1PersonPrice': count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	'1PersonPriceEnable': flag.nullish(),
-	'2PersonPrice': count.nullish(),
+	'2PersonPrice': count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	'2PersonPriceEnable': flag.nullish(),
-	extraPersonPrice: count.nullish(),
+	extraPersonPrice: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	extraPersonPriceEnable: flag.nullish(),
-	extraChildPrice: count.nullish(),
+	extraChildPrice: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	allowAloneChildren: flag.nullish(),
 	extraChildPriceEnable: flag.nullish(),
 	channelManagement: text.nullish(),
-	exportPrice: count.nullish(),
+	exportPrice: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	agentCodes: z.array(text).nullish(),
 	allowedDays: z
 		.looseObject({
@@ -764,9 +809,15 @@ const fixedPriceReply = z.looseObject({
 				index: count.nullish(),
 				nights: count.nullish(),
 				percent: count.nullish(),
-				perNight: count.nullish(),
-				onceOff: count.nullish(),
-				priceCap: count.nullish(),
+				perNight: count
+					.nullish()
+					.describe('In whole units of the currency, so 450 is 450.00'),
+				onceOff: count
+					.nullish()
+					.describe('In whole units of the currency, so 450 is 450.00'),
+				priceCap: count
+					.nullish()
+					.describe('In whole units of the currency, so 450 is 450.00'),
 			}),
 		)
 		.nullish(),
@@ -776,8 +827,12 @@ const fixedPriceReply = z.looseObject({
 				index: count.nullish(),
 				code: text.nullish(),
 				percent: count.nullish(),
-				perNight: count.nullish(),
-				onceOff: count.nullish(),
+				perNight: count
+					.nullish()
+					.describe('In whole units of the currency, so 450 is 450.00'),
+				onceOff: count
+					.nullish()
+					.describe('In whole units of the currency, so 450 is 450.00'),
 			}),
 		)
 		.nullish(),
@@ -799,8 +854,12 @@ const fixedPriceReply = z.looseObject({
 });
 const accountReply = z.looseObject({
 	id: text.nullish(),
-	balance: count.nullish(),
-	charge: count.nullish(),
+	balance: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
+	charge: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	channelCollectInvoice: text.nullish(),
 	controlCss: text.nullish(),
 	controlLanguage: text.nullish(),
@@ -877,7 +936,9 @@ const priceRulesReply = z.looseObject({
 			roomId: text.nullish(),
 			priceId: text.nullish(),
 			offsetMultiplier: count.nullish(),
-			offsetAmount: count.nullish(),
+			offsetAmount: count
+				.nullish()
+				.describe('In whole units of the currency, so 450 is 450.00'),
 		})
 		.nullish(),
 	agentCodes: z.array(text).nullish(),
@@ -985,7 +1046,9 @@ const roomReply = z.looseObject({
 	name: text.nullish(),
 	roomType: text.nullish(),
 	qty: count.nullish(),
-	minPrice: count.nullish(),
+	minPrice: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	maxPeople: count.nullish(),
 	maxAdult: count.nullish(),
 	maxChildren: count.nullish(),
@@ -993,10 +1056,18 @@ const roomReply = z.looseObject({
 	maxStay: count.nullish(),
 	restrictionStrategy: text.nullish(),
 	taxPercentage: count.nullish(),
-	taxPerson: count.nullish(),
-	rackRate: count.nullish(),
-	cleaningFee: count.nullish(),
-	securityDeposit: count.nullish(),
+	taxPerson: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
+	rackRate: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
+	cleaningFee: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
+	securityDeposit: count
+		.nullish()
+		.describe('In whole units of the currency, so 450 is 450.00'),
 	sellPriority: count.nullish(),
 	roomSize: count.nullish(),
 	highlightColor: text.nullish(),
@@ -1177,7 +1248,9 @@ const propertyReply = z.looseObject({
 			depositNonPayment: text.nullish(),
 			depositPayment1: z
 				.looseObject({
-					fixedAmount: count.nullish(),
+					fixedAmount: count
+						.nullish()
+						.describe('In whole units of the currency, so 450 is 450.00'),
 					variableAmount: z
 						.looseObject({
 							type: text.nullish(),
@@ -1188,7 +1261,9 @@ const propertyReply = z.looseObject({
 				.nullish(),
 			depositPayment2: z
 				.looseObject({
-					fixedAmount: count.nullish(),
+					fixedAmount: count
+						.nullish()
+						.describe('In whole units of the currency, so 450 is 450.00'),
 					variableAmount: z
 						.looseObject({
 							type: text.nullish(),
@@ -1422,7 +1497,9 @@ const propertyReply = z.looseObject({
 				index: count.nullish(),
 				enable: flag.nullish(),
 				type: text.nullish(),
-				amount: count.nullish(),
+				amount: count
+					.nullish()
+					.describe('In whole units of the currency, so 450 is 450.00'),
 				per: text.nullish(),
 				period: text.nullish(),
 				vat: count.nullish(),
@@ -1565,10 +1642,68 @@ const airbnbSettingsGetReply = z.looseObject({
 	properties: z
 		.array(
 			z.looseObject({
+				airbnbUserId: text.nullish(),
 				id: text.nullish(),
+				multiplier: text.nullish(),
+				currency: text.nullish(),
+				inquiryAndRequests: text.nullish(),
+				invoiceeId: text.nullish(),
 				roomTypes: z
 					.array(
 						z.looseObject({
+							id: text.nullish(),
+							publish: flag.nullish(),
+							propertyTypeGroup: text.nullish(),
+							listingType: text.nullish(),
+							updateAddress: flag.nullish(),
+							bathroomShared: text.nullish(),
+							commonSpacesShared: text.nullish(),
+							checkinType: text.nullish(),
+							checkinInstructions: text.nullish(),
+							houseManual: text.nullish(),
+							instantBook: text.nullish(),
+							preBookingMessage: text.nullish(),
+							cancellationPolicy: text.nullish(),
+							priceStrategy: text.nullish(),
+							guestsIncluded: count.nullish(),
+							extraPersonPrice: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							datesWithNoPrice: text.nullish(),
+							'2DayDiscountPercent': count.nullish(),
+							'3DayDiscountPercent': count.nullish(),
+							'4DayDiscountPercent': count.nullish(),
+							'5DayDiscountPercent': count.nullish(),
+							'6DayDiscountPercent': count.nullish(),
+							'7DayDiscountPercent': count.nullish(),
+							'14DayDiscountPercent': count.nullish(),
+							'21DayDiscountPercent': count.nullish(),
+							'28DayDiscountPercent': count.nullish(),
+							maxDaysInAdvance: count.nullish(),
+							advanceNoticeHours: count.nullish(),
+							allowAdvanceNoticeRequests: flag.nullish(),
+							earlyBirdDaysToCheckin: count.nullish(),
+							earlyBirdDiscountPercent: count.nullish(),
+							lastMinuteDaysToCheckin: count.nullish(),
+							lastMinuteDiscountPercent: count.nullish(),
+							nonRefundableDiscountPercent: count.nullish(),
+							custom: z.array(text).nullish(),
+							allowMultiLanguage: flag.nullish(),
+							texts: z
+								.array(
+									z.looseObject({
+										language: open.nullish(),
+										name: open.nullish(),
+										description: open.nullish(),
+										space: open.nullish(),
+										guestAccess: open.nullish(),
+										guestInteraction: open.nullish(),
+										neighborhoodOverview: open.nullish(),
+										gettingAround: open.nullish(),
+										otherThingsToNote: open.nullish(),
+									}),
+								)
+								.nullish(),
 							enabled: flag.nullish(),
 							airbnbListingId: text.nullish(),
 							connect: text.nullish(),
@@ -1606,7 +1741,9 @@ const vrboSettingsPostReply = z.looseObject({
 							name: text.nullish(),
 							priceStrategy: text.nullish(),
 							guestsIncluded: count.nullish(),
-							extraPersonPrice: count.nullish(),
+							extraPersonPrice: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
 							'2DayDiscountPercent': count.nullish(),
 							'3DayDiscountPercent': count.nullish(),
 							'4DayDiscountPercent': count.nullish(),
@@ -1630,9 +1767,16 @@ const iCalExportSettingsGetReply = z.looseObject({
 	properties: z
 		.array(
 			z.looseObject({
+				id: text.nullish(),
+				seed: text.nullish(),
+				iCalSumamry: text.nullish(),
+				iCalPropertyDescription: text.nullish(),
 				roomTypes: z
 					.array(
 						z.looseObject({
+							id: text.nullish(),
+							iCalRoomDescription: text.nullish(),
+							export: text.nullish(),
 							iCalUri: text.nullish(),
 							propertyDescriptionICalUri: text.nullish(),
 							roomDescriptionICalUri: text.nullish(),
@@ -1811,9 +1955,21 @@ const stripeChargeReply = z.looseObject({
 		.looseObject({
 			id: text.nullish(),
 			object: text.nullish(),
-			amount: count.nullish(),
-			amount_captured: count.nullish(),
-			amount_refunded: count.nullish(),
+			amount: count
+				.nullish()
+				.describe(
+					'In the smallest unit of the currency, so 20000 is 200.00 EUR',
+				),
+			amount_captured: count
+				.nullish()
+				.describe(
+					'In the smallest unit of the currency, so 20000 is 200.00 EUR',
+				),
+			amount_refunded: count
+				.nullish()
+				.describe(
+					'In the smallest unit of the currency, so 20000 is 200.00 EUR',
+				),
 			billing_details: z
 				.looseObject({
 					address: z
@@ -2029,7 +2185,12 @@ export const beds24EndpointInputSchemas = {
 			bookings: z
 				.array(
 					z.strictObject({
-						masterId: id.optional(),
+						masterId: id
+							.nullable()
+							.optional()
+							.describe(
+								"The ID of the booking group's master booking. If set to null then the booking is not in a group. Can be changed to add/remove the booking to a group.",
+							),
 						roomId: id,
 						unitId: id.optional(),
 						roomQty: z.number().int().optional(),
@@ -2059,8 +2220,12 @@ export const beds24EndpointInputSchemas = {
 						city: z.string().optional(),
 						state: z.string().optional(),
 						postcode: z.union([z.string(), z.number()]).optional(),
-						country: z.string().optional(),
-						country2: z.string().nullable().optional(),
+						country: z.string().optional().describe('Free text country field'),
+						country2: z
+							.string()
+							.nullable()
+							.optional()
+							.describe('2 letter country selector'),
 						arrivalTime: z.string().optional(),
 						voucher: z.string().optional(),
 						comments: z.string().optional(),
@@ -2083,18 +2248,56 @@ export const beds24EndpointInputSchemas = {
 								/^([0-9a-f]{6})?$/i,
 								'Use six hexadecimal digits, or an empty text',
 							)
-							.optional(),
+							.optional()
+							.describe(
+								'Must be a 6 character hexadecimal color or an empty string.',
+							),
 						flagText: z.string().optional(),
-						lang: z.string().optional(),
-						price: z.number().min(0).max(99999999.99).optional(),
-						deposit: z.number().min(0).max(99999999.99).optional(),
-						tax: z.number().min(0).max(99999999.99).optional(),
-						commission: z.number().min(0).max(99999999.99).optional(),
+						lang: z
+							.string()
+							.optional()
+							.describe('Language of the guest, such as en or de'),
+						price: z
+							.number()
+							.min(0)
+							.max(99999999.99)
+							.optional()
+							.describe(
+								'Total price. Beds24 does not calculate it for bookings made through the API',
+							),
+						deposit: z
+							.number()
+							.min(0)
+							.max(99999999.99)
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
+						tax: z
+							.number()
+							.min(0)
+							.max(99999999.99)
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
+						commission: z
+							.number()
+							.min(0)
+							.max(99999999.99)
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
 						refererEditable: z.string().optional(),
 						rateDescription: z.string().optional(),
 						invoiceeId: id.nullable().optional(),
-						stripeToken: z.string().nullable().optional(),
-						pcibookingToken: z.string().nullable().optional(),
+						stripeToken: z
+							.string()
+							.nullable()
+							.optional()
+							.describe(
+								'Token of a card that Stripe has collected. It lets the owner charge the card in Beds24',
+							),
+						pcibookingToken: z
+							.string()
+							.nullable()
+							.optional()
+							.describe('Token of a card that PCI Booking has stored'),
 						apiMessage: z.string().optional(),
 						invoiceItems: z
 							.array(
@@ -2103,31 +2306,77 @@ export const beds24EndpointInputSchemas = {
 									invoiceeId: id.nullable().optional(),
 									description: z.string().optional(),
 									status: z.string().optional(),
-									qty: z.number().int().optional(),
-									amount: z.number().optional(),
+									qty: z.number().int().optional().describe('Can be negative'),
+									amount: z
+										.number()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
 									vatRate: z.number().min(0).max(99.9).optional(),
 								}),
 							)
-							.optional(),
+							.optional()
+							.describe('Charges and payments on the invoice'),
 						infoItems: z
 							.array(
 								z.strictObject({
-									code: z.string().optional(),
-									text: z.string().optional(),
+									code: z
+										.string()
+										.optional()
+										.describe('Name of the info item, in capitals by custom'),
+									text: z.string().optional().describe('Its text'),
 								}),
 							)
-							.optional(),
+							.optional()
+							.describe('Info items'),
 						actions: z
 							.strictObject({
-								notifyGuest: z.boolean().optional(),
-								notifyHost: z.boolean().optional(),
-								assignBooking: z.boolean().optional(),
-								checkAvailability: z.boolean().optional(),
-								makeGroup: z.boolean().optional(),
-								autoInvoiceItemCharge: z.boolean().optional(),
-								allowWebhooks: z.boolean().optional(),
+								notifyGuest: z
+									.boolean()
+									.optional()
+									.describe(
+										'Any bookings - Send guest an email booking confirmation',
+									),
+								notifyHost: z
+									.boolean()
+									.optional()
+									.describe(
+										'New bookings only - Send host an email booking confirmation.',
+									),
+								assignBooking: z
+									.boolean()
+									.optional()
+									.describe(
+										'New bookings only - Use room dependency settings to assign booking to a different room type or the first free unit within the room type.',
+									),
+								checkAvailability: z
+									.boolean()
+									.optional()
+									.describe(
+										'New bookings only - Do not save the booking if room has no availability.',
+									),
+								makeGroup: z
+									.boolean()
+									.optional()
+									.describe(
+										'New bookings only - Puts all bookings with this action set to true into a group booking',
+									),
+								autoInvoiceItemCharge: z
+									.boolean()
+									.optional()
+									.describe(
+										'New bookings only - If a price is provided, but no invoice charges, this option will create a charge using the price value and the default description.',
+									),
+								allowWebhooks: z
+									.boolean()
+									.optional()
+									.describe(
+										'Any bookings - Allow the booking to trigger webhooks if a change to the booking is made which affects availability. Changes to the status, arrival, departure, roomId, unitId or roomQty will trigger a webhook if this action is set, but a change to e.g. the lastname field will not trigger a webhook.',
+									),
 							})
-							.optional(),
+							.optional()
+							.describe('What else to do'),
 					}),
 				)
 				.min(1)
@@ -2155,8 +2404,12 @@ export const beds24EndpointInputSchemas = {
 						city: z.string().optional(),
 						state: z.string().optional(),
 						postcode: z.union([z.string(), z.number()]).optional(),
-						country: z.string().optional(),
-						country2: z.string().nullable().optional(),
+						country: z.string().optional().describe('Free text country field'),
+						country2: z
+							.string()
+							.nullable()
+							.optional()
+							.describe('2 letter country selector'),
 						arrivalTime: z.string().optional(),
 						voucher: z.string().optional(),
 						comments: z.string().optional(),
@@ -2179,20 +2432,34 @@ export const beds24EndpointInputSchemas = {
 								/^([0-9a-f]{6})?$/i,
 								'Use six hexadecimal digits, or an empty text',
 							)
-							.optional(),
+							.optional()
+							.describe(
+								'Must be a 6 character hexadecimal color or an empty string.',
+							),
 						flagText: z.string().optional(),
-						lang: z.string().optional(),
+						lang: z
+							.string()
+							.optional()
+							.describe('Language of the guest, such as en or de'),
 						refererEditable: z.string().optional(),
-						id: id,
+						id: id.describe('Booking id'),
 						infoItems: z
 							.array(
 								z.strictObject({
-									id: id.optional(),
-									code: z.string().optional(),
-									text: z.string().optional(),
+									id: id
+										.optional()
+										.describe(
+											'Id of an info item that exists. Without it, one is added',
+										),
+									code: z
+										.string()
+										.optional()
+										.describe('Name of the info item, in capitals by custom'),
+									text: z.string().optional().describe('Its text'),
 								}),
 							)
-							.optional(),
+							.optional()
+							.describe('Info items to add or change'),
 					}),
 				)
 				.min(1)
@@ -2222,7 +2489,12 @@ export const beds24EndpointInputSchemas = {
 			bookings: z
 				.array(
 					z.strictObject({
-						masterId: id.optional(),
+						masterId: id
+							.nullable()
+							.optional()
+							.describe(
+								"The ID of the booking group's master booking. If set to null then the booking is not in a group. Can be changed to add/remove the booking to a group.",
+							),
 						roomId: id.optional(),
 						unitId: id.optional(),
 						roomQty: z.number().int().optional(),
@@ -2240,38 +2512,107 @@ export const beds24EndpointInputSchemas = {
 						departure: z.iso.date().optional(),
 						numAdult: z.number().int().min(0).max(99).optional(),
 						numChild: z.number().int().min(0).max(99).optional(),
-						price: z.number().min(0).max(99999999.99).optional(),
-						deposit: z.number().min(0).max(99999999.99).optional(),
-						tax: z.number().min(0).max(99999999.99).optional(),
-						commission: z.number().min(0).max(99999999.99).optional(),
+						price: z
+							.number()
+							.min(0)
+							.max(99999999.99)
+							.optional()
+							.describe(
+								'Total price. Beds24 does not calculate it for bookings made through the API',
+							),
+						deposit: z
+							.number()
+							.min(0)
+							.max(99999999.99)
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
+						tax: z
+							.number()
+							.min(0)
+							.max(99999999.99)
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
+						commission: z
+							.number()
+							.min(0)
+							.max(99999999.99)
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
 						rateDescription: z.string().optional(),
 						invoiceeId: id.nullable().optional(),
-						stripeToken: z.string().nullable().optional(),
-						pcibookingToken: z.string().nullable().optional(),
-						id: id,
+						stripeToken: z
+							.string()
+							.nullable()
+							.optional()
+							.describe(
+								'Token of a card that Stripe has collected. It lets the owner charge the card in Beds24',
+							),
+						pcibookingToken: z
+							.string()
+							.nullable()
+							.optional()
+							.describe('Token of a card that PCI Booking has stored'),
+						id: id.describe('Booking id'),
 						invoiceItems: z
 							.array(
 								z.strictObject({
-									id: id.optional(),
+									id: id
+										.optional()
+										.describe(
+											'Id of a line that exists. With only an id, the line is deleted. Without an id, a line is added',
+										),
 									type: z.enum(['charge', 'payment']).optional(),
 									invoiceeId: id.nullable().optional(),
 									description: z.string().optional(),
 									status: z.string().optional(),
-									qty: z.number().int().optional(),
-									amount: z.number().optional(),
+									qty: z.number().int().optional().describe('Can be negative'),
+									amount: z
+										.number()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
 									vatRate: z.number().min(0).max(99.9).optional(),
 								}),
 							)
-							.optional(),
+							.optional()
+							.describe('Charges and payments to add, change or delete'),
 						actions: z
 							.strictObject({
-								notifyGuest: z.boolean().optional(),
-								assignInvoiceNumber: z.boolean().optional(),
-								assignInvoiceNumberInvoicee: z.number().int().optional(),
-								deleteInvoice: z.boolean().optional(),
-								allowWebhooks: z.boolean().optional(),
+								notifyGuest: z
+									.boolean()
+									.optional()
+									.describe(
+										'Any bookings - Send guest an email booking confirmation',
+									),
+								assignInvoiceNumber: z
+									.boolean()
+									.optional()
+									.describe(
+										'Existing bookings only - Assign invoice number to the booking without specifying an invoicee.',
+									),
+								assignInvoiceNumberInvoicee: z
+									.number()
+									.int()
+									.optional()
+									.describe(
+										'Existing bookings only - Assign invoice number to the booking with a specific invoicee.',
+									),
+								deleteInvoice: z
+									.boolean()
+									.optional()
+									.describe(
+										'Existing bookings only - Delete all existing invoice items. (locked invoices cannot be deleted)',
+									),
+								allowWebhooks: z
+									.boolean()
+									.optional()
+									.describe(
+										'Any bookings - Allow the booking to trigger webhooks if a change to the booking is made which affects availability. Changes to the status, arrival, departure, roomId, unitId or roomQty will trigger a webhook if this action is set, but a change to e.g. the lastname field will not trigger a webhook.',
+									),
 							})
-							.optional(),
+							.optional()
+							.describe('What else to do'),
 					}),
 				)
 				.min(1)
@@ -2506,16 +2847,43 @@ export const beds24EndpointInputSchemas = {
 			rooms: z
 				.array(
 					z.strictObject({
-						roomId: id,
+						roomId: id.describe('Room id, from properties.list'),
 						calendar: z
 							.array(
 								z.strictObject({
 									from: z.iso.date(),
 									to: z.iso.date(),
-									numAvail: z.number().int().optional(),
-									minStay: z.number().int().min(1).max(365).optional(),
-									maxStay: z.number().int().min(1).max(364).optional(),
-									multiplier: z.number().min(0.1).max(100).optional(),
+									numAvail: z
+										.number()
+										.int()
+										.nullable()
+										.optional()
+										.describe(
+											'Note that this may be negative in some circumstances, such as if a room is overbooked. If you change override from blackout to none without setting numAvail, numAvail will change to the maximum possible',
+										),
+									minStay: z
+										.number()
+										.int()
+										.min(1)
+										.max(365)
+										.nullable()
+										.optional(),
+									maxStay: z
+										.number()
+										.int()
+										.min(1)
+										.max(364)
+										.nullable()
+										.optional(),
+									multiplier: z
+										.number()
+										.min(0.1)
+										.max(100)
+										.nullable()
+										.optional()
+										.describe(
+											'Factor for the prices. Beds24 gives 1 as its default and does not say whether a range sent without it goes back to 1, so read calendar.list with includeMultiplier and send it again',
+										),
 									override: z
 										.enum([
 											'none',
@@ -2525,23 +2893,123 @@ export const beds24EndpointInputSchemas = {
 											'noCheckOut',
 											'noCheckInOrCheckOut',
 										])
-										.optional(),
-									price1: z.number().nullable().optional(),
-									price2: z.number().nullable().optional(),
-									price3: z.number().nullable().optional(),
-									price4: z.number().nullable().optional(),
-									price5: z.number().nullable().optional(),
-									price6: z.number().nullable().optional(),
-									price7: z.number().nullable().optional(),
-									price8: z.number().nullable().optional(),
-									price9: z.number().nullable().optional(),
-									price10: z.number().nullable().optional(),
-									price11: z.number().nullable().optional(),
-									price12: z.number().nullable().optional(),
-									price13: z.number().nullable().optional(),
-									price14: z.number().nullable().optional(),
-									price15: z.number().nullable().optional(),
-									price16: z.number().nullable().optional(),
+										.nullable()
+										.optional()
+										.describe(
+											'If you change override from blackout to none without setting numAvail, numAvail will change to the maximum possible',
+										),
+									price1: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price2: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price3: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price4: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price5: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price6: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price7: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price8: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price9: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price10: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price11: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price12: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price13: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price14: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price15: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									price16: z
+										.number()
+										.nullable()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
 									channels: z
 										.record(
 											z.string(),
@@ -2549,11 +3017,15 @@ export const beds24EndpointInputSchemas = {
 												maxBookings: open.nullable().optional(),
 											}),
 										)
-										.optional(),
+										.optional()
+										.describe(
+											'Most bookings to take from a channel, by its name, such as airbnb or booking. null removes the limit',
+										),
 								}),
 							)
 							.min(1)
-							.max(1000),
+							.max(1000)
+							.describe('Ranges of days with their new values'),
 					}),
 				)
 				.min(1)
@@ -2632,22 +3104,45 @@ export const beds24EndpointInputSchemas = {
 					allowMultiplier: z.boolean().optional(),
 					pricesPerNights: z.number().int().min(1).max(31).optional(),
 					color: z.string().optional(),
-					roomPrice: z.number().optional(),
+					roomPrice: z
+						.number()
+						.optional()
+						.describe('In whole units of the currency, so 450 is 450.00'),
 					roomPriceEnable: z.boolean().optional(),
-					roomPriceGuests: z.number().int().min(0).optional(),
-					'1PersonPrice': z.number().optional(),
+					roomPriceGuests: z
+						.number()
+						.int()
+						.min(0)
+						.optional()
+						.describe('if set to 0, max room capacity will be used'),
+					'1PersonPrice': z
+						.number()
+						.optional()
+						.describe('In whole units of the currency, so 450 is 450.00'),
 					'1PersonPriceEnable': z.boolean().optional(),
-					'2PersonPrice': z.number().optional(),
+					'2PersonPrice': z
+						.number()
+						.optional()
+						.describe('In whole units of the currency, so 450 is 450.00'),
 					'2PersonPriceEnable': z.boolean().optional(),
-					extraPersonPrice: z.number().optional(),
+					extraPersonPrice: z
+						.number()
+						.optional()
+						.describe('In whole units of the currency, so 450 is 450.00'),
 					extraPersonPriceEnable: z.boolean().optional(),
-					extraChildPrice: z.number().optional(),
+					extraChildPrice: z
+						.number()
+						.optional()
+						.describe('In whole units of the currency, so 450 is 450.00'),
 					allowAloneChildren: z.boolean().optional(),
 					extraChildPriceEnable: z.boolean().optional(),
 					channelManagement: z
 						.enum(['notUsed', 'exportPrice', 'normalPrice'])
 						.optional(),
-					exportPrice: z.number().optional(),
+					exportPrice: z
+						.number()
+						.optional()
+						.describe('In whole units of the currency, so 450 is 450.00'),
 					agentCodes: z.array(z.string()).optional(),
 					allowedDays: z
 						.strictObject({
@@ -2688,9 +3183,18 @@ export const beds24EndpointInputSchemas = {
 								index: z.number().int().min(1).max(8).optional(),
 								nights: z.number().int().optional(),
 								percent: z.number().optional(),
-								perNight: z.number().optional(),
-								onceOff: z.number().optional(),
-								priceCap: z.number().optional(),
+								perNight: z
+									.number()
+									.optional()
+									.describe('In whole units of the currency, so 450 is 450.00'),
+								onceOff: z
+									.number()
+									.optional()
+									.describe('In whole units of the currency, so 450 is 450.00'),
+								priceCap: z
+									.number()
+									.optional()
+									.describe('In whole units of the currency, so 450 is 450.00'),
 							}),
 						)
 						.optional(),
@@ -2700,8 +3204,14 @@ export const beds24EndpointInputSchemas = {
 								index: z.number().int().min(1).max(4).optional(),
 								code: z.string().optional(),
 								percent: z.number().optional(),
-								perNight: z.number().optional(),
-								onceOff: z.number().optional(),
+								perNight: z
+									.number()
+									.optional()
+									.describe('In whole units of the currency, so 450 is 450.00'),
+								onceOff: z
+									.number()
+									.optional()
+									.describe('In whole units of the currency, so 450 is 450.00'),
 							}),
 						)
 						.optional(),
@@ -2735,7 +3245,10 @@ export const beds24EndpointInputSchemas = {
 								rateCode: z.string().optional(),
 							}),
 						)
-						.optional(),
+						.optional()
+						.describe(
+							'Channels that sell this price, by name, such as airbnb or booking',
+						),
 				}),
 			)
 			.min(1)
@@ -2778,22 +3291,45 @@ export const beds24EndpointInputSchemas = {
 						allowMultiplier: z.boolean().optional(),
 						pricesPerNights: z.number().int().min(1).max(31).optional(),
 						color: z.string().optional(),
-						roomPrice: z.number().optional(),
+						roomPrice: z
+							.number()
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
 						roomPriceEnable: z.boolean().optional(),
-						roomPriceGuests: z.number().int().min(0).optional(),
-						'1PersonPrice': z.number().optional(),
+						roomPriceGuests: z
+							.number()
+							.int()
+							.min(0)
+							.optional()
+							.describe('if set to 0, max room capacity will be used'),
+						'1PersonPrice': z
+							.number()
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
 						'1PersonPriceEnable': z.boolean().optional(),
-						'2PersonPrice': z.number().optional(),
+						'2PersonPrice': z
+							.number()
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
 						'2PersonPriceEnable': z.boolean().optional(),
-						extraPersonPrice: z.number().optional(),
+						extraPersonPrice: z
+							.number()
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
 						extraPersonPriceEnable: z.boolean().optional(),
-						extraChildPrice: z.number().optional(),
+						extraChildPrice: z
+							.number()
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
 						allowAloneChildren: z.boolean().optional(),
 						extraChildPriceEnable: z.boolean().optional(),
 						channelManagement: z
 							.enum(['notUsed', 'exportPrice', 'normalPrice'])
 							.optional(),
-						exportPrice: z.number().optional(),
+						exportPrice: z
+							.number()
+							.optional()
+							.describe('In whole units of the currency, so 450 is 450.00'),
 						agentCodes: z.array(z.string()).optional(),
 						allowedDays: z
 							.strictObject({
@@ -2834,9 +3370,24 @@ export const beds24EndpointInputSchemas = {
 									index: z.number().int().min(1).max(8).optional(),
 									nights: z.number().int().optional(),
 									percent: z.number().optional(),
-									perNight: z.number().optional(),
-									onceOff: z.number().optional(),
-									priceCap: z.number().optional(),
+									perNight: z
+										.number()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									onceOff: z
+										.number()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									priceCap: z
+										.number()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
 								}),
 							)
 							.optional(),
@@ -2846,8 +3397,18 @@ export const beds24EndpointInputSchemas = {
 									index: z.number().int().min(1).max(4).optional(),
 									code: z.string().optional(),
 									percent: z.number().optional(),
-									perNight: z.number().optional(),
-									onceOff: z.number().optional(),
+									perNight: z
+										.number()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
+									onceOff: z
+										.number()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
 								}),
 							)
 							.optional(),
@@ -2881,7 +3442,10 @@ export const beds24EndpointInputSchemas = {
 									rateCode: z.string().optional(),
 								}),
 							)
-							.optional(),
+							.optional()
+							.describe(
+								'Channels that sell this price, by name, such as airbnb or booking',
+							),
 					}),
 				)
 				.min(1)
@@ -3444,14 +4008,22 @@ export const beds24EndpointInputSchemas = {
 						])
 						.optional(),
 					offerType: z.enum(['perRoom', 'perProperty']).optional(),
-					sellPriority: z.number().int().min(1).max(100).nullable().optional(),
+					sellPriority: z
+						.number()
+						.int()
+						.min(1)
+						.max(100)
+						.nullable()
+						.optional()
+						.describe('Set to null to hide.'),
 					controlPriority: z
 						.number()
 						.int()
 						.min(1)
 						.max(100)
 						.nullable()
-						.optional(),
+						.optional()
+						.describe('Set to null to hide.'),
 					bookingPageMultiplier: z.string().optional(),
 					permit: z.string().optional(),
 					roomChargeDisplay: z.enum(['onePerBooking', 'onePerDate']).optional(),
@@ -3486,7 +4058,10 @@ export const beds24EndpointInputSchemas = {
 								.min(0)
 								.max(60)
 								.nullable()
-								.optional(),
+								.optional()
+								.describe(
+									'Set to 0 for same day arrival. Set to null to disable.',
+								),
 							bookingNearType: z
 								.enum([
 									'blackoutPeriod',
@@ -3572,7 +4147,10 @@ export const beds24EndpointInputSchemas = {
 										.min(1)
 										.max(360)
 										.nullable()
-										.optional(),
+										.optional()
+										.describe(
+											'Used to specify the number of days if type is set to daysBeforeArrival',
+										),
 								})
 								.optional(),
 						})
@@ -3582,7 +4160,12 @@ export const beds24EndpointInputSchemas = {
 							depositNonPayment: z.enum(['request', 'cancel']).optional(),
 							depositPayment1: z
 								.strictObject({
-									fixedAmount: z.number().optional(),
+									fixedAmount: z
+										.number()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
 									variableAmount: z
 										.strictObject({
 											type: z.enum(['percentage', 'firstNight']).optional(),
@@ -3592,14 +4175,22 @@ export const beds24EndpointInputSchemas = {
 												.min(0)
 												.max(100)
 												.nullable()
-												.optional(),
+												.optional()
+												.describe(
+													'Used to specify the deposit percentage if type is set to percentage',
+												),
 										})
 										.optional(),
 								})
 								.optional(),
 							depositPayment2: z
 								.strictObject({
-									fixedAmount: z.number().optional(),
+									fixedAmount: z
+										.number()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
 									variableAmount: z
 										.strictObject({
 											type: z.enum(['percentage', 'firstNight']).optional(),
@@ -3609,7 +4200,10 @@ export const beds24EndpointInputSchemas = {
 												.min(0)
 												.max(100)
 												.nullable()
-												.optional(),
+												.optional()
+												.describe(
+													'Used to specify the deposit percentage if type is set to percentage',
+												),
 										})
 										.optional(),
 								})
@@ -3940,7 +4534,10 @@ export const beds24EndpointInputSchemas = {
 										'obligatoryPercent',
 									])
 									.optional(),
-								amount: z.number().optional(),
+								amount: z
+									.number()
+									.optional()
+									.describe('In whole units of the currency, so 450 is 450.00'),
 								per: z
 									.enum(['booking', 'room', 'person', 'adult', 'child'])
 									.optional(),
@@ -4811,14 +5408,16 @@ export const beds24EndpointInputSchemas = {
 							.min(1)
 							.max(100)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe('Set to null to hide.'),
 						controlPriority: z
 							.number()
 							.int()
 							.min(1)
 							.max(100)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe('Set to null to hide.'),
 						bookingPageMultiplier: z.string().optional(),
 						permit: z.string().optional(),
 						roomChargeDisplay: z
@@ -4855,7 +5454,10 @@ export const beds24EndpointInputSchemas = {
 									.min(0)
 									.max(60)
 									.nullable()
-									.optional(),
+									.optional()
+									.describe(
+										'Set to 0 for same day arrival. Set to null to disable.',
+									),
 								bookingNearType: z
 									.enum([
 										'blackoutPeriod',
@@ -4945,7 +5547,10 @@ export const beds24EndpointInputSchemas = {
 											.min(1)
 											.max(360)
 											.nullable()
-											.optional(),
+											.optional()
+											.describe(
+												'Used to specify the number of days if type is set to daysBeforeArrival',
+											),
 									})
 									.optional(),
 							})
@@ -4955,7 +5560,12 @@ export const beds24EndpointInputSchemas = {
 								depositNonPayment: z.enum(['request', 'cancel']).optional(),
 								depositPayment1: z
 									.strictObject({
-										fixedAmount: z.number().optional(),
+										fixedAmount: z
+											.number()
+											.optional()
+											.describe(
+												'In whole units of the currency, so 450 is 450.00',
+											),
 										variableAmount: z
 											.strictObject({
 												type: z.enum(['percentage', 'firstNight']).optional(),
@@ -4965,14 +5575,22 @@ export const beds24EndpointInputSchemas = {
 													.min(0)
 													.max(100)
 													.nullable()
-													.optional(),
+													.optional()
+													.describe(
+														'Used to specify the deposit percentage if type is set to percentage',
+													),
 											})
 											.optional(),
 									})
 									.optional(),
 								depositPayment2: z
 									.strictObject({
-										fixedAmount: z.number().optional(),
+										fixedAmount: z
+											.number()
+											.optional()
+											.describe(
+												'In whole units of the currency, so 450 is 450.00',
+											),
 										variableAmount: z
 											.strictObject({
 												type: z.enum(['percentage', 'firstNight']).optional(),
@@ -4982,7 +5600,10 @@ export const beds24EndpointInputSchemas = {
 													.min(0)
 													.max(100)
 													.nullable()
-													.optional(),
+													.optional()
+													.describe(
+														'Used to specify the deposit percentage if type is set to percentage',
+													),
 											})
 											.optional(),
 									})
@@ -5313,7 +5934,12 @@ export const beds24EndpointInputSchemas = {
 											'obligatoryPercent',
 										])
 										.optional(),
-									amount: z.number().optional(),
+									amount: z
+										.number()
+										.optional()
+										.describe(
+											'In whole units of the currency, so 450 is 450.00',
+										),
 									per: z
 										.enum(['booking', 'room', 'person', 'adult', 'child'])
 										.optional(),
@@ -5980,6 +6606,7 @@ export const beds24EndpointInputSchemas = {
 										'modificationProhibitedNoEmailNotification',
 									])
 									.optional(),
+								roomTypes: z.array(open).optional(),
 							}),
 						),
 					}),
@@ -6053,11 +6680,19 @@ export const beds24EndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					price_data: z.strictObject({
-						currency: z.string(),
-						product_data: z.strictObject({ name: z.string() }),
-						unit_amount: z.number().int().min(1),
+						currency: z.string().describe('Currency, such as eur'),
+						product_data: z.strictObject({
+							name: z.string().describe('What the guest pays for'),
+						}),
+						unit_amount: z
+							.number()
+							.int()
+							.min(1)
+							.describe(
+								'Price of one in the smallest unit of the currency, so 20000 is 200.00 euros',
+							),
 					}),
-					quantity: z.number().int().min(1),
+					quantity: z.number().int().min(1).describe('How many'),
 				}),
 			)
 			.min(1)
@@ -6079,7 +6714,12 @@ export const beds24EndpointInputSchemas = {
 			'Payment method id, from payments.listCards',
 		),
 		bookingId: id.describe('Booking id'),
-		amount: z.number().positive().describe('Amount to charge, such as 123.45'),
+		amount: z
+			.number()
+			.positive()
+			.describe(
+				'Amount to charge, such as 123.45. In whole units of the currency, so 200 is 200.00 EUR',
+			),
 		currency: z.string().describe('Currency, such as EUR'),
 		description: z.string().optional().describe('Text for the payment'),
 		capture: z
@@ -6094,7 +6734,9 @@ export const beds24EndpointInputSchemas = {
 		amount: z
 			.number()
 			.positive()
-			.describe('Amount to pay back, such as 123.45'),
+			.describe(
+				'Amount to pay back, such as 123.45. In whole units of the currency, so 200 is 200.00 EUR',
+			),
 	}),
 	'payments.release': z.strictObject({
 		stripeChargeId: id.describe('Charge id, from payments.listCharges'),
@@ -6106,7 +6748,9 @@ export const beds24EndpointInputSchemas = {
 		amount: z
 			.number()
 			.positive()
-			.describe('Amount to take, up to what was reserved'),
+			.describe(
+				'Amount to take, up to what was reserved. In whole units of the currency, so 200 is 200.00 EUR',
+			),
 	}),
 	'payments.detachCard': z.strictObject({
 		stripePaymentMethodId: id.describe(
@@ -6207,9 +6851,15 @@ export const beds24EndpointOutputSchemas = {
 				flagText: text.nullish(),
 				lang: text.nullish(),
 				price: count.nullish(),
-				deposit: count.nullish(),
-				tax: count.nullish(),
-				commission: count.nullish(),
+				deposit: count
+					.nullish()
+					.describe('In whole units of the currency, so 450 is 450.00'),
+				tax: count
+					.nullish()
+					.describe('In whole units of the currency, so 450 is 450.00'),
+				commission: count
+					.nullish()
+					.describe('In whole units of the currency, so 450 is 450.00'),
 				refererEditable: text.nullish(),
 				rateDescription: text.nullish(),
 				invoiceeId: text.nullish(),
@@ -6219,6 +6869,18 @@ export const beds24EndpointOutputSchemas = {
 				invoiceItems: z
 					.array(
 						z.looseObject({
+							id: text.nullish(),
+							type: text.nullish(),
+							bookingId: text.nullish(),
+							invoiceeId: text.nullish(),
+							description: text.nullish(),
+							status: text.nullish(),
+							qty: count.nullish(),
+							amount: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							vatRate: count.nullish(),
+							createdBy: count.nullish(),
 							invoiceId: text.nullish(),
 							subType: count.nullish(),
 						}),
@@ -6226,7 +6888,13 @@ export const beds24EndpointOutputSchemas = {
 					.nullish(),
 				infoItems: z
 					.array(
-						z.looseObject({ id: text.nullish(), createTime: text.nullish() }),
+						z.looseObject({
+							code: text.nullish(),
+							text: text.nullish(),
+							bookingId: text.nullish(),
+							id: text.nullish(),
+							createTime: text.nullish(),
+						}),
 					)
 					.nullish(),
 				subStatus: text.nullish(),
@@ -6372,22 +7040,54 @@ export const beds24EndpointOutputSchemas = {
 							maxStay: count.nullish(),
 							multiplier: count.nullish(),
 							override: text.nullish(),
-							price1: count.nullish(),
-							price2: count.nullish(),
-							price3: count.nullish(),
-							price4: count.nullish(),
-							price5: count.nullish(),
-							price6: count.nullish(),
-							price7: count.nullish(),
-							price8: count.nullish(),
-							price9: count.nullish(),
-							price10: count.nullish(),
-							price11: count.nullish(),
-							price12: count.nullish(),
-							price13: count.nullish(),
-							price14: count.nullish(),
-							price15: count.nullish(),
-							price16: count.nullish(),
+							price1: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price2: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price3: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price4: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price5: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price6: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price7: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price8: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price9: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price10: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price11: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price12: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price13: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price14: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price15: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
+							price16: count
+								.nullish()
+								.describe('In whole units of the currency, so 450 is 450.00'),
 							channels: z
 								.record(
 									z.string(),

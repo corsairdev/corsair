@@ -292,10 +292,12 @@ test('refuses what would do more than asked, before anything is sent', async () 
 });
 
 test('reads a wait that is given as a date', async () => {
+	const now = Date.parse('2027-01-15T10:00:00Z');
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
 	mock.mockResolvedValueOnce(granted('one')).mockResolvedValueOnce(
 		new Response(null, {
 			status: 429,
-			headers: { 'Retry-After': new Date(Date.now() + 30_000).toUTCString() },
+			headers: { 'Retry-After': new Date(now + 30_000).toUTCString() },
 		}),
 	);
 	const error = await app()
@@ -304,6 +306,119 @@ test('reads a wait that is given as a date', async () => {
 			() => undefined,
 			(e: { retryAfter?: number }) => e,
 		);
-	expect(error?.retryAfter).toBeGreaterThan(27_000);
-	expect(error?.retryAfter).toBeLessThanOrEqual(30_000);
+	clock.mockRestore();
+	expect(error?.retryAfter).toBe(30_000);
+});
+
+test('does not book a full room unless told to', async () => {
+	const { bookings } = app();
+	const stay = { roomId: 1, arrival: '2027-03-01', departure: '2027-03-02' };
+	mock
+		.mockResolvedValueOnce(granted('one'))
+		.mockResolvedValueOnce(
+			json([{ success: true, new: { id: 9, stripeToken: 'cus_1' } }], 201),
+		)
+		.mockResolvedValueOnce(json([{ success: true }], 201));
+	expect(
+		await bookings.create({
+			bookings: [
+				stay,
+				{
+					...stay,
+					actions: { notifyGuest: true, checkAvailability: undefined },
+				},
+			],
+		}),
+	).toEqual([{ success: true, new: { id: 9 } }]);
+	await bookings.create({
+		bookings: [{ ...stay, actions: { checkAvailability: false } }],
+	});
+	expect(body(1)).toEqual([
+		{ ...stay, actions: { checkAvailability: true } },
+		{ ...stay, actions: { checkAvailability: true, notifyGuest: true } },
+	]);
+	expect(body(2)).toEqual([{ ...stay, actions: { checkAvailability: false } }]);
+});
+
+test('takes an empty list for no answer to a change', async () => {
+	const { bookings, payments } = app();
+	mock
+		.mockResolvedValueOnce(granted('one'))
+		.mockResolvedValueOnce(json([], 201))
+		.mockResolvedValueOnce(json([], 201));
+	await expect(bookings.delete({ id: [1] })).rejects.toThrow(
+		'Check the outcome before retrying.',
+	);
+	await expect(
+		payments.refund({ bookingId: 1, stripeChargeId: 'ch_1', amount: 200 }),
+	).rejects.toThrow('Check the outcome before retrying.');
+});
+
+test('shows calendar links only as far as the host, and takes no mark back', async () => {
+	const { channels } = app();
+	const room = (link: string) => ({
+		id: 5,
+		iCalUri1: link,
+		import1: 'disable',
+	});
+	const reply = (link: string, more = {}) => ({
+		success: true,
+		data: [
+			{
+				channel: 'iCalImport',
+				properties: [{ id: 1, roomTypes: [room(link)] }],
+			},
+			{
+				channel: 'iCalExport',
+				properties: [
+					{
+						id: 1,
+						...more,
+						roomTypes: [{ id: 5, propertyDescriptionICalUri: link }],
+					},
+				],
+			},
+		],
+	});
+	const link = 'https://calendar.example.org/private/abc.ics?key=1';
+	mock
+		.mockResolvedValueOnce(granted('one'))
+		.mockResolvedValueOnce(json(reply(link, { seed: 'private' })))
+		.mockResolvedValueOnce(json([{ success: true }], 201));
+	const shown = 'https://calendar.example.org/[set]';
+	expect(await channels.getSettings({ propertyId: 1 })).toEqual(reply(shown));
+	const settings = (value: string) => [
+		{
+			channel: 'iCalImport' as const,
+			properties: [
+				{
+					id: 1,
+					roomTypes: [{ id: 5, iCalUri1: value, import1: 'disable' as const }],
+				},
+			],
+		},
+	];
+	await expect(
+		channels.updateSettings({ settings: settings(shown) }),
+	).rejects.toThrow('stands for a value');
+	expect(mock).toHaveBeenCalledTimes(2);
+	await channels.updateSettings({ settings: settings(link) });
+	expect(body(2)).toEqual(settings(link));
+});
+
+test('removes a value from the calendar and a booking from its group with null', async () => {
+	const { calendar, bookings } = app();
+	mock
+		.mockResolvedValueOnce(granted('one'))
+		.mockResolvedValueOnce(json([{ success: true }], 201))
+		.mockResolvedValueOnce(json([{ success: true }], 201));
+	const rooms = [
+		{
+			roomId: 1,
+			calendar: [{ from: '2027-03-01', to: '2027-03-02', minStay: null }],
+		},
+	];
+	await calendar.update({ rooms });
+	await bookings.changeStay({ bookings: [{ id: 1, masterId: null }] });
+	expect([body(1), body(2)]).toEqual([rooms, [{ id: 1, masterId: null }]]);
 });

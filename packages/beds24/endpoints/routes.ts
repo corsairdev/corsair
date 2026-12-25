@@ -49,7 +49,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Make bookings and close the dates. Beds24 also books a room that is full, unless actions.checkAvailability is true. Give the price, because Beds24 does not calculate it. actions.notifyGuest emails a confirmation. The auto actions of the account may message the guest.',
+			'Make bookings and close the dates. A room that is full is refused, unless actions.checkAvailability is false. Give the price, because Beds24 does not calculate it. actions.notifyGuest emails a confirmation. The auto actions of the account may message the guest.',
 	},
 	'bookings.update': {
 		method: 'POST',
@@ -67,7 +67,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Change the status, dates, room, number of guests, price or invoice of bookings. status cancelled cancels a booking and opens its dates. An invoice line with only an id is deleted. actions.notifyGuest emails the guest. The auto actions of the account may message the guest.',
+			'Change the status, dates, room, number of guests, price or invoice of bookings. status cancelled cancels a booking in Beds24 and opens its dates. A booking from a channel may still stand there: cancel it at the channel, or report it with bookingcom.report. masterId null takes a booking out of its group. An invoice line with only an id is deleted. actions.notifyGuest emails the guest. The auto actions of the account may message the guest.',
 	},
 	'bookings.deleteInfoItem': {
 		method: 'POST',
@@ -213,7 +213,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Set prices, free units, minimum and maximum stay, closed days or limits per channel for ranges of days. It replaces these values and goes out to the connected channels. price null deletes a price. override blackout closes days, and none opens them again with as many free units as possible unless you send numAvail.',
+			'Set prices, free units, minimum and maximum stay, closed days or limits per channel for ranges of days. It replaces these values and goes out to the connected channels. null removes a value, such as a price or a minimum stay. For multiplier Beds24 does not say whether a range sent without it goes back to 1, so send it again. override blackout closes days, and none opens them again with as many free units as possible unless you send numAvail.',
 	},
 	'fixedPrices.list': {
 		method: 'GET',
@@ -300,7 +300,7 @@ export const routes = {
 		query: ['propertyId', 'roomId', 'channel'],
 		riskLevel: 'read',
 		description:
-			'Get the settings of the Airbnb, Vrbo and iCal connections of a property.',
+			'Get the settings of the Airbnb, Vrbo and iCal connections of a property. Calendar links are private, so each is shown only as far as its host.',
 	},
 	'channels.updateSettings': {
 		method: 'POST',
@@ -383,7 +383,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Create a Stripe checkout where the guest pays for a booking by card. The payment goes on the invoice of the booking.',
+			'Create a Stripe checkout where the guest pays for a booking by card. The payment goes on the invoice of the booking. unit_amount is in the smallest unit of the currency: 20000 is 200.00 EUR.',
 	},
 	'payments.charge': {
 		method: 'POST',
@@ -392,7 +392,8 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Charge a saved card of a booking through Stripe.',
+		description:
+			'Charge a saved card of a booking through Stripe. amount is in whole units: 200 is 200.00 EUR.',
 	},
 	'payments.refund': {
 		method: 'POST',
@@ -401,7 +402,8 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Pay back a Stripe charge of a booking.',
+		description:
+			'Pay back a Stripe charge of a booking. amount is in whole units: 200 is 200.00 EUR, while payments.listCharges shows that charge as 20000.',
 	},
 	'payments.release': {
 		method: 'POST',
@@ -420,7 +422,8 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Take an amount that was reserved on a card.',
+		description:
+			'Take an amount that was reserved on a card. amount is in whole units: 200 is 200.00 EUR, while payments.listCharges shows it as 20000.',
 	},
 	'payments.detachCard': {
 		method: 'POST',
@@ -444,6 +447,7 @@ export const routes = {
 		path: '/channels/stripe/charges',
 		query: ['bookingId', 'stripeChargeId', 'stripeApiVersion'],
 		riskLevel: 'read',
-		description: 'List the Stripe charges of a booking.',
+		description:
+			'List the Stripe charges of a booking. Their amounts are in the smallest unit of the currency, so 20000 is 200.00 EUR, while payments.charge, refund and capture take 200.',
 	},
 } as const satisfies Record<string, Route>;
