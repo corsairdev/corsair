@@ -262,7 +262,7 @@ const phrases = {
 	material: 'material_titles',
 } as const;
 /** The filters in the query language of Elasticsearch, which the museum's search reads. */
-function artworkFilter(a: ArtworkFilters) {
+function artworkFilter(a: ArtworkFilters, sort?: 'oldest' | 'newest') {
 	const filter: object[] = [];
 	for (const [name, field] of Object.entries(phrases)) {
 		const value = a[name as keyof typeof phrases];
@@ -271,28 +271,65 @@ function artworkFilter(a: ArtworkFilters) {
 	if (a.artist_id !== undefined)
 		filter.push({ term: { artist_ids: a.artist_id } });
 	if (a.from_year !== undefined)
-		filter.push({ range: { date_start: { gte: a.from_year } } });
-	if (a.to_year !== undefined)
-		filter.push({ range: { date_end: { lte: a.to_year } } });
+		filter.push({ range: { date_end: { gte: a.from_year } } });
+	// The records have years such as 19931, which would come first.
+	const last = sort === 'newest' ? new Date().getUTCFullYear() + 1 : undefined;
+	const to = Math.min(a.to_year ?? Infinity, last ?? Infinity);
+	if (to !== Infinity) filter.push({ range: { date_start: { lte: to } } });
 	if (a.public_domain !== undefined)
 		filter.push({ term: { is_public_domain: a.public_domain } });
 	if (a.on_view !== undefined) filter.push({ term: { is_on_view: a.on_view } });
 	if (a.has_image) filter.push({ exists: { field: 'image_id' } });
 	return filter.length ? { bool: { filter } } : undefined;
 }
-const openedBetween = (gte?: string, lte?: string) =>
-	gte || lte
-		? { bool: { filter: [{ range: { aic_start_at: { gte, lte } } }] } }
-		: undefined;
+function exhibitionFilter({
+	from,
+	to,
+	open_on,
+}: Partial<Record<'from' | 'to' | 'open_on', string>>) {
+	const filter: object[] = [];
+	if (from || to)
+		filter.push({ range: { aic_start_at: { gte: from, lte: to } } });
+	if (open_on)
+		filter.push(
+			{ range: { aic_start_at: { lte: open_on } } },
+			{ range: { aic_end_at: { gte: open_on } } },
+		);
+	return filter.length ? { bool: { filter } } : undefined;
+}
+type Page = {
+	data: { id?: unknown }[];
+	note?: string;
+	missing?: (string | number)[];
+};
+/** Says why a list may be empty. */
+const orNote =
+	(note: string) =>
+	<T extends Page>(reply: T): T =>
+		reply.data.length ? reply : { ...reply, note };
+/** The museum leaves out an ID that it does not have, without a word. */
+function withMissing<T extends Page>(
+	reply: T,
+	{ ids }: { ids?: (string | number)[] },
+): T {
+	if (!ids) return reply;
+	const found = new Set(reply.data.map(({ id }) => String(id)));
+	return { ...reply, missing: ids.filter((id) => !found.has(String(id))) };
+}
+/** Without its ID a record cannot be told from a missing one. */
+const withId = <T extends string>(fields?: T[]) =>
+	fields && [...new Set<string>(['id', ...fields])];
 
 const operations = {
 	'artworks.search': operation(
-		'Search artworks by words and filters.',
+		'Search artworks by words and filters. Words only sort the works and leave none out: `total` counts every work that the filters allow, and later results may not have the words at all. So do not report total as the number of works found, check the titles, and use the filters to narrow the list.',
 		z
 			.strictObject({
 				text: words
 					.optional()
-					.describe('Words to look for. The best matches come first.'),
+					.describe(
+						'Words to sort by: the best matches come first. They leave nothing out.',
+					),
 				artist: words
 					.optional()
 					.describe('Name of the artist, such as Claude Monet.'),
@@ -306,21 +343,29 @@ const operations = {
 					.describe('Kind of work, such as Painting, Print or Photograph.'),
 				department: words
 					.optional()
-					.describe('Department, such as Arts of Asia.'),
+					.describe(
+						'Department by its exact name, such as Arts of Asia. Asian Art finds nothing. categories.search has the names.',
+					),
 				place: words.optional().describe('Place of origin, such as Japan.'),
-				style: words.optional().describe('Style, such as Impressionism.'),
+				style: words
+					.optional()
+					.describe(
+						'Style, such as Impressionism. It also finds longer names with these words, such as Post-Impressionism.',
+					),
 				subject: words.optional().describe('Subject, such as landscapes.'),
 				material: words.optional().describe('Material, such as oil paint.'),
 				from_year: z
 					.number()
 					.int()
 					.optional()
-					.describe('Made in this year or later. Years BCE are negative.'),
+					.describe(
+						'Made in this year or later. Works that took several years count when any of those years is in the range. Years BCE are negative.',
+					),
 				to_year: z
 					.number()
 					.int()
 					.optional()
-					.describe('Made in this year or earlier.'),
+					.describe('Made in this year or earlier, counted in the same way.'),
 				public_domain: z
 					.boolean()
 					.optional()
@@ -337,7 +382,7 @@ const operations = {
 					.enum(['oldest', 'newest'])
 					.optional()
 					.describe(
-						'Sort by the date of the work. Left out, the best matches come first.',
+						'Sort by the first year of the work. newest leaves out works with a year in the future, which are typing errors of the museum. Left out, the best matches come first.',
 					),
 				fields: z
 					.enum(fieldsOfArtwork)
@@ -382,7 +427,7 @@ const operations = {
 			query: {
 				params: JSON.stringify({
 					q: text,
-					query: artworkFilter(filters),
+					query: artworkFilter(filters, sort),
 					sort: sort && [{ date_start: sort === 'oldest' ? 'asc' : 'desc' }],
 					fields,
 					limit,
@@ -390,6 +435,9 @@ const operations = {
 				}),
 			},
 		}),
+		orNote(
+			'No work passes all the filters. Names have to be as the museum writes them, such as Arts of Asia: categories.search and artists.search have them.',
+		),
 	),
 	'artworks.get': operation(
 		'Read one artwork. It has everything the museum publishes about it: history, provenance, artists, styles and image.',
@@ -409,38 +457,49 @@ const operations = {
 		}),
 	),
 	'artworks.list': operation(
-		'List artworks, the last changed first, or read several by ID.',
-		z.strictObject({
-			ids: z
-				.number()
-				.int()
-				.array()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe('Only these.'),
-			fields: z
-				.enum(fieldsOfArtwork)
-				.array()
-				.min(1)
-				.optional()
-				.describe('Only these fields.'),
-			limit: z
-				.number()
-				.int()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'Results a page, up to 100. The default is 12, or 10 in a search.',
-				),
-			page: z.number().int().min(1).optional().describe('Page, from 1.'),
-		}),
+		'List artworks, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.',
+		z
+			.strictObject({
+				ids: z
+					.number()
+					.int()
+					.array()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe('Only these.'),
+				fields: z
+					.enum(fieldsOfArtwork)
+					.array()
+					.min(1)
+					.optional()
+					.describe('Only these fields.'),
+				limit: z
+					.number()
+					.int()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'Results a page, up to 100. The default is 12, or 10 in a search.',
+					),
+				page: z.number().int().min(1).optional().describe('Page, from 1.'),
+			})
+			.refine(
+				(a) => !(a.ids && (a.page || a.limit)),
+				'ids come back all at once, so leave limit and page out',
+			),
 		pageOf(Artwork),
 		({ ids, fields, limit = ids?.length, page }) => ({
 			path: '/artworks',
-			query: { ids: ids?.join(), fields: fields?.join(), limit, page },
+			query: {
+				ids: ids?.join(),
+				fields: (ids ? withId(fields) : fields)?.join(),
+				limit,
+				page,
+			},
 		}),
+		withMissing,
 	),
 	'artworks.getManifest': operation(
 		'Read the IIIF manifest of an artwork, which image viewers open.',
@@ -483,6 +542,7 @@ const operations = {
 			path: '/agents/search',
 			query: { params: JSON.stringify({ q: text, fields, limit, page }) },
 		}),
+		orNote('Nothing has these words. Try fewer or other ones.'),
 	),
 	'artists.get': operation(
 		'Read one artist.',
@@ -502,38 +562,49 @@ const operations = {
 		}),
 	),
 	'artists.list': operation(
-		'List artists, makers and cultures, the last changed first, or read several by ID.',
-		z.strictObject({
-			ids: z
-				.number()
-				.int()
-				.array()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe('Only these.'),
-			fields: z
-				.enum(fieldsOfAgent)
-				.array()
-				.min(1)
-				.optional()
-				.describe('Only these fields.'),
-			limit: z
-				.number()
-				.int()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'Results a page, up to 100. The default is 12, or 10 in a search.',
-				),
-			page: z.number().int().min(1).optional().describe('Page, from 1.'),
-		}),
+		'List artists, makers and cultures, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.',
+		z
+			.strictObject({
+				ids: z
+					.number()
+					.int()
+					.array()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe('Only these.'),
+				fields: z
+					.enum(fieldsOfAgent)
+					.array()
+					.min(1)
+					.optional()
+					.describe('Only these fields.'),
+				limit: z
+					.number()
+					.int()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'Results a page, up to 100. The default is 12, or 10 in a search.',
+					),
+				page: z.number().int().min(1).optional().describe('Page, from 1.'),
+			})
+			.refine(
+				(a) => !(a.ids && (a.page || a.limit)),
+				'ids come back all at once, so leave limit and page out',
+			),
 		pageOf(Agent),
 		({ ids, fields, limit = ids?.length, page }) => ({
 			path: '/agents',
-			query: { ids: ids?.join(), fields: fields?.join(), limit, page },
+			query: {
+				ids: ids?.join(),
+				fields: (ids ? withId(fields) : fields)?.join(),
+				limit,
+				page,
+			},
 		}),
+		withMissing,
 	),
 	'places.search': operation(
 		'Search places that artworks come from.',
@@ -568,6 +639,7 @@ const operations = {
 			path: '/places/search',
 			query: { params: JSON.stringify({ q: text, fields, limit, page }) },
 		}),
+		orNote('Nothing has these words. Try fewer or other ones.'),
 	),
 	'places.get': operation(
 		'Read one place.',
@@ -587,38 +659,49 @@ const operations = {
 		}),
 	),
 	'places.list': operation(
-		'List places that artworks come from, the last changed first, or read several by ID.',
-		z.strictObject({
-			ids: z
-				.number()
-				.int()
-				.array()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe('Only these.'),
-			fields: z
-				.enum(fieldsOfPlace)
-				.array()
-				.min(1)
-				.optional()
-				.describe('Only these fields.'),
-			limit: z
-				.number()
-				.int()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'Results a page, up to 100. The default is 12, or 10 in a search.',
-				),
-			page: z.number().int().min(1).optional().describe('Page, from 1.'),
-		}),
+		'List places that artworks come from, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.',
+		z
+			.strictObject({
+				ids: z
+					.number()
+					.int()
+					.array()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe('Only these.'),
+				fields: z
+					.enum(fieldsOfPlace)
+					.array()
+					.min(1)
+					.optional()
+					.describe('Only these fields.'),
+				limit: z
+					.number()
+					.int()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'Results a page, up to 100. The default is 12, or 10 in a search.',
+					),
+				page: z.number().int().min(1).optional().describe('Page, from 1.'),
+			})
+			.refine(
+				(a) => !(a.ids && (a.page || a.limit)),
+				'ids come back all at once, so leave limit and page out',
+			),
 		pageOf(Place),
 		({ ids, fields, limit = ids?.length, page }) => ({
 			path: '/places',
-			query: { ids: ids?.join(), fields: fields?.join(), limit, page },
+			query: {
+				ids: ids?.join(),
+				fields: (ids ? withId(fields) : fields)?.join(),
+				limit,
+				page,
+			},
 		}),
+		withMissing,
 	),
 	'galleries.search': operation(
 		'Search galleries in the museum.',
@@ -653,6 +736,7 @@ const operations = {
 			path: '/galleries/search',
 			query: { params: JSON.stringify({ q: text, fields, limit, page }) },
 		}),
+		orNote('Nothing has these words. Try fewer or other ones.'),
 	),
 	'galleries.get': operation(
 		'Read one gallery.',
@@ -675,48 +759,67 @@ const operations = {
 		}),
 	),
 	'galleries.list': operation(
-		'List galleries in the museum, the last changed first, or read several by ID.',
-		z.strictObject({
-			ids: z
-				.number()
-				.int()
-				.array()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe('Only these.'),
-			fields: z
-				.enum(fieldsOfGallery)
-				.array()
-				.min(1)
-				.optional()
-				.describe('Only these fields.'),
-			limit: z
-				.number()
-				.int()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'Results a page, up to 100. The default is 12, or 10 in a search.',
-				),
-			page: z.number().int().min(1).optional().describe('Page, from 1.'),
-		}),
+		'List galleries in the museum, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.',
+		z
+			.strictObject({
+				ids: z
+					.number()
+					.int()
+					.array()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe('Only these.'),
+				fields: z
+					.enum(fieldsOfGallery)
+					.array()
+					.min(1)
+					.optional()
+					.describe('Only these fields.'),
+				limit: z
+					.number()
+					.int()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'Results a page, up to 100. The default is 12, or 10 in a search.',
+					),
+				page: z.number().int().min(1).optional().describe('Page, from 1.'),
+			})
+			.refine(
+				(a) => !(a.ids && (a.page || a.limit)),
+				'ids come back all at once, so leave limit and page out',
+			),
 		pageOf(Gallery),
 		({ ids, fields, limit = ids?.length, page }) => ({
 			path: '/galleries',
-			query: { ids: ids?.join(), fields: fields?.join(), limit, page },
+			query: {
+				ids: ids?.join(),
+				fields: (ids ? withId(fields) : fields)?.join(),
+				limit,
+				page,
+			},
 		}),
+		withMissing,
 	),
 	'exhibitions.search': operation(
-		'Search exhibitions since 1883 by words and filters.',
+		'Search exhibitions since 1883 by words and filters. Words only sort them and leave none out: `total` counts every exhibition that the filters allow, and later results may not have the words at all.',
 		z
 			.strictObject({
 				text: words
 					.optional()
-					.describe('Words to look for. The best matches come first.'),
+					.describe(
+						'Words to sort by: the best matches come first. They leave nothing out.',
+					),
 				from: z.iso.date().optional().describe('Opened on or after this date.'),
 				to: z.iso.date().optional().describe('Opened on or before this date.'),
+				open_on: z.iso
+					.date()
+					.optional()
+					.describe(
+						'Open to visitors on this date. Use the date of today for what is on now. Exhibitions without a closing date are left out.',
+					),
 				fields: z
 					.enum(fieldsOfExhibition)
 					.array()
@@ -739,18 +842,19 @@ const operations = {
 				'a search shows its first 1000 results only, so add filters',
 			),
 		pageOf(Exhibition),
-		({ text, fields, limit, page, from, to }) => ({
+		({ text, fields, limit, page, ...dates }) => ({
 			path: '/exhibitions/search',
 			query: {
 				params: JSON.stringify({
 					q: text,
-					query: openedBetween(from, to),
+					query: exhibitionFilter(dates),
 					fields,
 					limit,
 					page,
 				}),
 			},
 		}),
+		orNote('No exhibition passes the filters.'),
 	),
 	'exhibitions.get': operation(
 		'Read one exhibition.',
@@ -773,38 +877,49 @@ const operations = {
 		}),
 	),
 	'exhibitions.list': operation(
-		'List exhibitions since 1883, the last changed first, or read several by ID.',
-		z.strictObject({
-			ids: z
-				.number()
-				.int()
-				.array()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe('Only these.'),
-			fields: z
-				.enum(fieldsOfExhibition)
-				.array()
-				.min(1)
-				.optional()
-				.describe('Only these fields.'),
-			limit: z
-				.number()
-				.int()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'Results a page, up to 100. The default is 12, or 10 in a search.',
-				),
-			page: z.number().int().min(1).optional().describe('Page, from 1.'),
-		}),
+		'List exhibitions since 1883, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.',
+		z
+			.strictObject({
+				ids: z
+					.number()
+					.int()
+					.array()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe('Only these.'),
+				fields: z
+					.enum(fieldsOfExhibition)
+					.array()
+					.min(1)
+					.optional()
+					.describe('Only these fields.'),
+				limit: z
+					.number()
+					.int()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'Results a page, up to 100. The default is 12, or 10 in a search.',
+					),
+				page: z.number().int().min(1).optional().describe('Page, from 1.'),
+			})
+			.refine(
+				(a) => !(a.ids && (a.page || a.limit)),
+				'ids come back all at once, so leave limit and page out',
+			),
 		pageOf(Exhibition),
 		({ ids, fields, limit = ids?.length, page }) => ({
 			path: '/exhibitions',
-			query: { ids: ids?.join(), fields: fields?.join(), limit, page },
+			query: {
+				ids: ids?.join(),
+				fields: (ids ? withId(fields) : fields)?.join(),
+				limit,
+				page,
+			},
 		}),
+		withMissing,
 	),
 	'categories.search': operation(
 		'Search categories, such as styles, subjects, materials and departments.',
@@ -839,6 +954,7 @@ const operations = {
 			path: '/category-terms/search',
 			query: { params: JSON.stringify({ q: text, fields, limit, page }) },
 		}),
+		orNote('Nothing has these words. Try fewer or other ones.'),
 	),
 	'categories.get': operation(
 		'Read one category.',
@@ -862,42 +978,53 @@ const operations = {
 		}),
 	),
 	'categories.list': operation(
-		'List categories, such as styles, subjects, materials and departments, the last changed first, or read several by ID.',
-		z.strictObject({
-			ids: z
-				.string()
-				.trim()
-				.regex(/^[A-Z]{2}-\d+$/, 'use an ID such as PC-1')
-				.array()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe('Only these.'),
-			fields: z
-				.enum(fieldsOfCategoryTerm)
-				.array()
-				.min(1)
-				.optional()
-				.describe('Only these fields.'),
-			limit: z
-				.number()
-				.int()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'Results a page, up to 100. The default is 12, or 10 in a search.',
-				),
-			page: z.number().int().min(1).optional().describe('Page, from 1.'),
-		}),
+		'List categories, such as styles, subjects, materials and departments, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.',
+		z
+			.strictObject({
+				ids: z
+					.string()
+					.trim()
+					.regex(/^[A-Z]{2}-\d+$/, 'use an ID such as PC-1')
+					.array()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe('Only these.'),
+				fields: z
+					.enum(fieldsOfCategoryTerm)
+					.array()
+					.min(1)
+					.optional()
+					.describe('Only these fields.'),
+				limit: z
+					.number()
+					.int()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'Results a page, up to 100. The default is 12, or 10 in a search.',
+					),
+				page: z.number().int().min(1).optional().describe('Page, from 1.'),
+			})
+			.refine(
+				(a) => !(a.ids && (a.page || a.limit)),
+				'ids come back all at once, so leave limit and page out',
+			),
 		pageOf(CategoryTerm),
 		({ ids, fields, limit = ids?.length, page }) => ({
 			path: '/category-terms',
-			query: { ids: ids?.join(), fields: fields?.join(), limit, page },
+			query: {
+				ids: ids?.join(),
+				fields: (ids ? withId(fields) : fields)?.join(),
+				limit,
+				page,
+			},
 		}),
+		withMissing,
 	),
 	'images.search': operation(
-		'Search images of artworks.',
+		'Search images of artworks by their own title and text, which many leave empty. An empty list does not mean that the museum has no such image: search artworks and use image_id. An image does not say whether it is free to use, so read is_public_domain and copyright_notice of its artwork first.',
 		z
 			.strictObject({
 				text: words
@@ -929,9 +1056,12 @@ const operations = {
 			path: '/images/search',
 			query: { params: JSON.stringify({ q: text, fields, limit, page }) },
 		}),
+		orNote(
+			'No image has these words. Many have no text of their own, so search artworks and use image_id.',
+		),
 	),
 	'images.get': operation(
-		'Read one image.',
+		'Read one image. An image does not say whether it is free to use, so read is_public_domain and copyright_notice of its artwork first.',
 		z.strictObject({
 			id: z.guid().describe('ID of the image, from images.search.'),
 			fields: z
@@ -948,31 +1078,48 @@ const operations = {
 		}),
 	),
 	'images.list': operation(
-		'List images of artworks, the last changed first, or read several by ID.',
-		z.strictObject({
-			ids: z.guid().array().min(1).max(100).optional().describe('Only these.'),
-			fields: z
-				.enum(fieldsOfImage)
-				.array()
-				.min(1)
-				.optional()
-				.describe('Only these fields.'),
-			limit: z
-				.number()
-				.int()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'Results a page, up to 100. The default is 12, or 10 in a search.',
-				),
-			page: z.number().int().min(1).optional().describe('Page, from 1.'),
-		}),
+		'List images of artworks, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have. An image does not say whether it is free to use, so read is_public_domain and copyright_notice of its artwork first.',
+		z
+			.strictObject({
+				ids: z
+					.guid()
+					.array()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe('Only these.'),
+				fields: z
+					.enum(fieldsOfImage)
+					.array()
+					.min(1)
+					.optional()
+					.describe('Only these fields.'),
+				limit: z
+					.number()
+					.int()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'Results a page, up to 100. The default is 12, or 10 in a search.',
+					),
+				page: z.number().int().min(1).optional().describe('Page, from 1.'),
+			})
+			.refine(
+				(a) => !(a.ids && (a.page || a.limit)),
+				'ids come back all at once, so leave limit and page out',
+			),
 		pageOf(Image),
 		({ ids, fields, limit = ids?.length, page }) => ({
 			path: '/images',
-			query: { ids: ids?.join(), fields: fields?.join(), limit, page },
+			query: {
+				ids: ids?.join(),
+				fields: (ids ? withId(fields) : fields)?.join(),
+				limit,
+				page,
+			},
 		}),
+		withMissing,
 	),
 	'sounds.search': operation(
 		'Search audio recordings about artworks.',
@@ -1007,6 +1154,7 @@ const operations = {
 			path: '/sounds/search',
 			query: { params: JSON.stringify({ q: text, fields, limit, page }) },
 		}),
+		orNote('Nothing has these words. Try fewer or other ones.'),
 	),
 	'sounds.get': operation(
 		'Read one sound.',
@@ -1026,31 +1174,48 @@ const operations = {
 		}),
 	),
 	'sounds.list': operation(
-		'List audio recordings about artworks, the last changed first, or read several by ID.',
-		z.strictObject({
-			ids: z.guid().array().min(1).max(100).optional().describe('Only these.'),
-			fields: z
-				.enum(fieldsOfSound)
-				.array()
-				.min(1)
-				.optional()
-				.describe('Only these fields.'),
-			limit: z
-				.number()
-				.int()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'Results a page, up to 100. The default is 12, or 10 in a search.',
-				),
-			page: z.number().int().min(1).optional().describe('Page, from 1.'),
-		}),
+		'List audio recordings about artworks, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.',
+		z
+			.strictObject({
+				ids: z
+					.guid()
+					.array()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe('Only these.'),
+				fields: z
+					.enum(fieldsOfSound)
+					.array()
+					.min(1)
+					.optional()
+					.describe('Only these fields.'),
+				limit: z
+					.number()
+					.int()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'Results a page, up to 100. The default is 12, or 10 in a search.',
+					),
+				page: z.number().int().min(1).optional().describe('Page, from 1.'),
+			})
+			.refine(
+				(a) => !(a.ids && (a.page || a.limit)),
+				'ids come back all at once, so leave limit and page out',
+			),
 		pageOf(Sound),
 		({ ids, fields, limit = ids?.length, page }) => ({
 			path: '/sounds',
-			query: { ids: ids?.join(), fields: fields?.join(), limit, page },
+			query: {
+				ids: ids?.join(),
+				fields: (ids ? withId(fields) : fields)?.join(),
+				limit,
+				page,
+			},
 		}),
+		withMissing,
 	),
 	'texts.search': operation(
 		'Search texts about artworks.',
@@ -1085,6 +1250,7 @@ const operations = {
 			path: '/texts/search',
 			query: { params: JSON.stringify({ q: text, fields, limit, page }) },
 		}),
+		orNote('Nothing has these words. Try fewer or other ones.'),
 	),
 	'texts.get': operation(
 		'Read one text.',
@@ -1104,31 +1270,48 @@ const operations = {
 		}),
 	),
 	'texts.list': operation(
-		'List texts about artworks, the last changed first, or read several by ID.',
-		z.strictObject({
-			ids: z.guid().array().min(1).max(100).optional().describe('Only these.'),
-			fields: z
-				.enum(fieldsOfText)
-				.array()
-				.min(1)
-				.optional()
-				.describe('Only these fields.'),
-			limit: z
-				.number()
-				.int()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'Results a page, up to 100. The default is 12, or 10 in a search.',
-				),
-			page: z.number().int().min(1).optional().describe('Page, from 1.'),
-		}),
+		'List texts about artworks, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.',
+		z
+			.strictObject({
+				ids: z
+					.guid()
+					.array()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe('Only these.'),
+				fields: z
+					.enum(fieldsOfText)
+					.array()
+					.min(1)
+					.optional()
+					.describe('Only these fields.'),
+				limit: z
+					.number()
+					.int()
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'Results a page, up to 100. The default is 12, or 10 in a search.',
+					),
+				page: z.number().int().min(1).optional().describe('Page, from 1.'),
+			})
+			.refine(
+				(a) => !(a.ids && (a.page || a.limit)),
+				'ids come back all at once, so leave limit and page out',
+			),
 		pageOf(Text),
 		({ ids, fields, limit = ids?.length, page }) => ({
 			path: '/texts',
-			query: { ids: ids?.join(), fields: fields?.join(), limit, page },
+			query: {
+				ids: ids?.join(),
+				fields: (ids ? withId(fields) : fields)?.join(),
+				limit,
+				page,
+			},
 		}),
+		withMissing,
 	),
 	'reference.list': operation(
 		'List the terms the museum uses, such as kinds of artwork or roles of artists.',

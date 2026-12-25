@@ -55,6 +55,7 @@ export async function request(
 	for (const [name, value] of Object.entries(query))
 		if (value !== undefined) url.searchParams.set(name, String(value));
 	const method = 'GET';
+	const signal = AbortSignal.timeout(60_000);
 	let response: Response;
 	let text: string;
 	try {
@@ -68,11 +69,15 @@ export async function request(
 			},
 			credentials: 'omit',
 			redirect: 'manual',
-			signal: AbortSignal.timeout(60_000),
+			signal,
 		});
 		text = await read(response);
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
+		if (signal.aborted)
+			throw new Error(
+				'Art Institute of Chicago did not answer within 60 seconds. Ask for fewer results or fields.',
+			);
 		throw new Error(
 			'Could not reach Art Institute of Chicago. Try again in a moment.',
 		);

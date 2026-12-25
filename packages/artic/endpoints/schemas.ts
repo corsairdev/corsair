@@ -419,6 +419,8 @@ export const pageOf = <T extends z.ZodType>(record: T) =>
 			})
 			.optional(),
 		data: record.array(),
+		note: z.string().optional(),
+		missing: z.union([z.string(), z.number()]).array().optional(),
 		info: Info,
 		config: Config,
 	});
