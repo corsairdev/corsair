@@ -192,7 +192,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				const own = known.get(key);
 				if (!own || own === PLAIN) continue;
 				for (const one of Array.isArray(value) ? value : [value])
-					check(one, own, key);
+					if (typeof one === 'object' || !TEXT.has(own)) check(one, own, key);
 			}
 		};
 		for (const row of rows) check(row.data, keys, '');
@@ -398,7 +398,7 @@ function steps(
 		const open = [value, now].every(
 			(one) => one && typeof one === 'object' && !Array.isArray(one),
 		);
-		return open && inside
+		return open && inside && inside !== PLAIN
 			? steps(at, Object(value), Object(now), inside)
 			: [{ op: 'add', path: at, value }];
 	});
@@ -453,6 +453,8 @@ const SINGLE = new Set([
 	'signature',
 ]);
 const PLAIN: Fields = new Map();
+/** Fields inside a name that another field uses for one text. */
+const TEXT = new WeakSet<Fields>();
 // Components come from the server and have passed no schema, so each is read as open.
 function fields(components: unknown[]) {
 	const keys: Fields = new Map();
@@ -467,17 +469,24 @@ function fields(components: unknown[]) {
 		const known = to.get(first);
 		if (more.length) {
 			// This name can hold anything already.
-			if (to.has(first) && (!known || known === PLAIN)) {
-				to.set(first, undefined);
-				return nested;
-			}
-			const inner: Fields = known ?? new Map();
+			if (to.has(first) && !known) return nested;
+			const inner: Fields = known && known !== PLAIN ? known : new Map();
+			if (known === PLAIN) TEXT.add(inner);
 			to.set(first, inner);
 			return place(inner, more, nested);
 		}
-		if (known && known !== PLAIN) return known;
-		if (!to.has(first) || known) to.set(first, nested);
-		return nested;
+		if (!to.has(first)) to.set(first, nested);
+		if (!known || !nested) {
+			// Two fields with one name: when one can hold anything, so can the name.
+			if (known) to.set(first, undefined);
+			return nested;
+		}
+		if (known === nested) return known;
+		// One text, or the fields inside. Whichever comes first, both are known.
+		const inner = known === PLAIN ? nested : known;
+		if (known === PLAIN || nested === PLAIN) TEXT.add(inner);
+		to.set(first, inner);
+		return inner;
 	};
 	// `to` is where the names go. Nothing is known about what other holders take.
 	const walk = (some: unknown, to?: Fields) => {

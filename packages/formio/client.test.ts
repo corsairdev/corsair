@@ -1150,6 +1150,55 @@ test('takes a name inside a field that can hold more than one text', async () =>
 	).rejects.toThrow('the form has no field mail.x. Its fields are mail.');
 });
 
+test('a text and a field inside its name are both known, whichever comes first', async () => {
+	const some = [
+		{ type: 'textfield', key: 'both' },
+		{ type: 'textfield', key: 'both.x' },
+	];
+	for (const components of [some, [...some].reverse()]) {
+		for (const both of ['Ana', { x: 'Ana' }]) {
+			replies = {
+				[`GET ${F}`]: json({ ...form, components }),
+				[`GET ${F}/action`]: json([store]),
+				[`POST ${S}`]: json(row, 201),
+			};
+			await expect(
+				send(options, 'submissions.create', { formId, data: { both } }),
+			).resolves.toEqual(row);
+		}
+		replies = { [`GET ${F}`]: json({ ...form, components }) };
+		await expect(
+			send(options, 'submissions.list', {
+				formId,
+				filter: { 'data.both.nope__ne': 'a' },
+			}),
+		).rejects.toThrow('the form has no field both.nope');
+	}
+});
+
+test('an update replaces the whole value of a plain field', async () => {
+	for (const name of [{}, { first: 'Ana' }]) {
+		calls = [];
+		replies = {
+			[`GET ${F}`]: json(form),
+			[`GET ${F}/action`]: json([store]),
+			[`GET ${S}/${submissionId}`]: json({
+				...row,
+				data: { name: { first: 'B', last: 'C' } },
+			}),
+			[`PATCH ${S}/${submissionId}`]: json(row),
+		};
+		await send(options, 'submissions.update', {
+			formId,
+			submissionId,
+			data: { name },
+		});
+		expect(body(`PATCH ${S}/${submissionId}`)).toEqual([
+			{ op: 'add', path: '/data/name', value: name },
+		]);
+	}
+});
+
 test('a value of any shape in a plain field is left to the server', async () => {
 	replies = {
 		[`GET ${F}`]: json(form),

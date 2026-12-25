@@ -143,7 +143,10 @@ it('covers every operation', () => {
 			.sort(),
 	);
 	const tests = readFileSync(join(__dirname, 'client.test.ts'), 'utf8');
-	for (const name of Object.values(OWN_TEST)) expect(tests).toContain(name);
+	for (const [id, name] of Object.entries(OWN_TEST)) {
+		expect(tests).toContain(id);
+		expect(tests).toContain(name);
+	}
 });
 
 it('accepts every example in the API reference', () => {
