@@ -753,6 +753,7 @@ export const BaseProviders = [
 	'bitrise',
 	'confluent',
 	'hotmart',
+	'immich',
 	'jobtread',
 	'krisp',
 	'lessannoyingcrm',
@@ -2578,6 +2579,7 @@ export const ProviderDisplayNames = {
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
 	hotmart: 'Hotmart',
+	immich: 'Immich',
 	jobtread: 'JobTread',
 	krisp: 'Krisp',
 	lessannoyingcrm: 'Less Annoying CRM',
@@ -4410,6 +4412,7 @@ export type AllProviders =
 	| 'bitrise'
 	| 'confluent'
 	| 'hotmart'
+	| 'immich'
 	| 'jobtread'
 	| 'krisp'
 	| 'lessannoyingcrm'
