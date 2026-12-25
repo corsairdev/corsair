@@ -191,17 +191,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of [
-			'',
-			' \n',
-			'{}',
-			'{"id":1}',
-			'[]',
-			'["done"]',
-			'true',
-			'"done"',
-			'null',
-		]) {
+		for (const body of ['', ' \n', '{}', '[]', 'null']) {
 			mock.mockResolvedValueOnce(new Response(body));
 			await expect(call(c.id, c.args)).resolves.toBeDefined();
 		}
@@ -209,6 +199,10 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['<html></html>', 'its reply could not be read'],
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
+			['0', 'a shape this operation does not know'],
+			['false', 'a shape this operation does not know'],
+			['"private"', 'a shape this operation does not know'],
+			['["private"]', 'a shape this operation does not know'],
 		] as const) {
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(

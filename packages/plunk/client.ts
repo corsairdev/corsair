@@ -117,7 +117,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 			if (!Array.isArray(notFound) || !notFound.length)
 				refuse('there is a contact with this address. Use contacts.update.');
-			return call();
+			const reply = await call();
+			// Plunk has no request that only creates, so another one can come in between.
+			if (Object(Object(reply)._meta).isUpdate === true)
+				throw new Error(
+					`Plunk ${id}: a contact with this address was added at the same moment, and this changed it. Check it with contacts.get.`,
+				);
+			return reply;
 		}
 		case 'contacts.subscribeMany':
 		case 'contacts.unsubscribeMany':
@@ -219,11 +225,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			const { data: _, ...job } = Object(await call());
 			return job;
 		}
-		case 'workflows.get':
-		case 'workflows.getExecution':
-			return hide(await call());
 		default:
-			return call();
+			return id.startsWith('workflows.') ? hide(await call()) : call();
 	}
 }
 
@@ -236,8 +239,11 @@ function hide(value: unknown): unknown {
 	const one = Object.fromEntries(
 		Object.entries(value).map(([name, inner]) => [
 			name,
-			// What the customer stored is left as it is.
-			['data', 'context', 'output'].includes(name) ? inner : hide(inner),
+			// What the customer stored is left as it is. Rows of a list are in `data` too.
+			['context', 'output'].includes(name) ||
+			(name === 'data' && !Array.isArray(inner))
+				? inner
+				: hide(inner),
 		]),
 	);
 	const output = Object(one.output) as Loose;

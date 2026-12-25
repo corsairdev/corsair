@@ -1745,7 +1745,7 @@ export const plunkEndpointOutputSchemas = {
 		success: flag.nullish(),
 		data: campaignReply,
 	}),
-	'campaigns.delete': z.null(),
+	'campaigns.delete': z.looseObject({ success: flag }),
 	'campaigns.getStats': z.looseObject({
 		success: flag.nullish(),
 		data: z.looseObject({

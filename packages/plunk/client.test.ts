@@ -83,6 +83,19 @@ test('adds a contact that is not there yet', async () => {
 	expect(body('POST /contacts')).toEqual(args);
 });
 
+test('says so when another contact got in between', async () => {
+	replies = {
+		[LOOKUP]: json({ notFound: ['ana@example.org'] }),
+		'POST /contacts': json({ id, _meta: { isNew: false, isUpdate: true } }),
+	};
+	await expect(
+		send(options, 'contacts.create', {
+			email: 'ana@example.org',
+			subscribed: true,
+		}),
+	).rejects.toThrow('added at the same moment, and this changed it');
+});
+
 test.each([[{ found: ['ana@example.org'], notFound: [] }], [{}], [[]]])(
 	'does not touch a contact when the lookup says %j',
 	async (reply) => {
@@ -101,6 +114,7 @@ test('names contacts by id or by filter', async () => {
 	replies = {
 		'POST /contacts/bulk-delete': json({ jobId: 'j' }, 202),
 		'POST /contacts/bulk-unsubscribe': json({ jobId: 'j' }, 202),
+		'POST /contacts/bulk-subscribe': json({ jobId: 'j' }, 202),
 	};
 	await send(options, 'contacts.deleteMany', { contactIds: [id] });
 	expect(body('POST /contacts/bulk-delete')).toEqual({
@@ -115,6 +129,11 @@ test('names contacts by id or by filter', async () => {
 		mode: 'query',
 		filter: { search: 'old.example' },
 		excludeIds: [other],
+	});
+	await send(options, 'contacts.subscribeMany', { contactIds: [id, other] });
+	expect(body('POST /contacts/bulk-subscribe')).toEqual({
+		mode: 'ids',
+		contactIds: [id, other],
 	});
 });
 
@@ -174,14 +193,17 @@ test.each([[{ data: { status: 'SCHEDULED' } }], [{}]])(
 	},
 );
 
-test('deletes many with the flag the server asks for', async () => {
-	replies = { 'POST /campaigns/bulk-update': json({ deleted: 1 }) };
-	await send(options, 'campaigns.deleteMany', { ids: [id] });
-	expect(body('POST /campaigns/bulk-update')).toEqual({
-		ids: [id],
-		delete: true,
-	});
-});
+test.each(['campaigns', 'templates', 'workflows'] as const)(
+	'deletes many %s with the flag the server asks for',
+	async (what) => {
+		replies = { [`POST /${what}/bulk-update`]: json({ deleted: 1 }) };
+		await send(options, `${what}.deleteMany`, { ids: [id] });
+		expect(body(`POST /${what}/bulk-update`)).toEqual({
+			ids: [id],
+			delete: true,
+		});
+	},
+);
 
 const W = `/workflows/${id}`;
 const RUNS = `GET ${W}/executions?status=RUNNING&pageSize=1`;
@@ -297,6 +319,26 @@ test('hides webhook secrets wherever a step shows, and nothing the customer stor
 	});
 });
 
+test.each([
+	['workflows.list', {}, 'GET /workflows'],
+	['workflows.duplicate', { id }, `POST ${W}/duplicate`],
+	['workflows.listExecutions', { id }, `GET ${W}/executions`],
+] as const)('%s hides webhook secrets too', async (operation, args, at) => {
+	replies = {
+		[at]: json({ data: [{ steps: [step], currentStep: step }], steps: [step] }),
+	};
+	const reply = await send(options, operation, args);
+	expect(reply).toEqual({
+		data: [
+			{
+				steps: [{ ...step, config: shown }],
+				currentStep: { ...step, config: shown },
+			},
+		],
+		steps: [{ ...step, config: shown }],
+	});
+});
+
 test('sends an email with files and its own key', async () => {
 	replies = { 'POST /v1/send': json({ success: true, data: { emails: [] } }) };
 	await send(options, 'emails.send', {
@@ -367,6 +409,21 @@ test('moves an email', async () => {
 const FIRST = 'GET /contacts?limit=1';
 const DOMAINS = 'GET /domains/project/current';
 const health = `GET /projects/${project}/security`;
+test.each([
+	['project.getSetup', 'setup-state'],
+	['project.getDeliverability', 'security/deliverability'],
+] as const)('%s asks for the project of the key', async (operation, path) => {
+	const at = `GET /projects/${project}/${path}`;
+	replies = {
+		[FIRST]: json({ data: [{ projectId: project }] }),
+		[at]: json({ success: true, data: { sent: 1 } }),
+	};
+	await expect(send(options, operation, {})).resolves.toEqual({
+		success: true,
+		data: { sent: 1 },
+	});
+	expect(seen()).toEqual([FIRST, at]);
+});
 test('finds the project by a contact, or else by a domain', async () => {
 	replies = {
 		[FIRST]: json({ data: [{ projectId: project }] }),

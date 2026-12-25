@@ -18,7 +18,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'write',
 		description:
-			'Add a contact. An address that is a contact already is refused, see contacts.update. Keys of data that Plunk keeps for itself, such as id, and empty texts are dropped.',
+			'Add a contact. An address that is a contact already is refused, see contacts.update. When someone adds the same address at the same moment, this changes that contact and says so. Keys of data that Plunk keeps for itself, such as id, and empty texts are dropped.',
 	},
 	'contacts.get': {
 		method: 'GET',
@@ -345,7 +345,6 @@ export const routes = {
 	'campaigns.delete': {
 		method: 'DELETE',
 		path: '/campaigns/{id}',
-		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a draft.',
