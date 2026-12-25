@@ -12,19 +12,22 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
-// An unexpected field is named when it looks like a field name.
+// An unexpected field is named when it looks like a field name. An email address or a sentence never is.
 function where(issue?: z.core.$ZodIssue) {
 	const extra =
-		issue?.code === 'unrecognized_keys'
-			? issue.keys.filter((k) => /^[\w.$@-]{1,64}$/.test(k)).slice(0, 1)
-			: [];
-	return place([...(issue?.path ?? []), ...extra]);
+		issue?.code === 'unrecognized_keys' ? issue.keys.slice(0, 1) : [];
+	return place([...(issue?.path ?? []), ...extra])
+		.filter(
+			(part) =>
+				typeof part === 'number' || /^[A-Za-z_][\w-]{0,63}$/.test(String(part)),
+		)
+		.join('.');
 }
 // Below these fields the keys are the customer's own words, so an error stops at the field.
 const ownKeys = new Set<PropertyKey>(['traits']);
 function place(path: PropertyKey[] = []) {
 	const end = path.findIndex((part) => ownKeys.has(part));
-	return (end < 0 ? path : path.slice(0, end + 1)).join('.');
+	return end < 0 ? path : path.slice(0, end + 1);
 }
 function operation<K extends Id>(
 	id: K,
