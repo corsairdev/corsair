@@ -785,6 +785,7 @@ export const BaseProviders = [
 	'productive',
 	'rezdy',
 	'rocketchat',
+	'sakari',
 	'saleor',
 	'samcart',
 	'sendblue',
@@ -2639,6 +2640,7 @@ export const ProviderDisplayNames = {
 	productive: 'Productive',
 	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
+	sakari: 'Sakari',
 	saleor: 'Saleor',
 	samcart: 'SamCart',
 	sendblue: 'Sendblue',
@@ -4500,6 +4502,7 @@ export type AllProviders =
 	| 'productive'
 	| 'rezdy'
 	| 'rocketchat'
+	| 'sakari'
 	| 'saleor'
 	| 'samcart'
 	| 'sendblue'
