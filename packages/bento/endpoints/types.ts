@@ -1,11 +1,11 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -23,6 +23,39 @@ const map = z.record(z.string(), z.json());
 const instant = z.iso.datetime({ offset: true });
 /** What a custom field holds: Bento takes no lists or objects there. */
 const plain = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+/** A value of an import. null and an empty text could wipe the value of up to 1000 people, so they are refused. */
+const filled = z.union([z.string().min(1), z.number(), z.boolean()]);
+/** A segment. An empty text would look like a filter and leave none. */
+const segmentId = z.union([
+	z.number(),
+	z.string().regex(/\S/, 'must not be empty'),
+]);
+const names = (value: string | string[]) => [
+	...new Set(
+		(Array.isArray(value) ? value : value.split(','))
+			.map((name) => name.trim())
+			.filter(Boolean),
+	),
+];
+const tags = z.union([z.array(z.string()), z.string()]).refine((value) => {
+	const all = names(value);
+	return all.length <= 20 && all.every((name) => name.length <= 100);
+}, 'at most 20 tags of up to 100 characters each: Bento ignores the rest without an error');
+/** Tags that filter an audience. */
+const someTags = tags.refine(
+	(value) =>
+		names(value).length > 0 &&
+		(!Array.isArray(value) || value.every((name) => name.trim())),
+	'must name a tag. Leave the field out for no filter',
+);
+/** The same, or empty to clear the tags that are there. */
+const newTags = tags.refine(
+	(value) =>
+		!value.length ||
+		(names(value).length > 0 &&
+			(!Array.isArray(value) || value.every((name) => name.trim()))),
+	'must name a tag, or be an empty list to clear the tags',
+);
 const step = z.looseObject({
 	type: z.string().min(1).describe('Kind of step, as in procedures.get.'),
 	text: z.string().optional().describe('What the agent does.'),
@@ -439,28 +472,31 @@ export const bentoEndpointInputSchemas = {
 				z
 					.object({
 						email: z.string().min(1).describe('Email address.'),
-						first_name: z.string().optional(),
-						last_name: z.string().optional(),
+						first_name: z.string().min(1).optional(),
+						last_name: z.string().min(1).optional(),
 						tags: z
 							.string()
+							.min(1)
 							.optional()
 							.describe(
 								'Tags to add, separated by commas. New names are created.',
 							),
 						remove_tags: z
 							.string()
+							.min(1)
 							.optional()
 							.describe('Tags to take off, separated by commas.'),
-						utm_source: z.string().optional(),
-						utm_medium: z.string().optional(),
-						utm_campaign: z.string().optional(),
-						utm_content: z.string().optional(),
-						utm_term: z.string().optional(),
+						utm_source: z.string().min(1).optional(),
+						utm_medium: z.string().min(1).optional(),
+						utm_campaign: z.string().min(1).optional(),
+						utm_content: z.string().min(1).optional(),
+						utm_term: z.string().min(1).optional(),
 						created_at: instant
 							.optional()
 							.describe('When the person first joined.'),
 						lifetime_value_currency: z
 							.string()
+							.min(1)
 							.optional()
 							.describe('Currency code, such as USD.'),
 						lifetime_value_amount: z
@@ -468,7 +504,13 @@ export const bentoEndpointInputSchemas = {
 							.optional()
 							.describe('Amount in cents.'),
 					})
-					.catchall(plain),
+					.catchall(filled)
+					// The import guide of Bento has this column, and says that it can start workflows.
+					.refine(
+						(v) =>
+							!Object.keys(v).some((name) => /^tag.?as.?event$/i.test(name)),
+						'tag_as_event can start workflows: use subscribers.addTagWithEvent',
+					),
 			)
 			.min(1)
 			.max(1000),
@@ -595,18 +637,17 @@ export const bentoEndpointInputSchemas = {
 							})
 							.optional()
 							.describe('The sender.'),
-						inclusive_tags: z
-							.union([z.array(z.string().min(1)), z.string()])
+						inclusive_tags: someTags
 							.optional()
 							.describe(
-								'Only people who have all of these tags. Exact names: a name that does not exist becomes a new empty tag.',
+								'Only people who have all of these tags. Exact names: a name that does not exist becomes a new empty tag, and nobody gets the email. At most 20.',
 							),
-						exclusive_tags: z
-							.union([z.array(z.string().min(1)), z.string()])
+						exclusive_tags: someTags
 							.optional()
-							.describe('Not people who have any of these tags.'),
-						segment_id: z
-							.union([z.number(), z.string()])
+							.describe(
+								'Not people who have any of these tags. Exact names: one that does not exist is not refused, it becomes a new empty tag and excludes nobody, so more people get the email. At most 20.',
+							),
+						segment_id: segmentId
 							.optional()
 							.describe('Only people in this segment, from segments.list.'),
 						batch_size_per_hour: z
@@ -663,18 +704,17 @@ export const bentoEndpointInputSchemas = {
 							})
 							.optional()
 							.describe('The sender.'),
-						inclusive_tags: z
-							.union([z.array(z.string().min(1)), z.string()])
+						inclusive_tags: someTags
 							.optional()
 							.describe(
-								'Only people who have all of these tags. Exact names: a name that does not exist becomes a new empty tag.',
+								'Only people who have all of these tags. Exact names: a name that does not exist becomes a new empty tag, and nobody gets the email. At most 20.',
 							),
-						exclusive_tags: z
-							.union([z.array(z.string().min(1)), z.string()])
+						exclusive_tags: someTags
 							.optional()
-							.describe('Not people who have any of these tags.'),
-						segment_id: z
-							.union([z.number(), z.string()])
+							.describe(
+								'Not people who have any of these tags. Exact names: one that does not exist is not refused, it becomes a new empty tag and excludes nobody, so more people get the email. At most 20.',
+							),
+						segment_id: segmentId
 							.optional()
 							.describe('Only people in this segment, from segments.list.'),
 						batch_size_per_hour: z
@@ -686,10 +726,22 @@ export const bentoEndpointInputSchemas = {
 							.describe('Emails an hour.'),
 						inbox_snippet: z.string().optional().describe('Preview text.'),
 						send_at: instant.describe('When it goes out.'),
+						everyone: z
+							.literal(true)
+							.optional()
+							.describe(
+								'true sends it to every subscriber, less those with exclusive_tags. Needed without segment_id and inclusive_tags, and refused with them.',
+							),
 					})
 					.refine(
 						(v) => !(v.author_id !== undefined && v.from !== undefined),
 						'give author_id or from, not both',
+					)
+					.refine(
+						(v) =>
+							(v.everyone === true) ===
+							(v.segment_id === undefined && v.inclusive_tags === undefined),
+						'give segment_id or inclusive_tags, or everyone: true to send it to every subscriber',
 					),
 			)
 			.min(1)
@@ -700,9 +752,7 @@ export const bentoEndpointInputSchemas = {
 		status: z
 			.enum(['sent', 'draft', 'sending', 'scheduled', 'paused', 'canceled'])
 			.optional()
-			.describe(
-				'sent (default), draft, sending, scheduled, paused, or canceled. cancelled and drafted are accepted aliases.',
-			),
+			.describe('Only broadcasts with this status. sent when left out.'),
 	}),
 	'fields.list': z.strictObject({}),
 	'fields.create': z.strictObject({ key: z.string() }),
@@ -1182,21 +1232,21 @@ export const bentoEndpointInputSchemas = {
 			content: z.string().optional(),
 			type: z.enum(['plain', 'raw']).optional(),
 			author_id: id.optional().describe('ID of the sender, from authors.list.'),
-			segment_id: id
+			segment_id: segmentId
 				.nullable()
 				.optional()
-				.describe('Only people in this segment. null takes it away.'),
-			inclusive_tags: z
-				.union([z.string(), z.array(z.string())])
-				.optional()
 				.describe(
-					'Only people who have all of these tags. They take the place of those there, and an empty list clears them. Exact names: a name that does not exist becomes a new empty tag.',
+					'Only people in this segment. null takes it away, and more people get the email.',
 				),
-			exclusive_tags: z
-				.union([z.string(), z.array(z.string())])
+			inclusive_tags: newTags
 				.optional()
 				.describe(
-					'Not people who have any of these tags. They take the place of those there, and an empty list clears them.',
+					'Only people who have all of these tags. They take the place of those there, and an empty list clears them. Exact names: a name that does not exist becomes a new empty tag, and nobody gets the email. At most 20.',
+				),
+			exclusive_tags: newTags
+				.optional()
+				.describe(
+					'Not people who have any of these tags. Exact names: one that does not exist is not refused, it becomes a new empty tag and excludes nobody, so more people get the email. They take the place of those there, and an empty list clears them. At most 20.',
 				),
 			send_at: instant.nullable().optional().describe('When it goes out.'),
 			batch_size_per_hour: z
@@ -1210,7 +1260,7 @@ export const bentoEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'true lets it go out at send_at. false takes the approval back.',
+					'true lets it go out at send_at, here or saved, which has to be in the future. false takes the approval back.',
 				),
 		})
 		.refine((v) => Object.keys(v).length > 1, 'give something to change'),

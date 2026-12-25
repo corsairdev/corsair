@@ -129,7 +129,9 @@ test('a draft cannot go out, and only broadcasts.schedule approves', async () =>
 		).toContain('there is no field');
 	expect(mock).not.toHaveBeenCalled();
 	reply({ results: 1, broadcasts: [{ id: 1 }], failed: 0, failures: [] });
-	await api.broadcasts.schedule({ broadcasts: [{ ...draft, send_at }] });
+	await api.broadcasts.schedule({
+		broadcasts: [{ ...draft, send_at, everyone: true }],
+	});
 	expect(body()).toEqual({
 		broadcasts: [{ ...draft, send_at, approved: true }],
 	});
@@ -139,6 +141,90 @@ test('a draft cannot go out, and only broadcasts.schedule approves', async () =>
 	expect(body()).toEqual({
 		broadcast: { segment_id: null, inclusive_tags: [] },
 	});
+});
+
+test('an audience is what the caller gave, or everyone on purpose', async () => {
+	const draft = {
+		name: 'a',
+		subject: 'b',
+		content: 'c',
+		type: 'plain' as const,
+	};
+	const send_at = '2027-06-01T09:00:00Z';
+	const many = (n: number) => Array.from({ length: n }, (_, i) => `tag-${i}`);
+	// Fields that look like a filter and leave none, or that Bento would cut without a word.
+	const unclear = [
+		{ inclusive_tags: [] },
+		{ inclusive_tags: '' },
+		{ inclusive_tags: ' , ' },
+		{ inclusive_tags: ['vip', ' '] },
+		{ segment_id: '' },
+		{ segment_id: ' ' },
+		{ segment_id: 1, exclusive_tags: [] },
+		{ segment_id: 1, exclusive_tags: many(21) },
+		{ segment_id: 1, exclusive_tags: many(21).join(',') },
+		{ segment_id: 1, exclusive_tags: ['x'.repeat(101)] },
+	];
+	for (const audience of [
+		...unclear,
+		{},
+		{ exclusive_tags: ['vip'] },
+		{ segment_id: 1, everyone: true as const },
+	])
+		expect(
+			(
+				await failed(
+					api.broadcasts.schedule({
+						broadcasts: [{ ...draft, send_at, ...audience }],
+					}),
+				)
+			).message,
+		).toContain('Invalid Bento');
+	for (const audience of unclear)
+		expect(
+			(
+				await failed(
+					api.broadcasts.createDrafts({
+						broadcasts: [{ ...draft, ...audience }],
+					}),
+				)
+			).message,
+		).toContain('Invalid Bento');
+	for (const audience of [
+		{ exclusive_tags: many(21) },
+		{ inclusive_tags: ' ' },
+		{ segment_id: '' },
+	])
+		expect(
+			(await failed(api.broadcasts.update({ id: 1, ...audience }))).message,
+		).toContain('Invalid Bento');
+	expect(mock).not.toHaveBeenCalled();
+	reply({ results: 1 });
+	const fine = { ...draft, send_at, segment_id: 1, exclusive_tags: many(20) };
+	await api.broadcasts.schedule({ broadcasts: [fine] });
+	expect(body()).toEqual({ broadcasts: [{ ...fine, approved: true }] });
+});
+
+test('an import cannot start workflows or empty a value', async () => {
+	for (const more of [
+		{ tag_as_event: true },
+		{ tag_as_event: 'true' },
+		{ Tag_As_Event: 'true' },
+		{ 'tag as event': true },
+		{ plan: null },
+		{ plan: '' },
+		{ first_name: '' },
+	])
+		expect(
+			(
+				await failed(
+					api.subscribers.import({
+						subscribers: [{ ...who, tags: 'welcome', ...more } as never],
+					}),
+				)
+			).message,
+		).toContain('Invalid Bento');
+	expect(mock).not.toHaveBeenCalled();
 });
 
 test('changes the text of a draft only', async () => {

@@ -185,7 +185,7 @@ await corsair.bento.api.broadcasts.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `page` | `number` | No | Page number, from 1. |
-| `status` | `sent \| draft \| sending \| scheduled \| paused \| canceled` | No | sent (default), draft, sending, scheduled, paused, or canceled. cancelled and drafted are accepted aliases. |
+| `status` | `sent \| draft \| sending \| scheduled \| paused \| canceled` | No | Only broadcasts with this status. sent when left out. |
 
 
 
@@ -236,7 +236,7 @@ await corsair.bento.api.broadcasts.list({});
 
 `broadcasts.schedule`
 
-Create up to 15 broadcasts that are approved and go out at send_at. Without a segment or tags they go to every subscriber. The reply names those that were refused.
+Create up to 15 broadcasts that are approved and go out at send_at. Without segment_id and inclusive_tags a broadcast goes to every subscriber, and then everyone has to be true. The reply names those that were refused.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -280,7 +280,8 @@ await corsair.bento.api.broadcasts.schedule({
   segment_id?: number | string,
   batch_size_per_hour?: number,
   inbox_snippet?: string,
-  send_at: string
+  send_at: string,
+  everyone?: true
 }[]
 ```
 </Accordion>
@@ -330,7 +331,7 @@ await corsair.bento.api.broadcasts.schedule({
 
 `broadcasts.update`
 
-Change the text, audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Tags you send take the place of those there. What you leave out stays.
+Change the text, audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Bento needs a time in the future for that: send send_at too, or it uses the one that was saved. Look at the audience in broadcasts.get first: without a segment or tags it goes to every subscriber. Tags you send take the place of those there. What you leave out stays.
 
 **Risk:** `destructive`
 
@@ -349,12 +350,12 @@ await corsair.bento.api.broadcasts.update({ id: 'abc123', send_at: '2027-06-01T0
 | `content` | `string` | No | — |
 | `type` | `plain \| raw` | No | — |
 | `author_id` | `string \| number` | No | ID of the sender, from authors.list. |
-| `segment_id` | `string \| number \| null` | No | Only people in this segment. null takes it away. |
-| `inclusive_tags` | `string \| string[]` | No | Only people who have all of these tags. They take the place of those there, and an empty list clears them. Exact names: a name that does not exist becomes a new empty tag. |
-| `exclusive_tags` | `string \| string[]` | No | Not people who have any of these tags. They take the place of those there, and an empty list clears them. |
+| `segment_id` | `number \| string \| null` | No | Only people in this segment. null takes it away, and more people get the email. |
+| `inclusive_tags` | `string[] \| string` | No | Only people who have all of these tags. They take the place of those there, and an empty list clears them. Exact names: a name that does not exist becomes a new empty tag, and nobody gets the email. At most 20. |
+| `exclusive_tags` | `string[] \| string` | No | Not people who have any of these tags. Exact names: one that does not exist is not refused, it becomes a new empty tag and excludes nobody, so more people get the email. They take the place of those there, and an empty list clears them. At most 20. |
 | `send_at` | `string \| null` | No | When it goes out. |
 | `batch_size_per_hour` | `number` | No | Emails an hour. |
-| `approved` | `boolean` | No | true lets it go out at send_at. false takes the approval back. |
+| `approved` | `boolean` | No | true lets it go out at send_at, here or saved, which has to be in the future. false takes the approval back. |
 
 
 

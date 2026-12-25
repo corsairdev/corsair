@@ -9,7 +9,7 @@ export const routes = {
 		site: true,
 		riskLevel: 'write',
 		description:
-			'Add or change up to 1000 people, with their fields and tags. It starts no workflows. The reply counts what was queued, and changes can take 5 minutes to show.',
+			'Add or change up to 1000 people, with their fields and tags. A value you send overwrites the one that is there. It starts no workflows. The reply counts what was queued, and changes can take 5 minutes to show.',
 	},
 	'emails.send': {
 		method: 'POST',
@@ -48,7 +48,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Create up to 15 broadcasts that are approved and go out at send_at. Without a segment or tags they go to every subscriber. The reply names those that were refused.',
+			'Create up to 15 broadcasts that are approved and go out at send_at. Without segment_id and inclusive_tags a broadcast goes to every subscriber, and then everyone has to be true. The reply names those that were refused.',
 	},
 	'broadcasts.list': {
 		method: 'GET',
@@ -148,7 +148,7 @@ export const routes = {
 		site: true,
 		riskLevel: 'write',
 		description:
-			'Add a tag to a person. A new name is created. It is queued: results counts what was accepted, not what was done.',
+			'Add a tag to a person. A new name is created. A tag can start automations. Workflows of the site may email the person. It is queued: results counts what was accepted, not what was done.',
 	},
 	'subscribers.addTagWithEvent': {
 		method: 'POST',
@@ -624,7 +624,7 @@ export const routes = {
 		wrap: 'broadcast',
 		riskLevel: 'destructive',
 		description:
-			'Change the text, audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Tags you send take the place of those there. What you leave out stays.',
+			'Change the text, audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Bento needs a time in the future for that: send send_at too, or it uses the one that was saved. Look at the audience in broadcasts.get first: without a segment or tags it goes to every subscriber. Tags you send take the place of those there. What you leave out stays.',
 	},
 	'workflows.get': {
 		method: 'GET',

@@ -53,7 +53,11 @@ function prepare(id: Id, args: Loose): Loose {
 	}
 	if (id === 'broadcasts.schedule' && Array.isArray(args.broadcasts))
 		return {
-			broadcasts: args.broadcasts.map((one) => ({ ...one, approved: true })),
+			// `everyone` is a question of this plugin. Bento sends to everyone when nothing narrows the audience.
+			broadcasts: args.broadcasts.map(({ everyone: _, ...one }) => ({
+				...one,
+				approved: true,
+			})),
 		};
 	// A new procedure is off until someone switches it on.
 	if (id === 'procedures.create') return { ...args, enabled: false };

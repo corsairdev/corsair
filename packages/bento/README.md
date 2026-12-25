@@ -24,8 +24,8 @@ pnpm add @corsair-dev/bento
 | `broadcasts.createDrafts` | `bento.api.broadcasts.createDrafts` | `write` | Create up to 15 broadcasts as drafts. They go out only after someone approves them. The reply names those that were refused. |
 | `broadcasts.get` | `bento.api.broadcasts.get` | `read` | Get one broadcast with its text, audience and results. |
 | `broadcasts.list` | `bento.api.broadcasts.list` | `read` | List broadcasts with a status, 10 at a time. Sent ones when status is left out. |
-| `broadcasts.schedule` | `bento.api.broadcasts.schedule` | `destructive` | Create up to 15 broadcasts that are approved and go out at send_at. Without a segment or tags they go to every subscriber. The reply names those that were refused. |
-| `broadcasts.update` | `bento.api.broadcasts.update` | `destructive` | Change the text, audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Tags you send take the place of those there. What you leave out stays. |
+| `broadcasts.schedule` | `bento.api.broadcasts.schedule` | `destructive` | Create up to 15 broadcasts that are approved and go out at send_at. Without segment_id and inclusive_tags a broadcast goes to every subscriber, and then everyone has to be true. The reply names those that were refused. |
+| `broadcasts.update` | `bento.api.broadcasts.update` | `destructive` | Change the text, audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Bento needs a time in the future for that: send send_at too, or it uses the one that was saved. Look at the audience in broadcasts.get first: without a segment or tags it goes to every subscriber. Tags you send take the place of those there. What you leave out stays. |
 | `broadcasts.updateContent` | `bento.api.broadcasts.updateContent` | `write` | Change the name, subject or text of a draft broadcast. What you leave out stays. It looks at the broadcast first and refuses one that is not a draft: use broadcasts.update for a scheduled one. |
 | `chat.addNote` | `bento.api.chat.addNote` | `write` | Add a private note to a conversation. The customer does not get it. |
 | `chat.getConversation` | `bento.api.chat.getConversation` | `read` | Get a conversation with its latest messages. |
@@ -74,14 +74,14 @@ pnpm add @corsair-dev/bento
 | `stats.getAds` | `bento.api.stats.getAds` | `read` | Get sign-ups, customers and revenue by source, campaign, medium, content or ad. Money is in cents. |
 | `stats.getSegment` | `bento.api.stats.getSegment` | `read` | Get the same numbers for a segment. |
 | `stats.getSite` | `bento.api.stats.getSite` | `read` | Get the number of people, subscribers and unsubscribed people of the site. |
-| `subscribers.addTag` | `bento.api.subscribers.addTag` | `write` | Add a tag to a person. A new name is created. It is queued: results counts what was accepted, not what was done. |
+| `subscribers.addTag` | `bento.api.subscribers.addTag` | `write` | Add a tag to a person. A new name is created. A tag can start automations. Workflows of the site may email the person. It is queued: results counts what was accepted, not what was done. |
 | `subscribers.addTagWithEvent` | `bento.api.subscribers.addTagWithEvent` | `destructive` | Add a tag to a person as an event. Workflows of the site may email the person. It is queued: results counts what was accepted, not what was done. |
 | `subscribers.changeEmail` | `bento.api.subscribers.changeEmail` | `destructive` | Change the email address of a person. It is queued: results counts what was accepted, not what was done. |
 | `subscribers.create` | `bento.api.subscribers.create` | `write` | Add one person. Workflows of the site may email the person. subscribers.import adds people without that. |
 | `subscribers.export` | `bento.api.subscribers.export` | `read` | List every person who matches, page by page. Pass meta.next_cursor back as cursor with the same filters, until it is empty. |
 | `subscribers.find` | `bento.api.subscribers.find` | `read` | Get one person by email or UUID. The reply is empty when nobody matches. |
 | `subscribers.getActivity` | `bento.api.subscribers.getActivity` | `read` | Get a summary of what a person did, with their latest events. |
-| `subscribers.import` | `bento.api.subscribers.import` | `write` | Add or change up to 1000 people, with their fields and tags. It starts no workflows. The reply counts what was queued, and changes can take 5 minutes to show. |
+| `subscribers.import` | `bento.api.subscribers.import` | `write` | Add or change up to 1000 people, with their fields and tags. A value you send overwrites the one that is there. It starts no workflows. The reply counts what was queued, and changes can take 5 minutes to show. |
 | `subscribers.removeField` | `bento.api.subscribers.removeField` | `destructive` | Remove a custom field with its value from a person. It is queued: results counts what was accepted, not what was done. |
 | `subscribers.removeTag` | `bento.api.subscribers.removeTag` | `write` | Take a tag off a person. It is queued: results counts what was accepted, not what was done. |
 | `subscribers.requestDeletion` | `bento.api.subscribers.requestDeletion` | `destructive` | Ask Bento to anonymize a person on this site. Their data cannot be brought back. |
