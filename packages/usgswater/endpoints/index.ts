@@ -744,7 +744,7 @@ const operations = {
 		),
 	),
 	'readings.listAnnualPeaks': operation(
-		'List the highest flow and level of each water year, which runs from October to September, oldest first. `local_date` and `local_time` are in the standard time of the station, as on the pages of USGS. `time` is the date in UTC, which can be one day later.',
+		'List the highest flow and level of each water year, which runs from October to September, oldest first. `local_date` and `local_time` are in the standard time of the station. The plugin works them out from UTC, which was compared with the page of USGS for one peak only, so check there when the exact day matters. `time` is the date in UTC, which can be one day later.',
 		z.strictObject({
 			location_ids: locationId
 				.array()
