@@ -1617,7 +1617,7 @@ await corsair.virtuous.api.contacts.listFollowedActivity({ skip: 0, take: 25 });
 
 `contacts.listNearby`
 
-Returns the contacts whose address falls within distanceInMiles of the latitude and longitude in the request body, along with each contact's coordinates and life-to-date giving. Useful for planning visits or finding donors near an event. Use skip and take to page through the results.
+Returns the contacts whose address falls within distanceInMiles of the latitude and longitude in body, along with each contact's coordinates and life-to-date giving. Useful for planning visits or finding donors near an event. Use skip and take to page through the results.
 
 **Risk:** `read`
 
@@ -1757,7 +1757,7 @@ await corsair.virtuous.api.contacts.listTypes({});
 
 `contacts.query`
 
-Returns the contacts that match the conditions in the request body. To see which options can be sent, use contacts.getQueryOptions. Each contact is returned in abbreviated form; use contacts.queryFull if you need full contact details. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.
+Returns the contacts that match the conditions in body. To see which options can be sent, use contacts.getQueryOptions. Each contact is returned in abbreviated form; use contacts.queryFull if you need full contact details. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.
 
 **Risk:** `read`
 
@@ -2396,7 +2396,7 @@ await corsair.virtuous.api.contacts.replaceCollection({
 
 `contacts.search`
 
-Returns the contacts that match, fully or partially, the search term in the request body. The search covers names, email addresses, and other identifying details, so it is a good fit for type-ahead lookups. For structured filtering on specific fields, use the Query Contacts endpoint instead. Use skip and take to page through the results.
+Find contacts by part of a name, email address or other detail. To filter by fields, use contacts.query.
 
 **Risk:** `read`
 
@@ -2513,7 +2513,7 @@ await corsair.virtuous.api.contacts.unarchive({ contactId: 4821 });
 
 `contacts.update`
 
-Updates only the fields you send. Fields you leave out keep their current values, and the contact identifier comes from the route. Sending null or an empty value for a regular field leaves the stored value in place, so use contacts.replace to clear one. `customFields` is the exception: a key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use contacts.addCollection to add an instance and `PUT /api/Contact/{contactId}/Collection/{collectionInstanceId}` to update one. The organization's automations may message the contact.
+Updates only the fields you send. Fields you leave out keep their current values. Sending null or an empty value for a regular field leaves the stored value in place, so use contacts.replace to clear one. `customFields` is the exception: a key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use contacts.addCollection to add an instance and `PUT /api/Contact/{contactId}/Collection/{collectionInstanceId}` to update one. Returns the full updated contact, in the same shape as contacts.get. isPrivate can only be switched on here: contacts.replace can switch it off. The organization's automations may message the contact.
 
 **Risk:** `write`
 
@@ -2548,7 +2548,7 @@ await corsair.virtuous.api.contacts.update({
   formalName?: string,
   alternateName?: string,
   description?: string,
-  isPrivate?: boolean,
+  isPrivate?: true,
   originSegmentId?: string | number,
   maritalStatus?: string,
   anniversaryMonth?: number,
@@ -2573,7 +2573,7 @@ await corsair.virtuous.api.contacts.update({
 
 `contacts.updateMany`
 
-Updates up to 1,000 contacts in one request. Each item carries the contact `id` and only the fields to change for that contact. Fields follow the same rules as contacts.update: null or empty values on regular fields are ignored, and a `customFields` key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use this endpoint when you update more than one contact. The response body is empty. The organization's automations may message the contact.
+Updates up to 1,000 contacts in one request. Each item carries the contact `id` and only the fields to change for that contact. Fields follow the same rules as contacts.update: null or empty values on regular fields are ignored, and a `customFields` key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use this endpoint when you update more than one contact. The response body is empty. isPrivate can only be switched on here: contacts.replace can switch it off. The organization's automations may message the contact.
 
 **Risk:** `write`
 
@@ -2603,7 +2603,7 @@ await corsair.virtuous.api.contacts.updateMany({
   alternateName?: string,
   description?: string,
   website?: string,
-  isPrivate?: boolean,
+  isPrivate?: true,
   originSegmentId?: string | number,
   maritalStatus?: string,
   anniversaryMonth?: number,

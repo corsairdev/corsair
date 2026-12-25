@@ -211,7 +211,7 @@ await corsair.virtuous.api.tasks.listTypes({});
 
 `tasks.query`
 
-To see which options can be sent, use tasks.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000. To filter by status, use the `Task Status` parameter with the `Is` or `IsNot` operator. Send the status name (for example `InProgress`) or its display name (for example `In Progress`) as the value, spelled exactly; this value is case sensitive. To sort by when tasks were completed or dismissed, send `ResolutionDate` as `sortBy`.
+To see which options can be sent, use tasks.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000. To filter by status, use the `Task Status` parameter with the `Is` or `IsNot` operator. Send the status name (for example `InProgress`) or its display name (for example `In Progress`) as the value, spelled exactly; this value is case sensitive. To sort by when tasks were completed or dismissed, send `ResolutionDate` as `sortBy`. Results with the same sort value are ordered by task id, so paging with `skip` and `take` does not skip or repeat tasks.
 
 **Risk:** `read`
 
@@ -275,7 +275,7 @@ await corsair.virtuous.api.tasks.query({ skip: 0, take: 25 });
 
 `tasks.replace`
 
-Write a whole task. Every field you leave out is cleared, so read it first and send each value you want to keep. Replaces a task's type, title, description, due date, contact, and contact individual with the values you send, and returns the task in its resulting state. This is a full update: `description`, `contactId`, and `contactIndividualId` are cleared when you leave them out. The one exception is a task whose contact you can't view. If you send no `contactId` for that task, its contact and contact individual are kept.
+Write a whole task. Every field you leave out is cleared, so read it first and send each value you want to keep. Replaces a task's type, title, description, due date, contact, and contact individual with the values you send, and returns the task in its resulting state. This is a full update: `description`, `contactId`, and `contactIndividualId` are cleared when you leave them out. The one exception is a task whose contact you can't view. If you send no `contactId` for that task, its contact and contact individual are kept. This call doesn't change the status or owner. Use Change a Task's Status to change the status.
 
 **Risk:** `destructive`
 
@@ -353,7 +353,7 @@ await corsair.virtuous.api.tasks.replace({
 
 `tasks.setStatus`
 
-Completes, dismisses, or reopens a task, and returns the task in its resulting state. Send the new status as `status`. The value is not case sensitive and can be the status name (`NotStarted`, `InProgress`, `Blocked`, `Completed`, `Dismissed`), its display name (for example `In Progress`), its number (0 to 4), or one of the aliases `Upcoming`, `In-progress`, `Complete`, `Done`, and `Finished`. Completing or dismissing a task sets `resolutionDateTimeUtc`. Moving it back to Not Started, In Progress, or Blocked clears it.
+Completes, dismisses, or reopens a task, and returns the task in its resulting state. Send the new status as `status`. The value is not case sensitive and can be the status name (`NotStarted`, `InProgress`, `Blocked`, `Completed`, `Dismissed`), its display name (for example `In Progress`), its number (0 to 4), or one of the aliases `Upcoming`, `In-progress`, `Complete`, `Done`, and `Finished`. Completing or dismissing a task sets `resolutionDateTimeUtc`. Moving it back to Not Started, In Progress, or Blocked clears it. Sending the status the task already has changes nothing and returns `200`.
 
 **Risk:** `write`
 
