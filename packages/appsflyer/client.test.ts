@@ -84,11 +84,13 @@ it('hides secrets in addresses and settings, and does not save the mark', async 
 		}),
 	);
 	const shown = await app().pushApi.get({ app_id: 'com.a' });
-	expect(JSON.stringify(shown)).not.toMatch(/pass|t1/);
+	expect(shown).toEqual({
+		endpoints: [{ url: 'https://a.example/[set]', enabled: true }],
+	});
 	const endpoints = [
 		{
 			method: 'POST' as const,
-			url: 'https://a.example/in?token=[set]',
+			url: 'https://a.example/[set]',
 			event_types: ['install' as const],
 			enabled: true,
 			attributing_entity: 'appsflyer' as const,
@@ -175,4 +177,105 @@ it('tells what AppsFlyer documents about a refusal, and nothing else', async () 
 		);
 	expect(error.message).toContain('an audience with this name exists');
 	expect(error.message).not.toContain('Sam');
+});
+
+const event = {
+	app_id: 'com.a',
+	appsflyer_id: 'b',
+	eventName: 'c',
+	eventValue: {},
+};
+// The bodies as AppsFlyer sends them, without the quotes of JSON.
+const quiet = [
+	[
+		'events.sendInApp',
+		() => app({ s2sKey: 's' }).events.sendInApp(event),
+		['OK', 'ok\n'],
+	],
+	[
+		'links.delete',
+		() =>
+			app({ onelinkKey: 'x' }).links.delete({
+				onelink_id: 'a',
+				shortlink_id: 'b',
+			}),
+		['ok', 'OK'],
+	],
+	[
+		'privacy.cancelRequest',
+		() => app().privacy.cancelRequest({ subject_request_id: 'a' }),
+		['Accepted', 'Request was cancelled'],
+	],
+] as const;
+it.each(quiet)(
+	'takes the plain answer of %s as done',
+	async (_, run, bodies) => {
+		for (const body of bodies) {
+			mock.mockResolvedValueOnce(new Response(body));
+			expect(String(await run()).trim()).toBe(body.trim());
+		}
+		for (const body of ['', '{}']) {
+			mock.mockResolvedValueOnce(new Response(body));
+			expect(await run()).toBeNull();
+		}
+	},
+);
+it.each(quiet)('takes no other answer of %s as done', async (id, run) => {
+	const bodies = ['{"status":"rejected"}', 'false', '0', '<html>OK</html>'];
+	// AppsFlyer does not say which words a cancelled request comes back with.
+	if (id !== 'privacy.cancelRequest')
+		bodies.push('Failed', '"Failed"', 'not ok');
+	for (const body of bodies) {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(run()).rejects.toThrow('Check the outcome before retrying.');
+	}
+});
+
+it('writes the parts of an event the way AppsFlyer reads them', async () => {
+	mock.mockImplementation(async () => new Response('OK'));
+	const { events } = app({ s2sKey: 's' });
+	await events.sendInApp({ ...event, custom_data: { a: 'b' } });
+	await events.sendInApp({ ...event, eventValue: { af_content_id: '1' } });
+	const bodies = mock.mock.calls.map(([, init]) =>
+		JSON.parse(String(init?.body)),
+	);
+	expect(bodies[0]).toMatchObject({ eventValue: '', custom_data: '{"a":"b"}' });
+	expect(bodies[1].eventValue).toEqual({ af_content_id: '1' });
+	expect(bodies[1]).not.toHaveProperty('custom_data');
+});
+
+it('sends both IDs of a user, the unknown one empty', async () => {
+	mock.mockResolvedValueOnce(new Response(null));
+	const attributes = [{ attribute_key: 'score', attribute_value: 5 }];
+	const one = { app_ids: ['com.a'], attributes };
+	await app().audiences.setUserAttributes({
+		import_key: 'k',
+		attributes_values: [
+			{ ...one, customer_id: '7' },
+			{ ...one, device_id: 'd', customer_id: '' },
+		],
+	});
+	expect(
+		JSON.parse(String(mock.mock.calls[0]![1]?.body)).attributes_values,
+	).toEqual([
+		{ ...one, device_id: '', customer_id: '7' },
+		{ ...one, device_id: 'd', customer_id: '' },
+	]);
+});
+
+it('takes all keys from one account', async () => {
+	const key = await appsflyer({ key: 'main', s2sKey: 'other' }).keyBuilder!(
+		{
+			tenantId: 'default',
+			authType: 'api_key',
+			hasExplicitAccount: false,
+			keys: {
+				get_api_key: async () => 'stored',
+				get_s2s_key: async () => null,
+			},
+		} as never,
+		'endpoint',
+	);
+	expect(JSON.parse(String(key)).key).toBe('stored');
+	expect(String(key)).not.toContain('other');
 });

@@ -102,24 +102,25 @@ export function appsflyer<const T extends AppsflyerPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			const stored = await storedValue(() => ctx.keys?.get_api_key?.());
+			// Everything comes from where the key is, so it belongs to one account.
+			const own = fallback && stored === undefined ? options : undefined;
+			const key = stored ?? own?.key;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('appsflyer', 'api_key');
-			const onelinkKey =
-				(await storedValue(() => ctx.keys?.get_onelink_key?.())) ??
-				(fallback ? options.onelinkKey : undefined);
+			const onelinkKey = own
+				? own.onelinkKey
+				: await storedValue(() => ctx.keys?.get_onelink_key?.());
 			if (onelinkKey && /[^!-~]/.test(onelinkKey))
 				throw new AuthMissingError('appsflyer', 'onelink_key');
-			const devKey =
-				(await storedValue(() => ctx.keys?.get_dev_key?.())) ??
-				(fallback ? options.devKey : undefined);
+			const devKey = own
+				? own.devKey
+				: await storedValue(() => ctx.keys?.get_dev_key?.());
 			if (devKey && /[^!-~]/.test(devKey))
 				throw new AuthMissingError('appsflyer', 'dev_key');
-			const s2sKey =
-				(await storedValue(() => ctx.keys?.get_s2s_key?.())) ??
-				(fallback ? options.s2sKey : undefined);
+			const s2sKey = own
+				? own.s2sKey
+				: await storedValue(() => ctx.keys?.get_s2s_key?.());
 			if (s2sKey && /[^!-~]/.test(s2sKey))
 				throw new AuthMissingError('appsflyer', 's2s_key');
 			return JSON.stringify({ key, onelinkKey, devKey, s2sKey });

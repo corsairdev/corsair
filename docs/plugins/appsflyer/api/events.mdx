@@ -71,7 +71,7 @@ await corsair.appsflyer.api.events.sendDeviceEvent({
 | `app_version` | `string` | No | — |
 | `sharing_filter` | `string[]` | No | Ad partners that must not get this event, or ["all"] |
 | `event_name` | `string` | Yes | Name of the event |
-| `event_parameters` | `object` | No | Revenue and its currency |
+| `event_parameters` | `object` | No | Revenue as a plain number, and its currency |
 | `event_custom_parameters` | `Record<string, JsonValue>` | No | Values of your own |
 
 <AccordionGroup>
@@ -98,7 +98,7 @@ await corsair.appsflyer.api.events.sendDeviceEvent({
 
 
 
-**Output:** `JsonValue \| null`
+**Output:** `null`
 
 
 ---
@@ -152,7 +152,7 @@ await corsair.appsflyer.api.events.sendFirstOpen({
 
 
 
-**Output:** `JsonValue \| null`
+**Output:** `null`
 
 
 ---
@@ -161,7 +161,7 @@ await corsair.appsflyer.api.events.sendFirstOpen({
 
 `events.sendInApp`
 
-Record an event of a mobile app user that happened outside the app, such as a renewal. Needs the S2S key. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.
+Record an event of a mobile app user that happened outside the app, such as a renewal. Needs the S2S key. AppsFlyer answers OK even when the event may not completely record, so OK is no proof that it counts; do not send it again to be sure. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -171,6 +171,7 @@ await corsair.appsflyer.api.events.sendInApp({
 	appsflyer_id: '1234567890123-1234567',
 	eventName: 'af_purchase',
 	eventValue: { af_revenue: '6.72', af_content_type: 'wallets', af_content_id: '15854' },
+	eventCurrency: 'USD',
 });
 ```
 
@@ -181,9 +182,9 @@ await corsair.appsflyer.api.events.sendInApp({
 | `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
 | `appsflyer_id` | `string \| number` | Yes | ID AppsFlyer gave this install |
 | `eventName` | `string` | Yes | Name of the event |
-| `eventValue` | `Record<string, JsonValue>` | Yes | Details, such as af_revenue and af_content_id. Give &#123;&#125; for none |
+| `eventValue` | `Record<string, JsonValue>` | Yes | Details, such as af_revenue and af_content_id. Give &#123;&#125; for none. af_revenue is a plain number such as 6.72, negative for a refund, and needs eventCurrency |
 | `eventCurrency` | `string` | No | Currency of the revenue |
-| `eventTime` | `string` | No | When it happened, in UTC, as 2026-12-01 21:45:23. Without it, now |
+| `eventTime` | `string` | No | When it happened, in UTC, as 2026-12-01 21:45:23 or with .123 for milliseconds. Without it, now. An event that arrives after 02:00 UTC of the next day counts at the time it arrives |
 | `customer_user_id` | `string \| number` | No | Your own ID of the user |
 | `ip` | `string` | No | IP address of the device |
 | `advertising_id` | `string \| number` | No | Google advertising ID |
@@ -206,12 +207,12 @@ await corsair.appsflyer.api.events.sendInApp({
 | `last_name_hashed` | `string` | No | Last name, as a SHA-256 hash in small letters |
 | `fb_login_id` | `string \| number` | No | — |
 | `sharing_filter` | `string[]` | No | Ad partners that must not get this event, or ["all"] |
-| `custom_data` | `Record<string, JsonValue>` | No | Values of your own |
+| `custom_data` | `Record<string, JsonValue>` | No | Values of your own. They show as custom_data in the raw data |
 | `consent_data` | `Record<string, JsonValue>` | No | Consent of the user as the AppsFlyer documentation writes it |
 
 
 
-**Output:** `string \| number \| null`
+**Output:** `string \| null`
 
 
 ---
@@ -266,7 +267,7 @@ await corsair.appsflyer.api.events.sendSession({
 
 
 
-**Output:** `JsonValue \| null`
+**Output:** `null`
 
 
 ---

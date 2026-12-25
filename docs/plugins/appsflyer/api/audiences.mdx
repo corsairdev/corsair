@@ -91,7 +91,7 @@ await corsair.appsflyer.api.audiences.addPeople({
 |------|------|----------|-------------|
 | `import_key` | `string` | Yes | Import key of the audience, from audiences.create or its page in AppsFlyer |
 | `platform` | `android \| ios` | Yes | — |
-| `devices` | `object[]` | Yes | Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID |
+| `devices` | `object[]` | Yes | Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID. ad_user_data_enabled and ad_personalization_enabled carry the consent of the person to Google, only for audiences that are sent as they are. Left out, Google gets Unspecified and is likely to leave out people in the EEA |
 
 <AccordionGroup>
 <Accordion title="devices full type">
@@ -133,7 +133,7 @@ await corsair.appsflyer.api.audiences.addPeople({
 
 `audiences.create`
 
-Create an empty audience to import people into. The reply has its ID and the import key that audiences.addPeople needs. Without connections, no ad partner gets it.
+Create an empty audience to import people into. The reply has its ID and the import key that audiences.addPeople needs. No ad partner gets it until audiences.setPartners names one.
 
 **Risk:** `write`
 
@@ -147,20 +147,6 @@ await corsair.appsflyer.api.audiences.create({ audience_name: 'Buyers', platform
 |------|------|----------|-------------|
 | `audience_name` | `string` | Yes | Name. One that exists is refused |
 | `platform` | `android \| ios` | Yes | — |
-| `ignore_account_identifiers_policy` | `boolean` | No | Do not use the identifier policy of the account |
-| `connections` | `object[]` | No | Ad partners that get the people as soon as there are any. integration_id is from audiences.listPartners, or control_group for people who get no ads. split_ratio is a percentage; the ratios add up to 100 |
-
-<AccordionGroup>
-<Accordion title="connections full type">
-
-```text
-{
-  integration_id: number | control_group,
-  split_ratio?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -551,7 +537,7 @@ await corsair.appsflyer.api.audiences.removePeople({
 |------|------|----------|-------------|
 | `import_key` | `string` | Yes | Import key of the audience, from audiences.create or its page in AppsFlyer |
 | `platform` | `android \| ios` | Yes | — |
-| `devices` | `object[]` | Yes | Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID |
+| `devices` | `object[]` | Yes | Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID. ad_user_data_enabled and ad_personalization_enabled carry the consent of the person to Google, only for audiences that are sent as they are. Left out, Google gets Unspecified and is likely to leave out people in the EEA |
 
 <AccordionGroup>
 <Accordion title="devices full type">
@@ -593,7 +579,7 @@ await corsair.appsflyer.api.audiences.removePeople({
 
 `audiences.replacePeople`
 
-Replace everyone in an imported audience with the people you give. All others are removed from it.
+Replace everyone in an imported audience with the people you give. All others are removed from it. A list of more than 10,000 cannot be sent in parts with this, because each part removes the one before: send the rest with audiences.addPeople.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -611,7 +597,7 @@ await corsair.appsflyer.api.audiences.replacePeople({
 |------|------|----------|-------------|
 | `import_key` | `string` | Yes | Import key of the audience, from audiences.create or its page in AppsFlyer |
 | `platform` | `android \| ios` | Yes | — |
-| `devices` | `object[]` | Yes | Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID |
+| `devices` | `object[]` | Yes | Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID. ad_user_data_enabled and ad_personalization_enabled carry the consent of the person to Google, only for audiences that are sent as they are. Left out, Google gets Unspecified and is likely to leave out people in the EEA |
 
 <AccordionGroup>
 <Accordion title="devices full type">
@@ -744,9 +730,9 @@ await corsair.appsflyer.api.audiences.setSplitPartners({
 
 `audiences.setUserAttributes`
 
-Save values about users, such as a score, to build audiences with. Users who match an audience can then go to its ad partners.
+Save values about users, such as a score, to build audiences with. New values replace old ones. Users who then match an audience go to its ad partners.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.appsflyer.api.audiences.setUserAttributes({
@@ -786,7 +772,7 @@ await corsair.appsflyer.api.audiences.setUserAttributes({
 
 
 
-**Output:** `JsonValue \| null`
+**Output:** `null`
 
 
 ---

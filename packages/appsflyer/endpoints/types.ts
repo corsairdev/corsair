@@ -1,13 +1,22 @@
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part or is encoded already, such as a slash, ".." or %2F. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|\[set\]|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+/** The reply of a change that may also stay blank. It has to carry one of the names the API documents. */
+const told = <S extends z.ZodRawShape>(shape: S) =>
+	z
+		.looseObject(shape)
+		.refine(
+			(value) => Object.keys(shape).some((name) => name in value),
+			'Not a documented reply',
+		);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -31,6 +40,32 @@ const stamp = () =>
 		// JavaScript turns 30 February into 1 March.
 		return !Number.isNaN(at.getTime()) && at.toISOString().startsWith(text);
 	}, 'Use a real day or moment such as 2026-12-01 or 2026-12-01 21:45');
+/** The moment of an event, to the second or the millisecond. */
+const moment = () =>
+	z.string().refine((value) => {
+		const at = new Date(`${value.replace(' ', 'T')}Z`);
+		return (
+			/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{3})?$/.test(value) &&
+			!Number.isNaN(at.getTime()) &&
+			at.toISOString().startsWith(value.replace(' ', 'T'))
+		);
+	}, 'Use a real moment in UTC such as 2026-12-01 21:45:23');
+/** AppsFlyer puts the present in place of a time it does not take. */
+const recent = () =>
+	z
+		.number()
+		.int()
+		.refine((value) => {
+			const age = Date.now() - value;
+			return age <= 96 * 3_600_000 && age > -60_000;
+		}, 'Give a time of the last 96 hours, in milliseconds');
+/** AppsFlyer turns a lifetime it does not take into 31 days. */
+const lifetime = () =>
+	z.string().refine((value) => {
+		const [, count, unit] = /^(\d{1,7})([dhm]?)$/.exec(value) ?? [];
+		const days = Number(count) / (unit === 'h' ? 24 : unit === 'm' ? 1440 : 1);
+		return days > 0 && days <= 730;
+	}, 'Use a time up to 730d, such as 10m, 20h or 14d');
 /** The audit log writes a moment with a T and with seconds. */
 const logTime = () =>
 	z.union([
@@ -2144,12 +2179,10 @@ export const appsflyerEndpointInputSchemas = {
 			.describe(
 				'Last part of the link. Without it, AppsFlyer picks one. One that is in use is refused',
 			),
-		ttl: z
-			.string()
-			.regex(/^\d+[dhm]?$/)
+		ttl: lifetime()
 			.optional()
 			.describe(
-				'How long the link works, up to 730d, such as 10m, 20h or 14d. Without it, 31 days',
+				'How long the link works, up to 730d, such as 10m, 20h or 14d. A number alone counts days. Each click or update starts the time again. Without it, 31 days',
 			),
 		brand_domain: z
 			.string()
@@ -2181,13 +2214,9 @@ export const appsflyerEndpointInputSchemas = {
 		shortlink_id: segment.describe(
 			'Last part of the short link: qwer9876 in myapp.onelink.me/abc123/qwer9876',
 		),
-		ttl: z
-			.string()
-			.regex(/^\d+[dhm]?$/)
-			.optional()
-			.describe(
-				'How long the link works, up to 730d, such as 10m, 20h or 14d. Without it, 31 days',
-			),
+		ttl: lifetime().describe(
+			'How long the link works, up to 730d, such as 10m, 20h or 14d. A number alone counts days. Each click or update starts the time again',
+		),
 		brand_domain: z
 			.string()
 			.min(1)
@@ -2238,104 +2267,120 @@ export const appsflyerEndpointInputSchemas = {
 			'Account ID, from the account profile in AppsFlyer',
 		),
 	}),
-	'events.sendInApp': z.strictObject({
-		app_id: segment.describe(
-			'App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS',
+	'events.sendInApp': z
+		.strictObject({
+			app_id: segment
+				.refine(
+					(value) => !/^\d+$/.test(String(value)),
+					'An iOS app ID starts with id, such as id123456789. AppsFlyer drops the event without it',
+				)
+				.describe(
+					'App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS',
+				),
+			appsflyer_id: id.describe('ID AppsFlyer gave this install'),
+			eventName: z.string().min(1).describe('Name of the event'),
+			eventValue: z
+				.record(z.string(), z.json())
+				.describe(
+					'Details, such as af_revenue and af_content_id. Give {} for none. af_revenue is a plain number such as 6.72, negative for a refund, and needs eventCurrency',
+				),
+			eventCurrency: z
+				.string()
+				.regex(/^[A-Z]{3}$/)
+				.optional()
+				.describe('Currency of the revenue'),
+			eventTime: moment()
+				.optional()
+				.describe(
+					'When it happened, in UTC, as 2026-12-01 21:45:23 or with .123 for milliseconds. Without it, now. An event that arrives after 02:00 UTC of the next day counts at the time it arrives',
+				),
+			customer_user_id: id.optional().describe('Your own ID of the user'),
+			ip: z.ipv4().optional().describe('IP address of the device'),
+			advertising_id: id.optional().describe('Google advertising ID'),
+			oaid: z.string().optional(),
+			amazon_aid: z.string().optional(),
+			imei: z.string().optional(),
+			idfa: z.string().optional(),
+			idfv: z.string().optional(),
+			att: z
+				.number()
+				.int()
+				.min(0)
+				.max(3)
+				.optional()
+				.describe('App Tracking Transparency answer on iOS'),
+			bundleIdentifier: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('Bundle ID of the app'),
+			app_version_name: z.string().optional(),
+			app_store: z.string().optional(),
+			os: z
+				.string()
+				.min(1)
+				.optional()
+				.describe(
+					'Version of the operating system. AppsFlyer asks for it on iOS 14.5 and later',
+				),
+			ua: z.string().optional(),
+			aie: z
+				.boolean()
+				.optional()
+				.describe('The user allows the use of the advertising ID'),
+			email_hashed: z
+				.string()
+				.regex(/^[a-f0-9]{64}$/)
+				.optional()
+				.describe('Email address, as a SHA-256 hash in small letters'),
+			phone_number_hashed: z
+				.string()
+				.regex(/^[a-f0-9]{64}$/)
+				.optional()
+				.describe('Phone number, as a SHA-256 hash in small letters'),
+			phone_number_e164_hashed: z
+				.string()
+				.regex(/^[a-f0-9]{64}$/)
+				.optional()
+				.describe(
+					'Phone number with + and country code, as a SHA-256 hash in small letters',
+				),
+			first_name_hashed: z
+				.string()
+				.regex(/^[a-f0-9]{64}$/)
+				.optional()
+				.describe('First name, as a SHA-256 hash in small letters'),
+			last_name_hashed: z
+				.string()
+				.regex(/^[a-f0-9]{64}$/)
+				.optional()
+				.describe('Last name, as a SHA-256 hash in small letters'),
+			fb_login_id: id.optional(),
+			sharing_filter: z
+				.array(z.string())
+				.min(1)
+				.max(100)
+				.optional()
+				.describe('Ad partners that must not get this event, or ["all"]'),
+			custom_data: z
+				.record(z.string(), z.json())
+				.optional()
+				.describe(
+					'Values of your own. They show as custom_data in the raw data',
+				),
+			consent_data: z
+				.record(z.string(), z.json())
+				.optional()
+				.describe(
+					'Consent of the user as the AppsFlyer documentation writes it',
+				),
+		})
+		.refine(
+			(value) =>
+				value.eventValue.af_revenue === undefined ||
+				value.eventCurrency !== undefined,
+			'Give eventCurrency with af_revenue',
 		),
-		appsflyer_id: id.describe('ID AppsFlyer gave this install'),
-		eventName: z.string().min(1).describe('Name of the event'),
-		eventValue: z
-			.record(z.string(), z.json())
-			.describe(
-				'Details, such as af_revenue and af_content_id. Give {} for none',
-			),
-		eventCurrency: z
-			.string()
-			.regex(/^[A-Z]{3}$/)
-			.optional()
-			.describe('Currency of the revenue'),
-		eventTime: stamp()
-			.optional()
-			.describe(
-				'When it happened, in UTC, as 2026-12-01 21:45:23. Without it, now',
-			),
-		customer_user_id: id.optional().describe('Your own ID of the user'),
-		ip: z.ipv4().optional().describe('IP address of the device'),
-		advertising_id: id.optional().describe('Google advertising ID'),
-		oaid: z.string().optional(),
-		amazon_aid: z.string().optional(),
-		imei: z.string().optional(),
-		idfa: z.string().optional(),
-		idfv: z.string().optional(),
-		att: z
-			.number()
-			.int()
-			.min(0)
-			.max(3)
-			.optional()
-			.describe('App Tracking Transparency answer on iOS'),
-		bundleIdentifier: z
-			.string()
-			.min(1)
-			.optional()
-			.describe('Bundle ID of the app'),
-		app_version_name: z.string().optional(),
-		app_store: z.string().optional(),
-		os: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'Version of the operating system. AppsFlyer asks for it on iOS 14.5 and later',
-			),
-		ua: z.string().optional(),
-		aie: z
-			.boolean()
-			.optional()
-			.describe('The user allows the use of the advertising ID'),
-		email_hashed: z
-			.string()
-			.regex(/^[a-f0-9]{64}$/)
-			.optional()
-			.describe('Email address, as a SHA-256 hash in small letters'),
-		phone_number_hashed: z
-			.string()
-			.regex(/^[a-f0-9]{64}$/)
-			.optional()
-			.describe('Phone number, as a SHA-256 hash in small letters'),
-		phone_number_e164_hashed: z
-			.string()
-			.regex(/^[a-f0-9]{64}$/)
-			.optional()
-			.describe(
-				'Phone number with + and country code, as a SHA-256 hash in small letters',
-			),
-		first_name_hashed: z
-			.string()
-			.regex(/^[a-f0-9]{64}$/)
-			.optional()
-			.describe('First name, as a SHA-256 hash in small letters'),
-		last_name_hashed: z
-			.string()
-			.regex(/^[a-f0-9]{64}$/)
-			.optional()
-			.describe('Last name, as a SHA-256 hash in small letters'),
-		fb_login_id: id.optional(),
-		sharing_filter: z
-			.array(z.string())
-			.min(1)
-			.max(100)
-			.optional()
-			.describe('Ad partners that must not get this event, or ["all"]'),
-		custom_data: z
-			.record(z.string(), z.json())
-			.optional()
-			.describe('Values of your own'),
-		consent_data: z
-			.record(z.string(), z.json())
-			.optional()
-			.describe('Consent of the user as the AppsFlyer documentation writes it'),
-	}),
 	'events.sendFirstOpen': z.strictObject({
 		platform: z
 			.enum([
@@ -2358,10 +2403,7 @@ export const appsflyerEndpointInputSchemas = {
 		app_id: segment.describe(
 			'App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS',
 		),
-		timestamp: z
-			.number()
-			.int()
-			.min(0)
+		timestamp: recent()
 			.optional()
 			.describe(
 				'Unix time in milliseconds, at most 96 hours ago. Without it, now',
@@ -2427,10 +2469,7 @@ export const appsflyerEndpointInputSchemas = {
 		app_id: segment.describe(
 			'App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS',
 		),
-		timestamp: z
-			.number()
-			.int()
-			.min(0)
+		timestamp: recent()
 			.optional()
 			.describe(
 				'Unix time in milliseconds, at most 96 hours ago. Without it, now',
@@ -2496,10 +2535,7 @@ export const appsflyerEndpointInputSchemas = {
 		app_id: segment.describe(
 			'App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS',
 		),
-		timestamp: z
-			.number()
-			.int()
-			.min(0)
+		timestamp: recent()
 			.optional()
 			.describe(
 				'Unix time in milliseconds, at most 96 hours ago. Without it, now',
@@ -2551,8 +2587,13 @@ export const appsflyerEndpointInputSchemas = {
 					.regex(/^[A-Z]{3}$/)
 					.optional(),
 			})
+			.refine(
+				(value) =>
+					value.af_revenue === undefined || value.af_currency !== undefined,
+				'Give af_currency with af_revenue',
+			)
 			.optional()
-			.describe('Revenue and its currency'),
+			.describe('Revenue as a plain number, and its currency'),
 		event_custom_parameters: z
 			.record(z.string(), z.json())
 			.optional()
@@ -2801,7 +2842,7 @@ export const appsflyerEndpointInputSchemas = {
 			.min(1)
 			.max(500)
 			.describe(
-				'One entry per tax. country is a two-letter code and subdivision a code such as US-CA',
+				'One entry per tax. country is a two-letter code and subdivision a code such as US-CA. deduction_order 1 takes the tax off first, 2 takes both off the whole amount',
 			),
 	}),
 	'costs.upload': z.strictObject({
@@ -2969,38 +3010,13 @@ export const appsflyerEndpointInputSchemas = {
 				'Connections, from audiences.listSplitPartners. Shares are set with audiences.setPartners',
 			),
 	}),
-	'audiences.create': z
-		.strictObject({
-			audience_name: z
-				.string()
-				.min(1)
-				.describe('Name. One that exists is refused'),
-			platform: z.enum(['android', 'ios']),
-			ignore_account_identifiers_policy: z
-				.boolean()
-				.optional()
-				.describe('Do not use the identifier policy of the account'),
-			connections: z
-				.array(
-					z.strictObject({
-						integration_id: z.union([
-							z.number().int(),
-							z.literal('control_group'),
-						]),
-						split_ratio: z.number().int().min(1).max(100).optional(),
-					}),
-				)
-				.min(1)
-				.max(115)
-				.optional()
-				.describe(
-					'Ad partners that get the people as soon as there are any. integration_id is from audiences.listPartners, or control_group for people who get no ads. split_ratio is a percentage; the ratios add up to 100',
-				),
-		})
-		.refine(
-			shared,
-			'Give split_ratio for every connection, 100 in total, or for none',
-		),
+	'audiences.create': z.strictObject({
+		audience_name: z
+			.string()
+			.min(1)
+			.describe('Name. One that exists is refused'),
+		platform: z.enum(['android', 'ios']),
+	}),
 	'audiences.uploadNow': z.strictObject({
 		audience_id: segment.describe(
 			'Audience ID, from audiences.list or audiences.create',
@@ -3058,7 +3074,7 @@ export const appsflyerEndpointInputSchemas = {
 			.min(1)
 			.max(10000)
 			.describe(
-				'Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID',
+				'Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID. ad_user_data_enabled and ad_personalization_enabled carry the consent of the person to Google, only for audiences that are sent as they are. Left out, Google gets Unspecified and is likely to leave out people in the EEA',
 			),
 	}),
 	'audiences.removePeople': z.strictObject({
@@ -3106,7 +3122,7 @@ export const appsflyerEndpointInputSchemas = {
 			.min(1)
 			.max(10000)
 			.describe(
-				'Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID',
+				'Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID. ad_user_data_enabled and ad_personalization_enabled carry the consent of the person to Google, only for audiences that are sent as they are. Left out, Google gets Unspecified and is likely to leave out people in the EEA',
 			),
 	}),
 	'audiences.replacePeople': z.strictObject({
@@ -3154,7 +3170,7 @@ export const appsflyerEndpointInputSchemas = {
 			.min(1)
 			.max(10000)
 			.describe(
-				'Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID',
+				'Up to 10,000 people: the app and an ID each, such as gaid, idfa or cuid, your own user ID. ad_user_data_enabled and ad_personalization_enabled carry the consent of the person to Google, only for audiences that are sent as they are. Left out, Google gets Unspecified and is likely to leave out people in the EEA',
 			),
 	}),
 	'audiences.addIdentifiers': z.strictObject({
@@ -3224,8 +3240,8 @@ export const appsflyerEndpointInputSchemas = {
 			.array(
 				z
 					.strictObject({
-						device_id: z.string().min(1).optional(),
-						customer_id: z.string().min(1).optional(),
+						device_id: z.string().optional(),
+						customer_id: z.string().optional(),
 						app_ids: z.array(z.string().min(1)).min(1),
 						attributes: z
 							.array(
@@ -3511,7 +3527,7 @@ export const appsflyerEndpointOutputSchemas = {
 	'skan.getPostbacks': FileOutputSchema,
 	'skan.exportConversionSchema': FileOutputSchema,
 	'skan.getConversionSchema': open,
-	'skan.copyConversionSchema': open.nullable(),
+	'skan.copyConversionSchema': z.null(),
 	'skan.listPartnerSchemas': z.looseObject({ data: open }),
 	'skan.listPartnerSchemasV4': z.looseObject({ data: open }),
 	'links.create': z.looseObject({ shortlink_url: text }),
@@ -3521,19 +3537,19 @@ export const appsflyerEndpointOutputSchemas = {
 		ttl: count.nullish(),
 	}),
 	'links.update': z.looseObject({ shortlink_url: text }),
-	'links.delete': text.nullable(),
+	'links.delete': z.string().regex(/^ok$/i).nullable(),
 	'links.getQrCode': z.looseObject({ qr: text }),
 	'links.getQuota': z.looseObject({ remaining_api_calls: count }),
-	'events.sendInApp': text.nullable(),
-	'events.sendFirstOpen': open.nullable(),
-	'events.sendSession': open.nullable(),
-	'events.sendDeviceEvent': open.nullable(),
+	'events.sendInApp': z.string().regex(/^ok$/i).nullable(),
+	'events.sendFirstOpen': z.null(),
+	'events.sendSession': z.null(),
+	'events.sendDeviceEvent': z.null(),
 	'events.getInstallData': open,
 	'pushApi.get': z.looseObject({ endpoints: z.array(map) }),
-	'pushApi.update': z.looseObject({ request_id: id }).nullable(),
-	'pushApi.testUrl': z
-		.looseObject({ tested_endpoint_url_http_response: count })
-		.nullable(),
+	'pushApi.update': told({ request_id: id }).nullable(),
+	'pushApi.testUrl': told({
+		tested_endpoint_url_http_response: count,
+	}).nullable(),
 	'pushApi.listEventTypes': z.looseObject({
 		event_types: z.array(text),
 		request_id: id.nullish(),
@@ -3542,7 +3558,7 @@ export const appsflyerEndpointOutputSchemas = {
 		z.array(z.string()),
 		z.looseObject({ fields: z.array(z.string()) }),
 	]),
-	'pushApi.deleteToken': open.nullable(),
+	'pushApi.deleteToken': told({ request_id: id }).nullable(),
 	'integrations.list': z.looseObject({
 		account_id: id.nullish(),
 		applications: z.array(
@@ -3571,12 +3587,10 @@ export const appsflyerEndpointOutputSchemas = {
 		general_params: map.nullish(),
 		in_app_postbacks_params: map.nullish(),
 	}),
-	'integrations.copy': z
-		.looseObject({
-			general_params: map.nullish(),
-			in_app_postbacks_params: map.nullish(),
-		})
-		.nullable(),
+	'integrations.copy': told({
+		general_params: map.nullish(),
+		in_app_postbacks_params: map.nullish(),
+	}).nullable(),
 	'adRevenue.listIntegrations': z.looseObject({
 		request_id: id.nullish(),
 		result: z.looseObject({
@@ -3611,16 +3625,19 @@ export const appsflyerEndpointOutputSchemas = {
 			store_commission_reason: text.nullish(),
 		}),
 	),
-	'netRevenue.deleteCommissionRates': z
-		.looseObject({ message: text.nullish(), request_id: id.nullish() })
-		.nullable(),
-	'netRevenue.setCommissionRates': z
-		.looseObject({ message: text.nullish(), request_id: id.nullish() })
-		.nullable(),
+	'netRevenue.deleteCommissionRates': told({
+		message: text.nullish(),
+		request_id: id.nullish(),
+	}).nullable(),
+	'netRevenue.setCommissionRates': told({
+		message: text.nullish(),
+		request_id: id.nullish(),
+	}).nullable(),
 	'netRevenue.listTaxRates': z.looseObject({ taxes: z.array(map) }),
-	'netRevenue.createTaxRates': z
-		.looseObject({ message: text.nullish(), request_id: id.nullish() })
-		.nullable(),
+	'netRevenue.createTaxRates': told({
+		message: text.nullish(),
+		request_id: id.nullish(),
+	}).nullable(),
 	'costs.upload': z.looseObject({ job_id: id }),
 	'costs.getUpload': z.looseObject({
 		app_id: id.nullish(),
@@ -3685,7 +3702,7 @@ export const appsflyerEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'users.delete': open.nullable(),
+	'users.delete': z.null(),
 	'auditLogs.list': z.looseObject({
 		pagination_metadata: z
 			.looseObject({
@@ -3784,8 +3801,8 @@ export const appsflyerEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	}),
-	'audiences.setPartners': z.looseObject({ message: open }).nullable(),
-	'audiences.removeAllPartners': z.looseObject({ message: open }).nullable(),
+	'audiences.setPartners': told({ message: open }).nullable(),
+	'audiences.removeAllPartners': told({ message: open }).nullable(),
 	'audiences.getSplitPartners': z.looseObject({
 		message: z.looseObject({
 			connections: z
@@ -3804,13 +3821,13 @@ export const appsflyerEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	}),
-	'audiences.setSplitPartners': z.looseObject({ message: open }).nullable(),
+	'audiences.setSplitPartners': told({ message: open }).nullable(),
 	'audiences.create': z.looseObject({ message: open }),
-	'audiences.uploadNow': z.looseObject({ message: open }).nullable(),
-	'audiences.pause': z.looseObject({ message: open }).nullable(),
-	'audiences.addPeople': z.looseObject({ message: text }).nullable(),
-	'audiences.removePeople': z.looseObject({ message: text }).nullable(),
-	'audiences.replacePeople': z.looseObject({ message: text }).nullable(),
+	'audiences.uploadNow': told({ message: open }).nullable(),
+	'audiences.pause': told({ message: open }).nullable(),
+	'audiences.addPeople': told({ message: text }).nullable(),
+	'audiences.removePeople': told({ message: text }).nullable(),
+	'audiences.replacePeople': told({ message: text }).nullable(),
 	'audiences.addIdentifiers': z.looseObject({
 		message: text.nullish(),
 		received: open.nullish(),
@@ -3823,7 +3840,7 @@ export const appsflyerEndpointOutputSchemas = {
 		invalid: open.nullish(),
 		'trace-id': text.nullish(),
 	}),
-	'audiences.setUserAttributes': open.nullable(),
+	'audiences.setUserAttributes': z.null(),
 	'privacy.getSupported': z.looseObject({
 		api_version: text.nullish(),
 		supported_subject_request_types: open.nullish(),
@@ -3859,8 +3876,8 @@ export const appsflyerEndpointOutputSchemas = {
 	}),
 	'privacy.cancelRequest': text.nullable(),
 	'privacy.downloadReport': FileOutputSchema,
-	'testDevices.add': open.nullable(),
-	'testDevices.remove': open.nullable(),
+	'testDevices.add': z.null(),
+	'testDevices.remove': z.null(),
 	'testDevices.listEvents': z.looseObject({
 		app_id: id.nullish(),
 		device_id: id.nullish(),
@@ -3898,11 +3915,11 @@ export const appsflyerEndpointOutputSchemas = {
 		'excluded-apps': z.array(text).nullish(),
 		'circuit-breaker-config': map.nullish(),
 	}),
-	'clickSigning.setMode': z.looseObject({ message: text }).nullable(),
-	'clickSigning.setCircuitBreaker': z.looseObject({ message: text }).nullable(),
-	'clickSigning.excludeApp': z.looseObject({ message: text }).nullable(),
-	'clickSigning.includeApp': z.looseObject({ message: text }).nullable(),
-	'clickSigning.revokeKey': z.looseObject({ message: text }).nullable(),
+	'clickSigning.setMode': told({ message: text }).nullable(),
+	'clickSigning.setCircuitBreaker': told({ message: text }).nullable(),
+	'clickSigning.excludeApp': told({ message: text }).nullable(),
+	'clickSigning.includeApp': told({ message: text }).nullable(),
+	'clickSigning.revokeKey': told({ message: text }).nullable(),
 	'clickSigning.testUrl': z.looseObject({
 		'test-status': text,
 		message: text.nullish(),

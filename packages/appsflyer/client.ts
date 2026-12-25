@@ -48,6 +48,7 @@ const KEYS: Record<string, { name: string; label: string }> = {
 
 const SECRET = /key|secret|token|password|credential/i;
 /** Settings of a partner can hold its keys, and nothing marks which. */
+// The settings differ per partner and have passed no schema yet.
 function closed(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(closed);
 	if (!value || typeof value !== 'object') return value;
@@ -61,6 +62,7 @@ function closed(value: unknown): unknown {
 	);
 }
 
+// Arguments are looked up by name; their schema has checked the list.
 const list = (value: unknown) =>
 	Array.isArray(value) ? value.join(',') : value;
 
@@ -97,6 +99,30 @@ function prepare(id: Id, args: Loose): Loose {
 				);
 			return { ...args, data };
 		}
+		case 'events.sendInApp':
+			return {
+				...args,
+				// AppsFlyer asks for an empty text when an event has no value.
+				eventValue: Object.keys(Object(args.eventValue)).length
+					? args.eventValue
+					: '',
+				...(args.custom_data === undefined
+					? {}
+					: { custom_data: JSON.stringify(args.custom_data) }),
+			};
+		case 'audiences.setUserAttributes':
+			return {
+				...args,
+				// AppsFlyer wants both IDs, the one that is not known as an empty text.
+				// The input schema holds a list of users here.
+				attributes_values: (args.attributes_values as Loose[]).map(
+					({ device_id = '', customer_id = '', ...one }) => ({
+						device_id,
+						customer_id,
+						...one,
+					}),
+				),
+			};
 		case 'events.sendDeviceEvent':
 			return args.event_custom_parameters === undefined
 				? args
@@ -137,6 +163,7 @@ function prepare(id: Id, args: Loose): Loose {
 	}
 }
 
+// The reply is checked by the operation's output schema after this returns.
 function answer(id: Id, reply: unknown) {
 	if (id === 'pushApi.get') {
 		const { endpoints, ...rest } = Object(reply);

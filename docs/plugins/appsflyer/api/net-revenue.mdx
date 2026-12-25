@@ -13,7 +13,7 @@ Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every
 
 `netRevenue.createTaxRates`
 
-Set tax rates of your own for an app. After that, AppsFlyer does not update the default tax any more for that app and country. The API has no way to remove one.
+Set tax rates of your own for an app. After that, AppsFlyer does not update the default tax any more for that app and country. The API has no way to remove one. Without tax_exclusive, the tax counts as part of the price. Without deduction_order it is 0: the store commission comes off first and the tax off the rest.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -34,7 +34,7 @@ await corsair.appsflyer.api.netRevenue.createTaxRates({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
-| `taxes` | `object[]` | Yes | One entry per tax. country is a two-letter code and subdivision a code such as US-CA |
+| `taxes` | `object[]` | Yes | One entry per tax. country is a two-letter code and subdivision a code such as US-CA. deduction_order 1 takes the tax off first, 2 takes both off the whole amount |
 
 <AccordionGroup>
 <Accordion title="taxes full type">
@@ -182,7 +182,7 @@ await corsair.appsflyer.api.netRevenue.listTaxRates({ app_id: 'com.example.app' 
 
 Set the store commission AppsFlyer takes off the revenue of apps. It changes the net revenue in reports and replaces a rate that was set before.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.appsflyer.api.netRevenue.setCommissionRates({

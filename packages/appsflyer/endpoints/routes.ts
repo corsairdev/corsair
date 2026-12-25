@@ -24,7 +24,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change how AppsFlyer measures an app: attribution windows, retargeting, IP masking and privacy. This changes how all new installs and events of the live app are attributed. Only the settings you give are sent.',
+			'Change how AppsFlyer measures an app: attribution windows, retargeting, IP masking and privacy. This changes how all new installs and events of the live app are attributed. Only the settings you give are sent; AppsFlyer does not say what happens to the ones left out, so look at the app settings afterwards.',
 	},
 	'apps.delete': {
 		method: 'DELETE',
@@ -797,7 +797,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Copy the conversion value settings of one iOS app to another. This replaces the settings of the second app, and its live campaigns are measured with the new ones.',
+			'Copy the conversion value settings of one iOS app to another. This replaces the settings of the second app, and its live campaigns are measured with the new ones. AppsFlyer does not document its answer, so read the second app with skan.getConversionSchema afterwards.',
 	},
 	'skan.listPartnerSchemas': {
 		method: 'GET',
@@ -835,11 +835,12 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the parameters of a OneLink short link. Everyone who has the link goes to the new place. Parameters you leave out are gone, so read it with links.get first. Links made in the AppsFlyer dashboard cannot be changed here.',
+			'Replace the parameters of a OneLink short link. Everyone who has the link goes to the new place. Parameters you leave out are gone, and ttl sets its life anew, so read both with links.get first. Links made in the AppsFlyer dashboard cannot be changed here.',
 	},
 	'links.delete': {
 		method: 'DELETE',
 		path: 'https://onelink.appsflyer.com/api/v2.0/shortlinks/{onelink_id}/{shortlink_id}',
+		words: ['ok'],
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -864,11 +865,12 @@ export const routes = {
 		method: 'POST',
 		path: 'https://api3.appsflyer.com/inappevent/{app_id}',
 		body: 'json',
+		words: ['ok'],
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Record an event of a mobile app user that happened outside the app, such as a renewal. Needs the S2S key. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.',
+			'Record an event of a mobile app user that happened outside the app, such as a renewal. Needs the S2S key. AppsFlyer answers OK even when the event may not completely record, so OK is no proof that it counts; do not send it again to be sure. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.',
 	},
 	'events.sendFirstOpen': {
 		method: 'POST',
@@ -913,7 +915,7 @@ export const routes = {
 		path: 'https://hq1.appsflyer.com/api/pushapi/v1.0/app/{app_id}',
 		riskLevel: 'read',
 		description:
-			'See where AppsFlyer sends the live events of an app, and which ones. Passwords and query values in the addresses show as [set].',
+			'See where AppsFlyer sends the live events of an app, and which ones. An address shows its server only; the rest shows as [set], because it can hold a token.',
 	},
 	'pushApi.update': {
 		method: 'PUT',
@@ -922,7 +924,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Set where AppsFlyer sends the live events of an app. The list replaces all addresses that are set now, and each address gets personal device data. Read pushApi.get first and give the ones to keep again, with their whole address. pushApi.get hides sign-in values in addresses, so ask the user for those.',
+			'Set where AppsFlyer sends the live events of an app. The list replaces all addresses that are set now, and each address gets personal device data. Read pushApi.get first and give the ones to keep again, with their whole address. pushApi.get hides everything after the server name, so ask the user for the rest. A change someone else makes between the two is lost.',
 	},
 	'pushApi.testUrl': {
 		method: 'POST',
@@ -1029,7 +1031,7 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		whole: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Set the store commission AppsFlyer takes off the revenue of apps. It changes the net revenue in reports and replaces a rate that was set before.',
 	},
@@ -1057,7 +1059,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Set tax rates of your own for an app. After that, AppsFlyer does not update the default tax any more for that app and country. The API has no way to remove one.',
+			'Set tax rates of your own for an app. After that, AppsFlyer does not update the default tax any more for that app and country. The API has no way to remove one. Without tax_exclusive, the tax counts as part of the price. Without deduction_order it is 0: the store commission comes off first and the tax off the rest.',
 	},
 	'costs.upload': {
 		method: 'POST',
@@ -1066,7 +1068,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'write',
 		description:
-			'For ad networks and agencies: send what campaigns cost, so that AppsFlyer can show return and cost per install. The reply has a job ID for costs.getUpload.',
+			'For ad networks and agencies: send what campaigns cost, so that AppsFlyer can show return and cost per install. The reply has a job ID for costs.getUpload. The API has no way to take an upload back, and AppsFlyer does not say whether a second upload for the same day adds to the first or replaces it, so look before sending a day again.',
 	},
 	'costs.getUpload': {
 		method: 'GET',
@@ -1181,7 +1183,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create an empty audience to import people into. The reply has its ID and the import key that audiences.addPeople needs. Without connections, no ad partner gets it.',
+			'Create an empty audience to import people into. The reply has its ID and the import key that audiences.addPeople needs. No ad partner gets it until audiences.setPartners names one.',
 	},
 	'audiences.uploadNow': {
 		method: 'POST',
@@ -1227,7 +1229,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Replace everyone in an imported audience with the people you give. All others are removed from it.',
+			'Replace everyone in an imported audience with the people you give. All others are removed from it. A list of more than 10,000 cannot be sent in parts with this, because each part removes the one before: send the rest with audiences.addPeople.',
 	},
 	'audiences.addIdentifiers': {
 		method: 'PUT',
@@ -1250,9 +1252,9 @@ export const routes = {
 		path: 'https://hq1.appsflyer.com/api/user-attributes-import-api/set-user-data',
 		body: 'json',
 		empty: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Save values about users, such as a score, to build audiences with. Users who match an audience can then go to its ad partners.',
+			'Save values about users, such as a score, to build audiences with. New values replace old ones. Users who then match an audience go to its ad partners.',
 	},
 	'privacy.getSupported': {
 		method: 'GET',
@@ -1267,7 +1269,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Ask AppsFlyer for the data it holds about a person, or to correct it, for a privacy request.',
+			'Ask AppsFlyer for the data it holds about a person, or to correct it, for a privacy request. It covers the app in property_id only, so file one for each app the person used. A customer_user_id works only if the app sent it together with the AppsFlyer ID or IDFA in a login or registration event.',
 	},
 	'privacy.requestErasure': {
 		method: 'POST',
@@ -1276,7 +1278,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Ask AppsFlyer to erase all data it holds about a person. It can be cancelled only while it is pending; after that the data is gone.',
+			'Ask AppsFlyer to erase the data one app holds about a person. It covers the app in property_id only, so file one for each app the person used. A customer_user_id works only if the app sent it together with the AppsFlyer ID or IDFA in a login or registration event. It can be cancelled only while it is pending; after that the data is gone.',
 	},
 	'privacy.getRequest': {
 		method: 'GET',
@@ -1287,6 +1289,8 @@ export const routes = {
 	'privacy.cancelRequest': {
 		method: 'DELETE',
 		path: 'https://hq1.appsflyer.com/api/gdpr/v1/opendsr_requests/{subject_request_id}',
+		reply: 'text',
+		accept: 'text/plain',
 		empty: true,
 		riskLevel: 'destructive',
 		description: 'Cancel a privacy request that is still pending.',

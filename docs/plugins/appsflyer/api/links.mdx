@@ -30,7 +30,7 @@ await corsair.appsflyer.api.links.create({
 |------|------|----------|-------------|
 | `onelink_id` | `string \| number` | Yes | ID of the OneLink template, from the OneLink page in AppsFlyer |
 | `shortlink_id` | `string` | No | Last part of the link. Without it, AppsFlyer picks one. One that is in use is refused |
-| `ttl` | `string` | No | How long the link works, up to 730d, such as 10m, 20h or 14d. Without it, 31 days |
+| `ttl` | `string` | No | How long the link works, up to 730d, such as 10m, 20h or 14d. A number alone counts days. Each click or update starts the time again. Without it, 31 days |
 | `brand_domain` | `string` | No | Branded domain of the template |
 | `data` | `Record<string, string \| number \| boolean>` | Yes | Parameters of the link, up to 3000 characters. pid, the media source, is needed; others are c for the campaign, af_dp, af_web_dp, deep_link_value and af_sub1 |
 
@@ -67,7 +67,7 @@ await corsair.appsflyer.api.links.delete({ onelink_id: 'A1b2', shortlink_id: 'a1
 
 
 
-**Output:** `string \| number \| null`
+**Output:** `string \| null`
 
 
 ---
@@ -174,7 +174,7 @@ await corsair.appsflyer.api.links.getQuota({ account_id: 'acc-42' });
 
 `links.update`
 
-Replace the parameters of a OneLink short link. Everyone who has the link goes to the new place. Parameters you leave out are gone, so read it with links.get first. Links made in the AppsFlyer dashboard cannot be changed here.
+Replace the parameters of a OneLink short link. Everyone who has the link goes to the new place. Parameters you leave out are gone, and ttl sets its life anew, so read both with links.get first. Links made in the AppsFlyer dashboard cannot be changed here.
 
 **Risk:** `destructive`
 
@@ -182,6 +182,7 @@ Replace the parameters of a OneLink short link. Everyone who has the link goes t
 await corsair.appsflyer.api.links.update({
 	onelink_id: 'A1b2',
 	shortlink_id: 'a1b2e3h5',
+	ttl: '90d',
 	data: { pid: 'my_media_source_SMS', c: 'my_campaign' },
 });
 ```
@@ -192,7 +193,7 @@ await corsair.appsflyer.api.links.update({
 |------|------|----------|-------------|
 | `onelink_id` | `string \| number` | Yes | ID of the OneLink template, from the OneLink page in AppsFlyer |
 | `shortlink_id` | `string \| number` | Yes | Last part of the short link: qwer9876 in myapp.onelink.me/abc123/qwer9876 |
-| `ttl` | `string` | No | How long the link works, up to 730d, such as 10m, 20h or 14d. Without it, 31 days |
+| `ttl` | `string` | Yes | How long the link works, up to 730d, such as 10m, 20h or 14d. A number alone counts days. Each click or update starts the time again |
 | `brand_domain` | `string` | No | Branded domain of the template |
 | `data` | `Record<string, string \| number \| boolean>` | Yes | Parameters of the link, up to 3000 characters. pid, the media source, is needed; others are c for the campaign, af_dp, af_web_dp, deep_link_value and af_sub1 |
 

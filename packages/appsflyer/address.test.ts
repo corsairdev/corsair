@@ -1,13 +1,15 @@
 import { hidden, refuseHidden } from './address';
 
 test.each([
-	['https://example.org/hook', 'https://example.org/hook'],
-	[
-		'https://example.org/a?token=x&y',
-		'https://example.org/a?token=[set]&[set]',
-	],
-	['https://user:pass@example.org/a', 'https://[set]@example.org/a'],
-	['https://user:pa@ss@example.org/a@b', 'https://[set]@example.org/a@b'],
+	['https://example.org', 'https://example.org'],
+	['https://example.org:8443/', 'https://example.org:8443/'],
+	['https://example.org/hook/TOKEN', 'https://example.org/[set]'],
+	['https://example.org/?token=x&y', 'https://example.org/[set]'],
+	['https://user:pass@example.org', 'https://example.org/[set]'],
+	['https://user:pa@ss@example.org/a@b', 'https://example.org/[set]'],
+	['https://example.org/#token', 'https://example.org/[set]'],
+	['example.org/hook/TOKEN', '[set]'],
+	['data:text/plain,TOKEN', '[set]'],
 	[undefined, undefined],
 ])('shows %s as %s', (raw, shown) => {
 	expect(hidden(raw)).toBe(shown);

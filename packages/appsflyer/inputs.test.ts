@@ -16,6 +16,20 @@ const cost = {
 	currency: 'USD',
 	spend: 1,
 };
+const event = {
+	app_id: 'com.a',
+	appsflyer_id: 'b',
+	eventName: 'c',
+	eventValue: {},
+};
+const session = {
+	platform: 'roku',
+	app_id: '1',
+	ip: '198.51.100.7',
+	device_model: 'm',
+	device_ids: [{ type: 'rida', value: 'r' }],
+};
+const link = { onelink_id: 'a', shortlink_id: 'b', data: { pid: 'p' } };
 const parts = (...ratios: (number | undefined)[]) => ({
 	audience_id: 1,
 	connections: ratios.map((split_ratio, i) => ({
@@ -68,12 +82,54 @@ test.each([
 			'end-date': '2026-12-01T11',
 		},
 	],
+	['events.sendInApp', { ...event, eventTime: '2019-05-15 12:17:01.123' }],
+	['events.sendInApp', { ...event, eventTime: '2019-05-15 12:17:01' }],
+	['events.sendInApp', { ...event, app_id: 'id123456789' }],
+	[
+		'events.sendInApp',
+		{ ...event, eventValue: { af_revenue: '-6.72' }, eventCurrency: 'USD' },
+	],
+	['links.update', { ...link, ttl: '730d' }],
+	['links.update', { ...link, ttl: '17520h' }],
+	['links.create', { onelink_id: 'a', data: { pid: 'p' } }],
+	[
+		'events.sendSession',
+		{ ...session, timestamp: Date.now() - 95 * 3_600_000 },
+	],
 ] as const)('%s takes %j', (id, value) => {
 	expect(good(id, value)).toBe(true);
 });
 
 test.each([
 	['rawReports.installs', { ...span, from: '2026-02-30' }],
+	['events.sendInApp', { ...event, app_id: '123456789' }],
+	['events.sendInApp', { ...event, eventTime: '2019-02-30 12:17:01.123' }],
+	['events.sendInApp', { ...event, eventValue: { af_revenue: 6 } }],
+	[
+		'events.sendDeviceEvent',
+		{ ...session, event_name: 'e', event_parameters: { af_revenue: 6 } },
+	],
+	[
+		'events.sendSession',
+		{ ...session, timestamp: Date.now() - 97 * 3_600_000 },
+	],
+	['events.sendSession', { ...session, timestamp: Date.now() + 3_600_000 }],
+	['links.update', link],
+	['links.update', { ...link, ttl: '0d' }],
+	['links.update', { ...link, ttl: '731d' }],
+	['links.create', { onelink_id: 'a', data: { pid: 'p' }, ttl: '9999d' }],
+	[
+		'audiences.create',
+		{ audience_name: 'a', platform: 'ios', connections: [] },
+	],
+	[
+		'audiences.create',
+		{
+			audience_name: 'a',
+			platform: 'ios',
+			ignore_account_identifiers_policy: true,
+		},
+	],
 	['rawReports.installs', { ...span, from: '2026-12-03' }],
 	['rawReports.installs', { ...span, from: '2026-12-01 25:00' }],
 	['rawReports.installs', { ...span, media_source: 'x' }],
