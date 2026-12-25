@@ -1,0 +1,508 @@
+---
+title: "HelloAsso API: Payments"
+sidebarTitle: "Payments"
+description: "HelloAsso API reference for Payments: 4 `helloasso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HelloAsso API reference](/plugins/helloasso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`payments.get`
+
+Get one payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.payments.get({ paymentId: 15222 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string \| number` | Yes | The payment identifier. |
+| `withFailedRefundOperation` | `boolean` | No | Whether to return refunds that failed too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardExpirationDate` | `string \| number \| null` | No | — |
+| `disputes` | `object[] \| null` | No | — |
+| `order` | `object \| null` | No | — |
+| `payer` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `displayData` | `object \| null` | No | — |
+| `cashOutDate` | `string \| number \| null` | No | — |
+| `idCashOut` | `string \| number \| null` | No | — |
+| `cashOutState` | `string \| number \| null` | No | — |
+| `paymentReceiptUrl` | `string \| number \| null` | No | — |
+| `fiscalReceiptUrl` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `amount` | `number \| string \| null` | No | — |
+| `amountTip` | `number \| string \| null` | No | — |
+| `amountInsurance` | `number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `paymentMeans` | `string \| number \| null` | No | — |
+| `installmentNumber` | `number \| string \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `paymentOffLineMean` | `string \| number \| null` | No | — |
+| `refundOperations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="disputes full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  date?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | number | null,
+  formSlug?: string | number | null,
+  formType?: string | number | null,
+  organizationName?: string | number | null,
+  organizationSlug?: string | number | null,
+  organizationType?: string | number | null,
+  organizationIsUnderColucheLaw?: boolean | number | string | null,
+  checkoutIntentId?: string | number | null,
+  meta?: {
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    authorEmail?: string | number | null,
+    expiresAt?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payer full type">
+
+```text
+{
+  email?: string | number | null,
+  address?: string | number | null,
+  city?: string | number | null,
+  zipCode?: string | number | null,
+  country?: string | number | null,
+  company?: string | number | null,
+  dateOfBirth?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  shareAmount?: number | string | null,
+  shareItemAmount?: number | string | null,
+  shareOptionsAmount?: number | string | null,
+  activityLabel?: string | number | null,
+  activityId?: string | number | null,
+  id?: string | number | null,
+  amount?: number | string | null,
+  type?: string | number | null,
+  initialAmount?: number | string | null,
+  state?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="displayData full type">
+
+```text
+{
+  formDisplayType?: string | number | null,
+  isTapToPay?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  authorEmail?: string | number | null,
+  expiresAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refundOperations full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: number | string | null,
+  amountTip?: number | string | null,
+  amountInsurance?: number | string | null,
+  status?: string | number | null,
+  meta?: {
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    authorEmail?: string | number | null,
+    expiresAt?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByForm
+
+`payments.listByForm`
+
+List the payments of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.payments.listByForm({ organizationSlug: 'bordeauxchess', formSlug: 'adhesion-2025', formType: 'CrowdFunding' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `formSlug` | `string \| number` | Yes | The name of the campaign in web addresses, from forms.list. |
+| `formType` | `CrowdFunding \| Membership \| Event \| Donation \| PaymentForm \| Checkout \| Shop` | Yes | The type of the campaign. |
+| `from` | `string` | No | Only from this moment on. |
+| `to` | `string` | No | Only before this moment. |
+| `userSearchKey` | `string` | No | First name, last name or email address of the person or payer. |
+| `pageIndex` | `number` | No | Page number, from 1. |
+| `pageSize` | `number` | No | Records per page. Default: 20. |
+| `continuationToken` | `string` | No | pagination.continuationToken of the page before. |
+| `states` | `(Pending \| Authorized \| Refused \| Unknown \| Registered \| Error \| Refunded \| Refunding \| Waiting \| Canceled \| Contested \| WaitingBankValidation \| WaitingBankWithdraw \| Abandoned \| WaitingAuthentication \| AuthorizedPreprod \| Corrected \| Deleted \| Inconsistent \| NoDonation \| Init)[]` | No | Filter results by states of payments Available values: Pending: A payment scheduled at a later date, not yet processed. Authorized: The payment has been authorized, validated, processed. Refused: The payment has been refused by the bank. Unknown. Registered: Represents a payment made offline. Probably for an item of type Refunded: The payment has been refunded. Refunding: The payment is being refunded. |
+| `sortOrder` | `Asc \| Desc` | No | Order of the list. Default: Desc. |
+| `sortField` | `Date \| UpdateDate \| CreationDate` | No | What to sort by. Default: Date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  order?: {
+    id?: string | number | null,
+    date?: string | number | null,
+    formSlug?: string | number | null,
+    formType?: string | number | null,
+    organizationName?: string | number | null,
+    organizationSlug?: string | number | null,
+    organizationType?: string | number | null,
+    organizationIsUnderColucheLaw?: boolean | number | string | null,
+    checkoutIntentId?: string | number | null,
+    meta?: {
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      authorEmail?: string | number | null,
+      expiresAt?: string | number | null
+    } | null
+  } | null,
+  payer?: {
+    email?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    zipCode?: string | number | null,
+    country?: string | number | null,
+    company?: string | number | null,
+    dateOfBirth?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null
+  } | null,
+  items?: {
+    shareAmount?: number | string | null,
+    shareItemAmount?: number | string | null,
+    shareOptionsAmount?: number | string | null,
+    activityLabel?: string | number | null,
+    activityId?: string | number | null,
+    id?: string | number | null,
+    amount?: number | string | null,
+    type?: string | number | null,
+    initialAmount?: number | string | null,
+    state?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  displayData?: {
+    formDisplayType?: string | number | null,
+    isTapToPay?: boolean | number | string | null
+  } | null,
+  cashOutDate?: string | number | null,
+  idCashOut?: string | number | null,
+  cashOutState?: string | number | null,
+  paymentReceiptUrl?: string | number | null,
+  fiscalReceiptUrl?: string | number | null,
+  id?: string | number | null,
+  amount?: number | string | null,
+  amountTip?: number | string | null,
+  amountInsurance?: number | string | null,
+  date?: string | number | null,
+  paymentMeans?: string | number | null,
+  installmentNumber?: number | string | null,
+  state?: string | number | null,
+  type?: string | number | null,
+  meta?: {
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    authorEmail?: string | number | null,
+    expiresAt?: string | number | null
+  } | null,
+  paymentOffLineMean?: string | number | null,
+  refundOperations?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    amountTip?: number | string | null,
+    amountInsurance?: number | string | null,
+    status?: string | number | null,
+    meta?: {
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      authorEmail?: string | number | null,
+      expiresAt?: string | number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalCount?: number | string | null,
+  pageIndex?: number | string | null,
+  totalPages?: number | string | null,
+  continuationToken?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByOrganization
+
+`payments.listByOrganization`
+
+List the payments to an association.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.payments.listByOrganization({ organizationSlug: 'bordeauxchess' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `from` | `string` | No | Only from this moment on. |
+| `to` | `string` | No | Only before this moment. |
+| `userSearchKey` | `string` | No | First name, last name or email address of the person or payer. |
+| `pageIndex` | `number` | No | Page number, from 1. |
+| `pageSize` | `number` | No | Records per page. Default: 20. |
+| `continuationToken` | `string` | No | pagination.continuationToken of the page before. |
+| `states` | `(Pending \| Authorized \| Refused \| Unknown \| Registered \| Error \| Refunded \| Refunding \| Waiting \| Canceled \| Contested \| WaitingBankValidation \| WaitingBankWithdraw \| Abandoned \| WaitingAuthentication \| AuthorizedPreprod \| Corrected \| Deleted \| Inconsistent \| NoDonation \| Init)[]` | No | The payment states Available values: Pending: A payment scheduled at a later date, not yet processed. Authorized: The payment has been authorized, validated, processed. Refused: The payment has been refused by the bank. Unknown. Registered: Represents a payment made offline. Probably for an item of type Refunded: The payment has been refunded. Refunding: The payment is being refunded. |
+| `sortOrder` | `Asc \| Desc` | No | Order of the list. Default: Desc. |
+| `sortField` | `Date \| UpdateDate \| CreationDate` | No | What to sort by. Default: Date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  order?: {
+    id?: string | number | null,
+    date?: string | number | null,
+    formSlug?: string | number | null,
+    formType?: string | number | null,
+    organizationName?: string | number | null,
+    organizationSlug?: string | number | null,
+    organizationType?: string | number | null,
+    organizationIsUnderColucheLaw?: boolean | number | string | null,
+    checkoutIntentId?: string | number | null,
+    meta?: {
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      authorEmail?: string | number | null,
+      expiresAt?: string | number | null
+    } | null
+  } | null,
+  payer?: {
+    email?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    zipCode?: string | number | null,
+    country?: string | number | null,
+    company?: string | number | null,
+    dateOfBirth?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null
+  } | null,
+  items?: {
+    shareAmount?: number | string | null,
+    shareItemAmount?: number | string | null,
+    shareOptionsAmount?: number | string | null,
+    activityLabel?: string | number | null,
+    activityId?: string | number | null,
+    id?: string | number | null,
+    amount?: number | string | null,
+    type?: string | number | null,
+    initialAmount?: number | string | null,
+    state?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  displayData?: {
+    formDisplayType?: string | number | null,
+    isTapToPay?: boolean | number | string | null
+  } | null,
+  cashOutDate?: string | number | null,
+  idCashOut?: string | number | null,
+  cashOutState?: string | number | null,
+  paymentReceiptUrl?: string | number | null,
+  fiscalReceiptUrl?: string | number | null,
+  id?: string | number | null,
+  amount?: number | string | null,
+  amountTip?: number | string | null,
+  amountInsurance?: number | string | null,
+  date?: string | number | null,
+  paymentMeans?: string | number | null,
+  installmentNumber?: number | string | null,
+  state?: string | number | null,
+  type?: string | number | null,
+  meta?: {
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    authorEmail?: string | number | null,
+    expiresAt?: string | number | null
+  } | null,
+  paymentOffLineMean?: string | number | null,
+  refundOperations?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    amountTip?: number | string | null,
+    amountInsurance?: number | string | null,
+    status?: string | number | null,
+    meta?: {
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      authorEmail?: string | number | null,
+      expiresAt?: string | number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalCount?: number | string | null,
+  pageIndex?: number | string | null,
+  totalPages?: number | string | null,
+  continuationToken?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`payments.refund`
+
+Refund a payment. Without amount the whole payment is refunded. The refund can still fail later: payments.get shows its state. HelloAsso may ask for a confirmation code of the administrator, and then the refund has to be made in HelloAsso itself.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.helloasso.api.payments.refund({
+	paymentId: 15222,
+	cancelOrder: false,
+	sendRefundMail: true,
+	comment: 'Tournoi annulé',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string \| number` | Yes | The payment identifier. |
+| `comment` | `string` | No | The comment about this refund. |
+| `cancelOrder` | `boolean` | Yes | Whether to cancel the payments still to come and the items of the order too. Only with a full refund. |
+| `sendRefundMail` | `boolean` | Yes | Whether HelloAsso emails the payer about the refund. |
+| `amount` | `number` | No | The part to refund, in cents, for a payment that went through Stripe. Leave it out to refund the whole payment. 0 is refused, because HelloAsso reads it as the whole payment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `amount` | `number \| string \| null` | No | — |
+| `cancelOrder` | `boolean \| number \| string \| null` | No | — |
+| `creationDate` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `sendRefundMail` | `boolean \| number \| string \| null` | No | — |
+| `paymentId` | `string \| number \| null` | No | — |
+
+
+
+---
+

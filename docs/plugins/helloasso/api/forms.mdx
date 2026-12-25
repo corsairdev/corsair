@@ -1,0 +1,680 @@
+---
+title: "HelloAsso API: Forms"
+sidebarTitle: "Forms"
+description: "HelloAsso API reference for Forms: 7 `helloasso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HelloAsso API reference](/plugins/helloasso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEvent
+
+`forms.createEvent`
+
+Create an event with its prices. Only the type Event works. The web address is made from the title and cannot change. HelloAsso does not say whether the event is public at once: look at its state in forms.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.helloasso.api.forms.createEvent({
+	organizationSlug: 'bordeauxchess',
+	formType: 'Event',
+	title: 'Tournoi de printemps',
+	startDate: '2027-04-10T09:00:00+02:00',
+	endDate: '2027-04-10T18:00:00+02:00',
+	tierList: [{ label: 'Entrée', price: 500 }],
+	maxEntries: 80,
+	generateTickets: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `formType` | `Event` | Yes | Only Event works. |
+| `tierList` | `object[] \| null` | No | The prices, each with a label and a price in cents. 0 is free. |
+| `banner` | `string \| null` | No | The banner of the form |
+| `description` | `string \| null` | No | The description of form |
+| `endDate` | `string \| null` | No | The datetime of the activity end |
+| `logo` | `string \| null` | No | The logo of the form |
+| `privateTitle` | `string \| null` | No | Private Title : displayed only in the organization back office |
+| `startDate` | `string \| null` | No | The datetime of the activity start |
+| `title` | `string` | Yes | The title. The web address is made from it and cannot change. |
+| `activityTypeId` | `string \| number \| null` | No | From forms.listActivityTypes. |
+| `place` | `object` | No | PlaceModel class |
+| `saleEndDate` | `string \| null` | No | The datetime (Inclusive) at which the sales end. If null the orders will be available until the end of the campaign. |
+| `saleStartDate` | `string \| null` | No | The datetime (Inclusive) at which the users can start placing orders. If null the orders will be available as soon as the campaign is published. |
+| `validityType` | `MovingYear \| Custom \| Illimited` | No | Enum which represents the membership validity type |
+| `acceptOpenDonation` | `boolean` | No | Whether the user will be allowed to make a single open donation with an order. The amount of the donation is open, but 3 presets can be set in OpenDonationPresetAmount |
+| `acceptOpenMonthlyDonation` | `boolean` | No | Whether the user will be allowed to make a monthly open donation for donation forms |
+| `allowComment` | `boolean` | No | allowComment |
+| `amountVisible` | `boolean` | No | amountVisible |
+| `color` | `string \| null` | No | The color of the form |
+| `widgetButtonText` | `string \| null` | No | The text displayed in the widget button |
+| `contact` | `object` | No | Contact class |
+| `displayContributorName` | `boolean` | No | Display contributor name for fundraiser and donation forms. |
+| `displayParticipantsCount` | `boolean` | No | Indicates that the members count must be displayed on the form. |
+| `displayRemainingEntries` | `boolean` | No | Indicates that the remaining entries must be displayed on the form. |
+| `financialGoal` | `number \| null` | No | The amount to raise, in cents. null means no goal. |
+| `generateMembershipCards` | `boolean` | No | Whether HelloAsso emails membership cards to members. |
+| `generateTickets` | `boolean` | No | Whether HelloAsso emails tickets to participants. |
+| `invertDescriptions` | `boolean` | No | Allows you to add the long description above the store catalog. |
+| `labelConditionsAndTermsFile` | `string \| null` | No | Label conditions and terms file |
+| `longDescription` | `string \| null` | No | The long description of the form (rich Html) |
+| `openDonationPresetAmounts` | `number[] \| null` | No | The preset amounts to be shown to the user. Maximum 3 amounts. |
+| `personalizedMessage` | `string \| null` | No | Personalized message for participants |
+| `projectBeneficiaries` | `string \| null` | No | The project beneficiaries of the form (rich Html) |
+| `projectExpensesDetails` | `string \| null` | No | Details of the project expenses (rich Html) |
+| `projectOwners` | `string \| null` | No | Description of the project owners (rich Html) |
+| `suggestMonthlyDonation` | `boolean` | No | Suggest monthly donation for donation forms. |
+| `displayMonthlyDonationsFirst` | `boolean` | No | The monthly donation option should be displayed or selected by default for donation forms. |
+| `projectTargetCountry` | `string \| null` | No | 3 letter country code |
+| `allowOrganismPayer` | `boolean` | No | Whether users are allowed to contribute to this form through an organism (only for donation and crowdfunding). |
+| `allowIndividualPayer` | `boolean` | No | Whether user are allowed to personally contribute to this form (only for donation and crowdfunding). |
+| `remindAbandonedCart` | `boolean` | No | Whether HelloAsso emails people who leave without paying. |
+| `displayVersion` | `number \| null` | No | The form display version (only for membership and event). |
+| `maxEntries` | `number \| null` | No | How many places there are in all. null means no limit. |
+
+<AccordionGroup>
+<Accordion title="tierList full type">
+
+```text
+{
+  label?: string | null,
+  price?: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="place full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  city?: string | null,
+  zipCode?: string | null,
+  country?: string | null,
+  geoLocation?: {
+    latitude?: number,
+    longitude?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  email?: string | null,
+  phoneNumber?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formSlug` | `string \| number \| null` | No | — |
+| `organizationSlug` | `string \| number \| null` | No | — |
+| `publicUrl` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`forms.get`
+
+Get the public details of a campaign with its prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.forms.get({ organizationSlug: 'bordeauxchess', formType: 'CrowdFunding', formSlug: 'adhesion-2025' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `formType` | `CrowdFunding \| Membership \| Event \| Donation \| PaymentForm \| Checkout \| Shop` | Yes | The type of the campaign. |
+| `formSlug` | `string \| number` | Yes | The name of the campaign in web addresses, from forms.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationLogo` | `string \| number \| null` | No | — |
+| `organizationName` | `string \| number \| null` | No | — |
+| `tiers` | `object[] \| null` | No | — |
+| `activities` | `object[] \| null` | No | — |
+| `activityCategories` | `object[] \| null` | No | — |
+| `activityType` | `string \| number \| null` | No | — |
+| `activityTypeId` | `string \| number \| null` | No | — |
+| `place` | `object \| null` | No | — |
+| `saleEndDate` | `string \| number \| null` | No | — |
+| `saleStartDate` | `string \| number \| null` | No | — |
+| `validityType` | `string \| number \| null` | No | — |
+| `personalizedMessage` | `string \| number \| null` | No | — |
+| `banner` | `object \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `logo` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `privateTitle` | `string \| number \| null` | No | — |
+| `widgetButtonUrl` | `string \| number \| null` | No | — |
+| `widgetFullUrl` | `string \| number \| null` | No | — |
+| `widgetVignetteHorizontalUrl` | `string \| number \| null` | No | — |
+| `widgetVignetteVerticalUrl` | `string \| number \| null` | No | — |
+| `widgetCounterUrl` | `string \| number \| null` | No | — |
+| `formSlug` | `string \| number \| null` | No | — |
+| `formType` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `organizationSlug` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tiers full type">
+
+```text
+{
+  customFields?: {
+    id?: string | number | null,
+    values?: (string | number)[] | null,
+    isRequired?: boolean | number | string | null,
+    type?: string | number | null,
+    label?: string | number | null
+  }[] | null,
+  extraOptions?: {
+    customFields?: {
+      id?: string | number | null,
+      values?: (string | number)[] | null,
+      isRequired?: boolean | number | string | null,
+      type?: string | number | null,
+      label?: string | number | null
+    }[] | null,
+    id?: string | number | null,
+    price?: number | string | null,
+    vatRate?: number | string | null,
+    label?: string | number | null,
+    description?: string | number | null,
+    isRequired?: boolean | number | string | null
+  }[] | null,
+  id?: string | number | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  tierType?: string | number | null,
+  price?: number | string | null,
+  vatRate?: number | string | null,
+  minAmount?: number | string | null,
+  paymentFrequency?: string | number | null,
+  maxPerUser?: number | string | null,
+  meta?: {
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    authorEmail?: string | number | null,
+    expiresAt?: string | number | null
+  } | null,
+  saleStartDate?: string | number | null,
+  saleEndDate?: string | number | null,
+  isEligibleTaxReceipt?: boolean | number | string | null,
+  terms?: {
+    date?: string | number | null,
+    amount?: number | string | null
+  }[] | null,
+  picture?: {
+    id?: string | number | null,
+    fileName?: string | number | null,
+    publicUrl?: string | number | null,
+    state?: string | number | null
+  } | null,
+  isExcludedFromFormPaymentTerms?: boolean | number | string | null,
+  isFavorite?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  categoryId?: string | number | null,
+  tiers?: {
+    customFields?: {
+      id?: string | number | null,
+      values?: (string | number)[] | null,
+      isRequired?: boolean | number | string | null,
+      type?: string | number | null,
+      label?: string | number | null
+    }[] | null,
+    extraOptions?: {
+      customFields?: {
+        id?: string | number | null,
+        values?: (string | number)[] | null,
+        isRequired?: boolean | number | string | null,
+        type?: string | number | null,
+        label?: string | number | null
+      }[] | null,
+      id?: string | number | null,
+      price?: number | string | null,
+      vatRate?: number | string | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      isRequired?: boolean | number | string | null
+    }[] | null,
+    id?: string | number | null,
+    label?: string | number | null,
+    description?: string | number | null,
+    tierType?: string | number | null,
+    price?: number | string | null,
+    vatRate?: number | string | null,
+    minAmount?: number | string | null,
+    paymentFrequency?: string | number | null,
+    maxPerUser?: number | string | null,
+    meta?: {
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      authorEmail?: string | number | null,
+      expiresAt?: string | number | null
+    } | null,
+    saleStartDate?: string | number | null,
+    saleEndDate?: string | number | null,
+    isEligibleTaxReceipt?: boolean | number | string | null,
+    terms?: {
+      date?: string | number | null,
+      amount?: number | string | null
+    }[] | null,
+    picture?: {
+      id?: string | number | null,
+      fileName?: string | number | null,
+      publicUrl?: string | number | null,
+      state?: string | number | null
+    } | null,
+    isExcludedFromFormPaymentTerms?: boolean | number | string | null,
+    isFavorite?: boolean | number | string | null
+  }[] | null,
+  id?: string | number | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  picture?: {
+    id?: string | number | null,
+    fileName?: string | number | null,
+    publicUrl?: string | number | null,
+    state?: string | number | null
+  } | null,
+  state?: string | number | null,
+  validityType?: string | number | null,
+  validityStartDate?: string | number | null,
+  validityEndDate?: string | number | null,
+  maxEntries?: number | string | null,
+  maxEntriesPerCart?: number | string | null,
+  showMaxEntries?: boolean | number | string | null,
+  usePriceGrid?: boolean | number | string | null,
+  isEligibleTaxReceipt?: boolean | number | string | null,
+  allowInstallmentPayment?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activityCategories full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  picture?: {
+    id?: string | number | null,
+    fileName?: string | number | null,
+    publicUrl?: string | number | null,
+    state?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="place full type">
+
+```text
+{
+  address?: string | number | null,
+  name?: string | number | null,
+  city?: string | number | null,
+  zipCode?: string | number | null,
+  country?: string | number | null,
+  geoLocation?: {
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="banner full type">
+
+```text
+{
+  id?: string | number | null,
+  fileName?: string | number | null,
+  publicUrl?: string | number | null,
+  state?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="logo full type">
+
+```text
+{
+  id?: string | number | null,
+  fileName?: string | number | null,
+  publicUrl?: string | number | null,
+  state?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  authorEmail?: string | number | null,
+  expiresAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`forms.getStats`
+
+Get the totals of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.forms.getStats({ organizationSlug: 'bordeauxchess', formSlug: 'adhesion-2025', formType: 'CrowdFunding' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `formSlug` | `string \| number` | Yes | The name of the campaign in web addresses, from forms.list. |
+| `formType` | `CrowdFunding \| Membership \| Event \| Donation \| PaymentForm \| Checkout \| Shop` | Yes | The type of the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalParticipant` | `number \| string \| null` | No | — |
+| `unGroupedTiers` | `object[] \| null` | No | — |
+| `additionalOptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="unGroupedTiers full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  entriesTaken?: number | string | null,
+  maxEntries?: number | string | null,
+  price?: number | string | null,
+  minAmount?: number | string | null,
+  priceCategory?: string | number | null,
+  tierType?: string | number | null,
+  isEnabled?: boolean | number | string | null,
+  activityId?: string | number | null,
+  activityLabel?: string | number | null,
+  categoryId?: string | number | null,
+  categoryLabel?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additionalOptions full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  entriesTaken?: number | string | null,
+  maxEntries?: number | string | null,
+  price?: number | string | null,
+  minAmount?: number | string | null,
+  priceCategory?: string | number | null,
+  tierType?: string | number | null,
+  isEnabled?: boolean | number | string | null,
+  activityId?: string | number | null,
+  activityLabel?: string | number | null,
+  categoryId?: string | number | null,
+  categoryLabel?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`forms.list`
+
+List the campaigns of an association, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.forms.list({ organizationSlug: 'bordeauxchess' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `states` | `(Public \| Private \| Draft \| Deleted \| Disabled)[]` | No | States to filter Available values: Public: The form is publicly visible and findable on search engines Private: The form is visible only with the URL, you cannot find it on search engines Draft: The form is not yet published but visible if you have admin rights Disabled: The form is disabled and can be reenabled by changing state to public or private |
+| `formTypes` | `(CrowdFunding \| Membership \| Event \| Donation \| PaymentForm \| Checkout \| Shop)[]` | No | Types to filter |
+| `pageIndex` | `number` | No | Page number, from 1. |
+| `pageSize` | `number` | No | Records per page. Default: 20. |
+| `continuationToken` | `string` | No | pagination.continuationToken of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  banner?: {
+    id?: string | number | null,
+    fileName?: string | number | null,
+    publicUrl?: string | number | null,
+    state?: string | number | null
+  } | null,
+  currency?: string | number | null,
+  description?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  logo?: {
+    id?: string | number | null,
+    fileName?: string | number | null,
+    publicUrl?: string | number | null,
+    state?: string | number | null
+  } | null,
+  meta?: {
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    authorEmail?: string | number | null,
+    expiresAt?: string | number | null
+  } | null,
+  state?: string | number | null,
+  title?: string | number | null,
+  privateTitle?: string | number | null,
+  widgetButtonUrl?: string | number | null,
+  widgetFullUrl?: string | number | null,
+  widgetVignetteHorizontalUrl?: string | number | null,
+  widgetVignetteVerticalUrl?: string | number | null,
+  widgetCounterUrl?: string | number | null,
+  formSlug?: string | number | null,
+  formType?: string | number | null,
+  url?: string | number | null,
+  organizationSlug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalCount?: number | string | null,
+  pageIndex?: number | string | null,
+  totalPages?: number | string | null,
+  continuationToken?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivityTypes
+
+`forms.listActivityTypes`
+
+List the activity types a type of campaign can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.forms.listActivityTypes({ formType: 'CrowdFunding' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formType` | `CrowdFunding \| Membership \| Event \| Donation \| PaymentForm \| Checkout \| Shop` | Yes | The type of the campaign. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  shortLabel?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTypes
+
+`forms.listTypes`
+
+List which types of campaign an association has.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.forms.listTypes({ organizationSlug: 'bordeauxchess' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `states` | `(Public \| Private \| Draft \| Deleted \| Disabled)[]` | No | List of Form States to filter with. If none specified, it won't filter results. Available values: Public: The form is publicly visible and findable on search engines Private: The form is visible only with the URL, you cannot find it on search engines Draft: The form is not yet published but visible if you have admin rights Disabled: The form is disabled and can be reenabled by changing state to public or private |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## setState
+
+`forms.setState`
+
+Publish, hide or close a campaign: Public is found by search engines, Private works only with its link, Draft and Disabled are closed to payers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.helloasso.api.forms.setState({
+	organizationSlug: 'bordeauxchess',
+	formSlug: 'adhesion-2025',
+	formType: 'CrowdFunding',
+	state: 'Private',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `formSlug` | `string \| number` | Yes | The name of the campaign in web addresses, from forms.list. |
+| `formType` | `CrowdFunding \| Membership \| Event \| Donation \| PaymentForm \| Checkout \| Shop` | Yes | The type of the campaign. |
+| `state` | `Public \| Private \| Draft \| Deleted \| Disabled` | Yes | Public, Private, Draft or Disabled. |
+
+
+
+**Output:** `null`
+
+
+---
+

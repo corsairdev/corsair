@@ -1,0 +1,84 @@
+import { ApiError } from 'corsair/http';
+import { hidden, refuseHidden } from './address';
+import { routes } from './endpoints/routes';
+import type { Credentials } from './signin';
+import { forget, server, tokenFor } from './signin';
+import type { Problem, Route, Target } from './transport';
+import { run } from './transport';
+
+// Arguments and replies differ per operation; both are checked by its schemas.
+type Loose = Record<string, unknown>;
+type Id = keyof typeof routes;
+type Account = { token: string } | Credentials;
+
+// The body of a refusal can be anything. Its message can hold customer data, so only the code goes on.
+function problem(status: number, body: unknown, id: string): Problem {
+	const { errors } = Object(body);
+	const { code } = Object(Array.isArray(errors) ? errors[0] : undefined);
+	if (/MFA/.test(String(code)))
+		return {
+			code,
+			text: 'HelloAsso wants a confirmation code of the administrator, so make this refund in HelloAsso',
+		};
+	if (status !== 403) return { code };
+	return {
+		code,
+		text: id.startsWith('partner.')
+			? 'only the key of a HelloAsso partner may do this'
+			: 'this key lacks the right for this, or does not manage this association',
+	};
+}
+
+/** Whoever has one of these can open the document, or enter with the ticket. */
+const LINKS = [
+	'ticketUrl',
+	'membershipCardUrl',
+	'paymentReceiptUrl',
+	'fiscalReceiptUrl',
+	'qrCode',
+];
+
+/** Leaves out keys, and links that work without a sign-in. */
+// Replies have passed no schema yet, so anything can come in.
+function masked(id: Id, reply: unknown) {
+	const links = id !== 'orders.getLinks';
+	// The signing key is shown once, by the call that sets the address.
+	const key = id.startsWith('partner.set');
+	return JSON.parse(JSON.stringify(reply), function (name, value) {
+		if (name === 'secret' || (name === 'signatureKey' && !key))
+			return undefined;
+		if (links && LINKS.includes(name) && value) return '[set]';
+		if (name === 'urlNotificationList' && Array.isArray(value))
+			return value.map((row) => ({ ...row, url: hidden(row?.url) }));
+		return value;
+	});
+}
+
+/** Sends one operation with the key of an association or partner, or with the token of an OAuth sign-in. */
+export async function request(resolved: string, id: Id, args: Loose) {
+	const account: Account = JSON.parse(resolved);
+	if (id.startsWith('partner.set')) refuseHidden(args.url);
+	const route: Route = routes[id];
+	const once = async (token: string, environment?: string) => {
+		const { api, documents } = server(environment);
+		const target: Target = {
+			base: route.documents ? documents : `${api}/v5`,
+			headers: { Authorization: `Bearer ${token}` },
+			secrets: [token],
+		};
+		const reply = await run(id, route, target, args, problem);
+		return route.reply === 'file' ? reply : masked(id, reply);
+	};
+	if ('token' in account) return once(account.token);
+	const token = await tokenFor(id, account);
+	try {
+		return await once(token, account.environment);
+	} catch (error) {
+		if (!(error instanceof ApiError) || error.status !== 401) throw error;
+		// A refused token ran nothing, so the call goes out once more with a new one.
+		forget(account, token);
+		return once(await tokenFor(id, account), account.environment);
+	}
+}
+
+export const send = request;

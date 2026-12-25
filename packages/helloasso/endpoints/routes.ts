@@ -1,0 +1,366 @@
+import type { Route } from '../transport';
+
+// https://dev.helloasso.com/
+export const routes = {
+	'files.getAnswer': {
+		method: 'GET',
+		path: '/customFieldsAnswer/{id}',
+		reply: 'file',
+		accept: '*/*',
+		documents: true,
+		riskLevel: 'read',
+		description:
+			'Get the file someone uploaded as an answer on a form. The id is in the custom fields of an item.',
+	},
+	'partner.setOrganizationNotifications': {
+		method: 'PUT',
+		path: '/partners/me/api-notifications/organizations/{organizationSlug}',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Send the notifications of one association to an address. It replaces the one that is set for that type. The reply has the signing key.',
+	},
+	'partner.deleteOrganizationNotifications': {
+		method: 'DELETE',
+		path: '/partners/me/api-notifications/organizations/{organizationSlug}',
+		query: ['notificationType'],
+		empty: true,
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Stop sending notifications of one association to its address.',
+	},
+	'partner.setNotifications': {
+		method: 'PUT',
+		path: '/partners/me/api-notifications',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Send the notifications of all linked associations to an address. It replaces the one that is set for that type. The reply has the signing key.',
+	},
+	'partner.deleteNotifications': {
+		method: 'DELETE',
+		path: '/partners/me/api-notifications',
+		query: ['notificationType'],
+		empty: true,
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Stop sending notifications of all linked associations to the partner address.',
+	},
+	'items.get': {
+		method: 'GET',
+		path: '/items/{itemId}',
+		query: ['withDetails'],
+		riskLevel: 'read',
+		description: 'Get one sold item.',
+	},
+	'orders.get': {
+		method: 'GET',
+		path: '/orders/{orderId}',
+		query: ['withFormData', 'checkPaymentsRefundEligibility'],
+		riskLevel: 'read',
+		description: 'Get one order with its items, payer and payments.',
+	},
+	'orders.getLinks': {
+		method: 'GET',
+		path: '/orders/{orderId}',
+		query: ['withFormData', 'checkPaymentsRefundEligibility'],
+		riskLevel: 'destructive',
+		description:
+			'Get an order with the links and QR codes of its tickets, membership cards and receipts. Whoever has one can open it, or enter with it, so give them only to the payer or the person on the ticket.',
+	},
+	'payouts.get': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/cash-out/{cashOutId}/export',
+		riskLevel: 'read',
+		description:
+			'List the payments in one payout to the bank account of an association. payments.get gives the payout id as idCashOut.',
+	},
+	'checkouts.get': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/checkout-intents/{checkoutIntentId}',
+		query: ['withFailedRefundOperation'],
+		riskLevel: 'read',
+		description:
+			'Get a payment page, with its order once the payment is authorized.',
+	},
+	'items.listByForm': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/forms/{formType}/{formSlug}/items',
+		query: [
+			'from',
+			'to',
+			'userSearchKey',
+			'pageIndex',
+			'pageSize',
+			'continuationToken',
+			'tierTypes',
+			'itemStates',
+			'tierName',
+			'withDetails',
+			'sortOrder',
+			'sortField',
+		],
+		riskLevel: 'read',
+		description:
+			'List what was sold in a campaign, with the person each item is for.',
+	},
+	'orders.listByForm': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/forms/{formType}/{formSlug}/orders',
+		query: [
+			'from',
+			'to',
+			'userSearchKey',
+			'pageIndex',
+			'pageSize',
+			'continuationToken',
+			'withDetails',
+			'sortOrder',
+		],
+		riskLevel: 'read',
+		description: 'List the orders of a campaign.',
+	},
+	'payments.listByForm': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/forms/{formType}/{formSlug}/payments',
+		query: [
+			'from',
+			'to',
+			'userSearchKey',
+			'pageIndex',
+			'pageSize',
+			'continuationToken',
+			'states',
+			'sortOrder',
+			'sortField',
+		],
+		riskLevel: 'read',
+		description: 'List the payments of a campaign.',
+	},
+	'forms.get': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/forms/{formType}/{formSlug}/public',
+		riskLevel: 'read',
+		description: 'Get the public details of a campaign with its prices.',
+	},
+	'forms.getStats': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/forms/{formType}/{formSlug}/stats',
+		riskLevel: 'read',
+		description: 'Get the totals of a campaign.',
+	},
+	'forms.list': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/forms',
+		query: [
+			'states',
+			'formTypes',
+			'pageIndex',
+			'pageSize',
+			'continuationToken',
+		],
+		riskLevel: 'read',
+		description: 'List the campaigns of an association, newest first.',
+	},
+	'forms.listTypes': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/formTypes',
+		query: ['states'],
+		riskLevel: 'read',
+		description: 'List which types of campaign an association has.',
+	},
+	'items.listByOrganization': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/items',
+		query: [
+			'from',
+			'to',
+			'userSearchKey',
+			'pageIndex',
+			'pageSize',
+			'continuationToken',
+			'tierTypes',
+			'itemStates',
+			'tierName',
+			'withDetails',
+			'sortOrder',
+			'sortField',
+		],
+		riskLevel: 'read',
+		description:
+			'List what an association sold: tickets, memberships, donations and shop items, with the person each is for.',
+	},
+	'orders.listByOrganization': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/orders',
+		query: [
+			'from',
+			'to',
+			'userSearchKey',
+			'pageIndex',
+			'pageSize',
+			'continuationToken',
+			'formTypes',
+			'withDetails',
+			'sortOrder',
+		],
+		riskLevel: 'read',
+		description: 'List the orders of an association.',
+	},
+	'payments.listByOrganization': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}/payments',
+		query: [
+			'from',
+			'to',
+			'userSearchKey',
+			'pageIndex',
+			'pageSize',
+			'continuationToken',
+			'states',
+			'sortOrder',
+			'sortField',
+		],
+		riskLevel: 'read',
+		description: 'List the payments to an association.',
+	},
+	'organizations.get': {
+		method: 'GET',
+		path: '/organizations/{organizationSlug}',
+		riskLevel: 'read',
+		description: 'Get the public details of an association.',
+	},
+	'partner.listOrganizations': {
+		method: 'GET',
+		path: '/partners/me/organizations',
+		query: ['pageSize', 'continuationToken'],
+		riskLevel: 'read',
+		description:
+			'List the associations linked to this partner. The totals are always -1.',
+	},
+	'partner.get': {
+		method: 'GET',
+		path: '/partners/me',
+		riskLevel: 'read',
+		description:
+			'Get the partner account of this key, with its rights. Of its notification addresses only the server is shown.',
+	},
+	'payments.get': {
+		method: 'GET',
+		path: '/payments/{paymentId}',
+		query: ['withFailedRefundOperation'],
+		riskLevel: 'read',
+		description: 'Get one payment.',
+	},
+	'tags.get': {
+		method: 'GET',
+		path: '/tags/{tagName}',
+		query: ['withCount', 'withAmount'],
+		riskLevel: 'read',
+		description:
+			'Get one internal tag, with how often it is used and what its campaigns collected when asked.',
+	},
+	'organizations.listMine': {
+		method: 'GET',
+		path: '/users/me/organizations',
+		riskLevel: 'read',
+		description:
+			'List the associations this connection may manage, with the organizationSlug other operations take.',
+	},
+	'organizations.listLegalStatuses': {
+		method: 'GET',
+		path: '/values/company-legal-status',
+		riskLevel: 'read',
+		description: 'List the legal forms an association can have.',
+	},
+	'forms.listActivityTypes': {
+		method: 'GET',
+		path: '/values/form/{formType}/types',
+		riskLevel: 'read',
+		description: 'List the activity types a type of campaign can have.',
+	},
+	'organizations.listCategories': {
+		method: 'GET',
+		path: '/values/organization/categories',
+		riskLevel: 'read',
+		description: 'List the official categories of associations.',
+	},
+	'tags.list': {
+		method: 'GET',
+		path: '/values/tags',
+		riskLevel: 'read',
+		description: 'List the public tags.',
+	},
+	'directory.searchForms': {
+		method: 'POST',
+		path: '/directory/forms',
+		query: ['pageSize', 'continuationToken'],
+		body: 'json',
+		riskLevel: 'read',
+		description:
+			'Search the public campaigns of all associations by name, place, type, date or tag. The key needs the directory right from HelloAsso.',
+	},
+	'directory.searchOrganizations': {
+		method: 'POST',
+		path: '/directory/organizations',
+		query: ['pageSize', 'continuationToken'],
+		body: 'json',
+		riskLevel: 'read',
+		description:
+			'Search all associations in the public directory by name, place, category or tag. The key needs the directory right from HelloAsso.',
+	},
+	'orders.cancelFuturePayments': {
+		method: 'POST',
+		path: '/orders/{orderId}/cancel',
+		empty: true,
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Cancel the payments of an order that are still to come. Nothing is refunded.',
+	},
+	'checkouts.create': {
+		method: 'POST',
+		path: '/organizations/{organizationSlug}/checkout-intents',
+		body: 'json',
+		riskLevel: 'write',
+		description:
+			'Make a payment page for an amount and get its redirectUrl. Nobody is charged until the payer pays there. A payment counts only once checkouts.get shows its order.',
+	},
+	'forms.createEvent': {
+		method: 'POST',
+		path: '/organizations/{organizationSlug}/forms/{formType}/action/quick-create',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Create an event with its prices. Only the type Event works. The web address is made from the title and cannot change. HelloAsso does not say whether the event is public at once: look at its state in forms.list.',
+	},
+	'payments.refund': {
+		method: 'POST',
+		path: '/payments/{paymentId}/refund',
+		query: ['comment', 'cancelOrder', 'sendRefundMail', 'amount'],
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Refund a payment. Without amount the whole payment is refunded. The refund can still fail later: payments.get shows its state. HelloAsso may ask for a confirmation code of the administrator, and then the refund has to be made in HelloAsso itself.',
+	},
+	'forms.setState': {
+		method: 'PUT',
+		path: '/organizations/{organizationSlug}/forms/{formType}/{formSlug}/state',
+		body: 'json',
+		empty: true,
+		riskLevel: 'destructive',
+		description:
+			'Publish, hide or close a campaign: Public is found by search engines, Private works only with its link, Draft and Disabled are closed to payers.',
+	},
+	'partner.setDomain': {
+		method: 'PUT',
+		path: '/partners/me/api-clients',
+		body: 'json',
+		empty: true,
+		riskLevel: 'destructive',
+		description:
+			'Set the domain sign-ins may return to. Sign-ins that return to another domain stop working.',
+	},
+} as const satisfies Record<string, Route>;

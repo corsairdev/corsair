@@ -1,0 +1,190 @@
+---
+title: "HelloAsso plugin"
+sidebarTitle: "Overview"
+description: "Use HelloAsso, the free payment platform of French associations: campaigns (events, memberships, donations, shops), orders, tickets, payments, refunds, payouts, checkouts and the public directory."
+---
+
+Use **HelloAsso** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In HelloAsso, an administrator of the association opens Mon compte &gt; Intégrations et API. The page shows the client ID and the client secret of the association. For the test environment helloasso-sandbox.com, use the keys made there and set Environment to sandbox.
+
+Start with organizations.listMine for the organizationSlug, then forms.list. A form is a campaign, named by its formType and formSlug. Forms hold orders, orders hold items (tickets, memberships, donations) and payments.
+
+Amounts are in cents: 1500 is 15 euros. Times without an offset are French time.
+
+Lists return 20 records, or more with pageSize. Pass pagination.continuationToken back as continuationToken, and stop when data is empty: a token comes even on the last page.
+
+Tickets, membership cards and receipts open without a sign-in, so reads hide their links and codes. orders.getLinks gives them.
+
+HelloAsso signs notifications only for partners, so events need an OAuth sign-in. Events carry ids: read the order or payment for the rest.
+
+[HelloAsso API reference](https://dev.helloasso.com/)
+
+**What you get:**
+
+- 38 typed API operations
+- 5 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/helloasso better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/helloasso better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/helloasso better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/helloasso better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { helloasso } from '@corsair-dev/helloasso';
+
+export const corsair = createCorsair({
+	plugins: [
+		helloasso({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the HelloAsso credentials for the selected tenant and account. Supply `api_key` or `client_id`, `client_secret`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+helloasso({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair partner key and a Hub provider for helloasso. Until both are enabled, use the client ID and client secret of the association.
+
+```ts
+helloasso({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+OAuth is for partners of HelloAsso, whose app serves many associations. Ask HelloAsso for a partner key (https://dev.helloasso.com/docs/page-partenariat), register the domain of your redirect address for it, and save its client ID and client secret. One association can use its own key instead.
+
+```ts
+helloasso({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'helloasso',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the orders of a month**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.helloasso.api.orders.listByOrganization({ organizationSlug: 'bordeauxchess', from: '2027-06-01T00:00:00+02:00', to: '2027-07-01T00:00:00+02:00' });
+```
+
+
+**Make a payment page for a membership fee**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.helloasso.api.checkouts.create({
+	organizationSlug: 'bordeauxchess',
+	totalAmount: 1500,
+	initialAmount: 1500,
+	itemName: 'Adhésion 2027',
+	backUrl: 'https://example.org/retour',
+	errorUrl: 'https://example.org/erreur',
+	returnUrl: 'https://example.org/merci',
+	containsDonation: false,
+});
+```
+
+
+See the full list on the [API](/plugins/helloasso/api) page.
+
+## Webhooks
+
+This plugin registers **5** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/helloasso/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/helloasso/api">
+    Every `helloasso.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/helloasso/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

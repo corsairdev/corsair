@@ -1,0 +1,811 @@
+---
+title: "HelloAsso API: Orders"
+sidebarTitle: "Orders"
+description: "HelloAsso API reference for Orders: 5 `helloasso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HelloAsso API reference](/plugins/helloasso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelFuturePayments
+
+`orders.cancelFuturePayments`
+
+Cancel the payments of an order that are still to come. Nothing is refunded.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.helloasso.api.orders.cancelFuturePayments({ orderId: 20499 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | The order identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`orders.get`
+
+Get one order with its items, payer and payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.orders.get({ orderId: 20499 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | The order ID |
+| `withFormData` | `boolean` | No | Set to true to include form data in the response |
+| `checkPaymentsRefundEligibility` | `boolean` | No | Set to true to check if payments are eligible to refund or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payer` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `amount` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `date` | `string \| number \| null` | No | — |
+| `formSlug` | `string \| number \| null` | No | — |
+| `formType` | `string \| number \| null` | No | — |
+| `organizationName` | `string \| number \| null` | No | — |
+| `organizationSlug` | `string \| number \| null` | No | — |
+| `organizationType` | `string \| number \| null` | No | — |
+| `organizationIsUnderColucheLaw` | `boolean \| number \| string \| null` | No | — |
+| `checkoutIntentId` | `string \| number \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payer full type">
+
+```text
+{
+  email?: string | number | null,
+  address?: string | number | null,
+  city?: string | number | null,
+  zipCode?: string | number | null,
+  country?: string | number | null,
+  company?: string | number | null,
+  dateOfBirth?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  payments?: {
+    id?: string | number | null,
+    shareAmount?: number | string | null
+  }[] | null,
+  name?: string | number | null,
+  user?: {
+    firstName?: string | number | null,
+    lastName?: string | number | null
+  } | null,
+  priceCategory?: string | number | null,
+  minAmount?: number | string | null,
+  discount?: {
+    code?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  customFields?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    answer?: string | number | null
+  }[] | null,
+  options?: {
+    name?: string | number | null,
+    amount?: number | string | null,
+    priceCategory?: string | number | null,
+    isRequired?: boolean | number | string | null,
+    customFields?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      type?: string | number | null,
+      answer?: string | number | null
+    }[] | null,
+    optionId?: string | number | null
+  }[] | null,
+  ticketUrl?: string | number | null,
+  qrCode?: string | number | null,
+  membershipCardUrl?: string | number | null,
+  isScanned?: boolean | number | string | null,
+  ticketValidationDate?: string | number | null,
+  dayOfLevy?: number | string | null,
+  tierDescription?: string | number | null,
+  activityLabel?: string | number | null,
+  activityId?: string | number | null,
+  activityCategoryLabel?: string | number | null,
+  activityCategoryId?: string | number | null,
+  tierId?: string | number | null,
+  comment?: string | number | null,
+  id?: string | number | null,
+  amount?: number | string | null,
+  type?: string | number | null,
+  initialAmount?: number | string | null,
+  state?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  items?: {
+    id?: string | number | null,
+    shareAmount?: number | string | null,
+    shareItemAmount?: number | string | null,
+    shareOptionsAmount?: number | string | null
+  }[] | null,
+  isRefundable?: boolean | number | string | null,
+  cashOutDate?: string | number | null,
+  idCashOut?: string | number | null,
+  cashOutState?: string | number | null,
+  paymentReceiptUrl?: string | number | null,
+  fiscalReceiptUrl?: string | number | null,
+  id?: string | number | null,
+  amount?: number | string | null,
+  amountTip?: number | string | null,
+  amountInsurance?: number | string | null,
+  date?: string | number | null,
+  paymentMeans?: string | number | null,
+  installmentNumber?: number | string | null,
+  state?: string | number | null,
+  type?: string | number | null,
+  meta?: {
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    authorEmail?: string | number | null,
+    expiresAt?: string | number | null
+  } | null,
+  paymentOffLineMean?: string | number | null,
+  refundOperations?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    amountTip?: number | string | null,
+    amountInsurance?: number | string | null,
+    status?: string | number | null,
+    meta?: {
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      authorEmail?: string | number | null,
+      expiresAt?: string | number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  total?: number | string | null,
+  vat?: number | string | null,
+  discount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  authorEmail?: string | number | null,
+  expiresAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinks
+
+`orders.getLinks`
+
+Get an order with the links and QR codes of its tickets, membership cards and receipts. Whoever has one can open it, or enter with it, so give them only to the payer or the person on the ticket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.helloasso.api.orders.getLinks({ orderId: 20499 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | The order ID |
+| `withFormData` | `boolean` | No | Set to true to include form data in the response |
+| `checkPaymentsRefundEligibility` | `boolean` | No | Set to true to check if payments are eligible to refund or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payer` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `amount` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `date` | `string \| number \| null` | No | — |
+| `formSlug` | `string \| number \| null` | No | — |
+| `formType` | `string \| number \| null` | No | — |
+| `organizationName` | `string \| number \| null` | No | — |
+| `organizationSlug` | `string \| number \| null` | No | — |
+| `organizationType` | `string \| number \| null` | No | — |
+| `organizationIsUnderColucheLaw` | `boolean \| number \| string \| null` | No | — |
+| `checkoutIntentId` | `string \| number \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payer full type">
+
+```text
+{
+  email?: string | number | null,
+  address?: string | number | null,
+  city?: string | number | null,
+  zipCode?: string | number | null,
+  country?: string | number | null,
+  company?: string | number | null,
+  dateOfBirth?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  payments?: {
+    id?: string | number | null,
+    shareAmount?: number | string | null
+  }[] | null,
+  name?: string | number | null,
+  user?: {
+    firstName?: string | number | null,
+    lastName?: string | number | null
+  } | null,
+  priceCategory?: string | number | null,
+  minAmount?: number | string | null,
+  discount?: {
+    code?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  customFields?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    answer?: string | number | null
+  }[] | null,
+  options?: {
+    name?: string | number | null,
+    amount?: number | string | null,
+    priceCategory?: string | number | null,
+    isRequired?: boolean | number | string | null,
+    customFields?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      type?: string | number | null,
+      answer?: string | number | null
+    }[] | null,
+    optionId?: string | number | null
+  }[] | null,
+  ticketUrl?: string | number | null,
+  qrCode?: string | number | null,
+  membershipCardUrl?: string | number | null,
+  isScanned?: boolean | number | string | null,
+  ticketValidationDate?: string | number | null,
+  dayOfLevy?: number | string | null,
+  tierDescription?: string | number | null,
+  activityLabel?: string | number | null,
+  activityId?: string | number | null,
+  activityCategoryLabel?: string | number | null,
+  activityCategoryId?: string | number | null,
+  tierId?: string | number | null,
+  comment?: string | number | null,
+  id?: string | number | null,
+  amount?: number | string | null,
+  type?: string | number | null,
+  initialAmount?: number | string | null,
+  state?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  items?: {
+    id?: string | number | null,
+    shareAmount?: number | string | null,
+    shareItemAmount?: number | string | null,
+    shareOptionsAmount?: number | string | null
+  }[] | null,
+  isRefundable?: boolean | number | string | null,
+  cashOutDate?: string | number | null,
+  idCashOut?: string | number | null,
+  cashOutState?: string | number | null,
+  paymentReceiptUrl?: string | number | null,
+  fiscalReceiptUrl?: string | number | null,
+  id?: string | number | null,
+  amount?: number | string | null,
+  amountTip?: number | string | null,
+  amountInsurance?: number | string | null,
+  date?: string | number | null,
+  paymentMeans?: string | number | null,
+  installmentNumber?: number | string | null,
+  state?: string | number | null,
+  type?: string | number | null,
+  meta?: {
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    authorEmail?: string | number | null,
+    expiresAt?: string | number | null
+  } | null,
+  paymentOffLineMean?: string | number | null,
+  refundOperations?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    amountTip?: number | string | null,
+    amountInsurance?: number | string | null,
+    status?: string | number | null,
+    meta?: {
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      authorEmail?: string | number | null,
+      expiresAt?: string | number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  total?: number | string | null,
+  vat?: number | string | null,
+  discount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  authorEmail?: string | number | null,
+  expiresAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByForm
+
+`orders.listByForm`
+
+List the orders of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.orders.listByForm({ organizationSlug: 'bordeauxchess', formSlug: 'adhesion-2025', formType: 'CrowdFunding' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `formSlug` | `string \| number` | Yes | The name of the campaign in web addresses, from forms.list. |
+| `formType` | `CrowdFunding \| Membership \| Event \| Donation \| PaymentForm \| Checkout \| Shop` | Yes | The type of the campaign. |
+| `from` | `string` | No | Only from this moment on. |
+| `to` | `string` | No | Only before this moment. |
+| `userSearchKey` | `string` | No | First name, last name or email address of the person or payer. |
+| `pageIndex` | `number` | No | Page number, from 1. |
+| `pageSize` | `number` | No | Records per page. Default: 20. |
+| `continuationToken` | `string` | No | pagination.continuationToken of the page before. |
+| `withDetails` | `boolean` | No | Whether to return the custom fields and options. |
+| `sortOrder` | `Asc \| Desc` | No | Order of the list. Default: Desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payer?: {
+    email?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    zipCode?: string | number | null,
+    country?: string | number | null,
+    company?: string | number | null,
+    dateOfBirth?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null
+  } | null,
+  items?: {
+    payments?: {
+      id?: string | number | null,
+      shareAmount?: number | string | null
+    }[] | null,
+    name?: string | number | null,
+    user?: {
+      firstName?: string | number | null,
+      lastName?: string | number | null
+    } | null,
+    priceCategory?: string | number | null,
+    minAmount?: number | string | null,
+    discount?: {
+      code?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    customFields?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      type?: string | number | null,
+      answer?: string | number | null
+    }[] | null,
+    options?: {
+      name?: string | number | null,
+      amount?: number | string | null,
+      priceCategory?: string | number | null,
+      isRequired?: boolean | number | string | null,
+      customFields?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        type?: string | number | null,
+        answer?: string | number | null
+      }[] | null,
+      optionId?: string | number | null
+    }[] | null,
+    ticketUrl?: string | number | null,
+    qrCode?: string | number | null,
+    membershipCardUrl?: string | number | null,
+    isScanned?: boolean | number | string | null,
+    ticketValidationDate?: string | number | null,
+    dayOfLevy?: number | string | null,
+    tierDescription?: string | number | null,
+    activityLabel?: string | number | null,
+    activityId?: string | number | null,
+    activityCategoryLabel?: string | number | null,
+    activityCategoryId?: string | number | null,
+    tierId?: string | number | null,
+    comment?: string | number | null,
+    id?: string | number | null,
+    amount?: number | string | null,
+    type?: string | number | null,
+    initialAmount?: number | string | null,
+    state?: string | number | null
+  }[] | null,
+  payments?: {
+    items?: {
+      id?: string | number | null,
+      shareAmount?: number | string | null,
+      shareItemAmount?: number | string | null,
+      shareOptionsAmount?: number | string | null
+    }[] | null,
+    isRefundable?: boolean | number | string | null,
+    cashOutDate?: string | number | null,
+    idCashOut?: string | number | null,
+    cashOutState?: string | number | null,
+    paymentReceiptUrl?: string | number | null,
+    fiscalReceiptUrl?: string | number | null,
+    id?: string | number | null,
+    amount?: number | string | null,
+    amountTip?: number | string | null,
+    amountInsurance?: number | string | null,
+    date?: string | number | null,
+    paymentMeans?: string | number | null,
+    installmentNumber?: number | string | null,
+    state?: string | number | null,
+    type?: string | number | null,
+    meta?: {
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      authorEmail?: string | number | null,
+      expiresAt?: string | number | null
+    } | null,
+    paymentOffLineMean?: string | number | null,
+    refundOperations?: {
+      id?: string | number | null,
+      amount?: number | string | null,
+      amountTip?: number | string | null,
+      amountInsurance?: number | string | null,
+      status?: string | number | null,
+      meta?: {
+        createdAt?: string | number | null,
+        updatedAt?: string | number | null,
+        authorEmail?: string | number | null,
+        expiresAt?: string | number | null
+      } | null
+    }[] | null
+  }[] | null,
+  amount?: {
+    total?: number | string | null,
+    vat?: number | string | null,
+    discount?: number | string | null
+  } | null,
+  id?: string | number | null,
+  date?: string | number | null,
+  formSlug?: string | number | null,
+  formType?: string | number | null,
+  organizationName?: string | number | null,
+  organizationSlug?: string | number | null,
+  organizationType?: string | number | null,
+  organizationIsUnderColucheLaw?: boolean | number | string | null,
+  checkoutIntentId?: string | number | null,
+  meta?: {
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    authorEmail?: string | number | null,
+    expiresAt?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalCount?: number | string | null,
+  pageIndex?: number | string | null,
+  totalPages?: number | string | null,
+  continuationToken?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByOrganization
+
+`orders.listByOrganization`
+
+List the orders of an association.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.orders.listByOrganization({ organizationSlug: 'bordeauxchess' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `from` | `string` | No | Only from this moment on. |
+| `to` | `string` | No | Only before this moment. |
+| `userSearchKey` | `string` | No | First name, last name or email address of the person or payer. |
+| `pageIndex` | `number` | No | Page number, from 1. |
+| `pageSize` | `number` | No | Records per page. Default: 20. |
+| `continuationToken` | `string` | No | pagination.continuationToken of the page before. |
+| `formTypes` | `(CrowdFunding \| Membership \| Event \| Donation \| PaymentForm \| Checkout \| Shop)[]` | No | The type of the form CrowdFunding, Membership, Event, Donation, PaymentForm, Checkout, Shop |
+| `withDetails` | `boolean` | No | Whether to return the custom fields and options. |
+| `sortOrder` | `Asc \| Desc` | No | Order of the list. Default: Desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payer?: {
+    email?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    zipCode?: string | number | null,
+    country?: string | number | null,
+    company?: string | number | null,
+    dateOfBirth?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null
+  } | null,
+  items?: {
+    payments?: {
+      id?: string | number | null,
+      shareAmount?: number | string | null
+    }[] | null,
+    name?: string | number | null,
+    user?: {
+      firstName?: string | number | null,
+      lastName?: string | number | null
+    } | null,
+    priceCategory?: string | number | null,
+    minAmount?: number | string | null,
+    discount?: {
+      code?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    customFields?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      type?: string | number | null,
+      answer?: string | number | null
+    }[] | null,
+    options?: {
+      name?: string | number | null,
+      amount?: number | string | null,
+      priceCategory?: string | number | null,
+      isRequired?: boolean | number | string | null,
+      customFields?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        type?: string | number | null,
+        answer?: string | number | null
+      }[] | null,
+      optionId?: string | number | null
+    }[] | null,
+    ticketUrl?: string | number | null,
+    qrCode?: string | number | null,
+    membershipCardUrl?: string | number | null,
+    isScanned?: boolean | number | string | null,
+    ticketValidationDate?: string | number | null,
+    dayOfLevy?: number | string | null,
+    tierDescription?: string | number | null,
+    activityLabel?: string | number | null,
+    activityId?: string | number | null,
+    activityCategoryLabel?: string | number | null,
+    activityCategoryId?: string | number | null,
+    tierId?: string | number | null,
+    comment?: string | number | null,
+    id?: string | number | null,
+    amount?: number | string | null,
+    type?: string | number | null,
+    initialAmount?: number | string | null,
+    state?: string | number | null
+  }[] | null,
+  payments?: {
+    items?: {
+      id?: string | number | null,
+      shareAmount?: number | string | null,
+      shareItemAmount?: number | string | null,
+      shareOptionsAmount?: number | string | null
+    }[] | null,
+    isRefundable?: boolean | number | string | null,
+    cashOutDate?: string | number | null,
+    idCashOut?: string | number | null,
+    cashOutState?: string | number | null,
+    paymentReceiptUrl?: string | number | null,
+    fiscalReceiptUrl?: string | number | null,
+    id?: string | number | null,
+    amount?: number | string | null,
+    amountTip?: number | string | null,
+    amountInsurance?: number | string | null,
+    date?: string | number | null,
+    paymentMeans?: string | number | null,
+    installmentNumber?: number | string | null,
+    state?: string | number | null,
+    type?: string | number | null,
+    meta?: {
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      authorEmail?: string | number | null,
+      expiresAt?: string | number | null
+    } | null,
+    paymentOffLineMean?: string | number | null,
+    refundOperations?: {
+      id?: string | number | null,
+      amount?: number | string | null,
+      amountTip?: number | string | null,
+      amountInsurance?: number | string | null,
+      status?: string | number | null,
+      meta?: {
+        createdAt?: string | number | null,
+        updatedAt?: string | number | null,
+        authorEmail?: string | number | null,
+        expiresAt?: string | number | null
+      } | null
+    }[] | null
+  }[] | null,
+  amount?: {
+    total?: number | string | null,
+    vat?: number | string | null,
+    discount?: number | string | null
+  } | null,
+  id?: string | number | null,
+  date?: string | number | null,
+  formSlug?: string | number | null,
+  formType?: string | number | null,
+  organizationName?: string | number | null,
+  organizationSlug?: string | number | null,
+  organizationType?: string | number | null,
+  organizationIsUnderColucheLaw?: boolean | number | string | null,
+  checkoutIntentId?: string | number | null,
+  meta?: {
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    authorEmail?: string | number | null,
+    expiresAt?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalCount?: number | string | null,
+  pageIndex?: number | string | null,
+  totalPages?: number | string | null,
+  continuationToken?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

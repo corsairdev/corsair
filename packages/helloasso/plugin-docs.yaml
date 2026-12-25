@@ -1,0 +1,219 @@
+displayName: HelloAsso
+domain: helloasso.com
+description: 'Use HelloAsso, the free payment platform of French associations: campaigns (events, memberships, donations,
+  shops), orders, tickets, payments, refunds, payouts, checkouts and the public directory.'
+category: finance
+readmeAuthLine: In HelloAsso, an administrator of the association opens Mon compte > Intégrations et API. The page
+  shows the client ID and the client secret of the association. For the test environment helloasso-sandbox.com,
+  use the keys made there and set Environment to sandbox.
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: OAuth is for partners of HelloAsso, whose app serves many associations. Ask HelloAsso for a partner key
+    (https://dev.helloasso.com/docs/page-partenariat), register the domain of your redirect address for it, and
+    save its client ID and client secret. One association can use its own key instead.
+  managed: Managed sign-in requires a Corsair partner key and a Hub provider for helloasso. Until both are enabled,
+    use the client ID and client secret of the association.
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+      placeholder: abc123
+    client_secret:
+      required: true
+      label: Client secret
+    environment:
+      label: Environment
+      placeholder: production
+      needed_for: 'Keys from helloasso-sandbox.com: enter sandbox'
+  instead_of_key:
+  - client_id
+  - client_secret
+  check:
+    op: organizations.listMine
+overviewNote: 'In HelloAsso, an administrator of the association opens Mon compte > Intégrations et API. The page
+  shows the client ID and the client secret of the association. For the test environment helloasso-sandbox.com,
+  use the keys made there and set Environment to sandbox.
+
+
+  Start with organizations.listMine for the organizationSlug, then forms.list. A form is a campaign, named by its
+  formType and formSlug. Forms hold orders, orders hold items (tickets, memberships, donations) and payments.
+
+
+  Amounts are in cents: 1500 is 15 euros. Times without an offset are French time.
+
+
+  Lists return 20 records, or more with pageSize. Pass pagination.continuationToken back as continuationToken, and
+  stop when data is empty: a token comes even on the last page.
+
+
+  Tickets, membership cards and receipts open without a sign-in, so reads hide their links and codes. orders.getLinks
+  gives them.
+
+
+  HelloAsso signs notifications only for partners, so events need an OAuth sign-in. Events carry ids: read the order
+  or payment for the rest.
+
+
+  [HelloAsso API reference](https://dev.helloasso.com/)'
+examples:
+  read:
+    path: orders.listByOrganization
+    title: List the orders of a month
+    args:
+      organizationSlug: bordeauxchess
+      from: '2027-06-01T00:00:00+02:00'
+      to: '2027-07-01T00:00:00+02:00'
+  write:
+    path: checkouts.create
+    title: Make a payment page for a membership fee
+    args:
+      organizationSlug: bordeauxchess
+      totalAmount: 1500
+      initialAmount: 1500
+      itemName: Adhésion 2027
+      backUrl: https://example.org/retour
+      errorUrl: https://example.org/erreur
+      returnUrl: https://example.org/merci
+      containsDonation: false
+apiExamples:
+  files.getAnswer:
+    args:
+      id: 25
+  partner.setOrganizationNotifications:
+    args:
+      organizationSlug: bordeauxchess
+      url: https://example.org/hook
+  partner.deleteOrganizationNotifications:
+    args:
+      organizationSlug: bordeauxchess
+  partner.setNotifications:
+    args:
+      url: https://example.org/hook
+  partner.deleteNotifications:
+    args: {}
+  items.get:
+    args:
+      itemId: 22707
+  orders.get:
+    args:
+      orderId: 20499
+  orders.getLinks:
+    args:
+      orderId: 20499
+  payouts.get:
+    args:
+      organizationSlug: bordeauxchess
+      cashOutId: 77
+  checkouts.get:
+    args:
+      organizationSlug: bordeauxchess
+      checkoutIntentId: 9012
+  items.listByForm:
+    args:
+      organizationSlug: bordeauxchess
+      formSlug: adhesion-2025
+      formType: CrowdFunding
+  orders.listByForm:
+    args:
+      organizationSlug: bordeauxchess
+      formSlug: adhesion-2025
+      formType: CrowdFunding
+  payments.listByForm:
+    args:
+      organizationSlug: bordeauxchess
+      formSlug: adhesion-2025
+      formType: CrowdFunding
+  forms.get:
+    args:
+      organizationSlug: bordeauxchess
+      formType: CrowdFunding
+      formSlug: adhesion-2025
+  forms.getStats:
+    args:
+      organizationSlug: bordeauxchess
+      formSlug: adhesion-2025
+      formType: CrowdFunding
+  forms.list:
+    args:
+      organizationSlug: bordeauxchess
+  forms.listTypes:
+    args:
+      organizationSlug: bordeauxchess
+  items.listByOrganization:
+    args:
+      organizationSlug: bordeauxchess
+  orders.listByOrganization:
+    args:
+      organizationSlug: bordeauxchess
+  payments.listByOrganization:
+    args:
+      organizationSlug: bordeauxchess
+  organizations.get:
+    args:
+      organizationSlug: bordeauxchess
+  partner.listOrganizations:
+    args: {}
+  partner.get:
+    args: {}
+  payments.get:
+    args:
+      paymentId: 15222
+  tags.get:
+    args:
+      tagName: sport
+  organizations.listMine:
+    args: {}
+  organizations.listLegalStatuses:
+    args: {}
+  forms.listActivityTypes:
+    args:
+      formType: CrowdFunding
+  organizations.listCategories:
+    args: {}
+  tags.list:
+    args: {}
+  directory.searchForms:
+    args: {}
+  directory.searchOrganizations:
+    args: {}
+  orders.cancelFuturePayments:
+    args:
+      orderId: 20499
+  checkouts.create:
+    args:
+      organizationSlug: bordeauxchess
+      totalAmount: 1500
+      initialAmount: 1500
+      itemName: Adhésion 2027
+      backUrl: https://example.org/retour
+      errorUrl: https://example.org/erreur
+      returnUrl: https://example.org/merci
+      containsDonation: false
+  forms.createEvent:
+    args:
+      organizationSlug: bordeauxchess
+      formType: Event
+      title: Tournoi de printemps
+      startDate: '2027-04-10T09:00:00+02:00'
+      endDate: '2027-04-10T18:00:00+02:00'
+      tierList:
+      - label: Entrée
+        price: 500
+      maxEntries: 80
+      generateTickets: true
+  payments.refund:
+    args:
+      paymentId: 15222
+      cancelOrder: false
+      sendRefundMail: true
+      comment: Tournoi annulé
+  forms.setState:
+    args:
+      organizationSlug: bordeauxchess
+      formSlug: adhesion-2025
+      formType: CrowdFunding
+      state: Private
+  partner.setDomain:
+    args:
+      domain: example.org

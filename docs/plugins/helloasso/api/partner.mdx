@@ -1,0 +1,310 @@
+---
+title: "HelloAsso API: Partner"
+sidebarTitle: "Partner"
+description: "HelloAsso API reference for Partner: 7 `helloasso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HelloAsso API reference](/plugins/helloasso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteNotifications
+
+`partner.deleteNotifications`
+
+Stop sending notifications of all linked associations to the partner address.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.helloasso.api.partner.deleteNotifications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationType` | `Payment \| Order \| Form \| Organization` | No | The type whose address goes. Leave it out for the address of all types. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteOrganizationNotifications
+
+`partner.deleteOrganizationNotifications`
+
+Stop sending notifications of one association to its address.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.helloasso.api.partner.deleteOrganizationNotifications({ organizationSlug: 'bordeauxchess' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `notificationType` | `Payment \| Order \| Form \| Organization` | No | The type whose address goes. Leave it out for the address of all types. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`partner.get`
+
+Get the partner account of this key, with its rights. Of its notification addresses only the server is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.partner.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `logo` | `string \| number \| null` | No | — |
+| `logoRectangle` | `string \| number \| null` | No | — |
+| `apiClient` | `object \| null` | No | — |
+| `urlNotificationList` | `object[] \| null` | No | — |
+| `partnerStatistics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiClient full type">
+
+```text
+{
+  id?: string | number | null,
+  secret?: string | number | null,
+  partnerName?: string | number | null,
+  privileges?: (string | number)[] | null,
+  domain?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="urlNotificationList full type">
+
+```text
+{
+  url?: string | number | null,
+  apiNotificationType?: string | number | null,
+  signatureKey?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="partnerStatistics full type">
+
+```text
+{
+  linkedOrganizationsCount?: number | string | null,
+  linkedOrganizationsCollectedAmount?: number | string | null,
+  checkoutCollectedAmount?: number | string | null,
+  organizationsUsingCheckout?: number | string | null,
+  availableOrganizationsAccessTokenCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrganizations
+
+`partner.listOrganizations`
+
+List the associations linked to this partner. The totals are always -1.
+
+**Risk:** `read`
+
+```ts
+await corsair.helloasso.api.partner.listOrganizations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Records per page. Default: 20. |
+| `continuationToken` | `string` | No | pagination.continuationToken of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  organization?: {
+    tags?: (string | number)[] | null,
+    linkedPartners?: (string | number)[] | null,
+    isAuthenticated?: boolean | number | string | null,
+    displayCoordinates?: boolean | number | string | null,
+    isCashInCompliant?: boolean | number | string | null,
+    banner?: string | number | null,
+    fiscalReceiptEligibility?: boolean | number | string | null,
+    fiscalReceiptIssuanceEnabled?: boolean | number | string | null,
+    type?: string | number | null,
+    category?: string | number | null,
+    address?: string | number | null,
+    geolocation?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    rnaNumber?: string | number | null,
+    logo?: string | number | null,
+    name?: string | number | null,
+    role?: string | number | null,
+    city?: string | number | null,
+    zipCode?: string | number | null,
+    description?: string | number | null,
+    updateDate?: string | number | null,
+    categoryJoId?: string | number | null,
+    url?: string | number | null,
+    organizationSlug?: string | number | null
+  } | null,
+  availableAccessToken?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalCount?: number | string | null,
+  pageIndex?: number | string | null,
+  totalPages?: number | string | null,
+  continuationToken?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDomain
+
+`partner.setDomain`
+
+Set the domain sign-ins may return to. Sign-ins that return to another domain stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.helloasso.api.partner.setDomain({ domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Such as example.org. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setNotifications
+
+`partner.setNotifications`
+
+Send the notifications of all linked associations to an address. It replaces the one that is set for that type. The reply has the signing key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.helloasso.api.partner.setNotifications({ url: 'https://example.org/hook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | An https address. |
+| `notificationType` | `Payment \| Order \| Form \| Organization` | No | Only this type. Leave it out for every type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| number \| null` | No | — |
+| `apiNotificationType` | `string \| number \| null` | No | — |
+| `signatureKey` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setOrganizationNotifications
+
+`partner.setOrganizationNotifications`
+
+Send the notifications of one association to an address. It replaces the one that is set for that type. The reply has the signing key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.helloasso.api.partner.setOrganizationNotifications({ organizationSlug: 'bordeauxchess', url: 'https://example.org/hook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
+| `url` | `string` | Yes | An https address. |
+| `notificationType` | `Payment \| Order \| Form \| Organization` | No | Only this type. Leave it out for every type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| number \| null` | No | — |
+| `apiNotificationType` | `string \| number \| null` | No | — |
+| `signatureKey` | `string \| number \| null` | No | — |
+
+
+
+---
+
