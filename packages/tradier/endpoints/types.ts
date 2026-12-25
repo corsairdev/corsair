@@ -59,11 +59,11 @@ const priced = ({ type, price: limit, stop }: Prices) =>
 const PRICES =
 	'limit needs price, stop needs stop, stop_limit needs both, market takes neither';
 const NET =
-	'debit and credit need a price above 0, even needs price, market takes none';
+	'debit and credit need a price above 0, even needs price 0, market takes none';
 const netPriced = ({ type, price: net }: Prices) =>
 	type === 'market'
 		? net === undefined
-		: net !== undefined && (type === 'even' || net > 0);
+		: net !== undefined && (type === 'even' ? net === 0 : net > 0);
 /** Tradier: no market orders with gtc, and only limit orders before and after the market. */
 const timed = ({ type, duration }: { type?: string; duration?: string }) =>
 	!(type === 'market' && duration === 'gtc') &&
@@ -557,44 +557,60 @@ export const tradierEndpointInputSchemas = {
 				'A label of your own. It helps to find the order again after a lost answer',
 			),
 	}),
-	'orders.previewOto': z.strictObject({
-		account_id: segment.describe('Account number, from account.getProfile'),
-		duration: z
-			.enum(['day', 'gtc'])
-			.describe(
-				'How long the order stays: day ends today, gtc stays until canceled',
+	'orders.previewOto': z
+		.strictObject({
+			account_id: segment.describe('Account number, from account.getProfile'),
+			duration: z
+				.enum(['day', 'gtc'])
+				.describe(
+					'How long the order stays: day ends today, gtc stays until canceled',
+				),
+			legs: otoLegs.describe(
+				'The first order, then the one that follows. Only the second can be a market order, and only with day',
 			),
-		legs: otoLegs.describe(
-			'The first order, then the one that follows. Only the second can be a market order',
+			tag: z
+				.string()
+				.min(1)
+				.max(255)
+				.optional()
+				.describe(
+					'A label of your own. It helps to find the order again after a lost answer',
+				),
+		})
+		.refine(
+			(value) =>
+				value.legs.every(({ type }) =>
+					timed({ type, duration: value.duration }),
+				),
+			TIMES,
 		),
-		tag: z
-			.string()
-			.min(1)
-			.max(255)
-			.optional()
-			.describe(
-				'A label of your own. It helps to find the order again after a lost answer',
+	'orders.placeOto': z
+		.strictObject({
+			account_id: segment.describe('Account number, from account.getProfile'),
+			duration: z
+				.enum(['day', 'gtc'])
+				.describe(
+					'How long the order stays: day ends today, gtc stays until canceled',
+				),
+			legs: otoLegs.describe(
+				'The first order, then the one that follows. Only the second can be a market order, and only with day',
 			),
-	}),
-	'orders.placeOto': z.strictObject({
-		account_id: segment.describe('Account number, from account.getProfile'),
-		duration: z
-			.enum(['day', 'gtc'])
-			.describe(
-				'How long the order stays: day ends today, gtc stays until canceled',
-			),
-		legs: otoLegs.describe(
-			'The first order, then the one that follows. Only the second can be a market order',
+			tag: z
+				.string()
+				.min(1)
+				.max(255)
+				.optional()
+				.describe(
+					'A label of your own. It helps to find the order again after a lost answer',
+				),
+		})
+		.refine(
+			(value) =>
+				value.legs.every(({ type }) =>
+					timed({ type, duration: value.duration }),
+				),
+			TIMES,
 		),
-		tag: z
-			.string()
-			.min(1)
-			.max(255)
-			.optional()
-			.describe(
-				'A label of your own. It helps to find the order again after a lost answer',
-			),
-	}),
 	'orders.previewOtoco': z.strictObject({
 		account_id: segment.describe('Account number, from account.getProfile'),
 		duration: z
@@ -686,7 +702,7 @@ export const tradierEndpointInputSchemas = {
 					: priced(value)),
 			PRICES,
 		)
-		.refine(timed, TIMES),
+		.refine((value) => value.type === undefined || timed(value), TIMES),
 	'orders.cancel': z.strictObject({
 		account_id: segment.describe('Account number, from account.getProfile'),
 		order_id: z

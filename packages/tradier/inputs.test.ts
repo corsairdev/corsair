@@ -37,7 +37,11 @@ test.each([
 	['orders.placeMultileg', { ...net, type: 'even', price: 0 }],
 	['orders.placeMultileg', { ...net, type: 'market' }],
 	['orders.placeOco', { ...pair, legs: [limit, stop] }],
-	['orders.placeOto', { ...pair, legs: [limit, { ...one, type: 'market' }] }],
+	[
+		'orders.placeOto',
+		{ ...pair, duration: 'day', legs: [limit, { ...one, type: 'market' }] },
+	],
+	['orders.previewOto', { ...pair, legs: [limit, stop] }],
 	[
 		'orders.placeOco',
 		{
@@ -49,6 +53,8 @@ test.each([
 		},
 	],
 	['orders.change', { account_id, order_id: 1, duration: 'gtc' }],
+	// The type of the open order stays, and only Tradier knows it.
+	['orders.change', { account_id, order_id: 1, duration: 'post' }],
 	['orders.change', { account_id, order_id: 1, type: 'limit', price: 1 }],
 	[
 		'prices.listHistory',
@@ -88,6 +94,17 @@ test.each([
 		{ ...pair, legs: [limit, { ...stop, option_symbol: option }] },
 	],
 	['orders.placeOto', { ...pair, legs: [{ ...one, type: 'market' }, limit] }],
+	['orders.placeOto', { ...pair, legs: [limit, { ...one, type: 'market' }] }],
+	['orders.previewOto', { ...pair, legs: [limit, { ...one, type: 'market' }] }],
+	['orders.placeMultileg', { ...net, type: 'even', price: 5 }],
+	[
+		'orders.change',
+		{ account_id, order_id: 1, type: 'market', duration: 'gtc' },
+	],
+	[
+		'orders.change',
+		{ account_id, order_id: 1, type: 'stop', stop: 5, duration: 'post' },
+	],
 	['orders.placeOtoco', { ...pair, legs: [limit, stop] }],
 	['orders.placeOtoco', { ...pair, legs: [limit, limit, limit] }],
 	['orders.change', { account_id, order_id: 1 }],

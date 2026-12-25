@@ -4,7 +4,7 @@ Trade US stocks, ETFs and options in a Tradier brokerage account: check and plac
 
 ## Connect
 
-People sign in with Tradier through your own app. Tradier gives apps only to partners: write to sales@tradier.com, then register the redirect URL and copy the client ID and client secret from the partner portal.
+People sign in with Tradier through your own app. Tradier gives apps only to partners: write to sales@tradier.com, then register the redirect URL and copy the client ID and client secret from the partner portal. Corsair stores each sign-in, so `createCorsair` also needs a `database` and a `kek`, and each person connects before the first call: see the [quick start](https://docs.corsair.dev/quick-start) and the [OAuth guide](https://docs.corsair.dev/concepts/oauth-process).
 
 Install `@corsair-dev/tradier` next to `corsair`. Keep credentials on your server.
 
@@ -13,6 +13,7 @@ import { createCorsair } from 'corsair';
 import { tradier } from '@corsair-dev/tradier';
 
 const corsair = createCorsair({
+  // database and kek: see the quick start
   plugins: [
     tradier({
       authType: 'oauth_2',
