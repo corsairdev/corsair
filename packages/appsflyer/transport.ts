@@ -241,7 +241,14 @@ export async function run(
 		});
 		if (route.follow && response.status >= 300 && response.status < 400) {
 			const place = new URL(response.headers.get('Location') ?? '', url);
-			if (place.protocol !== 'https:') throw new Error();
+			// A file is on a named https server, never on an address inside a network.
+			if (
+				place.protocol !== 'https:' ||
+				/^[\d.]+$|^\[|(^|\.)(localhost|local|internal)\.?$/i.test(
+					place.hostname,
+				)
+			)
+				throw new Error();
 			// The sign-in goes to the server it belongs to and nowhere else.
 			response = await fetch(place, {
 				headers:

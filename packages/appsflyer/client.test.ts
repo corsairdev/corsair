@@ -41,6 +41,18 @@ it('keeps the sign-in on the same server and refuses plain http', async () => {
 	expect(mock).toHaveBeenCalledTimes(3);
 });
 
+it.each([
+	'https://127.0.0.1/a',
+	'https://2130706433/a',
+	'https://[::1]/a',
+	'https://localhost/a',
+	'https://files.internal/a',
+])('does not fetch a report from %s', async (place) => {
+	mock.mockResolvedValueOnce(moved(place));
+	await expect(app().reports.daily(span)).rejects.toThrow('no answer');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
 it('names the key an operation needs', async () => {
 	await expect(app().links.getQuota({ account_id: 'a' })).rejects.toThrow(
 		'needs the OneLink API key',

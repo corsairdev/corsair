@@ -35,6 +35,6 @@ export function hidden(raw: unknown) {
 export function refuseHidden(...values: unknown[]) {
 	if (MARKED.test(decoded(JSON.stringify(values))))
 		throw new Error(
-			`${MARK} stands for a value this plugin does not show. Give the whole value, or leave it out.`,
+			`${MARK} stands for a value this plugin does not show. Ask the user for the real value.`,
 		);
 }

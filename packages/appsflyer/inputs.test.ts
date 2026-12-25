@@ -7,6 +7,15 @@ const good = (id: keyof typeof inputs, value: object) =>
 const span = { app_id: 'a', from: '2026-12-01', to: '2026-12-02' };
 const master = { app_ids: ['a'], groupings: ['pid'], kpis: ['installs'] };
 const listed = { platform: 'ios', time_zone: 'UTC', currency: 'USD' };
+const cost = {
+	date: '2026-12-01',
+	app_id: 'id1',
+	media_source: 'network_int',
+	campaign_id: '42',
+	campaign_name: 'spring',
+	currency: 'USD',
+	spend: 1,
+};
 const parts = (...ratios: (number | undefined)[]) => ({
 	audience_id: 1,
 	connections: ratios.map((split_ratio, i) => ({
@@ -27,6 +36,30 @@ test.each([
 	['audiences.setPartners', parts(40, 60)],
 	['audiences.setPartners', parts(undefined, undefined)],
 	['apps.create', { ...listed, status: 'pending', app_id: '123456789' }],
+	[
+		'auditLogs.list',
+		{
+			limit: 1,
+			offset: 0,
+			from_date: '2026-12-01T21:45:00',
+			to_date: '2026-12-01',
+		},
+	],
+	[
+		'costs.upload',
+		{
+			app_id: 'id1',
+			costs: [
+				{
+					...cost,
+					adset_id: '7',
+					adset_name: 'x',
+					channel: 'c',
+					keywords: 'k',
+				},
+			],
+		},
+	],
 	[
 		'clickSigning.getReport',
 		{
@@ -79,6 +112,21 @@ test.each([
 	['apps.create', { ...listed, status: 'available' }],
 	['apps.create', { ...listed, status: 'out_of_store', app_id: 'a' }],
 	['apps.updateSettings', { app_id: 'a', platform: 'ios' }],
+	['auditLogs.list', { limit: 1, offset: 0, to_date: '2026-12-01' }],
+	[
+		'auditLogs.list',
+		{
+			limit: 1,
+			offset: 0,
+			from_date: '2026-12-01 21:45',
+			to_date: '2026-12-02',
+		},
+	],
+	[
+		'auditLogs.list',
+		{ limit: 1, offset: 0, from_date: '2026-12-03', to_date: '2026-12-02' },
+	],
+	['costs.upload', { app_id: 'id1', costs: [{ ...cost, adset_name: 'x' }] }],
 	[
 		'clickSigning.getReport',
 		{

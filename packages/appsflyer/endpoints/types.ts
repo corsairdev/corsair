@@ -31,6 +31,14 @@ const stamp = () =>
 		// JavaScript turns 30 February into 1 March.
 		return !Number.isNaN(at.getTime()) && at.toISOString().startsWith(text);
 	}, 'Use a real day or moment such as 2026-12-01 or 2026-12-01 21:45');
+/** The audit log writes a moment with a T and with seconds. */
+const logTime = () =>
+	z.union([
+		z.iso.date(),
+		z.iso
+			.datetime({ local: true, precision: 0 })
+			.refine((value) => !value.endsWith('Z'), 'Leave the Z out'),
+	]);
 const hour = () =>
 	z.string().refine((value) => {
 		const at = new Date(`${value}:00:00Z`);
@@ -1659,7 +1667,7 @@ export const appsflyerEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'One media source. Needs category too: facebook for facebook, twitter for twitter, standard for all others',
+					'One media source. Needs category too: facebook for facebook, standard for all others',
 				),
 			category: z
 				.enum(['standard', 'facebook', 'organic'])
@@ -1701,7 +1709,7 @@ export const appsflyerEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'One media source. Needs category too: facebook for facebook, twitter for twitter, standard for all others',
+					'One media source. Needs category too: facebook for facebook, standard for all others',
 				),
 			category: z
 				.enum(['standard', 'facebook', 'organic'])
@@ -1743,7 +1751,7 @@ export const appsflyerEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'One media source. Needs category too: facebook for facebook, twitter for twitter, standard for all others',
+					'One media source. Needs category too: facebook for facebook, standard for all others',
 				),
 			category: z
 				.enum(['standard', 'facebook', 'organic'])
@@ -1785,7 +1793,7 @@ export const appsflyerEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'One media source. Needs category too: facebook for facebook, twitter for twitter, standard for all others',
+					'One media source. Needs category too: facebook for facebook, standard for all others',
 				),
 			category: z
 				.enum(['standard', 'facebook', 'organic'])
@@ -1827,7 +1835,7 @@ export const appsflyerEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'One media source. Needs category too: facebook for facebook, twitter for twitter, standard for all others',
+					'One media source. Needs category too: facebook for facebook, standard for all others',
 				),
 			category: z
 				.enum(['standard', 'facebook', 'organic'])
@@ -2802,33 +2810,38 @@ export const appsflyerEndpointInputSchemas = {
 		),
 		costs: z
 			.array(
-				z.strictObject({
-					date: z.iso.date(),
-					app_id: z.string().min(1),
-					media_source: z.string().min(1).max(50),
-					campaign_id: z.string().min(1).max(24),
-					campaign_name: z.string().max(100),
-					adset_id: z.string().max(24).optional(),
-					adset_name: z.string().max(100).optional(),
-					ad_id: z.string().max(24).optional(),
-					ad_name: z.string().max(100).optional(),
-					site_id: z.string().max(24).optional(),
-					af_prt: z.string().optional(),
-					geo: z
-						.string()
-						.regex(/^[A-Z]{2}$/)
-						.optional(),
-					currency: z.string().regex(/^[A-Z]{3}$/),
-					spend: z.number().min(0),
-					clicks: z.number().int().min(0).optional(),
-					impressions: z.number().int().min(0).optional(),
-					installs: z.number().int().min(0).optional(),
-				}),
+				z
+					.strictObject({
+						date: z.iso.date(),
+						app_id: z.string().min(1),
+						media_source: z.string().min(1).max(50),
+						campaign_id: z.string().min(1).max(24),
+						campaign_name: z.string().max(100),
+						adset_id: z.string().max(24).optional(),
+						adset_name: z.string().max(100).optional(),
+						ad_id: z.string().max(24).optional(),
+						ad_name: z.string().max(100).optional(),
+						site_id: z.string().max(24).optional(),
+						af_prt: z.string().max(50).optional(),
+						geo: z
+							.string()
+							.regex(/^[A-Z]{2}$/)
+							.optional(),
+						currency: z.string().regex(/^[A-Z]{3}$/),
+						spend: z.number().min(0),
+						channel: z.string().max(20).optional(),
+						keywords: z.string().max(100).optional(),
+					})
+					.refine(
+						(row) =>
+							(!row.adset_name || row.adset_id) && (!row.ad_name || row.ad_id),
+						'A name of an ad set or ad needs its ID too',
+					),
 			)
 			.min(1)
 			.max(1000)
 			.describe(
-				'One entry per day and campaign, ad set or ad. The IDs must be those on the attribution links',
+				'One entry per day and campaign, ad set or ad. The IDs, channel and af_prt must be those on the attribution links',
 			),
 	}),
 	'costs.getUpload': z.strictObject({
@@ -2879,24 +2892,28 @@ export const appsflyerEndpointInputSchemas = {
 			.max(20)
 			.describe('Their email addresses, from users.list'),
 	}),
-	'auditLogs.list': z.strictObject({
-		limit: z.number().int().min(1).describe('How many to return'),
-		offset: z
-			.number()
-			.int()
-			.min(0)
-			.describe(
-				'How many to skip. Go on by limit until pagination_metadata.total_results is reached',
+	'auditLogs.list': z
+		.strictObject({
+			limit: z.number().int().min(1).describe('How many to return'),
+			offset: z
+				.number()
+				.int()
+				.min(0)
+				.describe(
+					'How many to skip. Go on by limit until pagination_metadata.total_results is reached',
+				),
+			from_date: logTime().describe(
+				'First day, at most 180 days ago, or a moment such as 2026-12-01T21:45:00',
 			),
-		from_date: stamp().optional().describe('First day. Without it, today'),
-		to_date: stamp().describe('Last day. Needed by AppsFlyer'),
-		services: z
-			.array(z.string())
-			.min(1)
-			.max(50)
-			.optional()
-			.describe('Only these parts of AppsFlyer'),
-	}),
+			to_date: logTime().describe('Last day or moment'),
+			services: z
+				.array(z.string())
+				.min(1)
+				.max(50)
+				.optional()
+				.describe('Only these parts of AppsFlyer'),
+		})
+		.refine((value) => ordered(value.from_date, value.to_date), ORDER),
 	'audiences.list': z.strictObject({}),
 	'audiences.listPartners': z.strictObject({}),
 	'audiences.listSplitPartners': z.strictObject({}),

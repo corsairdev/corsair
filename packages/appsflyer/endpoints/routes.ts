@@ -722,6 +722,8 @@ export const routes = {
 	'reports.lastMasterUpdate': {
 		method: 'GET',
 		path: 'https://hq1.appsflyer.com/api/master-agg-data/lastupdate',
+		reply: 'text',
+		accept: 'text/plain',
 		riskLevel: 'read',
 		description: 'See the last day the master report has data for.',
 	},
@@ -863,7 +865,7 @@ export const routes = {
 		path: 'https://api3.appsflyer.com/inappevent/{app_id}',
 		body: 'json',
 		empty: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Record an event of a mobile app user that happened outside the app, such as a renewal. Needs the S2S key. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.',
@@ -873,7 +875,7 @@ export const routes = {
 		path: 'https://events.appsflyer.com/v1.0/s2s/first_open/app/{platform}/{app_id}',
 		body: 'json',
 		empty: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Record the first time someone opens an app, which counts as an install. Send it before any other event of that device. For apps on TVs, consoles and computers. Needs the dev key. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.',
@@ -883,7 +885,7 @@ export const routes = {
 		path: 'https://events.appsflyer.com/v1.0/s2s/session/app/{platform}/{app_id}',
 		body: 'json',
 		empty: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Record that someone opened an app again. For apps on TVs, consoles and computers. Needs the dev key. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.',
@@ -893,7 +895,7 @@ export const routes = {
 		path: 'https://events.appsflyer.com/v1.0/s2s/inapp/app/{platform}/{app_id}',
 		body: 'json',
 		empty: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Record an in-app event such as a purchase. For apps on TVs, consoles and computers. Needs the dev key. An event cannot be taken back, and AppsFlyer passes it on to the ad partners of the app unless sharing_filter says otherwise.',
@@ -920,7 +922,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Set where AppsFlyer sends the live events of an app. The list replaces all addresses that are set now, and each address gets personal device data. Read pushApi.get first and give the ones to keep again, with their whole address.',
+			'Set where AppsFlyer sends the live events of an app. The list replaces all addresses that are set now, and each address gets personal device data. Read pushApi.get first and give the ones to keep again, with their whole address. pushApi.get hides sign-in values in addresses, so ask the user for those.',
 	},
 	'pushApi.testUrl': {
 		method: 'POST',
@@ -929,7 +931,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Let AppsFlyer send a test request to an address, to see whether it can take live events. The reply has the status the address answered with.',
+			'Let AppsFlyer send a test request to an address, to see whether it can take live events. The reply has the status the address answered with. Null means AppsFlyer gave no status, so the test proved nothing.',
 	},
 	'pushApi.listEventTypes': {
 		method: 'GET',
@@ -1052,7 +1054,8 @@ export const routes = {
 		path: 'https://hq1.appsflyer.com/api/net-revenue/v2.0/tax_rates/app/{app_id}',
 		body: 'json',
 		empty: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Set tax rates of your own for an app. After that, AppsFlyer does not update the default tax any more for that app and country. The API has no way to remove one.',
 	},
