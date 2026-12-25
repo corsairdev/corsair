@@ -155,7 +155,7 @@ async function encode(
 	if (route.body === 'raw') {
 		// The input schema for a raw body is FileInputSchema.
 		const file = await resolveFileInput(whole as FileInput, {
-			maxBytes: 100 * MB,
+			maxBytes: 1 * MB,
 			httpsOnly: true,
 		});
 		headers['Content-Type'] = file.contentType;
@@ -180,7 +180,7 @@ async function encode(
 				// The input schema for a file field is FileInputSchema.
 				(
 					await resolveFileInput(item as FileInput, {
-						maxBytes: 100 * MB,
+						maxBytes: 1 * MB,
 						httpsOnly: true,
 					})
 				).file,
@@ -247,7 +247,10 @@ export async function run(
 		const found = problem(status, body, id);
 		const safe = (value: string) =>
 			/^[A-Za-z0-9_.:[\]-]{1,96}$/.test(value) &&
-			!target.secrets.some((secret) => secret.includes(value));
+			!target.secrets.some(
+				(secret) =>
+					secret && (secret.includes(value) || value.includes(secret)),
+			);
 		const code =
 			['string', 'number'].includes(typeof found.code) &&
 			safe(String(found.code))
@@ -283,7 +286,7 @@ export async function run(
 	const file = route.reply === 'file';
 	let bytes: Buffer;
 	try {
-		bytes = await read(response, (file ? 100 : 25) * MB);
+		bytes = await read(response, (file ? 1 : 25) * MB);
 	} catch (error) {
 		throw new Error(
 			`Metricool ${id}: ${error instanceof TooLarge ? 'the answer is too large to read' : 'the answer broke off'}.${warning}`,

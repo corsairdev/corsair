@@ -1,3 +1,4 @@
+import { ApiError } from 'corsair/http';
 import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem, Route } from './transport';
@@ -64,9 +65,27 @@ function calendars(value: unknown): unknown {
 		Object.entries(value).map(([name, item]) => [
 			name,
 			name === 'url' && typeof item === 'string'
-				? hidden(item.replace(/\/private-[^/]+/, '/private-[set]'))
+				? hidden(item.replace(/\/private-[^/]+/g, '/private-[set]'))
 				: calendars(item),
 		]),
+	);
+}
+
+/** The number alone, or an address of Metricool with userId= in it. */
+function user(raw: string, id: string) {
+	const found = /^(\d+)$/.exec(raw) ?? /[?&]userId=(\d+)(?![^&#])/.exec(raw);
+	if (found) return found[1]!;
+	// The same error as for a wrong token, so that connecting an account shows it.
+	throw new ApiError(
+		{ method: routes[id as keyof typeof routes].method, url: id },
+		{
+			url: id,
+			ok: false,
+			status: 401,
+			statusText: 'Request failed',
+			body: undefined,
+		},
+		`Metricool ${id} failed (401): the user ID is a number. It is the part after userId= in the address of any Metricool page.`,
 	);
 }
 
@@ -77,14 +96,13 @@ export async function send(
 	args: Record<string, unknown>,
 	// The reply is checked by the schema of this operation afterwards.
 ): Promise<unknown> {
-	const { key, userId } = JSON.parse(resolved);
+	const { key, userId: given } = JSON.parse(resolved);
+	const userId = user(given, id);
 	// An argument given as undefined is one that was left out.
 	args = Object.fromEntries(
 		Object.entries(args).filter(([, value]) => value !== undefined),
 	);
-	if (!/^\d+$/.test(userId))
-		throw new Error('The Metricool user ID must be a number.');
-	if (id === 'calendars.create') refuseHidden(args);
+	if (id === 'calendars.create') refuseHidden(args.url);
 	const before = CURRENT[id];
 	if (before) {
 		const { id: record, blogId } = args;
@@ -102,9 +120,19 @@ export async function send(
 		...route.path.split(/[{}]/),
 		...(route.query ?? []),
 	]);
+	// A partial update names the fields it changes, each in its own `fields`.
+	const patch = route.method === 'PATCH';
+	const fields = Object.keys(args)
+		.filter((name) => !outside.has(name))
+		.map((name) => (id === 'dashboards.update' ? (MASK[name] ?? name) : name));
+	const values = patch ? { ...args, fields } : args;
 	const reply = await run(
 		id,
-		{ ...route, path: route.path.replace('{userId}', userId) },
+		{
+			...route,
+			path: route.path.replace('{userId}', userId),
+			query: [...(route.query ?? []), ...(patch ? ['fields'] : [])],
+		},
 		{
 			base: 'https://app.metricool.com/api',
 			headers: { 'X-Mc-Auth': key },
@@ -112,21 +140,12 @@ export async function send(
 				userId,
 				// Metricool wants the brand in the query even when the path has it.
 				...(route.path.includes('{blogId}') && { blogId: String(args.blogId) }),
-				// A partial update names the fields it changes.
-				...(route.method === 'PATCH' && {
-					fields: Object.keys(args)
-						.filter((name) => !outside.has(name))
-						.map((name) =>
-							id === 'dashboards.update' ? (MASK[name] ?? name) : name,
-						)
-						.join(),
-				}),
 				// Metricool marks this one as required.
 				...(id === 'media.normalizeUrl' && { detailedErrors: 'false' }),
 			},
 			secrets: [key],
 		},
-		id === 'posts.createDraft' ? drafted(args) : args,
+		id === 'posts.createDraft' ? drafted(args) : values,
 		problem,
 	);
 	if (id.startsWith('calendars.')) return calendars(reply);

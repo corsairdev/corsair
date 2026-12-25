@@ -4,7 +4,7 @@ Plan social posts and read analytics, ads, inbox and competitor data from Metric
 
 ## Connect
 
-In Metricool, open Account Settings > API and copy the access token (Advanced and Custom plans). Your user ID is the number after userId= in the address bar of any Metricool page.
+In Metricool, open Account Settings > API and copy the access token (Advanced and Custom plans). Your user ID is the number after userId= in the address bar of any Metricool page. You can also paste that whole address.
 
 Install `@corsair-dev/metricool` next to `corsair`. Keep credentials on your server.
 
@@ -26,6 +26,6 @@ const result = await corsair.metricool.api.analytics.getTimeline({"blogId": 1234
 
 ## Good to know
 
-Start with brands.list: every other call needs the id of a brand as blogId. Dates with a time carry their own time zone, such as {"dateTime": "2027-01-15T10:00:00", "timezone": "Europe/Madrid"}. posts.createDraft saves without publishing; posts.schedule publishes at the given time when autoPublish is true. Media are public links; media.normalizeUrl copies one to Metricool first. Lists of posts for Facebook, LinkedIn, X, Threads, TikTok and Bluesky come back as CSV text. The API plan covers 500 calls a month for each brand, and account.getApiUsage shows how many are left. Creating a new token ends the old one. Metricool has no webhooks.
+Start with brands.list: every other call needs the id of a brand as blogId. Dates with a time carry their own time zone, such as {"dateTime": "2027-01-15T10:00:00", "timezone": "Europe/Madrid"}. posts.createDraft saves without publishing; posts.schedule publishes at the given time when autoPublish is true. Media are public links; media.normalizeUrl copies one to Metricool first. Lists of posts for Facebook, LinkedIn, X, Threads, TikTok and Bluesky come back as CSV or JSON text. The API plan covers 500 calls a month for each brand, and account.getApiUsage shows how many are left. Creating a new token ends the old one. Metricool has no webhooks.
 
 [Metricool API reference](https://app.metricool.com/resources/apidocs/index.html)

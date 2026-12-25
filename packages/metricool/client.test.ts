@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { send } from './client';
 import { metricool } from './index';
 
 const mock = jest.spyOn(globalThis, 'fetch');
@@ -96,7 +97,12 @@ it('names the changed fields of a dashboard as Metricool does', async () => {
 		confirmContentRemoval: true,
 	});
 	const { url, body } = call(0);
-	expect(url.searchParams.get('fields')).toBe('title,views_goal,rolling_days');
+	// The API file declares a list with one `fields` for each entry.
+	expect(url.searchParams.getAll('fields')).toEqual([
+		'title',
+		'views_goal',
+		'rolling_days',
+	]);
 	expect(url.searchParams.get('confirmContentRemoval')).toBe('true');
 	expect(body).toEqual({ title: 'May', viewsGoal: 10, rollingDays: null });
 });
@@ -165,14 +171,75 @@ it('hides the values in the address of a calendar', async () => {
 	expect(await api.calendars.list({ blogId: 5 })).toMatchObject({
 		data: [{ url: google('[set]') }],
 	});
+	answer({
+		data: [
+			{
+				id: 1,
+				url: 'https://calendar.google.com/calendar/ical/private-ana/private-abc/basic.ics',
+			},
+		],
+	});
+	expect(JSON.stringify(await api.calendars.list({ blogId: 5 }))).not.toMatch(
+		/ana|abc/,
+	);
 	const sent = mock.mock.calls.length;
-	await expect(
-		api.calendars.create({
-			calendarType: 'ics',
-			blogId: 5,
-			aggregationFrom: 'blog',
-			url: open,
-		}),
-	).rejects.toThrow('Give the whole address');
+	const calendar = {
+		calendarType: 'ics',
+		blogId: 5,
+		aggregationFrom: 'blog',
+	} as const;
+	for (const marked of [open, encodeURI(open)])
+		await expect(
+			api.calendars.create({ ...calendar, url: marked }),
+		).rejects.toThrow('Give the whole value');
 	expect(mock).toHaveBeenCalledTimes(sent);
+	// Only the address is shown with the mark, so a name can hold it.
+	answer({ data: { id: 1, url } });
+	await api.calendars.create({ ...calendar, url, name: 'Launch [set]' });
+	expect(mock).toHaveBeenCalledTimes(sent + 1);
+});
+
+it('takes the user ID from a copied address, and names a wrong one', async () => {
+	for (const userId of [
+		'11',
+		'https://app.metricool.com/home?blogId=5&userId=11',
+		'https://app.metricool.com/home?userId=11&blogId=5',
+	]) {
+		answer([]);
+		await send(JSON.stringify({ key: 'fixture', userId }), 'brands.list', {});
+		expect(
+			call(mock.mock.calls.length - 1).url.searchParams.get('userId'),
+		).toBe('11');
+	}
+	const sent = mock.mock.calls.length;
+	for (const userId of [
+		'ana',
+		'https://app.metricool.com/home?blogId=5',
+		'https://app.metricool.com/home?userId=11x',
+	])
+		await expect(
+			send(JSON.stringify({ key: 'fixture', userId }), 'brands.list', {}),
+		).rejects.toMatchObject({ status: 401 });
+	expect(mock).toHaveBeenCalledTimes(sent);
+});
+
+it('marks what gives access or publishes again as destructive', () => {
+	const { endpointMeta } = metricool();
+	for (const id of ['brands.restore', 'brands.getConnectLink'] as const)
+		expect(endpointMeta?.[id]).toMatchObject({ riskLevel: 'destructive' });
+});
+
+it('loads a brand picture of 1 MB at most', async () => {
+	const picture = (size: number) => ({
+		base64: Buffer.alloc(size).toString('base64'),
+		filename: 'logo.png',
+		contentType: 'image/png',
+	});
+	await expect(
+		api.brands.setPicture({ blogId: '5', picture: picture(1024 * 1024 + 1) }),
+	).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+	answer({ data: {} });
+	await api.brands.setPicture({ blogId: '5', picture: picture(1024) });
+	expect(mock).toHaveBeenCalledTimes(1);
 });

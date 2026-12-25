@@ -54,8 +54,9 @@ export const routes = {
 		query: ['blogId', 'blogidtorestore'],
 		reply: 'text',
 		accept: '*/*',
-		riskLevel: 'write',
-		description: 'Bring back a deleted brand.',
+		riskLevel: 'destructive',
+		description:
+			'Bring back a deleted brand with its settings and planner. Planned posts whose date is still to come are published again. Needs a free brand slot.',
 	},
 	'brands.list': {
 		method: 'GET',
@@ -655,7 +656,8 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'List Meta campaigns that changed in a period, as CSV text.',
+		description:
+			'List Meta campaigns that changed in a period, as CSV or JSON text.',
 	},
 	'ads.listGoogleCampaigns': {
 		method: 'GET',
@@ -730,7 +732,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List posts of the Bluesky competitors of a brand, as CSV text.',
+			'List posts of the Bluesky competitors of a brand, as CSV or JSON text.',
 	},
 	'competitors.listBlueskyPostsOf': {
 		method: 'GET',
@@ -740,7 +742,7 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'List posts of one Bluesky competitor, as CSV text.',
+		description: 'List posts of one Bluesky competitor, as CSV or JSON text.',
 	},
 	'competitors.addTags': {
 		method: 'POST',
@@ -755,7 +757,7 @@ export const routes = {
 		path: '/v2/analytics/competitors/brand-tags',
 		query: ['blogId'],
 		body: 'json',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Take brand tags off posts of competitors.',
 	},
 	'competitors.listFacebookPosts': {
@@ -767,7 +769,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List posts of the Facebook competitors of a brand, as CSV text.',
+			'List posts of the Facebook competitors of a brand, as CSV or JSON text.',
 	},
 	'competitors.listFacebookPostsOf': {
 		method: 'GET',
@@ -777,7 +779,7 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'List posts of one Facebook competitor, as CSV text.',
+		description: 'List posts of one Facebook competitor, as CSV or JSON text.',
 	},
 	'competitors.listInstagramPosts': {
 		method: 'GET',
@@ -788,7 +790,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List posts and reels of the Instagram competitors of a brand, as CSV text.',
+			'List posts and reels of the Instagram competitors of a brand, as CSV or JSON text.',
 	},
 	'competitors.listInstagramPostsOf': {
 		method: 'GET',
@@ -798,7 +800,7 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'List posts of one Instagram competitor, as CSV text.',
+		description: 'List posts of one Instagram competitor, as CSV or JSON text.',
 	},
 	'competitors.listInstagramReelsOf': {
 		method: 'GET',
@@ -808,7 +810,7 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'List reels of one Instagram competitor, as CSV text.',
+		description: 'List reels of one Instagram competitor, as CSV or JSON text.',
 	},
 	'competitors.listTwitchVideos': {
 		method: 'GET',
@@ -819,7 +821,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List videos of the Twitch competitors of a brand, as CSV text.',
+			'List videos of the Twitch competitors of a brand, as CSV or JSON text.',
 	},
 	'competitors.listTwitchClipsOf': {
 		method: 'GET',
@@ -829,7 +831,7 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'List clips of one Twitch competitor, as CSV text.',
+		description: 'List clips of one Twitch competitor, as CSV or JSON text.',
 	},
 	'competitors.listTwitchVideosOf': {
 		method: 'GET',
@@ -839,7 +841,7 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'List videos of one Twitch competitor, as CSV text.',
+		description: 'List videos of one Twitch competitor, as CSV or JSON text.',
 	},
 	'competitors.listXPosts': {
 		method: 'GET',
@@ -849,7 +851,8 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'List posts of the X competitors of a brand, as CSV text.',
+		description:
+			'List posts of the X competitors of a brand, as CSV or JSON text.',
 	},
 	'competitors.listXPostsOf': {
 		method: 'GET',
@@ -859,7 +862,7 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'List posts of one X competitor, as CSV text.',
+		description: 'List posts of one X competitor, as CSV or JSON text.',
 	},
 	'competitors.listYoutubeVideos': {
 		method: 'GET',
@@ -870,7 +873,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List videos of the YouTube competitors of a brand, as CSV text.',
+			'List videos of the YouTube competitors of a brand, as CSV or JSON text.',
 	},
 	'competitors.listYoutubeVideosOf': {
 		method: 'GET',
@@ -880,7 +883,7 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'List videos of one YouTube competitor, as CSV text.',
+		description: 'List videos of one YouTube competitor, as CSV or JSON text.',
 	},
 	'competitors.getTotal': {
 		method: 'GET',
@@ -958,7 +961,7 @@ export const routes = {
 		path: '/v2/analytics/content/brand-tags',
 		query: ['blogId'],
 		body: 'json',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Take brand tags off published posts.',
 	},
 	'analytics.getDistribution': {
@@ -1017,7 +1020,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List LinkedIn newsletters of a period with their metrics, as CSV text.',
+			'List LinkedIn newsletters of a period with their metrics, as CSV or JSON text.',
 	},
 	'analytics.listBlueskyPosts': {
 		method: 'GET',
@@ -1028,7 +1031,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List Bluesky posts of a period with their metrics, as CSV text.',
+			'List Bluesky posts of a period with their metrics, as CSV or JSON text.',
 	},
 	'analytics.listFacebookPosts': {
 		method: 'GET',
@@ -1039,7 +1042,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List Facebook posts of a period with their metrics, as CSV text.',
+			'List Facebook posts of a period with their metrics, as CSV or JSON text.',
 	},
 	'analytics.listInstagramPosts': {
 		method: 'GET',
@@ -1065,7 +1068,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List LinkedIn posts of a period with their metrics, as CSV text.',
+			'List LinkedIn posts of a period with their metrics, as CSV or JSON text.',
 	},
 	'analytics.listPins': {
 		method: 'GET',
@@ -1083,7 +1086,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List Threads posts of a period with their metrics, as CSV text.',
+			'List Threads posts of a period with their metrics, as CSV or JSON text.',
 	},
 	'analytics.listTiktokPosts': {
 		method: 'GET',
@@ -1094,7 +1097,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List TikTok posts of a period with their metrics, as CSV text.',
+			'List TikTok posts of a period with their metrics, as CSV or JSON text.',
 	},
 	'analytics.listXPosts': {
 		method: 'GET',
@@ -1104,7 +1107,8 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'List X posts of a period with their metrics, as CSV text.',
+		description:
+			'List X posts of a period with their metrics, as CSV or JSON text.',
 	},
 	'analytics.getXFollowsPerPost': {
 		method: 'GET',
@@ -1168,7 +1172,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List Facebook stories of a period with their metrics, as CSV text.',
+			'List Facebook stories of a period with their metrics, as CSV or JSON text.',
 	},
 	'analytics.listInstagramStories': {
 		method: 'GET',
@@ -1736,7 +1740,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'Get the content of a dashboard with its metrics, as CSV text.',
+			'Get the content of a dashboard with its metrics, as CSV or JSON text.',
 	},
 	'dashboards.getInsights': {
 		method: 'GET',
@@ -2055,7 +2059,7 @@ export const routes = {
 		path: '/v2/scheduler/library/posts/brand-tags',
 		query: ['blogId'],
 		body: 'json',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Take brand tags off library posts.',
 	},
 	'library.setStates': {
@@ -2080,9 +2084,9 @@ export const routes = {
 		query: ['blogId'],
 		body: 'json',
 		repeat: ['id'],
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
-			'Change a library post. The plugin reads it first, so what you leave out stays. A list or network block you send replaces the old one.',
+			'Change a library post. Give only what changes: the plugin reads the post first and sends it back with that. It counts as two API calls, and what someone else changes in between is lost. A list or network block you send replaces the old one.',
 	},
 	'library.deletePost': {
 		method: 'DELETE',
@@ -2217,7 +2221,7 @@ export const routes = {
 		path: '/v2/scheduler/posts/brand-tags',
 		query: ['blogId'],
 		body: 'json',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Take brand tags off planned posts.',
 	},
 	'posts.listDeleted': {
@@ -2266,7 +2270,7 @@ export const routes = {
 		repeat: ['id'],
 		riskLevel: 'destructive',
 		description:
-			'Change a planned post. The plugin reads the post first and sends it back with your changes, so what you leave out stays. A list or network block you send replaces the old one. With draft false the post is published at its date.',
+			'Change a planned post. Give only what changes: the plugin reads the post first and sends it back with that. It counts as two API calls, and what someone else changes in between is lost. A list or network block you send replaces the old one. With draft false the post is published at its date.',
 	},
 	'posts.reschedule': {
 		method: 'PATCH',
@@ -2371,9 +2375,9 @@ export const routes = {
 		method: 'GET',
 		path: '/v2/settings/brands/connections/anonymous-link',
 		query: ['blogId'],
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Get the link with which someone without a Metricool login can connect networks to a brand.',
+			'Get the link with which anyone who has it can connect networks to a brand, without a Metricool login. Give it only to someone who may do that.',
 	},
 	'brands.createConnectLink': {
 		method: 'POST',
@@ -2519,7 +2523,7 @@ export const routes = {
 		repeat: ['id'],
 		riskLevel: 'destructive',
 		description:
-			'Change the public page of a smart link. The plugin reads the link first, so what you leave out stays. The content you send replaces the old content.',
+			'Change the public page of a smart link. Give only what changes: the plugin reads the link first and sends it back with that. It counts as two API calls, and what someone else changes in between is lost. The content you send replaces the old content.',
 	},
 	'smartLinks.delete': {
 		method: 'DELETE',
@@ -2559,7 +2563,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List the hashtags in TikTok videos that mention the brand, as CSV text.',
+			'List the hashtags in TikTok videos that mention the brand, as CSV or JSON text.',
 	},
 	'analytics.listTiktokMentionKeywords': {
 		method: 'GET',
@@ -2570,7 +2574,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List the keywords in TikTok videos that mention the brand, as CSV text.',
+			'List the keywords in TikTok videos that mention the brand, as CSV or JSON text.',
 	},
 	'analytics.listTiktokMentions': {
 		method: 'GET',
@@ -2581,7 +2585,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'List TikTok videos that mention the brand in a period, as CSV text.',
+			'List TikTok videos that mention the brand in a period, as CSV or JSON text.',
 	},
 	'calendars.assign': {
 		method: 'POST',

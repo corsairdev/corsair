@@ -4082,7 +4082,7 @@ export const metricoolEndpointInputSchemas = {
 	'autolists.setEnabled': z.strictObject({
 		blogId: id.describe('Id of the brand, from brands.list.'),
 		listid: z.string().describe('Id of the autolist, from autolists.list.'),
-		enable: z.string().describe('true or false.'),
+		enable: z.enum(['true', 'false']).describe('true or false.'),
 	}),
 	'autolists.get': z.strictObject({
 		blogId: id.describe('Id of the brand, from brands.list.'),
@@ -4128,7 +4128,7 @@ export const metricoolEndpointInputSchemas = {
 			.string()
 			.describe('Id of the post in the autolist, from autolists.listPosts.'),
 		listid: z.string().describe('Id of the autolist, from autolists.list.'),
-		enabled: z.string().describe('true or false.'),
+		enabled: z.enum(['true', 'false']).describe('true or false.'),
 	}),
 	'autolists.movePost': z.strictObject({
 		blogId: id.describe('Id of the brand, from brands.list.'),
