@@ -271,6 +271,7 @@ export const BaseProviders = [
 	'chargebee',
 	'chartmogul',
 	'chaser',
+	'chatbase',
 	'chatbotkit',
 	'chatfai',
 	'chatwoot',
@@ -2075,6 +2076,7 @@ export const ProviderDisplayNames = {
 	chargebee: 'Chargebee',
 	chartmogul: 'ChartMogul',
 	chaser: 'Chaser',
+	chatbase: 'Chatbase',
 	chatbotkit: 'ChatBotKit',
 	chatfai: 'ChatFAI',
 	chatwoot: 'Chatwoot',
@@ -3886,6 +3888,7 @@ export type AllProviders =
 	| 'chargebee'
 	| 'chartmogul'
 	| 'chaser'
+	| 'chatbase'
 	| 'chatbotkit'
 	| 'chatfai'
 	| 'chatwoot'
