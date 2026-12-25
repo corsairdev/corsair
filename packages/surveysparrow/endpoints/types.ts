@@ -13,10 +13,86 @@ const custom = z.record(z.string(), z.json());
 const local = z.iso.datetime({ offset: true, local: true });
 const stamp = z.union([z.iso.date(), local]);
 const webhookUrl = z
-	.url({ protocol: /^https?$/ })
+	.url({ protocol: /^https$/ })
 	.refine((u) => !/\*{3}|%2A%2A%2A/i.test(u), {
 		message: 'Enter the real address, not the masked one.',
 	});
+// A share date in the past could go out at once, and one without a time zone at the wrong hour.
+const later = z.iso
+	.datetime({ offset: true })
+	.refine((v) => Date.parse(v) > Date.now(), {
+		message: 'Send a time in the future, with its time zone.',
+	});
+// The rules of the reference that depend on another field.
+type Share = {
+	type?: string;
+	mode?: string;
+	schedule?: object;
+	relative_schedule?: object;
+	contacts?: {
+		email?: string;
+		mobile?: string;
+		uniqueId?: string | number;
+		referenceId?: string | number;
+	}[];
+	contact_list_ids?: number[];
+	link?: object;
+};
+function shareProblem(v: Share, create: boolean) {
+	if (create && v.type !== 'EMAIL' && v.type !== 'SMS')
+		return v.schedule || v.relative_schedule
+			? 'Only an email or SMS channel has a schedule.'
+			: undefined;
+	if (!v.mode && (create || !v.link))
+		return create
+			? 'Send mode. BLAST sends the survey now, or at send_after_date.'
+			: 'Send the mode of the channel, or link for a link channel. Without a mode SurveySparrow assumes BLAST.';
+	if ((v.mode === 'RECURRING') !== Boolean(v.schedule))
+		return 'schedule and the mode RECURRING go together.';
+	if ((v.mode === 'RELATIVE_RECURRING') !== Boolean(v.relative_schedule))
+		return 'relative_schedule and the mode RELATIVE_RECURRING go together.';
+	if (create && !v.contacts?.length && !v.contact_list_ids?.length)
+		return 'Name the contacts or contact lists that get the survey.';
+	if (
+		v.contacts?.some(
+			(c) => !c.email && !c.mobile && !c.uniqueId && !c.referenceId,
+		)
+	)
+		return 'Give each contact an email, mobile or ID.';
+	return undefined;
+}
+type Expiry = {
+	expires_at?: number | string;
+	expiry_type?: string;
+	contacts?: Expiry[];
+};
+function expiryOk(v: Expiry) {
+	return [v, ...(v.contacts ?? [])].every(
+		(x) =>
+			x.expires_at === undefined ||
+			typeof x.expires_at ===
+				(v.expiry_type === 'relative'
+					? 'number'
+					: v.expiry_type === 'absolute'
+						? 'string'
+						: 'never'),
+	);
+}
+type Scaled = {
+	type?: string;
+	properties?: { data?: { rating_scale?: number } };
+};
+function scaleOk(q: Scaled) {
+	const n = q.properties?.data?.rating_scale;
+	return (
+		n === undefined ||
+		(q.type === 'Rating' ? n <= 5 : q.type === 'GroupRating' ? n >= 3 : true)
+	);
+}
+const scale = {
+	message:
+		'rating_scale is 1 to 5 for a Rating question and 3 to 10 for a GroupRating question.',
+};
 const secretHeader = z.strictObject({
 	key: z.string().min(1),
 	value: z.string().refine((v) => v !== '***', {
@@ -276,6 +352,8 @@ export const surveysparrowEndpointInputSchemas = {
 							),
 						response_limit: z
 							.number()
+							.int()
+							.min(1)
 							.max(1000000000)
 							.optional()
 							.describe('Limit the number of responses this survey can get'),
@@ -335,584 +413,592 @@ export const surveysparrowEndpointInputSchemas = {
 		language_label: z.string().optional(),
 	}),
 	'questions.create': z.strictObject({
-		body: z.strictObject({
-			survey_id: identifier.describe('Survey Id'),
-			section_id: identifier.optional().describe('Section Id'),
-			question: z.strictObject({
-				text: z.string().describe('Question text'),
-				description: z.string().optional().describe('Question description'),
-				type: z
-					.enum([
-						'FileInput',
-						'TextInput',
-						'OpinionScale',
-						'MultiChoice',
-						'BipolarMatrix',
-						'CameraInput',
-						'Consent',
-						'ConstantSum',
-						'ContactForm',
-						'DateTime',
-						'Dropdown',
-						'EmailInput',
-						'GroupRating',
-						'Matrix',
-						'Message',
-						'NumberInput',
-						'PhoneNumber',
-						'RankOrder',
-						'Rating',
-						'Signature',
-						'Slider',
-						'URLInput',
-						'YesNo',
-						'GroupRank',
-						'AudioInput',
-						'PaymentQuestion',
-						'NPSFeedback',
-						'CESFeedback',
-						'CSATFeedback',
-					])
-					.describe('Type of question'),
-				required: z
-					.boolean()
-					.optional()
-					.describe('Is response mandatory for this question?'),
-				randomized: z
-					.boolean()
-					.optional()
-					.describe('Should the choices be randomized?'),
-				tags: z.array(z.string()).optional(),
-				multiple_answers: z
-					.boolean()
-					.optional()
-					.describe('Can users select multiple answers for the question?'),
-				choices: z
-					.array(
-						z.strictObject({
-							text: z.string().describe('Choice text'),
-							score: z.number().optional().describe('Choice score'),
-						}),
-					)
-					.optional(),
-				hasScore: z
-					.boolean()
-					.optional()
-					.describe('Should be set to true if individual choices has scores'),
-				other: z.boolean().optional().describe('To enable other option'),
-				all_of_the_above: z
-					.boolean()
-					.optional()
-					.describe(
-						'To enable all of the above option. Works only if multipe_answers is set to true',
-					),
-				none_of_the_above: z
-					.boolean()
-					.optional()
-					.describe('To enable none of the above option'),
-				other_text: z
-					.strictObject({
-						text: z.string().optional().describe('Other option text'),
-						score: z.number().optional().describe('Other option score'),
-					})
-					.optional(),
-				all_of_the_above_text: z
-					.strictObject({
-						text: z.string().optional().describe('All of the above text'),
-					})
-					.optional(),
-				none_of_the_above_text: z
-					.strictObject({
-						text: z
-							.string()
-							.optional()
-							.describe('None of the above option option text'),
-						score: z
-							.number()
-							.optional()
-							.describe('None of the above option option score'),
-					})
-					.optional(),
-				properties: z
-					.strictObject({
-						data: z
-							.strictObject({
-								min: z.string().optional().describe('label for min value'),
-								max: z.string().optional().describe('label for max value'),
-								mid: z.string().optional().describe('label for mid value'),
-								step: z
-									.union([
-										z.literal(3),
-										z.literal(4),
-										z.literal(5),
-										z.literal(6),
-										z.literal(7),
-										z.literal(8),
-										z.literal(9),
-										z.literal(10),
-										z.literal(11),
-										z.literal(12),
-									])
-									.optional()
-									.describe('Step value for opinion scale'),
-								audio_transcription: z
-									.boolean()
-									.optional()
-									.describe(
-										'Respondents can answer by voice. Only for text input type questions',
-									),
-								analyze_sentiment: z
-									.boolean()
-									.optional()
-									.describe(
-										'To analyze the sentiment of the respondents. Only for text input type questions',
-									),
-								is_ranking_enabled: z
-									.boolean()
-									.optional()
-									.describe('To enable ranking in group rank question type'),
-								can_randomise_features_list: z
-									.boolean()
-									.optional()
-									.describe('To randomize choices in group rank question'),
-								can_repeat_feature: z
-									.boolean()
-									.optional()
-									.describe(
-										'To allow choices to repeat in a same group in group rank question',
-									),
-								wait: z
-									.union([
-										z.literal(0),
-										z.literal(1),
-										z.literal(2),
-										z.literal(3),
-										z.literal(4),
-										z.literal(5),
-										z.literal(6),
-										z.literal(7),
-										z.literal(8),
-										z.literal(9),
-										z.literal(10),
-										z.literal(11),
-										z.literal(12),
-										z.literal(13),
-										z.literal(14),
-										z.literal(15),
-									])
-									.optional()
-									.describe('Only for message question type in chat surveys'),
-								type: z
-									.enum([
-										'SINGLE_LINE',
-										'MULTI_LINE',
-										'UNLIMITED',
-										'EXACT',
-										'RANGE',
-										'DATETIME',
-										'DATE_ONLY',
-										'SLIDER',
-										'TEXT',
-										'DROP_DOWN',
-										'MULTIPLE_ANSWER',
-										'RATING',
-										'SINGLE_ANSWER',
-										'TEXT_INPUT',
-									])
-									.optional()
-									.describe(
-										'Answer type for multiple choice, date time, constant sum and matrix questions.',
-									),
-								currency: z
-									.enum([
-										'INR',
-										'USD',
-										'EUR',
-										'GBP',
-										'AUD',
-										'CAD',
-										'CHF',
-										'NOK',
-										'SEK',
-										'DKK',
-										'MXN',
-										'NZD',
-										'BRL',
-										'SGD',
-										'RON',
-										'CZK',
-									])
-									.optional()
-									.describe('Currency code is needed for payment question'),
-								amount: z
-									.number()
-									.optional()
-									.describe('Amount to be paid for payment question'),
-								expression_id: identifier
-									.optional()
-									.describe('Expression Id for payment'),
-								variable_id: identifier
-									.optional()
-									.describe('Variable Id for payment'),
-								discount: z
-									.strictObject({
-										active: z.boolean().optional(),
-										discount_coupons: z
-											.array(
-												z.strictObject({
-													coupon_code: z.string().describe('Coupon code'),
-													discount_type: z
-														.enum(['Amount', 'Percentage'])
-														.describe('Discount type'),
-													amount: z
-														.number()
-														.min(1)
-														.optional()
-														.describe(
-															'Discount amount is required when discount_type is Amount',
-														),
-													percentage: z
-														.number()
-														.min(1)
-														.max(100)
-														.optional()
-														.describe(
-															'Discount percentage is required when discount_type is Percentage',
-														),
-												}),
-											)
-											.min(1)
-											.optional(),
-									})
-									.optional(),
-								icon_array_name: z
-									.enum([
-										'RATING_STAR',
-										'RATING_CROWN',
-										'RATING_LIGHTNING',
-										'RATING_SMILEY',
-										'RATING_THUMBSUP',
-										'RATING_USER',
-									])
-									.optional()
-									.describe('Icon type for rating'),
-								rating_scale: z
-									.number()
-									.min(1)
-									.max(10)
-									.optional()
-									.describe(
-										'How many steps: 1 to 5 for a Rating question, 3 to 10 for a GroupRating question.',
-									),
-								slider_type: z
-									.enum([
-										'smileySlider',
-										'lineSlider',
-										'trafficLightSlider',
-										'thermometerSlider',
-										'gaugeSlider',
-									])
-									.optional()
-									.describe('Only allowed for slider type question'),
-								show_progress: z
-									.boolean()
-									.optional()
-									.describe('To show slider progress value'),
-								show_total: z
-									.boolean()
-									.optional()
-									.describe('To show total for constant sum.'),
-								total_sum: z
-									.number()
-									.optional()
-									.describe(
-										'Defining total sum for constant sum.(total_sum must not be greater than 1000000)',
-									),
-								consent_text: z
-									.string()
-									.optional()
-									.describe('Consent text for consent question'),
-								show_terms_and_condition: z
-									.boolean()
-									.optional()
-									.describe(
-										'To enable terms and conditions for consent question',
-									),
-								symbol: z
-									.string()
-									.optional()
-									.describe('Symbol to be displayed for constant sum'),
-								symbol_position: z
-									.enum(['PREFIX', 'SUFFIX'])
-									.optional()
-									.describe('Position of symbol for constant sum'),
-								segments: z
-									.number()
-									.min(0)
-									.max(10)
-									.optional()
-									.describe(
-										'Segments for slider question. Should be between 0-10 for constant sum. Should be between 0-5 for slider type question',
-									),
-								decimals: z
-									.union([z.literal(0), z.literal(1), z.literal(2)])
-									.optional()
-									.describe('Decimal points for slider type question'),
-								stack_fields: z
-									.boolean()
-									.optional()
-									.describe('To stack choices/sub questions vertically'),
-								maximum_number_of_files: z
-									.number()
-									.min(1)
-									.max(5)
-									.optional()
-									.describe(
-										'Maximum number of files allowed for file input type question',
-									),
-								draw_signature: z
-									.boolean()
-									.optional()
-									.describe(
-										'To enable draw option for signature type question',
-									),
-								type_signature: z
-									.boolean()
-									.optional()
-									.describe(
-										'To enable typing option for signature type question',
-									),
-								upload_signature: z
-									.boolean()
-									.optional()
-									.describe(
-										'To enable upload option for signature type question',
-									),
-								date_format: z
-									.enum(['MMDDYYYY', 'DDMMYYYY', 'YYYYMMDD'])
-									.optional()
-									.describe('Date format for datetime question'),
-								time_format: z
-									.enum(['TWENTY_FOUR_HOUR', 'TWELVE_HOUR'])
-									.optional()
-									.describe('Time format for datetime question'),
-								show_calendar: z
-									.boolean()
-									.optional()
-									.describe('Should the calendar be shown?'),
-								yes_text: z
-									.string()
-									.optional()
-									.describe('Yes text for yes or no question type'),
-								no_text: z
-									.string()
-									.optional()
-									.describe('No text for yes or no question type'),
-								icon_shape: z
-									.enum(['YES_NO_ICON_TICK_CROSS', 'YES_NO_ICON_THUMBS'])
-									.optional()
-									.describe('Icon for yes or no question'),
-								start: z
-									.union([z.literal(0), z.literal(1)])
-									.optional()
-									.describe('Starting value for opinion scale'),
-								reverse_scale: z
-									.boolean()
-									.optional()
-									.describe('Reverse scale for opinion scale'),
-								fileTypes: z
-									.array(z.enum(['image', 'doc', 'video', 'audio']))
-									.optional(),
-								table_layout: z
-									.enum(['CONTENT_WIDTH', 'FULL_WIDTH'])
-									.optional()
-									.describe('Table layout matrix and bipolar type questions'),
-								minLimit: z
-									.number()
-									.optional()
-									.describe(
-										'MinLimit is required for multiple choice question with RANGE answer type. Optional for constant sum, number input, slider, group rank.',
-									),
-								maxLimit: z
-									.number()
-									.optional()
-									.describe(
-										'MaxLimit is required for multiple choice question with RANGE answer type. Optional for constant sum, number input, slider, group rank.',
-									),
-								exactChoices: z
-									.number()
-									.optional()
-									.describe(
-										'Required for multiple choice question with Exact answer type',
-									),
-								include_feedback_by_rating: z
-									.boolean()
-									.optional()
-									.describe(
-										'To include feedback by rating for Feedback question type',
-									),
-								promoter: z
-									.string()
-									.optional()
-									.describe('Promoter text for NPS feedback question type'),
-								passive: z
-									.string()
-									.optional()
-									.describe('Passive text for NPS feedback question type'),
-								detractor: z
-									.string()
-									.optional()
-									.describe('Detractor text for NPS feedback question type'),
-								low_effort: z
-									.string()
-									.optional()
-									.describe('Low effort text for CES feedback question type'),
-								neutral: z
-									.string()
-									.optional()
-									.describe('Neutral text for CES feedback question type'),
-								high_effort: z
-									.string()
-									.optional()
-									.describe('High effort text for CES feedback question type'),
-								satisfied: z
-									.string()
-									.optional()
-									.describe('Satisfied text for CSAT feedback question type'),
-								dissatisfied: z
-									.string()
-									.optional()
-									.describe(
-										'Dissatisfied text for CSAT feedback question type',
-									),
-								translate_answers: z
-									.boolean()
-									.optional()
-									.describe('To translate answers for feedback question type'),
-							})
-							.optional(),
-						recode: z
-							.strictObject({
-								enabled: z.boolean().optional(),
-								value: z.string().optional(),
-								label: z
-									.strictObject({
-										yes: z
-											.strictObject({
-												enabled: z.boolean().optional(),
-												value: z.string().optional(),
-											})
-											.optional(),
-										no: z
-											.strictObject({
-												enabled: z.boolean().optional(),
-												value: z.string().optional(),
-											})
-											.optional(),
-									})
-									.optional(),
-							})
-							.optional(),
-					})
-					.optional(),
-				column: z
-					.array(
-						z.strictObject({
-							name: z
-								.string()
-								.describe('Column name for matrix, bipolar matrix'),
-							choices: z
-								.array(
-									z.strictObject({
-										text: z
-											.string()
-											.describe(
-												'Required only for DROP_DOWN answer type in matrix question',
-											),
-									}),
-								)
-								.optional(),
-						}),
-					)
-					.min(1)
-					.optional(),
-				row: z
-					.array(
-						z.strictObject({
-							left_text: z.string().describe('Sub question or row text'),
-							right_text: z
+		body: z
+			.strictObject({
+				survey_id: identifier.describe('Survey Id'),
+				section_id: identifier.optional().describe('Section Id'),
+				question: z.strictObject({
+					text: z.string().describe('Question text'),
+					description: z.string().optional().describe('Question description'),
+					type: z
+						.enum([
+							'FileInput',
+							'TextInput',
+							'OpinionScale',
+							'MultiChoice',
+							'BipolarMatrix',
+							'CameraInput',
+							'Consent',
+							'ConstantSum',
+							'ContactForm',
+							'DateTime',
+							'Dropdown',
+							'EmailInput',
+							'GroupRating',
+							'Matrix',
+							'Message',
+							'NumberInput',
+							'PhoneNumber',
+							'RankOrder',
+							'Rating',
+							'Signature',
+							'Slider',
+							'URLInput',
+							'YesNo',
+							'GroupRank',
+							'AudioInput',
+							'PaymentQuestion',
+							'NPSFeedback',
+							'CESFeedback',
+							'CSATFeedback',
+						])
+						.describe('Type of question'),
+					required: z
+						.boolean()
+						.optional()
+						.describe('Is response mandatory for this question?'),
+					randomized: z
+						.boolean()
+						.optional()
+						.describe('Should the choices be randomized?'),
+					tags: z.array(z.string()).optional(),
+					multiple_answers: z
+						.boolean()
+						.optional()
+						.describe('Can users select multiple answers for the question?'),
+					choices: z
+						.array(
+							z.strictObject({
+								text: z.string().describe('Choice text'),
+								score: z.number().optional().describe('Choice score'),
+							}),
+						)
+						.optional(),
+					hasScore: z
+						.boolean()
+						.optional()
+						.describe('Should be set to true if individual choices has scores'),
+					other: z.boolean().optional().describe('To enable other option'),
+					all_of_the_above: z
+						.boolean()
+						.optional()
+						.describe(
+							'To enable all of the above option. Works only if multipe_answers is set to true',
+						),
+					none_of_the_above: z
+						.boolean()
+						.optional()
+						.describe('To enable none of the above option'),
+					other_text: z
+						.strictObject({
+							text: z.string().optional().describe('Other option text'),
+							score: z.number().optional().describe('Other option score'),
+						})
+						.optional(),
+					all_of_the_above_text: z
+						.strictObject({
+							text: z.string().optional().describe('All of the above text'),
+						})
+						.optional(),
+					none_of_the_above_text: z
+						.strictObject({
+							text: z
 								.string()
 								.optional()
-								.describe('Right row text. Required only for bipolar matrix.'),
-							required: z
-								.boolean()
+								.describe('None of the above option option text'),
+							score: z
+								.number()
 								.optional()
-								.describe(
-									'Only for questions in contact form. True by default',
-								),
-							row_type: z
-								.enum([
-									'string',
-									'number',
-									'email',
-									'date',
-									'dropdown',
-									'PhoneNumber',
-								])
-								.optional()
-								.describe(
-									'Sub question type for contact form. Required only for contact form.',
-								),
-							choices: z
-								.array(
-									z.strictObject({
-										text: z
-											.string()
-											.describe(
-												'Required only for DROP_DOWN answer type in contact form question.',
-											),
-									}),
-								)
-								.optional(),
-						}),
-					)
-					.min(1)
-					.optional(),
-				display_logic: z
-					.strictObject({
-						logics: z
-							.array(
-								z.strictObject({
-									join_condition: z.enum(['and', 'or']).optional(),
-									type: z.enum(['param']).describe('Custom variable type'),
-									comparator: z
-										.enum([
-											'isPassed',
-											'isNotPassed',
-											'startsWith',
-											'endsWith',
-											'contains',
-											'equalsString',
-											'doesNotContain',
-											'notEqualTo',
-											'lessThanForParam',
-											'greaterThanForParam',
+								.describe('None of the above option option score'),
+						})
+						.optional(),
+					properties: z
+						.strictObject({
+							data: z
+								.strictObject({
+									min: z.string().optional().describe('label for min value'),
+									max: z.string().optional().describe('label for max value'),
+									mid: z.string().optional().describe('label for mid value'),
+									step: z
+										.union([
+											z.literal(3),
+											z.literal(4),
+											z.literal(5),
+											z.literal(6),
+											z.literal(7),
+											z.literal(8),
+											z.literal(9),
+											z.literal(10),
+											z.literal(11),
+											z.literal(12),
 										])
-										.describe('Condition type to check'),
-									variable_id: identifier.optional(),
-									value: z
+										.optional()
+										.describe('Step value for opinion scale'),
+									audio_transcription: z
+										.boolean()
+										.optional()
+										.describe(
+											'Respondents can answer by voice. Only for text input type questions',
+										),
+									analyze_sentiment: z
+										.boolean()
+										.optional()
+										.describe(
+											'To analyze the sentiment of the respondents. Only for text input type questions',
+										),
+									is_ranking_enabled: z
+										.boolean()
+										.optional()
+										.describe('To enable ranking in group rank question type'),
+									can_randomise_features_list: z
+										.boolean()
+										.optional()
+										.describe('To randomize choices in group rank question'),
+									can_repeat_feature: z
+										.boolean()
+										.optional()
+										.describe(
+											'To allow choices to repeat in a same group in group rank question',
+										),
+									wait: z
+										.union([
+											z.literal(0),
+											z.literal(1),
+											z.literal(2),
+											z.literal(3),
+											z.literal(4),
+											z.literal(5),
+											z.literal(6),
+											z.literal(7),
+											z.literal(8),
+											z.literal(9),
+											z.literal(10),
+											z.literal(11),
+											z.literal(12),
+											z.literal(13),
+											z.literal(14),
+											z.literal(15),
+										])
+										.optional()
+										.describe('Only for message question type in chat surveys'),
+									type: z
+										.enum([
+											'SINGLE_LINE',
+											'MULTI_LINE',
+											'UNLIMITED',
+											'EXACT',
+											'RANGE',
+											'DATETIME',
+											'DATE_ONLY',
+											'SLIDER',
+											'TEXT',
+											'DROP_DOWN',
+											'MULTIPLE_ANSWER',
+											'RATING',
+											'SINGLE_ANSWER',
+											'TEXT_INPUT',
+										])
+										.optional()
+										.describe(
+											'Answer type for multiple choice, date time, constant sum and matrix questions.',
+										),
+									currency: z
+										.enum([
+											'INR',
+											'USD',
+											'EUR',
+											'GBP',
+											'AUD',
+											'CAD',
+											'CHF',
+											'NOK',
+											'SEK',
+											'DKK',
+											'MXN',
+											'NZD',
+											'BRL',
+											'SGD',
+											'RON',
+											'CZK',
+										])
+										.optional()
+										.describe('Currency code is needed for payment question'),
+									amount: z
+										.number()
+										.optional()
+										.describe('Amount to be paid for payment question'),
+									expression_id: identifier
+										.optional()
+										.describe('Expression Id for payment'),
+									variable_id: identifier
+										.optional()
+										.describe('Variable Id for payment'),
+									discount: z
+										.strictObject({
+											active: z.boolean().optional(),
+											discount_coupons: z
+												.array(
+													z.strictObject({
+														coupon_code: z.string().describe('Coupon code'),
+														discount_type: z
+															.enum(['Amount', 'Percentage'])
+															.describe('Discount type'),
+														amount: z
+															.number()
+															.min(1)
+															.optional()
+															.describe(
+																'Discount amount is required when discount_type is Amount',
+															),
+														percentage: z
+															.number()
+															.min(1)
+															.max(100)
+															.optional()
+															.describe(
+																'Discount percentage is required when discount_type is Percentage',
+															),
+													}),
+												)
+												.min(1)
+												.optional(),
+										})
+										.optional(),
+									icon_array_name: z
+										.enum([
+											'RATING_STAR',
+											'RATING_CROWN',
+											'RATING_LIGHTNING',
+											'RATING_SMILEY',
+											'RATING_THUMBSUP',
+											'RATING_USER',
+										])
+										.optional()
+										.describe('Icon type for rating'),
+									rating_scale: z
+										.number()
+										.min(1)
+										.max(10)
+										.optional()
+										.describe(
+											'How many steps: 1 to 5 for a Rating question, 3 to 10 for a GroupRating question.',
+										),
+									slider_type: z
+										.enum([
+											'smileySlider',
+											'lineSlider',
+											'trafficLightSlider',
+											'thermometerSlider',
+											'gaugeSlider',
+										])
+										.optional()
+										.describe('Only allowed for slider type question'),
+									show_progress: z
+										.boolean()
+										.optional()
+										.describe('To show slider progress value'),
+									show_total: z
+										.boolean()
+										.optional()
+										.describe('To show total for constant sum.'),
+									total_sum: z
+										.number()
+										.optional()
+										.describe(
+											'Defining total sum for constant sum.(total_sum must not be greater than 1000000)',
+										),
+									consent_text: z
+										.string()
+										.optional()
+										.describe('Consent text for consent question'),
+									show_terms_and_condition: z
+										.boolean()
+										.optional()
+										.describe(
+											'To enable terms and conditions for consent question',
+										),
+									symbol: z
+										.string()
+										.optional()
+										.describe('Symbol to be displayed for constant sum'),
+									symbol_position: z
+										.enum(['PREFIX', 'SUFFIX'])
+										.optional()
+										.describe('Position of symbol for constant sum'),
+									segments: z
+										.number()
+										.min(0)
+										.max(10)
+										.optional()
+										.describe(
+											'Segments for slider question. Should be between 0-10 for constant sum. Should be between 0-5 for slider type question',
+										),
+									decimals: z
+										.union([z.literal(0), z.literal(1), z.literal(2)])
+										.optional()
+										.describe('Decimal points for slider type question'),
+									stack_fields: z
+										.boolean()
+										.optional()
+										.describe('To stack choices/sub questions vertically'),
+									maximum_number_of_files: z
+										.number()
+										.min(1)
+										.max(5)
+										.optional()
+										.describe(
+											'Maximum number of files allowed for file input type question',
+										),
+									draw_signature: z
+										.boolean()
+										.optional()
+										.describe(
+											'To enable draw option for signature type question',
+										),
+									type_signature: z
+										.boolean()
+										.optional()
+										.describe(
+											'To enable typing option for signature type question',
+										),
+									upload_signature: z
+										.boolean()
+										.optional()
+										.describe(
+											'To enable upload option for signature type question',
+										),
+									date_format: z
+										.enum(['MMDDYYYY', 'DDMMYYYY', 'YYYYMMDD'])
+										.optional()
+										.describe('Date format for datetime question'),
+									time_format: z
+										.enum(['TWENTY_FOUR_HOUR', 'TWELVE_HOUR'])
+										.optional()
+										.describe('Time format for datetime question'),
+									show_calendar: z
+										.boolean()
+										.optional()
+										.describe('Should the calendar be shown?'),
+									yes_text: z
+										.string()
+										.optional()
+										.describe('Yes text for yes or no question type'),
+									no_text: z
+										.string()
+										.optional()
+										.describe('No text for yes or no question type'),
+									icon_shape: z
+										.enum(['YES_NO_ICON_TICK_CROSS', 'YES_NO_ICON_THUMBS'])
+										.optional()
+										.describe('Icon for yes or no question'),
+									start: z
+										.union([z.literal(0), z.literal(1)])
+										.optional()
+										.describe('Starting value for opinion scale'),
+									reverse_scale: z
+										.boolean()
+										.optional()
+										.describe('Reverse scale for opinion scale'),
+									fileTypes: z
+										.array(z.enum(['image', 'doc', 'video', 'audio']))
+										.optional(),
+									table_layout: z
+										.enum(['CONTENT_WIDTH', 'FULL_WIDTH'])
+										.optional()
+										.describe('Table layout matrix and bipolar type questions'),
+									minLimit: z
+										.number()
+										.optional()
+										.describe(
+											'MinLimit is required for multiple choice question with RANGE answer type. Optional for constant sum, number input, slider, group rank.',
+										),
+									maxLimit: z
+										.number()
+										.optional()
+										.describe(
+											'MaxLimit is required for multiple choice question with RANGE answer type. Optional for constant sum, number input, slider, group rank.',
+										),
+									exactChoices: z
+										.number()
+										.optional()
+										.describe(
+											'Required for multiple choice question with Exact answer type',
+										),
+									include_feedback_by_rating: z
+										.boolean()
+										.optional()
+										.describe(
+											'To include feedback by rating for Feedback question type',
+										),
+									promoter: z
+										.string()
+										.optional()
+										.describe('Promoter text for NPS feedback question type'),
+									passive: z
+										.string()
+										.optional()
+										.describe('Passive text for NPS feedback question type'),
+									detractor: z
+										.string()
+										.optional()
+										.describe('Detractor text for NPS feedback question type'),
+									low_effort: z
+										.string()
+										.optional()
+										.describe('Low effort text for CES feedback question type'),
+									neutral: z
+										.string()
+										.optional()
+										.describe('Neutral text for CES feedback question type'),
+									high_effort: z
 										.string()
 										.optional()
 										.describe(
-											'Not required for comparators isPassed and isNotPassed',
+											'High effort text for CES feedback question type',
 										),
-								}),
-							)
-							.optional(),
-					})
-					.optional(),
-			}),
-		}),
+									satisfied: z
+										.string()
+										.optional()
+										.describe('Satisfied text for CSAT feedback question type'),
+									dissatisfied: z
+										.string()
+										.optional()
+										.describe(
+											'Dissatisfied text for CSAT feedback question type',
+										),
+									translate_answers: z
+										.boolean()
+										.optional()
+										.describe(
+											'To translate answers for feedback question type',
+										),
+								})
+								.optional(),
+							recode: z
+								.strictObject({
+									enabled: z.boolean().optional(),
+									value: z.string().optional(),
+									label: z
+										.strictObject({
+											yes: z
+												.strictObject({
+													enabled: z.boolean().optional(),
+													value: z.string().optional(),
+												})
+												.optional(),
+											no: z
+												.strictObject({
+													enabled: z.boolean().optional(),
+													value: z.string().optional(),
+												})
+												.optional(),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					column: z
+						.array(
+							z.strictObject({
+								name: z
+									.string()
+									.describe('Column name for matrix, bipolar matrix'),
+								choices: z
+									.array(
+										z.strictObject({
+											text: z
+												.string()
+												.describe(
+													'Required only for DROP_DOWN answer type in matrix question',
+												),
+										}),
+									)
+									.optional(),
+							}),
+						)
+						.min(1)
+						.optional(),
+					row: z
+						.array(
+							z.strictObject({
+								left_text: z.string().describe('Sub question or row text'),
+								right_text: z
+									.string()
+									.optional()
+									.describe(
+										'Right row text. Required only for bipolar matrix.',
+									),
+								required: z
+									.boolean()
+									.optional()
+									.describe(
+										'Only for questions in contact form. True by default',
+									),
+								row_type: z
+									.enum([
+										'string',
+										'number',
+										'email',
+										'date',
+										'dropdown',
+										'PhoneNumber',
+									])
+									.optional()
+									.describe(
+										'Sub question type for contact form. Required only for contact form.',
+									),
+								choices: z
+									.array(
+										z.strictObject({
+											text: z
+												.string()
+												.describe(
+													'Required only for DROP_DOWN answer type in contact form question.',
+												),
+										}),
+									)
+									.optional(),
+							}),
+						)
+						.min(1)
+						.optional(),
+					display_logic: z
+						.strictObject({
+							logics: z
+								.array(
+									z.strictObject({
+										join_condition: z.enum(['and', 'or']).optional(),
+										type: z.enum(['param']).describe('Custom variable type'),
+										comparator: z
+											.enum([
+												'isPassed',
+												'isNotPassed',
+												'startsWith',
+												'endsWith',
+												'contains',
+												'equalsString',
+												'doesNotContain',
+												'notEqualTo',
+												'lessThanForParam',
+												'greaterThanForParam',
+											])
+											.describe('Condition type to check'),
+										variable_id: identifier.optional(),
+										value: z
+											.string()
+											.optional()
+											.describe(
+												'Not required for comparators isPassed and isNotPassed',
+											),
+									}),
+								)
+								.optional(),
+						})
+						.optional(),
+				}),
+			})
+			.refine((v) => scaleOk(v.question), scale),
 	}),
 	'questions.update': z.strictObject({
 		question_id: segment,
@@ -1056,6 +1142,27 @@ export const surveysparrowEndpointInputSchemas = {
 											'notEqualTo',
 											'lessThanForParam',
 											'greaterThanForParam',
+											'isAnswered',
+											'isNotAnswered',
+											'isNotSelected',
+											'isSelected',
+											'equalToForScale',
+											'notEqualToForScale',
+											'lessThanForScale',
+											'greaterThanForScale',
+											'equalToForRating',
+											'notEqualToForRating',
+											'lessThanForRating',
+											'greaterThanForRating',
+											'equalToForNumber',
+											'notEqualToForNumber',
+											'lessThanForNumber',
+											'greaterThanForNumber',
+											'equalToForDate',
+											'notEqualToForDate',
+											'equalToForYesNo',
+											'notEqualToForYesNo',
+											'isAContactEmail',
 										])
 										.optional(),
 									variable_id: identifier
@@ -1130,6 +1237,27 @@ export const surveysparrowEndpointInputSchemas = {
 														'notEqualTo',
 														'lessThanForParam',
 														'greaterThanForParam',
+														'isAnswered',
+														'isNotAnswered',
+														'isNotSelected',
+														'isSelected',
+														'equalToForScale',
+														'notEqualToForScale',
+														'lessThanForScale',
+														'greaterThanForScale',
+														'equalToForRating',
+														'notEqualToForRating',
+														'lessThanForRating',
+														'greaterThanForRating',
+														'equalToForNumber',
+														'notEqualToForNumber',
+														'lessThanForNumber',
+														'greaterThanForNumber',
+														'equalToForDate',
+														'notEqualToForDate',
+														'equalToForYesNo',
+														'notEqualToForYesNo',
+														'isAContactEmail',
 													])
 													.optional(),
 												variable_id: identifier
@@ -1179,672 +1307,684 @@ export const surveysparrowEndpointInputSchemas = {
 	}),
 	'questions.remove': z.strictObject({ question_id: segment }),
 	'sections.create': z.strictObject({
-		body: z.strictObject({
-			survey_id: identifier.describe('Id of Survey'),
-			sections: z
-				.array(
-					z.strictObject({
-						name: z.string().optional().describe('Name of the section'),
-						description: z
-							.string()
-							.optional()
-							.describe('Description of the section'),
-						position: z
-							.number()
-							.int()
-							.min(0)
-							.optional()
-							.describe('Position of the section'),
-						properties: z
-							.strictObject({
-								label: z
-									.string()
-									.optional()
-									.describe('Label for the section button'),
-								section_randomise: z
-									.boolean()
-									.optional()
-									.describe('Randomise the questions in the section'),
-								single_page_view: z
-									.boolean()
-									.optional()
-									.describe(
-										'Show all questions in the section in a single page',
-									),
-								skip_section: z
-									.boolean()
-									.optional()
-									.describe('Skip the section'),
-								section_intro: z
-									.enum(['same', 'separate'])
-									.optional()
-									.describe(
-										'Introduction text of the section in the same page? or in a seperate page?',
-									),
-								required: z
-									.boolean()
-									.optional()
-									.describe(
-										'Is the section required?. Only in case of single page view',
-									),
-							})
-							.optional(),
-						display_logic: z
-							.strictObject({
-								logics: z
-									.array(
-										z.strictObject({
-											join_condition: z
-												.enum(['and', 'or'])
-												.optional()
-												.describe('Logic operator of the Join condition'),
-											type: z.enum(['param']).describe('Logic type'),
-											comparator: z
-												.enum([
-													'isPassed',
-													'isNotPassed',
-													'startsWith',
-													'endsWith',
-													'contains',
-													'equalsString',
-													'doesNotContain',
-													'notEqualTo',
-													'lessThanForParam',
-													'greaterThanForParam',
-												])
-												.describe('Comparator for the logic type'),
-											variable_id: identifier
-												.optional()
-												.describe('Variable Id for the Logic'),
-											value: z
-												.string()
-												.optional()
-												.describe('Value for the logic'),
-										}),
-									)
-									.optional(),
-							})
-							.optional(),
-						questions: z
-							.array(
-								z.strictObject({
-									text: z.string().describe('Question text'),
-									description: z
+		body: z
+			.strictObject({
+				survey_id: identifier.describe('Id of Survey'),
+				sections: z
+					.array(
+						z.strictObject({
+							name: z.string().optional().describe('Name of the section'),
+							description: z
+								.string()
+								.optional()
+								.describe('Description of the section'),
+							position: z
+								.number()
+								.int()
+								.min(0)
+								.optional()
+								.describe('Position of the section'),
+							properties: z
+								.strictObject({
+									label: z
 										.string()
 										.optional()
-										.describe('Question description'),
-									type: z
-										.enum([
-											'FileInput',
-											'TextInput',
-											'OpinionScale',
-											'MultiChoice',
-											'BipolarMatrix',
-											'CameraInput',
-											'Consent',
-											'ConstantSum',
-											'ContactForm',
-											'DateTime',
-											'Dropdown',
-											'EmailInput',
-											'GroupRating',
-											'Matrix',
-											'Message',
-											'NumberInput',
-											'PhoneNumber',
-											'RankOrder',
-											'Rating',
-											'Signature',
-											'Slider',
-											'URLInput',
-											'YesNo',
-											'GroupRank',
-											'AudioInput',
-											'PaymentQuestion',
-											'NPSFeedback',
-											'CESFeedback',
-											'CSATFeedback',
-										])
-										.describe('Type of question'),
+										.describe('Label for the section button'),
+									section_randomise: z
+										.boolean()
+										.optional()
+										.describe('Randomise the questions in the section'),
+									single_page_view: z
+										.boolean()
+										.optional()
+										.describe(
+											'Show all questions in the section in a single page',
+										),
+									skip_section: z
+										.boolean()
+										.optional()
+										.describe('Skip the section'),
+									section_intro: z
+										.enum(['same', 'separate'])
+										.optional()
+										.describe(
+											'Introduction text of the section in the same page? or in a seperate page?',
+										),
 									required: z
 										.boolean()
 										.optional()
-										.describe('Is response mandatory for this question?'),
-									randomized: z
-										.boolean()
-										.optional()
-										.describe('Should the choices be randomized?'),
-									tags: z.array(z.string()).optional(),
-									multiple_answers: z
-										.boolean()
-										.optional()
 										.describe(
-											'Can users select multiple answers for the question?',
+											'Is the section required?. Only in case of single page view',
 										),
-									choices: z
+								})
+								.optional(),
+							display_logic: z
+								.strictObject({
+									logics: z
 										.array(
 											z.strictObject({
-												text: z.string().describe('Choice text'),
-												score: z.number().optional().describe('Choice score'),
-											}),
-										)
-										.optional(),
-									hasScore: z
-										.boolean()
-										.optional()
-										.describe(
-											'Should be set to true if individual choices has scores',
-										),
-									other: z
-										.boolean()
-										.optional()
-										.describe('To enable other option'),
-									all_of_the_above: z
-										.boolean()
-										.optional()
-										.describe(
-											'To enable all of the above option. Works only if multipe_answers is set to true',
-										),
-									none_of_the_above: z
-										.boolean()
-										.optional()
-										.describe('To enable none of the above option'),
-									other_text: z
-										.strictObject({
-											text: z.string().optional().describe('Other option text'),
-											score: z
-												.number()
-												.optional()
-												.describe('Other option score'),
-										})
-										.optional(),
-									all_of_the_above_text: z
-										.strictObject({
-											text: z
-												.string()
-												.optional()
-												.describe('All of the above text'),
-										})
-										.optional(),
-									none_of_the_above_text: z
-										.strictObject({
-											text: z
-												.string()
-												.optional()
-												.describe('None of the above option option text'),
-											score: z
-												.number()
-												.optional()
-												.describe('None of the above option option score'),
-										})
-										.optional(),
-									properties: z
-										.strictObject({
-											data: z
-												.strictObject({
-													min: z
-														.string()
-														.optional()
-														.describe('label for min value'),
-													max: z
-														.string()
-														.optional()
-														.describe('label for max value'),
-													mid: z
-														.string()
-														.optional()
-														.describe('label for mid value'),
-													step: z
-														.union([
-															z.literal(3),
-															z.literal(4),
-															z.literal(5),
-															z.literal(6),
-															z.literal(7),
-															z.literal(8),
-															z.literal(9),
-															z.literal(10),
-															z.literal(11),
-															z.literal(12),
-														])
-														.optional()
-														.describe('Step value for opinion scale'),
-													audio_transcription: z
-														.boolean()
-														.optional()
-														.describe(
-															'Respondents can answer by voice. Only for text input type questions',
-														),
-													analyze_sentiment: z
-														.boolean()
-														.optional()
-														.describe(
-															'To analyze the sentiment of the respondents. Only for text input type questions',
-														),
-													is_ranking_enabled: z
-														.boolean()
-														.optional()
-														.describe(
-															'To enable ranking in group rank question type',
-														),
-													can_randomise_features_list: z
-														.boolean()
-														.optional()
-														.describe(
-															'To randomize choices in group rank question',
-														),
-													can_repeat_feature: z
-														.boolean()
-														.optional()
-														.describe(
-															'To allow choices to repeat in a same group in group rank question',
-														),
-													wait: z
-														.union([
-															z.literal(0),
-															z.literal(1),
-															z.literal(2),
-															z.literal(3),
-															z.literal(4),
-															z.literal(5),
-															z.literal(6),
-															z.literal(7),
-															z.literal(8),
-															z.literal(9),
-															z.literal(10),
-															z.literal(11),
-															z.literal(12),
-															z.literal(13),
-															z.literal(14),
-															z.literal(15),
-														])
-														.optional()
-														.describe(
-															'Only for message question type in chat surveys',
-														),
-													type: z
-														.enum([
-															'SINGLE_LINE',
-															'MULTI_LINE',
-															'UNLIMITED',
-															'EXACT',
-															'RANGE',
-															'DATETIME',
-															'DATE_ONLY',
-															'SLIDER',
-															'TEXT',
-															'DROP_DOWN',
-															'MULTIPLE_ANSWER',
-															'RATING',
-															'SINGLE_ANSWER',
-															'TEXT_INPUT',
-														])
-														.optional()
-														.describe(
-															'Answer type for multiple choice, date time, constant sum and matrix questions.',
-														),
-													currency: z
-														.enum([
-															'INR',
-															'USD',
-															'EUR',
-															'GBP',
-															'AUD',
-															'CAD',
-															'CHF',
-															'NOK',
-															'SEK',
-															'DKK',
-															'MXN',
-															'NZD',
-															'BRL',
-															'SGD',
-															'RON',
-															'CZK',
-														])
-														.optional()
-														.describe(
-															'Currency code is needed for payment question',
-														),
-													amount: z
-														.number()
-														.optional()
-														.describe('Amount to be paid for payment question'),
-													expression_id: identifier
-														.optional()
-														.describe('Expression Id for payment'),
-													variable_id: identifier
-														.optional()
-														.describe('Variable Id for payment'),
-													discount: z
-														.strictObject({
-															active: z.json().optional(),
-															discount_coupons: z.json().optional(),
-														})
-														.optional(),
-													icon_array_name: z
-														.enum([
-															'RATING_STAR',
-															'RATING_CROWN',
-															'RATING_LIGHTNING',
-															'RATING_SMILEY',
-															'RATING_THUMBSUP',
-															'RATING_USER',
-														])
-														.optional()
-														.describe('Icon type for rating'),
-													rating_scale: z
-														.number()
-														.min(1)
-														.max(10)
-														.optional()
-														.describe(
-															'How many steps: 1 to 5 for a Rating question, 3 to 10 for a GroupRating question.',
-														),
-													slider_type: z
-														.enum([
-															'smileySlider',
-															'lineSlider',
-															'trafficLightSlider',
-															'thermometerSlider',
-															'gaugeSlider',
-														])
-														.optional()
-														.describe('Only allowed for slider type question'),
-													show_progress: z
-														.boolean()
-														.optional()
-														.describe('To show slider progress value'),
-													show_total: z
-														.boolean()
-														.optional()
-														.describe('To show total for constant sum.'),
-													total_sum: z
-														.number()
-														.optional()
-														.describe(
-															'Defining total sum for constant sum.(total_sum must not be greater than 1000000)',
-														),
-													consent_text: z
-														.string()
-														.optional()
-														.describe('Consent text for consent question'),
-													show_terms_and_condition: z
-														.boolean()
-														.optional()
-														.describe(
-															'To enable terms and conditions for consent question',
-														),
-													symbol: z
-														.string()
-														.optional()
-														.describe(
-															'Symbol to be displayed for constant sum',
-														),
-													symbol_position: z
-														.enum(['PREFIX', 'SUFFIX'])
-														.optional()
-														.describe('Position of symbol for constant sum'),
-													segments: z
-														.number()
-														.min(0)
-														.max(10)
-														.optional()
-														.describe(
-															'Segments for slider question. Should be between 0-10 for constant sum. Should be between 0-5 for slider type question',
-														),
-													decimals: z
-														.union([z.literal(0), z.literal(1), z.literal(2)])
-														.optional()
-														.describe(
-															'Decimal points for slider type question',
-														),
-													stack_fields: z
-														.boolean()
-														.optional()
-														.describe(
-															'To stack choices/sub questions vertically',
-														),
-													maximum_number_of_files: z
-														.number()
-														.min(1)
-														.max(5)
-														.optional()
-														.describe(
-															'Maximum number of files allowed for file input type question',
-														),
-													draw_signature: z
-														.boolean()
-														.optional()
-														.describe(
-															'To enable draw option for signature type question',
-														),
-													type_signature: z
-														.boolean()
-														.optional()
-														.describe(
-															'To enable typing option for signature type question',
-														),
-													upload_signature: z
-														.boolean()
-														.optional()
-														.describe(
-															'To enable upload option for signature type question',
-														),
-													date_format: z
-														.enum(['MMDDYYYY', 'DDMMYYYY', 'YYYYMMDD'])
-														.optional()
-														.describe('Date format for datetime question'),
-													time_format: z
-														.enum(['TWENTY_FOUR_HOUR', 'TWELVE_HOUR'])
-														.optional()
-														.describe('Time format for datetime question'),
-													show_calendar: z
-														.boolean()
-														.optional()
-														.describe('Should the calendar be shown?'),
-													yes_text: z
-														.string()
-														.optional()
-														.describe('Yes text for yes or no question type'),
-													no_text: z
-														.string()
-														.optional()
-														.describe('No text for yes or no question type'),
-													icon_shape: z
-														.enum([
-															'YES_NO_ICON_TICK_CROSS',
-															'YES_NO_ICON_THUMBS',
-														])
-														.optional()
-														.describe('Icon for yes or no question'),
-													start: z
-														.union([z.literal(0), z.literal(1)])
-														.optional()
-														.describe('Starting value for opinion scale'),
-													reverse_scale: z
-														.boolean()
-														.optional()
-														.describe('Reverse scale for opinion scale'),
-													fileTypes: z.array(z.json()).optional(),
-													table_layout: z
-														.enum(['CONTENT_WIDTH', 'FULL_WIDTH'])
-														.optional()
-														.describe(
-															'Table layout matrix and bipolar type questions',
-														),
-													minLimit: z
-														.number()
-														.optional()
-														.describe(
-															'MinLimit is required for multiple choice question with RANGE answer type. Optional for constant sum, number input, slider, group rank.',
-														),
-													maxLimit: z
-														.number()
-														.optional()
-														.describe(
-															'MaxLimit is required for multiple choice question with RANGE answer type. Optional for constant sum, number input, slider, group rank.',
-														),
-													exactChoices: z
-														.number()
-														.optional()
-														.describe(
-															'Required for multiple choice question with Exact answer type',
-														),
-													include_feedback_by_rating: z
-														.boolean()
-														.optional()
-														.describe(
-															'To include feedback by rating for Feedback question type',
-														),
-													promoter: z
-														.string()
-														.optional()
-														.describe(
-															'Promoter text for NPS feedback question type',
-														),
-													passive: z
-														.string()
-														.optional()
-														.describe(
-															'Passive text for NPS feedback question type',
-														),
-													detractor: z
-														.string()
-														.optional()
-														.describe(
-															'Detractor text for NPS feedback question type',
-														),
-													low_effort: z
-														.string()
-														.optional()
-														.describe(
-															'Low effort text for CES feedback question type',
-														),
-													neutral: z
-														.string()
-														.optional()
-														.describe(
-															'Neutral text for CES feedback question type',
-														),
-													high_effort: z
-														.string()
-														.optional()
-														.describe(
-															'High effort text for CES feedback question type',
-														),
-													satisfied: z
-														.string()
-														.optional()
-														.describe(
-															'Satisfied text for CSAT feedback question type',
-														),
-													dissatisfied: z
-														.string()
-														.optional()
-														.describe(
-															'Dissatisfied text for CSAT feedback question type',
-														),
-													translate_answers: z
-														.boolean()
-														.optional()
-														.describe(
-															'To translate answers for feedback question type',
-														),
-												})
-												.optional(),
-											recode: z
-												.strictObject({
-													enabled: z.boolean().optional(),
-													value: z.string().optional(),
-													label: z
-														.strictObject({
-															yes: z.json().optional(),
-															no: z.json().optional(),
-														})
-														.optional(),
-												})
-												.optional(),
-										})
-										.optional(),
-									column: z
-										.array(
-											z.strictObject({
-												name: z
-													.string()
-													.describe('Column name for matrix, bipolar matrix'),
-												choices: z.array(z.json()).optional(),
-											}),
-										)
-										.min(1)
-										.optional(),
-									row: z
-										.array(
-											z.strictObject({
-												left_text: z
-													.string()
-													.describe('Sub question or row text'),
-												right_text: z
-													.string()
+												join_condition: z
+													.enum(['and', 'or'])
 													.optional()
-													.describe(
-														'Right row text. Required only for bipolar matrix.',
-													),
-												required: z
-													.boolean()
-													.optional()
-													.describe(
-														'Only for questions in contact form. True by default',
-													),
-												row_type: z
+													.describe('Logic operator of the Join condition'),
+												type: z.enum(['param']).describe('Logic type'),
+												comparator: z
 													.enum([
-														'string',
-														'number',
-														'email',
-														'date',
-														'dropdown',
-														'PhoneNumber',
+														'isPassed',
+														'isNotPassed',
+														'startsWith',
+														'endsWith',
+														'contains',
+														'equalsString',
+														'doesNotContain',
+														'notEqualTo',
+														'lessThanForParam',
+														'greaterThanForParam',
 													])
+													.describe('Comparator for the logic type'),
+												variable_id: identifier
 													.optional()
-													.describe(
-														'Sub question type for contact form. Required only for contact form.',
-													),
-												choices: z.array(z.json()).optional(),
+													.describe('Variable Id for the Logic'),
+												value: z
+													.string()
+													.optional()
+													.describe('Value for the logic'),
 											}),
 										)
-										.min(1)
 										.optional(),
-									display_logic: z
-										.strictObject({
-											logics: z
-												.array(
-													z.strictObject({
-														join_condition: z.json().optional(),
-														type: z.json().describe('Custom variable type'),
-														comparator: z
-															.json()
-															.describe('Condition type to check'),
-														variable_id: z.json().optional(),
-														value: z
-															.json()
+								})
+								.optional(),
+							questions: z
+								.array(
+									z.strictObject({
+										text: z.string().describe('Question text'),
+										description: z
+											.string()
+											.optional()
+											.describe('Question description'),
+										type: z
+											.enum([
+												'FileInput',
+												'TextInput',
+												'OpinionScale',
+												'MultiChoice',
+												'BipolarMatrix',
+												'CameraInput',
+												'Consent',
+												'ConstantSum',
+												'ContactForm',
+												'DateTime',
+												'Dropdown',
+												'EmailInput',
+												'GroupRating',
+												'Matrix',
+												'Message',
+												'NumberInput',
+												'PhoneNumber',
+												'RankOrder',
+												'Rating',
+												'Signature',
+												'Slider',
+												'URLInput',
+												'YesNo',
+												'GroupRank',
+												'AudioInput',
+												'PaymentQuestion',
+												'NPSFeedback',
+												'CESFeedback',
+												'CSATFeedback',
+											])
+											.describe('Type of question'),
+										required: z
+											.boolean()
+											.optional()
+											.describe('Is response mandatory for this question?'),
+										randomized: z
+											.boolean()
+											.optional()
+											.describe('Should the choices be randomized?'),
+										tags: z.array(z.string()).optional(),
+										multiple_answers: z
+											.boolean()
+											.optional()
+											.describe(
+												'Can users select multiple answers for the question?',
+											),
+										choices: z
+											.array(
+												z.strictObject({
+													text: z.string().describe('Choice text'),
+													score: z.number().optional().describe('Choice score'),
+												}),
+											)
+											.optional(),
+										hasScore: z
+											.boolean()
+											.optional()
+											.describe(
+												'Should be set to true if individual choices has scores',
+											),
+										other: z
+											.boolean()
+											.optional()
+											.describe('To enable other option'),
+										all_of_the_above: z
+											.boolean()
+											.optional()
+											.describe(
+												'To enable all of the above option. Works only if multipe_answers is set to true',
+											),
+										none_of_the_above: z
+											.boolean()
+											.optional()
+											.describe('To enable none of the above option'),
+										other_text: z
+											.strictObject({
+												text: z
+													.string()
+													.optional()
+													.describe('Other option text'),
+												score: z
+													.number()
+													.optional()
+													.describe('Other option score'),
+											})
+											.optional(),
+										all_of_the_above_text: z
+											.strictObject({
+												text: z
+													.string()
+													.optional()
+													.describe('All of the above text'),
+											})
+											.optional(),
+										none_of_the_above_text: z
+											.strictObject({
+												text: z
+													.string()
+													.optional()
+													.describe('None of the above option option text'),
+												score: z
+													.number()
+													.optional()
+													.describe('None of the above option option score'),
+											})
+											.optional(),
+										properties: z
+											.strictObject({
+												data: z
+													.strictObject({
+														min: z
+															.string()
+															.optional()
+															.describe('label for min value'),
+														max: z
+															.string()
+															.optional()
+															.describe('label for max value'),
+														mid: z
+															.string()
+															.optional()
+															.describe('label for mid value'),
+														step: z
+															.union([
+																z.literal(3),
+																z.literal(4),
+																z.literal(5),
+																z.literal(6),
+																z.literal(7),
+																z.literal(8),
+																z.literal(9),
+																z.literal(10),
+																z.literal(11),
+																z.literal(12),
+															])
+															.optional()
+															.describe('Step value for opinion scale'),
+														audio_transcription: z
+															.boolean()
 															.optional()
 															.describe(
-																'Not required for comparators isPassed and isNotPassed',
+																'Respondents can answer by voice. Only for text input type questions',
 															),
-													}),
-												)
-												.optional(),
-										})
-										.optional(),
-								}),
-							)
-							.optional(),
-					}),
-				)
-				.min(1)
-				.max(20)
-				.describe('Array of sections'),
-		}),
+														analyze_sentiment: z
+															.boolean()
+															.optional()
+															.describe(
+																'To analyze the sentiment of the respondents. Only for text input type questions',
+															),
+														is_ranking_enabled: z
+															.boolean()
+															.optional()
+															.describe(
+																'To enable ranking in group rank question type',
+															),
+														can_randomise_features_list: z
+															.boolean()
+															.optional()
+															.describe(
+																'To randomize choices in group rank question',
+															),
+														can_repeat_feature: z
+															.boolean()
+															.optional()
+															.describe(
+																'To allow choices to repeat in a same group in group rank question',
+															),
+														wait: z
+															.union([
+																z.literal(0),
+																z.literal(1),
+																z.literal(2),
+																z.literal(3),
+																z.literal(4),
+																z.literal(5),
+																z.literal(6),
+																z.literal(7),
+																z.literal(8),
+																z.literal(9),
+																z.literal(10),
+																z.literal(11),
+																z.literal(12),
+																z.literal(13),
+																z.literal(14),
+																z.literal(15),
+															])
+															.optional()
+															.describe(
+																'Only for message question type in chat surveys',
+															),
+														type: z
+															.enum([
+																'SINGLE_LINE',
+																'MULTI_LINE',
+																'UNLIMITED',
+																'EXACT',
+																'RANGE',
+																'DATETIME',
+																'DATE_ONLY',
+																'SLIDER',
+																'TEXT',
+																'DROP_DOWN',
+																'MULTIPLE_ANSWER',
+																'RATING',
+																'SINGLE_ANSWER',
+																'TEXT_INPUT',
+															])
+															.optional()
+															.describe(
+																'Answer type for multiple choice, date time, constant sum and matrix questions.',
+															),
+														currency: z
+															.enum([
+																'INR',
+																'USD',
+																'EUR',
+																'GBP',
+																'AUD',
+																'CAD',
+																'CHF',
+																'NOK',
+																'SEK',
+																'DKK',
+																'MXN',
+																'NZD',
+																'BRL',
+																'SGD',
+																'RON',
+																'CZK',
+															])
+															.optional()
+															.describe(
+																'Currency code is needed for payment question',
+															),
+														amount: z
+															.number()
+															.optional()
+															.describe(
+																'Amount to be paid for payment question',
+															),
+														expression_id: identifier
+															.optional()
+															.describe('Expression Id for payment'),
+														variable_id: identifier
+															.optional()
+															.describe('Variable Id for payment'),
+														discount: z
+															.strictObject({
+																active: z.json().optional(),
+																discount_coupons: z.json().optional(),
+															})
+															.optional(),
+														icon_array_name: z
+															.enum([
+																'RATING_STAR',
+																'RATING_CROWN',
+																'RATING_LIGHTNING',
+																'RATING_SMILEY',
+																'RATING_THUMBSUP',
+																'RATING_USER',
+															])
+															.optional()
+															.describe('Icon type for rating'),
+														rating_scale: z
+															.number()
+															.min(1)
+															.max(10)
+															.optional()
+															.describe(
+																'How many steps: 1 to 5 for a Rating question, 3 to 10 for a GroupRating question.',
+															),
+														slider_type: z
+															.enum([
+																'smileySlider',
+																'lineSlider',
+																'trafficLightSlider',
+																'thermometerSlider',
+																'gaugeSlider',
+															])
+															.optional()
+															.describe(
+																'Only allowed for slider type question',
+															),
+														show_progress: z
+															.boolean()
+															.optional()
+															.describe('To show slider progress value'),
+														show_total: z
+															.boolean()
+															.optional()
+															.describe('To show total for constant sum.'),
+														total_sum: z
+															.number()
+															.optional()
+															.describe(
+																'Defining total sum for constant sum.(total_sum must not be greater than 1000000)',
+															),
+														consent_text: z
+															.string()
+															.optional()
+															.describe('Consent text for consent question'),
+														show_terms_and_condition: z
+															.boolean()
+															.optional()
+															.describe(
+																'To enable terms and conditions for consent question',
+															),
+														symbol: z
+															.string()
+															.optional()
+															.describe(
+																'Symbol to be displayed for constant sum',
+															),
+														symbol_position: z
+															.enum(['PREFIX', 'SUFFIX'])
+															.optional()
+															.describe('Position of symbol for constant sum'),
+														segments: z
+															.number()
+															.min(0)
+															.max(10)
+															.optional()
+															.describe(
+																'Segments for slider question. Should be between 0-10 for constant sum. Should be between 0-5 for slider type question',
+															),
+														decimals: z
+															.union([z.literal(0), z.literal(1), z.literal(2)])
+															.optional()
+															.describe(
+																'Decimal points for slider type question',
+															),
+														stack_fields: z
+															.boolean()
+															.optional()
+															.describe(
+																'To stack choices/sub questions vertically',
+															),
+														maximum_number_of_files: z
+															.number()
+															.min(1)
+															.max(5)
+															.optional()
+															.describe(
+																'Maximum number of files allowed for file input type question',
+															),
+														draw_signature: z
+															.boolean()
+															.optional()
+															.describe(
+																'To enable draw option for signature type question',
+															),
+														type_signature: z
+															.boolean()
+															.optional()
+															.describe(
+																'To enable typing option for signature type question',
+															),
+														upload_signature: z
+															.boolean()
+															.optional()
+															.describe(
+																'To enable upload option for signature type question',
+															),
+														date_format: z
+															.enum(['MMDDYYYY', 'DDMMYYYY', 'YYYYMMDD'])
+															.optional()
+															.describe('Date format for datetime question'),
+														time_format: z
+															.enum(['TWENTY_FOUR_HOUR', 'TWELVE_HOUR'])
+															.optional()
+															.describe('Time format for datetime question'),
+														show_calendar: z
+															.boolean()
+															.optional()
+															.describe('Should the calendar be shown?'),
+														yes_text: z
+															.string()
+															.optional()
+															.describe('Yes text for yes or no question type'),
+														no_text: z
+															.string()
+															.optional()
+															.describe('No text for yes or no question type'),
+														icon_shape: z
+															.enum([
+																'YES_NO_ICON_TICK_CROSS',
+																'YES_NO_ICON_THUMBS',
+															])
+															.optional()
+															.describe('Icon for yes or no question'),
+														start: z
+															.union([z.literal(0), z.literal(1)])
+															.optional()
+															.describe('Starting value for opinion scale'),
+														reverse_scale: z
+															.boolean()
+															.optional()
+															.describe('Reverse scale for opinion scale'),
+														fileTypes: z.array(z.json()).optional(),
+														table_layout: z
+															.enum(['CONTENT_WIDTH', 'FULL_WIDTH'])
+															.optional()
+															.describe(
+																'Table layout matrix and bipolar type questions',
+															),
+														minLimit: z
+															.number()
+															.optional()
+															.describe(
+																'MinLimit is required for multiple choice question with RANGE answer type. Optional for constant sum, number input, slider, group rank.',
+															),
+														maxLimit: z
+															.number()
+															.optional()
+															.describe(
+																'MaxLimit is required for multiple choice question with RANGE answer type. Optional for constant sum, number input, slider, group rank.',
+															),
+														exactChoices: z
+															.number()
+															.optional()
+															.describe(
+																'Required for multiple choice question with Exact answer type',
+															),
+														include_feedback_by_rating: z
+															.boolean()
+															.optional()
+															.describe(
+																'To include feedback by rating for Feedback question type',
+															),
+														promoter: z
+															.string()
+															.optional()
+															.describe(
+																'Promoter text for NPS feedback question type',
+															),
+														passive: z
+															.string()
+															.optional()
+															.describe(
+																'Passive text for NPS feedback question type',
+															),
+														detractor: z
+															.string()
+															.optional()
+															.describe(
+																'Detractor text for NPS feedback question type',
+															),
+														low_effort: z
+															.string()
+															.optional()
+															.describe(
+																'Low effort text for CES feedback question type',
+															),
+														neutral: z
+															.string()
+															.optional()
+															.describe(
+																'Neutral text for CES feedback question type',
+															),
+														high_effort: z
+															.string()
+															.optional()
+															.describe(
+																'High effort text for CES feedback question type',
+															),
+														satisfied: z
+															.string()
+															.optional()
+															.describe(
+																'Satisfied text for CSAT feedback question type',
+															),
+														dissatisfied: z
+															.string()
+															.optional()
+															.describe(
+																'Dissatisfied text for CSAT feedback question type',
+															),
+														translate_answers: z
+															.boolean()
+															.optional()
+															.describe(
+																'To translate answers for feedback question type',
+															),
+													})
+													.optional(),
+												recode: z
+													.strictObject({
+														enabled: z.boolean().optional(),
+														value: z.string().optional(),
+														label: z
+															.strictObject({
+																yes: z.json().optional(),
+																no: z.json().optional(),
+															})
+															.optional(),
+													})
+													.optional(),
+											})
+											.optional(),
+										column: z
+											.array(
+												z.strictObject({
+													name: z
+														.string()
+														.describe('Column name for matrix, bipolar matrix'),
+													choices: z.array(z.json()).optional(),
+												}),
+											)
+											.min(1)
+											.optional(),
+										row: z
+											.array(
+												z.strictObject({
+													left_text: z
+														.string()
+														.describe('Sub question or row text'),
+													right_text: z
+														.string()
+														.optional()
+														.describe(
+															'Right row text. Required only for bipolar matrix.',
+														),
+													required: z
+														.boolean()
+														.optional()
+														.describe(
+															'Only for questions in contact form. True by default',
+														),
+													row_type: z
+														.enum([
+															'string',
+															'number',
+															'email',
+															'date',
+															'dropdown',
+															'PhoneNumber',
+														])
+														.optional()
+														.describe(
+															'Sub question type for contact form. Required only for contact form.',
+														),
+													choices: z.array(z.json()).optional(),
+												}),
+											)
+											.min(1)
+											.optional(),
+										display_logic: z
+											.strictObject({
+												logics: z
+													.array(
+														z.strictObject({
+															join_condition: z.json().optional(),
+															type: z.json().describe('Custom variable type'),
+															comparator: z
+																.json()
+																.describe('Condition type to check'),
+															variable_id: z.json().optional(),
+															value: z
+																.json()
+																.optional()
+																.describe(
+																	'Not required for comparators isPassed and isNotPassed',
+																),
+														}),
+													)
+													.optional(),
+											})
+											.optional(),
+									}),
+								)
+								.optional(),
+						}),
+					)
+					.min(1)
+					.max(20)
+					.describe('Array of sections'),
+			})
+			.refine(
+				(v) => v.sections.every((x) => (x.questions ?? []).every(scaleOk)),
+				scale,
+			),
 	}),
 	'sections.update': z.strictObject({
 		section_id: segment.describe('Id of Section'),
@@ -2022,12 +2162,16 @@ export const surveysparrowEndpointInputSchemas = {
 			survey_id: identifier.describe('Survey ID'),
 		}),
 	}),
-	'translations.update': z.strictObject({
-		survey_id: z.number().int(),
-		language_code: z.string().min(1),
-		google_translate: z.boolean().optional(),
-		file: FileInputSchema.optional().describe('Excel file with the texts.'),
-	}),
+	'translations.update': z
+		.strictObject({
+			survey_id: z.number().int(),
+			language_code: z.string().min(1),
+			google_translate: z.boolean().optional(),
+			file: FileInputSchema.optional().describe('Excel file with the texts.'),
+		})
+		.refine((v) => Boolean(v.file) !== (v.google_translate === true), {
+			message: 'Send a file, or google_translate true.',
+		}),
 	'folders.list': z.strictObject({
 		limit: z.number().min(1).max(100).optional(),
 		page: z.number().min(1).optional(),
@@ -2198,12 +2342,21 @@ export const surveysparrowEndpointInputSchemas = {
 				full_name: z.string().optional().describe('Full Name of contact'),
 				email: z
 					.string()
+					.min(1)
 					.optional()
 					.describe(
 						'Email of contact. Can be optional only if anonymous contact feature is enabled.',
 					),
-				phone: z.string().optional().describe('Phone number of the contact'),
-				mobile: z.string().optional().describe('Mobile number of the contact'),
+				phone: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('Phone number of the contact'),
+				mobile: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('Mobile number of the contact'),
 				job_title: z.string().optional().describe('Job Title of the contact'),
 				referenceId: identifier
 					.optional()
@@ -2351,509 +2504,535 @@ export const surveysparrowEndpointInputSchemas = {
 		survey_id: identifier,
 	}),
 	'channels.create': z.strictObject({
-		body: z.strictObject({
-			type: z
-				.enum(['EMAIL', 'SMS', 'LINK', 'OFFLINE'])
-				.describe('Type of the channel'),
-			mode: z
-				.enum(['BLAST', 'RECURRING', 'RELATIVE_RECURRING'])
-				.optional()
-				.describe(
-					'Mode of the channel, not required when type is LINK and OFFLINE',
-				),
-			contacts: z
-				.array(
-					z.strictObject({
-						email: z
-							.string()
+		body: z
+			.strictObject({
+				type: z
+					.enum(['EMAIL', 'SMS', 'LINK', 'OFFLINE'])
+					.describe('Type of the channel'),
+				mode: z
+					.enum(['BLAST', 'RECURRING', 'RELATIVE_RECURRING'])
+					.optional()
+					.describe(
+						'Mode of the channel, not required when type is LINK and OFFLINE',
+					),
+				contacts: z
+					.array(
+						z.strictObject({
+							email: z
+								.string()
+								.optional()
+								.describe(
+									'Email of contact. Required based on account primary identifier / channel type.',
+								),
+							mobile: z
+								.string()
+								.optional()
+								.describe(
+									'Mobile number in E.164 format. Required based on account primary identifier / channel type.',
+								),
+							uniqueId: identifier
+								.optional()
+								.describe(
+									'Unique identifier of the contact. Required based on account primary identifier.',
+								),
+							referenceId: identifier
+								.optional()
+								.describe('Reference ID of the anonymous contact'),
+							variables: z.record(z.string(), z.json()).optional(),
+						}),
+					)
+					.min(1)
+					.max(20000)
+					.optional(),
+				contact_list_ids: z.array(z.number()).min(1).max(20).optional(),
+				variables: z.record(z.string(), z.json()).optional(),
+				survey_id: identifier.describe('Id of the survey'),
+				name: z.string().describe('Name of the channel'),
+				send_after_date: later
+					.optional()
+					.describe('Timestamp at which survey should be sent'),
+				send_after_days: z
+					.number()
+					.min(1)
+					.optional()
+					.describe('Number of days after which survey should be shared'),
+				schedule: z
+					.strictObject({
+						frequency: z.enum(['WEEKLY', 'MONTHLY', 'YEARLY']).optional(),
+						config: z
+							.strictObject({
+								h: z.array(z.number().min(0).max(23)).min(1),
+								m: z.array(z.number().min(0).max(60)).min(1),
+								d: z
+									.array(
+										z.union([
+											z.literal(0),
+											z.literal(1),
+											z.literal(2),
+											z.literal(3),
+											z.literal(4),
+											z.literal(5),
+											z.literal(6),
+											z.literal(7),
+										]),
+									)
+									.min(1),
+							})
+							.optional(),
+					})
+					.optional(),
+				relative_schedule: z
+					.strictObject({
+						first_nps: z
+							.strictObject({
+								delay: z
+									.number()
+									.min(1)
+									.describe('Delay after which first survey to be shared'),
+								unit: z
+									.enum(['Days', 'Months', 'Hours'])
+									.describe('Unit of the delay'),
+								contact_property_id: identifier.describe(
+									'Id of the contact property, only DATE type contact properties are allowed',
+								),
+							})
+							.optional(),
+						after_first_nps_schedule: z
+							.enum([
+								'NONE',
+								'EVERY_45_DAYS',
+								'EVERY_3_MONTHS',
+								'EVERY_6_MONTHS',
+								'EVERY_1_YEAR',
+							])
 							.optional()
-							.describe(
-								'Email of contact. Required based on account primary identifier / channel type.',
-							),
-						mobile: z
-							.string()
-							.optional()
-							.describe(
-								'Mobile number in E.164 format. Required based on account primary identifier / channel type.',
-							),
-						uniqueId: identifier
-							.optional()
-							.describe(
-								'Unique identifier of the contact. Required based on account primary identifier.',
-							),
-						referenceId: identifier
-							.optional()
-							.describe('Reference ID of the anonymous contact'),
-						variables: z.record(z.string(), z.json()).optional(),
-					}),
-				)
-				.min(1)
-				.max(20000)
-				.optional(),
-			contact_list_ids: z.array(z.number()).min(1).max(20).optional(),
-			variables: z.record(z.string(), z.json()).optional(),
-			survey_id: identifier.describe('Id of the survey'),
-			name: z.string().describe('Name of the channel'),
-			send_after_date: z
-				.string()
-				.optional()
-				.describe('Timestamp at which survey should be sent'),
-			send_after_days: z
-				.number()
-				.min(1)
-				.optional()
-				.describe('Number of days after which survey should be shared'),
-			schedule: z
-				.strictObject({
-					frequency: z.enum(['WEEKLY', 'MONTHLY', 'YEARLY']).optional(),
-					config: z
-						.strictObject({
-							h: z.array(z.number().min(0).max(23)).min(1),
-							m: z.array(z.number().min(0).max(60)).min(1),
-							d: z
-								.array(
-									z.union([
-										z.literal(0),
-										z.literal(1),
-										z.literal(2),
-										z.literal(3),
-										z.literal(4),
-										z.literal(5),
-										z.literal(6),
-										z.literal(7),
-									]),
-								)
-								.min(1),
-						})
-						.optional(),
-				})
-				.optional(),
-			relative_schedule: z
-				.strictObject({
-					first_nps: z
-						.strictObject({
-							delay: z
-								.number()
-								.min(1)
-								.describe('Delay after which first survey to be shared'),
-							unit: z
-								.enum(['Days', 'Months', 'Hours'])
+							.describe('Repetition of survey sharing after first share'),
+					})
+					.optional(),
+				reminders: z
+					.array(
+						z.strictObject({
+							subject: z
+								.string()
+								.optional()
+								.describe(
+									'Subject of the reminder, both {company_name} and {survey_link} variables are required when channel type is SMS',
+								),
+							body: z
+								.string()
+								.optional()
+								.describe(
+									'Body of the reminder. Not required for SMS channel type. Note:Placeholders are supported for Customer Experience (CX) surveys only.',
+								),
+							type: z
+								.enum(['NOT_RESPONDED', 'PARTIALLY_RESPONDED'])
+								.describe('Type of the responders'),
+							frequency: z
+								.enum(['Days', 'Weeks', 'Months'])
 								.describe('Unit of the delay'),
-							contact_property_id: identifier.describe(
-								'Id of the contact property, only DATE type contact properties are allowed',
-							),
-						})
-						.optional(),
-					after_first_nps_schedule: z
-						.enum([
-							'NONE',
-							'EVERY_45_DAYS',
-							'EVERY_3_MONTHS',
-							'EVERY_6_MONTHS',
-							'EVERY_1_YEAR',
-						])
-						.optional()
-						.describe('Repetition of survey sharing after first share'),
-				})
-				.optional(),
-			reminders: z
-				.array(
-					z.strictObject({
-						subject: z
+							interval: z
+								.number()
+								.int()
+								.min(1)
+								.max(365)
+								.optional()
+								.describe(
+									'Delay after which reminder to be sent. The delay cannot be more than 365 days, 52 weeks or 12 months.',
+								),
+							properties: z
+								.strictObject({
+									embed_first_question: z.boolean(),
+									custom_footer: z.boolean(),
+									custom_footer_value: z.string().optional(),
+									preview_text: z
+										.string()
+										.optional()
+										.describe('Pre-header of the Email'),
+								})
+								.optional()
+								.describe('Properties of the reminder'),
+						}),
+					)
+					.optional()
+					.describe('Array of reminders'),
+				sms: z
+					.strictObject({
+						message: z
 							.string()
 							.optional()
 							.describe(
-								'Subject of the reminder, both {company_name} and {survey_link} variables are required when channel type is SMS',
+								'Message of sms, both {company_name} and {survey_link} variables are required.',
 							),
-						body: z
-							.string()
+						twilio_consent_agreed: z
+							.boolean()
 							.optional()
 							.describe(
-								'Body of the reminder. Not required for SMS channel type. Note:Placeholders are supported for Customer Experience (CX) surveys only.',
+								'For using SurveySparrow message service you need to agree the consent',
 							),
-						type: z
-							.enum(['NOT_RESPONDED', 'PARTIALLY_RESPONDED'])
-							.describe('Type of the responders'),
-						frequency: z
-							.enum(['Days', 'Weeks', 'Months'])
-							.describe('Unit of the delay'),
-						interval: z
-							.number()
-							.int()
-							.min(1)
-							.max(365)
+						target_id: identifier
 							.optional()
 							.describe(
-								'Delay after which reminder to be sent. The delay cannot be more than 365 days, 52 weeks or 12 months.',
+								'Id of the custom target, default target will be taken if not given',
 							),
+					})
+					.optional()
+					.describe('Only required when type is SMS'),
+				email: z
+					.strictObject({
+						subject: z.string().optional().describe('Subject of the email'),
 						properties: z
 							.strictObject({
+								body: z.string().optional().describe('Body of the email'),
+								from_address: z
+									.string()
+									.optional()
+									.describe('From address of the email'),
 								embed_first_question: z.boolean(),
-								custom_footer: z.boolean(),
-								custom_footer_value: z.string().optional(),
+								custom_footer: z.boolean().optional(),
+								custom_footer_value: z
+									.string()
+									.optional()
+									.describe('Custom footer value'),
+								show_surveysparrow_branding: z
+									.boolean()
+									.describe('Set true to show SurveySparrow branding on email'),
+								reply_to: z
+									.string()
+									.optional()
+									.describe('Reply to address of the email'),
 								preview_text: z
 									.string()
 									.optional()
 									.describe('Pre-header of the Email'),
 							})
+							.optional(),
+						theme_id: identifier.optional().describe('Id of the email theme'),
+					})
+					.optional(),
+				link: z
+					.strictObject({
+						title: z
+							.string()
 							.optional()
-							.describe('Properties of the reminder'),
-					}),
-				)
-				.optional()
-				.describe('Array of reminders'),
-			sms: z
-				.strictObject({
-					message: z
-						.string()
-						.optional()
-						.describe(
-							'Message of sms, both {company_name} and {survey_link} variables are required.',
-						),
-					twilio_consent_agreed: z
-						.boolean()
-						.optional()
-						.describe(
-							'For using SurveySparrow message service you need to agree the consent',
-						),
-					target_id: identifier
-						.optional()
-						.describe(
-							'Id of the custom target, default target will be taken if not given',
-						),
-				})
-				.optional()
-				.describe('Only required when type is SMS'),
-			email: z
-				.strictObject({
-					subject: z.string().optional().describe('Subject of the email'),
-					properties: z
-						.strictObject({
-							body: z.string().optional().describe('Body of the email'),
-							from_address: z
-								.string()
-								.optional()
-								.describe('From address of the email'),
-							embed_first_question: z.boolean(),
-							custom_footer: z.boolean().optional(),
-							custom_footer_value: z
-								.string()
-								.optional()
-								.describe('Custom footer value'),
-							show_surveysparrow_branding: z
-								.boolean()
-								.describe('Set true to show SurveySparrow branding on email'),
-							reply_to: z
-								.string()
-								.optional()
-								.describe('Reply to address of the email'),
-							preview_text: z
-								.string()
-								.optional()
-								.describe('Pre-header of the Email'),
-						})
-						.optional(),
-					theme_id: identifier.optional().describe('Id of the email theme'),
-				})
-				.optional(),
-			link: z
-				.strictObject({
-					title: z.string().optional().describe('Title of the weblink channel'),
-					description: z
-						.string()
-						.optional()
-						.describe('Description of the web link channel'),
-					image_link: z
-						.string()
-						.optional()
-						.describe(
-							'Image link of the weblink channel, provide link for a JPEG or PNG image. Get best results when the image is 1200 x 630 pixels',
-						),
-				})
-				.optional(),
-			offline: z
-				.strictObject({
-					animation_direction: z
-						.enum(['Horizontal', 'Vertical'])
-						.optional()
-						.describe('Animation Direction of the offline channel'),
-				})
-				.optional(),
-			ignore_throttled_contacts: z
-				.boolean()
-				.optional()
-				.describe(
-					'If set to true, survey will be shared even if throttling is met',
-				),
-			accept_anonymous_response: z
-				.boolean()
-				.optional()
-				.describe('Only applicable for CX survey types'),
-		}),
+							.describe('Title of the weblink channel'),
+						description: z
+							.string()
+							.optional()
+							.describe('Description of the web link channel'),
+						image_link: z
+							.string()
+							.optional()
+							.describe(
+								'Image link of the weblink channel, provide link for a JPEG or PNG image. Get best results when the image is 1200 x 630 pixels',
+							),
+					})
+					.optional(),
+				offline: z
+					.strictObject({
+						animation_direction: z
+							.enum(['Horizontal', 'Vertical'])
+							.optional()
+							.describe('Animation Direction of the offline channel'),
+					})
+					.optional(),
+				ignore_throttled_contacts: z
+					.boolean()
+					.default(false)
+					.describe(
+						'true also surveys people who have reached the limit on how often one person is surveyed. This plugin sends false unless you choose true.',
+					),
+				accept_anonymous_response: z
+					.boolean()
+					.optional()
+					.describe('Only applicable for CX survey types'),
+			})
+			.superRefine((v, c) => {
+				const m = shareProblem(v, true);
+				if (m)
+					c.addIssue({
+						code: 'custom',
+						message: m,
+						path: [v.mode ? 'schedule' : 'mode'],
+					});
+			}),
 	}),
 	'channels.update': z.strictObject({
 		id: segment.describe('Id of the channel'),
-		body: z.strictObject({
-			name: z.string().optional().describe('Name of the channel'),
-			mode: z
-				.enum(['BLAST', 'RECURRING', 'RELATIVE_RECURRING'])
-				.optional()
-				.describe('Mode of the channel, not required when type is LINK'),
-			survey_id: identifier.describe('Id of the survey'),
-			contacts: z
-				.array(
-					z.strictObject({
-						email: z
-							.string()
+		body: z
+			.strictObject({
+				name: z.string().optional().describe('Name of the channel'),
+				mode: z
+					.enum(['BLAST', 'RECURRING', 'RELATIVE_RECURRING'])
+					.optional()
+					.describe('Mode of the channel, not required when type is LINK'),
+				survey_id: identifier.describe('Id of the survey'),
+				contacts: z
+					.array(
+						z.strictObject({
+							email: z
+								.string()
+								.optional()
+								.describe(
+									'Email ID of the contact. Required based on account primary identifier / channel type.',
+								),
+							mobile: z
+								.string()
+								.optional()
+								.describe(
+									'Mobile number in E.164 format. Required based on account primary identifier / channel type.',
+								),
+							uniqueId: identifier
+								.optional()
+								.describe(
+									'Unique identifier of the contact. Required based on account primary identifier.',
+								),
+							referenceId: identifier
+								.optional()
+								.describe('Reference ID of the anonymous contact'),
+							variables: z.record(z.string(), z.json()).optional(),
+						}),
+					)
+					.min(1)
+					.max(20000)
+					.optional(),
+				contact_list_ids: z
+					.array(z.number())
+					.max(20)
+					.optional()
+					.describe("Id's of Contact Lists"),
+				variables: z.record(z.string(), z.json()).optional(),
+				send_after_date: later
+					.optional()
+					.describe('Timestamp at which survey should be sent'),
+				send_after_days: z
+					.number()
+					.min(1)
+					.optional()
+					.describe('Number of days after which survey should be shared'),
+				schedule: z
+					.strictObject({
+						frequency: z.enum(['WEEKLY', 'MONTHLY', 'YEARLY']).optional(),
+						config: z
+							.strictObject({
+								h: z.array(z.number().min(0).max(23)).min(1),
+								m: z.array(z.number().min(0).max(60)).min(1),
+								d: z
+									.array(
+										z.union([
+											z.literal(0),
+											z.literal(1),
+											z.literal(2),
+											z.literal(3),
+											z.literal(4),
+											z.literal(5),
+											z.literal(6),
+											z.literal(7),
+										]),
+									)
+									.min(1),
+							})
+							.optional(),
+					})
+					.optional(),
+				relative_schedule: z
+					.strictObject({
+						first_nps: z
+							.strictObject({
+								delay: z
+									.number()
+									.min(1)
+									.describe('Delay after which first survey to be shared'),
+								unit: z
+									.enum(['Days', 'Months', 'Hours'])
+									.describe('Unit of the delay'),
+								contact_property_id: identifier.describe(
+									'Id of the contact property, only DATE type contact properties are allowed',
+								),
+							})
+							.optional(),
+						after_first_nps_schedule: z
+							.enum([
+								'NONE',
+								'EVERY_45_DAYS',
+								'EVERY_3_MONTHS',
+								'EVERY_6_MONTHS',
+								'EVERY_1_YEAR',
+							])
 							.optional()
-							.describe(
-								'Email ID of the contact. Required based on account primary identifier / channel type.',
-							),
-						mobile: z
-							.string()
-							.optional()
-							.describe(
-								'Mobile number in E.164 format. Required based on account primary identifier / channel type.',
-							),
-						uniqueId: identifier
-							.optional()
-							.describe(
-								'Unique identifier of the contact. Required based on account primary identifier.',
-							),
-						referenceId: identifier
-							.optional()
-							.describe('Reference ID of the anonymous contact'),
-						variables: z.record(z.string(), z.json()).optional(),
-					}),
-				)
-				.min(1)
-				.max(20000)
-				.optional(),
-			contact_list_ids: z
-				.array(z.number())
-				.max(20)
-				.optional()
-				.describe("Id's of Contact Lists"),
-			variables: z.record(z.string(), z.json()).optional(),
-			send_after_date: z
-				.string()
-				.optional()
-				.describe('Timestamp at which survey should be sent'),
-			send_after_days: z
-				.number()
-				.min(1)
-				.optional()
-				.describe('Number of days after which survey should be shared'),
-			schedule: z
-				.strictObject({
-					frequency: z.enum(['WEEKLY', 'MONTHLY', 'YEARLY']).optional(),
-					config: z
-						.strictObject({
-							h: z.array(z.number().min(0).max(23)).min(1),
-							m: z.array(z.number().min(0).max(60)).min(1),
-							d: z
-								.array(
-									z.union([
-										z.literal(0),
-										z.literal(1),
-										z.literal(2),
-										z.literal(3),
-										z.literal(4),
-										z.literal(5),
-										z.literal(6),
-										z.literal(7),
-									]),
-								)
-								.min(1),
-						})
-						.optional(),
-				})
-				.optional(),
-			relative_schedule: z
-				.strictObject({
-					first_nps: z
-						.strictObject({
-							delay: z
+							.describe('Repetition of survey sharing after first share'),
+					})
+					.optional(),
+				reminders: z
+					.array(
+						z.strictObject({
+							subject: z
+								.string()
+								.optional()
+								.describe(
+									'Subject of the reminder, both {company_name} and {survey_link} variables are required when channel type is SMS',
+								),
+							body: z
+								.string()
+								.optional()
+								.describe(
+									'Body of the reminder. Not required for SMS channel type. Note:Placeholders are supported for Customer Experience (CX) surveys only.',
+								),
+							type: z
+								.enum(['NOT_RESPONDED', 'PARTIALLY_RESPONDED'])
+								.describe('Type of the responders'),
+							frequency: z
+								.enum(['Days', 'Weeks', 'Months'])
+								.describe('Unit of the delay'),
+							interval: z
 								.number()
 								.min(1)
-								.describe('Delay after which first survey to be shared'),
-							unit: z
-								.enum(['Days', 'Months', 'Hours'])
-								.describe('Unit of the delay'),
-							contact_property_id: identifier.describe(
-								'Id of the contact property, only DATE type contact properties are allowed',
-							),
-						})
-						.optional(),
-					after_first_nps_schedule: z
-						.enum([
-							'NONE',
-							'EVERY_45_DAYS',
-							'EVERY_3_MONTHS',
-							'EVERY_6_MONTHS',
-							'EVERY_1_YEAR',
-						])
-						.optional()
-						.describe('Repetition of survey sharing after first share'),
-				})
-				.optional(),
-			reminders: z
-				.array(
-					z.strictObject({
-						subject: z
+								.max(365)
+								.optional()
+								.describe(
+									'Delay after which reminder to be sent. The delay cannot be more than 365 days, 52 weeks or 12 months.',
+								),
+							properties: z
+								.strictObject({
+									embed_first_question: z.boolean(),
+									custom_footer: z.boolean(),
+									custom_footer_value: z.string().optional(),
+									preview_text: z.string().optional(),
+								})
+								.optional()
+								.describe(
+									'Properties of the reminder will be applicable for email reminders only.',
+								),
+						}),
+					)
+					.optional()
+					.describe('Array of reminders'),
+				sms: z
+					.strictObject({
+						message: z
 							.string()
 							.optional()
 							.describe(
-								'Subject of the reminder, both {company_name} and {survey_link} variables are required when channel type is SMS',
+								'Message of sms, both {company_name} and {survey_link} variables are required.',
 							),
-						body: z
+						twilio_consent_agreed: z
+							.boolean()
+							.optional()
+							.describe(
+								'For using SurveySparrow message service you need to agree the consent',
+							),
+						target_id: identifier
+							.optional()
+							.describe(
+								'Id of the custom target, default target will be taken if not given',
+							),
+						triggerLanguage: z
 							.string()
 							.optional()
-							.describe(
-								'Body of the reminder. Not required for SMS channel type. Note:Placeholders are supported for Customer Experience (CX) surveys only.',
-							),
-						type: z
-							.enum(['NOT_RESPONDED', 'PARTIALLY_RESPONDED'])
-							.describe('Type of the responders'),
-						frequency: z
-							.enum(['Days', 'Weeks', 'Months'])
-							.describe('Unit of the delay'),
-						interval: z
-							.number()
-							.min(1)
-							.max(365)
-							.optional()
-							.describe(
-								'Delay after which reminder to be sent. The delay cannot be more than 365 days, 52 weeks or 12 months.',
-							),
+							.describe('Language of a specific Update API trigger'),
+					})
+					.optional(),
+				email: z
+					.strictObject({
+						subject: z.string().optional().describe('Subject of the email'),
 						properties: z
 							.strictObject({
-								embed_first_question: z.boolean(),
-								custom_footer: z.boolean(),
-								custom_footer_value: z.string().optional(),
-								preview_text: z.string().optional(),
+								from_address: z
+									.string()
+									.optional()
+									.describe('From address of the email'),
+								embed_first_question: z
+									.boolean()
+									.optional()
+									.describe(
+										'Set true to embed the first question in the email',
+									),
+								custom_footer: z
+									.boolean()
+									.optional()
+									.describe('Set true to show the custom footer in the email'),
+								custom_footer_value: z
+									.string()
+									.optional()
+									.describe('Custom footer value'),
+								show_surveysparrow_branding: z
+									.boolean()
+									.optional()
+									.describe('Set true to show SurveySparrow branding on email'),
+								reply_to: z
+									.string()
+									.optional()
+									.describe('Reply to address of the email'),
+								language: z
+									.string()
+									.optional()
+									.describe(
+										'Deprecated, use triggerLanguage. Saves the language of an email channel. On update, returns 400 when sent with is_default false or with a different triggerLanguage',
+									),
+								triggerLanguage: z
+									.string()
+									.optional()
+									.describe(
+										"Language to send this update's survey in: a language code, or recipient_language to send each contact the survey in their own contact language (email channels only; needs the Share Surveys in Contact Language feature). Not validated on create. On update, returns 400 when the survey, the email or an existing reminder is not translated to the language.",
+									),
+								is_default: z
+									.boolean()
+									.optional()
+									.describe(
+										"Email channels only, needs triggerLanguage. true (default): triggerLanguage becomes the channel's language for later updates that do not send one. false: it applies to this update only",
+									),
+								preview_text: z
+									.string()
+									.optional()
+									.describe('Pre-header of the Email'),
 							})
+							.optional(),
+						theme_id: identifier.optional().describe('Id of the email theme'),
+					})
+					.optional(),
+				link: z
+					.strictObject({
+						title: z
+							.string()
+							.optional()
+							.describe('Title of the weblink channel'),
+						description: z
+							.string()
+							.optional()
+							.describe('Description of the web link channel'),
+						image_link: z
+							.string()
 							.optional()
 							.describe(
-								'Properties of the reminder will be applicable for email reminders only.',
+								'Image link of the weblink channel, provide link for a JPEG or PNG image. Get best results when the image is 1200 x 630 pixels',
 							),
-					}),
-				)
-				.optional()
-				.describe('Array of reminders'),
-			sms: z
-				.strictObject({
-					message: z
-						.string()
-						.optional()
-						.describe(
-							'Message of sms, both {company_name} and {survey_link} variables are required.',
-						),
-					twilio_consent_agreed: z
-						.boolean()
-						.optional()
-						.describe(
-							'For using SurveySparrow message service you need to agree the consent',
-						),
-					target_id: identifier
-						.optional()
-						.describe(
-							'Id of the custom target, default target will be taken if not given',
-						),
-					triggerLanguage: z
-						.string()
-						.optional()
-						.describe('Language of a specific Update API trigger'),
-				})
-				.optional(),
-			email: z
-				.strictObject({
-					subject: z.string().optional().describe('Subject of the email'),
-					properties: z
-						.strictObject({
-							from_address: z
-								.string()
-								.optional()
-								.describe('From address of the email'),
-							embed_first_question: z
-								.boolean()
-								.optional()
-								.describe('Set true to embed the first question in the email'),
-							custom_footer: z
-								.boolean()
-								.optional()
-								.describe('Set true to show the custom footer in the email'),
-							custom_footer_value: z
-								.string()
-								.optional()
-								.describe('Custom footer value'),
-							show_surveysparrow_branding: z
-								.boolean()
-								.optional()
-								.describe('Set true to show SurveySparrow branding on email'),
-							reply_to: z
-								.string()
-								.optional()
-								.describe('Reply to address of the email'),
-							language: z
-								.string()
-								.optional()
-								.describe(
-									'Deprecated, use triggerLanguage. Saves the language of an email channel. On update, returns 400 when sent with is_default false or with a different triggerLanguage',
-								),
-							triggerLanguage: z
-								.string()
-								.optional()
-								.describe(
-									"Language to send this update's survey in: a language code, or recipient_language to send each contact the survey in their own contact language (email channels only; needs the Share Surveys in Contact Language feature). Not validated on create. On update, returns 400 when the survey, the email or an existing reminder is not translated to the language.",
-								),
-							is_default: z
-								.boolean()
-								.optional()
-								.describe(
-									"Email channels only, needs triggerLanguage. true (default): triggerLanguage becomes the channel's language for later updates that do not send one. false: it applies to this update only",
-								),
-							preview_text: z
-								.string()
-								.optional()
-								.describe('Pre-header of the Email'),
-						})
-						.optional(),
-					theme_id: identifier.optional().describe('Id of the email theme'),
-				})
-				.optional(),
-			link: z
-				.strictObject({
-					title: z.string().optional().describe('Title of the weblink channel'),
-					description: z
-						.string()
-						.optional()
-						.describe('Description of the web link channel'),
-					image_link: z
-						.string()
-						.optional()
-						.describe(
-							'Image link of the weblink channel, provide link for a JPEG or PNG image. Get best results when the image is 1200 x 630 pixels',
-						),
-				})
-				.optional(),
-			ignore_throttled_contacts: z
-				.boolean()
-				.optional()
-				.describe(
-					'If set to true, survey will be shared even if throttling is met',
-				),
-			accept_anonymous_response: z
-				.boolean()
-				.optional()
-				.describe('Only applicable for CX survey types'),
-			active: z
-				.boolean()
-				.optional()
-				.describe(
-					'Set True for Activating the channel, Set False for Pausing the channel',
-				),
-		}),
+					})
+					.optional(),
+				ignore_throttled_contacts: z
+					.boolean()
+					.default(false)
+					.describe(
+						'true also surveys people who have reached the limit on how often one person is surveyed. This plugin sends false unless you choose true.',
+					),
+				accept_anonymous_response: z
+					.boolean()
+					.optional()
+					.describe('Only applicable for CX survey types'),
+				active: z
+					.boolean()
+					.optional()
+					.describe(
+						'Set True for Activating the channel, Set False for Pausing the channel',
+					),
+			})
+			.superRefine((v, c) => {
+				const m = shareProblem(v, false);
+				if (m)
+					c.addIssue({
+						code: 'custom',
+						message: m,
+						path: [v.mode ? 'schedule' : 'mode'],
+					});
+			}),
 	}),
 	'channels.clone': z.strictObject({
 		id: segment.describe('Id of the channel'),
@@ -2872,64 +3051,82 @@ export const surveysparrowEndpointInputSchemas = {
 		}),
 	}),
 	'channels.createUniqueLinks': z.strictObject({
-		body: z.strictObject({
-			survey_id: identifier.describe('Id of Survey'),
-			channel_id: identifier.describe('Id of Channel'),
-			contact_ids: z
-				.array(z.number())
-				.max(100)
-				.optional()
-				.describe("Id's of Contact"),
-			contacts: z
-				.array(
-					z.strictObject({
-						full_name: z.string().optional().describe('Full Name of contact'),
-						email: z.string().optional().describe('Email of contact'),
-						phone: z
-							.string()
-							.optional()
-							.describe('Phone number of the contact'),
-						mobile: z
-							.string()
-							.optional()
-							.describe('Mobile number of the contact'),
-						uniqueId: identifier
-							.optional()
-							.describe('Unique identifier of the contact'),
-						job_title: z
-							.string()
-							.optional()
-							.describe('Job Title of the contact'),
-						contact_type: z
-							.enum(['contact', 'employee'])
-							.optional()
-							.describe('Type of the contact'),
-						variables: z.record(z.string(), z.json()).optional(),
-						expires_at: z.number().int().min(1).max(365).optional(),
-					}),
-				)
-				.min(1)
-				.max(100)
-				.optional()
-				.describe('Array of contact objects'),
-			contact_list_ids: z
-				.array(z.number())
-				.max(100)
-				.optional()
-				.describe("Id's of Contact Lists"),
-			short_url: z
-				.boolean()
-				.optional()
-				.describe('Create short link for the survey'),
-			expiry_type: z
-				.enum(['absolute', 'relative'])
-				.optional()
-				.describe(
-					"How every expires_at in the request is read: absolute (a date, the default when not sent) or relative (a number of days after the link is created). A contact's own expires_at overrides the top-level one",
-				),
-			expires_at: z.number().int().min(1).max(365).optional(),
-			variables: z.record(z.string(), z.json()).optional(),
-		}),
+		body: z
+			.strictObject({
+				survey_id: identifier.describe('Id of Survey'),
+				channel_id: identifier.describe('Id of Channel'),
+				contact_ids: z
+					.array(z.number())
+					.max(100)
+					.optional()
+					.describe("Id's of Contact"),
+				contacts: z
+					.array(
+						z.strictObject({
+							full_name: z.string().optional().describe('Full Name of contact'),
+							email: z.string().optional().describe('Email of contact'),
+							phone: z
+								.string()
+								.optional()
+								.describe('Phone number of the contact'),
+							mobile: z
+								.string()
+								.optional()
+								.describe('Mobile number of the contact'),
+							uniqueId: identifier
+								.optional()
+								.describe('Unique identifier of the contact'),
+							job_title: z
+								.string()
+								.optional()
+								.describe('Job Title of the contact'),
+							contact_type: z
+								.enum(['contact', 'employee'])
+								.optional()
+								.describe('Type of the contact'),
+							variables: z.record(z.string(), z.json()).optional(),
+							expires_at: z
+								.union([
+									z.number().int().min(1).max(365),
+									z.iso.date(),
+									z.iso.datetime({ offset: true }),
+								])
+								.optional(),
+						}),
+					)
+					.min(1)
+					.max(100)
+					.optional()
+					.describe('Array of contact objects'),
+				contact_list_ids: z
+					.array(z.number())
+					.max(100)
+					.optional()
+					.describe("Id's of Contact Lists"),
+				short_url: z
+					.boolean()
+					.optional()
+					.describe('Create short link for the survey'),
+				expiry_type: z
+					.enum(['absolute', 'relative'])
+					.optional()
+					.describe(
+						"How every expires_at in the request is read: absolute (a date, the default when not sent) or relative (a number of days after the link is created). A contact's own expires_at overrides the top-level one",
+					),
+				expires_at: z
+					.union([
+						z.number().int().min(1).max(365),
+						z.iso.date(),
+						z.iso.datetime({ offset: true }),
+					])
+					.optional(),
+				variables: z.record(z.string(), z.json()).optional(),
+			})
+			.refine(expiryOk, {
+				message:
+					'Send expiry_type with expires_at: relative takes a number of days, absolute a date.',
+				path: ['expires_at'],
+			}),
 	}),
 	'reminders.list': z.strictObject({
 		survey_id: identifier.describe('Id of the survey'),
@@ -3037,27 +3234,32 @@ export const surveysparrowEndpointInputSchemas = {
 					language: z.string().optional().describe('Language of response'),
 				})
 				.optional(),
-			answers: z.array(
-				z.strictObject({
-					question_id: identifier.describe('ID of the question'),
-					parent_question_id: identifier
-						.optional()
-						.describe('ID of the parent question'),
-					answer: z.string().describe('Answer of question'),
-					other_txt: z.string().optional().describe('Other Text Answer'),
-					matrix_txt: z
-						.array(z.string())
-						.optional()
-						.describe('Matrix Answer for Text Input'),
-					matrix_int: z
-						.array(z.string())
-						.optional()
-						.describe('Matrix Answer for Rating'),
-					region_code: z.string().optional().describe('Region code of Answer'),
-					time: z.string().optional().describe('Time of Answer'),
-					time_zone: z.string().optional().describe('TimeZone of Answer'),
-				}),
-			),
+			answers: z
+				.array(
+					z.strictObject({
+						question_id: identifier.describe('ID of the question'),
+						parent_question_id: identifier
+							.optional()
+							.describe('ID of the parent question'),
+						answer: z.string().describe('Answer of question'),
+						other_txt: z.string().optional().describe('Other Text Answer'),
+						matrix_txt: z
+							.array(z.string())
+							.optional()
+							.describe('Matrix Answer for Text Input'),
+						matrix_int: z
+							.array(z.string())
+							.optional()
+							.describe('Matrix Answer for Rating'),
+						region_code: z
+							.string()
+							.optional()
+							.describe('Region code of Answer'),
+						time: z.string().optional().describe('Time of Answer'),
+						time_zone: z.string().optional().describe('TimeZone of Answer'),
+					}),
+				)
+				.min(1),
 		}),
 	}),
 	'responses.submit': z.strictObject({
@@ -3090,27 +3292,32 @@ export const surveysparrowEndpointInputSchemas = {
 					language: z.string().optional().describe('Language of response'),
 				})
 				.optional(),
-			answers: z.array(
-				z.strictObject({
-					question_id: identifier.describe('ID of the question'),
-					parent_question_id: identifier
-						.optional()
-						.describe('ID of the parent question'),
-					answer: z.string().describe('Answer of question'),
-					other_txt: z.string().optional().describe('Other Text Answer'),
-					matrix_txt: z
-						.array(z.string())
-						.optional()
-						.describe('Matrix Answer for Text Input'),
-					matrix_int: z
-						.array(z.string())
-						.optional()
-						.describe('Matrix Answer for Rating'),
-					region_code: z.string().optional().describe('Region code of Answer'),
-					time: z.string().optional().describe('Time of Answer'),
-					time_zone: z.string().optional().describe('TimeZone of Answer'),
-				}),
-			),
+			answers: z
+				.array(
+					z.strictObject({
+						question_id: identifier.describe('ID of the question'),
+						parent_question_id: identifier
+							.optional()
+							.describe('ID of the parent question'),
+						answer: z.string().describe('Answer of question'),
+						other_txt: z.string().optional().describe('Other Text Answer'),
+						matrix_txt: z
+							.array(z.string())
+							.optional()
+							.describe('Matrix Answer for Text Input'),
+						matrix_int: z
+							.array(z.string())
+							.optional()
+							.describe('Matrix Answer for Rating'),
+						region_code: z
+							.string()
+							.optional()
+							.describe('Region code of Answer'),
+						time: z.string().optional().describe('Time of Answer'),
+						time_zone: z.string().optional().describe('TimeZone of Answer'),
+					}),
+				)
+				.min(1),
 		}),
 	}),
 	'responses.importMany': z.strictObject({
@@ -3189,32 +3396,41 @@ export const surveysparrowEndpointInputSchemas = {
 									.describe('Language of response'),
 							})
 							.optional(),
-						answers: z.array(
-							z.strictObject({
-								question_id: identifier.describe('ID of the question'),
-								parent_question_id: identifier
-									.optional()
-									.describe('ID of the parent question'),
-								answer: z.string().describe('Answer of question'),
-								other_txt: z.string().optional().describe('Other Text Answer'),
-								matrix_txt: z
-									.array(z.string())
-									.optional()
-									.describe('Matrix Answer for Text Input'),
-								matrix_int: z
-									.array(z.string())
-									.optional()
-									.describe('Matrix Answer for Rating'),
-								region_code: z
-									.string()
-									.optional()
-									.describe('Region code of Answer'),
-								time: z.string().optional().describe('Time of Answer'),
-								time_zone: z.string().optional().describe('TimeZone of Answer'),
-							}),
-						),
+						answers: z
+							.array(
+								z.strictObject({
+									question_id: identifier.describe('ID of the question'),
+									parent_question_id: identifier
+										.optional()
+										.describe('ID of the parent question'),
+									answer: z.string().describe('Answer of question'),
+									other_txt: z
+										.string()
+										.optional()
+										.describe('Other Text Answer'),
+									matrix_txt: z
+										.array(z.string())
+										.optional()
+										.describe('Matrix Answer for Text Input'),
+									matrix_int: z
+										.array(z.string())
+										.optional()
+										.describe('Matrix Answer for Rating'),
+									region_code: z
+										.string()
+										.optional()
+										.describe('Region code of Answer'),
+									time: z.string().optional().describe('Time of Answer'),
+									time_zone: z
+										.string()
+										.optional()
+										.describe('TimeZone of Answer'),
+								}),
+							)
+							.min(1),
 					}),
 				)
+				.min(1)
 				.max(400),
 		}),
 	}),
@@ -3249,27 +3465,32 @@ export const surveysparrowEndpointInputSchemas = {
 		response_id: segment.describe('ID of the response'),
 		body: z.strictObject({
 			survey_id: identifier.describe('ID of the survey'),
-			answers: z.array(
-				z.strictObject({
-					question_id: identifier.describe('ID of the question'),
-					parent_question_id: identifier
-						.optional()
-						.describe('ID of the parent question'),
-					answer: z.string().describe('Answer of question'),
-					other_txt: z.string().optional().describe('Other Text Answer'),
-					matrix_txt: z
-						.array(z.string())
-						.optional()
-						.describe('Matrix Answer for Text Input'),
-					matrix_int: z
-						.array(z.string())
-						.optional()
-						.describe('Matrix Answer for Rating'),
-					region_code: z.string().optional().describe('Region code of Answer'),
-					time: z.string().optional().describe('Time of Answer'),
-					time_zone: z.string().optional().describe('TimeZone of Answer'),
-				}),
-			),
+			answers: z
+				.array(
+					z.strictObject({
+						question_id: identifier.describe('ID of the question'),
+						parent_question_id: identifier
+							.optional()
+							.describe('ID of the parent question'),
+						answer: z.string().describe('Answer of question'),
+						other_txt: z.string().optional().describe('Other Text Answer'),
+						matrix_txt: z
+							.array(z.string())
+							.optional()
+							.describe('Matrix Answer for Text Input'),
+						matrix_int: z
+							.array(z.string())
+							.optional()
+							.describe('Matrix Answer for Rating'),
+						region_code: z
+							.string()
+							.optional()
+							.describe('Region code of Answer'),
+						time: z.string().optional().describe('Time of Answer'),
+						time_zone: z.string().optional().describe('TimeZone of Answer'),
+					}),
+				)
+				.min(1),
 			variables: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
@@ -3284,27 +3505,32 @@ export const surveysparrowEndpointInputSchemas = {
 		body: z.strictObject({
 			survey_id: identifier.describe('ID of the survey'),
 			contact_id: identifier.optional().describe('ID of the contact'),
-			answers: z.array(
-				z.strictObject({
-					question_id: identifier.describe('ID of the question'),
-					parent_question_id: identifier
-						.optional()
-						.describe('ID of the parent question'),
-					answer: z.string().describe('Answer of question'),
-					other_txt: z.string().optional().describe('Other Text Answer'),
-					matrix_txt: z
-						.array(z.string())
-						.optional()
-						.describe('Matrix Answer for Text Input'),
-					matrix_int: z
-						.array(z.string())
-						.optional()
-						.describe('Matrix Answer for Rating'),
-					region_code: z.string().optional().describe('Region code of Answer'),
-					time: z.string().optional().describe('Time of Answer'),
-					time_zone: z.string().optional().describe('TimeZone of Answer'),
-				}),
-			),
+			answers: z
+				.array(
+					z.strictObject({
+						question_id: identifier.describe('ID of the question'),
+						parent_question_id: identifier
+							.optional()
+							.describe('ID of the parent question'),
+						answer: z.string().describe('Answer of question'),
+						other_txt: z.string().optional().describe('Other Text Answer'),
+						matrix_txt: z
+							.array(z.string())
+							.optional()
+							.describe('Matrix Answer for Text Input'),
+						matrix_int: z
+							.array(z.string())
+							.optional()
+							.describe('Matrix Answer for Rating'),
+						region_code: z
+							.string()
+							.optional()
+							.describe('Region code of Answer'),
+						time: z.string().optional().describe('Time of Answer'),
+						time_zone: z.string().optional().describe('TimeZone of Answer'),
+					}),
+				)
+				.min(1),
 			variables: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
@@ -3440,9 +3666,9 @@ export const surveysparrowEndpointInputSchemas = {
 		custom_fields: custom.optional(),
 		attachments: z
 			.array(FileInputSchema)
-			.max(10)
+			.max(5)
 			.optional()
-			.describe('Files for the ticket.'),
+			.describe('Files for the ticket, up to 5 of 15 MB.'),
 	}),
 	'tickets.createMany': z.strictObject({
 		body: z
@@ -3571,9 +3797,10 @@ export const surveysparrowEndpointInputSchemas = {
 		body: z
 			.string()
 			.min(1)
-			.describe(
-				'Text of the comment. It may hold b, i, u, a and br tags. An @email mentions that contact.',
-			),
+			.refine((v) => !/@[^\s@<>]+@[^\s@<>]+/.test(v), {
+				message: 'A private note can not mention a contact.',
+			})
+			.describe('Text of the note. It may hold b, i, u, a and br tags.'),
 		attachments: z
 			.array(FileInputSchema)
 			.max(10)
@@ -3711,36 +3938,43 @@ export const surveysparrowEndpointInputSchemas = {
 	}),
 	'employee360.invite': z.strictObject({
 		survey_id: identifier,
-		body: z.strictObject({
-			subject: z.strictObject({ full_name: z.string(), email: z.string() }),
-			evaluators: z.array(
-				z.strictObject({
-					full_name: z.string(),
-					email: z.string(),
-					relation: z.string(),
+		body: z
+			.strictObject({
+				subject: z.strictObject({ full_name: z.string(), email: z.string() }),
+				evaluators: z.array(
+					z.strictObject({
+						full_name: z.string(),
+						email: z.string(),
+						relation: z.string(),
+					}),
+				),
+				approver: z.strictObject({ full_name: z.string(), email: z.string() }),
+				properties: z.strictObject({
+					require_approval: z.boolean(),
+					self_evaluation: z.boolean(),
+					self_nomination: z.boolean(),
 				}),
-			),
-			approver: z.strictObject({ full_name: z.string(), email: z.string() }),
-			properties: z.strictObject({
-				require_approval: z.boolean(),
-				self_evaluation: z.boolean(),
-				self_nomination: z.boolean(),
+				invite_now: z.boolean().optional(),
+				schedule: later.optional(),
+			})
+			.refine((v) => (v.invite_now === true) !== (v.schedule !== undefined), {
+				message: 'Send invite_now true, or a schedule.',
+				path: ['schedule'],
 			}),
-			invite_now: z.boolean().optional(),
-			schedule: z.string().optional(),
-		}),
 	}),
 	'employee360.updateEvaluators': z.strictObject({
 		survey_id: identifier,
 		subject_id: identifier,
 		body: z.strictObject({
-			evaluators: z.array(
-				z.strictObject({
-					full_name: z.string(),
-					email: z.string(),
-					relation: z.string(),
-				}),
-			),
+			evaluators: z
+				.array(
+					z.strictObject({
+						full_name: z.string(),
+						email: z.string(),
+						relation: z.string(),
+					}),
+				)
+				.min(1),
 		}),
 	}),
 	'users.list': z.strictObject({
@@ -4125,7 +4359,12 @@ export const surveysparrowEndpointInputSchemas = {
 			http_method: z.enum(['GET', 'PUT', 'POST', 'DELETE']),
 			url: webhookUrl,
 			headers: z
-				.record(z.string(), z.string())
+				.record(
+					z.string(),
+					z.string().refine((v) => v !== '***', {
+						message: 'Enter the real value, not the mask.',
+					}),
+				)
 				.optional()
 				.describe('Headers to send.'),
 		}),

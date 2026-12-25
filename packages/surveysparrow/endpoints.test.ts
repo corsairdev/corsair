@@ -258,24 +258,185 @@ it('keeps custom answers whole, whatever their keys are called', async () => {
 });
 it('takes the values the reference allows', async () => {
 	const mock = intercept();
-	for (const rating_scale of [1, 5, 10]) {
+	for (const [type, rating_scale] of [
+		['Rating', 1],
+		['Rating', 5],
+		['GroupRating', 10],
+	]) {
 		mock.mockResolvedValueOnce(Response.json({ data: { id: 1 } }));
 		await call('questions.create', {
 			body: {
 				survey_id: 1,
 				question: {
 					text: 'How was it?',
-					type: 'Rating',
+					type,
 					properties: { data: { rating_scale } },
 				},
 			},
 		});
 	}
+	for (const [type, rating_scale] of [
+		['Rating', 10],
+		['GroupRating', 2],
+	])
+		await expect(
+			call('questions.create', {
+				body: {
+					survey_id: 1,
+					question: {
+						text: 'How was it?',
+						type,
+						properties: { data: { rating_scale } },
+					},
+				},
+			}),
+		).rejects.toThrow('Invalid SurveySparrow');
 	mock.mockResolvedValueOnce(Response.json({ data: { id: 1 } }));
 	await call('tickets.update', { id: 1, body: { parent_ticket_id: null } });
 	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual({
 		parent_ticket_id: null,
 	});
+});
+it('respects the survey limit unless told otherwise', async () => {
+	const mock = intercept();
+	const share = {
+		survey_id: 1,
+		name: 'x',
+		type: 'EMAIL',
+		mode: 'BLAST',
+		contact_list_ids: [5],
+	};
+	const sent = async (id: Id, args: object) => {
+		mock.mockResolvedValueOnce(Response.json({ data: { id: 1 } }));
+		await call(id, args);
+		return JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+	};
+	expect(await sent('channels.create', { body: share })).toMatchObject({
+		ignore_throttled_contacts: false,
+	});
+	expect(
+		await sent('channels.create', {
+			body: { ...share, ignore_throttled_contacts: true },
+		}),
+	).toMatchObject({ ignore_throttled_contacts: true });
+	expect(
+		await sent('channels.update', {
+			id: 1,
+			body: { survey_id: 1, mode: 'BLAST', name: 'x' },
+		}),
+	).toMatchObject({ ignore_throttled_contacts: false });
+});
+it('never sends a survey sooner, or to someone else, than asked', async () => {
+	const share = {
+		survey_id: 1,
+		name: 'x',
+		type: 'EMAIL',
+		mode: 'BLAST',
+		contact_list_ids: [5],
+	};
+	const schedule = { frequency: 'WEEKLY', config: { h: [9], m: [0], d: [1] } };
+	for (const body of [
+		{ ...share, mode: undefined, schedule },
+		{ ...share, schedule },
+		{ ...share, mode: 'RECURRING' },
+		{ ...share, mode: 'RELATIVE_RECURRING', schedule },
+		{ ...share, contact_list_ids: undefined },
+		{ ...share, contact_list_ids: undefined, contacts: [{}] },
+		{ ...share, send_after_date: '2020-01-01T09:00:00Z' },
+		{ ...share, send_after_date: '2099-01-01T09:00:00' },
+		{ ...share, send_after_date: '2099-02-30T09:00:00Z' },
+	])
+		await expect(call('channels.create', { body })).rejects.toThrow(
+			'Invalid SurveySparrow',
+		);
+	await expect(
+		call('channels.update', { id: 1, body: { survey_id: 1, name: 'x' } }),
+	).rejects.toThrow('mode');
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ data: { id: 1 } }));
+	mock.mockResolvedValueOnce(Response.json({ data: { id: 1 } }));
+	await call('channels.create', {
+		body: { ...share, mode: 'RECURRING', schedule },
+	});
+	await call('channels.create', {
+		body: { ...share, send_after_date: '2099-01-01T09:00:00+02:00' },
+	});
+});
+it('reads the expiry of a personal link the way it was meant', () => {
+	const ok = (extra: object) =>
+		schemas['channels.createUniqueLinks'].input.safeParse({
+			body: { survey_id: 1, channel_id: 2, contact_ids: [3], ...extra },
+		}).success;
+	expect(ok({ expires_at: 30, expiry_type: 'relative' })).toBe(true);
+	expect(ok({ expires_at: '2099-01-31', expiry_type: 'absolute' })).toBe(true);
+	expect(
+		ok({
+			contacts: [{ email: 'a@example.com', expires_at: 30 }],
+			expiry_type: 'relative',
+		}),
+	).toBe(true);
+	for (const extra of [
+		{ expires_at: 30 },
+		{ expires_at: 30, expiry_type: 'absolute' },
+		{ expires_at: '2099-01-31', expiry_type: 'relative' },
+		{ contacts: [{ email: 'a@example.com', expires_at: 30 }] },
+	])
+		expect(ok(extra)).toBe(false);
+});
+it('refuses inputs that would lose data or mention someone by accident', async () => {
+	const refused: [Id, object][] = [
+		['responses.update', { id: 1, body: { survey_id: 1, answers: [] } }],
+		['responses.create', { body: { survey_id: 1, answers: [] } }],
+		['responses.importMany', { body: { survey_id: 1, responses: [] } }],
+		[
+			'employee360.updateEvaluators',
+			{ survey_id: 1, subject_id: 1, body: { evaluators: [] } },
+		],
+		['tickets.addNote', { id: 1, body: 'Ask @jane@example.com' }],
+		['contacts.update', { id: 1, body: { email: '' } }],
+		['translations.update', { survey_id: 1, language_code: 'fr' }],
+		[
+			'surveys.updateSettings',
+			{ id: 1, body: { settings: { response_limit: 0 } } },
+		],
+		[
+			'auditLogs.subscribe',
+			{
+				body: {
+					events: [{ name: 'SURVEY_CREATED' }],
+					http_method: 'POST',
+					url: 'https://example.com',
+					headers: { a: '***' },
+				},
+			},
+		],
+		[
+			'webhooks.create',
+			{
+				body: { survey_id: 1, url: 'http://example.com', http_method: 'POST' },
+			},
+		],
+	];
+	for (const [id, args] of refused)
+		await expect(call(id, args)).rejects.toThrow('Invalid SurveySparrow');
+});
+it('takes a refusal inside a success reply as a failure', async () => {
+	for (const id of [
+		'questions.create',
+		'responses.addAnswers',
+		'users.create',
+		'employee360.invite',
+	] as const)
+		for (const body of [
+			{ success: false, message: 'private' },
+			{ errors: ['private'] },
+		]) {
+			const mock = intercept();
+			mock.mockResolvedValueOnce(Response.json(body));
+			await expect(
+				call(id, wire.find((t) => t.id === id)!.args),
+			).rejects.toThrow('invalid request 400');
+		}
 });
 it('refuses dates that do not exist', async () => {
 	await expect(

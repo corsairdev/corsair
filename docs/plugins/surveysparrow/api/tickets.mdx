@@ -13,7 +13,7 @@ Part of the [SurveySparrow API reference](/plugins/surveysparrow/api), which lis
 
 `tickets.addNote`
 
-Add a private note to a ticket. The requester does not see it.
+Add a private note to a ticket. The requester does not see it. An @email isn't accepted here, because it mentions a contact, who may be told.
 
 **Risk:** `write`
 
@@ -26,7 +26,7 @@ await corsair.surveysparrow.api.tickets.addNote({ id: 1001, body: 'We are on it.
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Ticket ID. |
-| `body` | `string` | Yes | Text of the comment. It may hold b, i, u, a and br tags. An @email mentions that contact. |
+| `body` | `string` | Yes | Text of the note. It may hold b, i, u, a and br tags. |
 | `attachments` | `object[]` | No | Files: pdf, png, jpeg, mp3, csv or wav, up to 15 MB. |
 
 <AccordionGroup>
@@ -161,7 +161,7 @@ await corsair.surveysparrow.api.tickets.changeRequester({
 
 `tickets.create`
 
-Create a ticket. Name the requester by contact ID, email or phone. An @email in the description mentions that contact. The account's automations may message the contact.
+Create a ticket. Name the requester by contact ID, email or phone. An @email in the description mentions that contact, who may be told. The account's automations may message the contact.
 
 **Risk:** `write`
 
@@ -197,7 +197,7 @@ await corsair.surveysparrow.api.tickets.create({
 | `assignee_id` | `number` | No | Ticket agent's user id |
 | `team_id` | `number` | No | Ticket team's id |
 | `custom_fields` | `Record<string, JsonValue>` | No | — |
-| `attachments` | `object[]` | No | Files for the ticket. |
+| `attachments` | `object[]` | No | Files for the ticket, up to 5 of 15 MB. |
 
 <AccordionGroup>
 <Accordion title="attachments full type">
@@ -259,7 +259,7 @@ await corsair.surveysparrow.api.tickets.create({
 
 `tickets.createMany`
 
-Create several tickets at once. Runs in the background: check tickets.getBatch with the returned token. The account's automations may message the contact.
+Create several tickets at once. An @email in a description mentions that contact, who may be told. Runs in the background: check tickets.getBatch with the returned token. If the reply has no token, the job still runs but can't be followed. The account's automations may message the contact.
 
 **Risk:** `write`
 
@@ -648,7 +648,7 @@ await corsair.surveysparrow.api.tickets.reply({ id: 1001, body: 'We are on it.' 
 
 `tickets.update`
 
-Change the priority, status, agent, team, links or custom fields of a ticket. The child tickets you send replace the old ones, and an empty list removes them all. The account's automations may message the contact.
+Change the priority, status, agent, team, links or custom fields of a ticket. The child tickets you send replace the old ones, and an empty list removes them all. SurveySparrow doesn't say what happens to fields you leave out, so read the ticket first and check it afterwards. The account's automations may message the contact.
 
 **Risk:** `write`
 

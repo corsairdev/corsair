@@ -18,13 +18,13 @@ pnpm add @corsair-dev/surveysparrow
 | `auditLogs.subscribe` | `surveysparrow.api.auditLogs.subscribe` | `destructive` | Send audit events of the account to an address from now on. |
 | `auditLogs.unsubscribe` | `surveysparrow.api.auditLogs.unsubscribe` | `destructive` | Stop sending an audit event to its address. |
 | `channels.clone` | `surveysparrow.api.channels.clone` | `destructive` | Copy a channel with its settings. A copied schedule may send the survey. |
-| `channels.create` | `surveysparrow.api.channels.create` | `destructive` | Share a survey. An email or SMS channel sends it to the contacts and lists you name, now or on the schedule you set. A link channel makes a public link. |
-| `channels.createUniqueLinks` | `surveysparrow.api.channels.createUniqueLinks` | `write` | Make a personal survey link for each contact. Nothing is sent. New people are added as contacts. |
+| `channels.create` | `surveysparrow.api.channels.create` | `destructive` | Share a survey. An email or SMS channel sends it to the contacts and lists you name, now or on the schedule you set. People who have reached the limit on how often one person is surveyed are left out, unless ignore_throttled_contacts is true. A link channel makes a public link. |
+| `channels.createUniqueLinks` | `surveysparrow.api.channels.createUniqueLinks` | `write` | Make a personal survey link for each contact. Nothing is sent. New people are added as contacts. For links that expire, send expiry_type: relative with a number of days in expires_at, or absolute with a date. |
 | `channels.get` | `surveysparrow.api.channels.get` | `read` | Get one channel. |
 | `channels.getSummary` | `surveysparrow.api.channels.getSummary` | `read` | Get how many people were sent, opened and answered a survey through one channel. |
 | `channels.list` | `surveysparrow.api.channels.list` | `read` | List the channels a survey is shared through, such as email, SMS and links. For more, raise page while has_next_page is true. |
 | `channels.remove` | `surveysparrow.api.channels.remove` | `destructive` | Delete a channel. |
-| `channels.update` | `surveysparrow.api.channels.update` | `destructive` | Change a channel, send it to more contacts or change its schedule. For link, SMS, email and offline channels. |
+| `channels.update` | `surveysparrow.api.channels.update` | `destructive` | Change a channel, send it to more contacts or change its schedule. For link, SMS, email and offline channels. Send the mode the channel has, because SurveySparrow takes a missing one as BLAST. Send the schedule too if it is recurring. People who have reached the survey limit are left out, unless ignore_throttled_contacts is true. SurveySparrow doesn't say what happens to fields you leave out, so read the channel first and check it afterwards. |
 | `contactLists.create` | `surveysparrow.api.contactLists.create` | `write` | Create a contact list. Add people with contacts.createMany. |
 | `contactLists.get` | `surveysparrow.api.contactLists.get` | `read` | Get one contact list. Its contacts come from contacts.list with contact_list_id. |
 | `contactLists.list` | `surveysparrow.api.contactLists.list` | `read` | List contact lists. |
@@ -35,22 +35,22 @@ pnpm add @corsair-dev/surveysparrow
 | `contactProperties.remove` | `surveysparrow.api.contactProperties.remove` | `destructive` | Delete a contact property. |
 | `contactProperties.update` | `surveysparrow.api.contactProperties.update` | `write` | Change the label, description or group of a contact property. Its type stays the same. |
 | `contacts.create` | `surveysparrow.api.contacts.create` | `write` | Create a contact. The account's automations may message the contact. |
-| `contacts.createMany` | `surveysparrow.api.contacts.createMany` | `write` | Create several contacts at once and add them to lists. Runs in the background: check contacts.getBatch with the returned token. The account's automations may message the contact. |
+| `contacts.createMany` | `surveysparrow.api.contacts.createMany` | `write` | Create several contacts at once and add them to lists. If a recurring share uses such a list, they can get its survey. Runs in the background: check contacts.getBatch with the returned token. If the reply has no token, the job still runs but can't be followed. The account's automations may message the contact. |
 | `contacts.get` | `surveysparrow.api.contacts.get` | `read` | Get one contact. |
 | `contacts.getBatch` | `surveysparrow.api.contacts.getBatch` | `read` | See how a batch of new contacts went. |
 | `contacts.list` | `surveysparrow.api.contacts.list` | `read` | List contacts. Search all their properties, or filter by list, status or date. For more, raise page while has_next_page is true. |
 | `contacts.listRecentlySurveyed` | `surveysparrow.api.contacts.listRecentlySurveyed` | `read` | Find out which people were sent a survey in the last days, before you send another one. |
 | `contacts.remove` | `surveysparrow.api.contacts.remove` | `destructive` | Delete a contact. |
 | `contacts.setSubscription` | `surveysparrow.api.contacts.setSubscription` | `destructive` | Unsubscribe a contact from emails, or subscribe them again. Only subscribe someone who agreed to it. |
-| `contacts.update` | `surveysparrow.api.contacts.update` | `write` | Change the details of a contact. To unsubscribe or subscribe them, use contacts.setSubscription. |
+| `contacts.update` | `surveysparrow.api.contacts.update` | `write` | Change the details of a contact. To unsubscribe or subscribe them, use contacts.setSubscription. SurveySparrow doesn't say what happens to fields you leave out, so read the contact first and check it afterwards. |
 | `emailThemes.list` | `surveysparrow.api.emailThemes.list` | `read` | List email themes, to use in an email channel. |
 | `employee360.getReport` | `surveysparrow.api.employee360.getReport` | `read` | Get the 360 report of one person. |
-| `employee360.invite` | `surveysparrow.api.employee360.invite` | `destructive` | Invite a person, their evaluators and their approver to a 360 survey, now or on a schedule. |
-| `employee360.listApprovers` | `surveysparrow.api.employee360.listApprovers` | `read` | List the approvers of a 360 survey. For more, raise page until count is reached. |
-| `employee360.listEvaluators` | `surveysparrow.api.employee360.listEvaluators` | `read` | List who evaluates one person. For more, raise page until count is reached. |
+| `employee360.invite` | `surveysparrow.api.employee360.invite` | `destructive` | Invite a person, their evaluators and their approver to a 360 survey, now or on a schedule. Send invite_now true, or schedule with the time. |
+| `employee360.listApprovers` | `surveysparrow.api.employee360.listApprovers` | `read` | List the approvers of a 360 survey. For more, raise page until you have as many records as count says. |
+| `employee360.listEvaluators` | `surveysparrow.api.employee360.listEvaluators` | `read` | List who evaluates one person. For more, raise page until you have as many records as count says. |
 | `employee360.listRelations` | `surveysparrow.api.employee360.listRelations` | `read` | List the relations of a 360 survey, such as Peer or Manager. |
-| `employee360.listSubjects` | `surveysparrow.api.employee360.listSubjects` | `read` | List the people a 360 survey is about. For more, raise page until count is reached. |
-| `employee360.updateEvaluators` | `surveysparrow.api.employee360.updateEvaluators` | `destructive` | Change the evaluators of one person in a 360 survey. New ones may be invited by email. |
+| `employee360.listSubjects` | `surveysparrow.api.employee360.listSubjects` | `read` | List the people a 360 survey is about. For more, raise page until you have as many records as count says. |
+| `employee360.updateEvaluators` | `surveysparrow.api.employee360.updateEvaluators` | `destructive` | Change the evaluators of one person in a 360 survey. New ones may be invited by email. People you leave out may lose their place, so send everyone who should stay. |
 | `expressions.list` | `surveysparrow.api.expressions.list` | `read` | List the calculated expressions of a survey. For more, raise page while has_next_page is true. |
 | `folders.create` | `surveysparrow.api.folders.create` | `write` | Create a private survey folder. Open it to others with folders.share. |
 | `folders.get` | `surveysparrow.api.folders.get` | `read` | Get one survey folder. |
@@ -65,7 +65,7 @@ pnpm add @corsair-dev/surveysparrow
 | `questions.create` | `surveysparrow.api.questions.create` | `write` | Add a question to a survey. |
 | `questions.list` | `surveysparrow.api.questions.list` | `read` | List the questions of a survey with their IDs and choices. For more, raise page while has_next_page is true. |
 | `questions.remove` | `surveysparrow.api.questions.remove` | `destructive` | Delete a question from its survey. |
-| `questions.update` | `surveysparrow.api.questions.update` | `write` | Change the text or settings of a question. People who answer the survey see it at once. |
+| `questions.update` | `surveysparrow.api.questions.update` | `write` | Change the text or settings of a question. People who answer the survey see it at once. SurveySparrow doesn't say what happens to fields you leave out, so read the question first and check it afterwards. |
 | `reminders.create` | `surveysparrow.api.reminders.create` | `destructive` | Send a reminder to contacts who did not answer, or not finish, after the delay you set. For classic, CX and chat surveys sent by email or SMS. |
 | `reminders.get` | `surveysparrow.api.reminders.get` | `read` | Get one reminder. |
 | `reminders.list` | `surveysparrow.api.reminders.list` | `read` | List the reminders of an email or SMS channel. For more, raise page while has_next_page is true. |
@@ -77,13 +77,13 @@ pnpm add @corsair-dev/surveysparrow
 | `responses.create` | `surveysparrow.api.responses.create` | `write` | Store a finished response, for example from a phone call. No workflow of the survey starts. |
 | `responses.get` | `surveysparrow.api.responses.get` | `read` | Get one response with its answers. |
 | `responses.getBatch` | `surveysparrow.api.responses.getBatch` | `read` | See how an import of responses went. |
-| `responses.importMany` | `surveysparrow.api.responses.importMany` | `write` | Import many responses at once. No workflow of the survey starts. Runs in the background: check responses.getBatch with the returned token. |
+| `responses.importMany` | `surveysparrow.api.responses.importMany` | `write` | Import many responses at once. No workflow of the survey starts. Runs in the background: check responses.getBatch with the returned token. If the reply has no token, the job still runs but can't be followed. |
 | `responses.list` | `surveysparrow.api.responses.list` | `read` | List the responses to a survey with their answers. Filter by contact, state or date. For more, raise page while has_next_page is true. |
 | `responses.listProperties` | `surveysparrow.api.responses.listProperties` | `read` | List the properties a response can have. |
-| `responses.remove` | `surveysparrow.api.responses.remove` | `destructive` | Delete a response. |
+| `responses.remove` | `surveysparrow.api.responses.remove` | `destructive` | Delete a response. SurveySparrow doesn't explain delete_quota, so leave it out unless you know what it does to the quota of the survey. |
 | `responses.start` | `surveysparrow.api.responses.start` | `write` | Start an unfinished response. The survey must allow partial submissions. Add answers with responses.addAnswers and end with responses.complete. |
 | `responses.submit` | `surveysparrow.api.responses.submit` | `destructive` | Store a finished response and start the workflows of the survey, such as webhooks, survey rules, integrations and notifications. |
-| `responses.update` | `surveysparrow.api.responses.update` | `write` | Change the answers of a stored response. |
+| `responses.update` | `surveysparrow.api.responses.update` | `destructive` | Change the answers of a stored response. SurveySparrow doesn't say what happens to answers you leave out, so they may be lost. Read the response first and send every answer. |
 | `reviews.get` | `surveysparrow.api.reviews.get` | `read` | Get one review. |
 | `reviews.getLocation` | `surveysparrow.api.reviews.getLocation` | `read` | Get one connected review page. |
 | `reviews.getPlatform` | `surveysparrow.api.reviews.getPlatform` | `read` | Get one review site. |
@@ -93,7 +93,7 @@ pnpm add @corsair-dev/surveysparrow
 | `roles.list` | `surveysparrow.api.roles.list` | `read` | List user roles with their IDs. For more, raise page while has_next_page is true. |
 | `sections.create` | `surveysparrow.api.sections.create` | `write` | Add sections to a survey, with or without questions. |
 | `sections.remove` | `surveysparrow.api.sections.remove` | `destructive` | Delete a section of a survey. |
-| `sections.update` | `surveysparrow.api.sections.update` | `write` | Change the name, position or settings of a section. |
+| `sections.update` | `surveysparrow.api.sections.update` | `write` | Change the name, position or settings of a section. SurveySparrow doesn't say what happens to fields you leave out, so read the section first and check it afterwards. |
 | `surveys.clone` | `surveysparrow.api.surveys.clone` | `write` | Copy a survey. Nothing is sent. |
 | `surveys.create` | `surveysparrow.api.surveys.create` | `write` | Create an empty survey that everyone in the account can see. Add questions with questions.create, then send it with channels.create. |
 | `surveys.get` | `surveysparrow.api.surveys.get` | `read` | Get one survey with its settings. |
@@ -105,22 +105,22 @@ pnpm add @corsair-dev/surveysparrow
 | `teams.list` | `surveysparrow.api.teams.list` | `read` | List teams. For more, raise page while has_next_page is true. |
 | `ticketFields.get` | `surveysparrow.api.ticketFields.get` | `read` | Get one ticket field. |
 | `ticketFields.list` | `surveysparrow.api.ticketFields.list` | `read` | List ticket fields with their options, such as the numbers of each status and priority. For more, raise page while has_next_page is true. |
-| `tickets.addNote` | `surveysparrow.api.tickets.addNote` | `write` | Add a private note to a ticket. The requester does not see it. |
+| `tickets.addNote` | `surveysparrow.api.tickets.addNote` | `write` | Add a private note to a ticket. The requester does not see it. An @email isn't accepted here, because it mentions a contact, who may be told. |
 | `tickets.changeRequester` | `surveysparrow.api.tickets.changeRequester` | `destructive` | Move a ticket to another requester, who then gets its updates. |
-| `tickets.create` | `surveysparrow.api.tickets.create` | `write` | Create a ticket. Name the requester by contact ID, email or phone. An @email in the description mentions that contact. The account's automations may message the contact. |
-| `tickets.createMany` | `surveysparrow.api.tickets.createMany` | `write` | Create several tickets at once. Runs in the background: check tickets.getBatch with the returned token. The account's automations may message the contact. |
+| `tickets.create` | `surveysparrow.api.tickets.create` | `write` | Create a ticket. Name the requester by contact ID, email or phone. An @email in the description mentions that contact, who may be told. The account's automations may message the contact. |
+| `tickets.createMany` | `surveysparrow.api.tickets.createMany` | `write` | Create several tickets at once. An @email in a description mentions that contact, who may be told. Runs in the background: check tickets.getBatch with the returned token. If the reply has no token, the job still runs but can't be followed. The account's automations may message the contact. |
 | `tickets.get` | `surveysparrow.api.tickets.get` | `read` | Get one ticket. |
 | `tickets.getBatch` | `surveysparrow.api.tickets.getBatch` | `read` | See how a batch of new tickets went. |
 | `tickets.list` | `surveysparrow.api.tickets.list` | `read` | List tickets. Filter by requester, agent, team, priority, status or date. For more, raise page while has_next_page is true. |
 | `tickets.listComments` | `surveysparrow.api.tickets.listComments` | `read` | List the comments of a ticket, private notes included. For more, raise page while has_next_page is true. |
 | `tickets.remove` | `surveysparrow.api.tickets.remove` | `destructive` | Delete a ticket. |
 | `tickets.reply` | `surveysparrow.api.tickets.reply` | `destructive` | Add a public comment to a ticket. The requester can see it and may get it by email. |
-| `tickets.update` | `surveysparrow.api.tickets.update` | `write` | Change the priority, status, agent, team, links or custom fields of a ticket. The child tickets you send replace the old ones, and an empty list removes them all. The account's automations may message the contact. |
+| `tickets.update` | `surveysparrow.api.tickets.update` | `write` | Change the priority, status, agent, team, links or custom fields of a ticket. The child tickets you send replace the old ones, and an empty list removes them all. SurveySparrow doesn't say what happens to fields you leave out, so read the ticket first and check it afterwards. The account's automations may message the contact. |
 | `ticketTemplates.list` | `surveysparrow.api.ticketTemplates.list` | `read` | List ticket templates. For more, raise page while has_next_page is true. |
 | `translations.create` | `surveysparrow.api.translations.create` | `write` | Add languages to a survey, with or without Google Translate. |
 | `translations.export` | `surveysparrow.api.translations.export` | `read` | Get an Excel file with the texts of a survey in one language. The download link works for 60 seconds. |
 | `translations.remove` | `surveysparrow.api.translations.remove` | `destructive` | Delete a language of a survey with all its translated texts. |
-| `translations.update` | `surveysparrow.api.translations.update` | `write` | Replace the texts of a language with those of an Excel file from translations.export, or let Google Translate fill it. |
+| `translations.update` | `surveysparrow.api.translations.update` | `destructive` | Replace all texts of a language with those of an Excel file from translations.export, or let Google Translate fill it. People who open the survey see the new texts at once. |
 | `users.changeRole` | `surveysparrow.api.users.changeRole` | `destructive` | Give a user another role. The role decides what they can see and do. |
 | `users.create` | `surveysparrow.api.users.create` | `destructive` | Give someone access to the account, with the role you choose. They may get an invitation by email. |
 | `users.get` | `surveysparrow.api.users.get` | `read` | Get one user. |

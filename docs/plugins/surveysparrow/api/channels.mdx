@@ -73,13 +73,14 @@ await corsair.surveysparrow.api.channels.clone({
 
 `channels.create`
 
-Share a survey. An email or SMS channel sends it to the contacts and lists you name, now or on the schedule you set. A link channel makes a public link.
+Share a survey. An email or SMS channel sends it to the contacts and lists you name, now or on the schedule you set. People who have reached the limit on how often one person is surveyed are left out, unless ignore_throttled_contacts is true. A link channel makes a public link.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.surveysparrow.api.channels.create({
 	body: {
+		ignore_throttled_contacts: false,
 		type: 'EMAIL',
 		mode: 'BLAST',
 		name: 'December NPS',
@@ -172,7 +173,7 @@ await corsair.surveysparrow.api.channels.create({
   offline?: {
     animation_direction?: Horizontal | Vertical
   },
-  ignore_throttled_contacts?: boolean,
+  ignore_throttled_contacts: boolean,
   accept_anonymous_response?: boolean
 }
 ```
@@ -210,7 +211,7 @@ await corsair.surveysparrow.api.channels.create({
 
 `channels.createUniqueLinks`
 
-Make a personal survey link for each contact. Nothing is sent. New people are added as contacts.
+Make a personal survey link for each contact. Nothing is sent. New people are added as contacts. For links that expire, send expiry_type: relative with a number of days in expires_at, or absolute with a date.
 
 **Risk:** `write`
 
@@ -247,12 +248,12 @@ await corsair.surveysparrow.api.channels.createUniqueLinks({
     job_title?: string,
     contact_type?: contact | employee,
     variables?: Record<string, JsonValue>,
-    expires_at?: number
+    expires_at?: number | string | string
   }[],
   contact_list_ids?: number[],
   short_url?: boolean,
   expiry_type?: absolute | relative,
-  expires_at?: number,
+  expires_at?: number | string | string,
   variables?: Record<string, JsonValue>
 }
 ```
@@ -451,7 +452,7 @@ await corsair.surveysparrow.api.channels.remove({ id: 1001, survey_id: 1000 });
 
 `channels.update`
 
-Change a channel, send it to more contacts or change its schedule. For link, SMS, email and offline channels.
+Change a channel, send it to more contacts or change its schedule. For link, SMS, email and offline channels. Send the mode the channel has, because SurveySparrow takes a missing one as BLAST. Send the schedule too if it is recurring. People who have reached the survey limit are left out, unless ignore_throttled_contacts is true. SurveySparrow doesn't say what happens to fields you leave out, so read the channel first and check it afterwards.
 
 **Risk:** `destructive`
 
@@ -459,6 +460,8 @@ Change a channel, send it to more contacts or change its schedule. For link, SMS
 await corsair.surveysparrow.api.channels.update({
 	id: 1001,
 	body: {
+		ignore_throttled_contacts: false,
+		mode: 'BLAST',
 		survey_id: 1000,
 		contacts: [{ email: 'sam@example.com' }],
 	},
@@ -547,7 +550,7 @@ await corsair.surveysparrow.api.channels.update({
     description?: string,
     image_link?: string
   },
-  ignore_throttled_contacts?: boolean,
+  ignore_throttled_contacts: boolean,
   accept_anonymous_response?: boolean,
   active?: boolean
 }

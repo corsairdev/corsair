@@ -83,7 +83,7 @@ export const routes = {
 		path: '/v3/questions/{question_id}',
 		query: [],
 		description:
-			'Change the text or settings of a question. People who answer the survey see it at once.',
+			"Change the text or settings of a question. People who answer the survey see it at once. SurveySparrow doesn't say what happens to fields you leave out, so read the question first and check it afterwards.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -107,7 +107,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/v3/sections/{section_id}',
 		query: [],
-		description: 'Change the name, position or settings of a section.',
+		description:
+			"Change the name, position or settings of a section. SurveySparrow doesn't say what happens to fields you leave out, so read the section first and check it afterwards.",
 		riskLevel: 'write',
 		empty: true,
 	},
@@ -210,8 +211,8 @@ export const routes = {
 		path: '/v3/translation',
 		query: [],
 		description:
-			'Replace the texts of a language with those of an Excel file from translations.export, or let Google Translate fill it.',
-		riskLevel: 'write',
+			'Replace all texts of a language with those of an Excel file from translations.export, or let Google Translate fill it. People who open the survey see the new texts at once.',
+		riskLevel: 'destructive',
 		empty: false,
 		form: ['survey_id', 'language_code', 'google_translate', 'file'],
 	},
@@ -307,7 +308,7 @@ export const routes = {
 		path: '/v3/contacts/batch',
 		query: [],
 		description:
-			"Create several contacts at once and add them to lists. Runs in the background: check contacts.getBatch with the returned token. The account's automations may message the contact.",
+			"Create several contacts at once and add them to lists. If a recurring share uses such a list, they can get its survey. Runs in the background: check contacts.getBatch with the returned token. If the reply has no token, the job still runs but can't be followed. The account's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -324,7 +325,7 @@ export const routes = {
 		path: '/v3/contacts/{id}',
 		query: [],
 		description:
-			'Change the details of a contact. To unsubscribe or subscribe them, use contacts.setSubscription.',
+			"Change the details of a contact. To unsubscribe or subscribe them, use contacts.setSubscription. SurveySparrow doesn't say what happens to fields you leave out, so read the contact first and check it afterwards.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -452,7 +453,7 @@ export const routes = {
 		path: '/v3/channels',
 		query: [],
 		description:
-			'Share a survey. An email or SMS channel sends it to the contacts and lists you name, now or on the schedule you set. A link channel makes a public link.',
+			'Share a survey. An email or SMS channel sends it to the contacts and lists you name, now or on the schedule you set. People who have reached the limit on how often one person is surveyed are left out, unless ignore_throttled_contacts is true. A link channel makes a public link.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -461,7 +462,7 @@ export const routes = {
 		path: '/v3/channels/{id}',
 		query: [],
 		description:
-			'Change a channel, send it to more contacts or change its schedule. For link, SMS, email and offline channels.',
+			"Change a channel, send it to more contacts or change its schedule. For link, SMS, email and offline channels. Send the mode the channel has, because SurveySparrow takes a missing one as BLAST. Send the schedule too if it is recurring. People who have reached the survey limit are left out, unless ignore_throttled_contacts is true. SurveySparrow doesn't say what happens to fields you leave out, so read the channel first and check it afterwards.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -497,7 +498,7 @@ export const routes = {
 		path: '/v3/channels/create_unique_links',
 		query: [],
 		description:
-			'Make a personal survey link for each contact. Nothing is sent. New people are added as contacts.',
+			'Make a personal survey link for each contact. Nothing is sent. New people are added as contacts. For links that expire, send expiry_type: relative with a number of days in expires_at, or absolute with a date.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -617,7 +618,7 @@ export const routes = {
 		path: '/v3/responses/batch',
 		query: [],
 		description:
-			'Import many responses at once. No workflow of the survey starts. Runs in the background: check responses.getBatch with the returned token.',
+			"Import many responses at once. No workflow of the survey starts. Runs in the background: check responses.getBatch with the returned token. If the reply has no token, the job still runs but can't be followed.",
 		riskLevel: 'write',
 		empty: false,
 		quiet: true,
@@ -660,15 +661,17 @@ export const routes = {
 		method: 'PUT',
 		path: '/v3/responses/{id}',
 		query: [],
-		description: 'Change the answers of a stored response.',
-		riskLevel: 'write',
+		description:
+			"Change the answers of a stored response. SurveySparrow doesn't say what happens to answers you leave out, so they may be lost. Read the response first and send every answer.",
+		riskLevel: 'destructive',
 		empty: true,
 	},
 	'responses.remove': {
 		method: 'DELETE',
 		path: '/v3/responses/{id}',
 		query: ['survey_id', 'delete_quota'],
-		description: 'Delete a response.',
+		description:
+			"Delete a response. SurveySparrow doesn't explain delete_quota, so leave it out unless you know what it does to the quota of the survey.",
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -751,7 +754,7 @@ export const routes = {
 		path: '/v3/tickets',
 		query: [],
 		description:
-			"Create a ticket. Name the requester by contact ID, email or phone. An @email in the description mentions that contact. The account's automations may message the contact.",
+			"Create a ticket. Name the requester by contact ID, email or phone. An @email in the description mentions that contact, who may be told. The account's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 		form: [
@@ -781,7 +784,7 @@ export const routes = {
 		path: '/v3/tickets/batch',
 		query: [],
 		description:
-			"Create several tickets at once. Runs in the background: check tickets.getBatch with the returned token. The account's automations may message the contact.",
+			"Create several tickets at once. An @email in a description mentions that contact, who may be told. Runs in the background: check tickets.getBatch with the returned token. If the reply has no token, the job still runs but can't be followed. The account's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -798,7 +801,7 @@ export const routes = {
 		path: '/v3/tickets/{id}',
 		query: [],
 		description:
-			"Change the priority, status, agent, team, links or custom fields of a ticket. The child tickets you send replace the old ones, and an empty list removes them all. The account's automations may message the contact.",
+			"Change the priority, status, agent, team, links or custom fields of a ticket. The child tickets you send replace the old ones, and an empty list removes them all. SurveySparrow doesn't say what happens to fields you leave out, so read the ticket first and check it afterwards. The account's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -834,7 +837,7 @@ export const routes = {
 		path: '/v3/tickets/{id}/comments',
 		query: [],
 		description:
-			'Add a private note to a ticket. The requester does not see it.',
+			"Add a private note to a ticket. The requester does not see it. An @email isn't accepted here, because it mentions a contact, who may be told.",
 		riskLevel: 'write',
 		empty: false,
 		form: ['body', 'attachments'],
@@ -948,7 +951,7 @@ export const routes = {
 		path: '/v3/survey/subjects',
 		query: ['survey_id', 'limit', 'page', 'email'],
 		description:
-			'List the people a 360 survey is about. For more, raise page until count is reached.',
+			'List the people a 360 survey is about. For more, raise page until you have as many records as count says.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -957,7 +960,7 @@ export const routes = {
 		path: '/v3/survey/subject/evaluators',
 		query: ['survey_id', 'subject_id', 'limit', 'page'],
 		description:
-			'List who evaluates one person. For more, raise page until count is reached.',
+			'List who evaluates one person. For more, raise page until you have as many records as count says.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -966,7 +969,7 @@ export const routes = {
 		path: '/v3/survey/approvers',
 		query: ['survey_id', 'limit', 'page'],
 		description:
-			'List the approvers of a 360 survey. For more, raise page until count is reached.',
+			'List the approvers of a 360 survey. For more, raise page until you have as many records as count says.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -991,7 +994,7 @@ export const routes = {
 		path: '/v3/survey/invite',
 		query: ['survey_id'],
 		description:
-			'Invite a person, their evaluators and their approver to a 360 survey, now or on a schedule.',
+			'Invite a person, their evaluators and their approver to a 360 survey, now or on a schedule. Send invite_now true, or schedule with the time.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -1000,7 +1003,7 @@ export const routes = {
 		path: '/v3/survey/subject/updateinvite',
 		query: ['survey_id', 'subject_id'],
 		description:
-			'Change the evaluators of one person in a 360 survey. New ones may be invited by email.',
+			'Change the evaluators of one person in a 360 survey. New ones may be invited by email. People you leave out may lose their place, so send everyone who should stay.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
