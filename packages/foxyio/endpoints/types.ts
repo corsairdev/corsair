@@ -67,7 +67,7 @@ const paging = {
 			z
 				.string()
 				.regex(
-					/^(?!(?:limit|offset|order|zoom|fields|summary\w*)$)[a-z_]+[a-z_:\[\]A-Za-z0-9 -]*$/,
+					/^(?!(?:limit|offset|order|zoom|fields|summary\w*)$)[a-z_][\w:\[\] -]*$/,
 				),
 			z.string(),
 		)
@@ -665,7 +665,7 @@ const storeErrorEntriesErrorEntryRecord = z.looseObject({
 	url: z.string().nullish(),
 	error_message: z.string().nullish(),
 	user_agent: z.string().nullish(),
-	referrer: z.string().nullish(),
+	referer: z.string().nullish(),
 	ip_address: z.string().nullish(),
 	ip_country: z.string().nullish(),
 	post_values: z.string().nullish(),
@@ -945,36 +945,28 @@ export const foxyioEndpointInputSchemas = {
 	'storeAttributes.create': z.strictObject({
 		store_id: positive,
 		body: z.strictObject({
-			name: z.string().max(500).describe('The name of this attribute.'),
-			value: z.string().max(1000).describe('The value of this attribute.'),
+			name: z.string().min(1).max(500),
+			value: z.string().min(1).max(1000),
 			visibility: z
-				.enum(['public', 'private', 'restricted'])
-				.optional()
+				.enum(['private', 'restricted'])
 				.describe(
-					'Controls who can see this attribute. Public attributes can be shown to anyone, including customers. Private attributes are more suitable for configuration or technical details which are irrelevant to the public.',
+					'restricted: only the OAuth client that made it can read it. It cannot be changed later.',
 				),
+		}),
+	}),
+	'storeAttributes.createPublic': z.strictObject({
+		store_id: positive,
+		body: z.strictObject({
+			name: z.string().min(1).max(500),
+			value: z.string().min(1).max(1000),
 		}),
 	}),
 	'storeAttributes.update': z.strictObject({
 		attribute_id: positive,
 		body: z
 			.strictObject({
-				name: z
-					.string()
-					.max(500)
-					.optional()
-					.describe('The name of this attribute.'),
-				value: z
-					.string()
-					.max(1000)
-					.optional()
-					.describe('The value of this attribute.'),
-				visibility: z
-					.enum(['public', 'private', 'restricted'])
-					.optional()
-					.describe(
-						'Controls who can see this attribute. Public attributes can be shown to anyone, including customers. Private attributes are more suitable for configuration or technical details which are irrelevant to the public.',
-					),
+				name: z.string().min(1).max(500).optional(),
+				value: z.string().min(1).max(1000).optional(),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
@@ -990,36 +982,28 @@ export const foxyioEndpointInputSchemas = {
 	'customerAttributes.create': z.strictObject({
 		customer_id: positive,
 		body: z.strictObject({
-			name: z.string().max(500).describe('The name of this attribute.'),
-			value: z.string().max(1000).describe('The value of this attribute.'),
+			name: z.string().min(1).max(500),
+			value: z.string().min(1).max(1000),
 			visibility: z
-				.enum(['public', 'private', 'restricted'])
-				.optional()
+				.enum(['private', 'restricted'])
 				.describe(
-					'Controls who can see this attribute. Public attributes can be shown to anyone, including customers. Private attributes are more suitable for configuration or technical details which are irrelevant to the public.',
+					'restricted: only the OAuth client that made it can read it. It cannot be changed later.',
 				),
+		}),
+	}),
+	'customerAttributes.createPublic': z.strictObject({
+		customer_id: positive,
+		body: z.strictObject({
+			name: z.string().min(1).max(500),
+			value: z.string().min(1).max(1000),
 		}),
 	}),
 	'customerAttributes.update': z.strictObject({
 		attribute_id: positive,
 		body: z
 			.strictObject({
-				name: z
-					.string()
-					.max(500)
-					.optional()
-					.describe('The name of this attribute.'),
-				value: z
-					.string()
-					.max(1000)
-					.optional()
-					.describe('The value of this attribute.'),
-				visibility: z
-					.enum(['public', 'private', 'restricted'])
-					.optional()
-					.describe(
-						'Controls who can see this attribute. Public attributes can be shown to anyone, including customers. Private attributes are more suitable for configuration or technical details which are irrelevant to the public.',
-					),
+				name: z.string().min(1).max(500).optional(),
+				value: z.string().min(1).max(1000).optional(),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
@@ -1035,36 +1019,28 @@ export const foxyioEndpointInputSchemas = {
 	'transactionAttributes.create': z.strictObject({
 		transaction_id: positive,
 		body: z.strictObject({
-			name: z.string().max(500).describe('The name of this attribute.'),
-			value: z.string().max(1000).describe('The value of this attribute.'),
+			name: z.string().min(1).max(500),
+			value: z.string().min(1).max(1000),
 			visibility: z
-				.enum(['public', 'private', 'restricted'])
-				.optional()
+				.enum(['private', 'restricted'])
 				.describe(
-					'Controls who can see this attribute. Public attributes can be shown to anyone, including customers. Private attributes are more suitable for configuration or technical details which are irrelevant to the public.',
+					'restricted: only the OAuth client that made it can read it. It cannot be changed later.',
 				),
+		}),
+	}),
+	'transactionAttributes.createPublic': z.strictObject({
+		transaction_id: positive,
+		body: z.strictObject({
+			name: z.string().min(1).max(500),
+			value: z.string().min(1).max(1000),
 		}),
 	}),
 	'transactionAttributes.update': z.strictObject({
 		attribute_id: positive,
 		body: z
 			.strictObject({
-				name: z
-					.string()
-					.max(500)
-					.optional()
-					.describe('The name of this attribute.'),
-				value: z
-					.string()
-					.max(1000)
-					.optional()
-					.describe('The value of this attribute.'),
-				visibility: z
-					.enum(['public', 'private', 'restricted'])
-					.optional()
-					.describe(
-						'Controls who can see this attribute. Public attributes can be shown to anyone, including customers. Private attributes are more suitable for configuration or technical details which are irrelevant to the public.',
-					),
+				name: z.string().min(1).max(500).optional(),
+				value: z.string().min(1).max(1000).optional(),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
@@ -1080,36 +1056,28 @@ export const foxyioEndpointInputSchemas = {
 	'subscriptionAttributes.create': z.strictObject({
 		subscription_id: positive,
 		body: z.strictObject({
-			name: z.string().max(500).describe('The name of this attribute.'),
-			value: z.string().max(1000).describe('The value of this attribute.'),
+			name: z.string().min(1).max(500),
+			value: z.string().min(1).max(1000),
 			visibility: z
-				.enum(['public', 'private', 'restricted'])
-				.optional()
+				.enum(['private', 'restricted'])
 				.describe(
-					'Controls who can see this attribute. Public attributes can be shown to anyone, including customers. Private attributes are more suitable for configuration or technical details which are irrelevant to the public.',
+					'restricted: only the OAuth client that made it can read it. It cannot be changed later.',
 				),
+		}),
+	}),
+	'subscriptionAttributes.createPublic': z.strictObject({
+		subscription_id: positive,
+		body: z.strictObject({
+			name: z.string().min(1).max(500),
+			value: z.string().min(1).max(1000),
 		}),
 	}),
 	'subscriptionAttributes.update': z.strictObject({
 		attribute_id: positive,
 		body: z
 			.strictObject({
-				name: z
-					.string()
-					.max(500)
-					.optional()
-					.describe('The name of this attribute.'),
-				value: z
-					.string()
-					.max(1000)
-					.optional()
-					.describe('The value of this attribute.'),
-				visibility: z
-					.enum(['public', 'private', 'restricted'])
-					.optional()
-					.describe(
-						'Controls who can see this attribute. Public attributes can be shown to anyone, including customers. Private attributes are more suitable for configuration or technical details which are irrelevant to the public.',
-					),
+				name: z.string().min(1).max(500).optional(),
+				value: z.string().min(1).max(1000).optional(),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
@@ -2317,7 +2285,12 @@ export const foxyioEndpointInputSchemas = {
 		store_id: positive,
 		body: z.strictObject({
 			name: z.string().min(1).max(255),
-			url: z.url({ protocol: /^https$/ }),
+			url: z
+				.url({ protocol: /^https$/ })
+				.refine(
+					(v) => !v.includes('***'),
+					'Enter the real address. *** stands for a hidden part',
+				),
 			event_resource: z.enum([
 				'transaction',
 				'subscription',
@@ -2346,7 +2319,13 @@ export const foxyioEndpointInputSchemas = {
 		body: z
 			.strictObject({
 				name: z.string().min(1).max(255).optional(),
-				url: z.url({ protocol: /^https$/ }).optional(),
+				url: z
+					.url({ protocol: /^https$/ })
+					.refine(
+						(v) => !v.includes('***'),
+						'Enter the real address. *** stands for a hidden part',
+					)
+					.optional(),
 				query: z.string().max(1000).optional(),
 				is_active: z.boolean().optional(),
 			})
@@ -2380,18 +2359,22 @@ export const foxyioEndpointOutputSchemas = {
 	'customerAddresses.delete': done,
 	'storeAttributes.list': page(storeAttributesAttributeRecord),
 	'storeAttributes.create': done,
+	'storeAttributes.createPublic': done,
 	'storeAttributes.update': storeAttributesAttributeRecord,
 	'storeAttributes.delete': done,
 	'customerAttributes.list': page(storeAttributesAttributeRecord),
 	'customerAttributes.create': done,
+	'customerAttributes.createPublic': done,
 	'customerAttributes.update': storeAttributesAttributeRecord,
 	'customerAttributes.delete': done,
 	'transactionAttributes.list': page(storeAttributesAttributeRecord),
 	'transactionAttributes.create': done,
+	'transactionAttributes.createPublic': done,
 	'transactionAttributes.update': storeAttributesAttributeRecord,
 	'transactionAttributes.delete': done,
 	'subscriptionAttributes.list': page(storeAttributesAttributeRecord),
 	'subscriptionAttributes.create': done,
+	'subscriptionAttributes.createPublic': done,
 	'subscriptionAttributes.update': storeAttributesAttributeRecord,
 	'subscriptionAttributes.delete': done,
 	'transactions.list': page(storeTransactionsTransactionRecord),

@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { foxyio } from './index';
@@ -144,7 +144,13 @@ describe('setting itself up', () => {
 		encryption_key: 'private',
 		...extra,
 	});
-	const vendor = (rows: object[], refuse?: number) => {
+	const mark =
+		'@' + createHash('sha256').update(target).digest('hex').slice(0, 16);
+	const vendor = (
+		rows: { url: string }[],
+		refuse?: number,
+		failAt?: string,
+	) => {
 		const seen: string[] = [];
 		let next = 900;
 		jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
@@ -161,6 +167,19 @@ describe('setting itself up', () => {
 				});
 			if (refuse && method !== 'GET')
 				return Response.json({}, { status: refuse });
+			if (failAt && body?.event_resource === failAt)
+				return Response.json({}, { status: 500 });
+			if (method === 'GET' && path.startsWith('/webhooks/')) {
+				const own = '/webhooks' + path.slice(path.lastIndexOf('/'));
+				const found = rows.find((r) => JSON.stringify(r).includes(own + '"'));
+				return found
+					? Response.json(found)
+					: Response.json({}, { status: 404 });
+			}
+			if (method === 'PATCH') {
+				expect(body).toEqual({ encryption_key: 'new-secret' });
+				return Response.json({});
+			}
 			if (method === 'GET')
 				return Response.json({
 					_embedded: { 'fx:webhooks': rows },
@@ -191,7 +210,7 @@ describe('setting itself up', () => {
 			row(5, 'transaction', { url: 'https://other.example.org' }),
 		]);
 		expect(await webhookContract.subscribe(ctx, ask)).toEqual({
-			vendorId: '901,902,903',
+			vendorId: '901,902,903' + mark,
 		});
 		expect(seen).toEqual([
 			'POST transaction',
@@ -206,11 +225,16 @@ describe('setting itself up', () => {
 			row(3, 'customer'),
 		];
 		const seen = vendor(rows);
-		const current = { vendorId: '1,2,3' };
+		const current = { vendorId: '1,2,3' + mark };
 		expect(await webhookContract.subscribe(ctx, { ...ask, current })).toEqual({
-			vendorId: '1,901,3',
+			vendorId: '1,901,3' + mark,
 		});
-		expect(seen).toEqual(['POST subscription', 'DELETE /webhooks/2']);
+		expect(seen).toEqual([
+			'PATCH /webhooks/1',
+			'POST subscription',
+			'PATCH /webhooks/3',
+			'DELETE /webhooks/2',
+		]);
 	});
 	it('replaces one left by a try that never finished', async () => {
 		const seen = vendor([row(7, 'customer')]);
@@ -224,9 +248,23 @@ describe('setting itself up', () => {
 			scope: 'webhooks_write',
 		});
 	});
-	it('removes its webhooks, also when one is gone', async () => {
-		const seen = vendor([], 404);
-		await webhookContract.unsubscribe(ctx, { vendorId: '1,2', resource: '' });
-		expect(seen).toEqual(['DELETE /webhooks/1', 'DELETE /webhooks/2']);
+	it('takes back what it made when a later step fails', async () => {
+		const seen = vendor([], undefined, 'customer');
+		await expect(webhookContract.subscribe(ctx, ask)).rejects.toThrow('500');
+		expect(seen.slice(-2)).toEqual([
+			'DELETE /webhooks/901',
+			'DELETE /webhooks/902',
+		]);
+	});
+	it('removes its own webhooks only, also when one is gone', async () => {
+		const seen = vendor([
+			row(1, 'transaction'),
+			row(2, 'customer', { url: 'https://other.example.org' }),
+		]);
+		await webhookContract.unsubscribe(ctx, {
+			vendorId: '1,2,3' + mark,
+			resource: '',
+		});
+		expect(seen).toEqual(['DELETE /webhooks/1']);
 	});
 });

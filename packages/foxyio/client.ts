@@ -122,17 +122,35 @@ const isResource = (value: Unchecked): value is Resource =>
 const hrefOf = (link?: Link | Link[]) =>
 	(link && !Array.isArray(link) && link.href) || '';
 
+// People put keys in the address of a webhook, so only its host shows.
+function maskUrl(value: Unchecked) {
+	if (typeof value !== 'string' || !value) return value;
+	try {
+		const url = new URL(value);
+		const bare = !url.username && !url.password && !url.search;
+		return bare && url.pathname === '/' ? value : url.origin + '/***';
+	} catch {
+		return '***';
+	}
+}
+
 // Foxy keeps the ID of a record and of its neighbors in links only. This puts
 // them in plain fields, and the records of a list in items.
-function tidy(value: Unchecked): Unchecked {
-	if (Array.isArray(value)) return value.map(tidy);
+function tidy(value: Unchecked, masked: boolean): Unchecked {
+	const inner = (v: Unchecked) => tidy(v, masked);
+	if (Array.isArray(value)) return value.map(inner);
 	if (!isResource(value)) return value;
 	const { _links: links = {}, _embedded: embedded = {}, ...fields } = value;
 	const out: Fields = {};
 	const own = /\/(\d+)$/.exec(hrefOf(links.self));
 	if (own) out.id = Number(own[1]);
+	const webhook = hrefOf(links.self).includes('/webhooks/');
 	for (const [name, field] of Object.entries(fields))
-		if (!HIDDEN.includes(name)) out[name] = field;
+		if (!HIDDEN.includes(name))
+			out[name] =
+				masked && (name === 'webhook_url' || (webhook && name === 'url'))
+					? maskUrl(field)
+					: field;
 	const related: Record<string, number> = {};
 	for (const [name, link] of Object.entries(links)) {
 		const id = /^https:\/\/api\.foxycart\.com\/[a-z_]+\/(\d+)$/.exec(
@@ -146,10 +164,10 @@ function tidy(value: Unchecked): Unchecked {
 		if (links['fx:' + name])
 			out[name.replace('_url', '') + '_url'] = hrefOf(links['fx:' + name]);
 	if ('total_items' in fields)
-		out.items = Object.values(embedded).filter(Array.isArray).flat().map(tidy);
+		out.items = Object.values(embedded).filter(Array.isArray).flat().map(inner);
 	else
 		for (const [name, record] of Object.entries(embedded))
-			out[name.replace('fx:', '')] = tidy(record);
+			out[name.replace('fx:', '')] = inner(record);
 	return out;
 }
 // Foxy numbers each error, for its support.
@@ -201,6 +219,10 @@ export async function send(
 		if (field === route.spread) {
 			for (const [key, item] of Object.entries(value as object))
 				url.searchParams.append(key, String(item));
+			continue;
+		}
+		if (route.quoted?.includes(field)) {
+			url.searchParams.set(name, '"' + String(value) + '"');
 			continue;
 		}
 		if (route.json?.includes(field))
@@ -304,7 +326,8 @@ export async function send(
 				? 'Foxy ' + id + ' returned an unreadable reply.'
 				: 'Foxy accepted ' + id + ", but its reply couldn't be read." + warning,
 		);
-	return tidy(value);
+
+	return tidy(value, !route.rawUrls);
 }
 
 type Caller = { key: string; _refreshAuth?: () => Promise<string> };
@@ -343,7 +366,9 @@ export async function withRenewal<T>(
 		return run(ctx.key);
 	}
 }
-export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
-	withRenewal(ctx, routes[id].riskLevel, (key) =>
-		send(key, id, args, routes[id]),
-	);
+export const sendAuthorized = (
+	ctx: Caller,
+	id: Id,
+	args: Fields,
+	route: Route = routes[id],
+) => withRenewal(ctx, route.riskLevel, (key) => send(key, id, args, route));

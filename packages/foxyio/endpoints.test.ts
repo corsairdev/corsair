@@ -238,6 +238,7 @@ it.each([
 	'coupons.create',
 	'giftCardCodes.create',
 	'customers.changeEmail',
+	'storeAttributes.createPublic',
 	'webhooks.create',
 ] as const)('%s needs approval', (id) => {
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
@@ -280,6 +281,26 @@ it.each<[string, Json, string]>([
 		'transactions.update',
 		{ transaction_id: 1, body: { data_is_fed: false } },
 		'body.hide_transaction',
+	],
+	[
+		'storeAttributes.create',
+		{ store_id: 1, body: { name: 'a', value: 'b' } },
+		'body.visibility',
+	],
+	[
+		'storeAttributes.create',
+		{ store_id: 1, body: { name: 'a', value: 'b', visibility: 'public' } },
+		'body.visibility',
+	],
+	[
+		'customerAttributes.update',
+		{ attribute_id: 1, body: { visibility: 'public' } },
+		'body',
+	],
+	[
+		'webhooks.update',
+		{ webhook_id: 1, body: { url: 'https://example.org/***' } },
+		'body.url',
 	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
@@ -340,6 +361,29 @@ it('keeps what a store saves in its own fields', async () => {
 	);
 	expect(await call('coupons.get', { coupon_id: 1 })).toEqual({
 		item_option_restrictions: values,
+	});
+});
+it('shows the host of a webhook address only, also inside another record', async () => {
+	const url = 'https://name:pass@example.org/hook/private?key=private';
+	const webhook = {
+		_links: { self: { href: 'https://api.foxycart.com/webhooks/5' } },
+		url,
+	};
+	const store = {
+		_links: {},
+		webhook_url: url,
+		_embedded: { 'fx:webhooks': [webhook] },
+	};
+	mock()
+		.mockResolvedValueOnce(Response.json(webhook))
+		.mockResolvedValueOnce(Response.json(store));
+	expect(await call('webhooks.get', { webhook_id: 5 })).toEqual({
+		id: 5,
+		url: 'https://example.org/***',
+	});
+	expect(await call('stores.get', { store_id: 1 })).toEqual({
+		webhook_url: 'https://example.org/***',
+		webhooks: [{ id: 5, url: 'https://example.org/***' }],
 	});
 });
 it('returns the link to a finished report', async () => {

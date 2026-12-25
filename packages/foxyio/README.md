@@ -43,10 +43,11 @@ pnpm add @corsair-dev/foxyio
 | `customerAddresses.get` | `foxyio.api.customerAddresses.get` | `read` | Read one address of a customer. |
 | `customerAddresses.list` | `foxyio.api.customerAddresses.list` | `read` | List the addresses of a customer. |
 | `customerAddresses.update` | `foxyio.api.customerAddresses.update` | `write` | Change an address of a customer. Later orders can ship to it. |
-| `customerAttributes.create` | `foxyio.api.customerAttributes.create` | `write` | Add an attribute to a customer. Coupons can apply by themselves to customers with a matching attribute. |
+| `customerAttributes.create` | `foxyio.api.customerAttributes.create` | `write` | Add an attribute to a customer that the public cannot see. Coupons can apply by themselves to customers with a matching attribute. |
+| `customerAttributes.createPublic` | `foxyio.api.customerAttributes.createPublic` | `destructive` | Add an attribute to a customer that anyone can see, customers too. It cannot be made private later, only deleted. Coupons can apply by themselves to customers with a matching attribute. |
 | `customerAttributes.delete` | `foxyio.api.customerAttributes.delete` | `destructive` | Delete an attribute of a customer. |
 | `customerAttributes.list` | `foxyio.api.customerAttributes.list` | `read` | List the attributes of a customer. An attribute is a name with a value that you or another tool keeps on the record. |
-| `customerAttributes.update` | `foxyio.api.customerAttributes.update` | `write` | Change an attribute of a customer. |
+| `customerAttributes.update` | `foxyio.api.customerAttributes.update` | `write` | Change the name or value of an attribute of a customer. If it is public, anyone can see the new text. |
 | `customers.changeEmail` | `foxyio.api.customers.changeEmail` | `destructive` | Change the email address of a customer. They sign in at checkout with it, and receipts go to it. |
 | `customers.create` | `foxyio.api.customers.create` | `write` | Add a customer. Foxy makes up a password, and the customer can ask for a new one at checkout. |
 | `customers.delete` | `foxyio.api.customers.delete` | `destructive` | Delete a customer. Foxy does not say what happens to their subscriptions, so look at subscriptions.list first. |
@@ -73,16 +74,18 @@ pnpm add @corsair-dev/foxyio
 | `reports.create` | `foxyio.api.reports.create` | `write` | Ask Foxy to make a report over a period. It takes a while: read it again with reports.get. |
 | `reports.get` | `foxyio.api.reports.get` | `read` | Read one report. When its status is ready, download_url links to the file for about 10 minutes. |
 | `reports.list` | `foxyio.api.reports.list` | `read` | List the reports of a store and whether they are ready. |
-| `storeAttributes.create` | `foxyio.api.storeAttributes.create` | `write` | Add an attribute to a store. A public one can be read from the storefront. |
+| `storeAttributes.create` | `foxyio.api.storeAttributes.create` | `write` | Add an attribute to a store that the public cannot see. |
+| `storeAttributes.createPublic` | `foxyio.api.storeAttributes.createPublic` | `destructive` | Add an attribute to a store that anyone can see, customers too. It cannot be made private later, only deleted. |
 | `storeAttributes.delete` | `foxyio.api.storeAttributes.delete` | `destructive` | Delete an attribute of a store. |
 | `storeAttributes.list` | `foxyio.api.storeAttributes.list` | `read` | List the attributes of a store. An attribute is a name with a value that you or another tool keeps on the record. |
-| `storeAttributes.update` | `foxyio.api.storeAttributes.update` | `write` | Change an attribute of a store. |
+| `storeAttributes.update` | `foxyio.api.storeAttributes.update` | `write` | Change the name or value of an attribute of a store. If it is public, anyone can see the new text. |
 | `stores.get` | `foxyio.api.stores.get` | `read` | Read the settings of a store. Its passwords and keys are left out. |
 | `stores.listUsers` | `foxyio.api.stores.listUsers` | `read` | List the Foxy users who can manage a store. |
-| `subscriptionAttributes.create` | `foxyio.api.subscriptionAttributes.create` | `write` | Add an attribute to a subscription. |
+| `subscriptionAttributes.create` | `foxyio.api.subscriptionAttributes.create` | `write` | Add an attribute to a subscription that the public cannot see. |
+| `subscriptionAttributes.createPublic` | `foxyio.api.subscriptionAttributes.createPublic` | `destructive` | Add an attribute to a subscription that anyone can see, customers too. It cannot be made private later, only deleted. |
 | `subscriptionAttributes.delete` | `foxyio.api.subscriptionAttributes.delete` | `destructive` | Delete an attribute of a subscription. |
 | `subscriptionAttributes.list` | `foxyio.api.subscriptionAttributes.list` | `read` | List the attributes of a subscription. An attribute is a name with a value that you or another tool keeps on the record. |
-| `subscriptionAttributes.update` | `foxyio.api.subscriptionAttributes.update` | `write` | Change an attribute of a subscription. |
+| `subscriptionAttributes.update` | `foxyio.api.subscriptionAttributes.update` | `write` | Change the name or value of an attribute of a subscription. If it is public, anyone can see the new text. |
 | `subscriptions.cancel` | `foxyio.api.subscriptions.cancel` | `destructive` | End a subscription on a day in the future. It does not run on that day or after it. |
 | `subscriptions.chargePastDue` | `foxyio.api.subscriptions.chargePastDue` | `destructive` | Charge the customer the past due amount of a subscription now, on their saved card. |
 | `subscriptions.get` | `foxyio.api.subscriptions.get` | `read` | Read one subscription. related.transaction_template is the cart with its products: read it with carts.get. The link that signs the customer in is left out. |
@@ -96,10 +99,11 @@ pnpm add @corsair-dev/foxyio
 | `taxes.get` | `foxyio.api.taxes.get` | `read` | Read one tax. |
 | `taxes.list` | `foxyio.api.taxes.list` | `read` | List the taxes of a store. |
 | `taxes.update` | `foxyio.api.taxes.update` | `destructive` | Change a tax. Checkouts and renewals use the new rate at once. |
-| `transactionAttributes.create` | `foxyio.api.transactionAttributes.create` | `write` | Add an attribute to a transaction. |
+| `transactionAttributes.create` | `foxyio.api.transactionAttributes.create` | `write` | Add an attribute to a transaction that the public cannot see. |
+| `transactionAttributes.createPublic` | `foxyio.api.transactionAttributes.createPublic` | `destructive` | Add an attribute to a transaction that anyone can see, customers too. It cannot be made private later, only deleted. |
 | `transactionAttributes.delete` | `foxyio.api.transactionAttributes.delete` | `destructive` | Delete an attribute of a transaction. |
 | `transactionAttributes.list` | `foxyio.api.transactionAttributes.list` | `read` | List the attributes of a transaction. An attribute is a name with a value that you or another tool keeps on the record. |
-| `transactionAttributes.update` | `foxyio.api.transactionAttributes.update` | `write` | Change an attribute of a transaction. |
+| `transactionAttributes.update` | `foxyio.api.transactionAttributes.update` | `write` | Change the name or value of an attribute of a transaction. If it is public, anyone can see the new text. |
 | `transactionFolders.create` | `foxyio.api.transactionFolders.create` | `write` | Create a folder for transactions. |
 | `transactionFolders.delete` | `foxyio.api.transactionFolders.delete` | `destructive` | Delete a folder of transactions. |
 | `transactionFolders.list` | `foxyio.api.transactionFolders.list` | `read` | List the folders that transactions are sorted into. |
@@ -121,8 +125,8 @@ pnpm add @corsair-dev/foxyio
 | `transactions.void` | `foxyio.api.transactions.void` | `destructive` | Void a recent transaction, usually on the day it was made and before the gateway settles it. The customer is not charged. transactions.get shows the new status. |
 | `webhooks.create` | `foxyio.api.webhooks.create` | `destructive` | Send the events of the store to an address of yours. Customer data goes to it from then on. |
 | `webhooks.delete` | `foxyio.api.webhooks.delete` | `destructive` | Delete a webhook. |
-| `webhooks.get` | `foxyio.api.webhooks.get` | `read` | Read one webhook. Its encryption key is left out. |
-| `webhooks.list` | `foxyio.api.webhooks.list` | `read` | List the webhooks of a store. Their encryption keys are left out. |
+| `webhooks.get` | `foxyio.api.webhooks.get` | `read` | Read one webhook. Its encryption key is left out, and only the host of its address shows, because the rest can hold a key. |
+| `webhooks.list` | `foxyio.api.webhooks.list` | `read` | List the webhooks of a store. Their encryption keys are left out, and only the host of each address shows, because the rest can hold a key. |
 | `webhooks.update` | `foxyio.api.webhooks.update` | `destructive` | Change where a webhook sends its events, or turn it on or off. |
 
 ## Auth

@@ -1,7 +1,7 @@
 ---
 title: "Foxy API: Customer Attributes"
 sidebarTitle: "Customer Attributes"
-description: "Foxy API reference for Customer Attributes: 4 `foxyio.api.*` operations with input and output types."
+description: "Foxy API reference for Customer Attributes: 5 `foxyio.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Foxy API reference](/plugins/foxyio/api), which lists every operati
 
 `customerAttributes.create`
 
-Add an attribute to a customer. Coupons can apply by themselves to customers with a matching attribute.
+Add an attribute to a customer that the public cannot see. Coupons can apply by themselves to customers with a matching attribute.
 
 **Risk:** `write`
 
@@ -38,7 +38,54 @@ await corsair.foxyio.api.customerAttributes.create({
 {
   name: string,
   value: string,
-  visibility?: public | private | restricted
+  visibility: private | restricted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createPublic
+
+`customerAttributes.createPublic`
+
+Add an attribute to a customer that anyone can see, customers too. It cannot be made private later, only deleted. Coupons can apply by themselves to customers with a matching attribute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.customerAttributes.createPublic({
+	customer_id: 123,
+	body: { name: 'opening_hours', value: '9am to 5pm' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  value: string
 }
 ```
 </Accordion>
@@ -148,7 +195,7 @@ await corsair.foxyio.api.customerAttributes.list({ customer_id: 123, limit: 20 }
 
 `customerAttributes.update`
 
-Change an attribute of a customer.
+Change the name or value of an attribute of a customer. If it is public, anyone can see the new text.
 
 **Risk:** `write`
 
@@ -172,8 +219,7 @@ await corsair.foxyio.api.customerAttributes.update({
 ```text
 {
   name?: string,
-  value?: string,
-  visibility?: public | private | restricted
+  value?: string
 }
 ```
 </Accordion>

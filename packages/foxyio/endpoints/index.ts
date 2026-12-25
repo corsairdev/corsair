@@ -114,24 +114,28 @@ export const endpoints = {
 	storeAttributes: {
 		list: operation('storeAttributes.list'),
 		create: operation('storeAttributes.create'),
+		createPublic: operation('storeAttributes.createPublic'),
 		update: operation('storeAttributes.update'),
 		delete: operation('storeAttributes.delete'),
 	},
 	customerAttributes: {
 		list: operation('customerAttributes.list'),
 		create: operation('customerAttributes.create'),
+		createPublic: operation('customerAttributes.createPublic'),
 		update: operation('customerAttributes.update'),
 		delete: operation('customerAttributes.delete'),
 	},
 	transactionAttributes: {
 		list: operation('transactionAttributes.list'),
 		create: operation('transactionAttributes.create'),
+		createPublic: operation('transactionAttributes.createPublic'),
 		update: operation('transactionAttributes.update'),
 		delete: operation('transactionAttributes.delete'),
 	},
 	subscriptionAttributes: {
 		list: operation('subscriptionAttributes.list'),
 		create: operation('subscriptionAttributes.create'),
+		createPublic: operation('subscriptionAttributes.createPublic'),
 		update: operation('subscriptionAttributes.update'),
 		delete: operation('subscriptionAttributes.delete'),
 	},

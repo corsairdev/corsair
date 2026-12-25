@@ -1,7 +1,7 @@
 ---
 title: "Foxy API: Store Attributes"
 sidebarTitle: "Store Attributes"
-description: "Foxy API reference for Store Attributes: 4 `foxyio.api.*` operations with input and output types."
+description: "Foxy API reference for Store Attributes: 5 `foxyio.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Foxy API reference](/plugins/foxyio/api), which lists every operati
 
 `storeAttributes.create`
 
-Add an attribute to a store. A public one can be read from the storefront.
+Add an attribute to a store that the public cannot see.
 
 **Risk:** `write`
 
@@ -38,7 +38,54 @@ await corsair.foxyio.api.storeAttributes.create({
 {
   name: string,
   value: string,
-  visibility?: public | private | restricted
+  visibility: private | restricted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createPublic
+
+`storeAttributes.createPublic`
+
+Add an attribute to a store that anyone can see, customers too. It cannot be made private later, only deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.storeAttributes.createPublic({
+	store_id: 123,
+	body: { name: 'opening_hours', value: '9am to 5pm' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  value: string
 }
 ```
 </Accordion>
@@ -148,7 +195,7 @@ await corsair.foxyio.api.storeAttributes.list({ store_id: 123, limit: 20 });
 
 `storeAttributes.update`
 
-Change an attribute of a store.
+Change the name or value of an attribute of a store. If it is public, anyone can see the new text.
 
 **Risk:** `write`
 
@@ -172,8 +219,7 @@ await corsair.foxyio.api.storeAttributes.update({
 ```text
 {
   name?: string,
-  value?: string,
-  visibility?: public | private | restricted
+  value?: string
 }
 ```
 </Accordion>

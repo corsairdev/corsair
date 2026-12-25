@@ -6,7 +6,9 @@ beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
-		process.env.FOXYIO_ACCESS_TOKEN
+		process.env.FOXYIO_CLIENT_ID &&
+		process.env.FOXYIO_CLIENT_SECRET &&
+		process.env.FOXYIO_REFRESH_TOKEN
 	)
 		return;
 	globalThis.fetch = async (target) => {

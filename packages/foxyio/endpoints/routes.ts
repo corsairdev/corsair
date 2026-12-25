@@ -10,6 +10,8 @@ export type Route = {
 	lists?: 'csv' | 'brackets';
 	/** An input object whose entries become query fields of their own. */
 	spread?: string;
+	/** Query fields the vendor wants in double quotes. */
+	quoted?: readonly string[];
 	/** Query fields sent as one JSON text. */
 	json?: readonly string[];
 	/** Input field, and the name the vendor gives it in the query. */
@@ -23,8 +25,19 @@ export type Route = {
 	empty?: true;
 	/** Credentials in the reply, left out by path. * stands for every item or key. */
 	hide?: readonly string[];
+	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
+	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** JSON:API: the type of the record, the path field with its ID, and the input
+	 * fields that name other records, each with its relationship and type. */
+	jsonapi?: {
+		type: string;
+		id?: string;
+		rel?: Readonly<Record<string, readonly [name: string, type: string]>>;
+	};
+	/** Shows whole webhook addresses. Only for the webhooks Corsair makes itself. */
+	rawUrls?: true;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -159,15 +172,24 @@ export const routes = {
 		path: '/stores/{store_id}/attributes',
 		query: [],
 		riskLevel: 'write',
+		description: 'Add an attribute to a store that the public cannot see.',
+	},
+	'storeAttributes.createPublic': {
+		method: 'POST',
+		path: '/stores/{store_id}/attributes',
+		query: [],
+		riskLevel: 'destructive',
 		description:
-			'Add an attribute to a store. A public one can be read from the storefront.',
+			'Add an attribute to a store that anyone can see, customers too. It cannot be made private later, only deleted.',
+		fixed: { visibility: 'public' },
 	},
 	'storeAttributes.update': {
 		method: 'PATCH',
 		path: '/store_attributes/{attribute_id}',
 		query: [],
 		riskLevel: 'write',
-		description: 'Change an attribute of a store.',
+		description:
+			'Change the name or value of an attribute of a store. If it is public, anyone can see the new text.',
 	},
 	'storeAttributes.delete': {
 		method: 'DELETE',
@@ -191,14 +213,24 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add an attribute to a customer. Coupons can apply by themselves to customers with a matching attribute.',
+			'Add an attribute to a customer that the public cannot see. Coupons can apply by themselves to customers with a matching attribute.',
+	},
+	'customerAttributes.createPublic': {
+		method: 'POST',
+		path: '/customers/{customer_id}/attributes',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Add an attribute to a customer that anyone can see, customers too. It cannot be made private later, only deleted. Coupons can apply by themselves to customers with a matching attribute.',
+		fixed: { visibility: 'public' },
 	},
 	'customerAttributes.update': {
 		method: 'PATCH',
 		path: '/customer_attributes/{attribute_id}',
 		query: [],
 		riskLevel: 'write',
-		description: 'Change an attribute of a customer.',
+		description:
+			'Change the name or value of an attribute of a customer. If it is public, anyone can see the new text.',
 	},
 	'customerAttributes.delete': {
 		method: 'DELETE',
@@ -221,14 +253,25 @@ export const routes = {
 		path: '/transactions/{transaction_id}/attributes',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add an attribute to a transaction.',
+		description:
+			'Add an attribute to a transaction that the public cannot see.',
+	},
+	'transactionAttributes.createPublic': {
+		method: 'POST',
+		path: '/transactions/{transaction_id}/attributes',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Add an attribute to a transaction that anyone can see, customers too. It cannot be made private later, only deleted.',
+		fixed: { visibility: 'public' },
 	},
 	'transactionAttributes.update': {
 		method: 'PATCH',
 		path: '/transaction_attributes/{attribute_id}',
 		query: [],
 		riskLevel: 'write',
-		description: 'Change an attribute of a transaction.',
+		description:
+			'Change the name or value of an attribute of a transaction. If it is public, anyone can see the new text.',
 	},
 	'transactionAttributes.delete': {
 		method: 'DELETE',
@@ -251,14 +294,25 @@ export const routes = {
 		path: '/subscriptions/{subscription_id}/attributes',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add an attribute to a subscription.',
+		description:
+			'Add an attribute to a subscription that the public cannot see.',
+	},
+	'subscriptionAttributes.createPublic': {
+		method: 'POST',
+		path: '/subscriptions/{subscription_id}/attributes',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Add an attribute to a subscription that anyone can see, customers too. It cannot be made private later, only deleted.',
+		fixed: { visibility: 'public' },
 	},
 	'subscriptionAttributes.update': {
 		method: 'PATCH',
 		path: '/subscription_attributes/{attribute_id}',
 		query: [],
 		riskLevel: 'write',
-		description: 'Change an attribute of a subscription.',
+		description:
+			'Change the name or value of an attribute of a subscription. If it is public, anyone can see the new text.',
 	},
 	'subscriptionAttributes.delete': {
 		method: 'DELETE',
@@ -877,7 +931,7 @@ export const routes = {
 		query: ['limit', 'offset', 'order', 'filter', 'zoom'],
 		riskLevel: 'read',
 		description:
-			'List the webhooks of a store. Their encryption keys are left out.',
+			'List the webhooks of a store. Their encryption keys are left out, and only the host of each address shows, because the rest can hold a key.',
 		spread: 'filter',
 	},
 	'webhooks.get': {
@@ -885,7 +939,8 @@ export const routes = {
 		path: '/webhooks/{webhook_id}',
 		query: ['zoom'],
 		riskLevel: 'read',
-		description: 'Read one webhook. Its encryption key is left out.',
+		description:
+			'Read one webhook. Its encryption key is left out, and only the host of its address shows, because the rest can hold a key.',
 	},
 	'webhooks.create': {
 		method: 'POST',

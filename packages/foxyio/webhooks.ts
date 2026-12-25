@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type {
 	CorsairWebhook,
 	PluginWebhookContract,
@@ -9,6 +9,7 @@ import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { Unchecked } from './client';
 import { sendAuthorized } from './client';
+import { routes } from './endpoints/routes';
 import type { FoxyioContext, FoxyioPluginOptions } from './index';
 
 type Headers = RawWebhookRequest['headers'];
@@ -51,7 +52,7 @@ const events = {
 const describe = (event: Event) =>
 	'Foxy sends this for ' +
 	events[event] +
-	'. Read the record with its ID for the details.' +
+	'. Foxy signs the record, not the name of the event or the store. Read the record with its ID before you act on it.' +
 	(event.endsWith('.refeed')
 		? ' Someone sent it again by hand, so it is not new.'
 		: '') +
@@ -72,7 +73,9 @@ const response = z.object({
 	id: z.string().describe('The transaction, subscription or customer.'),
 	storeId: z.string().optional(),
 	modifiedAt: z.string().optional(),
-	resent: z.boolean().describe('Foxy sent this delivery again on request.'),
+	resent: z
+		.boolean()
+		.describe('Foxy says it sent this delivery again on request.'),
 });
 // The event name is not part of the signed text, so the record has to fit it.
 const kinds: Record<string, string> = {
@@ -139,17 +142,27 @@ async function storeOf(ctx: Account) {
 async function hooksAt(ctx: Account, store_id: number, target: string) {
 	const found: Hook[] = [];
 	for (let offset = 0; ; offset += 300) {
-		const { items } = z.looseObject({ items: z.array(row) }).parse(
-			await sendAuthorized(ctx, 'webhooks.list', {
-				store_id,
-				limit: 300,
-				offset,
-			}),
-		);
+		const { items } = z
+			.looseObject({ items: z.array(row) })
+			.parse(
+				await sendAuthorized(
+					ctx,
+					'webhooks.list',
+					{ store_id, limit: 300, offset },
+					{ ...routes['webhooks.list'], rawUrls: true },
+				),
+			);
 		found.push(...items);
 		if (items.length < 300) return found.filter((h) => h.url === target);
 	}
 }
+// Kept beside the IDs, so that a webhook is only deleted while it still sends here.
+const markOf = (target: string) =>
+	createHash('sha256').update(target).digest('hex').slice(0, 16);
+const remove = (ctx: Account, webhook_id: string) =>
+	sendAuthorized(ctx, 'webhooks.delete', { webhook_id }).catch((error) => {
+		if (!missing(error)) throw error;
+	});
 const missing = (error: Unchecked) =>
 	error instanceof ApiError && error.status === 404;
 
@@ -166,29 +179,34 @@ export const match = ({ headers, body }: RawWebhookRequest) =>
 
 export const webhookContract = {
 	verify: (request, secret) => verify(request, secret),
-	eventName: ({ headers, rawBody }) => eventOf(headers, rawBody) ?? null,
-	// A Foxy webhook covers one kind of record, so this makes one for each. The
+	eventName: ({ headers, rawBody }) => eventOf(headers, rawBody) ?? null, // A Foxy webhook covers one kind of record, so this makes one for each. The
 	// address belongs to this connection, so every webhook on it is ours.
 	async subscribe(ctx: Account, { target, secret, current }) {
+		const made: string[] = [];
 		try {
 			const store_id = await storeOf(ctx);
 			const before = await hooksAt(ctx, store_id, target);
-			const saved = new Set(current?.vendorId.split(',') ?? []);
+			const saved = current?.vendorId.split('@')[0]!.split(',') ?? [];
 			const kept: string[] = [];
 			for (const event_resource of resources) {
-				// One left by a failed try has a key nobody knows. It is made again.
+				// One left by a failed try is not in the saved list. It is made again.
 				const good = before.find(
 					(h) =>
 						h.event_resource === event_resource &&
 						h.format === 'json' &&
 						Boolean(h.is_active) &&
-						saved.has(String(h.id)),
+						saved.includes(String(h.id)),
 				);
 				if (good) {
+					// It may still have an older key.
+					await sendAuthorized(ctx, 'webhooks.update', {
+						webhook_id: good.id,
+						body: { encryption_key: secret },
+					});
 					kept.push(String(good.id));
 					continue;
 				}
-				const made = z.looseObject({ id: z.number() }).parse(
+				const { id } = z.looseObject({ id: z.number() }).parse(
 					await sendAuthorized(ctx, 'webhooks.create', {
 						store_id,
 						body: {
@@ -200,30 +218,36 @@ export const webhookContract = {
 						},
 					}),
 				);
-				kept.push(String(made.id));
+				made.push(String(id));
+				kept.push(String(id));
 			}
 			// The new ones work by now, so what is left of an older try can go.
 			for (const { id } of before)
-				if (!kept.includes(String(id)))
-					await sendAuthorized(ctx, 'webhooks.delete', {
-						webhook_id: id,
-					}).catch((error) => {
-						if (!missing(error)) throw error;
-					});
-			return { vendorId: kept.join(',') };
+				if (!kept.includes(String(id))) await remove(ctx, String(id));
+			return { vendorId: kept.join(',') + '@' + markOf(target) };
 		} catch (error) {
+			// Nothing would know about these. The first error says what went wrong.
+			await Promise.allSettled(made.map((id) => remove(ctx, id)));
 			if (error instanceof ApiError && error.status === 403)
 				throw new WebhookSubscribeError('missing_scope', 'webhooks_write');
 			throw error;
 		}
 	},
 	async unsubscribe(ctx: Account, { vendorId }) {
-		for (const id of vendorId.split(',').filter((v) => /^\d+$/.test(v)))
-			await sendAuthorized(ctx, 'webhooks.delete', { webhook_id: id }).catch(
-				(error) => {
-					if (!missing(error)) throw error;
-				},
-			);
+		const [ids = '', mark] = vendorId.split('@');
+		for (const webhook_id of ids.split(',').filter((v) => /^\d+$/.test(v))) {
+			// After a sign-in to another store, the same ID can be someone else's.
+			const hook = await sendAuthorized(
+				ctx,
+				'webhooks.get',
+				{ webhook_id },
+				{ ...routes['webhooks.get'], rawUrls: true },
+			).catch((error) => {
+				if (!missing(error)) throw error;
+			});
+			const { url } = row.partial().safeParse(hook).data ?? {};
+			if (url && markOf(url) === mark) await remove(ctx, webhook_id);
+		}
 	},
 } satisfies PluginWebhookContract;
 

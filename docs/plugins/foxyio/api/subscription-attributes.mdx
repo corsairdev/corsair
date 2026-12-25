@@ -1,7 +1,7 @@
 ---
 title: "Foxy API: Subscription Attributes"
 sidebarTitle: "Subscription Attributes"
-description: "Foxy API reference for Subscription Attributes: 4 `foxyio.api.*` operations with input and output types."
+description: "Foxy API reference for Subscription Attributes: 5 `foxyio.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Foxy API reference](/plugins/foxyio/api), which lists every operati
 
 `subscriptionAttributes.create`
 
-Add an attribute to a subscription.
+Add an attribute to a subscription that the public cannot see.
 
 **Risk:** `write`
 
@@ -38,7 +38,54 @@ await corsair.foxyio.api.subscriptionAttributes.create({
 {
   name: string,
   value: string,
-  visibility?: public | private | restricted
+  visibility: private | restricted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createPublic
+
+`subscriptionAttributes.createPublic`
+
+Add an attribute to a subscription that anyone can see, customers too. It cannot be made private later, only deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.subscriptionAttributes.createPublic({
+	subscription_id: 123,
+	body: { name: 'opening_hours', value: '9am to 5pm' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  value: string
 }
 ```
 </Accordion>
@@ -148,7 +195,7 @@ await corsair.foxyio.api.subscriptionAttributes.list({ subscription_id: 123, lim
 
 `subscriptionAttributes.update`
 
-Change an attribute of a subscription.
+Change the name or value of an attribute of a subscription. If it is public, anyone can see the new text.
 
 **Risk:** `write`
 
@@ -172,8 +219,7 @@ await corsair.foxyio.api.subscriptionAttributes.update({
 ```text
 {
   name?: string,
-  value?: string,
-  visibility?: public | private | restricted
+  value?: string
 }
 ```
 </Accordion>
