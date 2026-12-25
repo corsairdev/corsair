@@ -128,6 +128,7 @@ export const endpoints = {
 		refresh: operation('metadata.refresh'),
 		replace: operation('metadata.replace'),
 		update: operation('metadata.update'),
+		setRatingAndTags: operation('metadata.setRatingAndTags'),
 	},
 	libraries: {
 		scan: operation('libraries.scan'),

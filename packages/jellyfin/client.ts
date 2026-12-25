@@ -111,12 +111,12 @@ const FIELDS = [
 	'CustomRating',
 	'ProviderIds',
 	'AirTime',
+	'SpecialEpisodeNumbers',
 ] as const;
 
 /** The server takes an id with or without dashes, and answers without. */
-const same = (a: unknown, b: unknown) =>
-	String(a).replaceAll('-', '').toLowerCase() ===
-	String(b).replaceAll('-', '').toLowerCase();
+const plain = (id: unknown) => String(id).replaceAll('-', '').toLowerCase();
+const same = (a: unknown, b: unknown) => plain(a) === plain(b);
 const record = (value: unknown): value is Loose =>
 	Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const pick = (from: Loose, names: readonly string[]) =>
@@ -129,6 +129,22 @@ const given = (args: Loose) =>
 	Object.fromEntries(
 		Object.entries(args).filter(([, value]) => value !== undefined),
 	);
+
+/** The server keeps the hours of a date and drops the offset, so dates go out in UTC. */
+const utc = (args: Loose) =>
+	Object.fromEntries(
+		Object.entries(args).map(([name, value]) => [
+			name,
+			/date/i.test(name) &&
+			typeof value === 'string' &&
+			/T.*[+-]\d\d:\d\d$/.test(value)
+				? new Date(value).toISOString()
+				: value,
+		]),
+	);
+const stop = (id: string, why: string): never => {
+	throw new Error(`Jellyfin ${id}: ${why}. Nothing was changed.`);
+};
 
 const READS = {
 	// The read of one item needs a user, and the key has none, so the item comes from the list.
@@ -170,6 +186,195 @@ async function before(
 	return found;
 }
 
+/** Reads one item, or stops. */
+async function one(
+	id: string,
+	target: Target,
+	itemId: unknown,
+	fields: readonly string[],
+) {
+	const { Items } = await before(
+		id,
+		READS.item,
+		target,
+		{ ids: [itemId], fields: [...fields] },
+		({ Items }) =>
+			Array.isArray(Items) &&
+			(Items.length === 0 ||
+				(Items.length === 1 &&
+					same(Items[0]?.Id, itemId) &&
+					typeof Items[0].Name === 'string' &&
+					Items[0].Name !== '')),
+	);
+	const [found] = Items as Loose[];
+	return found ?? stop(id, 'there is no such item');
+}
+
+async function libraries(id: string, target: Target) {
+	const found = await run(id, routes['libraries.list'], target, {}, problem);
+	if (
+		!Array.isArray(found) ||
+		!found.every(
+			(one) =>
+				record(one) &&
+				typeof one.Name === 'string' &&
+				Array.isArray(one.Locations),
+		)
+	)
+		return stop(id, 'the libraries could not be read');
+	return found as { Name: string; Locations: unknown[] }[];
+}
+const named = (name: unknown) => {
+	const wanted = String(name).trim().toLowerCase();
+	return ({ Name }: { Name: string }) => Name.trim().toLowerCase() === wanted;
+};
+
+// The top of the tree: libraries, what people see of them, and what holds them.
+const TOP = [
+	'AggregateFolder',
+	'BasePluginFolder',
+	'CollectionFolder',
+	'ManualPlaylistsFolder',
+	'PlaylistsFolder',
+	'UserRootFolder',
+	'UserView',
+];
+const folder = (path: unknown) =>
+	`${String(path).replaceAll('\\', '/').replace(/\/+$/, '')}/`;
+
+/**
+ * A key has no user, and without one the server checks nothing: it would delete a library or
+ * write over all of it like a single film. So the item is looked up first.
+ */
+async function notLibrary(
+	id: string,
+	{ query: _, ...target }: Target,
+	itemId: unknown,
+) {
+	const found = await one(id, target, itemId, ['CanDelete', 'Path']);
+	const instead =
+		id === 'items.delete'
+			? '. libraries.delete removes a library and keeps its files'
+			: '. Take the items in it one by one';
+	const { Type, Path, CanDelete } = found;
+	if (TOP.includes(String(Type)))
+		stop(id, `this is a library or the folder of all libraries${instead}`);
+	if (typeof Path === 'string' && Path !== '') {
+		const here = folder(Path).toLowerCase();
+		for (const { Locations } of await libraries(id, target))
+			if (
+				Locations.some((location) =>
+					folder(location).toLowerCase().startsWith(here),
+				)
+			)
+				stop(id, `this is the folder of a library${instead}`);
+	}
+	if (
+		id === 'items.delete' &&
+		(CanDelete !== true || typeof Path !== 'string' || Path === '')
+	)
+		stop(
+			id,
+			'the server does not let this item be deleted, for example because it is being recorded or has no files',
+		);
+}
+
+/** The server takes a list of libraries that has no effect, and says done. */
+function limits(
+	id: string,
+	stored: Loose,
+	{ EnableAllFolders, EnabledFolders }: Loose,
+) {
+	if (
+		EnabledFolders !== undefined &&
+		(EnableAllFolders ?? stored.EnableAllFolders) !== false
+	)
+		stop(
+			id,
+			'EnabledFolders counts only when EnableAllFolders is false, and this user would go on seeing every library. Give EnableAllFolders false with it',
+		);
+	if (
+		EnableAllFolders === false &&
+		EnabledFolders === undefined &&
+		!(Array.isArray(stored.EnabledFolders) && stored.EnabledFolders.length)
+	)
+		stop(
+			id,
+			'give EnabledFolders too, the libraries the user may see. An empty list shows them none',
+		);
+}
+
+/** A new user sees every library, so limits are set at once. */
+async function addUser(target: Target, args: Loose) {
+	const id = 'users.create';
+	const { Name, Password, ...rights } = given(args);
+	const wanted = Object.keys(rights).length > 0;
+	if (wanted) limits(id, { EnableAllFolders: true }, rights);
+	const user = await run(id, routes[id], target, { Name, Password }, problem);
+	if (!wanted) return user;
+	const { Id: userId, Policy } = Object(user);
+	try {
+		if (
+			typeof userId !== 'string' ||
+			typeof Object(Policy).IsAdministrator !== 'boolean'
+		)
+			throw new Error('The new user could not be read');
+		await run(
+			id,
+			routes['users.setAccess'],
+			target,
+			{ userId, ...Policy, ...rights },
+			problem,
+		);
+		return await run(id, routes['users.get'], target, { userId }, problem);
+	} catch {
+		throw new Error(
+			`Jellyfin ${id}: the user was added${typeof userId === 'string' ? ` with the id ${userId}` : ''}, but it is not certain that the rights were set. They may see EVERY library now. Look with users.get, and set the rights with users.setAccess.`,
+		);
+	}
+}
+
+/** Taking off what is not on the list does nothing there, and the server says done. */
+async function onList(
+	id: string,
+	target: Target,
+	{ playlistId, userId, entryIds }: Loose,
+) {
+	const { Items } = await before(
+		id,
+		routes['playlists.listItems'],
+		target,
+		{ playlistId, userId },
+		({ Items }) => Array.isArray(Items) && Items.every(record),
+	);
+	const there = (Items as Loose[]).map(({ PlaylistItemId }) =>
+		plain(PlaylistItemId),
+	);
+	const wanted = (entryIds as unknown[]).map(plain);
+	const missing = wanted.filter((entry) => !there.includes(entry));
+	if (missing.length)
+		stop(
+			id,
+			`not on the playlist, or not visible to this user: ${missing.join(', ')}. See playlists.listItems`,
+		);
+	return { playlistId, entryIds: wanted };
+}
+
+const HIDDEN = '<hidden>';
+/** Logs hold addresses with keys in them, and those of TV providers with logins. */
+const masked = (text: string) =>
+	text
+		.replace(/([a-z][a-z\d+.-]*:\/\/)[^\s/@"']+@/gi, `$1${HIDDEN}@`)
+		.replace(
+			/\/(live|movie|series|timeshift)\/[^/\s"']+\/[^/\s"']+\//gi,
+			`/$1/${HIDDEN}/${HIDDEN}/`,
+		)
+		.replace(
+			/((?:api[-_]?key|token|password|passwd|username|secret)["']?\s*[=:]\s*["']?)(?!<hidden>)[^\s&"',;)}\]]+/gi,
+			`$1${HIDDEN}`,
+		)
+		.replace(/(\b(?:pw|user|pass)=)[^\s&"',;)}\]]+/gi, `$1${HIDDEN}`);
+
 /** The server says done even when nobody listens, so the player is looked up first. */
 async function listening(
 	id: string,
@@ -177,16 +382,15 @@ async function listening(
 	{ sessionId, command }: Loose,
 ) {
 	const found = await run(id, routes['sessions.list'], target, {}, problem);
-	const stop = (why: string): never => {
-		throw new Error(`Jellyfin ${id}: ${why}. Nothing was changed.`);
-	};
-	if (!Array.isArray(found)) return stop('the players could not be read');
+	if (!Array.isArray(found)) return stop(id, 'the players could not be read');
 	const player: Loose | undefined = found
 		.filter(record)
 		.find(({ Id }) => same(Id, sessionId));
-	if (!player) return stop('there is no such player now. See sessions.list');
+	if (!player)
+		return stop(id, 'there is no such player now. See sessions.list');
 	if (player.SupportsRemoteControl !== true)
 		return stop(
+			id,
 			'this player does not listen now. Take one where SupportsRemoteControl is true',
 		);
 	const wanted =
@@ -197,7 +401,7 @@ async function listening(
 				: undefined;
 	const { SupportedCommands: takes } = player;
 	if (wanted !== undefined && !(Array.isArray(takes) && takes.includes(wanted)))
-		stop(`this player does not take ${wanted}`);
+		stop(id, `this player does not take ${wanted}`);
 }
 
 /** The server says done when a task that runs is started, and does nothing. Stopping one that does not run is a fault there. */
@@ -210,16 +414,18 @@ async function task(
 	const one: Loose | undefined = Array.isArray(found)
 		? found.filter(record).find(({ Id }) => same(Id, args.taskId))
 		: undefined;
-	if (typeof one?.State !== 'string')
-		throw new Error(
-			`Jellyfin ${id}: there is no such task. See tasks.list. Nothing was changed.`,
+	if (!one) return stop(id, 'there is no such task. See tasks.list');
+	if (!['Idle', 'Running', 'Cancelling'].includes(String(one.State)))
+		return stop(id, 'the state of this task could not be read');
+	if (id === 'tasks.start' && one.Key === 'PluginUpdates')
+		return stop(
+			id,
+			'this task installs new code on the server, so it is started in Jellyfin only',
 		);
 	if ((one.State === 'Running') === (id === 'tasks.start'))
 		return { changed: false };
 	if (one.State === 'Cancelling')
-		throw new Error(
-			`Jellyfin ${id}: this task is being stopped right now. Nothing was changed.`,
-		);
+		return stop(id, 'this task is being stopped right now');
 	const reply = await run(
 		id,
 		{ ...routes[id], empty: true },
@@ -253,22 +459,17 @@ async function prepare(
 	args: Loose,
 ): Promise<Loose> {
 	switch (id) {
-		case 'metadata.update': {
+		case 'items.delete':
+		case 'metadata.replace':
+		case 'metadata.identify':
+			await notLibrary(id, target, args.itemId);
+			return args;
+		case 'playlists.removeItems':
+			return onList(id, target, args);
+		case 'metadata.update':
+		case 'metadata.setRatingAndTags': {
 			const { itemId, Studios, ProviderIds, ...changes } = given(args);
-			const { Items } = await before(
-				id,
-				READS.item,
-				target,
-				{ ids: [itemId], fields: [...FIELDS] },
-				({ Items }) =>
-					Array.isArray(Items) &&
-					Items.length === 1 &&
-					same(Items[0]?.Id, itemId) &&
-					typeof Items[0].Name === 'string' &&
-					Items[0].Name !== '',
-			);
-			const [found] = Items as Loose[];
-			if (!found) throw new Error(`Jellyfin ${id}: there is no such item.`);
+			const found = await one(id, target, itemId, FIELDS);
 			return {
 				itemId,
 				...pick(found, KEPT),
@@ -297,6 +498,7 @@ async function prepare(
 					record(user.Policy) &&
 					typeof user.Policy.IsAdministrator === 'boolean',
 			);
+			limits(id, Object(Policy), changes);
 			return { userId, ...Object(Policy), ...changes };
 		}
 		case 'liveTv.updateTimer':
@@ -331,10 +533,30 @@ async function prepare(
 		case 'libraries.create': {
 			const { name, collectionType, paths, refreshLibrary, ...LibraryOptions } =
 				args;
+			if ((await libraries(id, target)).some(named(name)))
+				stop(id, 'there is a library with this name already');
 			return { name, collectionType, paths, refreshLibrary, LibraryOptions };
 		}
+		case 'libraries.removePath': {
+			const library = (await libraries(id, target)).find(named(args.name));
+			if (!library)
+				return stop(
+					id,
+					'there is no library with this name. See libraries.list',
+				);
+			const path = library.Locations.find(
+				(location) => folder(location) === folder(args.path),
+			);
+			return path === undefined
+				? stop(
+						id,
+						'this folder is not in the library. See Locations of libraries.list',
+					)
+				: { ...args, name: library.Name, path };
+		}
 		case 'playlists.create':
-			return { ...args, IsPublic: args.IsPublic === true };
+			// The server shows it to everybody unless told otherwise.
+			return { ...args, IsPublic: false };
 		case 'subtitles.upload': {
 			const { content, ...rest } = args;
 			return {
@@ -355,8 +577,9 @@ async function prepare(
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
-	args: Loose,
+	input: Loose,
 ) {
+	const args = utc(input);
 	const { baseUrl, key } = JSON.parse(resolved);
 	const target: Target = {
 		base: server(baseUrl),
@@ -372,6 +595,7 @@ export async function send(
 			return task(id, target, args);
 		if (/^sessions\.(play|control|send)/.test(id))
 			await listening(id, target, args);
+		if (id === 'users.create') return addUser(target, args);
 		return run(
 			id,
 			routes[id],
@@ -380,6 +604,7 @@ export async function send(
 			problem,
 		);
 	});
+	if (id === 'server.getLog' && typeof reply === 'string') return masked(reply);
 	return id === 'devices.list' ? withoutTokens(reply) : reply;
 }
 

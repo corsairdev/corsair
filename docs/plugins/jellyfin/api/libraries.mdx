@@ -18,7 +18,7 @@ Adds a folder on the server to a library. The people who may see the library see
 **Risk:** `destructive`
 
 ```ts
-await corsair.jellyfin.api.libraries.addPath({ Name: 'Movies', Path: '/media/movies2' });
+await corsair.jellyfin.api.libraries.addPath({ Name: 'Harbour archive', Path: '/srv/harbour-archive/more' });
 ```
 
 **Input**
@@ -40,15 +40,15 @@ await corsair.jellyfin.api.libraries.addPath({ Name: 'Movies', Path: '/media/mov
 
 `libraries.create`
 
-Makes a library of folders on the server. Users who may see all libraries see it at once.
+Makes a library of folders on the server. Users who may see all libraries see it at once. A name that is taken is refused.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.jellyfin.api.libraries.create({
-	name: 'Home videos',
+	name: 'Harbour archive',
 	collectionType: 'homevideos',
-	paths: ['/media/home'],
+	paths: ['/srv/harbour-archive'],
 });
 ```
 
@@ -75,12 +75,12 @@ await corsair.jellyfin.api.libraries.create({
 
 `libraries.delete`
 
-Removes a library with its settings. The files on the disk stay.
+Removes a library with its settings. The files on the disk stay, but its items leave with the edits made to them by hand. What people watched is no longer shown; the server keeps it for about 90 days in case the files come back.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.jellyfin.api.libraries.delete({ name: 'Films' });
+await corsair.jellyfin.api.libraries.delete({ name: 'Harbour archive' });
 ```
 
 **Input**
@@ -310,12 +310,12 @@ await corsair.jellyfin.api.libraries.listForUser({ userId: '7a1c3d9be0f24d6c8e5b
 
 `libraries.removePath`
 
-Takes a folder out of a library. The files on the disk stay.
+Takes a folder out of a library. The files on the disk stay, but after the next scan its items leave with the edits made to them by hand. What people watched is no longer shown; the server keeps it for about 90 days in case the files come back. A folder that is not in the library is refused.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.jellyfin.api.libraries.removePath({ name: 'Movies', path: '/media/movies2' });
+await corsair.jellyfin.api.libraries.removePath({ name: 'Harbour archive', path: '/srv/harbour-archive/more' });
 ```
 
 **Input**
@@ -337,12 +337,12 @@ await corsair.jellyfin.api.libraries.removePath({ name: 'Movies', path: '/media/
 
 `libraries.rename`
 
-Renames a library. Its id changes, and refreshLibrary true is needed to fill it again.
+Renames a library. Its id changes, and it stays empty until a scan, so set refreshLibrary true.
 
 **Risk:** `write`
 
 ```ts
-await corsair.jellyfin.api.libraries.rename({ name: 'Movies', newName: 'Films' });
+await corsair.jellyfin.api.libraries.rename({ name: 'Harbour archive', newName: 'Harbour films', refreshLibrary: true });
 ```
 
 **Input**

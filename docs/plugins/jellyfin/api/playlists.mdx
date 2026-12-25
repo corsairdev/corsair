@@ -19,8 +19,8 @@ Adds items to a playlist.
 
 ```ts
 await corsair.jellyfin.api.playlists.addItems({
-	playlistId: 'f27caa37e5142225cceded48f6553502',
-	ids: ['f27caa37e5142225cceded48f6553502'],
+	playlistId: '6a0f4c1d9b7e42f5a83c2e7d15b90f68',
+	ids: ['6a0f4c1d9b7e42f5a83c2e7d15b90f68'],
 	userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13',
 });
 ```
@@ -45,7 +45,7 @@ await corsair.jellyfin.api.playlists.addItems({
 
 `playlists.create`
 
-Makes a playlist for a user. Only they see it unless IsPublic is true.
+Makes a playlist for a user. Only they see it.
 
 **Risk:** `write`
 
@@ -60,7 +60,6 @@ await corsair.jellyfin.api.playlists.create({ Name: 'Friday evening', UserId: '7
 | `Name` | `string` | Yes | Name |
 | `UserId` | `string` | Yes | User it belongs to, from users.list |
 | `Ids` | `string[]` | No | Items to put on it, in order |
-| `IsPublic` | `boolean` | No | true shows it to every user of the server |
 
 
 
@@ -83,7 +82,7 @@ Lists what is on a playlist of a user. PlaylistItemId of each is what playlists.
 **Risk:** `read`
 
 ```ts
-await corsair.jellyfin.api.playlists.listItems({ playlistId: 'f27caa37e5142225cceded48f6553502', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
+await corsair.jellyfin.api.playlists.listItems({ playlistId: '6a0f4c1d9b7e42f5a83c2e7d15b90f68', userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13' });
 ```
 
 **Input**
@@ -242,14 +241,15 @@ await corsair.jellyfin.api.playlists.listItems({ playlistId: 'f27caa37e5142225cc
 
 `playlists.removeItems`
 
-Takes items off a playlist. The items stay in the library.
+Takes items off a playlist. An item that is on it twice goes twice. The plugin reads the playlist first and stops when one of them is not on it. The items stay in the library.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.jellyfin.api.playlists.removeItems({
-	playlistId: 'f27caa37e5142225cceded48f6553502',
-	entryIds: ['f27caa37e5142225cceded48f6553502'],
+	playlistId: '6a0f4c1d9b7e42f5a83c2e7d15b90f68',
+	entryIds: ['6a0f4c1d9b7e42f5a83c2e7d15b90f68'],
+	userId: '7a1c3d9be0f24d6c8e5b2f4a6c8d0e13',
 });
 ```
 
@@ -259,6 +259,7 @@ await corsair.jellyfin.api.playlists.removeItems({
 |------|------|----------|-------------|
 | `playlistId` | `string` | Yes | Id of the playlist |
 | `entryIds` | `string[]` | Yes | PlaylistItemId of each one to take off, from playlists.listItems |
+| `userId` | `string` | Yes | User who sees the playlist, from users.list. The playlist is read as that user first |
 
 
 

@@ -41,8 +41,8 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-const ID = 'f27caa37e5142225cceded48f6553502';
-const DASHED = 'f27caa37-e514-2225-cced-ed48f6553502';
+const ID = '6a0f4c1d9b7e42f5a83c2e7d15b90f68';
+const DASHED = '6a0f4c1d-9b7e-42f5-a83c-2e7d15b90f68';
 
 test.each([
 	['https://jellyfin.example.org', 'https://jellyfin.example.org'],
@@ -120,6 +120,7 @@ test('ids of other databases are added, and an empty one is removed', async () =
 
 test.each([
 	['no item', { Items: [] }],
+	['two items', { Items: [item, item] }],
 	[
 		'another item',
 		{ Items: [{ ...item, Id: '0b1c2d3e4f5061728394a5b6c7d8e9f0' }] },
@@ -132,7 +133,7 @@ test.each([
 	const error = await failure(
 		run('metadata.update', { itemId: ID, Overview: 'x' }),
 	);
-	expect(error.message).toContain('nothing was changed');
+	expect(error.message.toLowerCase()).toContain('nothing was changed');
 	expect(calls).toHaveLength(1);
 });
 
@@ -144,15 +145,16 @@ test('a change of rights keeps the other rights', async () => {
 		AuthenticationProviderId: 'x',
 	};
 	replies = [json({ Id: ID, Policy }), done()];
-	await run('users.setAccess', {
-		userId: ID,
+	const limits = {
 		EnableAllFolders: false,
-		EnabledFolders: undefined,
-	});
+		EnabledFolders: [ID],
+		BlockUnratedItems: ['Movie'],
+	};
+	await run('users.setAccess', { userId: ID, ...limits, IsHidden: undefined });
 	expect(calls[1]).toEqual({
 		method: 'POST',
 		url: `/Users/${ID}/Policy`,
-		body: { ...Policy, EnableAllFolders: false },
+		body: { ...Policy, ...limits },
 	});
 	replies = [json({ Id: ID }), done()];
 	calls = [];
@@ -469,4 +471,375 @@ test('an id with dashes and one without are the same user', async () => {
 		'GET',
 		'POST',
 	]);
+});
+
+test('a special episode keeps its place in the season', async () => {
+	const special = {
+		Id: ID,
+		Name: 'Marie Celeste',
+		AirsAfterSeasonNumber: 1,
+		AirsBeforeSeasonNumber: 2,
+		AirsBeforeEpisodeNumber: 3,
+	};
+	replies = [json({ Items: [special] }), done()];
+	await run('metadata.update', {
+		itemId: ID,
+		Overview: 'y',
+		PremiereDate: '2021-03-05T01:00:00+05:30',
+	});
+	expect(
+		new URL(calls[0]!.url, ORIGIN).searchParams.getAll('fields'),
+	).toContain('SpecialEpisodeNumbers');
+	const { Id: _, ...kept } = special;
+	expect(calls[1]!.body).toEqual({
+		...kept,
+		Overview: 'y',
+		PremiereDate: '2021-03-04T19:30:00.000Z',
+	});
+});
+
+test('age rating and tags have an operation of their own', async () => {
+	for (const more of [{ OfficialRating: '' }, { Tags: [] }])
+		expect(
+			inputs['metadata.update'].safeParse({
+				itemId: ID,
+				Overview: 'x',
+				...more,
+			}).success,
+		).toBe(false);
+	expect(
+		inputs['metadata.setRatingAndTags'].safeParse({ itemId: ID }).success,
+	).toBe(false);
+	replies = [json({ Items: [item] }), done()];
+	await run('metadata.setRatingAndTags', {
+		itemId: ID,
+		OfficialRating: 'PG',
+		Tags: ['rainy'],
+	});
+	expect(calls[1]).toMatchObject({
+		method: 'POST',
+		url: `/Items/${ID}`,
+		body: {
+			Name: 'Paper Boats',
+			Overview: 'Boats of paper.',
+			OfficialRating: 'PG',
+			Tags: ['rainy'],
+		},
+	});
+});
+
+test('the people of an item can be sent back as they came', () => {
+	const People = [
+		{
+			Name: 'Ada Example',
+			Id: ID,
+			Role: null,
+			Type: 'Unknown',
+			PrimaryImageTag: 'x',
+			ImageBlurHashes: {},
+		},
+	];
+	const { data } = inputs['metadata.update'].safeParse({ itemId: ID, People });
+	expect(data).toEqual({
+		itemId: ID,
+		People: [{ Name: 'Ada Example', Role: null, Type: 'Unknown' }],
+	});
+	expect(
+		inputs['metadata.update'].safeParse({
+			itemId: ID,
+			People: [{ Name: 'Ada', Type: 'King' }],
+		}).success,
+	).toBe(false);
+});
+
+const film = {
+	Id: ID,
+	Name: 'Paper Boats',
+	Type: 'Movie',
+	CanDelete: true,
+	Path: '/media/movies/Paper Boats/a.mkv',
+};
+const shelves = [
+	{ Name: 'Movies', Locations: ['/media/movies/'] },
+	{ Name: 'Kids', Locations: ['/media/kids', '/media/disk/films'] },
+];
+const reach: [Id, object, string, string][] = [
+	['items.delete', {}, 'DELETE', `/Items/${ID}`],
+	[
+		'metadata.replace',
+		{ replaceAllImages: false },
+		'POST',
+		`/Items/${ID}/Refresh?metadataRefreshMode=FullRefresh&imageRefreshMode=FullRefresh&replaceAllMetadata=true&replaceAllImages=false`,
+	],
+	[
+		'metadata.identify',
+		{ ProviderIds: { Tmdb: '603' }, replaceAllImages: false },
+		'POST',
+		`/Items/RemoteSearch/Apply/${ID}?replaceAllImages=false`,
+	],
+];
+test.each(reach)(
+	'%s takes a film and never a library',
+	async (id, more, method, url) => {
+		const args = { itemId: ID, ...more };
+		replies = [json({ Items: [film] }), json(shelves), done()];
+		expect(await run(id, args)).toBeNull();
+		expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+			`GET /Items?ids=${ID}&fields=CanDelete&fields=Path`,
+			'GET /Library/VirtualFolders',
+			`${method} ${url}`,
+		]);
+		for (const [found, words] of [
+			[
+				{
+					Type: 'CollectionFolder',
+					CanDelete: false,
+					Path: '/config/root/default/Movies',
+				},
+				'this is a library',
+			],
+			[{ Type: 'AggregateFolder', CanDelete: true }, 'this is a library'],
+			[{ Type: 'Folder', Path: '/media/movies' }, 'the folder of a library'],
+			[{ Type: 'Folder', Path: '/media/KIDS/' }, 'the folder of a library'],
+			[{ Type: 'Folder', Path: '\\media\\disk' }, 'the folder of a library'],
+			...(id === 'items.delete'
+				? ([
+						[{ CanDelete: false }, 'does not let'],
+						[{ CanDelete: undefined }, 'does not let'],
+						[{ Path: undefined }, 'does not let'],
+					] as const)
+				: []),
+		] as const) {
+			calls = [];
+			replies = [
+				json({ Items: [{ ...film, ...found }] }),
+				json(shelves),
+				done(),
+			];
+			const { message } = await failure(run(id, args));
+			expect(message).toContain(words);
+			expect(message).toContain('Nothing was changed');
+			expect(calls.every((call) => call.method === 'GET')).toBe(true);
+		}
+		for (const odd of [
+			[json({ Items: [] })],
+			[json({})],
+			[json({ Items: [film] }), json({})],
+			[json({ Items: [film] }), json([{ Name: 'x' }])],
+		]) {
+			calls = [];
+			replies = [...odd, done()];
+			await failure(run(id, args));
+			expect(calls).toHaveLength(odd.length);
+		}
+	},
+);
+
+test('a list of libraries without effect is refused', async () => {
+	const seesAll = {
+		IsAdministrator: false,
+		EnableAllFolders: true,
+		EnabledFolders: [],
+	};
+	for (const [stored, change, words] of [
+		[seesAll, { EnabledFolders: [ID] }, 'seeing every library'],
+		[
+			seesAll,
+			{ EnabledFolders: [ID], EnableAllFolders: true },
+			'seeing every library',
+		],
+		[seesAll, { EnableAllFolders: false }, 'An empty list shows them none'],
+	] as const) {
+		calls = [];
+		replies = [json({ Id: ID, Policy: stored }), done()];
+		expect(
+			(await failure(run('users.setAccess', { userId: ID, ...change })))
+				.message,
+		).toContain(words);
+		expect(calls).toHaveLength(1);
+	}
+	for (const [stored, change] of [
+		[seesAll, { EnableAllFolders: false, EnabledFolders: [] }],
+		[{ ...seesAll, EnabledFolders: [ID] }, { EnableAllFolders: false }],
+		[{ ...seesAll, EnableAllFolders: false }, { EnabledFolders: [ID] }],
+	] as const) {
+		calls = [];
+		replies = [json({ Id: ID, Policy: stored }), done()];
+		await run('users.setAccess', { userId: ID, ...change });
+		expect(calls[1]!.body).toEqual({ ...stored, ...change });
+	}
+});
+
+test('a new user gets the limits at once', async () => {
+	const Policy = {
+		IsAdministrator: false,
+		EnableAllFolders: true,
+		AuthenticationProviderId: 'x',
+	};
+	const kim = { Name: 'kim', Id: ID, Policy };
+	const login = { Name: 'kim', Password: 'made-up-Pass-2' };
+	const limits = {
+		EnableAllFolders: false,
+		EnabledFolders: [ID],
+		MaxParentalRating: 10,
+	};
+	replies = [
+		json(kim),
+		done(),
+		json({ ...kim, Policy: { ...Policy, ...limits } }),
+	];
+	expect(await run('users.create', { ...login, ...limits })).toMatchObject({
+		Id: ID,
+		Policy: limits,
+	});
+	expect(calls).toEqual([
+		{ method: 'POST', url: '/Users/New', body: login },
+		{
+			method: 'POST',
+			url: `/Users/${ID}/Policy`,
+			body: { ...Policy, ...limits },
+		},
+		{ method: 'GET', url: `/Users/${ID}`, body: undefined },
+	]);
+	calls = [];
+	replies = [json(kim)];
+	expect(await run('users.create', login)).toEqual(kim);
+	expect(calls).toHaveLength(1);
+	calls = [];
+	await failure(run('users.create', { ...login, EnabledFolders: [ID] }));
+	expect(calls).toHaveLength(0);
+	for (const rest of [
+		[json(kim), json(null, 500)],
+		[json(kim), json({ message: 'Not saved' })],
+		[json(kim), done(), json(null, 500)],
+		[json({ Id: ID })],
+	]) {
+		replies = rest;
+		expect(
+			(await failure(run('users.create', { ...login, ...limits }))).message,
+		).toContain(`added with the id ${ID}`);
+	}
+});
+
+test('what is not on a playlist is not said to be taken off', async () => {
+	const list = json({ Items: [{ Id: ID, PlaylistItemId: ID }] });
+	const args = { playlistId: ID, userId: ID, entryIds: [DASHED.toUpperCase()] };
+	expect(inputs['playlists.removeItems'].safeParse(args).success).toBe(true);
+	replies = [list.clone(), done()];
+	await run('playlists.removeItems', args);
+	expect(calls.map(({ method, url }) => `${method} ${url}`)).toEqual([
+		`GET /Playlists/${ID}/Items?userId=${ID}`,
+		`DELETE /Playlists/${ID}/Items?entryIds=${ID}`,
+	]);
+	calls = [];
+	replies = [list, done()];
+	const other = '0b1c2d3e4f5061728394a5b6c7d8e9f0';
+	expect(
+		(
+			await failure(
+				run('playlists.removeItems', { ...args, entryIds: [ID, other] }),
+			)
+		).message,
+	).toContain(other);
+	replies = [json({}), done()];
+	await failure(run('playlists.removeItems', args));
+	expect(calls).toHaveLength(2);
+	replies = [json({ Id: ID })];
+	await run('playlists.create', { Name: 'Friday', UserId: ID });
+	expect(calls[2]!.body).toEqual({
+		Name: 'Friday',
+		UserId: ID,
+		IsPublic: false,
+	});
+	expect(
+		inputs['playlists.create'].safeParse({
+			Name: 'Friday',
+			UserId: ID,
+			IsPublic: true,
+		}).success,
+	).toBe(false);
+});
+
+test('a library name that is taken and a folder that is not in it are refused', async () => {
+	const folders = {
+		name: 'Archive',
+		collectionType: 'movies',
+		paths: ['/srv/a'],
+		EnableRealtimeMonitor: false,
+	};
+	replies = [json(shelves), done()];
+	await run('libraries.create', folders);
+	expect(calls[1]).toEqual({
+		method: 'POST',
+		url: '/Library/VirtualFolders?name=Archive&collectionType=movies&paths=%2Fsrv%2Fa',
+		body: { LibraryOptions: { EnableRealtimeMonitor: false } },
+	});
+	replies = [json(shelves), done()];
+	await run('libraries.removePath', { name: 'movies', path: '/media/movies' });
+	expect(calls[3]).toMatchObject({
+		method: 'DELETE',
+		url: '/Library/VirtualFolders/Paths?name=Movies&path=%2Fmedia%2Fmovies%2F',
+	});
+	calls = [];
+	for (const [id, args, words] of [
+		['libraries.create', { ...folders, name: ' MOVIES' }, 'already'],
+		[
+			'libraries.removePath',
+			{ name: 'Movies', path: '/media/kids' },
+			'not in the library',
+		],
+		[
+			'libraries.removePath',
+			{ name: 'Films', path: '/media/movies' },
+			'no library with this name',
+		],
+	] as const) {
+		replies = [json(shelves), done()];
+		expect((await failure(run(id, args))).message).toContain(words);
+	}
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+});
+
+test('updates of plugins are not started, and an unknown state stops', async () => {
+	for (const [task, words] of [
+		[{ Key: 'PluginUpdates', State: 'Idle' }, 'installs new code'],
+		[{ State: 'Unknown' }, 'state of this task'],
+		[{}, 'state of this task'],
+	] as const) {
+		calls = [];
+		replies = [json([{ Id: ID, ...task }]), done()];
+		expect(
+			(await failure(run('tasks.start', { taskId: ID }))).message,
+		).toContain(words);
+		expect(calls).toHaveLength(1);
+	}
+});
+
+test.each([
+	['GET /Items?ApiKey=abc123&limit=1', 'GET /Items?ApiKey=<hidden>&limit=1'],
+	[
+		'url "https://ann:pw1@tv.example.org/one.ts"',
+		'url "https://<hidden>@tv.example.org/one.ts"',
+	],
+	[
+		'http://tv.example.org:80/live/ann/pw1/123.ts',
+		'http://tv.example.org:80/live/<hidden>/<hidden>/123.ts',
+	],
+	[
+		'get.php?username=ann&password=pw1&type=m3u',
+		'get.php?username=<hidden>&password=<hidden>&type=m3u',
+	],
+	[
+		'MediaBrowser Client="TV", Token="abc123"',
+		'MediaBrowser Client="TV", Token="<hidden>"',
+	],
+	['X-Emby-Token: abc123', 'X-Emby-Token: <hidden>'],
+	['{"api_key":"abc123"}', '{"api_key":"<hidden>"}'],
+	[
+		'[INF] Scan of /media/movies took 2 minutes',
+		'[INF] Scan of /media/movies took 2 minutes',
+	],
+])('hides keys and logins in the log line %s', async (line, expected) => {
+	replies = [new Response(line, { headers: { 'content-type': 'text/plain' } })];
+	expect(await run('server.getLog', { name: 'a.log' })).toBe(expected);
 });

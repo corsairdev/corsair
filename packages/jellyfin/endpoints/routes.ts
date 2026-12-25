@@ -148,7 +148,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Ties an item to another movie or show and writes over all its details. Pictures go too unless replaceAllImages is false.',
+			'Ties an item to another movie or show and writes over all its details, for a show also those of its seasons and episodes. Pictures go too unless replaceAllImages is false. A library is refused.',
 	},
 	'metadata.searchMovies': {
 		method: 'POST',
@@ -182,7 +182,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Fetches all details of an item again and writes over the ones it has, also those edited by hand. Locked items and fields are left alone. It runs in the background.',
+			'Fetches all details of an item again and writes over the ones it has, also those edited by hand. For a show, season, album, artist or folder that goes for EVERYTHING in it. Locked items and fields are left alone. It runs in the background. A whole library is refused.',
 	},
 	'items.search': {
 		method: 'GET',
@@ -277,7 +277,16 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Changes the title, description, genres, people and other details of an item. The plugin reads the item first, so fields left out stay. A later metadata.replace writes over it unless LockData is true.',
+			'Changes the title, description, genres, people and other details of an item. The plugin reads the item first, so fields left out stay. The age rating and tags have an operation of their own, metadata.setRatingAndTags. A later metadata.replace writes over it unless LockData is true.',
+	},
+	'metadata.setRatingAndTags': {
+		method: 'POST',
+		path: '/Items/{itemId}',
+		body: 'json',
+		empty: true,
+		riskLevel: 'destructive',
+		description:
+			"Changes the age rating or the tags of an item. They decide who may see it: without a rating, or with one the server doesn't know, people with a limit can see it, unless unrated items are blocked for them. Tags count for people with blocked or allowed tags. On a show, season or album the change goes on to what is in it; there an own, different rating stays. The plugin reads the item first, so all other details stay.",
 	},
 	'items.delete': {
 		method: 'DELETE',
@@ -286,7 +295,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes an item from the library and its files from the disk. A show, season, album or folder goes with everything in it. For a playlist or collection only the list goes, its items stay.',
+			'Deletes an item from the library and its files from the disk. A film in a folder of its own takes that folder with everything in it, other versions, extras and subtitles too. A show, season, album or folder goes with everything in it. For a playlist or collection only the list goes, its items stay. A library or one of its folders is refused: see libraries.delete.',
 	},
 	'items.listAncestors': {
 		method: 'GET',
@@ -348,7 +357,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Makes a library of folders on the server. Users who may see all libraries see it at once.',
+			'Makes a library of folders on the server. Users who may see all libraries see it at once. A name that is taken is refused.',
 	},
 	'libraries.delete': {
 		method: 'DELETE',
@@ -358,7 +367,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Removes a library with its settings. The files on the disk stay.',
+			'Removes a library with its settings. The files on the disk stay, but its items leave with the edits made to them by hand. What people watched is no longer shown; the server keeps it for about 90 days in case the files come back.',
 	},
 	'libraries.rename': {
 		method: 'POST',
@@ -367,7 +376,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Renames a library. Its id changes, and refreshLibrary true is needed to fill it again.',
+			'Renames a library. Its id changes, and it stays empty until a scan, so set refreshLibrary true.',
 	},
 	'libraries.addPath': {
 		method: 'POST',
@@ -385,7 +394,8 @@ export const routes = {
 		query: ['name', 'path', 'refreshLibrary'],
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Takes a folder out of a library. The files on the disk stay.',
+		description:
+			'Takes a folder out of a library. The files on the disk stay, but after the next scan its items leave with the edits made to them by hand. What people watched is no longer shown; the server keeps it for about 90 days in case the files come back. A folder that is not in the library is refused.',
 	},
 	'liveTv.listChannels': {
 		method: 'GET',
@@ -483,7 +493,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Plans the recording of all episodes of a series. It takes space on the disk each time.',
+			'Plans the recording of a series. Unless you say otherwise that is only on the channel of the program, without episodes the library has, and only new ones when the program is not a repeat. It takes space on the disk each time.',
 	},
 	'liveTv.updateSeriesTimer': {
 		method: 'POST',
@@ -603,8 +613,7 @@ export const routes = {
 		path: '/Playlists',
 		body: 'json',
 		riskLevel: 'write',
-		description:
-			'Makes a playlist for a user. Only they see it unless IsPublic is true.',
+		description: 'Makes a playlist for a user. Only they see it.',
 	},
 	'playlists.listItems': {
 		method: 'GET',
@@ -625,10 +634,11 @@ export const routes = {
 	'playlists.removeItems': {
 		method: 'DELETE',
 		path: '/Playlists/{playlistId}/Items',
-		query: ['entryIds'],
+		query: ['entryIds', 'userId'],
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Takes items off a playlist. The items stay in the library.',
+		description:
+			'Takes items off a playlist. An item that is on it twice goes twice. The plugin reads the playlist first and stops when one of them is not on it. The items stay in the library.',
 	},
 	'items.markPlayed': {
 		method: 'POST',
@@ -688,7 +698,7 @@ export const routes = {
 		path: '/ScheduledTasks/Running/{taskId}',
 		riskLevel: 'destructive',
 		description:
-			'Starts a task of the server now. What it does depends on the task: some delete old logs or caches, others read every file. For one that runs already changed is false.',
+			'Starts a task of the server now. What it does depends on the task: some delete old logs or caches, others read every file, and "User data cleanup task" deletes for good what people watched of files gone for 90 days. The task that installs updates of plugins is refused. For one that runs already changed is false.',
 	},
 	'tasks.stop': {
 		method: 'DELETE',
@@ -846,7 +856,8 @@ export const routes = {
 		reply: 'text',
 		accept: 'text/plain',
 		riskLevel: 'read',
-		description: 'Gives a log file of the server as text.',
+		description:
+			'Gives a log file of the server as text. Keys, passwords and logins in addresses are hidden where the plugin recognizes them. Folders, addresses and names of people are in it, so share it with care.',
 	},
 	'server.restart': {
 		method: 'POST',
@@ -920,7 +931,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a user with their playlists and what they watched. They are signed out everywhere.',
+			'Deletes a user with what they watched. A playlist they shared with somebody goes to that person and a public one stays; their others are deleted. They are signed out everywhere.',
 	},
 	'users.setAccess': {
 		method: 'POST',
@@ -929,7 +940,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes what a user may see and do. The plugin reads their rights first, so fields left out stay. Making someone an administrator is not possible here.',
+			'Changes what a user may see and do. The plugin reads their rights first, so fields left out stay, except the right to change lyrics: see EnableLyricManagement. Making someone an administrator is not possible here.',
 	},
 	'users.create': {
 		method: 'POST',
@@ -937,7 +948,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds a user. They may see all libraries until users.setAccess says otherwise.',
+			'Adds a user. They see all libraries unless EnableAllFolders is false. Rights given here are set right after the user is added.',
 	},
 	'users.setPassword': {
 		method: 'POST',
@@ -947,7 +958,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Gives a user a new password. They are signed out everywhere.',
+		description:
+			'Gives a user a new password, also an administrator. They are signed out everywhere.',
 	},
 	'items.listSpecialFeatures': {
 		method: 'GET',

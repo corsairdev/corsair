@@ -16,8 +16,6 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // Values the API reference leaves open: custom fields and settings that differ per account.
 const open = z.json();
-// Named values that differ per account.
-const map = z.record(z.string(), z.json());
 
 /** The server reads the empty id as its root folder, so that one does not pass. */
 const guid = z
@@ -478,18 +476,6 @@ const remoteSubtitleInfoReply = z.looseObject({
 	Forced: flag.nullish(),
 	HearingImpaired: flag.nullish(),
 });
-const systemInfoReply = z.looseObject({
-	LocalAddress: text.nullish(),
-	ServerName: text.nullish(),
-	Version: text.nullish(),
-	OperatingSystem: text.nullish(),
-	Id: id.nullish(),
-	StartupWizardCompleted: flag.nullish(),
-	HasPendingRestart: flag.nullish(),
-	IsShuttingDown: flag.nullish(),
-	CanSelfRestart: flag.nullish(),
-	HasUpdateAvailable: flag.nullish(),
-});
 const folderStorageReply = z.looseObject({
 	Path: text.nullish(),
 	FreeSpace: count.nullish(),
@@ -864,6 +850,7 @@ export const jellyfinEndpointInputSchemas = {
 			imageIndex: z
 				.number()
 				.int()
+				.min(0)
 				.optional()
 				.describe('Which backdrop, from 0. After a delete the others move up'),
 		})
@@ -927,9 +914,10 @@ export const jellyfinEndpointInputSchemas = {
 			.describe(
 				'true also replaces all pictures. The server does that when nothing is said, so it has to be said',
 			),
-		ProviderIds: map.describe(
-			'Ids of the match in other databases, as the search gave them',
-		),
+		ProviderIds: z
+			.record(z.string().min(1), z.string().min(1))
+			.refine((ids) => Object.keys(ids).length > 0, 'Give the ids of the match')
+			.describe('Ids of the match in other databases, as the search gave them'),
 		Name: z.string().min(1).optional().describe('Title'),
 		ProductionYear: z.number().int().optional().describe('Year'),
 		SearchProviderName: z
@@ -938,30 +926,50 @@ export const jellyfinEndpointInputSchemas = {
 			.optional()
 			.describe('Source of the match, as the search gave it'),
 	}),
-	'metadata.searchMovies': z.strictObject({
-		ItemId: guid
-			.optional()
-			.describe('Item to find the right match for. Its file name is used too'),
-		Name: z.string().min(1).optional().describe('Title to look for'),
-		Year: z.number().int().optional().describe('Year it came out'),
-		ProviderIds: map.optional().describe('Ids to look up, such as an Imdb one'),
-		IncludeDisabledProviders: z
-			.boolean()
-			.optional()
-			.describe('true also asks sources that are turned off for the library'),
-	}),
-	'metadata.searchShows': z.strictObject({
-		ItemId: guid
-			.optional()
-			.describe('Item to find the right match for. Its file name is used too'),
-		Name: z.string().min(1).optional().describe('Title to look for'),
-		Year: z.number().int().optional().describe('Year it came out'),
-		ProviderIds: map.optional().describe('Ids to look up, such as an Imdb one'),
-		IncludeDisabledProviders: z
-			.boolean()
-			.optional()
-			.describe('true also asks sources that are turned off for the library'),
-	}),
+	'metadata.searchMovies': z
+		.strictObject({
+			ItemId: guid
+				.optional()
+				.describe(
+					'Item to find the right match for. Its file name is used too',
+				),
+			Name: z.string().min(1).optional().describe('Title to look for'),
+			Year: z.number().int().optional().describe('Year it came out'),
+			ProviderIds: z
+				.record(z.string().min(1), z.string().min(1))
+				.optional()
+				.describe('Ids to look up, such as an Imdb one'),
+			IncludeDisabledProviders: z
+				.boolean()
+				.optional()
+				.describe('true also asks sources that are turned off for the library'),
+		})
+		.refine(
+			({ Name, ProviderIds, ItemId }) => Boolean(Name || ProviderIds || ItemId),
+			'Give Name, ProviderIds or ItemId',
+		),
+	'metadata.searchShows': z
+		.strictObject({
+			ItemId: guid
+				.optional()
+				.describe(
+					'Item to find the right match for. Its file name is used too',
+				),
+			Name: z.string().min(1).optional().describe('Title to look for'),
+			Year: z.number().int().optional().describe('Year it came out'),
+			ProviderIds: z
+				.record(z.string().min(1), z.string().min(1))
+				.optional()
+				.describe('Ids to look up, such as an Imdb one'),
+			IncludeDisabledProviders: z
+				.boolean()
+				.optional()
+				.describe('true also asks sources that are turned off for the library'),
+		})
+		.refine(
+			({ Name, ProviderIds, ItemId }) => Boolean(Name || ProviderIds || ItemId),
+			'Give Name, ProviderIds or ItemId',
+		),
 	'metadata.refresh': z.strictObject({
 		itemId: guid.describe('Id of the item'),
 	}),
@@ -1413,13 +1421,6 @@ export const jellyfinEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe('All genres. They replace the ones it has'),
-			Tags: z
-				.array(z.string().min(1))
-				.min(0)
-				.optional()
-				.describe(
-					'All tags. They replace the ones it has. On a show, season or album the change is passed on to what is in it',
-				),
 			Studios: z
 				.array(z.string().min(1))
 				.min(0)
@@ -1427,42 +1428,43 @@ export const jellyfinEndpointInputSchemas = {
 				.describe('All studios, by name. They replace the ones it has'),
 			People: z
 				.array(
-					z.strictObject({
-						Name: z.string().min(1).describe('Name'),
-						Type: z
-							.enum([
-								'Actor',
-								'Director',
-								'Writer',
-								'Producer',
-								'GuestStar',
-								'Composer',
-								'Conductor',
-								'Lyricist',
-								'Arranger',
-								'Engineer',
-								'Mixer',
-								'Remixer',
-								'Creator',
-								'Artist',
-								'AlbumArtist',
-								'Author',
-								'Illustrator',
-								'Penciller',
-								'Inker',
-								'Colorist',
-								'Letterer',
-								'CoverArtist',
-								'Editor',
-								'Translator',
-							])
-							.describe('What they did'),
-						Role: z.string().optional().describe('Part they play'),
+					z.object({
+						Name: z.string().min(1),
+						Type: z.enum([
+							'Actor',
+							'Director',
+							'Writer',
+							'Producer',
+							'GuestStar',
+							'Composer',
+							'Conductor',
+							'Lyricist',
+							'Arranger',
+							'Engineer',
+							'Mixer',
+							'Remixer',
+							'Creator',
+							'Artist',
+							'AlbumArtist',
+							'Author',
+							'Illustrator',
+							'Penciller',
+							'Inker',
+							'Colorist',
+							'Letterer',
+							'CoverArtist',
+							'Editor',
+							'Translator',
+							'Narrator',
+							'Unknown',
+						]),
+						Role: z.string().nullable().optional(),
 					}),
 				)
-				.min(0)
 				.optional()
-				.describe('All people. They replace the ones it has'),
+				.describe(
+					'All people. They replace the ones it has, so to add one send the list of items.get with it. Its other fields are left out',
+				),
 			ProductionYear: z
 				.number()
 				.int()
@@ -1476,12 +1478,6 @@ export const jellyfinEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Day it came out. null removes it'),
-			OfficialRating: z
-				.string()
-				.optional()
-				.describe(
-					'Age rating, such as PG-13. An empty text removes it. It is passed on to seasons, episodes and songs, and can hide the item from people with parental control',
-				),
 			CommunityRating: z
 				.number()
 				.min(0)
@@ -1510,7 +1506,20 @@ export const jellyfinEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Number of the season or disc'),
-			ProviderIds: map
+			ProviderIds: z
+				.partialRecord(
+					z.enum([
+						'Tmdb',
+						'Imdb',
+						'Tvdb',
+						'MusicBrainzAlbum',
+						'MusicBrainzArtist',
+						'MusicBrainzTrack',
+						'TmdbCollection',
+					]),
+					z.string(),
+				)
+				.refine((ids) => Object.keys(ids).length > 0, 'Give at least one id')
 				.optional()
 				.describe(
 					'Ids in other databases to set, such as Tmdb. The others stay, and an empty text removes one',
@@ -1521,6 +1530,24 @@ export const jellyfinEndpointInputSchemas = {
 				.describe(
 					'true keeps the metadata as it is when the server refreshes it. On a folder or show it counts for everything in it',
 				),
+		})
+		.refine(
+			({ itemId: _0, ...rest }) =>
+				Object.values(rest).some((value) => value !== undefined),
+			'Give at least one value to change',
+		),
+	'metadata.setRatingAndTags': z
+		.strictObject({
+			itemId: guid.describe('Id of the item'),
+			OfficialRating: z
+				.string()
+				.optional()
+				.describe('Age rating, such as PG-13. An empty text removes it'),
+			Tags: z
+				.array(z.string().min(1))
+				.min(0)
+				.optional()
+				.describe('All tags. They replace the ones it has'),
 		})
 		.refine(
 			({ itemId: _0, ...rest }) =>
@@ -2159,10 +2186,6 @@ export const jellyfinEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe('Items to put on it, in order'),
-		IsPublic: z
-			.boolean()
-			.optional()
-			.describe('true shows it to every user of the server'),
 	}),
 	'playlists.listItems': z.strictObject({
 		playlistId: guid.describe('Id of the playlist'),
@@ -2237,6 +2260,9 @@ export const jellyfinEndpointInputSchemas = {
 			.describe(
 				'PlaylistItemId of each one to take off, from playlists.listItems',
 			),
+		userId: guid.describe(
+			'User who sees the playlist, from users.list. The playlist is read as that user first',
+		),
 	}),
 	'items.markPlayed': z.strictObject({
 		itemId: guid.describe('Id of the item'),
@@ -2945,7 +2971,7 @@ export const jellyfinEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe(
-					'All libraries they may see, by ItemId from libraries.list. They replace the ones set before, and count when EnableAllFolders is false',
+					'All libraries they may see, by ItemId from libraries.list. They replace the ones set before. They count only when EnableAllFolders is false, and an empty list shows none',
 				),
 			MaxParentalRating: z
 				.number()
@@ -2954,7 +2980,26 @@ export const jellyfinEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Highest age rating they may see, as a number. null removes the limit',
+					'Highest age rating they may see, as the score Jellyfin gives it. In the US: G and TV-G 0, TV-Y7 7, PG and TV-PG 10, PG-13 13, TV-14 14, R and TV-MA 17. null removes the limit. Items without a rating stay visible, see BlockUnratedItems',
+				),
+			BlockUnratedItems: z
+				.array(
+					z.enum([
+						'Movie',
+						'Trailer',
+						'Series',
+						'Music',
+						'Book',
+						'LiveTvChannel',
+						'LiveTvProgram',
+						'ChannelContent',
+						'Other',
+					]),
+				)
+				.min(0)
+				.optional()
+				.describe(
+					'Kinds of item that are hidden from them when they have no age rating or one the server does not know. They replace the ones set before',
 				),
 			BlockedTags: z
 				.array(z.string().min(1))
@@ -2995,6 +3040,12 @@ export const jellyfinEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('true lets them change subtitles'),
+			EnableLyricManagement: z
+				.boolean()
+				.optional()
+				.describe(
+					'true lets them change lyrics. The server does not tell if it is on, and each change of rights turns it off unless this is true',
+				),
 			EnableCollectionManagement: z
 				.boolean()
 				.optional()
@@ -3023,6 +3074,112 @@ export const jellyfinEndpointInputSchemas = {
 			.describe(
 				'Password. Without one anybody could sign in, so it is required',
 			),
+		IsDisabled: z
+			.boolean()
+			.optional()
+			.describe('true signs the person out everywhere and blocks them'),
+		IsHidden: z
+			.boolean()
+			.optional()
+			.describe('true hides the name on the sign-in page'),
+		EnableAllFolders: z
+			.boolean()
+			.optional()
+			.describe('true shows every library. false shows only EnabledFolders'),
+		EnabledFolders: z
+			.array(guid)
+			.min(0)
+			.optional()
+			.describe(
+				'All libraries they may see, by ItemId from libraries.list. They replace the ones set before. They count only when EnableAllFolders is false, and an empty list shows none',
+			),
+		MaxParentalRating: z
+			.number()
+			.int()
+			.min(0)
+			.nullable()
+			.optional()
+			.describe(
+				'Highest age rating they may see, as the score Jellyfin gives it. In the US: G and TV-G 0, TV-Y7 7, PG and TV-PG 10, PG-13 13, TV-14 14, R and TV-MA 17. null removes the limit. Items without a rating stay visible, see BlockUnratedItems',
+			),
+		BlockUnratedItems: z
+			.array(
+				z.enum([
+					'Movie',
+					'Trailer',
+					'Series',
+					'Music',
+					'Book',
+					'LiveTvChannel',
+					'LiveTvProgram',
+					'ChannelContent',
+					'Other',
+				]),
+			)
+			.min(0)
+			.optional()
+			.describe(
+				'Kinds of item that are hidden from them when they have no age rating or one the server does not know. They replace the ones set before',
+			),
+		BlockedTags: z
+			.array(z.string().min(1))
+			.min(0)
+			.optional()
+			.describe(
+				'Items with one of these tags are hidden from them. They replace the ones set before',
+			),
+		EnableContentDeletion: z
+			.boolean()
+			.optional()
+			.describe('true lets them delete media files from any library'),
+		EnableContentDownloading: z
+			.boolean()
+			.optional()
+			.describe('true lets them download files'),
+		EnableRemoteAccess: z
+			.boolean()
+			.optional()
+			.describe('false lets them in only from the local network'),
+		EnableMediaPlayback: z
+			.boolean()
+			.optional()
+			.describe('false stops them from playing anything'),
+		EnableVideoPlaybackTranscoding: z
+			.boolean()
+			.optional()
+			.describe('false stops converting video for them'),
+		EnableLiveTvAccess: z
+			.boolean()
+			.optional()
+			.describe('true lets them watch live TV'),
+		EnableLiveTvManagement: z
+			.boolean()
+			.optional()
+			.describe('true lets them record TV'),
+		EnableSubtitleManagement: z
+			.boolean()
+			.optional()
+			.describe('true lets them change subtitles'),
+		EnableLyricManagement: z
+			.boolean()
+			.optional()
+			.describe(
+				'true lets them change lyrics. The server does not tell if it is on, and each change of rights turns it off unless this is true',
+			),
+		EnableCollectionManagement: z
+			.boolean()
+			.optional()
+			.describe('true lets them change collections'),
+		EnableRemoteControlOfOtherUsers: z
+			.boolean()
+			.optional()
+			.describe('true lets them control the players of others'),
+		MaxActiveSessions: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('Most players at the same time. 0 is no limit'),
 	}),
 	'users.setPassword': z.strictObject({
 		userId: guid.describe('User who gets the new password, from users.list'),
@@ -3268,8 +3425,32 @@ export const jellyfinEndpointOutputSchemas = {
 		TotalRecordCount: count.nullish(),
 		StartIndex: count.nullish(),
 	}),
-	'items.getUserData': userItemDataReply,
-	'items.setUserData': userItemDataReply,
+	'items.getUserData': z.looseObject({
+		Rating: count.nullish(),
+		PlayedPercentage: count.nullish(),
+		UnplayedItemCount: count.nullish(),
+		PlaybackPositionTicks: count.nullish(),
+		PlayCount: count.nullish(),
+		IsFavorite: flag.nullish(),
+		Likes: flag.nullish(),
+		LastPlayedDate: text.nullish(),
+		Played: flag.nullish(),
+		Key: text.nullish(),
+		ItemId: id,
+	}),
+	'items.setUserData': z.looseObject({
+		Rating: count.nullish(),
+		PlayedPercentage: count.nullish(),
+		UnplayedItemCount: count.nullish(),
+		PlaybackPositionTicks: count.nullish(),
+		PlayCount: count.nullish(),
+		IsFavorite: flag.nullish(),
+		Likes: flag.nullish(),
+		LastPlayedDate: text.nullish(),
+		Played: flag.nullish(),
+		Key: text.nullish(),
+		ItemId: id,
+	}),
 	'items.listResumable': z.looseObject({
 		Items: z.array(baseItemReply),
 		TotalRecordCount: count.nullish(),
@@ -3277,6 +3458,7 @@ export const jellyfinEndpointOutputSchemas = {
 	}),
 	'items.get': baseItemReply,
 	'metadata.update': z.null(),
+	'metadata.setRatingAndTags': z.null(),
 	'items.delete': z.null(),
 	'items.listAncestors': z.array(baseItemReply),
 	'items.listCollections': z.looseObject({
@@ -3341,7 +3523,10 @@ export const jellyfinEndpointOutputSchemas = {
 	'lyrics.get': lyricReply,
 	'lyrics.delete': z.null(),
 	'lyrics.search': z.array(remoteLyricInfoReply),
-	'lyrics.download': lyricReply,
+	'lyrics.download': z.looseObject({
+		Metadata: lyricMetadataReply.nullish(),
+		Lyrics: z.array(lyricLineReply),
+	}),
 	'items.listSegments': z.looseObject({
 		Items: z.array(mediaSegmentReply),
 		TotalRecordCount: count.nullish(),
@@ -3361,8 +3546,32 @@ export const jellyfinEndpointOutputSchemas = {
 	}),
 	'playlists.addItems': z.null(),
 	'playlists.removeItems': z.null(),
-	'items.markPlayed': userItemDataReply,
-	'items.markUnplayed': userItemDataReply,
+	'items.markPlayed': z.looseObject({
+		Rating: count.nullish(),
+		PlayedPercentage: count.nullish(),
+		UnplayedItemCount: count.nullish(),
+		PlaybackPositionTicks: count.nullish(),
+		PlayCount: count.nullish(),
+		IsFavorite: flag.nullish(),
+		Likes: flag.nullish(),
+		LastPlayedDate: text.nullish(),
+		Played: flag.nullish(),
+		Key: text.nullish(),
+		ItemId: id,
+	}),
+	'items.markUnplayed': z.looseObject({
+		Rating: count.nullish(),
+		PlayedPercentage: count.nullish(),
+		UnplayedItemCount: count.nullish(),
+		PlaybackPositionTicks: count.nullish(),
+		PlayCount: count.nullish(),
+		IsFavorite: flag.nullish(),
+		Likes: flag.nullish(),
+		LastPlayedDate: text.nullish(),
+		Played: flag.nullish(),
+		Key: text.nullish(),
+		ItemId: id,
+	}),
 	'plugins.list': z.array(pluginInfoReply),
 	'images.searchRemote': z.looseObject({
 		Images: z.array(remoteImageInfoReply).nullable(),
@@ -3397,7 +3606,18 @@ export const jellyfinEndpointOutputSchemas = {
 		TotalRecordCount: count.nullish(),
 		StartIndex: count.nullish(),
 	}),
-	'server.getInfo': systemInfoReply,
+	'server.getInfo': z.looseObject({
+		LocalAddress: text.nullish(),
+		ServerName: text.nullish(),
+		Version: text.nullable(),
+		OperatingSystem: text.nullish(),
+		Id: id.nullish(),
+		StartupWizardCompleted: flag.nullish(),
+		HasPendingRestart: flag.nullish(),
+		IsShuttingDown: flag.nullish(),
+		CanSelfRestart: flag.nullish(),
+		HasUpdateAvailable: flag.nullish(),
+	}),
 	'server.getStorage': z.looseObject({
 		ProgramDataFolder: folderStorageReply.nullish(),
 		WebFolder: folderStorageReply.nullish(),
@@ -3435,14 +3655,69 @@ export const jellyfinEndpointOutputSchemas = {
 	'users.get': userReply,
 	'users.delete': z.null(),
 	'users.setAccess': z.null(),
-	'users.create': userReply,
+	'users.create': z.looseObject({
+		Name: text.nullable(),
+		Id: id,
+		HasPassword: flag.nullish(),
+		LastLoginDate: text.nullish(),
+		LastActivityDate: text.nullish(),
+		Policy: userPolicyReply.nullable(),
+	}),
 	'users.setPassword': z.null(),
 	'items.listSpecialFeatures': z.array(baseItemReply),
 	'items.listLatest': z.array(baseItemReply),
-	'items.addFavorite': userItemDataReply,
-	'items.removeFavorite': userItemDataReply,
-	'items.setLike': userItemDataReply,
-	'items.clearLike': userItemDataReply,
+	'items.addFavorite': z.looseObject({
+		Rating: count.nullish(),
+		PlayedPercentage: count.nullish(),
+		UnplayedItemCount: count.nullish(),
+		PlaybackPositionTicks: count.nullish(),
+		PlayCount: count.nullish(),
+		IsFavorite: flag.nullish(),
+		Likes: flag.nullish(),
+		LastPlayedDate: text.nullish(),
+		Played: flag.nullish(),
+		Key: text.nullish(),
+		ItemId: id,
+	}),
+	'items.removeFavorite': z.looseObject({
+		Rating: count.nullish(),
+		PlayedPercentage: count.nullish(),
+		UnplayedItemCount: count.nullish(),
+		PlaybackPositionTicks: count.nullish(),
+		PlayCount: count.nullish(),
+		IsFavorite: flag.nullish(),
+		Likes: flag.nullish(),
+		LastPlayedDate: text.nullish(),
+		Played: flag.nullish(),
+		Key: text.nullish(),
+		ItemId: id,
+	}),
+	'items.setLike': z.looseObject({
+		Rating: count.nullish(),
+		PlayedPercentage: count.nullish(),
+		UnplayedItemCount: count.nullish(),
+		PlaybackPositionTicks: count.nullish(),
+		PlayCount: count.nullish(),
+		IsFavorite: flag.nullish(),
+		Likes: flag.nullish(),
+		LastPlayedDate: text.nullish(),
+		Played: flag.nullish(),
+		Key: text.nullish(),
+		ItemId: id,
+	}),
+	'items.clearLike': z.looseObject({
+		Rating: count.nullish(),
+		PlayedPercentage: count.nullish(),
+		UnplayedItemCount: count.nullish(),
+		PlaybackPositionTicks: count.nullish(),
+		PlayCount: count.nullish(),
+		IsFavorite: flag.nullish(),
+		Likes: flag.nullish(),
+		LastPlayedDate: text.nullish(),
+		Played: flag.nullish(),
+		Key: text.nullish(),
+		ItemId: id,
+	}),
 	'libraries.listForUser': z.looseObject({
 		Items: z.array(baseItemReply),
 		TotalRecordCount: count.nullish(),
