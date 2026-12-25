@@ -18,13 +18,13 @@ pnpm add @corsair-dev/artic
 | `artworks.get` | `artic.api.artworks.get` | `read` | Read one artwork. It has everything the museum publishes about it: history, provenance, artists, styles and image. |
 | `artworks.getManifest` | `artic.api.artworks.getManifest` | `read` | Read the IIIF manifest of an artwork, which image viewers open. |
 | `artworks.list` | `artic.api.artworks.list` | `read` | List artworks, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have. |
-| `artworks.search` | `artic.api.artworks.search` | `read` | Search artworks by words and filters. Words only sort the works and leave none out: `total` counts every work that the filters allow, and later results may not have the words at all. So do not report total as the number of works found, check the titles, and use the filters to narrow the list. |
+| `artworks.search` | `artic.api.artworks.search` | `read` | Search artworks by words and filters. Plain words only sort the works and leave none out: `total` counts every work that the filters allow, and later results may not have the words at all. Words in quotes have to be there, and with `sort` at least one of the words. So do not report total as the number of works found, check the titles, and use the filters to narrow the list. |
 | `categories.get` | `artic.api.categories.get` | `read` | Read one category. |
 | `categories.list` | `artic.api.categories.list` | `read` | List categories, such as styles, subjects, materials and departments, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have. |
 | `categories.search` | `artic.api.categories.search` | `read` | Search categories, such as styles, subjects, materials and departments. |
 | `exhibitions.get` | `artic.api.exhibitions.get` | `read` | Read one exhibition. |
 | `exhibitions.list` | `artic.api.exhibitions.list` | `read` | List exhibitions since 1883, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have. |
-| `exhibitions.search` | `artic.api.exhibitions.search` | `read` | Search exhibitions since 1883 by words and filters. Words only sort them and leave none out: `total` counts every exhibition that the filters allow, and later results may not have the words at all. |
+| `exhibitions.search` | `artic.api.exhibitions.search` | `read` | Search exhibitions since 1883 by words and filters. Plain words only sort them and leave none out: `total` counts every exhibition that the filters allow, and later results may not have the words at all. Words in quotes have to be there. |
 | `galleries.get` | `artic.api.galleries.get` | `read` | Read one gallery. |
 | `galleries.list` | `artic.api.galleries.list` | `read` | List galleries in the museum, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have. |
 | `galleries.search` | `artic.api.galleries.search` | `read` | Search galleries in the museum. |

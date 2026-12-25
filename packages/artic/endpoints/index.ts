@@ -273,7 +273,7 @@ function artworkFilter(a: ArtworkFilters, sort?: 'oldest' | 'newest') {
 	if (a.from_year !== undefined)
 		filter.push({ range: { date_end: { gte: a.from_year } } });
 	// The records have years such as 19931, which would come first.
-	const last = sort === 'newest' ? new Date().getUTCFullYear() + 1 : undefined;
+	const last = sort === 'newest' ? new Date().getUTCFullYear() : undefined;
 	const to = Math.min(a.to_year ?? Infinity, last ?? Infinity);
 	if (to !== Infinity) filter.push({ range: { date_start: { lte: to } } });
 	if (a.public_domain !== undefined)
@@ -298,6 +298,7 @@ function exhibitionFilter({
 	return filter.length ? { bool: { filter } } : undefined;
 }
 type Page = {
+	pagination?: { total: number };
 	data: { id?: unknown }[];
 	note?: string;
 	missing?: (string | number)[];
@@ -306,15 +307,25 @@ type Page = {
 const orNote =
 	(note: string) =>
 	<T extends Page>(reply: T): T =>
-		reply.data.length ? reply : { ...reply, note };
+		reply.data.length
+			? reply
+			: {
+					...reply,
+					note: reply.pagination?.total
+						? 'This page is empty, because the search has fewer results. total says how many.'
+						: note,
+				};
 /** The museum leaves out an ID that it does not have, without a word. */
 function withMissing<T extends Page>(
 	reply: T,
 	{ ids }: { ids?: (string | number)[] },
 ): T {
 	if (!ids) return reply;
-	const found = new Set(reply.data.map(({ id }) => String(id)));
-	return { ...reply, missing: ids.filter((id) => !found.has(String(id))) };
+	const found = new Set(reply.data.map(({ id }) => String(id).toLowerCase()));
+	return {
+		...reply,
+		missing: ids.filter((id) => !found.has(String(id).toLowerCase())),
+	};
 }
 /** Without its ID a record cannot be told from a missing one. */
 const withId = <T extends string>(fields?: T[]) =>
@@ -322,13 +333,13 @@ const withId = <T extends string>(fields?: T[]) =>
 
 const operations = {
 	'artworks.search': operation(
-		'Search artworks by words and filters. Words only sort the works and leave none out: `total` counts every work that the filters allow, and later results may not have the words at all. So do not report total as the number of works found, check the titles, and use the filters to narrow the list.',
+		'Search artworks by words and filters. Plain words only sort the works and leave none out: `total` counts every work that the filters allow, and later results may not have the words at all. Words in quotes have to be there, and with `sort` at least one of the words. So do not report total as the number of works found, check the titles, and use the filters to narrow the list.',
 		z
 			.strictObject({
 				text: words
 					.optional()
 					.describe(
-						'Words to sort by: the best matches come first. They leave nothing out.',
+						'Words to sort by: the best matches come first. Plain words leave nothing out. A phrase in quotes, such as "water lilies", and a word that starts with a digit have to be in the record.',
 					),
 				artist: words
 					.optional()
@@ -420,6 +431,10 @@ const operations = {
 			.refine(
 				({ limit = 10, page = 1 }) => limit * page <= 1000,
 				'a search shows its first 1000 results only, so add filters',
+			)
+			.refine(
+				(a) => (a.from_year ?? -Infinity) <= (a.to_year ?? Infinity),
+				'from_year has to be the earlier year',
 			),
 		pageOf(Artwork),
 		({ text, fields, limit, page, sort, ...filters }) => ({
@@ -436,7 +451,7 @@ const operations = {
 			},
 		}),
 		orNote(
-			'No work passes all the filters. Names have to be as the museum writes them, such as Arts of Asia: categories.search and artists.search have them.',
+			'No work passes all the filters, or has the phrase in quotes. Names have to be as the museum writes them, such as Arts of Asia: categories.search and artists.search have them.',
 		),
 	),
 	'artworks.get': operation(
@@ -804,13 +819,13 @@ const operations = {
 		withMissing,
 	),
 	'exhibitions.search': operation(
-		'Search exhibitions since 1883 by words and filters. Words only sort them and leave none out: `total` counts every exhibition that the filters allow, and later results may not have the words at all.',
+		'Search exhibitions since 1883 by words and filters. Plain words only sort them and leave none out: `total` counts every exhibition that the filters allow, and later results may not have the words at all. Words in quotes have to be there.',
 		z
 			.strictObject({
 				text: words
 					.optional()
 					.describe(
-						'Words to sort by: the best matches come first. They leave nothing out.',
+						'Words to sort by: the best matches come first. Plain words leave nothing out. A phrase in quotes, such as "water lilies", and a word that starts with a digit have to be in the record.',
 					),
 				from: z.iso.date().optional().describe('Opened on or after this date.'),
 				to: z.iso.date().optional().describe('Opened on or before this date.'),
@@ -840,6 +855,10 @@ const operations = {
 			.refine(
 				({ limit = 10, page = 1 }) => limit * page <= 1000,
 				'a search shows its first 1000 results only, so add filters',
+			)
+			.refine(
+				({ from = '', to = from }) => from <= to,
+				'from has to be the earlier date',
 			),
 		pageOf(Exhibition),
 		({ text, fields, limit, page, ...dates }) => ({
@@ -854,7 +873,7 @@ const operations = {
 				}),
 			},
 		}),
-		orNote('No exhibition passes the filters.'),
+		orNote('No exhibition passes the filters, or has the phrase in quotes.'),
 	),
 	'exhibitions.get': operation(
 		'Read one exhibition.',

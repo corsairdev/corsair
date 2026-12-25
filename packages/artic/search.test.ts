@@ -31,7 +31,7 @@ it('finds works that were being made in a year, also those that took longer', as
 it('leaves years in the future out when the newest come first', async () => {
 	answer(page());
 	await artworks.search({ sort: 'newest' });
-	const last = new Date().getUTCFullYear() + 1;
+	const last = new Date().getUTCFullYear();
 	expect(filters()).toEqual([{ range: { date_start: { lte: last } } }]);
 	await artworks.search({ sort: 'newest', to_year: 1900 });
 	expect(filters()).toEqual([{ range: { date_start: { lte: 1900 } } }]);
@@ -45,7 +45,25 @@ it('finds the exhibitions that are open on a day', async () => {
 	]);
 });
 
+it('refuses a span that ends before it starts', async () => {
+	const sent = answer(page());
+	await expect(
+		artworks.search({ from_year: 1886, to_year: 1884 }),
+	).rejects.toThrow('earlier year');
+	await expect(
+		exhibitions.search({ from: '2020-02-01', to: '2020-01-01' }),
+	).rejects.toThrow('earlier date');
+	expect(sent).not.toHaveBeenCalled();
+});
+
 describe('lists by ID', () => {
+	it('know an ID in capitals', async () => {
+		const id = 'fa7b2c10-60e7-11fc-7f54-14295ec9510b';
+		answer(page({ id }));
+		await expect(
+			images.list({ ids: [id.toUpperCase()] }),
+		).resolves.toMatchObject({ missing: [] });
+	});
 	it('name the IDs that the museum left out', async () => {
 		answer(page({ id: 27992 }));
 		await expect(artworks.list({ ids: [27992, 1] })).resolves.toMatchObject({
@@ -77,6 +95,17 @@ it('says why a search may be empty', async () => {
 	expect(works.note).toContain('Arts of Asia');
 	expect(pictures.note).toContain('image_id');
 	expect(rooms.note).toContain('these words');
+	const pagination = {
+		total: 1,
+		limit: 10,
+		offset: 10,
+		total_pages: 1,
+		current_page: 2,
+	};
+	answer({ ...page(), pagination });
+	await expect(artworks.search({ page: 2 })).resolves.toMatchObject({
+		note: expect.stringContaining('This page is empty'),
+	});
 	answer(page({ id: 1 }));
 	await expect(artworks.search({})).resolves.not.toHaveProperty('note');
 });

@@ -2,23 +2,22 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { createCorsair } from 'corsair/core';
 import { artic } from './index';
 
-// The museum asks for the project and email address of whoever makes the calls, so a live run needs yours.
-const contact = process.env.ARTIC_CONTACT;
-if (!contact)
+const enabled = process.env.ARTIC_LIVE === '1';
+if (!enabled)
 	console.warn(
-		'Skipping the live Art Institute of Chicago reads. Set ARTIC_CONTACT to your project and email address to run them.',
+		'Skipping the live Art Institute of Chicago reads. Set ARTIC_LIVE=1 to run them.',
 	);
 const docs: {
 	apiExamples: Record<string, { args: object }>;
 } = require('./plugin-docs.yaml');
 
-(contact ? describe : describe.skip)(
+(enabled ? describe : describe.skip)(
 	'live reads of Art Institute of Chicago',
 	() => {
 		const { api } = createCorsair({
-			plugins: [artic({ key: contact, permissions: { mode: 'readonly' } })],
+			plugins: [artic({ permissions: { mode: 'readonly' } })],
 		}).artic;
-		afterEach(() => wait(1100));
+		afterEach(() => wait(250));
 		it.each(Object.entries(docs.apiExamples))(
 			'%s',
 			async (id, { args }) => {
@@ -27,6 +26,7 @@ const docs: {
 				expect(reply).toBeDefined();
 				// A note says that nothing was found. Every documented example has to find something.
 				expect(reply).not.toHaveProperty('note');
+				if (Array.isArray(reply.data)) expect(reply.data).not.toHaveLength(0);
 			},
 			60_000,
 		);
