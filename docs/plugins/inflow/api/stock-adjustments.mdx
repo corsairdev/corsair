@@ -19,7 +19,14 @@ Change stock levels by an adjustment, such as damaged or found goods.
 
 ```ts
 await corsair.inflow.api.stockAdjustments.create({
-	body: { locationId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22', remarks: 'Damaged in storage' },
+	body: {
+		locationId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+		remarks: 'Damaged in storage',
+		lines: [{
+			productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+			quantity: { standardQuantity: '-2' },
+		}],
+	},
 });
 ```
 
@@ -39,21 +46,19 @@ await corsair.inflow.api.stockAdjustments.create({
   customFields?: Record<string, JsonValue>,
   date?: string | string,
   isCancelled?: boolean,
-  locationId?: string | null,
+  locationId: string,
   remarks?: string,
-  lines?: {
+  lines: {
     description?: string,
     lotId?: string | null,
-    productId?: string | null,
-    quantity?: {
+    productId: string,
+    quantity: {
       standardQuantity?: string | number | null,
       uomQuantity?: string | number | null,
       uom?: string,
       serialNumbers?: string[]
     },
-    stockAdjustmentLineId?: string | null,
-    sublocation?: string,
-    timestamp?: string
+    sublocation?: string
   }[]
 }
 ```
@@ -226,7 +231,7 @@ await corsair.inflow.api.stockAdjustments.list({
 
 `stockAdjustments.update`
 
-Change a stock adjustment, or cancel it. Stock levels follow. Only the fields you send change. Send all lines when you change them.
+Change a stock adjustment, or cancel it. Stock levels follow. Only the fields you send change. Send all lines when you change them, with their IDs: inFlow does not say what happens to those you leave out.
 
 **Risk:** `destructive`
 

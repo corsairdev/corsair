@@ -13,7 +13,7 @@ Part of the [inFlow Inventory API reference](/plugins/inflow/api), which lists e
 
 `productGroups.create`
 
-Add a product group.
+Add a product group. Put products in it with productGroups.update.
 
 **Risk:** `write`
 
@@ -40,26 +40,15 @@ await corsair.inflow.api.productGroups.create({
   isActive?: boolean,
   name: string,
   images?: {
-    imageId?: string | null,
-    productGroupId?: string | null,
-    productGroupImageId?: string | null
+    imageId?: string | null
   }[],
   options?: {
     lineNum?: number,
     name?: string,
-    productGroupOptionId?: string | null,
     optionValues?: {
       lineNum?: number,
-      productGroupOptionValueId?: string | null,
       value?: string
     }[]
-  }[],
-  productVariants?: {
-    defaultPrice?: string | number | null,
-    productGroupId?: string | null,
-    productId?: string | null,
-    productVariantId?: string,
-    variantOption?: Record<string, JsonValue>
   }[]
 }
 ```
@@ -236,9 +225,9 @@ await corsair.inflow.api.productGroups.listQuantities({ id: '8f14e45f-ceea-467f-
 
 `productGroups.update`
 
-Change a product group. Only the fields you send change.
+Change a product group: its name, options and photos, the products in it and their prices, and whether it is active. Only the fields you send change. A list you send may replace the stored one, inFlow does not say, so send it whole.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.inflow.api.productGroups.update({

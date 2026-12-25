@@ -109,7 +109,7 @@ await corsair.inflow.api.purchaseOrders.approve({ id: '8f14e45f-ceea-467f-ab4a-1
 
 `purchaseOrders.cancel`
 
-Cancel a purchase order.
+Cancel a purchase order. inFlow voids its payments and its stock movements.
 
 **Risk:** `destructive`
 
@@ -405,7 +405,12 @@ Place a purchase order. inFlow works out totals and taxes you leave out.
 await corsair.inflow.api.purchaseOrders.create({
 	body: {
 		vendorId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
-		lines: [{ productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22', unitPrice: '19.99', description: 'Blue shirt' }],
+		lines: [{
+			productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+			quantity: { standardQuantity: '2' },
+			unitPrice: '19.99',
+			description: 'Blue shirt',
+		}],
 	},
 });
 ```
@@ -497,12 +502,11 @@ await corsair.inflow.api.purchaseOrders.create({
     },
     lineNum?: number,
     productHeight?: string | number | null,
-    productId?: string | null,
+    productId: string,
     productLength?: string | number | null,
     productWeight?: string | number | null,
     productWidth?: string | number | null,
-    purchaseOrderLineId?: string | null,
-    quantity?: {
+    quantity: {
       standardQuantity?: string | number | null,
       uomQuantity?: string | number | null,
       uom?: string,
@@ -514,31 +518,27 @@ await corsair.inflow.api.purchaseOrders.create({
     tax1Rate?: string | number,
     tax2Rate?: string | number,
     taxCodeId?: string | null,
-    timestamp?: string,
-    unitPrice?: string | number,
+    unitPrice: string | number,
     vendorItemCode?: string
   }[],
   paymentLines?: {
-    amount?: string | number,
+    amount: string | number,
     datePaid?: string | string,
     paymentMethod?: string,
     paymentType?: Payment | BatchPayment | ApplyCredit | ConvertToCredit | Refund | InFlowPay | Exchange,
-    purchaseOrderPaymentHistoryLineId?: string | null,
     referenceNumber?: string,
-    remarks?: string,
-    timestamp?: string
+    remarks?: string
   }[],
   receiveLines?: {
     description?: string,
     locationId?: string | null,
     lotId?: string | null,
     productHeight?: string | number | null,
-    productId?: string | null,
+    productId: string,
     productLength?: string | number | null,
     productWeight?: string | number | null,
     productWidth?: string | number | null,
-    purchaseOrderReceiveLineId?: string | null,
-    quantity?: {
+    quantity: {
       standardQuantity?: string | number | null,
       uomQuantity?: string | number | null,
       uom?: string,
@@ -546,23 +546,20 @@ await corsair.inflow.api.purchaseOrders.create({
     },
     receiveDate?: string | string,
     sublocation?: string,
-    timestamp?: string,
     vendorItemCode?: string
   }[],
   unstockLines?: {
     description?: string,
     locationId?: string | null,
     lotId?: string | null,
-    productId?: string | null,
-    purchaseOrderUnstockLineId?: string | null,
-    quantity?: {
+    productId: string,
+    quantity: {
       standardQuantity?: string | number | null,
       uomQuantity?: string | number | null,
       uom?: string,
       serialNumbers?: string[]
     },
     sublocation?: string,
-    timestamp?: string,
     unstockDate?: string | string,
     vendorItemCode?: string
   }[]
@@ -661,7 +658,12 @@ Add a quote for a vendor. It moves no stock until it is turned into an order.
 await corsair.inflow.api.purchaseOrders.createQuote({
 	body: {
 		vendorId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
-		lines: [{ productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22', unitPrice: '19.99', description: 'Blue shirt' }],
+		lines: [{
+			productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+			quantity: { standardQuantity: '2' },
+			unitPrice: '19.99',
+			description: 'Blue shirt',
+		}],
 	},
 });
 ```
@@ -748,12 +750,11 @@ await corsair.inflow.api.purchaseOrders.createQuote({
     },
     lineNum?: number,
     productHeight?: string | number | null,
-    productId?: string | null,
+    productId: string,
     productLength?: string | number | null,
     productWeight?: string | number | null,
     productWidth?: string | number | null,
-    purchaseOrderLineId?: string | null,
-    quantity?: {
+    quantity: {
       standardQuantity?: string | number | null,
       uomQuantity?: string | number | null,
       uom?: string,
@@ -765,8 +766,7 @@ await corsair.inflow.api.purchaseOrders.createQuote({
     tax1Rate?: string | number,
     tax2Rate?: string | number,
     taxCodeId?: string | null,
-    timestamp?: string,
-    unitPrice?: string | number,
+    unitPrice: string | number,
     vendorItemCode?: string
   }[]
 }
@@ -1212,7 +1212,7 @@ await corsair.inflow.api.purchaseOrders.list({
 
 `purchaseOrders.markPaid`
 
-Mark a purchase order as paid. No money moves.
+Mark a purchase order as paid. This records the payment, no money moves. If Xero is connected, inFlow sends it there as a bill.
 
 **Risk:** `destructive`
 
@@ -1404,7 +1404,7 @@ await corsair.inflow.api.purchaseOrders.unfulfill({ id: '8f14e45f-ceea-467f-ab4a
 
 `purchaseOrders.update`
 
-Change any field of a purchase order: lines, prices, payments, receiving, returns or its state. Only the fields you send change. Send all lines when you change them.
+Change any field of a purchase order: lines, prices, payments, receiving, returns or its state. Canceling voids its payments and stock movements. An invoiced or paid order can go to a connected QuickBooks Online or Xero. Only the fields you send change. Send all lines when you change them, with their IDs: inFlow does not say what happens to those you leave out.
 
 **Risk:** `destructive`
 

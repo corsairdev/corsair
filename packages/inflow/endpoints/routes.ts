@@ -18,6 +18,10 @@ export type Route = {
 	create?: string;
 	/** Changes a record: the body field for its ID. */
 	update?: string;
+	/** It has no address of its own and is looked up in a list. */
+	listed?: true;
+	/** Lists of lines in the body, and the field for the ID of each line. */
+	ids?: Readonly<Record<string, string>>;
 	/** Where to look whether the record exists before it is changed. */
 	exists?: string;
 	/** Values this operation always sends, so a riskier one can't be passed. */
@@ -65,6 +69,15 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a product.',
 		create: 'productId',
+		ids: {
+			itemBoms: 'itemBomId',
+			prices: 'productPriceId',
+			productBarcodes: 'productBarcodeId',
+			productOperations: 'productOperationId',
+			reorderSettings: 'reorderSettingsId',
+			taxCodes: 'productTaxCodeId',
+			vendorItems: 'vendorItemId',
+		},
 	},
 	'products.updateDetails': {
 		method: 'PUT',
@@ -74,6 +87,7 @@ export const routes = {
 		description:
 			'Change the texts, category, sizes, barcodes or custom fields of a product. Only the fields you send change.',
 		update: 'productId',
+		ids: { productBarcodes: 'productBarcodeId' },
 		exists: '/products',
 	},
 	'products.update': {
@@ -84,6 +98,15 @@ export const routes = {
 		description:
 			'Change any field of a product, including its prices, units, bill of materials, lot tracking and whether it is active. Only the fields you send change.',
 		update: 'productId',
+		ids: {
+			itemBoms: 'itemBomId',
+			prices: 'productPriceId',
+			productBarcodes: 'productBarcodeId',
+			productOperations: 'productOperationId',
+			reorderSettings: 'reorderSettingsId',
+			taxCodes: 'productTaxCodeId',
+			vendorItems: 'vendorItemId',
+		},
 		exists: '/products',
 	},
 	'products.getSummary': {
@@ -122,16 +145,28 @@ export const routes = {
 		path: '/product-groups',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add a product group.',
+		description:
+			'Add a product group. Put products in it with productGroups.update.',
 		create: 'productGroupId',
+		ids: {
+			images: 'productGroupImageId',
+			options: 'productGroupOptionId',
+			optionValues: 'productGroupOptionValueId',
+		},
 	},
 	'productGroups.update': {
 		method: 'PUT',
 		path: '/product-groups',
 		query: [],
-		riskLevel: 'write',
-		description: 'Change a product group. Only the fields you send change.',
+		riskLevel: 'destructive',
+		description:
+			'Change a product group: its name, options and photos, the products in it and their prices, and whether it is active. Only the fields you send change. A list you send may replace the stored one, inFlow does not say, so send it whole.',
 		update: 'productGroupId',
+		ids: {
+			images: 'productGroupImageId',
+			options: 'productGroupOptionId',
+			optionValues: 'productGroupOptionValueId',
+		},
 		exists: '/product-groups',
 	},
 	'productGroups.listQuantities': {
@@ -204,9 +239,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/categories',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Rename a category or move it under another one. Only the fields you send change.',
+			'Rename a category, move it under another one, or make it the default one of the company. Only the fields you send change.',
 		update: 'categoryId',
 		exists: '/categories',
 	},
@@ -253,6 +288,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a customer.',
 		create: 'customerId',
+		ids: { addresses: 'customerAddressId' },
 	},
 	'customers.updateDetails': {
 		method: 'PUT',
@@ -262,6 +298,7 @@ export const routes = {
 		description:
 			'Change the name, contacts, addresses, remarks or custom fields of a customer. Only the fields you send change. Send all addresses when you change them.',
 		update: 'customerId',
+		ids: { addresses: 'customerAddressId' },
 		exists: '/customers',
 	},
 	'customers.update': {
@@ -272,6 +309,7 @@ export const routes = {
 		description:
 			'Change any field of a customer, including discount, prices, payment terms, taxes and whether it is active. New orders use them. Only the fields you send change.',
 		update: 'customerId',
+		ids: { addresses: 'customerAddressId' },
 		exists: '/customers',
 	},
 	'vendors.list': {
@@ -307,6 +345,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a vendor.',
 		create: 'vendorId',
+		ids: { addresses: 'vendorAddressId', vendorItems: 'vendorItemId' },
 	},
 	'vendors.updateDetails': {
 		method: 'PUT',
@@ -316,6 +355,7 @@ export const routes = {
 		description:
 			'Change the name, contacts, addresses, remarks or custom fields of a vendor. Only the fields you send change. Send all addresses when you change them.',
 		update: 'vendorId',
+		ids: { addresses: 'vendorAddressId' },
 		exists: '/vendors',
 	},
 	'vendors.update': {
@@ -326,6 +366,7 @@ export const routes = {
 		description:
 			'Change any field of a vendor, including discount, prices, payment terms, taxes and whether it is active. New orders use them. Only the fields you send change.',
 		update: 'vendorId',
+		ids: { addresses: 'vendorAddressId', vendorItems: 'vendorItemId' },
 		exists: '/vendors',
 	},
 	'salesOrders.list': {
@@ -364,6 +405,7 @@ export const routes = {
 			'Add a quote for a customer. It moves no stock until it is turned into an order.',
 		fixed: { isQuote: true },
 		create: 'salesOrderId',
+		ids: { lines: 'salesOrderLineId' },
 	},
 	'salesOrders.create': {
 		method: 'PUT',
@@ -374,6 +416,15 @@ export const routes = {
 			'Place a sales order. inFlow works out totals and taxes you leave out.',
 		headers: { 'X-OverrideAllowNegativeInventory': 'allowNegativeStock' },
 		create: 'salesOrderId',
+		ids: {
+			lines: 'salesOrderLineId',
+			packLines: 'salesOrderPackLineId',
+			paymentLines: 'salesOrderPaymentHistoryLineId',
+			pickAllocationLines: 'salesOrderPickAllocationLineId',
+			pickLines: 'salesOrderPickLineId',
+			restockLines: 'salesOrderRestockLineId',
+			shipLines: 'salesOrderShipLineId',
+		},
 	},
 	'salesOrders.updateDetails': {
 		method: 'PUT',
@@ -391,9 +442,18 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change any field of a sales order: lines, prices, payments, picking, shipping, returns or its state. Only the fields you send change. Send all lines when you change them.',
+			'Change any field of a sales order: lines, prices, payments, picking, shipping, returns or its state. Canceling voids its payments and stock movements. An invoiced or paid order can go to a connected QuickBooks Online or Xero. Only the fields you send change. Send all lines when you change them, with their IDs: inFlow does not say what happens to those you leave out.',
 		headers: { 'X-OverrideAllowNegativeInventory': 'allowNegativeStock' },
 		update: 'salesOrderId',
+		ids: {
+			lines: 'salesOrderLineId',
+			packLines: 'salesOrderPackLineId',
+			paymentLines: 'salesOrderPaymentHistoryLineId',
+			pickAllocationLines: 'salesOrderPickAllocationLineId',
+			pickLines: 'salesOrderPickLineId',
+			restockLines: 'salesOrderRestockLineId',
+			shipLines: 'salesOrderShipLineId',
+		},
 		exists: '/sales-orders',
 	},
 	'purchaseOrders.list': {
@@ -431,6 +491,7 @@ export const routes = {
 			'Add a quote for a vendor. It moves no stock until it is turned into an order.',
 		fixed: { isQuote: true },
 		create: 'purchaseOrderId',
+		ids: { lines: 'purchaseOrderLineId' },
 	},
 	'purchaseOrders.create': {
 		method: 'PUT',
@@ -440,6 +501,12 @@ export const routes = {
 		description:
 			'Place a purchase order. inFlow works out totals and taxes you leave out.',
 		create: 'purchaseOrderId',
+		ids: {
+			lines: 'purchaseOrderLineId',
+			paymentLines: 'purchaseOrderPaymentHistoryLineId',
+			receiveLines: 'purchaseOrderReceiveLineId',
+			unstockLines: 'purchaseOrderUnstockLineId',
+		},
 	},
 	'purchaseOrders.updateDetails': {
 		method: 'PUT',
@@ -457,8 +524,14 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change any field of a purchase order: lines, prices, payments, receiving, returns or its state. Only the fields you send change. Send all lines when you change them.',
+			'Change any field of a purchase order: lines, prices, payments, receiving, returns or its state. Canceling voids its payments and stock movements. An invoiced or paid order can go to a connected QuickBooks Online or Xero. Only the fields you send change. Send all lines when you change them, with their IDs: inFlow does not say what happens to those you leave out.',
 		update: 'purchaseOrderId',
+		ids: {
+			lines: 'purchaseOrderLineId',
+			paymentLines: 'purchaseOrderPaymentHistoryLineId',
+			receiveLines: 'purchaseOrderReceiveLineId',
+			unstockLines: 'purchaseOrderUnstockLineId',
+		},
 		exists: '/purchase-orders',
 	},
 	'salesOrders.confirm': {
@@ -473,7 +546,8 @@ export const routes = {
 		path: '/sales-orders/{id}/quick-cancel',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Cancel a sales order.',
+		description:
+			'Cancel a sales order. inFlow voids its payments and its stock movements.',
 	},
 	'salesOrders.convertToOrder': {
 		method: 'POST',
@@ -494,28 +568,32 @@ export const routes = {
 		path: '/sales-orders/{id}/quick-invoice',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Mark a sales order as invoiced.',
+		description:
+			'Mark a sales order as invoiced. If QuickBooks Online or Xero is connected, inFlow passes it on there.',
 	},
 	'salesOrders.uninvoice': {
 		method: 'POST',
 		path: '/sales-orders/{id}/quick-uninvoice',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Take the invoice of a sales order back.',
+		description:
+			'Take the invoice of a sales order back. If QuickBooks Online or Xero is connected, look at the invoice there too.',
 	},
 	'salesOrders.markPaid': {
 		method: 'POST',
 		path: '/sales-orders/{id}/quick-pay',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Mark a sales order as paid. No money moves.',
+		description:
+			'Mark a sales order as paid. This records the payment, no money moves. If QuickBooks Online or Xero is connected, inFlow passes it on there. Marking an order paid that was paid there already makes a second payment.',
 	},
 	'salesOrders.markUnpaid': {
 		method: 'POST',
 		path: '/sales-orders/{id}/quick-unpay',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Take the payments of a sales order back. No money moves.',
+		description:
+			'Remove all payments of a sales order. No money goes back to the customer. If QuickBooks Online or Xero is connected, look at the payments there too.',
 	},
 	'salesOrders.pick': {
 		method: 'POST',
@@ -567,14 +645,16 @@ export const routes = {
 		path: '/sales-orders/{id}/start-picking',
 		query: [],
 		riskLevel: 'write',
-		description: 'Mark a sales order as being picked.',
+		description:
+			'Start picking a sales order. inFlow sets its stock aside and locks the order for editing.',
 	},
 	'salesOrders.stopPicking': {
 		method: 'POST',
 		path: '/sales-orders/{id}/stop-picking',
 		query: [],
 		riskLevel: 'write',
-		description: 'Mark a sales order as no longer being picked.',
+		description:
+			'Stop picking a sales order. inFlow releases the stock it had set aside.',
 	},
 	'purchaseOrders.approve': {
 		method: 'POST',
@@ -588,7 +668,8 @@ export const routes = {
 		path: '/purchase-orders/{id}/quick-cancel',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Cancel a purchase order.',
+		description:
+			'Cancel a purchase order. inFlow voids its payments and its stock movements.',
 	},
 	'purchaseOrders.convertToOrder': {
 		method: 'POST',
@@ -625,7 +706,8 @@ export const routes = {
 		path: '/purchase-orders/{id}/quick-pay',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Mark a purchase order as paid. No money moves.',
+		description:
+			'Mark a purchase order as paid. This records the payment, no money moves. If Xero is connected, inFlow sends it there as a bill.',
 	},
 	'manufacturingOrders.list': {
 		method: 'GET',
@@ -660,6 +742,13 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Place a manufacturing order.',
 		create: 'manufacturingOrderId',
+		ids: {
+			lines: 'manufacturingOrderLineId',
+			manufacturingOrderOperations: 'manufacturingOrderOperationId',
+			pickLines: 'manufacturingOrderPickLineId',
+			pickMatchings: 'manufacturingOrderPickMatchingId',
+			putLines: 'manufacturingOrderPutLineId',
+		},
 	},
 	'manufacturingOrders.updateDetails': {
 		method: 'PUT',
@@ -677,8 +766,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change any field of a manufacturing order: materials, picking, finished products or its state. This moves stock. Only the fields you send change. Send all lines when you change them.',
+			'Change any field of a manufacturing order: materials, picking, finished products or its state. This moves stock. Only the fields you send change. Send all lines when you change them, with their IDs: inFlow does not say what happens to those you leave out.',
 		update: 'manufacturingOrderId',
+		ids: {
+			lines: 'manufacturingOrderLineId',
+			manufacturingOrderOperations: 'manufacturingOrderOperationId',
+			pickLines: 'manufacturingOrderPickLineId',
+			pickMatchings: 'manufacturingOrderPickMatchingId',
+			putLines: 'manufacturingOrderPutLineId',
+		},
 		exists: '/manufacturing-orders',
 	},
 	'stockAdjustments.list': {
@@ -715,6 +811,7 @@ export const routes = {
 		description:
 			'Change stock levels by an adjustment, such as damaged or found goods.',
 		create: 'stockAdjustmentId',
+		ids: { lines: 'stockAdjustmentLineId' },
 	},
 	'stockAdjustments.update': {
 		method: 'PUT',
@@ -722,8 +819,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a stock adjustment, or cancel it. Stock levels follow. Only the fields you send change. Send all lines when you change them.',
+			'Change a stock adjustment, or cancel it. Stock levels follow. Only the fields you send change. Send all lines when you change them, with their IDs: inFlow does not say what happens to those you leave out.',
 		update: 'stockAdjustmentId',
+		ids: { lines: 'stockAdjustmentLineId' },
 		exists: '/stock-adjustments',
 	},
 	'stockTransfers.list': {
@@ -759,6 +857,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Move stock from one location to another.',
 		create: 'stockTransferId',
+		ids: { lines: 'stockTransferLineId' },
 	},
 	'stockTransfers.update': {
 		method: 'PUT',
@@ -766,8 +865,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a stock transfer, mark it as sent or received, or cancel it. Stock levels follow. Only the fields you send change. Send all lines when you change them.',
+			'Change a stock transfer, mark it as sent or received, or cancel it. Stock levels follow. Only the fields you send change. Send all lines when you change them, with their IDs: inFlow does not say what happens to those you leave out.',
 		update: 'stockTransferId',
+		ids: { lines: 'stockTransferLineId' },
 		exists: '/stock-transfers',
 	},
 	'stockCounts.list': {
@@ -812,8 +912,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a stock count. Completing it sets stock levels to what was counted. Only the fields you send change.',
+			'Change a stock count. Completing it sets stock levels to what was counted. inFlow does not say whether a line without countedQuantity counts as 0, so fill in every line first. Only the fields you send change.',
 		update: 'stockCountId',
+		ids: { sheets: 'countSheetId', lines: 'countSheetLineId' },
 		exists: '/stock-counts',
 	},
 	'countSheets.get': {
@@ -831,6 +932,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Add a count sheet with counted quantities to a stock count.',
 		create: 'countSheetId',
+		ids: { lines: 'countSheetLineId' },
 	},
 	'countSheets.update': {
 		method: 'PUT',
@@ -838,9 +940,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a count sheet: counted quantities, remarks or whether it is completed. Only the fields you send change. Send all lines when you change them.',
+			'Change a count sheet: counted quantities, remarks or whether it is completed, which changes stock levels. inFlow does not say whether a line without countedQuantity counts as 0, so fill in every line first. Only the fields you send change. Send all lines when you change them, with their IDs: inFlow does not say what happens to those you leave out.',
 		update: 'countSheetId',
 		exists: '/count-sheets',
+		ids: { lines: 'countSheetLineId' },
 	},
 	'countSheets.delete': {
 		method: 'DELETE',
@@ -911,8 +1014,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/locations',
 		query: [],
-		riskLevel: 'write',
-		description: 'Change a location. Only the fields you send change.',
+		riskLevel: 'destructive',
+		description:
+			'Change a location, including whether it is active and the default one of the company. Only the fields you send change.',
 		update: 'locationId',
 		exists: '/locations',
 	},
@@ -952,7 +1056,7 @@ export const routes = {
 		path: '/adjustment-reasons',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add a adjustment reason.',
+		description: 'Add an adjustment reason.',
 		create: 'adjustmentReasonId',
 	},
 	'adjustmentReasons.update': {
@@ -985,7 +1089,7 @@ export const routes = {
 		path: '/operation-types',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add a operation type.',
+		description: 'Add an operation type.',
 		create: 'operationTypeId',
 	},
 	'operationTypes.update': {
@@ -1025,9 +1129,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/payment-terms',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change a set of payment terms. Only the fields you send change.',
+			'Change a set of payment terms. New orders with these terms get the new due date. Only the fields you send change.',
 		update: 'paymentTermsId',
 		exists: '/payment-terms',
 	},
@@ -1052,7 +1156,7 @@ export const routes = {
 		path: '/pricing-schemes',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add a pricing scheme.',
+		description: 'Add a pricing scheme. pricingSchemes.update sets its prices.',
 		create: 'pricingSchemeId',
 	},
 	'pricingSchemes.update': {
@@ -1061,8 +1165,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a pricing scheme. Orders with this scheme use the new settings. Only the fields you send change.',
+			'Change a pricing scheme. Orders with this scheme use the new settings, and isDefault makes it the scheme of the whole company. Only the fields you send change.',
 		update: 'pricingSchemeId',
+		ids: { productPrices: 'productPriceId' },
 		exists: '/pricing-schemes',
 	},
 	'taxingSchemes.list': {
@@ -1096,8 +1201,10 @@ export const routes = {
 		path: '/taxing-schemes',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add a taxing scheme.',
+		description:
+			'Add a taxing scheme. taxingSchemes.update sets its default tax code.',
 		create: 'taxingSchemeId',
+		ids: { taxCodes: 'taxCodeId' },
 	},
 	'taxingSchemes.update': {
 		method: 'PUT',
@@ -1105,8 +1212,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a taxing scheme. New orders use the new tax rates. Only the fields you send change.',
+			'Change a taxing scheme. New orders use the new tax rates, and isDefault makes it the scheme of the whole company. Only the fields you send change.',
 		update: 'taxingSchemeId',
+		ids: { taxCodes: 'taxCodeId' },
 		exists: '/taxing-schemes',
 	},
 	'stockroomUsers.list': {
@@ -1205,8 +1313,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a custom field. An ID that does not exist adds a new field, so take it from customFields.listDefinitions. Only the fields you send change.',
+			'Change a custom field. It has to be in customFields.listDefinitions. Only the fields you send change.',
 		update: 'customFieldDefinitionId',
+		exists: '/custom-field-definitions',
+		listed: true,
 	},
 	'customFields.listDropdownOptions': {
 		method: 'GET',

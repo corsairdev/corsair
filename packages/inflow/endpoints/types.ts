@@ -104,18 +104,23 @@ const outProduct = z.looseObject({
 	taxCodes: z.array(record).nullish(),
 	vendorItems: z.array(record).nullish(),
 });
-const lineConversionRatio = z.strictObject({
-	standardQuantity: decimal
-		.optional()
-		.describe(
-			'A quantity in the standard unit of measure such that the two parts are equal',
-		),
-	uomQuantity: decimal
-		.optional()
-		.describe(
-			'A quantity in this unit of measure such that the two parts are equal',
-		),
-});
+const lineConversionRatio = z
+	.strictObject({
+		standardQuantity: decimal
+			.optional()
+			.describe(
+				'A quantity in the standard unit of measure such that the two parts are equal',
+			),
+		uomQuantity: decimal
+			.optional()
+			.describe(
+				'A quantity in this unit of measure such that the two parts are equal',
+			),
+	})
+	.refine(
+		(v) => v.standardQuantity !== undefined || v.uomQuantity !== undefined,
+		'Give the quantity',
+	);
 const linePurchasingUom = z.strictObject({
 	name: z
 		.string()
@@ -145,7 +150,7 @@ const lineDefaultPrice = z.strictObject({
 	productPriceId: guid
 		.nullable()
 		.optional()
-		.describe('The primary identifier for this product price.'),
+		.describe('A GUID of your choice, so other lines can point to this one.'),
 	timestamp: z
 		.string()
 		.optional()
@@ -193,34 +198,57 @@ const lineImages = z.strictObject({
 		.optional()
 		.describe('The url to find the to the thumb size of the image (48x48)'),
 });
-const lineQuantity = z.strictObject({
-	standardQuantity: decimal
-		.nullable()
-		.optional()
-		.describe(
-			'The quantity measured in the standard unit of measure for the associated product',
-		),
-	uomQuantity: decimal
-		.nullable()
-		.optional()
-		.describe('The quantity measured in the unit of measure to be shown'),
-	uom: z
-		.string()
-		.optional()
-		.describe('The name of the unit of measure to be shown'),
-	serialNumbers: z
-		.array(z.string())
-		.optional()
-		.describe(
-			'For serialized products, a list of serial numbers (should be one serial number per standard quantity)',
-		),
-});
+const lineQuantity = z
+	.strictObject({
+		standardQuantity: decimal
+			.nullable()
+			.optional()
+			.describe(
+				'The quantity measured in the standard unit of measure for the associated product',
+			),
+		uomQuantity: decimal
+			.nullable()
+			.optional()
+			.describe('The quantity measured in the unit of measure to be shown'),
+		uom: z
+			.string()
+			.optional()
+			.describe('The name of the unit of measure to be shown'),
+		serialNumbers: z
+			.array(z.string())
+			.optional()
+			.describe(
+				'For serialized products, a list of serial numbers (should be one serial number per standard quantity)',
+			),
+	})
+	.refine(
+		(v) => v.standardQuantity !== undefined || v.uomQuantity !== undefined,
+		'Give the quantity',
+	);
 const lineItemBoms = z.strictObject({
 	childProductId: guid.nullable().optional(),
-	itemBomId: guid.nullable().optional(),
-	productId: guid.nullable().optional(),
 	quantity: lineQuantity.optional(),
-	timestamp: z.string().optional(),
+});
+const linePrices = z.strictObject({
+	fixedMarkup: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'For FixedMarkup, the percentage markup over the product cost. For FixedPrice, empty.',
+		),
+	priceType: z
+		.enum(['FixedPrice', 'FixedMarkup'])
+		.optional()
+		.describe(
+			'Most commonly FixedPrice for a set price, or FixedMarkup to automatically fluctuate as a markup over the product cost.',
+		),
+	pricingSchemeId: guid.nullable().optional(),
+	unitPrice: decimal
+		.nullable()
+		.optional()
+		.describe(
+			"For FixedPrice, the price for 1 sales unit of measure in the pricing scheme's currency. For FixedMarkup, empty.",
+		),
 });
 const lineProductBarcodes = z.strictObject({
 	barcode: z
@@ -228,9 +256,6 @@ const lineProductBarcodes = z.strictObject({
 		.optional()
 		.describe('The numeric or text value of this barcode value.'),
 	lineNum: z.number().int().optional(),
-	productBarcodeId: guid.nullable().optional(),
-	productId: guid.nullable().optional(),
-	timestamp: z.string().optional(),
 });
 const lineProductOperations = z.strictObject({
 	cost: decimal
@@ -252,9 +277,6 @@ const lineProductOperations = z.strictObject({
 	instructions: z.string().optional(),
 	lineNum: z.number().int().optional(),
 	operationTypeId: guid.nullable().optional(),
-	productId: guid.nullable().optional(),
-	productOperationId: guid.nullable().optional(),
-	timestamp: z.string().optional(),
 	trackTime: z.boolean().optional(),
 });
 const lineProductVariant = z.strictObject({
@@ -293,6 +315,169 @@ const lineReorderSettings = z.strictObject({
 		),
 	fromLocationId: guid.nullable().optional(),
 	locationId: guid.nullable().optional(),
+	reorderMethod: z
+		.enum(['PurchaseOrder', 'WorkOrder', 'StockTransfer'])
+		.optional()
+		.describe(
+			'The method by which this product should be reordered when low in stock (PurchaseOrder, WorkOrder, or StockTransfer)',
+		),
+	reorderPoint: decimal
+		.optional()
+		.describe(
+			'If stock levels (including pending orders) fall below the reorder point, then inFlow will suggest replenishing this item in this location. Ignored if EnableReordering is false.',
+		),
+	reorderQuantity: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'This is the minimum units of the product which will be reordered for this location when the quantity falls below the reorder point.',
+		),
+	vendorId: guid.nullable().optional(),
+});
+const lineTaxCodes = z.strictObject({
+	taxCodeId: guid.nullable().optional(),
+	taxingSchemeId: guid.nullable().optional(),
+});
+const lineVendorItems = z.strictObject({
+	cost: decimal
+		.nullable()
+		.optional()
+		.describe(
+			"The cost for 1 purchasing unit of measure of this item, in the vendor's currency.",
+		),
+	leadTimeDays: z
+		.number()
+		.int()
+		.nullable()
+		.optional()
+		.describe(
+			"The lead time for this product and vendor in days. If blank, it falls back to the vendor's default lead time.",
+		),
+	lineNum: z
+		.number()
+		.int()
+		.nullable()
+		.optional()
+		.describe('The order by which this vendor item is sorted'),
+	vendorId: guid.nullable().optional(),
+	vendorItemCode: z
+		.string()
+		.optional()
+		.describe('The code by which this vendor refers to this item'),
+});
+const lineDefaultPrice2 = z.strictObject({
+	fixedMarkup: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'For FixedMarkup, the percentage markup over the product cost. For FixedPrice, empty.',
+		),
+	priceType: z
+		.enum(['FixedPrice', 'FixedMarkup'])
+		.optional()
+		.describe(
+			'Most commonly FixedPrice for a set price, or FixedMarkup to automatically fluctuate as a markup over the product cost.',
+		),
+	pricingSchemeId: guid.nullable().optional(),
+	productId: guid.nullable().optional(),
+	productPriceId: guid
+		.nullable()
+		.optional()
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
+	timestamp: z
+		.string()
+		.optional()
+		.describe(
+			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+		),
+	unitPrice: decimal
+		.nullable()
+		.optional()
+		.describe(
+			"For FixedPrice, the price for 1 sales unit of measure in the pricing scheme's currency. For FixedMarkup, empty.",
+		),
+});
+const lineItemBoms2 = z
+	.strictObject({
+		childProductId: guid.nullable().optional(),
+		itemBomId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		productId: guid.nullable().optional(),
+		quantity: lineQuantity.optional(),
+		timestamp: z.string().optional(),
+	})
+	.refine(
+		(v) =>
+			v.itemBomId !== undefined || (v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
+const lineProductBarcodes2 = z.strictObject({
+	barcode: z
+		.string()
+		.optional()
+		.describe('The numeric or text value of this barcode value.'),
+	lineNum: z.number().int().optional(),
+	productBarcodeId: guid
+		.nullable()
+		.optional()
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
+	productId: guid.nullable().optional(),
+	timestamp: z.string().optional(),
+});
+const lineProductOperations2 = z.strictObject({
+	cost: decimal
+		.nullable()
+		.optional()
+		.describe('A fixed per-unit operation cost, in home currency.'),
+	estimatedPerHourCost: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'Variable per-hour operation cost, in home currency, e.g. worker salary',
+		),
+	estimatedSeconds: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'An estimate of time required to complete this operation. Used together with PerHourCost in calculating the operation costs.',
+		),
+	instructions: z.string().optional(),
+	lineNum: z.number().int().optional(),
+	operationTypeId: guid.nullable().optional(),
+	productId: guid.nullable().optional(),
+	productOperationId: guid
+		.nullable()
+		.optional()
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
+	timestamp: z.string().optional(),
+	trackTime: z.boolean().optional(),
+});
+const lineReorderSettings2 = z.strictObject({
+	defaultSublocation: z
+		.string()
+		.optional()
+		.describe(
+			'The default sublocation this product will be received into for this location.',
+		),
+	enableReordering: z
+		.boolean()
+		.nullable()
+		.optional()
+		.describe(
+			'When true, reordering is enabled. When false, reordering is explicitly disabled.',
+		),
+	fromLocationId: guid.nullable().optional(),
+	locationId: guid.nullable().optional(),
 	productId: guid.nullable().optional(),
 	reorderMethod: z
 		.enum(['PurchaseOrder', 'WorkOrder', 'StockTransfer'])
@@ -314,7 +499,9 @@ const lineReorderSettings = z.strictObject({
 	reorderSettingsId: guid
 		.nullable()
 		.optional()
-		.describe('The primary identifier for this reorder settings.'),
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
 	timestamp: z
 		.string()
 		.optional()
@@ -323,12 +510,14 @@ const lineReorderSettings = z.strictObject({
 		),
 	vendorId: guid.nullable().optional(),
 });
-const lineTaxCodes = z.strictObject({
+const lineTaxCodes2 = z.strictObject({
 	productId: guid.nullable().optional(),
 	productTaxCodeId: guid
 		.nullable()
 		.optional()
-		.describe('The primary identifier for this product tax code.'),
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
 	taxCodeId: guid.nullable().optional(),
 	taxingSchemeId: guid.nullable().optional(),
 	timestamp: z
@@ -338,7 +527,7 @@ const lineTaxCodes = z.strictObject({
 			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 		),
 });
-const lineVendorItems = z.strictObject({
+const lineVendorItems2 = z.strictObject({
 	cost: decimal
 		.nullable()
 		.optional()
@@ -374,7 +563,9 @@ const lineVendorItems = z.strictObject({
 	vendorItemId: guid
 		.nullable()
 		.optional()
-		.describe('The primary identifier for this vendor item.'),
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
 });
 const outProductSummaryResponseModel = z.looseObject({
 	productId: z.string().nullish(),
@@ -412,21 +603,13 @@ const outProductGroup = z.looseObject({
 	options: z.array(record).nullish(),
 	productVariants: z.array(record).nullish(),
 });
-const lineImages2 = z.strictObject({
-	imageId: guid.nullable().optional(),
-	productGroupId: guid.nullable().optional(),
-	productGroupImageId: guid.nullable().optional(),
-});
+const lineImages2 = z.strictObject({ imageId: guid.nullable().optional() });
 const lineOptionValues = z.strictObject({
 	lineNum: z
 		.number()
 		.int()
 		.optional()
 		.describe('The display order of this value within its option.'),
-	productGroupOptionValueId: guid
-		.nullable()
-		.optional()
-		.describe('The unique identifier of the option value.'),
 	value: z
 		.string()
 		.optional()
@@ -442,12 +625,77 @@ const lineOptions = z.strictObject({
 		.string()
 		.optional()
 		.describe('The name of the option (e.g. "Size", "Color").'),
+	optionValues: z
+		.array(lineOptionValues)
+		.optional()
+		.describe(
+			'The possible values for this option (e.g. "Small", "Medium", "Large").',
+		),
+});
+const lineProductVariants = z.strictObject({
+	defaultPrice: decimal
+		.nullable()
+		.optional()
+		.describe('The default selling price for this variant.'),
+	productId: guid.nullable().optional().describe('The product ID.'),
+	productVariantId: z
+		.string()
+		.optional()
+		.describe(
+			'The unique identifier of the product variant, in the format "ProductGroupId_ProductId".',
+		),
+	variantOption: z
+		.record(z.string(), z.json())
+		.optional()
+		.describe(
+			'The option values that define this variant, keyed by option. Each key is a productGroupOptionId and each value is the productGroupOptionValueId selected for that option.',
+		),
+});
+const lineImages3 = z.strictObject({
+	imageId: guid.nullable().optional(),
+	productGroupId: guid.nullable().optional(),
+	productGroupImageId: guid
+		.nullable()
+		.optional()
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
+});
+const lineOptionValues2 = z.strictObject({
+	lineNum: z
+		.number()
+		.int()
+		.optional()
+		.describe('The display order of this value within its option.'),
+	productGroupOptionValueId: guid
+		.nullable()
+		.optional()
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
+	value: z
+		.string()
+		.optional()
+		.describe('The display value (e.g. "Red", "Large").'),
+});
+const lineOptions2 = z.strictObject({
+	lineNum: z
+		.number()
+		.int()
+		.optional()
+		.describe('The display order of this option within the product group.'),
+	name: z
+		.string()
+		.optional()
+		.describe('The name of the option (e.g. "Size", "Color").'),
 	productGroupOptionId: guid
 		.nullable()
 		.optional()
-		.describe('The unique identifier of the option.'),
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
 	optionValues: z
-		.array(lineOptionValues)
+		.array(lineOptionValues2)
 		.optional()
 		.describe(
 			'The possible values for this option (e.g. "Small", "Medium", "Large").',
@@ -552,7 +800,9 @@ const lineAddresses = z.strictObject({
 	customerAddressId: guid
 		.nullable()
 		.optional()
-		.describe('The primary identifier for this customer address.'),
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
 	customerId: guid.nullable().optional(),
 	name: z
 		.string()
@@ -589,6 +839,41 @@ const lineOrderHistory = z.strictObject({
 	id: guid.nullable().optional(),
 	lastOrderDate: when.nullable().optional(),
 });
+const lineAddresses2 = z.strictObject({
+	address: lineAddress.optional().describe('The actual street address'),
+	name: z
+		.string()
+		.optional()
+		.describe('A descriptive name of this address, e.g. "New York Store"'),
+});
+const lineBalances2 = z.strictObject({
+	balance: decimal.optional(),
+	currencyId: guid.nullable().optional(),
+	customerBalanceId: z.string().optional(),
+});
+const lineCredits2 = z.strictObject({
+	credit: decimal.optional(),
+	currencyId: guid.nullable().optional(),
+	customerCreditId: z.string().optional(),
+});
+const lineDefaultBillingAddress = z.strictObject({
+	address: lineAddress.optional().describe('The actual street address'),
+	customerAddressId: guid
+		.nullable()
+		.optional()
+		.describe('A GUID of your choice, so other lines can point to this one.'),
+	customerId: guid.nullable().optional(),
+	name: z
+		.string()
+		.optional()
+		.describe('A descriptive name of this address, e.g. "New York Store"'),
+	timestamp: z
+		.string()
+		.optional()
+		.describe(
+			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+		),
+});
 const outVendor = z.looseObject({
 	contactName: z.string().nullish(),
 	currencyId: z.string().nullish(),
@@ -624,7 +909,7 @@ const outVendor = z.looseObject({
 	taxingScheme: record.nullish(),
 	vendorItems: z.array(record).nullish(),
 });
-const lineAddresses2 = z.strictObject({
+const lineAddresses3 = z.strictObject({
 	address: lineAddress.optional().describe('The actual street address'),
 	name: z
 		.string()
@@ -639,10 +924,12 @@ const lineAddresses2 = z.strictObject({
 	vendorAddressId: guid
 		.nullable()
 		.optional()
-		.describe('The primary identifier for this vendor address.'),
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
 	vendorId: guid.nullable().optional(),
 });
-const lineBalances2 = z.strictObject({
+const lineBalances3 = z.strictObject({
 	balance: decimal
 		.optional()
 		.describe('The amount that you owe this vendor in the specified currency.'),
@@ -651,11 +938,11 @@ const lineBalances2 = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'The primary identifier for this vendor balance. Not shown to users',
+			'The ID of a stored line. One without it is added as a new line.',
 		),
 	vendorId: guid.nullable().optional(),
 });
-const lineCredits2 = z.strictObject({
+const lineCredits3 = z.strictObject({
 	credit: decimal
 		.optional()
 		.describe(
@@ -666,7 +953,7 @@ const lineCredits2 = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'The primary identifier for this vendor credit. Not shown to users',
+			'The ID of a stored line. One without it is added as a new line.',
 		),
 	vendorId: guid.nullable().optional(),
 });
@@ -677,6 +964,65 @@ const lineDues2 = z.strictObject({
 	amountCurrent: decimal.optional(),
 	currencyId: guid.nullable().optional(),
 	vendorDueId: z.string().optional(),
+});
+const lineBalances4 = z.strictObject({
+	balance: decimal
+		.optional()
+		.describe('The amount that you owe this vendor in the specified currency.'),
+	currencyId: guid.nullable().optional(),
+});
+const lineCredits4 = z.strictObject({
+	credit: decimal
+		.optional()
+		.describe(
+			'The amount of store credit you have with this vendor in the specified currency.',
+		),
+	currencyId: guid.nullable().optional(),
+});
+const lineDefaultAddress = z.strictObject({
+	address: lineAddress.optional().describe('The actual street address'),
+	name: z
+		.string()
+		.optional()
+		.describe('A descriptive name of this address, e.g. "New York Store"'),
+	timestamp: z
+		.string()
+		.optional()
+		.describe(
+			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+		),
+	vendorAddressId: guid
+		.nullable()
+		.optional()
+		.describe('A GUID of your choice, so other lines can point to this one.'),
+	vendorId: guid.nullable().optional(),
+});
+const lineVendorItems3 = z.strictObject({
+	cost: decimal
+		.nullable()
+		.optional()
+		.describe(
+			"The cost for 1 purchasing unit of measure of this item, in the vendor's currency.",
+		),
+	leadTimeDays: z
+		.number()
+		.int()
+		.nullable()
+		.optional()
+		.describe(
+			"The lead time for this product and vendor in days. If blank, it falls back to the vendor's default lead time.",
+		),
+	lineNum: z
+		.number()
+		.int()
+		.nullable()
+		.optional()
+		.describe('The order by which this vendor item is sorted'),
+	productId: guid.nullable().optional(),
+	vendorItemCode: z
+		.string()
+		.optional()
+		.describe('The code by which this vendor refers to this item'),
 });
 const lineNonCustomerCost = z.strictObject({
 	value: decimal.optional().describe('Numerical value'),
@@ -700,306 +1046,365 @@ const lineCostOfGoodsSold = z.strictObject({
 		.describe('The primary identifier of this cost information.'),
 	salesOrderId: guid.nullable().optional(),
 });
-const lineLines = z.strictObject({
-	customFields: z
-		.record(z.string(), z.json())
-		.optional()
-		.describe(
-			'Custom fields for this line, keyed by the propertyName of each custom field definition with entity type salesOrderLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
-		),
-	description: z
-		.string()
-		.optional()
-		.describe(
-			'A human-readable description for the product being ordered or returned (can be customized specifically this order)',
-		),
-	discount: lineNonCustomerCost
-		.optional()
-		.describe('A discount applied to each unit for this line.'),
-	isDiscarded: z
-		.boolean()
-		.optional()
-		.describe(
-			'For lines with negative quantities, true if the items should be discarded, not restocked (e.g. for damaged items)',
-		),
-	lineNum: z
-		.number()
-		.int()
-		.optional()
-		.describe(
-			'The display order position of this line within the order. On save, the position of the line in the Lines list is authoritative.',
-		),
-	productId: guid.nullable().optional(),
-	quantity: lineQuantity
-		.optional()
-		.describe(
-			'The quantity being ordered. If negative, then treat this as a return.',
-		),
-	returnDate: when
-		.nullable()
-		.optional()
-		.describe(
-			'For lines with negative quantities, the date the item was returned.',
-		),
-	salesOrderLineId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this sales order line.'),
-	serviceCompleted: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe(
-			'For service lines, whether the service has been completed. Should be null if not a service, or not-null if a service.',
-		),
-	subTotal: decimal
-		.optional()
-		.describe(
-			'The subtotal for this line (calculated from Quantity, UnitPrice and Discount)',
-		),
-	tax1Rate: decimal
-		.optional()
-		.describe('The primary tax rate charged for this line'),
-	tax2Rate: decimal
-		.optional()
-		.describe('The secondary tax rate charged for this line'),
-	taxCodeId: guid.nullable().optional(),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
-	unitPrice: decimal
-		.optional()
-		.describe('The price charged per unit of measure'),
-});
-const linePackLines = z.strictObject({
-	containerNumber: z
-		.string()
-		.optional()
-		.describe(
-			'The container/box number that this product is being packed into',
-		),
-	customFields: z
-		.record(z.string(), z.json())
-		.optional()
-		.describe(
-			'Custom fields for this pack line, keyed by the propertyName of each custom field definition with entity type salesOrderPackLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
-		),
-	description: z
-		.string()
-		.optional()
-		.describe(
-			'A human-readable description for the product being packed (can be customized specifically this order)',
-		),
-	lotId: guid.nullable().optional(),
-	productId: guid.nullable().optional(),
-	quantity: lineQuantity.optional().describe('The quantity being picked'),
-	salesOrderPackLineId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this sales order pack line.'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
-});
-const linePaymentLines = z.strictObject({
-	amount: decimal.optional().describe('The amount being paid'),
-	customFields: z
-		.record(z.string(), z.json())
-		.optional()
-		.describe(
-			'Custom fields for this payment line, keyed by the propertyName of each custom field definition with entity type salesOrderPaymentLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
-		),
-	datePaid: when
-		.optional()
-		.describe('The date this payment or refund was made'),
-	lineNum: z
-		.number()
-		.int()
-		.optional()
-		.describe('A number representing the sequence of this payment line'),
-	paymentMethod: z.string().optional().describe('Method of payment'),
-	paymentType: z
-		.enum([
-			'Payment',
-			'BatchPayment',
-			'ApplyCredit',
-			'ConvertToCredit',
-			'Refund',
-			'InFlowPay',
-			'Exchange',
-		])
-		.optional()
-		.describe('The type of payment or refund'),
-	referenceNumber: z
-		.string()
-		.optional()
-		.describe('A reference number for this payment, e.g. check number'),
-	remarks: z
-		.string()
-		.optional()
-		.describe('Any extra remarks about this payment'),
-	salesOrderPaymentHistoryLineId: guid
-		.nullable()
-		.optional()
-		.describe(
-			'The primary identifier for this sales order payment history line.',
-		),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
-});
-const linePickAllocationFailures = z.strictObject({
-	customFields: z
-		.record(z.string(), z.json())
-		.optional()
-		.describe(
-			'Custom fields for this failure, keyed by the propertyName of each custom field definition with entity type salesOrderPickLine: a failure is a pick list row with nothing to pick from yet, and its values move onto the allocation or pick line that replaces it. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
-		),
-	hasExpiredLotsInStock: z
-		.boolean()
-		.optional()
-		.describe(
-			'Whether the product has expired lots in stock (excluded from allocation)',
-		),
-	lineNum: z
-		.number()
-		.int()
-		.optional()
-		.describe(
-			'Line number shared with PickLines and PickAllocationLines for UI ordering',
-		),
-	productId: guid.nullable().optional(),
-	quantity: lineQuantity
-		.optional()
-		.describe('The quantity that could not be allocated'),
-	salesOrderPickAllocationFailureId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this allocation failure line.'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
-});
-const linePickAllocationLines = z.strictObject({
-	customFields: z
-		.record(z.string(), z.json())
-		.optional()
-		.describe(
-			'Custom fields for this allocation, keyed by the propertyName of each custom field definition with entity type salesOrderPickLine: an allocation is a pick list row that has not been picked yet, and its values move onto the pick line when it is. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
-		),
-	lineNum: z
-		.number()
-		.int()
-		.optional()
-		.describe(
-			'Line number shared with PickLines and PickAllocationFailures for UI ordering',
-		),
-	locationId: guid.nullable().optional(),
-	lotId: guid.nullable().optional(),
-	productId: guid.nullable().optional(),
-	quantity: lineQuantity.optional().describe('The quantity being allocated'),
-	salesOrderPickAllocationLineId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this allocation line.'),
-	sublocation: z
-		.string()
-		.optional()
-		.describe('The sublocation this product is allocated from'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
-});
-const linePickLines = z.strictObject({
-	customFields: z
-		.record(z.string(), z.json())
-		.optional()
-		.describe(
-			'Custom fields for this pick line, keyed by the propertyName of each custom field definition with entity type salesOrderPickLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
-		),
-	description: z
-		.string()
-		.optional()
-		.describe(
-			'A human-readable description for the product being picked (can be customized specifically this order)',
-		),
-	lineNum: z
-		.number()
-		.int()
-		.optional()
-		.describe(
-			'The display order position of this pick line within the pick list.',
-		),
-	locationId: guid.nullable().optional(),
-	lotId: guid.nullable().optional(),
-	pickDate: when.optional().describe('The date that this line was picked'),
-	productId: guid.nullable().optional(),
-	quantity: lineQuantity.optional().describe('The quantity being picked'),
-	salesOrderPickLineId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this sales order pick line.'),
-	sublocation: z
-		.string()
-		.optional()
-		.describe('The sublocation this product is being picked from'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
-});
-const lineRestockLines = z.strictObject({
-	customFields: z
-		.record(z.string(), z.json())
-		.optional()
-		.describe(
-			'Custom fields for this restock line, keyed by the propertyName of each custom field definition with entity type salesOrderRestockLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
-		),
-	description: z
-		.string()
-		.optional()
-		.describe(
-			'A human-readable description for the product being restocked (can be customized specifically this order)',
-		),
-	locationId: guid.nullable().optional(),
-	lotId: guid.nullable().optional(),
-	productId: guid.nullable().optional(),
-	quantity: lineQuantity.optional().describe('The quantity being restocked'),
-	restockDate: when
-		.optional()
-		.describe('The date that this item was restocked'),
-	salesOrderRestockLineId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this sales order restock line.'),
-	sublocation: z
-		.string()
-		.optional()
-		.describe('The sublocation that this item is being restocked into'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
-});
+const lineLines = z
+	.strictObject({
+		customFields: z
+			.record(z.string(), z.json())
+			.optional()
+			.describe(
+				'Custom fields for this line, keyed by the propertyName of each custom field definition with entity type salesOrderLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+			),
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being ordered or returned (can be customized specifically this order)',
+			),
+		discount: lineNonCustomerCost
+			.optional()
+			.describe('A discount applied to each unit for this line.'),
+		isDiscarded: z
+			.boolean()
+			.optional()
+			.describe(
+				'For lines with negative quantities, true if the items should be discarded, not restocked (e.g. for damaged items)',
+			),
+		lineNum: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'The display order position of this line within the order. On save, the position of the line in the Lines list is authoritative.',
+			),
+		productId: guid.nullable().optional(),
+		quantity: lineQuantity
+			.optional()
+			.describe(
+				'The quantity being ordered. If negative, then treat this as a return.',
+			),
+		returnDate: when
+			.nullable()
+			.optional()
+			.describe(
+				'For lines with negative quantities, the date the item was returned.',
+			),
+		salesOrderLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		serviceCompleted: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe(
+				'For service lines, whether the service has been completed. Should be null if not a service, or not-null if a service.',
+			),
+		subTotal: decimal
+			.optional()
+			.describe(
+				'The subtotal for this line (calculated from Quantity, UnitPrice and Discount)',
+			),
+		tax1Rate: decimal
+			.optional()
+			.describe('The primary tax rate charged for this line'),
+		tax2Rate: decimal
+			.optional()
+			.describe('The secondary tax rate charged for this line'),
+		taxCodeId: guid.nullable().optional(),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+		unitPrice: decimal
+			.optional()
+			.describe('The price charged per unit of measure'),
+	})
+	.refine(
+		(v) =>
+			v.salesOrderLineId !== undefined ||
+			(v.productId != null && v.quantity != null && v.unitPrice != null),
+		'A line without its ID is a new one and needs productId, quantity, unitPrice',
+	);
+const linePackLines = z
+	.strictObject({
+		containerNumber: z
+			.string()
+			.optional()
+			.describe(
+				'The container/box number that this product is being packed into',
+			),
+		customFields: z
+			.record(z.string(), z.json())
+			.optional()
+			.describe(
+				'Custom fields for this pack line, keyed by the propertyName of each custom field definition with entity type salesOrderPackLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+			),
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being packed (can be customized specifically this order)',
+			),
+		lotId: guid.nullable().optional(),
+		productId: guid.nullable().optional(),
+		quantity: lineQuantity.optional().describe('The quantity being picked'),
+		salesOrderPackLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+	})
+	.refine(
+		(v) =>
+			v.salesOrderPackLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
+const linePaymentLines = z
+	.strictObject({
+		amount: decimal.optional().describe('The amount being paid'),
+		customFields: z
+			.record(z.string(), z.json())
+			.optional()
+			.describe(
+				'Custom fields for this payment line, keyed by the propertyName of each custom field definition with entity type salesOrderPaymentLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+			),
+		datePaid: when
+			.optional()
+			.describe('The date this payment or refund was made'),
+		lineNum: z
+			.number()
+			.int()
+			.optional()
+			.describe('A number representing the sequence of this payment line'),
+		paymentMethod: z.string().optional().describe('Method of payment'),
+		paymentType: z
+			.enum([
+				'Payment',
+				'BatchPayment',
+				'ApplyCredit',
+				'ConvertToCredit',
+				'Refund',
+				'InFlowPay',
+				'Exchange',
+			])
+			.optional()
+			.describe('The type of payment or refund'),
+		referenceNumber: z
+			.string()
+			.optional()
+			.describe('A reference number for this payment, e.g. check number'),
+		remarks: z
+			.string()
+			.optional()
+			.describe('Any extra remarks about this payment'),
+		salesOrderPaymentHistoryLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+	})
+	.refine(
+		(v) => v.salesOrderPaymentHistoryLineId !== undefined || v.amount != null,
+		'A line without its ID is a new one and needs amount',
+	);
+const linePickAllocationFailures = z
+	.strictObject({
+		customFields: z
+			.record(z.string(), z.json())
+			.optional()
+			.describe(
+				'Custom fields for this failure, keyed by the propertyName of each custom field definition with entity type salesOrderPickLine: a failure is a pick list row with nothing to pick from yet, and its values move onto the allocation or pick line that replaces it. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+			),
+		hasExpiredLotsInStock: z
+			.boolean()
+			.optional()
+			.describe(
+				'Whether the product has expired lots in stock (excluded from allocation)',
+			),
+		lineNum: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'Line number shared with PickLines and PickAllocationLines for UI ordering',
+			),
+		productId: guid.nullable().optional(),
+		quantity: lineQuantity
+			.optional()
+			.describe('The quantity that could not be allocated'),
+		salesOrderPickAllocationFailureId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+	})
+	.refine(
+		(v) =>
+			v.salesOrderPickAllocationFailureId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
+const linePickAllocationLines = z
+	.strictObject({
+		customFields: z
+			.record(z.string(), z.json())
+			.optional()
+			.describe(
+				'Custom fields for this allocation, keyed by the propertyName of each custom field definition with entity type salesOrderPickLine: an allocation is a pick list row that has not been picked yet, and its values move onto the pick line when it is. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+			),
+		lineNum: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'Line number shared with PickLines and PickAllocationFailures for UI ordering',
+			),
+		locationId: guid.nullable().optional(),
+		lotId: guid.nullable().optional(),
+		productId: guid.nullable().optional(),
+		quantity: lineQuantity.optional().describe('The quantity being allocated'),
+		salesOrderPickAllocationLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		sublocation: z
+			.string()
+			.optional()
+			.describe('The sublocation this product is allocated from'),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+	})
+	.refine(
+		(v) =>
+			v.salesOrderPickAllocationLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
+const linePickLines = z
+	.strictObject({
+		customFields: z
+			.record(z.string(), z.json())
+			.optional()
+			.describe(
+				'Custom fields for this pick line, keyed by the propertyName of each custom field definition with entity type salesOrderPickLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+			),
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being picked (can be customized specifically this order)',
+			),
+		lineNum: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'The display order position of this pick line within the pick list.',
+			),
+		locationId: guid.nullable().optional(),
+		lotId: guid.nullable().optional(),
+		pickDate: when.optional().describe('The date that this line was picked'),
+		productId: guid.nullable().optional(),
+		quantity: lineQuantity.optional().describe('The quantity being picked'),
+		salesOrderPickLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		sublocation: z
+			.string()
+			.optional()
+			.describe('The sublocation this product is being picked from'),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+	})
+	.refine(
+		(v) =>
+			v.salesOrderPickLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
+const lineRestockLines = z
+	.strictObject({
+		customFields: z
+			.record(z.string(), z.json())
+			.optional()
+			.describe(
+				'Custom fields for this restock line, keyed by the propertyName of each custom field definition with entity type salesOrderRestockLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+			),
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being restocked (can be customized specifically this order)',
+			),
+		locationId: guid.nullable().optional(),
+		lotId: guid.nullable().optional(),
+		productId: guid.nullable().optional(),
+		quantity: lineQuantity.optional().describe('The quantity being restocked'),
+		restockDate: when
+			.optional()
+			.describe('The date that this item was restocked'),
+		salesOrderRestockLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		sublocation: z
+			.string()
+			.optional()
+			.describe('The sublocation that this item is being restocked into'),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+	})
+	.refine(
+		(v) =>
+			v.salesOrderRestockLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
 const lineShipLines = z.strictObject({
 	carrier: z
 		.string()
@@ -1026,7 +1431,9 @@ const lineShipLines = z.strictObject({
 	salesOrderShipLineId: guid
 		.nullable()
 		.optional()
-		.describe('The primary identifier for this sales order ship line.'),
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
 	shippedDate: when
 		.nullable()
 		.optional()
@@ -1132,6 +1539,12 @@ const outSalesOrder = z.looseObject({
 	taxingScheme: record.nullish(),
 });
 const lineLines2 = z.strictObject({
+	customFields: z
+		.record(z.string(), z.json())
+		.optional()
+		.describe(
+			'Custom fields for this line, keyed by the propertyName of each custom field definition with entity type salesOrderLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+		),
 	description: z
 		.string()
 		.optional()
@@ -1141,6 +1554,12 @@ const lineLines2 = z.strictObject({
 	discount: lineNonCustomerCost
 		.optional()
 		.describe('A discount applied to each unit for this line.'),
+	isDiscarded: z
+		.boolean()
+		.optional()
+		.describe(
+			'For lines with negative quantities, true if the items should be discarded, not restocked (e.g. for damaged items)',
+		),
 	lineNum: z
 		.number()
 		.int()
@@ -1148,40 +1567,10 @@ const lineLines2 = z.strictObject({
 		.describe(
 			'The display order position of this line within the order. On save, the position of the line in the Lines list is authoritative.',
 		),
-	productHeight: decimal
-		.nullable()
-		.optional()
-		.describe(
-			'The per-standard-unit height of the product being ordered. Used as an estimate when purchasing cost is split by volume. Ignored for lines with negative quantity.',
-		),
-	productId: guid.nullable().optional(),
-	productLength: decimal
-		.nullable()
-		.optional()
-		.describe(
-			'The per-standard-unit length of the product being ordered. Used as an estimate when purchasing cost is split by volume. Ignored for lines with negative quantity.',
-		),
-	productWeight: decimal
-		.nullable()
-		.optional()
-		.describe(
-			'The per-standard-unit weight of the product being ordered. Used as an estimate when purchasing cost is split by weight. Ignored for lines with negative quantity.',
-		),
-	productWidth: decimal
-		.nullable()
-		.optional()
-		.describe(
-			'The per-standard-unit width of the product being ordered. Used as an estimate when purchasing cost is split by volume. Ignored for lines with negative quantity.',
-		),
-	purchaseOrderLineId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this purchase order line.'),
-	quantity: lineQuantity
-		.optional()
-		.describe(
-			'The quantity being ordered. If negative, then treat this as a return.',
-		),
+	productId: guid,
+	quantity: lineQuantity.describe(
+		'The quantity being ordered. If negative, then treat this as a return.',
+	),
 	returnDate: when
 		.nullable()
 		.optional()
@@ -1207,24 +1596,48 @@ const lineLines2 = z.strictObject({
 		.optional()
 		.describe('The secondary tax rate charged for this line'),
 	taxCodeId: guid.nullable().optional(),
-	timestamp: z
+	unitPrice: decimal.describe('The price charged per unit of measure'),
+});
+const linePackLines2 = z.strictObject({
+	containerNumber: z
 		.string()
 		.optional()
 		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			'The container/box number that this product is being packed into',
 		),
-	unitPrice: decimal
+	customFields: z
+		.record(z.string(), z.json())
 		.optional()
-		.describe('The price charged per unit of measure'),
-	vendorItemCode: z
+		.describe(
+			'Custom fields for this pack line, keyed by the propertyName of each custom field definition with entity type salesOrderPackLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+		),
+	description: z
 		.string()
 		.optional()
-		.describe('The code that this vendor uses to refer to the product'),
+		.describe(
+			'A human-readable description for the product being packed (can be customized specifically this order)',
+		),
+	lotId: guid.nullable().optional(),
+	productId: guid,
+	quantity: lineQuantity.describe('The quantity being picked'),
 });
 const linePaymentLines2 = z.strictObject({
-	amount: decimal.optional(),
-	datePaid: when.optional(),
-	paymentMethod: z.string().optional(),
+	amount: decimal.describe('The amount being paid'),
+	customFields: z
+		.record(z.string(), z.json())
+		.optional()
+		.describe(
+			'Custom fields for this payment line, keyed by the propertyName of each custom field definition with entity type salesOrderPaymentLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+		),
+	datePaid: when
+		.optional()
+		.describe('The date this payment or refund was made'),
+	lineNum: z
+		.number()
+		.int()
+		.optional()
+		.describe('A number representing the sequence of this payment line'),
+	paymentMethod: z.string().optional().describe('Method of payment'),
 	paymentType: z
 		.enum([
 			'Payment',
@@ -1235,103 +1648,391 @@ const linePaymentLines2 = z.strictObject({
 			'InFlowPay',
 			'Exchange',
 		])
-		.optional(),
-	purchaseOrderPaymentHistoryLineId: guid.nullable().optional(),
-	referenceNumber: z.string().optional(),
-	remarks: z.string().optional(),
-	timestamp: z.string().optional(),
-});
-const lineReceiveLines = z.strictObject({
-	description: z
+		.optional()
+		.describe('The type of payment or refund'),
+	referenceNumber: z
 		.string()
 		.optional()
+		.describe('A reference number for this payment, e.g. check number'),
+	remarks: z
+		.string()
+		.optional()
+		.describe('Any extra remarks about this payment'),
+});
+const linePickAllocationFailures2 = z.strictObject({
+	customFields: z
+		.record(z.string(), z.json())
+		.optional()
 		.describe(
-			'A human-readable description for the product being received (can be customized specifically this order)',
+			'Custom fields for this failure, keyed by the propertyName of each custom field definition with entity type salesOrderPickLine: a failure is a pick list row with nothing to pick from yet, and its values move onto the allocation or pick line that replaces it. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+		),
+	hasExpiredLotsInStock: z
+		.boolean()
+		.optional()
+		.describe(
+			'Whether the product has expired lots in stock (excluded from allocation)',
+		),
+	lineNum: z
+		.number()
+		.int()
+		.optional()
+		.describe(
+			'Line number shared with PickLines and PickAllocationLines for UI ordering',
+		),
+	productId: guid,
+	quantity: lineQuantity.describe('The quantity that could not be allocated'),
+});
+const linePickAllocationLines2 = z.strictObject({
+	customFields: z
+		.record(z.string(), z.json())
+		.optional()
+		.describe(
+			'Custom fields for this allocation, keyed by the propertyName of each custom field definition with entity type salesOrderPickLine: an allocation is a pick list row that has not been picked yet, and its values move onto the pick line when it is. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+		),
+	lineNum: z
+		.number()
+		.int()
+		.optional()
+		.describe(
+			'Line number shared with PickLines and PickAllocationFailures for UI ordering',
 		),
 	locationId: guid.nullable().optional(),
 	lotId: guid.nullable().optional(),
-	productHeight: decimal
-		.nullable()
-		.optional()
-		.describe(
-			'The per-standard-unit height of the product being received. Used when purchasing cost is split by volume.',
-		),
-	productId: guid.nullable().optional(),
-	productLength: decimal
-		.nullable()
-		.optional()
-		.describe(
-			'The per-standard-unit length of the product being received. Used when purchasing cost is split by volume.',
-		),
-	productWeight: decimal
-		.nullable()
-		.optional()
-		.describe(
-			'The per-standard-unit weight of the product being received. Used when purchasing cost is split by weight.',
-		),
-	productWidth: decimal
-		.nullable()
-		.optional()
-		.describe(
-			'The per-standard-unit width of the product being received. Used when purchasing cost is split by volume.',
-		),
-	purchaseOrderReceiveLineId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this purchase order receive line.'),
-	quantity: lineQuantity.optional().describe('The quantity being received'),
-	receiveDate: when.optional().describe('The date that this line was received'),
+	productId: guid,
+	quantity: lineQuantity.describe('The quantity being allocated'),
 	sublocation: z
 		.string()
 		.optional()
-		.describe('The sublocation this product is being received into'),
-	timestamp: z
-		.string()
+		.describe('The sublocation this product is allocated from'),
+});
+const linePickLines2 = z.strictObject({
+	customFields: z
+		.record(z.string(), z.json())
 		.optional()
 		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			'Custom fields for this pick line, keyed by the propertyName of each custom field definition with entity type salesOrderPickLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
 		),
-	vendorItemCode: z
-		.string()
-		.optional()
-		.describe('The code that this vendor uses to refer to the product'),
-});
-const lineUnstockLines = z.strictObject({
 	description: z
 		.string()
 		.optional()
 		.describe(
-			'A human-readable description for the product being unstocked (can be customized specifically this order)',
+			'A human-readable description for the product being picked (can be customized specifically this order)',
 		),
-	locationId: guid
-		.nullable()
+	lineNum: z
+		.number()
+		.int()
 		.optional()
-		.describe('The location this product is being unstocked from'),
+		.describe(
+			'The display order position of this pick line within the pick list.',
+		),
+	locationId: guid.nullable().optional(),
 	lotId: guid.nullable().optional(),
-	productId: guid.nullable().optional(),
-	purchaseOrderUnstockLineId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this purchase order unstock line.'),
-	quantity: lineQuantity.optional().describe('The quantity being received'),
+	pickDate: when.optional().describe('The date that this line was picked'),
+	productId: guid,
+	quantity: lineQuantity.describe('The quantity being picked'),
 	sublocation: z
 		.string()
 		.optional()
-		.describe('The sublocation this product is being unstocked from'),
-	timestamp: z
+		.describe('The sublocation this product is being picked from'),
+});
+const lineRestockLines2 = z.strictObject({
+	customFields: z
+		.record(z.string(), z.json())
+		.optional()
+		.describe(
+			'Custom fields for this restock line, keyed by the propertyName of each custom field definition with entity type salesOrderRestockLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+		),
+	description: z
 		.string()
 		.optional()
 		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			'A human-readable description for the product being restocked (can be customized specifically this order)',
 		),
-	unstockDate: when
+	locationId: guid.nullable().optional(),
+	lotId: guid.nullable().optional(),
+	productId: guid,
+	quantity: lineQuantity.describe('The quantity being restocked'),
+	restockDate: when
 		.optional()
-		.describe('The date that this line was removed from stock'),
-	vendorItemCode: z
+		.describe('The date that this item was restocked'),
+	sublocation: z
 		.string()
 		.optional()
-		.describe('The code that this vendor uses to refer to the product'),
+		.describe('The sublocation that this item is being restocked into'),
 });
+const lineShipLines2 = z.strictObject({
+	carrier: z
+		.string()
+		.optional()
+		.describe('The carrier or shipping method for these items'),
+	containers: z
+		.array(z.string())
+		.optional()
+		.describe(
+			'A list of container numbers (see SalesOrderPackLine) being shipped',
+		),
+	customFields: z
+		.record(z.string(), z.json())
+		.optional()
+		.describe(
+			'Custom fields for this ship line, keyed by the propertyName of each custom field definition with entity type salesOrderShipLine. Writes merge per key: keys you omit are left unchanged and an empty string clears a value.',
+		),
+	easyPostConfirmationEmailAddress: z
+		.string()
+		.optional()
+		.describe(
+			'The email address associated with the shipment, will be used for the EasyPost confirmation email when the shipment starts.',
+		),
+	shippedDate: when
+		.nullable()
+		.optional()
+		.describe('The date these items were shipped'),
+	trackingNumber: z
+		.string()
+		.optional()
+		.describe('The tracking number associated with shipment'),
+});
+const lineLines3 = z
+	.strictObject({
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being ordered or returned (can be customized specifically this order)',
+			),
+		discount: lineNonCustomerCost
+			.optional()
+			.describe('A discount applied to each unit for this line.'),
+		lineNum: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'The display order position of this line within the order. On save, the position of the line in the Lines list is authoritative.',
+			),
+		productHeight: decimal
+			.nullable()
+			.optional()
+			.describe(
+				'The per-standard-unit height of the product being ordered. Used as an estimate when purchasing cost is split by volume. Ignored for lines with negative quantity.',
+			),
+		productId: guid.nullable().optional(),
+		productLength: decimal
+			.nullable()
+			.optional()
+			.describe(
+				'The per-standard-unit length of the product being ordered. Used as an estimate when purchasing cost is split by volume. Ignored for lines with negative quantity.',
+			),
+		productWeight: decimal
+			.nullable()
+			.optional()
+			.describe(
+				'The per-standard-unit weight of the product being ordered. Used as an estimate when purchasing cost is split by weight. Ignored for lines with negative quantity.',
+			),
+		productWidth: decimal
+			.nullable()
+			.optional()
+			.describe(
+				'The per-standard-unit width of the product being ordered. Used as an estimate when purchasing cost is split by volume. Ignored for lines with negative quantity.',
+			),
+		purchaseOrderLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		quantity: lineQuantity
+			.optional()
+			.describe(
+				'The quantity being ordered. If negative, then treat this as a return.',
+			),
+		returnDate: when
+			.nullable()
+			.optional()
+			.describe(
+				'For lines with negative quantities, the date the item was returned.',
+			),
+		serviceCompleted: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe(
+				'For service lines, whether the service has been completed. Should be null if not a service, or not-null if a service.',
+			),
+		subTotal: decimal
+			.optional()
+			.describe(
+				'The subtotal for this line (calculated from Quantity, UnitPrice and Discount)',
+			),
+		tax1Rate: decimal
+			.optional()
+			.describe('The primary tax rate charged for this line'),
+		tax2Rate: decimal
+			.optional()
+			.describe('The secondary tax rate charged for this line'),
+		taxCodeId: guid.nullable().optional(),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+		unitPrice: decimal
+			.optional()
+			.describe('The price charged per unit of measure'),
+		vendorItemCode: z
+			.string()
+			.optional()
+			.describe('The code that this vendor uses to refer to the product'),
+	})
+	.refine(
+		(v) =>
+			v.purchaseOrderLineId !== undefined ||
+			(v.productId != null && v.quantity != null && v.unitPrice != null),
+		'A line without its ID is a new one and needs productId, quantity, unitPrice',
+	);
+const linePaymentLines3 = z
+	.strictObject({
+		amount: decimal.optional(),
+		datePaid: when.optional(),
+		paymentMethod: z.string().optional(),
+		paymentType: z
+			.enum([
+				'Payment',
+				'BatchPayment',
+				'ApplyCredit',
+				'ConvertToCredit',
+				'Refund',
+				'InFlowPay',
+				'Exchange',
+			])
+			.optional(),
+		purchaseOrderPaymentHistoryLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		referenceNumber: z.string().optional(),
+		remarks: z.string().optional(),
+		timestamp: z.string().optional(),
+	})
+	.refine(
+		(v) =>
+			v.purchaseOrderPaymentHistoryLineId !== undefined || v.amount != null,
+		'A line without its ID is a new one and needs amount',
+	);
+const lineReceiveLines = z
+	.strictObject({
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being received (can be customized specifically this order)',
+			),
+		locationId: guid.nullable().optional(),
+		lotId: guid.nullable().optional(),
+		productHeight: decimal
+			.nullable()
+			.optional()
+			.describe(
+				'The per-standard-unit height of the product being received. Used when purchasing cost is split by volume.',
+			),
+		productId: guid.nullable().optional(),
+		productLength: decimal
+			.nullable()
+			.optional()
+			.describe(
+				'The per-standard-unit length of the product being received. Used when purchasing cost is split by volume.',
+			),
+		productWeight: decimal
+			.nullable()
+			.optional()
+			.describe(
+				'The per-standard-unit weight of the product being received. Used when purchasing cost is split by weight.',
+			),
+		productWidth: decimal
+			.nullable()
+			.optional()
+			.describe(
+				'The per-standard-unit width of the product being received. Used when purchasing cost is split by volume.',
+			),
+		purchaseOrderReceiveLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		quantity: lineQuantity.optional().describe('The quantity being received'),
+		receiveDate: when
+			.optional()
+			.describe('The date that this line was received'),
+		sublocation: z
+			.string()
+			.optional()
+			.describe('The sublocation this product is being received into'),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+		vendorItemCode: z
+			.string()
+			.optional()
+			.describe('The code that this vendor uses to refer to the product'),
+	})
+	.refine(
+		(v) =>
+			v.purchaseOrderReceiveLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
+const lineUnstockLines = z
+	.strictObject({
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being unstocked (can be customized specifically this order)',
+			),
+		locationId: guid
+			.nullable()
+			.optional()
+			.describe('The location this product is being unstocked from'),
+		lotId: guid.nullable().optional(),
+		productId: guid.nullable().optional(),
+		purchaseOrderUnstockLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		quantity: lineQuantity.optional().describe('The quantity being received'),
+		sublocation: z
+			.string()
+			.optional()
+			.describe('The sublocation this product is being unstocked from'),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+		unstockDate: when
+			.optional()
+			.describe('The date that this line was removed from stock'),
+		vendorItemCode: z
+			.string()
+			.optional()
+			.describe('The code that this vendor uses to refer to the product'),
+	})
+	.refine(
+		(v) =>
+			v.purchaseOrderUnstockLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
 const outPurchaseOrder = z.looseObject({
 	amountPaid: numeric.nullish(),
 	approverTeamMemberId: z.string().nullish(),
@@ -1401,6 +2102,171 @@ const outPurchaseOrder = z.looseObject({
 	unstockLines: z.array(record).nullish(),
 	vendor: record.nullish(),
 });
+const lineLines4 = z.strictObject({
+	description: z
+		.string()
+		.optional()
+		.describe(
+			'A human-readable description for the product being ordered or returned (can be customized specifically this order)',
+		),
+	discount: lineNonCustomerCost
+		.optional()
+		.describe('A discount applied to each unit for this line.'),
+	lineNum: z
+		.number()
+		.int()
+		.optional()
+		.describe(
+			'The display order position of this line within the order. On save, the position of the line in the Lines list is authoritative.',
+		),
+	productHeight: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'The per-standard-unit height of the product being ordered. Used as an estimate when purchasing cost is split by volume. Ignored for lines with negative quantity.',
+		),
+	productId: guid,
+	productLength: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'The per-standard-unit length of the product being ordered. Used as an estimate when purchasing cost is split by volume. Ignored for lines with negative quantity.',
+		),
+	productWeight: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'The per-standard-unit weight of the product being ordered. Used as an estimate when purchasing cost is split by weight. Ignored for lines with negative quantity.',
+		),
+	productWidth: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'The per-standard-unit width of the product being ordered. Used as an estimate when purchasing cost is split by volume. Ignored for lines with negative quantity.',
+		),
+	quantity: lineQuantity.describe(
+		'The quantity being ordered. If negative, then treat this as a return.',
+	),
+	returnDate: when
+		.nullable()
+		.optional()
+		.describe(
+			'For lines with negative quantities, the date the item was returned.',
+		),
+	serviceCompleted: z
+		.boolean()
+		.nullable()
+		.optional()
+		.describe(
+			'For service lines, whether the service has been completed. Should be null if not a service, or not-null if a service.',
+		),
+	subTotal: decimal
+		.optional()
+		.describe(
+			'The subtotal for this line (calculated from Quantity, UnitPrice and Discount)',
+		),
+	tax1Rate: decimal
+		.optional()
+		.describe('The primary tax rate charged for this line'),
+	tax2Rate: decimal
+		.optional()
+		.describe('The secondary tax rate charged for this line'),
+	taxCodeId: guid.nullable().optional(),
+	unitPrice: decimal.describe('The price charged per unit of measure'),
+	vendorItemCode: z
+		.string()
+		.optional()
+		.describe('The code that this vendor uses to refer to the product'),
+});
+const linePaymentLines4 = z.strictObject({
+	amount: decimal,
+	datePaid: when.optional(),
+	paymentMethod: z.string().optional(),
+	paymentType: z
+		.enum([
+			'Payment',
+			'BatchPayment',
+			'ApplyCredit',
+			'ConvertToCredit',
+			'Refund',
+			'InFlowPay',
+			'Exchange',
+		])
+		.optional(),
+	referenceNumber: z.string().optional(),
+	remarks: z.string().optional(),
+});
+const lineReceiveLines2 = z.strictObject({
+	description: z
+		.string()
+		.optional()
+		.describe(
+			'A human-readable description for the product being received (can be customized specifically this order)',
+		),
+	locationId: guid.nullable().optional(),
+	lotId: guid.nullable().optional(),
+	productHeight: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'The per-standard-unit height of the product being received. Used when purchasing cost is split by volume.',
+		),
+	productId: guid,
+	productLength: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'The per-standard-unit length of the product being received. Used when purchasing cost is split by volume.',
+		),
+	productWeight: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'The per-standard-unit weight of the product being received. Used when purchasing cost is split by weight.',
+		),
+	productWidth: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'The per-standard-unit width of the product being received. Used when purchasing cost is split by volume.',
+		),
+	quantity: lineQuantity.describe('The quantity being received'),
+	receiveDate: when.optional().describe('The date that this line was received'),
+	sublocation: z
+		.string()
+		.optional()
+		.describe('The sublocation this product is being received into'),
+	vendorItemCode: z
+		.string()
+		.optional()
+		.describe('The code that this vendor uses to refer to the product'),
+});
+const lineUnstockLines2 = z.strictObject({
+	description: z
+		.string()
+		.optional()
+		.describe(
+			'A human-readable description for the product being unstocked (can be customized specifically this order)',
+		),
+	locationId: guid
+		.nullable()
+		.optional()
+		.describe('The location this product is being unstocked from'),
+	lotId: guid.nullable().optional(),
+	productId: guid,
+	quantity: lineQuantity.describe('The quantity being received'),
+	sublocation: z
+		.string()
+		.optional()
+		.describe('The sublocation this product is being unstocked from'),
+	unstockDate: when
+		.optional()
+		.describe('The date that this line was removed from stock'),
+	vendorItemCode: z
+		.string()
+		.optional()
+		.describe('The code that this vendor uses to refer to the product'),
+});
 const outManufacturingOrder = z.looseObject({
 	assignedToTeamMemberId: z.string().nullish(),
 	completedDate: z.string().nullish(),
@@ -1441,12 +2307,6 @@ const lineManufacturingOrderOperationTimesheets = z.strictObject({
 		.nullable()
 		.optional()
 		.describe('End time for this operation timesheet (if done)'),
-	manufacturingOrderOperationTimesheetId: guid
-		.nullable()
-		.optional()
-		.describe(
-			'The primary identifier for this manufacturing order operation timesheet.',
-		),
 	perHourCost: decimal
 		.nullable()
 		.optional()
@@ -1456,12 +2316,6 @@ const lineManufacturingOrderOperationTimesheets = z.strictObject({
 	startTime: when
 		.optional()
 		.describe('Start time for this operation timesheet'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
 	useEstimatedDuration: z
 		.boolean()
 		.optional()
@@ -1502,18 +2356,8 @@ const lineManufacturingOrderOperations = z.strictObject({
 		.string()
 		.optional()
 		.describe('Instructions for completing this operation'),
-	manufacturingOrderOperationId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this manufacturing order operation.'),
 	operationTypeId: guid.nullable().optional(),
 	remarks: z.string().optional().describe('Remarks for this operation'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
 	trackTime: z.boolean().optional().describe('If the operation tracks time.'),
 	manufacturingOrderOperationTimesheets: z
 		.array(lineManufacturingOrderOperationTimesheets)
@@ -1527,52 +2371,36 @@ const lineParentManufacturingOrderLine = z.strictObject({
 		.describe(
 			'A human-readable description for the product (can be customized specifically this order)',
 		),
-	manufacturingOrderId: guid.nullable().optional(),
 	manufacturingOrderLineId: guid
 		.nullable()
 		.optional()
-		.describe('The primary identifier for this manufacture order line.'),
+		.describe('A GUID of your choice, so other lines can point to this one.'),
 	parentManufacturingOrderLineId: guid.nullable().optional(),
-	productId: guid
-		.nullable()
-		.optional()
-		.describe('The assembly being created or raw material being consumed'),
-	quantity: lineQuantity.optional(),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
+	productId: guid.describe(
+		'The assembly being created or raw material being consumed',
+	),
+	quantity: lineQuantity,
 	manufacturingOrderOperations: z
 		.array(lineManufacturingOrderOperations)
 		.optional()
 		.describe('Operations (tasks) required to complete this assembly.'),
 });
-const lineLines3 = z.strictObject({
+const lineLines5 = z.strictObject({
 	description: z
 		.string()
 		.optional()
 		.describe(
 			'A human-readable description for the product (can be customized specifically this order)',
 		),
-	manufacturingOrderId: guid.nullable().optional(),
 	manufacturingOrderLineId: guid
 		.nullable()
 		.optional()
-		.describe('The primary identifier for this manufacture order line.'),
+		.describe('A GUID of your choice, so other lines can point to this one.'),
 	parentManufacturingOrderLineId: guid.nullable().optional(),
-	productId: guid
-		.nullable()
-		.optional()
-		.describe('The assembly being created or raw material being consumed'),
-	quantity: lineQuantity.optional(),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
+	productId: guid.describe(
+		'The assembly being created or raw material being consumed',
+	),
+	quantity: lineQuantity,
 	manufacturingOrderOperations: z
 		.array(lineManufacturingOrderOperations)
 		.optional()
@@ -1583,7 +2411,7 @@ const lineLines3 = z.strictObject({
 			'If this line is part of an assembly, then the parent line represents the assembly.',
 		),
 });
-const linePickLines2 = z.strictObject({
+const linePickLines3 = z.strictObject({
 	description: z
 		.string()
 		.optional()
@@ -1592,45 +2420,25 @@ const linePickLines2 = z.strictObject({
 		),
 	locationId: guid.nullable().optional(),
 	lotId: guid.nullable().optional(),
-	manufacturingOrderId: guid.nullable().optional(),
 	manufacturingOrderPickLineId: guid
 		.nullable()
 		.optional()
-		.describe('The primary identifier for this manufacture order pick line.'),
+		.describe('A GUID of your choice, so other lines can point to this one.'),
 	pickDate: when.optional().describe('The date that this line was picked'),
-	productId: guid.nullable().optional(),
-	quantity: lineQuantity.optional().describe('The quantity being picked'),
+	productId: guid,
+	quantity: lineQuantity.describe('The quantity being picked'),
 	sublocation: z
 		.string()
 		.optional()
 		.describe('The sublocation this product is being picked from'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
 });
 const linePickMatchings = z.strictObject({
-	manufacturingOrderId: guid.nullable().optional(),
 	manufacturingOrderLineId: guid.nullable().optional(),
 	manufacturingOrderPickLineId: guid.nullable().optional(),
-	manufacturingOrderPickMatchingId: guid
-		.nullable()
-		.optional()
-		.describe(
-			'The primary identifier for this manufacturing order pick matching.',
-		),
 	matchedQuantity: decimal.optional(),
 	serial: z.string().optional(),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
 	manufacturingOrderLine: lineParentManufacturingOrderLine.optional(),
-	manufacturingOrderPickLine: linePickLines2.optional(),
+	manufacturingOrderPickLine: linePickLines3.optional(),
 });
 const linePutLines = z.strictObject({
 	description: z
@@ -1641,29 +2449,277 @@ const linePutLines = z.strictObject({
 		),
 	locationId: guid.nullable().optional(),
 	lotId: guid.nullable().optional(),
-	manufacturingOrderId: guid.nullable().optional(),
-	manufacturingOrderPutLineId: guid
-		.nullable()
-		.optional()
-		.describe(
-			'The primary identifier for this manufacture order put away line.',
-		),
-	productId: guid
-		.nullable()
-		.optional()
-		.describe('The product that was put away'),
-	quantity: lineQuantity.optional().describe('The quantity being put away'),
+	productId: guid.describe('The product that was put away'),
+	quantity: lineQuantity.describe('The quantity being put away'),
 	sublocation: z
 		.string()
 		.optional()
 		.describe('The sublocation this product is being put away into'),
+});
+const lineManufacturingOrderOperationTimesheets2 = z.strictObject({
+	endTime: when
+		.nullable()
+		.optional()
+		.describe('End time for this operation timesheet (if done)'),
+	manufacturingOrderOperationTimesheetId: guid
+		.nullable()
+		.optional()
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
+	perHourCost: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'Estimated variable per-hour operation cost, in home currency, e.g. worker salary.',
+		),
+	startTime: when
+		.optional()
+		.describe('Start time for this operation timesheet'),
 	timestamp: z
 		.string()
 		.optional()
 		.describe(
 			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 		),
+	useEstimatedDuration: z
+		.boolean()
+		.optional()
+		.describe(
+			"Whether this timesheet's duration is derived from the operation's estimated duration from BOM.",
+		),
+	userId: guid
+		.nullable()
+		.optional()
+		.describe(
+			'The inFlow Team Member ID that worked on this operation timesheet',
+		),
 });
+const lineManufacturingOrderOperations2 = z.strictObject({
+	completedDate: when
+		.nullable()
+		.optional()
+		.describe(
+			"The date this operation was completed, or null if it's not completed.",
+		),
+	cost: decimal
+		.nullable()
+		.optional()
+		.describe('A fixed per-unit operation cost, in home currency.'),
+	estimatedPerHourCost: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'Estimated variable per-hour operation cost, in home currency, e.g. worker salary.',
+		),
+	estimatedSeconds: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'The estimated time required to complete this operation, per-unit.',
+		),
+	instructions: z
+		.string()
+		.optional()
+		.describe('Instructions for completing this operation'),
+	manufacturingOrderOperationId: guid
+		.nullable()
+		.optional()
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
+	operationTypeId: guid.nullable().optional(),
+	remarks: z.string().optional().describe('Remarks for this operation'),
+	timestamp: z
+		.string()
+		.optional()
+		.describe(
+			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+		),
+	trackTime: z.boolean().optional().describe('If the operation tracks time.'),
+	manufacturingOrderOperationTimesheets: z
+		.array(lineManufacturingOrderOperationTimesheets2)
+		.optional()
+		.describe('Operations (tasks) required to complete this assembly.'),
+});
+const lineParentManufacturingOrderLine2 = z
+	.strictObject({
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product (can be customized specifically this order)',
+			),
+		manufacturingOrderId: guid.nullable().optional(),
+		manufacturingOrderLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		parentManufacturingOrderLineId: guid.nullable().optional(),
+		productId: guid
+			.nullable()
+			.optional()
+			.describe('The assembly being created or raw material being consumed'),
+		quantity: lineQuantity.optional(),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+		manufacturingOrderOperations: z
+			.array(lineManufacturingOrderOperations2)
+			.optional()
+			.describe('Operations (tasks) required to complete this assembly.'),
+	})
+	.refine(
+		(v) =>
+			v.manufacturingOrderLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
+const lineLines6 = z
+	.strictObject({
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product (can be customized specifically this order)',
+			),
+		manufacturingOrderId: guid.nullable().optional(),
+		manufacturingOrderLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		parentManufacturingOrderLineId: guid.nullable().optional(),
+		productId: guid
+			.nullable()
+			.optional()
+			.describe('The assembly being created or raw material being consumed'),
+		quantity: lineQuantity.optional(),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+		manufacturingOrderOperations: z
+			.array(lineManufacturingOrderOperations2)
+			.optional()
+			.describe('Operations (tasks) required to complete this assembly.'),
+		parentManufacturingOrderLine: lineParentManufacturingOrderLine2
+			.optional()
+			.describe(
+				'If this line is part of an assembly, then the parent line represents the assembly.',
+			),
+	})
+	.refine(
+		(v) =>
+			v.manufacturingOrderLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
+const linePickLines4 = z
+	.strictObject({
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being picked (can be customized specifically this order)',
+			),
+		locationId: guid.nullable().optional(),
+		lotId: guid.nullable().optional(),
+		manufacturingOrderId: guid.nullable().optional(),
+		manufacturingOrderPickLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		pickDate: when.optional().describe('The date that this line was picked'),
+		productId: guid.nullable().optional(),
+		quantity: lineQuantity.optional().describe('The quantity being picked'),
+		sublocation: z
+			.string()
+			.optional()
+			.describe('The sublocation this product is being picked from'),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+	})
+	.refine(
+		(v) =>
+			v.manufacturingOrderPickLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
+const linePickMatchings2 = z.strictObject({
+	manufacturingOrderId: guid.nullable().optional(),
+	manufacturingOrderLineId: guid.nullable().optional(),
+	manufacturingOrderPickLineId: guid.nullable().optional(),
+	manufacturingOrderPickMatchingId: guid
+		.nullable()
+		.optional()
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
+	matchedQuantity: decimal.optional(),
+	serial: z.string().optional(),
+	timestamp: z
+		.string()
+		.optional()
+		.describe(
+			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+		),
+	manufacturingOrderLine: lineParentManufacturingOrderLine2.optional(),
+	manufacturingOrderPickLine: linePickLines4.optional(),
+});
+const linePutLines2 = z
+	.strictObject({
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being put away (can be customized specifically this order)',
+			),
+		locationId: guid.nullable().optional(),
+		lotId: guid.nullable().optional(),
+		manufacturingOrderId: guid.nullable().optional(),
+		manufacturingOrderPutLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		productId: guid
+			.nullable()
+			.optional()
+			.describe('The product that was put away'),
+		quantity: lineQuantity.optional().describe('The quantity being put away'),
+		sublocation: z
+			.string()
+			.optional()
+			.describe('The sublocation this product is being put away into'),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+	})
+	.refine(
+		(v) =>
+			v.manufacturingOrderPutLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
 const outStockAdjustment = z.looseObject({
 	adjustmentNumber: z.string().nullish(),
 	adjustmentReasonId: z.string().nullish(),
@@ -1682,7 +2738,7 @@ const outStockAdjustment = z.looseObject({
 	lines: z.array(record).nullish(),
 	location: record.nullish(),
 });
-const lineLines4 = z.strictObject({
+const lineLines7 = z.strictObject({
 	description: z
 		.string()
 		.optional()
@@ -1690,23 +2746,47 @@ const lineLines4 = z.strictObject({
 			'A human-readable description for the product being adjusted (can be customized specifically for this adjustment)',
 		),
 	lotId: guid.nullable().optional(),
-	productId: guid.nullable().optional(),
-	quantity: lineQuantity.optional().describe('The quantity being adjusted'),
-	stockAdjustmentLineId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this stock adjustment line.'),
+	productId: guid,
+	quantity: lineQuantity.describe('The quantity being adjusted'),
 	sublocation: z
 		.string()
 		.optional()
 		.describe('The sublocation this inventory is being adjusted in'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
 });
+const lineLines8 = z
+	.strictObject({
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being adjusted (can be customized specifically for this adjustment)',
+			),
+		lotId: guid.nullable().optional(),
+		productId: guid.nullable().optional(),
+		quantity: lineQuantity.optional().describe('The quantity being adjusted'),
+		stockAdjustmentLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		sublocation: z
+			.string()
+			.optional()
+			.describe('The sublocation this inventory is being adjusted in'),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+	})
+	.refine(
+		(v) =>
+			v.stockAdjustmentLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
 const outStockTransfer = z.looseObject({
 	assignedToTeamMemberId: z.string().nullish(),
 	customFields: record.nullish(),
@@ -1730,7 +2810,7 @@ const outStockTransfer = z.looseObject({
 	lines: z.array(record).nullish(),
 	toLocation: record.nullish(),
 });
-const lineLines5 = z.strictObject({
+const lineLines9 = z.strictObject({
 	description: z
 		.string()
 		.optional()
@@ -1744,18 +2824,8 @@ const lineLines5 = z.strictObject({
 			'The sublocation (within the source location) where inventory is being moved from',
 		),
 	lotId: guid.nullable().optional(),
-	productId: guid.nullable().optional(),
-	quantity: lineQuantity.optional().describe('The quantity being moved'),
-	stockTransferLineId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this stock transfer line.'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
+	productId: guid,
+	quantity: lineQuantity.describe('The quantity being moved'),
 	toSublocation: z
 		.string()
 		.optional()
@@ -1763,6 +2833,48 @@ const lineLines5 = z.strictObject({
 			'The sublocation (within the destination location) where inventory is being moved to',
 		),
 });
+const lineLines10 = z
+	.strictObject({
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being adjusted (can be customized specifically for this transfer)',
+			),
+		fromSublocation: z
+			.string()
+			.optional()
+			.describe(
+				'The sublocation (within the source location) where inventory is being moved from',
+			),
+		lotId: guid.nullable().optional(),
+		productId: guid.nullable().optional(),
+		quantity: lineQuantity.optional().describe('The quantity being moved'),
+		stockTransferLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+		toSublocation: z
+			.string()
+			.optional()
+			.describe(
+				'The sublocation (within the destination location) where inventory is being moved to',
+			),
+	})
+	.refine(
+		(v) =>
+			v.stockTransferLineId !== undefined ||
+			(v.productId != null && v.quantity != null),
+		'A line without its ID is a new one and needs productId, quantity',
+	);
 const outStockCount = z.looseObject({
 	assignedToTeamMemberId: z.string().nullish(),
 	completedDate: z.string().nullish(),
@@ -1787,14 +2899,10 @@ const outStockCount = z.looseObject({
 	location: record.nullish(),
 	sheets: z.array(record).nullish(),
 });
-const lineLines6 = z.strictObject({
+const lineLines11 = z.strictObject({
 	countedQuantity: lineQuantity
 		.optional()
 		.describe('The quantity actually counted'),
-	countSheetLineId: guid
-		.nullable()
-		.optional()
-		.describe('The primary identifier for this count sheet line.'),
 	description: z
 		.string()
 		.optional()
@@ -1802,7 +2910,7 @@ const lineLines6 = z.strictObject({
 			'A human-readable description for the product being counted (can be customized specifically for this count sheet)',
 		),
 	lotId: guid.nullable().optional(),
-	productId: guid.nullable().optional(),
+	productId: guid,
 	snapshotQuantity: lineQuantity
 		.optional()
 		.describe('The quantity as-expected by an inFlow snapshot'),
@@ -1810,14 +2918,85 @@ const lineLines6 = z.strictObject({
 		.string()
 		.optional()
 		.describe('The sublocation this inventory is being counted for'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
 });
 const lineSheets = z.strictObject({
+	assignedToTeamMemberId: guid.nullable().optional(),
+	completedDate: when
+		.nullable()
+		.optional()
+		.describe('The date this sheet was completed'),
+	isCancelled: z
+		.boolean()
+		.optional()
+		.describe(
+			'Whether this count sheet is cancelled (being cancelled voids inventory adjustments)',
+		),
+	isCompleted: z
+		.boolean()
+		.optional()
+		.describe(
+			'Whether this count sheet is completed (inventory adjustmentments are made when completed)',
+		),
+	remarks: z
+		.string()
+		.optional()
+		.describe('Any extra comments on this count sheet'),
+	sheetNumber: z
+		.number()
+		.int()
+		.optional()
+		.describe('The number of this sheet as part of the stock count'),
+	startedDate: when
+		.nullable()
+		.optional()
+		.describe('The date this sheet was started'),
+	status: z
+		.enum(['Open', 'InProgress', 'Completed'])
+		.optional()
+		.describe('The status of this count sheet'),
+	lines: z
+		.array(lineLines11)
+		.optional()
+		.describe('Lines representing which inventory levels are being adjusted'),
+});
+const lineLines12 = z
+	.strictObject({
+		countedQuantity: lineQuantity
+			.optional()
+			.describe('The quantity actually counted'),
+		countSheetLineId: guid
+			.nullable()
+			.optional()
+			.describe(
+				'The ID of a stored line. One without it is added as a new line.',
+			),
+		description: z
+			.string()
+			.optional()
+			.describe(
+				'A human-readable description for the product being counted (can be customized specifically for this count sheet)',
+			),
+		lotId: guid.nullable().optional(),
+		productId: guid.nullable().optional(),
+		snapshotQuantity: lineQuantity
+			.optional()
+			.describe('The quantity as-expected by an inFlow snapshot'),
+		sublocation: z
+			.string()
+			.optional()
+			.describe('The sublocation this inventory is being counted for'),
+		timestamp: z
+			.string()
+			.optional()
+			.describe(
+				'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
+			),
+	})
+	.refine(
+		(v) => v.countSheetLineId !== undefined || v.productId != null,
+		'A line without its ID is a new one and needs productId',
+	);
+const lineSheets2 = z.strictObject({
 	assignedToTeamMemberId: guid.nullable().optional(),
 	completedDate: when
 		.nullable()
@@ -1826,7 +3005,9 @@ const lineSheets = z.strictObject({
 	countSheetId: guid
 		.nullable()
 		.optional()
-		.describe('The primary identifier for this count sheet.'),
+		.describe(
+			'The ID of a stored line. One without it is added as a new line.',
+		),
 	isCancelled: z
 		.boolean()
 		.optional()
@@ -1864,7 +3045,7 @@ const lineSheets = z.strictObject({
 			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 		),
 	lines: z
-		.array(lineLines6)
+		.array(lineLines12)
 		.optional()
 		.describe('Lines representing which inventory levels are being adjusted'),
 });
@@ -1944,7 +3125,28 @@ const outPricingScheme = z.looseObject({
 	currency: record.nullish(),
 	productPrices: z.array(record).nullish(),
 });
-const lineTaxCodes2 = z.strictObject({
+const lineProductPrices = z.strictObject({
+	fixedMarkup: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'For FixedMarkup, the percentage markup over the product cost. For FixedPrice, empty.',
+		),
+	priceType: z
+		.enum(['FixedPrice', 'FixedMarkup'])
+		.optional()
+		.describe(
+			'Most commonly FixedPrice for a set price, or FixedMarkup to automatically fluctuate as a markup over the product cost.',
+		),
+	productId: guid.nullable().optional(),
+	unitPrice: decimal
+		.nullable()
+		.optional()
+		.describe(
+			"For FixedPrice, the price for 1 sales unit of measure in the pricing scheme's currency. For FixedMarkup, empty.",
+		),
+});
+const lineTaxCodes3 = z.strictObject({
 	isActive: z
 		.boolean()
 		.optional()
@@ -1965,7 +3167,7 @@ const lineTaxCodes2 = z.strictObject({
 		.nullable()
 		.optional()
 		.describe(
-			'The primary identifier for this tax code. When inserting a tax code, you should specify this by generating a GUID. Not shown to users',
+			'The ID of a stored line. One without it is added as a new line.',
 		),
 	taxingSchemeId: guid
 		.nullable()
@@ -1992,6 +3194,24 @@ const outTaxingScheme = z.looseObject({
 	timestamp: z.string().nullish(),
 	defaultTaxCode: record.nullish(),
 	taxCodes: z.array(record).nullish(),
+});
+const lineTaxCodes4 = z.strictObject({
+	isActive: z
+		.boolean()
+		.optional()
+		.describe(
+			'Tax codes with IsActive = false are deactivated and hidden away for new usage.',
+		),
+	name: z
+		.string()
+		.optional()
+		.describe('Human-readable name for this tax code.'),
+	tax1Rate: decimal
+		.optional()
+		.describe('Percentage of the primary tax for this tax code.'),
+	tax2Rate: decimal
+		.optional()
+		.describe('Percentage of the secondary tax for this tax code.'),
 });
 const outStockroomUser = z.looseObject({
 	isActive: z.boolean().nullish(),
@@ -2331,7 +3551,7 @@ const productsCreateInput = z.strictObject({
 		defaultPrice: lineDefaultPrice.optional(),
 		images: z.array(lineImages).optional(),
 		itemBoms: z.array(lineItemBoms).optional(),
-		prices: z.array(lineDefaultPrice).optional(),
+		prices: z.array(linePrices).optional(),
 		productBarcodes: z.array(lineProductBarcodes).optional(),
 		productOperations: z.array(lineProductOperations).optional(),
 		productVariant: lineProductVariant
@@ -2412,7 +3632,7 @@ const productsUpdateDetailsInput = z.strictObject({
 				.nullable()
 				.optional()
 				.describe('Width of this product (unit depends on global setting)'),
-			productBarcodes: z.array(lineProductBarcodes).optional(),
+			productBarcodes: z.array(lineProductBarcodes2).optional(),
 		})
 		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 });
@@ -2564,21 +3784,21 @@ const productsUpdateInput = z.strictObject({
 				.nullable()
 				.optional()
 				.describe('Width of this product (unit depends on global setting)'),
-			defaultPrice: lineDefaultPrice.optional(),
+			defaultPrice: lineDefaultPrice2.optional(),
 			images: z.array(lineImages).optional(),
-			itemBoms: z.array(lineItemBoms).optional(),
-			prices: z.array(lineDefaultPrice).optional(),
-			productBarcodes: z.array(lineProductBarcodes).optional(),
-			productOperations: z.array(lineProductOperations).optional(),
+			itemBoms: z.array(lineItemBoms2).optional(),
+			prices: z.array(lineDefaultPrice2).optional(),
+			productBarcodes: z.array(lineProductBarcodes2).optional(),
+			productOperations: z.array(lineProductOperations2).optional(),
 			productVariant: lineProductVariant
 				.optional()
 				.describe(
 					'The product variant information for this product, if it belongs to a product group. Null for non-variant products.',
 				),
-			reorderSettings: z.array(lineReorderSettings).optional(),
-			taxCodes: z.array(lineTaxCodes).optional(),
+			reorderSettings: z.array(lineReorderSettings2).optional(),
+			taxCodes: z.array(lineTaxCodes2).optional(),
 			vendorItems: z
-				.array(lineVendorItems)
+				.array(lineVendorItems2)
 				.optional()
 				.describe('A list of vendors that sell this item to you'),
 		})
@@ -2653,10 +3873,6 @@ const productGroupsCreateInput = z.strictObject({
 			.describe(
 				'The variant options defined for this product group (e.g. Size, Color).',
 			),
-		productVariants: z
-			.array(lineProductVariant)
-			.optional()
-			.describe('The product variants belonging to this product group.'),
 	}),
 });
 const productGroupsUpdateInput = z.strictObject({
@@ -2691,11 +3907,11 @@ const productGroupsUpdateInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 			images: z
-				.array(lineImages2)
+				.array(lineImages3)
 				.optional()
 				.describe('Images associated with this product group.'),
 			options: z
-				.array(lineOptions)
+				.array(lineOptions2)
 				.optional()
 				.describe(
 					'The variant options defined for this product group (e.g. Size, Color).',
@@ -2800,12 +4016,6 @@ const categoriesGetInput = z.strictObject({
 });
 const categoriesCreateInput = z.strictObject({
 	body: z.strictObject({
-		isDefault: z
-			.boolean()
-			.optional()
-			.describe(
-				'Only one category, your company-wide default, should have IsDefault = true.',
-			),
 		name: z.string().describe('A human-readable name for this category.'),
 		parentCategoryId: guid.nullable().optional(),
 	}),
@@ -2968,15 +4178,15 @@ const customersCreateInput = z.strictObject({
 		taxingSchemeId: guid.nullable().optional(),
 		website: z.string().optional().describe("Customer's website"),
 		addresses: z
-			.array(lineAddresses)
+			.array(lineAddresses2)
 			.optional()
 			.describe('All addresses for this customer.'),
-		defaultBillingAddress: lineAddresses
+		defaultBillingAddress: lineDefaultBillingAddress
 			.optional()
 			.describe(
 				'The default billing address for this customer (should be one of the addresses).',
 			),
-		defaultShippingAddress: lineAddresses
+		defaultShippingAddress: lineDefaultBillingAddress
 			.optional()
 			.describe(
 				'The default shipping address for this customer (should be one of the addresses).',
@@ -3242,11 +4452,11 @@ const vendorsCreateInput = z.strictObject({
 			.array(lineAddresses2)
 			.optional()
 			.describe('This list of all addresses (e.g. stores) for this vendor'),
-		defaultAddress: lineAddresses2
+		defaultAddress: lineDefaultAddress
 			.optional()
 			.describe('The default address for this vendor.'),
 		vendorItems: z
-			.array(lineVendorItems)
+			.array(lineVendorItems3)
 			.optional()
 			.describe('A list of items that this vendor sells to you'),
 	}),
@@ -3287,7 +4497,7 @@ const vendorsUpdateDetailsInput = z.strictObject({
 				),
 			website: z.string().optional().describe("Vendor's website"),
 			addresses: z
-				.array(lineAddresses2)
+				.array(lineAddresses3)
 				.optional()
 				.describe('This list of all addresses (e.g. stores) for this vendor'),
 		})
@@ -3368,14 +4578,14 @@ const vendorsUpdateInput = z.strictObject({
 				),
 			website: z.string().optional().describe("Vendor's website"),
 			addresses: z
-				.array(lineAddresses2)
+				.array(lineAddresses3)
 				.optional()
 				.describe('This list of all addresses (e.g. stores) for this vendor'),
-			defaultAddress: lineAddresses2
+			defaultAddress: lineAddresses3
 				.optional()
 				.describe('The default address for this vendor.'),
 			vendorItems: z
-				.array(lineVendorItems)
+				.array(lineVendorItems2)
 				.optional()
 				.describe('A list of items that this vendor sells to you'),
 		})
@@ -3662,7 +4872,7 @@ const salesOrdersCreateQuoteInput = z.strictObject({
 				'The total amount the customer should pay, including taxes and shipping',
 			),
 		lines: z
-			.array(lineLines)
+			.array(lineLines2)
 			.optional()
 			.describe(
 				'Lines representing which goods have been ordered and returned',
@@ -3907,41 +5117,41 @@ const salesOrdersCreateInput = z.strictObject({
 				'The total amount the customer should pay, including taxes and shipping',
 			),
 		lines: z
-			.array(lineLines)
+			.array(lineLines2)
 			.optional()
 			.describe(
 				'Lines representing which goods have been ordered and returned',
 			),
 		packLines: z
-			.array(linePackLines)
+			.array(linePackLines2)
 			.optional()
 			.describe(
 				'Lines representing which goods have been packed into which boxes for shipping',
 			),
 		paymentLines: z
-			.array(linePaymentLines)
+			.array(linePaymentLines2)
 			.optional()
 			.describe(
 				'Lines representing a history of payment details for this order.',
 			),
 		pickAllocationLines: z
-			.array(linePickAllocationLines)
+			.array(linePickAllocationLines2)
 			.optional()
 			.describe(
 				'Lines representing inventory allocated for picking (created when picking starts)',
 			),
 		pickLines: z
-			.array(linePickLines)
+			.array(linePickLines2)
 			.optional()
 			.describe(
 				'Lines representing which goods have been picked from your warehouse',
 			),
 		restockLines: z
-			.array(lineRestockLines)
+			.array(lineRestockLines2)
 			.optional()
 			.describe('Lines representing which returned items have been restocked'),
 		shipLines: z
-			.array(lineShipLines)
+			.array(lineShipLines2)
 			.optional()
 			.describe('Lines representing which boxes have been shipped'),
 	}),
@@ -4522,7 +5732,7 @@ const purchaseOrdersCreateQuoteInput = z.strictObject({
 			.optional()
 			.describe("The vendor's number for this order."),
 		lines: z
-			.array(lineLines2)
+			.array(lineLines4)
 			.optional()
 			.describe(
 				'Lines representing which goods have been ordered and returned',
@@ -4713,25 +5923,25 @@ const purchaseOrdersCreateInput = z.strictObject({
 			.optional()
 			.describe("The vendor's number for this order."),
 		lines: z
-			.array(lineLines2)
+			.array(lineLines4)
 			.optional()
 			.describe(
 				'Lines representing which goods have been ordered and returned',
 			),
 		paymentLines: z
-			.array(linePaymentLines2)
+			.array(linePaymentLines4)
 			.optional()
 			.describe(
 				'Lines representing a history of payment details for this order.',
 			),
 		receiveLines: z
-			.array(lineReceiveLines)
+			.array(lineReceiveLines2)
 			.optional()
 			.describe(
 				'Lines representing which goods have been received into your warehouse',
 			),
 		unstockLines: z
-			.array(lineUnstockLines)
+			.array(lineUnstockLines2)
 			.optional()
 			.describe('Lines representing which returned items have been unstocked'),
 	}),
@@ -4962,13 +6172,13 @@ const purchaseOrdersUpdateInput = z.strictObject({
 				.optional()
 				.describe("The vendor's number for this order."),
 			lines: z
-				.array(lineLines2)
+				.array(lineLines3)
 				.optional()
 				.describe(
 					'Lines representing which goods have been ordered and returned',
 				),
 			paymentLines: z
-				.array(linePaymentLines2)
+				.array(linePaymentLines3)
 				.optional()
 				.describe(
 					'Lines representing a history of payment details for this order.',
@@ -5126,13 +6336,13 @@ const manufacturingOrdersCreateInput = z.strictObject({
 			.optional()
 			.describe('Deprecated - to be deleted'),
 		lines: z
-			.array(lineLines3)
+			.array(lineLines5)
 			.optional()
 			.describe(
 				'Lines representing the definition of the finished products and raw materials.',
 			),
 		pickLines: z
-			.array(linePickLines2)
+			.array(linePickLines3)
 			.optional()
 			.describe(
 				'Lines representing which raw materials have been picked from your warehouse',
@@ -5276,25 +6486,25 @@ const manufacturingOrdersUpdateInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 			lines: z
-				.array(lineLines3)
+				.array(lineLines6)
 				.optional()
 				.describe(
 					'Lines representing the definition of the finished products and raw materials.',
 				),
 			pickLines: z
-				.array(linePickLines2)
+				.array(linePickLines4)
 				.optional()
 				.describe(
 					'Lines representing which raw materials have been picked from your warehouse',
 				),
 			pickMatchings: z
-				.array(linePickMatchings)
+				.array(linePickMatchings2)
 				.optional()
 				.describe(
 					'Lines representing which pick lines correspond to which order lines',
 				),
 			putLines: z
-				.array(linePutLines)
+				.array(linePutLines2)
 				.optional()
 				.describe(
 					'Lines representing which finished products have been put away',
@@ -5363,14 +6573,13 @@ const stockAdjustmentsCreateInput = z.strictObject({
 			.describe(
 				'Whether this adjustment is cancelled (being cancelled voids inventory movements)',
 			),
-		locationId: guid.nullable().optional(),
+		locationId: guid,
 		remarks: z
 			.string()
 			.optional()
 			.describe('Any extra comments on this stock adjustment'),
 		lines: z
-			.array(lineLines4)
-			.optional()
+			.array(lineLines7)
 			.describe('Lines representing which inventory levels are being adjusted'),
 	}),
 });
@@ -5412,7 +6621,7 @@ const stockAdjustmentsUpdateInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 			lines: z
-				.array(lineLines4)
+				.array(lineLines8)
 				.optional()
 				.describe(
 					'Lines representing which inventory levels are being adjusted',
@@ -5506,8 +6715,7 @@ const stockTransfersCreateInput = z.strictObject({
 				'An identifier for this stock transfer and shown on printed documents.',
 			),
 		lines: z
-			.array(lineLines5)
-			.optional()
+			.array(lineLines9)
 			.describe('Lines representing which the inventory movements'),
 	}),
 });
@@ -5564,7 +6772,7 @@ const stockTransfersUpdateInput = z.strictObject({
 					'An identifier for this stock transfer and shown on printed documents.',
 				),
 			lines: z
-				.array(lineLines5)
+				.array(lineLines10)
 				.optional()
 				.describe('Lines representing which the inventory movements'),
 		})
@@ -5695,7 +6903,7 @@ const stockCountsUpdateInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 			sheets: z
-				.array(lineSheets)
+				.array(lineSheets2)
 				.optional()
 				.describe('Count sheets that are part of this stock count'),
 		})
@@ -5745,7 +6953,7 @@ const countSheetsCreateInput = z.strictObject({
 			.optional()
 			.describe('The date this sheet was started'),
 		lines: z
-			.array(lineLines6)
+			.array(lineLines11)
 			.optional()
 			.describe('Lines representing which inventory levels are being adjusted'),
 	}),
@@ -5792,7 +7000,7 @@ const countSheetsUpdateInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 			lines: z
-				.array(lineLines6)
+				.array(lineLines12)
 				.optional()
 				.describe(
 					'Lines representing which inventory levels are being adjusted',
@@ -5916,12 +7124,6 @@ const locationsCreateInput = z.strictObject({
 			.describe(
 				'Locations with IsActive = false are deactivated and hidden away for new usage, but inventory is not removed from that location.',
 			),
-		isDefault: z
-			.boolean()
-			.optional()
-			.describe(
-				'Only one location, your company-wide default, should have IsDefault = true.',
-			),
 		name: z
 			.string()
 			.describe(
@@ -6031,12 +7233,6 @@ const operationTypesCreateInput = z.strictObject({
 			.optional()
 			.describe(
 				'Operation types with IsActive = false are deactivated and hidden away for new usage.',
-			),
-		isDefault: z
-			.boolean()
-			.optional()
-			.describe(
-				'Only one operation type, your company-wide default, should have IsDefault = true.',
 			),
 		name: z.string().describe('Operation type name (human-readable)'),
 		trackTime: z
@@ -6181,12 +7377,6 @@ const pricingSchemesCreateInput = z.strictObject({
 			.describe(
 				'Pricing schemes with IsActive = false are deactivated and hidden away for new usage.',
 			),
-		isDefault: z
-			.boolean()
-			.optional()
-			.describe(
-				'Only one pricing scheme, your company-wide default, should have IsDefault = true.',
-			),
 		isTaxInclusive: z
 			.boolean()
 			.optional()
@@ -6198,10 +7388,6 @@ const pricingSchemesCreateInput = z.strictObject({
 			.describe(
 				'Human-readable name for this pricing scheme. Not shown to customers on invoices, etc.',
 			),
-		productPrices: z
-			.array(lineDefaultPrice)
-			.optional()
-			.describe('The list of prices under this pricing scheme.'),
 	}),
 });
 const pricingSchemesUpdateInput = z.strictObject({
@@ -6240,7 +7426,7 @@ const pricingSchemesUpdateInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 			productPrices: z
-				.array(lineDefaultPrice)
+				.array(lineDefaultPrice2)
 				.optional()
 				.describe('The list of prices under this pricing scheme.'),
 		})
@@ -6285,12 +7471,6 @@ const taxingSchemesCreateInput = z.strictObject({
 			.describe(
 				'Taxing schemes with IsActive = false are deactivated and hidden away for new usage.',
 			),
-		isDefault: z
-			.boolean()
-			.optional()
-			.describe(
-				'Only one taxing scheme, your company-wide default, should have IsDefault = true.',
-			),
 		name: z
 			.string()
 			.describe(
@@ -6313,7 +7493,7 @@ const taxingSchemesCreateInput = z.strictObject({
 			.optional()
 			.describe('Whether the secondary tax applies to shipping/freight costs'),
 		taxCodes: z
-			.array(lineTaxCodes2)
+			.array(lineTaxCodes4)
 			.optional()
 			.describe(
 				'A list of other potential tax codes (percentages) for this taxing scheme, e.g. for tax-exempt items',
@@ -6374,7 +7554,7 @@ const taxingSchemesUpdateInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 			taxCodes: z
-				.array(lineTaxCodes2)
+				.array(lineTaxCodes3)
 				.optional()
 				.describe(
 					'A list of other potential tax codes (percentages) for this taxing scheme, e.g. for tax-exempt items',

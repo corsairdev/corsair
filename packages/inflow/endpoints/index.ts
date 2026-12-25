@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
-import { sendAuthorized } from '../client';
+import { named, sendAuthorized } from '../client';
 import type { InflowContext } from '../index';
 import { routes } from './routes';
 import {
@@ -42,11 +42,14 @@ function operation<K extends Id>(
 					place(inputs[id], input.error.issues[0]) +
 					'.',
 			);
+		// Made here, so an error can name the record it was for.
+		const newId = 'create' in routes[id] ? crypto.randomUUID() : undefined;
 		const raw = await sendAuthorized(
 			ctx,
 			id,
 			// Every input schema is an object. The client reads the fields its route names.
 			input.data as Record<string, unknown>,
+			newId,
 		);
 		const output = outputs[id].safeParse(raw);
 		// Fields can be missing from a record, but a read that returns none has failed.
@@ -68,7 +71,8 @@ function operation<K extends Id>(
 					'.' +
 					(routes[id].riskLevel === 'read'
 						? ''
-						: ' Check the outcome before retrying.'),
+						: ' Check the outcome before retrying.' +
+							(newId ? named(newId) : '')),
 			);
 		// The schema chosen by this ID checked the value. Indexing by it widened the type.
 		return output.data as Output<K>;

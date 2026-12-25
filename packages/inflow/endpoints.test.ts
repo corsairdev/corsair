@@ -76,9 +76,12 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	const spy = mock();
 	// An update looks first whether the record is there.
 	const looks = byId[c.id]!.exists;
+	const stored = {
+		[byId[c.id]!.update ?? '']: String(c.args.id).toUpperCase(),
+	};
 	if (looks)
 		spy.mockResolvedValueOnce(
-			Response.json({ [byId[c.id]!.update!]: String(c.args.id).toUpperCase() }),
+			Response.json(byId[c.id]!.listed ? [stored] : stored),
 		);
 	spy.mockResolvedValueOnce(
 		reply(c.response, c.status ? { status: c.status } : undefined),
@@ -95,7 +98,7 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(headers.get('Authorization')).toBe('Bearer ' + key);
 	expect(headers.get('Accept')).toBe('application/json;version=2026-10-14');
 	expect(headers.get('Content-Type')).toBe(
-		c.method === 'GET' ? null : 'application/json',
+		c.body === undefined ? null : 'application/json',
 	);
 	for (const [name, value] of Object.entries(c.headers ?? {}))
 		expect(headers.get(name)).toBe(value);
@@ -230,6 +233,11 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'productGroups.update',
+	'locations.update',
+	'categories.update',
+	'paymentTerms.update',
+	'salesOrders.cancel',
 	'products.update',
 	'customers.update',
 	'salesOrders.create',
@@ -243,6 +251,114 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'salesOrders.create',
+		{
+			body: {
+				customerId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+				source: 'a',
+				lines: [{}],
+			},
+		},
+		'body.lines.0.productId',
+	],
+	[
+		'salesOrders.create',
+		{
+			body: {
+				customerId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+				source: 'a',
+				lines: [
+					{ productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22', unitPrice: '5' },
+				],
+			},
+		},
+		'body.lines.0.quantity',
+	],
+	[
+		'salesOrders.create',
+		{
+			body: {
+				customerId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+				source: 'a',
+				lines: [
+					{
+						productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+						quantity: { standardQuantity: '2' },
+					},
+				],
+			},
+		},
+		'body.lines.0.unitPrice',
+	],
+	[
+		'salesOrders.create',
+		{
+			body: {
+				customerId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+				source: 'a',
+				lines: [
+					{
+						productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+						quantity: {},
+						unitPrice: '5',
+					},
+				],
+			},
+		},
+		'body.lines.0.quantity',
+	],
+	[
+		'salesOrders.update',
+		{
+			id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+			body: {
+				lines: [
+					{
+						productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+						quantity: { standardQuantity: '2' },
+					},
+				],
+			},
+		},
+		'body.lines.0',
+	],
+	[
+		'salesOrders.create',
+		{
+			body: {
+				customerId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+				source: 'a',
+				lines: [
+					{
+						productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+						quantity: { standardQuantity: '2' },
+						unitPrice: '5',
+						salesOrderLineId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+					},
+				],
+			},
+		},
+		'body.lines.0',
+	],
+	[
+		'stockTransfers.create',
+		{
+			body: {
+				fromLocationId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+				toLocationId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+			},
+		},
+		'body.lines',
+	],
+	['pricingSchemes.create', { body: { name: 'a', isDefault: true } }, 'body'],
+	['pricingSchemes.create', { body: { name: 'a', productPrices: [] } }, 'body'],
+	['taxingSchemes.create', { body: { name: 'a', isDefault: true } }, 'body'],
+	[
+		'productGroups.create',
+		{ body: { name: 'a', productVariants: [] } },
+		'body',
+	],
 	[
 		'products.updateDetails',
 		{ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22', body: { isActive: false } },
@@ -287,11 +403,18 @@ it.each<[string, Json, string]>([
 	expect(spy).not.toHaveBeenCalled();
 });
 
-it('takes any readable answer where the reply says nothing', async () => {
+it('takes only the answer of a finished change where the reply says nothing', async () => {
 	const change = cases.find((c) => byId[c.id]!.empty)!;
 	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
+	}
+	// Readable, but not the answer of a finished change.
+	for (const body of ['false', '0', '"Failed"', '[]', '{"status":"error"}']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'accepted ' + change.id + ', but its reply was unexpected',
+		);
 	}
 	for (const body of ['<html>', '{"id":']) {
 		mock().mockResolvedValueOnce(new Response(body));
@@ -346,7 +469,9 @@ it('looks at the right address before each update', () => {
 	const updates = Object.entries(byId).filter(([, route]) => route.update);
 	expect(updates.length).toBeGreaterThan(20);
 	for (const [name, { exists }] of updates)
-		if (name !== 'customFields.updateDefinition') {
+		if (name === 'customFields.updateDefinition')
+			expect(byId[name]!.listed).toBe(true);
+		else {
 			const get = Object.values(byId).find((r) => r.path === exists + '/{id}');
 			expect([name, get?.method]).toEqual([name, 'GET']);
 		}
@@ -465,4 +590,74 @@ it('shows only the host of a webhook address, and refuses that form back', async
 	await expect(call('webhooks.create', { body })).rejects.toThrow(
 		'input at body.url',
 	);
+});
+it('looks for a custom field in the list before it changes one', async () => {
+	const list = Array.from({ length: 100 }, () => ({
+		customFieldDefinitionId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c99',
+	}));
+	const change = { id, body: { label: 'Color' } };
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json(list))
+		.mockResolvedValueOnce(Response.json([{ customFieldDefinitionId: id }]))
+		.mockResolvedValueOnce(Response.json({ customFieldDefinitionId: id }));
+	await call('customFields.updateDefinition', change);
+	expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual([
+		'GET',
+		'GET',
+		'PUT',
+	]);
+	expect(String(spy.mock.calls[1]![0])).toContain(
+		'after=' + list[0]!.customFieldDefinitionId,
+	);
+	mock().mockReset().mockResolvedValueOnce(Response.json([]));
+	await expect(call('customFields.updateDefinition', change)).rejects.toThrow(
+		'Nothing was changed',
+	);
+});
+it('gives every new line an ID and leaves the ID of a stored line alone', async () => {
+	const spy = mock().mockImplementation(async (_, init) =>
+		Response.json({ salesOrderId: id, sent: init?.method }),
+	);
+	const line = {
+		productId: id,
+		quantity: { standardQuantity: '2' },
+		unitPrice: 5,
+	};
+	const sent = () => JSON.parse(String(spy.mock.calls.at(-1)![1]?.body));
+	await call('salesOrders.create', {
+		body: { customerId: id, source: 'Corsair', lines: [line, line] },
+	});
+	const [one, two] = sent().lines;
+	expect(one).toMatchObject({ ...line, unitPrice: '5' });
+	expect(one.salesOrderLineId).toMatch(/^[\da-f-]{36}$/);
+	expect(two.salesOrderLineId).not.toBe(one.salesOrderLineId);
+	await call('salesOrders.update', {
+		id,
+		body: { lines: [{ salesOrderLineId: id, unitPrice: 6 }, line] },
+	});
+	const stored = sent().lines;
+	expect(stored[0]).toEqual({ salesOrderLineId: id, unitPrice: '6' });
+	expect(stored[1].salesOrderLineId).toMatch(/^[\da-f-]{36}$/);
+});
+it('names the ID of a new record when the reply is not what it should be', async () => {
+	const spy = mock().mockResolvedValueOnce(Response.json({ events: [] }));
+	const error: Error = await call('webhooks.create', {
+		body: { url: 'https://example.org/hook', events: ['product.created'] },
+	}).then(
+		() => new Error('no refusal'),
+		(e) => e,
+	);
+	const made = JSON.parse(String(spy.mock.calls[0]![1]?.body));
+	expect(error.message).toContain(made.webHookSubscriptionId);
+});
+it('cuts the login off a webhook address too', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json({
+			url: 'https://bob:pw123@example.org/hook?token=1',
+			events: [],
+		}),
+	);
+	expect(await call('webhooks.get', { id })).toMatchObject({
+		url: 'https://example.org/***',
+	});
 });

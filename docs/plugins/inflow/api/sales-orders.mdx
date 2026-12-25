@@ -13,7 +13,7 @@ Part of the [inFlow Inventory API reference](/plugins/inflow/api), which lists e
 
 `salesOrders.cancel`
 
-Cancel a sales order.
+Cancel a sales order. inFlow voids its payments and its stock movements.
 
 **Risk:** `destructive`
 
@@ -486,7 +486,12 @@ await corsair.inflow.api.salesOrders.create({
 	body: {
 		customerId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
 		source: 'Corsair',
-		lines: [{ productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22', unitPrice: '19.99', description: 'Blue shirt' }],
+		lines: [{
+			productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+			quantity: { standardQuantity: '2' },
+			unitPrice: '19.99',
+			description: 'Blue shirt',
+		}],
 	},
 });
 ```
@@ -591,65 +596,57 @@ await corsair.inflow.api.salesOrders.create({
     },
     isDiscarded?: boolean,
     lineNum?: number,
-    productId?: string | null,
-    quantity?: {
+    productId: string,
+    quantity: {
       standardQuantity?: string | number | null,
       uomQuantity?: string | number | null,
       uom?: string,
       serialNumbers?: string[]
     },
     returnDate?: string | string | null,
-    salesOrderLineId?: string | null,
     serviceCompleted?: boolean | null,
     subTotal?: string | number,
     tax1Rate?: string | number,
     tax2Rate?: string | number,
     taxCodeId?: string | null,
-    timestamp?: string,
-    unitPrice?: string | number
+    unitPrice: string | number
   }[],
   packLines?: {
     containerNumber?: string,
     customFields?: Record<string, JsonValue>,
     description?: string,
     lotId?: string | null,
-    productId?: string | null,
-    quantity?: {
+    productId: string,
+    quantity: {
       standardQuantity?: string | number | null,
       uomQuantity?: string | number | null,
       uom?: string,
       serialNumbers?: string[]
-    },
-    salesOrderPackLineId?: string | null,
-    timestamp?: string
+    }
   }[],
   paymentLines?: {
-    amount?: string | number,
+    amount: string | number,
     customFields?: Record<string, JsonValue>,
     datePaid?: string | string,
     lineNum?: number,
     paymentMethod?: string,
     paymentType?: Payment | BatchPayment | ApplyCredit | ConvertToCredit | Refund | InFlowPay | Exchange,
     referenceNumber?: string,
-    remarks?: string,
-    salesOrderPaymentHistoryLineId?: string | null,
-    timestamp?: string
+    remarks?: string
   }[],
   pickAllocationLines?: {
     customFields?: Record<string, JsonValue>,
     lineNum?: number,
     locationId?: string | null,
     lotId?: string | null,
-    productId?: string | null,
-    quantity?: {
+    productId: string,
+    quantity: {
       standardQuantity?: string | number | null,
       uomQuantity?: string | number | null,
       uom?: string,
       serialNumbers?: string[]
     },
-    salesOrderPickAllocationLineId?: string | null,
-    sublocation?: string,
-    timestamp?: string
+    sublocation?: string
   }[],
   pickLines?: {
     customFields?: Record<string, JsonValue>,
@@ -658,42 +655,36 @@ await corsair.inflow.api.salesOrders.create({
     locationId?: string | null,
     lotId?: string | null,
     pickDate?: string | string,
-    productId?: string | null,
-    quantity?: {
+    productId: string,
+    quantity: {
       standardQuantity?: string | number | null,
       uomQuantity?: string | number | null,
       uom?: string,
       serialNumbers?: string[]
     },
-    salesOrderPickLineId?: string | null,
-    sublocation?: string,
-    timestamp?: string
+    sublocation?: string
   }[],
   restockLines?: {
     customFields?: Record<string, JsonValue>,
     description?: string,
     locationId?: string | null,
     lotId?: string | null,
-    productId?: string | null,
-    quantity?: {
+    productId: string,
+    quantity: {
       standardQuantity?: string | number | null,
       uomQuantity?: string | number | null,
       uom?: string,
       serialNumbers?: string[]
     },
     restockDate?: string | string,
-    salesOrderRestockLineId?: string | null,
-    sublocation?: string,
-    timestamp?: string
+    sublocation?: string
   }[],
   shipLines?: {
     carrier?: string,
     containers?: string[],
     customFields?: Record<string, JsonValue>,
     easyPostConfirmationEmailAddress?: string,
-    salesOrderShipLineId?: string | null,
     shippedDate?: string | string | null,
-    timestamp?: string,
     trackingNumber?: string
   }[]
 }
@@ -812,7 +803,12 @@ await corsair.inflow.api.salesOrders.createQuote({
 	body: {
 		customerId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
 		source: 'Corsair',
-		lines: [{ productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22', unitPrice: '19.99', description: 'Blue shirt' }],
+		lines: [{
+			productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+			quantity: { standardQuantity: '2' },
+			unitPrice: '19.99',
+			description: 'Blue shirt',
+		}],
 	},
 });
 ```
@@ -908,22 +904,20 @@ await corsair.inflow.api.salesOrders.createQuote({
     },
     isDiscarded?: boolean,
     lineNum?: number,
-    productId?: string | null,
-    quantity?: {
+    productId: string,
+    quantity: {
       standardQuantity?: string | number | null,
       uomQuantity?: string | number | null,
       uom?: string,
       serialNumbers?: string[]
     },
     returnDate?: string | string | null,
-    salesOrderLineId?: string | null,
     serviceCompleted?: boolean | null,
     subTotal?: string | number,
     tax1Rate?: string | number,
     tax2Rate?: string | number,
     taxCodeId?: string | null,
-    timestamp?: string,
-    unitPrice?: string | number
+    unitPrice: string | number
   }[]
 }
 ```
@@ -1268,7 +1262,7 @@ await corsair.inflow.api.salesOrders.get({
 
 `salesOrders.invoice`
 
-Mark a sales order as invoiced.
+Mark a sales order as invoiced. If QuickBooks Online or Xero is connected, inFlow passes it on there.
 
 **Risk:** `destructive`
 
@@ -1569,7 +1563,7 @@ await corsair.inflow.api.salesOrders.list({
 
 `salesOrders.markPaid`
 
-Mark a sales order as paid. No money moves.
+Mark a sales order as paid. This records the payment, no money moves. If QuickBooks Online or Xero is connected, inFlow passes it on there. Marking an order paid that was paid there already makes a second payment.
 
 **Risk:** `destructive`
 
@@ -1685,7 +1679,7 @@ await corsair.inflow.api.salesOrders.markPaid({ id: '8f14e45f-ceea-467f-ab4a-1f5
 
 `salesOrders.markUnpaid`
 
-Take the payments of a sales order back. No money moves.
+Remove all payments of a sales order. No money goes back to the customer. If QuickBooks Online or Xero is connected, look at the payments there too.
 
 **Risk:** `destructive`
 
@@ -2265,7 +2259,7 @@ await corsair.inflow.api.salesOrders.ship({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6
 
 `salesOrders.startPicking`
 
-Mark a sales order as being picked.
+Start picking a sales order. inFlow sets its stock aside and locks the order for editing.
 
 **Risk:** `write`
 
@@ -2381,7 +2375,7 @@ await corsair.inflow.api.salesOrders.startPicking({ id: '8f14e45f-ceea-467f-ab4a
 
 `salesOrders.stopPicking`
 
-Mark a sales order as no longer being picked.
+Stop picking a sales order. inFlow releases the stock it had set aside.
 
 **Risk:** `write`
 
@@ -2613,7 +2607,7 @@ await corsair.inflow.api.salesOrders.unfulfill({ id: '8f14e45f-ceea-467f-ab4a-1f
 
 `salesOrders.uninvoice`
 
-Take the invoice of a sales order back.
+Take the invoice of a sales order back. If QuickBooks Online or Xero is connected, look at the invoice there too.
 
 **Risk:** `destructive`
 
@@ -2729,7 +2723,7 @@ await corsair.inflow.api.salesOrders.uninvoice({ id: '8f14e45f-ceea-467f-ab4a-1f
 
 `salesOrders.update`
 
-Change any field of a sales order: lines, prices, payments, picking, shipping, returns or its state. Only the fields you send change. Send all lines when you change them.
+Change any field of a sales order: lines, prices, payments, picking, shipping, returns or its state. Canceling voids its payments and stock movements. An invoiced or paid order can go to a connected QuickBooks Online or Xero. Only the fields you send change. Send all lines when you change them, with their IDs: inFlow does not say what happens to those you leave out.
 
 **Risk:** `destructive`
 

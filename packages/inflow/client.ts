@@ -70,6 +70,20 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// What a change with nothing to report may answer: nothing, true, or a record that
+// shows no failure. Anything else is not taken for success.
+function isDone(value: Unchecked) {
+	if (value === null || value === true) return true;
+	if (typeof value !== 'object' || Array.isArray(value)) return false;
+	return !['status', 'state', 'result', 'ok', 'success'].some((name) => {
+		const said: Unchecked = Reflect.get(value, name);
+		return (
+			said === false ||
+			Number(said) >= 400 ||
+			/^false$|err|fail|denied|refus|reject|invalid/i.test(String(said))
+		);
+	});
+}
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -170,8 +184,10 @@ export async function send(
 					...(given as object),
 				}
 			: given;
-		if (content !== undefined) body = JSON.stringify(content);
-		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
+		if (content !== undefined) {
+			body = JSON.stringify(content);
+			headers.set('Content-Type', 'application/json');
+		}
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
@@ -246,7 +262,16 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) return null;
+	if (route.empty) {
+		if (!isDone(value))
+			throw new Error(
+				'inFlow Inventory accepted ' +
+					id +
+					', but its reply was unexpected.' +
+					warning,
+			);
+		return null;
+	}
 	return value;
 }
 
@@ -254,16 +279,17 @@ export async function sendAuthorized(
 	ctx: { key: string },
 	id: Id,
 	args: Fields,
+	newId?: string,
 ): Promise<Unchecked> {
 	const route: Route = routes[id];
 	if (route.exists) await find(ctx.key, id, args.id, route);
-	const newId = route.create ? crypto.randomUUID() : undefined;
-	const reply = await send(ctx.key, id, { ...args, newId }, route).catch(
+	const body = route.ids ? withIds(args.body, route.ids) : args.body;
+	const reply = await send(ctx.key, id, { ...args, body, newId }, route).catch(
 		(error) => {
 			// The new record may be there, so whoever checks gets the ID to look for.
 			const lost = !(error instanceof ApiError) || error.status >= 500;
 			if (newId && lost && error instanceof Error)
-				error.message += ' It would have the ID ' + newId + '.';
+				error.message += named(newId);
 			throw error;
 		},
 	);
@@ -276,38 +302,74 @@ export async function sendAuthorized(
 			}
 	return reply;
 }
+/** The end of an error after a change that may have gone through. */
+export const named = (newId: string) =>
+	' The new record would have the ID ' + newId + '.';
+// inFlow asks for an ID on every new line of an order, a count or a price list.
+// `ids` names the field for each list. A line that has one is a stored line.
+function withIds(value: Unchecked, ids: NonNullable<Route['ids']>): Unchecked {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([name, item]) => {
+			const field = ids[name];
+			if (!field || !Array.isArray(item)) return [name, item];
+			return [
+				name,
+				item.map((line) => {
+					const { [field]: known, ...rest } = line;
+					return {
+						[field]: known ?? crypto.randomUUID(),
+						...Object(withIds(rest, ids)),
+					};
+				}),
+			];
+		}),
+	);
+}
 // inFlow adds a record when the ID of an update does not exist. So this looks
 // first, and anything but that very record stops the update.
 async function find(key: string, id: Id, recordId: Unchecked, route: Route) {
-	const found = await send(
-		key,
-		id,
-		{ id: recordId },
-		{
+	const look = (path: string, args: Fields) =>
+		send(key, id, args, {
 			method: 'GET',
-			path: route.exists + '/{id}',
-			query: [],
+			path,
+			query: ['count', 'after'],
 			riskLevel: 'read',
 			description: '',
-		},
-	);
-	const seen: Unchecked =
-		found && typeof found === 'object'
-			? Reflect.get(found, route.update ?? '')
+		});
+	const idOf = (item: Unchecked): Unchecked =>
+		item && typeof item === 'object'
+			? Reflect.get(item, route.update ?? '')
 			: undefined;
-	if (String(seen).toLowerCase() !== String(recordId).toLowerCase())
-		throw new Error(
-			'inFlow Inventory ' +
-				id +
-				' did not find the record. Nothing was changed.',
-		);
+	const same = (item: Unchecked) =>
+		String(idOf(item)).toLowerCase() === String(recordId).toLowerCase();
+	if (!route.listed) {
+		if (same(await look(route.exists + '/{id}', { id: recordId }))) return;
+	} else {
+		// Custom fields can't be read one by one, so this goes through their list.
+		let after: Unchecked;
+		for (let page = 0; page < 20; page++) {
+			const items = await look(route.exists ?? '', { count: 100, after });
+			if (!Array.isArray(items) || !items.length) break;
+			if (items.some(same)) return;
+			after = idOf(items.at(-1));
+			if (!after) break;
+		}
+	}
+	throw new Error(
+		'inFlow Inventory ' + id + ' did not find the record. Nothing was changed.',
+	);
 }
 
-// The path and the query of a saved address can hold a key, so replies show only
-// its host. Every input refuses that form.
+// The login, the path and the query of a saved address can hold a key, so replies
+// show only its host. Every input refuses that form.
 function hideAddress(record: object, field: string) {
 	const address: Unchecked = Reflect.get(record, field);
 	if (typeof address !== 'string' || !address) return;
-	const host = /^\w+:\/\/[^/?#@]+/.exec(address)?.[0] ?? '';
-	Reflect.set(record, field, host + '/***');
+	const url = URL.canParse(address) ? new URL(address) : undefined;
+	Reflect.set(
+		record,
+		field,
+		(url?.host ? url.protocol + '//' + url.host : '') + '/***',
+	);
 }
