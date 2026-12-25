@@ -315,9 +315,18 @@ it('uses options only for the default account and refuses a broken key', async (
 		{},
 		{ hasExplicitAccount: true },
 		{ hasExplicitAccount: false, tenantId: 'other' },
-		{ hasExplicitAccount: false, keys: { get_api_key: async () => 'a\nb' } },
 	])
 		await expect(build(scope)).rejects.toThrow();
+	// The address is good here, so only the key can be at fault.
+	await expect(
+		build({
+			hasExplicitAccount: false,
+			keys: {
+				get_base_url: async () => 'https://a.example',
+				get_api_key: async () => 'a\nb',
+			},
+		}),
+	).rejects.toThrow('api_key');
 	expect(mock).not.toHaveBeenCalled();
 });
 

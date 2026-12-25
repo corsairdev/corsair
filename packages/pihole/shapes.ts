@@ -13,12 +13,20 @@ const TIME =
 const SECRET = /^(pwhash|app_pwhash|password|totp_secret)$/;
 const PRIVATE = /key|token|pass|pwd|secret|auth|sig/i;
 
+/** A name can be written with escapes, such as %74oken. */
+const plain = (name: string) =>
+	name.replace(/%[0-9a-f]{2}/gi, (code) =>
+		String.fromCharCode(Number.parseInt(code.slice(1), 16)),
+	);
+
 /** Lists can be fetched with a password or a token in their address. */
 function address(text: string) {
 	return text
 		.replace(/(\bhttps?:\/\/)[^\s/?#@]*@/gi, '$1[hidden]@')
 		.replace(/([?&])([^\s=&#]+)=([^\s&#"'<>]*)/g, (whole, sign, name) =>
-			PRIVATE.test(name) ? `${sign}${name}=[hidden]` : whole,
+			PRIVATE.test(plain(name)) || /^sid$/i.test(plain(name))
+				? `${sign}${name}=[hidden]`
+				: whole,
 		)
 		.replace(/\bsid=[^\s&;,"']+/gi, 'sid=[hidden]');
 }

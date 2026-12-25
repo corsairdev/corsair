@@ -223,11 +223,7 @@ describe('sessions', () => {
 		await run('blocking.get');
 	});
 	it('waits while Pi-hole restarts, but sends a change only once', async () => {
-		door['POST /auth'] = [
-			offline,
-			json({ session: { valid: true, sid: 'fixture-sid' } }),
-		];
-		door['GET /groups'] = [offline, json({ groups: [] })];
+		door['GET /groups'] = [offline, json({}, 502), json({ groups: [] })];
 		expect(await run('groups.list')).toEqual({ groups: [] });
 		door['POST /groups'] = offline;
 		const error = await failure(run('groups.add', { names: ['Kids'] }));
@@ -235,9 +231,14 @@ describe('sessions', () => {
 		expect(wrote()).toHaveLength(1);
 	});
 	it('gives up on a server that stays away', async () => {
+		door['GET /groups'] = offline;
+		await failure(run('groups.list'));
+		expect(work()).toHaveLength(3);
+	});
+	it('signs in only once, because a lost reply can have opened a session', async () => {
 		door['POST /auth'] = offline;
 		await failure(run('blocking.get'));
-		expect(calls).toHaveLength(3);
+		expect(auth()).toEqual(['POST']);
 	});
 });
 
@@ -382,6 +383,24 @@ describe('changes to rules, lists, groups and clients', () => {
 			enabled: false,
 			address: 'https://[hidden]@example.org/hosts.txt?token=[hidden]&list=1',
 			status: 'unavailable, and there is no copy',
+		});
+	});
+	it('hides a token whose name is written with escapes', async () => {
+		door['GET /lists'] = json({
+			lists: [
+				{
+					...LIST,
+					address: 'https://example.org/a?%74oken=abc&%zz=1&s%69d=def&list=1',
+				},
+			],
+		});
+		expect(await run('lists.list')).toMatchObject({
+			lists: [
+				{
+					address:
+						'https://example.org/a?%74oken=[hidden]&%zz=1&s%69d=[hidden]&list=1',
+				},
+			],
 		});
 	});
 	it('renames a group and leaves it off', async () => {
@@ -654,6 +673,49 @@ describe('settings', () => {
 		expect((door['GET /dns/blocking'] as unknown[]).length).toBe(1);
 		expect(wrote()[0]?.body).toEqual({ config: { misc: { privacylevel: 2 } } });
 		expect(auth()).toEqual(['POST', 'DELETE']);
+	});
+	it.each([
+		['dns.restart', {}, 'POST /action/restartdns'],
+		['settings.setPrivacyLevel', { level: 2 }, 'PATCH /config'],
+		[
+			'dns.addUpstream',
+			{ upstream: '9.9.9.9' },
+			'PUT /config/dns/upstreams/9.9.9.9',
+		],
+		[
+			'dns.removeUpstream',
+			{ entry: '8.8.8.8' },
+			'DELETE /config/dns/upstreams/8.8.8.8',
+		],
+	] as const)(
+		'says that %s was accepted when Pi-hole stays away',
+		async (id, args, name) => {
+			door[name] ??= json({ status: 'success' });
+			for (const away of [offline, json({}, 502)]) {
+				calls = [];
+				door['GET /dns/blocking'] = away;
+				const { message } = await failure(run(id, args));
+				expect(message).toContain(
+					'accepted this and restarted, but has not answered since. Do not send it again',
+				);
+				expect(wrote()).toHaveLength(1);
+			}
+		},
+	);
+	it('looks at the upstreams again before each removal', async () => {
+		let upstreams = ['8.8.8.8', '9.9.9.9'];
+		door['GET /config/dns'] = () => json({ config: { dns: { upstreams } } })();
+		for (const one of upstreams)
+			door[`DELETE /config/dns/upstreams/${one}`] = () => {
+				upstreams = upstreams.filter((other) => other !== one);
+				return done();
+			};
+		const [first, second] = await Promise.allSettled([
+			run('dns.removeUpstream', { entry: '8.8.8.8' }),
+			run('dns.removeUpstream', { entry: '9.9.9.9' }),
+		]);
+		expect([first?.status, second?.status]).toEqual(['fulfilled', 'rejected']);
+		expect(upstreams).toEqual(['9.9.9.9']);
 	});
 	it('changes one setting after the other, because each restarts Pi-hole', async () => {
 		const up = json({ blocking: 'enabled', timer: null });
@@ -1020,6 +1082,9 @@ describe('inputs', () => {
 		['domains.add', { ...RULES, domains: [] }],
 		['domains.add', { domains: ['a.example'] }],
 		['domains.update', { ...RULES, domain: 'a.example' }],
+		['domains.add', { ...RULES, domains: ['a.example', 'b example'] }],
+		['domains.delete', { ...RULES, domain: 'b example' }],
+		['domains.add', { type: 'deny', kind: 'regex', domains: ['a\nb'] }],
 		['domains.move', { ...RULES, domain: 'a.example', to: 'deny' }],
 		['lists.add', { type: 'block', addresses: ['file:///etc/passwd'] }],
 		[
@@ -1051,6 +1116,14 @@ describe('inputs', () => {
 		[
 			'domains.add',
 			{ type: 'deny', kind: 'regex', domains: ['(\\.|^)example\\.com$'] },
+		],
+		[
+			'domains.add',
+			{ type: 'deny', kind: 'regex', domains: ['^ad server[0-9]+$'] },
+		],
+		[
+			'domains.delete',
+			{ type: 'deny', kind: 'regex', domain: '^ad server[0-9]+$' },
 		],
 		['dns.addUpstream', { upstream: '2620:fe::fe#53' }],
 		['dhcp.updateSettings', { netmask: '', leaseTime: '' }],

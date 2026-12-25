@@ -71,7 +71,7 @@ export const routes = {
 		query: ['type'],
 		riskLevel: 'read',
 		description:
-			'Lists the subscribed blocklists and allowlists, with how many domains each has and when it was last read.',
+			'Lists the subscribed blocklists and allowlists, with how many domains each has and when it was last read. Passwords and tokens in an address are hidden, but not a secret in its path.',
 	},
 	'lists.add': {
 		method: 'POST',
@@ -444,7 +444,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Empties the DNS log and deletes all queries of the last 24 hours, also from the long-term database.',
+			'Empties the DNS log and deletes the queries of the last 24 hours, also from the long-term database. Before FTL 6.8 it deletes every stored query.',
 	},
 	'messages.list': {
 		method: 'GET',

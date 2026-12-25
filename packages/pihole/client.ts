@@ -75,6 +75,11 @@ function problem(status: number, body: unknown): Problem {
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Nothing answers, or a proxy in front says that nothing does. */
+const isAway = (error: unknown) =>
+	error instanceof Error &&
+	/no answer from the server|failed \(50[234]\b/.test(error.message);
+
 /** A changed setting restarts Pi-hole, and for about a second nothing answers. Only for calls that change nothing. */
 async function patient<T>(work: () => Promise<T>) {
 	for (let left = 2; ; left--) {
@@ -82,11 +87,7 @@ async function patient<T>(work: () => Promise<T>) {
 		try {
 			return await work();
 		} catch (error) {
-			const away =
-				error instanceof Error &&
-				error.message.includes('no answer from the server') &&
-				Date.now() - begun < 2000;
-			if (!left || !away) throw error;
+			if (!left || !isAway(error) || Date.now() - begun >= 2000) throw error;
 			await pause(1000);
 		}
 	}
@@ -99,14 +100,13 @@ const sessions = new Map<string, Session>();
 const DOOR = { path: '/auth', riskLevel: 'read', description: '' } as const;
 
 async function signIn(id: Id, target: Target, password: string) {
-	const reply = await patient(() =>
-		run(
-			id,
-			{ ...DOOR, method: 'POST', body: 'json' },
-			target,
-			{ password },
-			problem,
-		),
+	// Sent once: a reply that got lost can have opened a session, and nobody could end that one.
+	const reply = await run(
+		id,
+		{ ...DOOR, method: 'POST', body: 'json' },
+		target,
+		{ password },
+		problem,
 	);
 	const { valid, sid } = record(record(reply).session);
 	if (valid !== true)
@@ -175,6 +175,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 }
 
 type Tools = {
+	id: Id;
 	// The replies are checked by the output schema after `send`.
 	call: (sent: Loose, route?: Partial<Route>) => Promise<unknown>;
 	read: (path: string) => Promise<Loose>;
@@ -196,24 +197,28 @@ function tools(id: Id, target: Target): Tools {
 	const stop = (why: string): never => {
 		throw new Error(`Pi-hole ${id}: ${why}. Nothing was changed.`);
 	};
-	return { call, read, stop };
+	return { id, call, read, stop };
 }
 
 /** After a changed setting, Pi-hole answers a moment longer, goes away and comes back. */
-async function restarted({ read }: Tools) {
+async function restarted({ id, read }: Tools) {
 	const answers = () =>
 		read('/dns/blocking').then(
 			() => true,
-			() => false,
+			(error) => !isAway(error),
 		);
 	const probe = async (wanted: boolean, times: number) => {
 		for (let left = times; left; left--) {
-			if ((await answers()) === wanted) return;
+			if ((await answers()) === wanted) return true;
 			await pause(200);
 		}
+		return false;
 	};
 	await probe(false, 9);
-	await probe(true, 5);
+	if (!(await probe(true, 5)))
+		throw new Error(
+			`Pi-hole ${id}: Pi-hole accepted this and restarted, but has not answered since. Do not send it again. blocking.get shows when Pi-hole is back.`,
+		);
 }
 
 const same = (a: unknown, b: unknown) =>

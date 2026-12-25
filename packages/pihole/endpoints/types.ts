@@ -95,35 +95,45 @@ export const piholeEndpointInputSchemas = {
 			.optional()
 			.describe('How many. 200 if left out'),
 	}),
-	'domains.add': z.strictObject({
-		type: z
-			.enum(['deny', 'allow'])
-			.describe('Whether it is a denied or an allowed one'),
-		kind: z
-			.enum(['exact', 'regex'])
-			.describe(
-				'exact is one domain, without its subdomains. regex is a regular expression',
-			),
-		domains: z
-			.array(
-				z.string().min(1).max(1024).regex(/^\S+$/, 'Give it without spaces'),
-			)
-			.min(1)
-			.max(100)
-			.describe(
-				'Domains, or regular expressions for kind regex. If Pi-hole finds one invalid, none is added',
-			),
-		comment: line.optional().describe('Your own note'),
-		groups: z
-			.array(z.number().int().min(0))
-			.min(0)
-			.max(100)
-			.optional()
-			.describe(
-				'Ids of the groups it is for. If left out, only Default. groups.list shows them, 0 is Default',
-			),
-		enabled: z.boolean().optional().describe('false saves it switched off'),
-	}),
+	'domains.add': z
+		.strictObject({
+			type: z
+				.enum(['deny', 'allow'])
+				.describe('Whether it is a denied or an allowed one'),
+			kind: z
+				.enum(['exact', 'regex'])
+				.describe(
+					'exact is one domain, without its subdomains. regex is a regular expression',
+				),
+			domains: z
+				.array(
+					z
+						.string()
+						.min(1)
+						.max(1024)
+						.regex(/^[^\n\r]+$/, 'Give one line'),
+				)
+				.min(1)
+				.max(100)
+				.describe(
+					'Domains, or regular expressions for kind regex. If Pi-hole finds one invalid, none is added',
+				),
+			comment: line.optional().describe('Your own note'),
+			groups: z
+				.array(z.number().int().min(0))
+				.min(0)
+				.max(100)
+				.optional()
+				.describe(
+					'Ids of the groups it is for. If left out, only Default. groups.list shows them, 0 is Default',
+				),
+			enabled: z.boolean().optional().describe('false saves it switched off'),
+		})
+		.refine(
+			(v) =>
+				v.kind !== 'exact' || v.domains.every((domain) => !/\s/.test(domain)),
+			'A domain has no spaces. Only a regular expression can have them',
+		),
 	'domains.update': z
 		.strictObject({
 			type: z
@@ -138,7 +148,7 @@ export const piholeEndpointInputSchemas = {
 				.string()
 				.min(1)
 				.max(1024)
-				.regex(/^\S+$/, 'Give it without spaces')
+				.regex(/^[^\n\r]+$/, 'Give one line')
 				.describe('The domain or regular expression as domains.list shows it'),
 			enabled: z
 				.boolean()
@@ -161,6 +171,10 @@ export const piholeEndpointInputSchemas = {
 			({ type: _0, kind: _1, domain: _2, ...rest }) =>
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(v) => v.kind !== 'exact' || !/\s/.test(v.domain),
+			'A domain has no spaces. Only a regular expression can have them',
 		),
 	'domains.move': z
 		.strictObject({
@@ -176,27 +190,36 @@ export const piholeEndpointInputSchemas = {
 				.string()
 				.min(1)
 				.max(1024)
-				.regex(/^\S+$/, 'Give it without spaces')
+				.regex(/^[^\n\r]+$/, 'Give one line')
 				.describe('The domain or regular expression as domains.list shows it'),
 			to: z.enum(['allow', 'deny']).describe('Where it goes'),
 		})
+		.refine(
+			(v) => v.kind !== 'exact' || !/\s/.test(v.domain),
+			'A domain has no spaces. Only a regular expression can have them',
+		)
 		.refine((v) => v.to !== v.type, 'It is there already'),
-	'domains.delete': z.strictObject({
-		type: z
-			.enum(['deny', 'allow'])
-			.describe('Whether it is a denied or an allowed one'),
-		kind: z
-			.enum(['exact', 'regex'])
-			.describe(
-				'exact is one domain, without its subdomains. regex is a regular expression',
-			),
-		domain: z
-			.string()
-			.min(1)
-			.max(1024)
-			.regex(/^\S+$/, 'Give it without spaces')
-			.describe('The domain or regular expression as domains.list shows it'),
-	}),
+	'domains.delete': z
+		.strictObject({
+			type: z
+				.enum(['deny', 'allow'])
+				.describe('Whether it is a denied or an allowed one'),
+			kind: z
+				.enum(['exact', 'regex'])
+				.describe(
+					'exact is one domain, without its subdomains. regex is a regular expression',
+				),
+			domain: z
+				.string()
+				.min(1)
+				.max(1024)
+				.regex(/^[^\n\r]+$/, 'Give one line')
+				.describe('The domain or regular expression as domains.list shows it'),
+		})
+		.refine(
+			(v) => v.kind !== 'exact' || !/\s/.test(v.domain),
+			'A domain has no spaces. Only a regular expression can have them',
+		),
 	'lists.list': z.strictObject({
 		type: z
 			.enum(['block', 'allow'])
@@ -701,7 +724,9 @@ export const piholeEndpointInputSchemas = {
 			queryLogging: z
 				.boolean()
 				.optional()
-				.describe('false stops the query log and the statistics from filling'),
+				.describe(
+					'false stops writing queries to the file pihole.log. Statistics and the stored queries go on: settings.setPrivacyLevel limits those',
+				),
 			dnssec: z
 				.boolean()
 				.optional()
