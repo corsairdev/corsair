@@ -27,6 +27,17 @@ const chunkRecord = z.looseObject({
 	unsigned: unsignedRecord.nullish(),
 	room_id: z.string().nullish(),
 });
+const infoInput = z.strictObject({
+	mimetype: z.string().optional().describe('Media type, such as image/png'),
+	size: z.number().int().optional().describe('Size in bytes'),
+	w: z.number().int().optional().describe('Width in pixels'),
+	h: z.number().int().optional().describe('Height in pixels'),
+	duration: z.number().int().optional().describe('Length in milliseconds'),
+	thumbnail_url: z
+		.string()
+		.optional()
+		.describe('mxc:// address of a small version'),
+});
 const mMentionsInput = z.strictObject({
 	user_ids: z.array(z.string().min(1)).optional().describe('User IDs'),
 	room: z.boolean().optional().describe('Notify everyone in the room'),
@@ -640,27 +651,7 @@ export const matrixEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Name of the file, when body is a caption'),
-		info: z
-			.strictObject({
-				mimetype: z
-					.string()
-					.optional()
-					.describe('Media type, such as image/png'),
-				size: z.number().int().optional().describe('Size in bytes'),
-				w: z.number().int().optional().describe('Width in pixels'),
-				h: z.number().int().optional().describe('Height in pixels'),
-				duration: z
-					.number()
-					.int()
-					.optional()
-					.describe('Length in milliseconds'),
-				thumbnail_url: z
-					.string()
-					.optional()
-					.describe('mxc:// address of a small version'),
-			})
-			.optional()
-			.describe('Details of the file'),
+		info: infoInput.optional().describe('Details of the file'),
 		geo_uri: z
 			.string()
 			.optional()
@@ -719,6 +710,21 @@ export const matrixEndpointInputSchemas = {
 					.optional()
 					.describe('Set this when you give formatted_body'),
 				formatted_body: z.string().optional().describe('The text as HTML'),
+				url: z
+					.string()
+					.optional()
+					.describe(
+						'mxc:// address from media.upload, for a picture, file, audio or video',
+					),
+				filename: z
+					.string()
+					.optional()
+					.describe('Name of the file, when body is a caption'),
+				info: infoInput.optional().describe('Details of the file'),
+				geo_uri: z
+					.string()
+					.optional()
+					.describe('Place for m.location, such as geo:51.5008,0.1247'),
 				'm.mentions': mMentionsInput
 					.optional()
 					.describe(

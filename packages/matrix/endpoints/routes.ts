@@ -194,6 +194,7 @@ export const routes = {
 		description: 'Read one setting of a room, such as m.room.power_levels.',
 		riskLevel: 'read',
 		query: ['format'],
+		saved: true,
 	},
 	'rooms.setPowerLevels': {
 		method: 'PUT',
@@ -489,12 +490,14 @@ export const routes = {
 		path: '/_matrix/client/v3/profile/{userId}',
 		description: 'Read the profile of a person.',
 		riskLevel: 'read',
+		saved: true,
 	},
 	'profile.getField': {
 		method: 'GET',
 		path: '/_matrix/client/v3/profile/{userId}/{keyName}',
 		description: 'Read one field of a profile.',
 		riskLevel: 'read',
+		saved: true,
 	},
 	'profile.setDisplayName': {
 		method: 'PUT',
@@ -724,6 +727,7 @@ export const routes = {
 		description:
 			'Read one of your account settings that apps share, such as m.direct.',
 		riskLevel: 'read',
+		saved: true,
 	},
 	'accountData.set': {
 		method: 'PUT',
@@ -739,6 +743,7 @@ export const routes = {
 		path: '/_matrix/client/v3/user/{userId}/rooms/{roomId}/account_data/{type}',
 		description: 'Read one of your settings for a room.',
 		riskLevel: 'read',
+		saved: true,
 	},
 	'accountData.setForRoom': {
 		method: 'PUT',

@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import type { Unchecked } from './client';
 import { server } from './client';
 import { endpointMeta } from './endpoints';
 import { matrix } from './index';
@@ -349,7 +350,7 @@ it('waits as long as the server says before it reads again', async () => {
 });
 
 it('gives nobody else rights when it creates a room', async () => {
-	const refused: Record<string, unknown> = {
+	const refused: Record<string, Unchecked> = {
 		creation_content: { additional_creators: ['@kim:example.com'] },
 		power_level_content_override: {
 			users: { '@kim:example.com': 100 },
@@ -410,4 +411,57 @@ it('says that a message was not sent when the check for encryption fails', async
 	await expect(message).rejects.toThrow('Nothing was sent');
 	await expect(message).rejects.toMatchObject({ status: 403 });
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('edits pictures and places with their new address, details and position', async () => {
+	const change = { rel_type: 'm.replace' as const, event_id: '$old' };
+	const edits = [
+		{
+			msgtype: 'm.image' as const,
+			body: 'The new plan',
+			filename: 'plan.png',
+			url: 'mxc://example.com/new',
+			info: { mimetype: 'image/png', w: 640, h: 480 },
+		},
+		{
+			msgtype: 'm.location' as const,
+			body: 'New place',
+			geo_uri: 'geo:51.5,0.12',
+		},
+	];
+	for (const content of edits) {
+		mock.mockReset();
+		plainRoom();
+		reply({ event_id: '$new' });
+		const edit = {
+			...content,
+			body: '* ' + content.body,
+			'm.new_content': content,
+			'm.relates_to': change,
+		};
+		await api.messages.send({ roomId, txnId: 'one', ...edit });
+		expect(json(1)).toEqual(edit);
+	}
+});
+
+it('reads saved data that has a field called errcode', async () => {
+	const saved = { errcode: 'M_FORBIDDEN', last_checked: 1 };
+	const userId = '@kim:example.com';
+	for (const read of [
+		() => api.accountData.get({ userId, type: 'org.example.sync' }),
+		() =>
+			api.accountData.getForRoom({ userId, roomId, type: 'org.example.sync' }),
+		() => api.rooms.getState({ roomId, eventType: 'org.example.sync' }),
+		() => api.profile.getField({ userId, keyName: 'org.example.sync' }),
+		() => api.profile.get({ userId }),
+	]) {
+		reply(saved);
+		expect(await read()).toEqual(saved);
+		// A real refusal has an error status.
+		reply(saved, 403);
+		await expect(read()).rejects.toThrow('(403, M_FORBIDDEN)');
+	}
+	// Any other answer with a code is a refusal, whatever its status.
+	reply(saved);
+	await expect(api.rooms.listJoined({})).rejects.toThrow('M_FORBIDDEN');
 });

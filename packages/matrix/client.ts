@@ -3,6 +3,9 @@ import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
+/** A value nobody has checked yet. Its type depends on the operation, and only that operation's schema can tell. */
+export type Unchecked = unknown;
+
 export type Route = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	path: string;
@@ -21,7 +24,7 @@ export type Route = {
 	/** The whole request body is the input field "body". */
 	whole?: true;
 	/** Body values this operation always sends. */
-	fixed?: Readonly<Record<string, unknown>>;
+	fixed?: Readonly<Record<string, Unchecked>>;
 	/** Query values this operation always sends. */
 	always?: Readonly<Record<string, string>>;
 	/** The body is a file. */
@@ -30,12 +33,14 @@ export type Route = {
 	download?: true;
 	/** Writes text into a room, so the room is checked for encryption first. */
 	text?: true;
+	/** The reply is what people and apps saved, so a field in it called errcode is theirs. */
+	saved?: true;
 	/** Places in the reply that are removed. */
 	hide?: readonly string[];
 };
 
 // Each operation has its own input type, checked before it reaches this client.
-export type Args = Record<string, unknown>;
+export type Args = Record<string, Unchecked>;
 
 type Auth = { key: string; baseUrl: string };
 
@@ -81,7 +86,7 @@ const reasons: Record<number, string> = {
 	429: 'too many requests, try again later',
 };
 
-function retryAfter(response: Response, data: unknown) {
+function retryAfter(response: Response, data: Unchecked) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return waitInBody(data);
 	const ms = Number.isFinite(Number(header))
@@ -111,7 +116,7 @@ async function read(response: Response) {
 }
 
 // Vendor replies are untyped until the operation's output schema checks them.
-function parse(text: string): unknown {
+function parse(text: string): Unchecked {
 	try {
 		return JSON.parse(text);
 	} catch {
@@ -119,18 +124,18 @@ function parse(text: string): unknown {
 	}
 }
 
-const isRecord = (value: unknown): value is Args =>
+const isRecord = (value: Unchecked): value is Args =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // Only a short machine code reaches the caller. Vendor sentences can quote customer data.
-const word = (value: unknown) =>
+const word = (value: Unchecked) =>
 	(typeof value === 'string' || typeof value === 'number') &&
 	/^[A-Za-z0-9_.:-]{1,96}$/.test(String(value))
 		? String(value)
 		: undefined;
 
 // Only codes in the form the specification sets, never other text from a server.
-const errorCode = (data: unknown) =>
+const errorCode = (data: Unchecked) =>
 	isRecord(data) &&
 	typeof data.errcode === 'string' &&
 	/^(?:M|(?:ORG\.MATRIX|org\.matrix)\.(?:MSC|msc)\d{1,5})[._][A-Za-z_]{1,60}$/.test(
@@ -140,7 +145,7 @@ const errorCode = (data: unknown) =>
 		: undefined;
 
 // Servers older than version 1.10 of the API give the wait in the body.
-const waitInBody = (data: unknown) =>
+const waitInBody = (data: Unchecked) =>
 	isRecord(data) && typeof data.retry_after_ms === 'number'
 		? data.retry_after_ms
 		: undefined;
@@ -160,7 +165,7 @@ function fileName(response: Response) {
 const secret = /^m\.(?:secret_storage|cross_signing|megolm_backup)\./;
 
 // Only the listed places are cleared, so messages and other content stay as they are.
-function hideSecrets(places: readonly string[] | undefined, data: unknown) {
+function hideSecrets(places: readonly string[] | undefined, data: Unchecked) {
 	if (!places || !isRecord(data)) return data;
 	for (const place of places) {
 		const [list, field] = place.split('[].');
@@ -200,37 +205,40 @@ function maskAddress(address: string) {
 	);
 }
 
-/** True when an input is an address that still carries the mark of a hidden part. */
-function hasHiddenAddress(value: unknown): boolean {
-	if (typeof value === 'string') {
-		const address = value.trim();
-		return (
-			/^https?:\/\//i.test(address) &&
-			!/\s/.test(address) &&
-			/(?:\*|%2a){3}/i.test(address)
-		);
-	}
-	if (Array.isArray(value)) return value.some(hasHiddenAddress);
-	return isRecord(value) && Object.values(value).some(hasHiddenAddress);
+// Only these fields, and what is inside them, hold addresses of the account.
+// Text that people wrote elsewhere is never changed.
+const addressFields: ReadonlySet<string> = new Set(['url']);
+
+/** True when an address field of an input still carries the mark of a hidden part. */
+function hasHiddenAddress(value: Unchecked, inside = false): boolean {
+	if (typeof value === 'string') return inside && /(?:\*|%2a){3}/i.test(value);
+	if (Array.isArray(value))
+		return value.some((item) => hasHiddenAddress(item, inside));
+	return (
+		isRecord(value) &&
+		Object.entries(value).some(([name, item]) =>
+			hasHiddenAddress(item, inside || addressFields.has(name)),
+		)
+	);
 }
 
-function maskAddresses(on: true | undefined, data: unknown): unknown {
-	if (!on) return data;
-	if (typeof data === 'string') return maskAddress(data);
-	if (Array.isArray(data)) return data.map((item) => maskAddresses(on, item));
+function maskAddresses(data: Unchecked, inside = false): Unchecked {
+	if (typeof data === 'string') return inside ? maskAddress(data) : data;
+	if (Array.isArray(data))
+		return data.map((item) => maskAddresses(item, inside));
 	if (!isRecord(data)) return data;
 	return Object.fromEntries(
 		Object.entries(data).map(([name, value]) => [
 			name,
-			maskAddresses(on, value),
+			maskAddresses(value, inside || addressFields.has(name)),
 		]),
 	);
 }
 
-// A refusal can come with HTTP 200. Its code is what tells it from room content.
-const failed = (data: unknown) => errorCode(data) !== undefined;
+// A refusal can come with HTTP 200. Its code is what tells it from an answer.
+const failed = (data: Unchecked) => errorCode(data) !== undefined;
 
-function segment(name: string, value: unknown) {
+function segment(name: string, value: Unchecked) {
 	// The server answers a repeated transaction ID without doing the work twice.
 	if (name === 'txnId' && value === undefined) return randomUUID();
 	// Most state has an empty key.
@@ -246,7 +254,7 @@ function segment(name: string, value: unknown) {
 	return encodeURIComponent(text);
 }
 
-function addQuery(url: URL, name: string, value: unknown) {
+function addQuery(url: URL, name: string, value: Unchecked) {
 	// The fields of a bridge travel as separate values under their own names.
 	if (isRecord(value))
 		for (const [key, item] of Object.entries(value))
@@ -262,7 +270,7 @@ const setting =
 	/^m\.(?:room\.(?:name|topic|avatar|canonical_alias|join_rules|history_visibility|guest_access|power_levels|pinned_events|server_acl|tombstone)|space\.(?:child|parent))$/;
 
 /** A server takes plain text for an encrypted room and shows it to everyone, so that is stopped here. */
-async function refuseEncrypted(auth: Auth, room: unknown) {
+async function refuseEncrypted(auth: Auth, room: Unchecked) {
 	const url = new URL(
 		server(auth.baseUrl) +
 			'/_matrix/client/v3/rooms/' +
@@ -298,7 +306,7 @@ export async function send(
 	resolved: string,
 	id: keyof typeof routes,
 	args: Args,
-): Promise<unknown> {
+): Promise<Unchecked> {
 	const route: Route = routes[id];
 	if (route.mask && hasHiddenAddress(args))
 		throw new Error(
@@ -348,13 +356,11 @@ export async function send(
 			body = JSON.stringify(route.whole ? args.body : fields);
 		}
 	}
-	return maskAddresses(
-		route.mask,
-		hideSecrets(
-			route.hide,
-			await deliver(id, url, { method: route.method, headers, body }),
-		),
+	const data = hideSecrets(
+		route.hide,
+		await deliver(id, url, { method: route.method, headers, body }),
 	);
+	return route.mask ? maskAddresses(data) : data;
 }
 
 /** Sends one prepared request and turns every failure into an error a person can act on. */
@@ -366,7 +372,7 @@ export async function deliver(
 		headers: Record<string, string>;
 		body?: RequestInit['body'];
 	},
-): Promise<unknown> {
+): Promise<Unchecked> {
 	const route: Route = routes[id];
 	const label = 'Matrix ' + id;
 	// A change can go through even when its answer is lost.
@@ -434,7 +440,7 @@ export async function deliver(
 	const data = parse(text);
 	if (!response.ok)
 		throw refuse(response.status, errorCode(data), retryAfter(response, data));
-	if (failed(data)) throw refuse(400, errorCode(data));
+	if (!route.saved && failed(data)) throw refuse(400, errorCode(data));
 	if (data === undefined)
 		throw new Error(
 			route.riskLevel === 'read'
