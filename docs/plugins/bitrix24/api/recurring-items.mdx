@@ -1,0 +1,327 @@
+---
+title: "Bitrix24 API: Recurring Items"
+sidebarTitle: "Recurring Items"
+description: "Bitrix24 API reference for Recurring Items: 6 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recurringItems.create`
+
+Creates a recurring item template and returns its ID. Bitrix24 automatically creates deals, invoices, or SPA items on the template schedule. A template is created active: the schedule starts working immediately. Bitrix24 then creates new deals or invoices on the schedule and can email them to clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.recurringItems.create({
+	entity: 'deal',
+	fields: {
+		title: 'Monthly service',
+		opportunity: 5000,
+		currencyId: 'EUR',
+		schedule: {
+			mode: 'repeat',
+			startDate: '2027-01-01',
+			interval: { unit: 'month', value: 1 },
+			end: { mode: 'never' },
+		},
+		onCreate: {
+			closeDate: { mode: 'offset', unit: 'day', value: 14 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| smartinvoice \| string` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`recurringItems.delete`
+
+Deletes a recurring item template. Items already created from the template remain. To only stop the schedule and retain the template, pass isActive: false to recurringItems.update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.recurringItems.delete({ entity: 'deal', id: 10231 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## expose
+
+`recurringItems.expose`
+
+Immediately creates one item from a recurring item template, without waiting for the schedule, and returns the ID of the new item. The method also works for a paused template. Each call creates a new item and increments the template's createdCount counter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.recurringItems.expose({ entity: 'deal', id: 10235 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`recurringItems.get`
+
+Returns a recurring item template by ID: the item fields, the schedule, the settings for new items, and the schedule status.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.recurringItems.get({
+	entity: 'deal',
+	id: 10235,
+	select: ['id', 'opportunity', 'currencyId', 'isActive', 'nextExecutionDate', 'createdCount', 'schedule', 'onCreate'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recurringItems.list`
+
+Returns recurring item templates of a single object type with filtering, sorting, and pagination. Only templates are included in the list. Items created from templates are returned by items.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.recurringItems.list({
+	entity: 'deal',
+	filter: [['isActive', '=', false]],
+	select: ['id', 'isActive', 'nextExecutionDate', 'createdCount'],
+	order: { id: 'DESC' },
+	pagination: { limit: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| smartinvoice \| string` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+| `filter` | `JsonValue[]` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`recurringItems.update`
+
+Updates a recurring item template: the item fields, the schedule, and the settings for new items. With isActive, the method pauses and resumes the schedule. Bitrix24 then creates new deals or invoices on the schedule and can email them to clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.recurringItems.update({
+	entity: 'deal',
+	id: 10235,
+	fields: { isActive: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

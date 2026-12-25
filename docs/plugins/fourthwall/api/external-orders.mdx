@@ -1,0 +1,684 @@
+---
+title: "Fourthwall API: External Orders"
+sidebarTitle: "External Orders"
+description: "Fourthwall API reference for External Orders: 6 `fourthwall.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fourthwall API reference](/plugins/fourthwall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`externalOrders.cancel`
+
+Cancel an order from another marketplace and its shipments. This does not refund the buyer: do that on the marketplace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.externalOrders.cancel({
+	externalSource: 'External source',
+	externalOrderId: 'a1b2c3',
+	body: { reason: 'Customer requested cancellation on marketplace', forceCancel: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalSource` | `number \| string` | Yes | — |
+| `externalOrderId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: string,
+  forceCancel: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalOrderId` | `number \| string \| null` | No | — |
+| `externalSource` | `string \| null` | No | — |
+| `fourthwallOrderId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `cancelledFulfillments` | `object[] \| null` | No | — |
+| `skippedFulfillments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cancelledFulfillments full type">
+
+```text
+{
+  fulfillmentId?: number | string | null,
+  previousStatus?: string | null,
+  provider?: string | null,
+  itemCount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="skippedFulfillments full type">
+
+```text
+{
+  fulfillmentId?: number | string | null,
+  status?: string | null,
+  reason?: string | null,
+  itemCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`externalOrders.create`
+
+Have Fourthwall make and ship an order that was paid on another marketplace. You are charged the production and shipping costs. Check them with externalOrders.preview first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.externalOrders.create({
+	body: {
+		externalOrderId: 'ETSY-123456789',
+		externalSource: 'ETSY',
+		items: [{ variantId: 'c2b6d0e3-4f5g-6h7i-8j9k-0l1m2n3o4p5q', quantity: 2 }],
+		shippingAddress: {
+			firstName: 'John',
+			lastName: 'Doe',
+			address1: '123 Main Street',
+			city: 'San Francisco',
+			zip: '94105',
+			country: 'US',
+		},
+		billingAddress: {
+			firstName: 'John',
+			lastName: 'Doe',
+			address1: '123 Main Street',
+			city: 'San Francisco',
+			zip: '94105',
+			country: 'US',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  externalOrderId: number | string,
+  externalSource: string,
+  items: {
+    variantId: number | string,
+    quantity: number,
+    externalLineItemId?: number | string
+  }[],
+  shippingAddress: {
+    firstName: string,
+    lastName: string,
+    address1: string,
+    address2?: string,
+    city: string,
+    state?: string,
+    zip: string,
+    country: string,
+    phone?: string,
+    taxIdentificationNumber?: string
+  },
+  billingAddress: {
+    firstName: string,
+    lastName: string,
+    address1: string,
+    address2?: string,
+    city: string,
+    state?: string,
+    zip: string,
+    country: string,
+    phone?: string,
+    taxIdentificationNumber?: string
+  },
+  customerEmail?: string,
+  metadata?: Record<string, string>,
+  taxOverride?: COLLECT | SKIP,
+  taxOverrideReason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string \| null` | No | — |
+| `externalOrderId` | `number \| string \| null` | No | — |
+| `externalSource` | `string \| null` | No | — |
+| `friendlyId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `costs` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  offerId?: number | string | null,
+  variantId?: number | string | null,
+  quantity?: number | string | null,
+  externalLineItemId?: number | string | null,
+  unitCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  totalCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  itemFulfillmentFee?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  itemShippingCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  itemTotalCreatorCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  taxIdentificationNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="costs full type">
+
+```text
+{
+  fulfillmentFee?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  manufacturingCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  shippingCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  totalCreatorCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`externalOrders.get`
+
+Read an order from another marketplace, by the name of the marketplace and its order ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.externalOrders.get({ externalSource: 'External source', externalOrderId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalSource` | `number \| string` | Yes | — |
+| `externalOrderId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string \| null` | No | — |
+| `externalOrderId` | `number \| string \| null` | No | — |
+| `externalSource` | `string \| null` | No | — |
+| `friendlyId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `costs` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  offerId?: number | string | null,
+  variantId?: number | string | null,
+  quantity?: number | string | null,
+  externalLineItemId?: number | string | null,
+  unitCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  totalCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  itemFulfillmentFee?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  itemShippingCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  itemTotalCreatorCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  taxIdentificationNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="costs full type">
+
+```text
+{
+  fulfillmentFee?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  manufacturingCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  shippingCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  totalCreatorCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`externalOrders.list`
+
+List orders that were paid on another marketplace. The first page is 0. Raise page until it reaches totalPages.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.externalOrders.list({ page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `externalSource` | `string` | No | — |
+| `externalOrderId` | `number \| string` | No | — |
+| `status` | `string[]` | No | — |
+| `createdAfter` | `string` | No | — |
+| `createdBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  orderId?: number | string | null,
+  externalOrderId?: number | string | null,
+  externalSource?: string | null,
+  friendlyId?: number | string | null,
+  status?: string | null,
+  items?: {
+    offerId?: number | string | null,
+    variantId?: number | string | null,
+    quantity?: number | string | null,
+    externalLineItemId?: number | string | null,
+    unitCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    totalCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    itemFulfillmentFee?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    itemShippingCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    itemTotalCreatorCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  shippingAddress?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    phone?: string | null,
+    taxIdentificationNumber?: string | null
+  } | null,
+  costs?: {
+    fulfillmentFee?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    manufacturingCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    shippingCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    totalCreatorCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`externalOrders.preview`
+
+Check that Fourthwall can make and ship an order from another marketplace, and what it will cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.externalOrders.preview({
+	body: {
+		items: [{ variantId: 'c2b6d0e3-4f5g-6h7i-8j9k-0l1m2n3o4p5q', quantity: 2 }],
+		shippingAddress: {
+			firstName: 'John',
+			lastName: 'Doe',
+			address1: '123 Main Street',
+			city: 'San Francisco',
+			zip: '94105',
+			country: 'US',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    variantId: number | string,
+    quantity: string | number
+  }[],
+  shippingAddress: {
+    firstName: string,
+    lastName: string,
+    address1: string,
+    address2?: string,
+    city: string,
+    state?: string,
+    zip: string,
+    country: string,
+    phone?: string,
+    taxIdentificationNumber?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `estimatedCosts` | `object \| null` | No | — |
+| `estimatedDelivery` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  field?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="estimatedCosts full type">
+
+```text
+{
+  fulfillmentFee?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  manufacturingCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  shippingCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  totalCreatorCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="estimatedDelivery full type">
+
+```text
+{
+  minDate?: string | null,
+  maxDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewCancel
+
+`externalOrders.previewCancel`
+
+Check whether an order from another marketplace can still be cancelled, and which shipments that affects.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.externalOrders.previewCancel({ externalSource: 'External source', externalOrderId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalSource` | `number \| string` | Yes | — |
+| `externalOrderId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalOrderId` | `number \| string \| null` | No | — |
+| `externalSource` | `string \| null` | No | — |
+| `fourthwallOrderId` | `number \| string \| null` | No | — |
+| `cancellable` | `boolean \| null` | No | — |
+| `notCancellableReason` | `object \| null` | No | — |
+| `fulfillments` | `object[] \| null` | No | — |
+| `cancellableItemCount` | `number \| string \| null` | No | — |
+| `notCancellableItemCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notCancellableReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fulfillments full type">
+
+```text
+{
+  fulfillmentId?: number | string | null,
+  status?: string | null,
+  cancellable?: boolean | null,
+  cancellableWithForce?: boolean | null,
+  notCancellableReason?: string | null,
+  itemCount?: number | string | null,
+  provider?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
