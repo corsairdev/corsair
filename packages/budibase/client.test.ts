@@ -1319,6 +1319,17 @@ test.each<[string, Id, Args, unknown[]]>([
 			[],
 		],
 	],
+	...[
+		'return "Price $(USD)"',
+		'// $(USD) and $\nreturn $ /* the sum */ ("amount")',
+		'/* $ */ return `$(USD) ${$(`amount`)} $`',
+		'return $("note").replace(/[$/"]$/, "$").replace(/\$(\d)/, \'$1\')',
+	].map((code): [string, Id, Args, unknown[]] => [
+		`a sign that is no call: ${code}`,
+		'tables.renameColumn',
+		{ ...T, column: 'city', new_name: 'town' },
+		[orders, [labelled(code)], [], []],
+	]),
 	[
 		'a column with the same name in another table',
 		'tables.renameColumn',
@@ -1340,6 +1351,14 @@ test.each([
 	'return $.call(null, ["ci", "ty"].join(""))',
 	String.raw`return \u0024("ci" + "ty")`,
 	'const it = "it\'s"; return `it\'s ${$(["ci", "ty"].join(""))}`',
+	'return $ /* c */ ("ci" + "ty")',
+	'return $ // c\n("ci" + "ty")',
+	'const x = $ /* c */; return x("ci" + "ty")',
+	'return $(/* c */ "ci" + "ty")',
+	'return `${ { a: `${$("ci" + "ty")}` }.a }`',
+	'return $`city`.length',
+	'return "a".replace(/\'/g, "") + $("ci" + "ty") + \'b\'',
+	'return [4 / 2, $("ci" + "ty"), 4 / 2][1]',
 ])('keeps a column that a script could name: %s', async (code) => {
 	for (const [id, args] of [
 		['tables.deleteColumns', { ...T, columns: ['city'] }],

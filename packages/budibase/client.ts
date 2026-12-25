@@ -717,15 +717,75 @@ const codeOf = (formula: unknown) =>
 				: { text: Buffer.from(script, 'base64').toString('utf8'), js: true };
 		},
 	);
-/** JavaScript reads a column with $("name"). */
-const READS = /(?<![\w$])\$\(\s*(?:"[^"\\\n]*"|'[^'\\\n]*'|`[^`\\$]*`)\s*\)/g;
-/** What is left of $ then: called with something else, or handed on under another name. */
-const OTHERWISE =
-	/\$\s*[(.`?]|[=(,[:?&|{]\s*\$\s*(?:[;,)\]}\n]|$)|\\u(?:0024|\{0*24\})/;
-/** Whether a script asks for columns by names that do not stand in it. */
+const COMMENT = /\/\*[^]*?(?:\*\/|$)|\/\/[^\n]*/y;
+const TEXT = /"(?:[^"\\\n]|\\[^])*"|'(?:[^'\\\n]|\\[^])*'|`[^`\\$]*`/y;
+const PATTERN = /\/(?:[^\\/[\n]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[a-z]*/y;
+/** A script without its comments and texts: "" stands for a plain text, '' for one with escapes. */
+function bare(code: string) {
+	let out = '';
+	let at = 0;
+	// How many braces are open in each part ${...} of a text.
+	const parts: number[] = [];
+	const take = (what: RegExp) => {
+		what.lastIndex = at;
+		const found = what.exec(code)?.[0];
+		at += found?.length ?? 0;
+		return found;
+	};
+	const template = () => {
+		for (; at < code.length; at += 1) {
+			if (code[at] === '\\') at += 1;
+			else if (code[at] === '`') break;
+			else if (code.startsWith('${', at)) {
+				parts.push(0);
+				out += '(';
+				at += 2;
+				return;
+			}
+		}
+		at += 1;
+	};
+	while (at < code.length) {
+		if (take(COMMENT) !== undefined) {
+			out += ' ';
+			continue;
+		}
+		const text = take(TEXT);
+		if (text !== undefined) {
+			out += text.includes('\\') ? "''" : '""';
+			continue;
+		}
+		// After a value, a slash divides.
+		if (
+			/(?:^|[=(,:[!&|?{};+*%~^<>-]|\breturn)\s*$/.test(out.slice(-20)) &&
+			take(PATTERN) !== undefined
+		) {
+			out += "''";
+			continue;
+		}
+		const sign = code[at]!;
+		at += 1;
+		const last = parts.length - 1;
+		if (sign === '`') template();
+		else if (sign === '}' && parts[last] === 0) {
+			parts.pop();
+			out += ')';
+			template();
+			continue;
+		} else if (last >= 0 && /[{}]/.test(sign))
+			parts[last]! += sign === '{' ? 1 : -1;
+		out += sign;
+	}
+	return out;
+}
+/** JavaScript reads a column with $("name"). Whether a script asks for one by a name that does not stand in it. */
 const unclear = (formula: unknown) =>
 	codeOf(formula).some(
-		({ text, js }) => js && OTHERWISE.test(text.replace(READS, ' ')),
+		({ text, js }) =>
+			js &&
+			/(?<![\w$])\$(?![\w$])|\\/.test(
+				bare(text).replace(/(?<![\w$])\$\s*\(\s*""\s*\)/g, ' '),
+			),
 	);
 /** Whether a formula uses a column, or could. */
 function uses(formula: unknown, column: unknown) {
