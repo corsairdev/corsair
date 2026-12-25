@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import {
 	surveysparrowEndpointSchemas as schemas,
 	surveysparrow,
@@ -12,7 +13,9 @@ type Id = keyof typeof schemas;
 // The fixtures span different operations. Each uses its own schema below.
 type Sample = {
 	id: Id;
+	// Every operation takes its own fields. Its input schema checks them when the test calls it.
 	args: Record<string, unknown>;
+	// Every operation has its own reply, which its output schema checks.
 	response: unknown;
 	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
 	expected?: unknown;
@@ -189,7 +192,7 @@ it('masks webhook secrets and refuses to save the mask', async () => {
 	const mock = intercept();
 	const hook = {
 		id: 1,
-		url: 'https://me:pass@example.com/hook?token=abc',
+		url: 'https://me:pa@ss@example.com/hook?token=abc',
 		headers: [{ key: 'Authorization', value: 'Bearer abc' }],
 		payload: { token: '{answer}' },
 	};
@@ -243,6 +246,23 @@ it('never starts workflows or shares from the quiet operations', async () => {
 	await expect(
 		call('folders.create', { body: { name: 'x', visibility: 'ALL' } }),
 	).rejects.toThrow('Invalid SurveySparrow');
+});
+it('shows only the host of an address, however it is written', async () => {
+	const mock = intercept();
+	for (const url of [
+		'https://example.com\\secret/path',
+		'https://a:b@c@example.com/x',
+		'https://a:b/c@example.com',
+		'https://example.com?k=p@ss',
+	]) {
+		mock.mockResolvedValueOnce(Response.json({ data: [{ id: 1, url }] }));
+		const { data } = (await call('webhooks.list', {})) as {
+			data: { url: string }[];
+		};
+		expect(['https://example.com/***', 'https://a/***', '***']).toContain(
+			data[0]!.url,
+		);
+	}
 });
 it('keeps custom answers whole, whatever their keys are called', async () => {
 	const variables = {
@@ -349,10 +369,40 @@ it('never sends a survey sooner, or to someone else, than asked', async () => {
 		await expect(call('channels.create', { body })).rejects.toThrow(
 			'Invalid SurveySparrow',
 		);
-	await expect(
-		call('channels.update', { id: 1, body: { survey_id: 1, name: 'x' } }),
-	).rejects.toThrow('mode');
+	for (const more of [
+		{ contacts: [{ email: 'a@example.com' }] },
+		{ contact_list_ids: [5] },
+		{ email: { subject: 'x' } },
+	])
+		await expect(
+			call('channels.update', {
+				id: 1,
+				body: { survey_id: 1, link: {}, ...more },
+			}),
+		).rejects.toThrow('mode');
 	const mock = intercept();
+	for (const reply of [
+		{ data: { id: 1, type: 'EMAIL' } },
+		{ data: { id: 1, type: 'SMS' } },
+		{ data: { id: 1 } },
+		{ data: {} },
+	]) {
+		const before = mock.mock.calls.length;
+		mock.mockResolvedValueOnce(Response.json(reply));
+		await expect(
+			call('channels.update', {
+				id: 1,
+				body: { survey_id: 1, name: 'x', link: {} },
+			}),
+		).rejects.toThrow('Nothing was changed');
+		expect(mock.mock.calls.length - before).toBe(1);
+		expect(mock.mock.calls.at(-1)![1]?.method).toBe('GET');
+	}
+	mock
+		.mockResolvedValueOnce(Response.json({ data: { id: 1, type: 'LINK' } }))
+		.mockResolvedValueOnce(Response.json({ data: { id: 1 } }));
+	await call('channels.update', { id: 1, body: { survey_id: 1, name: 'x' } });
+	expect(mock.mock.calls.at(-1)![1]?.method).toBe('PUT');
 	mock.mockResolvedValueOnce(Response.json({ data: { id: 1 } }));
 	mock.mockResolvedValueOnce(Response.json({ data: { id: 1 } }));
 	await call('channels.create', {
@@ -369,6 +419,10 @@ it('reads the expiry of a personal link the way it was meant', () => {
 		}).success;
 	expect(ok({ expires_at: 30, expiry_type: 'relative' })).toBe(true);
 	expect(ok({ expires_at: '2099-01-31', expiry_type: 'absolute' })).toBe(true);
+	expect(ok({ expires_at: '2099-01-31' })).toBe(true);
+	expect(
+		ok({ contacts: [{ email: 'a@example.com', expires_at: '2099-01-31' }] }),
+	).toBe(true);
 	expect(
 		ok({
 			contacts: [{ email: 'a@example.com', expires_at: 30 }],
@@ -531,4 +585,39 @@ it('does not take an error in a success reply for a finished change', async () =
 		mock.mockResolvedValueOnce(Response.json(body));
 		await expect(call(t.id, t.args)).rejects.toThrow();
 	}
+});
+
+it('refuses an ID that could reach another address, whatever way it is written', async () => {
+	const mock = intercept();
+	const before = mock.mock.calls.length;
+	let checked = 0;
+	for (const t of wire)
+		for (const [, name] of routes[t.id].path.matchAll(/\{([\w-]+)\}/g)) {
+			checked++;
+			for (const bad of [
+				'',
+				'.',
+				'..',
+				'%2e%2e',
+				'%252e%252e',
+				'%2E.',
+				'a/b',
+				'../a',
+				'a\\b',
+				'a%2Fb',
+				'a%252Fb',
+				'a%5Cb',
+				'a?b=1',
+				'a#b',
+				' ',
+				'a\tb',
+				'a\nb',
+				' a',
+			])
+				await expect(call(t.id, { ...t.args, [name!]: bad })).rejects.toThrow(
+					'Invalid ',
+				);
+		}
+	expect(checked).toBeGreaterThan(0);
+	expect(mock.mock.calls).toHaveLength(before);
 });

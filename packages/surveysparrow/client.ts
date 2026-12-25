@@ -7,6 +7,7 @@ type Id = keyof typeof routes;
 export async function send(
 	saved: string,
 	id: Id,
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
 	args: Record<string, unknown>,
 ) {
 	const route = routes[id];
@@ -26,6 +27,7 @@ export async function send(
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	if (id === 'channels.update') await checkMode(saved, args);
 	const body = await payload(route, args);
 	// The reply is unknown until the schema of this operation has read it.
 	const run = async (): Promise<unknown> => {
@@ -217,10 +219,16 @@ function hostOf(region: string | undefined) {
 // A saved address can carry a password or a token, and headers often do, so those values are masked.
 function masked(value: string) {
 	// A password, a query value or a part of the path can be a secret, so only the host is shown.
-	const host = /^(https?:\/\/)(?:[^/@]*@)?([^/?#]+)(.*)$/i.exec(value);
-	return host
-		? host[1] + host[2]! + (host[3] || value.includes('@') ? '/***' : '')
-		: '***';
+	try {
+		const { origin, href } = new URL(value);
+		return origin === 'null'
+			? '***'
+			: href === origin + '/'
+				? origin
+				: origin + '/***';
+	} catch {
+		return '***';
+	}
 }
 type Hook = {
 	url?: string;
@@ -275,9 +283,26 @@ async function read(response: Response) {
 	}
 }
 
-// Each operation has checked its own input before it gets here, so the fields are read by name.
+// SurveySparrow takes a missing mode as BLAST, which can send the survey of a recurring channel at once.
+async function checkMode(
+	saved: string,
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
+	args: Record<string, unknown>,
+) {
+	const body = args.body as { mode?: string; survey_id: number };
+	if (body.mode) return;
+	const reply = (await send(saved, 'channels.get', {
+		id: args.id,
+		survey_id: body.survey_id,
+	})) as { data?: { type?: string } } | null;
+	if (reply?.data?.type !== 'LINK' && reply?.data?.type !== 'OFFLINE')
+		throw new Error(
+			'SurveySparrow channels.update: send the mode of the channel. Only a link or offline channel has none. Nothing was changed.',
+		);
+}
 async function payload(
 	route: (typeof routes)[Id],
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
 	args: Record<string, unknown>,
 ) {
 	if ('form' in route) {

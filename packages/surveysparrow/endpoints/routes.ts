@@ -462,7 +462,7 @@ export const routes = {
 		path: '/v3/channels/{id}',
 		query: [],
 		description:
-			"Change a channel, send it to more contacts or change its schedule. For link, SMS, email and offline channels. Send the mode the channel has, because SurveySparrow takes a missing one as BLAST. Send the schedule too if it is recurring. People who have reached the survey limit are left out, unless ignore_throttled_contacts is true. SurveySparrow doesn't say what happens to fields you leave out, so read the channel first and check it afterwards.",
+			"Change a channel, send it to more contacts or change its schedule. For link, SMS, email and offline channels. Send the mode the channel has, because SurveySparrow takes a missing one as BLAST. Only a link or offline channel goes without. Send the schedule too if it is recurring. People who have reached the survey limit are left out, unless ignore_throttled_contacts is true. SurveySparrow doesn't say what happens to fields you leave out, so read the channel first and check it afterwards.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -498,7 +498,7 @@ export const routes = {
 		path: '/v3/channels/create_unique_links',
 		query: [],
 		description:
-			'Make a personal survey link for each contact. Nothing is sent. New people are added as contacts. For links that expire, send expiry_type: relative with a number of days in expires_at, or absolute with a date.',
+			'Make a personal survey link for each contact. Nothing is sent. New people are added as contacts. For links that expire, send a date in expires_at, or a number of days with expiry_type relative.',
 		riskLevel: 'write',
 		empty: false,
 	},

@@ -3,11 +3,19 @@ import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
 const identifier = z.union([z.string().min(1), z.number()]);
-const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
-);
+// An ID is a part of the address, so only the form the vendor uses gets through. It is encoded once, and never decoded.
+const segment = identifier.refine((value) => /^\d+$/.test(String(value)));
+// Keys the customer chose, such as an email or a code. They may hold a space, but nothing that has a meaning in an address.
+const ownKey = identifier.refine((value) => {
+	const key = String(value);
+	return (
+		key === key.trim() &&
+		key !== '.' &&
+		key !== '..' &&
+		!/[/\\%?#\x00-\x1f\x7f]/.test(key) &&
+		!/[^\S ]/.test(key)
+	);
+});
 // Variables, custom fields and logic rules hold whatever the account set up, so they are read as JSON.
 const custom = z.record(z.string(), z.json());
 const local = z.iso.datetime({ offset: true, local: true });
@@ -36,17 +44,35 @@ type Share = {
 		referenceId?: string | number;
 	}[];
 	contact_list_ids?: number[];
-	link?: object;
+	reminders?: object[];
+	email?: object;
+	sms?: object;
+	send_after_date?: string;
+	send_after_days?: number;
 };
 function shareProblem(v: Share, create: boolean) {
 	if (create && v.type !== 'EMAIL' && v.type !== 'SMS')
 		return v.schedule || v.relative_schedule
 			? 'Only an email or SMS channel has a schedule.'
 			: undefined;
-	if (!v.mode && (create || !v.link))
-		return create
-			? 'Send mode. BLAST sends the survey now, or at send_after_date.'
-			: 'Send the mode of the channel, or link for a link channel. Without a mode SurveySparrow assumes BLAST.';
+	if (!v.mode && create)
+		return 'Send mode. BLAST sends the survey now, or at send_after_date.';
+	// Without a mode SurveySparrow assumes BLAST. Only a link or offline channel has none, which the client checks before the change.
+	if (
+		!v.mode &&
+		[
+			v.contacts,
+			v.contact_list_ids,
+			v.schedule,
+			v.relative_schedule,
+			v.reminders,
+			v.email,
+			v.sms,
+			v.send_after_date,
+			v.send_after_days,
+		].some((x) => x !== undefined)
+	)
+		return 'Send the mode of the channel.';
 	if ((v.mode === 'RECURRING') !== Boolean(v.schedule))
 		return 'schedule and the mode RECURRING go together.';
 	if ((v.mode === 'RELATIVE_RECURRING') !== Boolean(v.relative_schedule))
@@ -71,11 +97,7 @@ function expiryOk(v: Expiry) {
 		(x) =>
 			x.expires_at === undefined ||
 			typeof x.expires_at ===
-				(v.expiry_type === 'relative'
-					? 'number'
-					: v.expiry_type === 'absolute'
-						? 'string'
-						: 'never'),
+				(v.expiry_type === 'relative' ? 'number' : 'string'),
 	);
 }
 type Scaled = {
@@ -2333,7 +2355,7 @@ export const surveysparrowEndpointInputSchemas = {
 			.min(1),
 	}),
 	'contacts.getBatch': z.strictObject({
-		token: segment.describe('Token to get the batch contact creation status'),
+		token: ownKey.describe('Token to get the batch contact creation status'),
 	}),
 	'contacts.update': z.strictObject({
 		id: segment.describe('ID of the contact to be updated'),
@@ -3124,7 +3146,7 @@ export const surveysparrowEndpointInputSchemas = {
 			})
 			.refine(expiryOk, {
 				message:
-					'Send expiry_type with expires_at: relative takes a number of days, absolute a date.',
+					'expires_at is a date, or a number of days with expiry_type relative.',
 				path: ['expires_at'],
 			}),
 	}),
@@ -3435,7 +3457,7 @@ export const surveysparrowEndpointInputSchemas = {
 		}),
 	}),
 	'responses.getBatch': z.strictObject({
-		token: segment.describe('The unique identifier of the job'),
+		token: ownKey.describe('The unique identifier of the job'),
 	}),
 	'responses.start': z.strictObject({
 		body: z.strictObject({
@@ -3711,7 +3733,7 @@ export const surveysparrowEndpointInputSchemas = {
 			.min(1),
 	}),
 	'tickets.getBatch': z.strictObject({
-		token: segment.describe('Token to get the batch ticket creation status'),
+		token: ownKey.describe('Token to get the batch ticket creation status'),
 	}),
 	'tickets.update': z.strictObject({
 		id: segment.describe('Ticket ID'),
