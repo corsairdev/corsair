@@ -1,0 +1,143 @@
+---
+title: "Dittofeed plugin"
+sidebarTitle: "Overview"
+description: "Run customer messaging on your own Dittofeed server: users and events, segments, journeys, templates and broadcasts."
+---
+
+Use **Dittofeed** through Corsair: one client, typed API calls.
+
+In Dittofeed, open Settings, then Admin API Keys, and create a key. Copy it right away, as it is shown once. The id of the workspace is on the same page. Enter the address of your server, such as https://dittofeed.example.org. Corsair has to be able to reach it over HTTPS.
+
+Works with your own Dittofeed server, tested with version 0.23. A key belongs to one workspace. The events operations send with a write key of the workspace, which the plugin finds by itself. Saving a name that exists would change that record in Dittofeed, so the create operations refuse it. Manual segments need a server that runs with USE_GLOBAL_COMPUTED_PROPERTIES=true, or Dittofeed 0.23 cannot finish changes to them. Segments and journeys follow new events within a minute or so. Keep keys for webhooks in the settings of Dittofeed and not in templates. Dittofeed has no webhooks about its own events, so this plugin has no triggers.
+
+[Dittofeed API reference](https://docs.dittofeed.com/api-reference)
+
+**What you get:**
+
+- 70 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/dittofeed better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/dittofeed better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/dittofeed better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/dittofeed better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { dittofeed } from '@corsair-dev/dittofeed';
+
+export const corsair = createCorsair({
+	plugins: [
+		dittofeed({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Dittofeed credentials for the selected tenant and account. Supply `api_key`, `base_url`, `workspace_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+dittofeed({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'dittofeed',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find users in a segment**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dittofeed.api.users.list({
+	segmentFilter: ['61e6e482-5c32-4e16-a850-dbef5b5a541d'],
+	limit: 20,
+});
+```
+
+
+**Add a user property**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dittofeed.api.userProperties.create({
+	name: 'plan',
+	definition: { type: 'Trait', path: 'plan' },
+});
+```
+
+
+See the full list on the [API](/plugins/dittofeed/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/dittofeed/api">
+    Every `dittofeed.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

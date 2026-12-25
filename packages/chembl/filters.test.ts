@@ -100,6 +100,8 @@ it('refuses a page that is not a picture', async () => {
 		'',
 		'<html>Down for maintenance</html>',
 		'<html><svg></svg></html>',
+		'<!DOCTYPE html><html><svg></svg></html>',
+		'<!-- <svg> --><html></html>',
 	]) {
 		reply(page);
 		await expect(
@@ -108,10 +110,25 @@ it('refuses a page that is not a picture', async () => {
 	}
 });
 
-it('keeps a picture that starts with a long comment', async () => {
-	reply(`<?xml version='1.0'?><!-- ${'x'.repeat(2000)} --><svg></svg>`);
+it.each([
+	`<?xml version='1.0'?><!-- ${'x'.repeat(2000)} --><svg></svg>`,
+	'<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "svg11.dtd">\n<svg></svg>',
+	'<!DOCTYPE svg [<!-- ]> --><!ENTITY a "]>">]><svg></svg>',
+])('keeps a picture whatever stands before it: %.40s', async (page) => {
+	reply(page);
 	const picture = await molecules.getImage({ molecule_id: 'CHEMBL25' });
-	expect(JSON.stringify(picture)).toContain('svg');
+	expect(picture).toMatchObject({ contentType: 'image/svg+xml' });
+});
+
+it('tells a picture from a page behind 100,000 comments at once', async () => {
+	const comments = '<!-- x -->'.repeat(100_000);
+	const read = () => molecules.getImage({ molecule_id: 'CHEMBL25' });
+	const start = performance.now();
+	reply(`${comments}<html></html>`);
+	await expect(read()).rejects.toThrow('did not send a picture');
+	reply(`${comments}<svg></svg>`);
+	expect(await read()).toMatchObject({ contentType: 'image/svg+xml' });
+	expect(performance.now() - start).toBeLessThan(2000);
 });
 
 it('finds what is filed under any salt of a drug', async () => {
