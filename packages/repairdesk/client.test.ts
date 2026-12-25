@@ -241,6 +241,92 @@ describe('tickets.update', () => {
 			true,
 		);
 	});
+	test('takes the conditions of a read, as records or as names with a result', async () => {
+		const checks = [
+			{ name: 'Power Button', result: 1 },
+			{ name: 'Volume Button', result: 0 },
+		];
+		const read = async (list: (string | (typeof checks)[number])[]) => {
+			reply({
+				success: true,
+				statusCode: 200,
+				data: {
+					summary: { id: 2327 },
+					devices: [
+						{
+							id: '3932',
+							device: { id: '1', name: 'Phone' },
+							status: { name: 'In Progress' },
+							PreConditions: list,
+							PostConditions: list,
+							suplied: list,
+							parts: [],
+						},
+					],
+				},
+			});
+			const { data } = await api.tickets.getDetails({ ticket_id: '2327' });
+			const line = data!.devices![0]!;
+			expect(line).toMatchObject({ PreConditions: list, suplied: list });
+			return line;
+		};
+		// What the texts of both operations say: a name needs the result that the person gives.
+		const whole = (list: Awaited<ReturnType<typeof read>>['suplied']) =>
+			list!.map((item) =>
+				typeof item === 'object'
+					? { name: String(item!.name), result: Number(item!.result) }
+					: { name: String(item), result: 1 },
+			);
+		for (const [list, results] of [
+			[checks, [1, 0]],
+			[checks.map(({ name }) => name), [1, 1]],
+		] as const) {
+			const line = await read([...list]);
+			ticket();
+			reply({ success: true, statusCode: 200, data: {} });
+			await api.tickets.update({
+				summary: { id: 2327 },
+				devices: [
+					{
+						id: line.id!,
+						name: 'Repair',
+						device: line.device!.id!,
+						price: '200.50',
+						status: String(line.status!.name),
+						PreConditions: whole(line.PreConditions),
+						PostConditions: whole(line.PostConditions),
+						supplied: whole(line.suplied),
+						Parts: [],
+					},
+				],
+			});
+			const items = checks.map(({ name }, n) => ({ name, result: results[n] }));
+			expect(
+				JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).devices[0],
+			).toMatchObject({
+				device: '1',
+				status: 'In Progress',
+				PreConditions: items,
+				PostConditions: items,
+				supplied: items,
+			});
+		}
+		// A bare name is refused before anything is sent.
+		mock.mockClear();
+		await expect(
+			api.tickets.update({
+				summary: { id: 2327 },
+				devices: [{ ...line, PreConditions: ['Power Button'], Parts: [] }],
+			} as never),
+		).rejects.toThrow('PreConditions.0');
+		await expect(
+			api.tickets.update({
+				summary: { id: 2327 },
+				devices: [{ ...line, supplied: [{ name: 'Charger' }], Parts: [] }],
+			} as never),
+		).rejects.toThrow('supplied.0.result');
+		expect(mock).not.toHaveBeenCalled();
+	});
 	test('adds a new line with id 0', async () => {
 		ticket();
 		reply({ success: true, statusCode: 200, data: {} });
@@ -271,6 +357,22 @@ test('takes the custom fields of any store, and the numbers of the vendor', asyn
 	reply({ success: true, statusCode: 200, data: {} });
 	await api.products.create({ name: 'Cable', price: 19.99, cost_price: 7.5 });
 	expect(mock).toHaveBeenCalledTimes(3);
+});
+
+test('changes a trade-in with prices in cents', async () => {
+	for (const prices of [
+		{ retail_price: 199.99, cost_price: 80.5 },
+		// As a read gives them.
+		{ retail_price: '199.99', cost_price: '80.50' },
+	]) {
+		mock.mockClear();
+		reply({ success: true, statusCode: 200, data: {} });
+		await api.tradeIns.update({ id: '12', ...prices });
+		expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual(prices);
+	}
+	await expect(
+		api.tradeIns.update({ id: '12', retail_price: 'a lot' }),
+	).rejects.toThrow('retail_price');
 });
 
 test('refuses money calls without what they need', async () => {

@@ -1695,7 +1695,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Save a ticket with its lines and totals. RepairDesk does not say what happens to values left out, so read tickets.getDetails first and send everything back. There it is device.id for device, suplied for supplied, additional_notes, PreConditions and PostConditions under the same names, and crossId for the id of a part. Give each line its id, or 0 to add a line, and each part its id, or null to add a part. An id that is not on the ticket is refused, because RepairDesk would add the line or part a second time, on the bill too. A changed status can send the customer a message. The store can have texts and emails set up that go to the customer by themselves.',
+			'Save a ticket with its lines and totals. RepairDesk does not say what happens to values left out, so read tickets.getDetails first and send everything back. Some values have another form here: device is device.id of the reply, status is status.name, the id of a part is its crossId, and supplied is suplied. PreConditions, PostConditions and supplied take a name and a result for each item. When the reply gives only names, ask the person for the results, do not guess them. Give each line its id, or 0 to add a line, and each part its id, or null to add a part. An id that is not on the ticket is refused, because RepairDesk would add the line or part a second time, on the bill too. A changed status can send the customer a message. The store can have texts and emails set up that go to the customer by themselves.',
 	},
 	'tickets.create': {
 		method: 'POST',
@@ -1710,7 +1710,7 @@ export const routes = {
 		path: '/v1/tickets/{ticket_id}',
 		riskLevel: 'read',
 		description:
-			'Get one ticket with everything tickets.update takes: lines with their parts, supplied items, conditions, notes and services. crossId of a part is the id to give in Parts.',
+			'Get one ticket with its lines, parts, supplied items, conditions, notes and services. Read it before tickets.update, which takes some of these values in another form and says which.',
 	},
 	'tickets.listTags': {
 		method: 'GET',

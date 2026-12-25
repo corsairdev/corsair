@@ -4712,8 +4712,8 @@ export const repairdeskEndpointInputSchemas = {
 			cond: z.string().optional(),
 			sku: z.string().optional(),
 			admin_notes: z.string().optional(),
-			retail_price: z.number().int().optional(),
-			cost_price: z.number().int().optional(),
+			retail_price: amount.optional(),
+			cost_price: amount.optional(),
 			tax_inclusive: z.number().int().optional(),
 			status: z.string().optional(),
 			description: z.string().optional(),
@@ -4888,7 +4888,7 @@ export const repairdeskEndpointInputSchemas = {
 					.string()
 					.optional()
 					.describe(
-						'The status of the line. A changed one can send the customer a message.',
+						'The status of the line, by its name: status.name in tickets.getDetails. A changed one can send the customer a message.',
 					),
 				due_on: unix
 					.optional()
@@ -4897,31 +4897,22 @@ export const repairdeskEndpointInputSchemas = {
 				repair_prod_id: id.optional(),
 				additional_notes: z.string().optional(),
 				PreConditions: z
-					.array(
-						z.strictObject({
-							name: z.string().optional(),
-							result: z.number().int().optional(),
-						}),
-					)
-					.optional(),
-				PostConditions: z
-					.array(
-						z.strictObject({
-							name: z.string().optional(),
-							result: z.number().int().optional(),
-						}),
-					)
-					.optional(),
-				supplied: z
-					.array(
-						z.strictObject({
-							name: z.string().optional(),
-							result: z.string().optional(),
-						}),
-					)
+					.array(z.strictObject({ name: z.string(), result: amount }))
 					.optional()
 					.describe(
-						'What the customer handed in: suplied in tickets.getDetails.',
+						'The checks before the repair, each with its name and result, such as 1. PreConditions in tickets.getDetails can hold only the names.',
+					),
+				PostConditions: z
+					.array(z.strictObject({ name: z.string(), result: amount }))
+					.optional()
+					.describe(
+						'The checks after the repair, each with its name and result, such as 1. PostConditions in tickets.getDetails can hold only the names.',
+					),
+				supplied: z
+					.array(z.strictObject({ name: z.string(), result: amount }))
+					.optional()
+					.describe(
+						'What the customer handed in, each with its name and result: suplied in tickets.getDetails, which can hold only the names.',
 					),
 				repairProdItems: z
 					.array(
@@ -6616,7 +6607,17 @@ export const repairdeskEndpointOutputSchemas = {
 						task_type: z
 							.looseObject({ id: text.nullish(), name: text.nullish() })
 							.nullish(),
-						suplied: z.array(text).nullish(),
+						suplied: z
+							.array(
+								z.union([
+									text,
+									z.looseObject({
+										name: open.nullish(),
+										result: open.nullish(),
+									}),
+								]),
+							)
+							.nullish(),
 						name: text.nullish(),
 						manufacturer_id: text.nullish(),
 						is_labor_category: count.nullish(),
@@ -6625,8 +6626,28 @@ export const repairdeskEndpointOutputSchemas = {
 						name_with_device_and_manufacturer: text.nullish(),
 						manufacturer_name: text.nullish(),
 						device_name: text.nullish(),
-						PreConditions: z.array(text).nullish(),
-						PostConditions: z.array(text).nullish(),
+						PreConditions: z
+							.array(
+								z.union([
+									text,
+									z.looseObject({
+										name: open.nullish(),
+										result: open.nullish(),
+									}),
+								]),
+							)
+							.nullish(),
+						PostConditions: z
+							.array(
+								z.union([
+									text,
+									z.looseObject({
+										name: open.nullish(),
+										result: open.nullish(),
+									}),
+								]),
+							)
+							.nullish(),
 						custom_fields: z
 							.array(
 								z.looseObject({

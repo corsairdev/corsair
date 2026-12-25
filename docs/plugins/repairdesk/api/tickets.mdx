@@ -534,7 +534,7 @@ await corsair.repairdesk.api.tickets.get({ ticket_id: 25 });
 
 `tickets.getDetails`
 
-Get one ticket with everything tickets.update takes: lines with their parts, supplied items, conditions, notes and services. crossId of a part is the id to give in Parts.
+Get one ticket with its lines, parts, supplied items, conditions, notes and services. Read it before tickets.update, which takes some of these values in another form and says which.
 
 **Risk:** `read`
 
@@ -699,7 +699,10 @@ await corsair.repairdesk.api.tickets.getDetails({ ticket_id: 'abc123' });
       id?: string | number | null,
       name?: string | number | null
     } | null,
-    suplied?: (string | number)[] | null,
+    suplied?: (string | number | {
+      name?: JsonValue | null,
+      result?: JsonValue | null
+    })[] | null,
     name?: string | number | null,
     manufacturer_id?: string | number | null,
     is_labor_category?: number | string | null,
@@ -708,8 +711,14 @@ await corsair.repairdesk.api.tickets.getDetails({ ticket_id: 'abc123' });
     name_with_device_and_manufacturer?: string | number | null,
     manufacturer_name?: string | number | null,
     device_name?: string | number | null,
-    PreConditions?: (string | number)[] | null,
-    PostConditions?: (string | number)[] | null,
+    PreConditions?: (string | number | {
+      name?: JsonValue | null,
+      result?: JsonValue | null
+    })[] | null,
+    PostConditions?: (string | number | {
+      name?: JsonValue | null,
+      result?: JsonValue | null
+    })[] | null,
     custom_fields?: {
       name?: string | number | null,
       label?: string | number | null,
@@ -1765,7 +1774,7 @@ await corsair.repairdesk.api.tickets.stopTimer({ ticket_id: 25, item_id: 25 });
 
 `tickets.update`
 
-Save a ticket with its lines and totals. RepairDesk does not say what happens to values left out, so read tickets.getDetails first and send everything back. There it is device.id for device, suplied for supplied, additional_notes, PreConditions and PostConditions under the same names, and crossId for the id of a part. Give each line its id, or 0 to add a line, and each part its id, or null to add a part. An id that is not on the ticket is refused, because RepairDesk would add the line or part a second time, on the bill too. A changed status can send the customer a message. The store can have texts and emails set up that go to the customer by themselves.
+Save a ticket with its lines and totals. RepairDesk does not say what happens to values left out, so read tickets.getDetails first and send everything back. Some values have another form here: device is device.id of the reply, status is status.name, the id of a part is its crossId, and supplied is suplied. PreConditions, PostConditions and supplied take a name and a result for each item. When the reply gives only names, ask the person for the results, do not guess them. Give each line its id, or 0 to add a line, and each part its id, or null to add a part. An id that is not on the ticket is refused, because RepairDesk would add the line or part a second time, on the bill too. A changed status can send the customer a message. The store can have texts and emails set up that go to the customer by themselves.
 
 **Risk:** `destructive`
 
@@ -1826,16 +1835,16 @@ await corsair.repairdesk.api.tickets.update({
   repair_prod_id?: string | number,
   additional_notes?: string,
   PreConditions?: {
-    name?: string,
-    result?: number
+    name: string,
+    result: number | string
   }[],
   PostConditions?: {
-    name?: string,
-    result?: number
+    name: string,
+    result: number | string
   }[],
   supplied?: {
-    name?: string,
-    result?: string
+    name: string,
+    result: number | string
   }[],
   repairProdItems?: {
     id?: string | number,
