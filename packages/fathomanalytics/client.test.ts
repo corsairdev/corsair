@@ -92,7 +92,112 @@ test('changes only what is given', async () => {
 	expect(asked().body).toEqual({ multi_domain: false });
 });
 
+test('reports sharing only as the answer has it', async () => {
+	const ask = (sharing: 'none' | 'public') =>
+		app().sites.setSharing({ site_id: 'CDBUGS', sharing });
+	mock.mockImplementation(async () => json({ ...site, sharing: 'public' }));
+	await expect(ask('public')).resolves.toMatchObject({ sharing: 'public' });
+	await expect(ask('none')).rejects.toThrow(
+		'that sharing is none now, but public. Check the outcome',
+	);
+	mock.mockImplementation(async () => json({ id: 'CDBUGS' }));
+	await expect(ask('none')).rejects.toThrow(
+		'that sharing is none now. Check the outcome',
+	);
+});
+
 test.each([
+	['sites.delete', () => app().sites.delete({ site_id: 'A' }), 'deleted'],
+	[
+		'milestones.delete',
+		() => app().milestones.delete({ site_id: 'A', milestone_id: 'b' }),
+		'deleted',
+	],
+	[
+		'events.resetCurrency',
+		() => app().events.resetCurrency({ site_id: 'A', name: 'Buy' }),
+		'deleted',
+	],
+	[
+		'events.setCurrency',
+		() =>
+			app().events.setCurrency({ site_id: 'A', name: 'Buy', currency: 'euro' }),
+		'updated',
+	],
+] as const)(
+	'%s is done only when the answer says so',
+	async (_, ask, field) => {
+		mock.mockImplementation(async () => json({ id: 'A', [field]: false }));
+		await expect(ask()).rejects.toThrow(
+			'does not say that it is done. Check the outcome',
+		);
+		mock.mockImplementation(async () => json({ id: 'A', [field]: true }));
+		await expect(ask()).resolves.toMatchObject({ [field]: true });
+	},
+);
+
+test('asks for details only when they are wanted', async () => {
+	mock.mockImplementation(async () => json({ total: 3 }));
+	await app().reports.currentVisitors({ site_id: 'A', detailed: false });
+	expect(asked().query).toEqual({ site_id: 'A' });
+	mock.mockClear();
+	await app().reports.currentVisitors({ site_id: 'A', detailed: true });
+	expect(asked().query).toEqual({ site_id: 'A', detailed: 'true' });
+});
+
+const report = (more: object) => () =>
+	app().reports.traffic({ site_id: 'A', aggregates: ['visits'], ...more });
+test('takes an hourly report of a week, sorted by time', async () => {
+	mock.mockResolvedValue(json([]));
+	await report({
+		date_grouping: 'hour',
+		date_from: '2026-11-01 00:00:00',
+		date_to: '2026-11-08 00:00:00',
+		sort_by: 'timestamp:asc',
+	})();
+	expect(asked().query).toMatchObject({
+		date_grouping: 'hour',
+		sort_by: 'timestamp:asc',
+	});
+});
+
+test.each([
+	['a day that does not exist', report({ date_from: '2026-02-31 00:00:00' })],
+	['a time that does not exist', report({ date_to: '2026-02-01 25:61:00' })],
+	[
+		'an end before the start',
+		report({
+			date_from: '2026-02-02 00:00:00',
+			date_to: '2026-02-01 00:00:00',
+		}),
+	],
+	['hours without a start', report({ date_grouping: 'hour' })],
+	[
+		'hours over more than a week',
+		report({
+			date_grouping: 'hour',
+			date_from: '2026-11-01 00:00:00',
+			date_to: '2026-11-08 00:00:01',
+		}),
+	],
+	[
+		'hours from long ago until now',
+		report({ date_grouping: 'hour', date_from: '2024-11-01 00:00:00' }),
+	],
+	[
+		'a sort by a field that is not in the report',
+		report({ sort_by: 'conversions:desc' }),
+	],
+	['a sort by time without periods', report({ sort_by: 'timestamp:asc' })],
+	[
+		'a milestone on a day that does not exist',
+		() =>
+			app().milestones.create({
+				site_id: 'A',
+				name: 'Launch',
+				milestone_date: '2026-02-31',
+			}),
+	],
 	['nothing to change', () => app().sites.update({ site_id: 'A' })],
 	[
 		'several domains without a choice',
@@ -148,6 +253,11 @@ test.each([
 		'does not have the permission',
 	],
 	[403, { error: 'Buy more sites at long-token' }, 'number of sites'],
+	[
+		400,
+		{ error: 'Something else' },
+		'locked for an unpaid invoice or for going over its plan',
+	],
 	[400, { errors: { name: ['The name field is required.'] } }, 'Check name.'],
 	[
 		429,

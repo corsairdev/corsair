@@ -21,7 +21,9 @@ function problem(status: number, body: unknown): Problem {
 						? 'the API token does not have the permission for this'
 						: Object(error).code === 'api_concurrency_limit_reached'
 							? 'too many requests at the same time, wait for some to finish'
-							: undefined,
+							: status === 400 && !Object.keys(Object(errors)).length
+								? 'the request was not accepted. Fathom also says this when the subscription has ended, when the account is locked for an unpaid invoice or for going over its plan, and for an hourly report over more than 7 days'
+								: undefined,
 		fields: Object.keys(Object(errors)),
 	};
 }
@@ -35,7 +37,35 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	};
 	const call = (values: Loose, query?: Target['query']) =>
 		run(id, routes[id], { ...target, query }, values, problem);
+	// The reply has passed no schema yet.
+	const unsure = (text: string): never => {
+		throw new Error(
+			`Fathom Analytics ${id}: ${text} Check the outcome before retrying.`,
+		);
+	};
 	switch (id) {
+		case 'sites.setSharing': {
+			const reply = await call(args);
+			const { sharing } = Object(reply);
+			if (sharing !== args.sharing)
+				unsure(
+					`the answer does not say that sharing is ${args.sharing} now${['none', 'private', 'public'].includes(sharing) ? `, but ${sharing}` : ''}.`,
+				);
+			return reply;
+		}
+		case 'sites.delete':
+		case 'milestones.delete':
+		case 'events.resetCurrency':
+		case 'events.setCurrency': {
+			const reply = await call(args);
+			const { deleted, updated } = Object(reply);
+			if ((id === 'events.setCurrency' ? updated : deleted) !== true)
+				unsure('the answer does not say that it is done.');
+			return reply;
+		}
+		case 'reports.currentVisitors':
+			// Only true is documented, and a server can read the text "false" as yes.
+			return call({ ...args, detailed: args.detailed || undefined });
 		case 'sites.create':
 			return call({ ...args, sharing: 'none' });
 		case 'reports.traffic':

@@ -4,7 +4,8 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|[\\/%?#;\s\u0000-\u001f\u007f]|\[set\]/i.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -13,6 +14,51 @@ const id = z.union([z.string().min(1), z.number()]);
 const text = z.union([z.string(), z.number()]);
 const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
+const utc = (value: string) => Date.parse(`${value.replace(' ', 'T')}Z`);
+/** A date and time that is on the calendar. */
+const moment = z
+	.string()
+	.regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
+	.refine((value) => {
+		const time = utc(value);
+		return (
+			!Number.isNaN(time) &&
+			new Date(time).toISOString().slice(0, 19).replace('T', ' ') === value
+		);
+	}, 'Not a date and time that exists');
+type Report = {
+	aggregates: string[];
+	field_grouping?: string[];
+	date_grouping?: string;
+	sort_by?: string;
+	date_from?: string;
+	date_to?: string;
+};
+const ordered = ({ date_from, date_to }: Report) =>
+	!date_from || !date_to || utc(date_from) < utc(date_to);
+const DAY = 24 * 60 * 60 * 1000;
+const hourly = ({ date_grouping, date_from, date_to }: Report) => {
+	if (date_grouping !== 'hour') return true;
+	if (!date_from) return false;
+	// Now is given a day more, as the timezone of the site is not known here.
+	return date_to
+		? utc(date_to) - utc(date_from) <= 7 * DAY
+		: Date.now() - utc(date_from) <= 8 * DAY;
+};
+const sorted = ({
+	sort_by,
+	aggregates,
+	field_grouping,
+	date_grouping,
+}: Report) => {
+	const field = sort_by?.split(':')[0];
+	return (
+		!field ||
+		aggregates.includes(field) ||
+		!!field_grouping?.includes(field) ||
+		(field === 'timestamp' && !!date_grouping)
+	);
+};
 
 const siteReply = z.looseObject({
 	id: id.nullish(),
@@ -57,7 +103,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'The id of the first item of a page, for the page before it. Not together with starting_after.',
+					'The id of the first item of a page, for the page before it, which comes in reverse order. Not together with starting_after.',
 				),
 		})
 		.refine(
@@ -150,7 +196,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.max(255)
 				.optional()
 				.describe(
-					'Password for the dashboard. private needs it, and it replaces the one before.',
+					'Password for the dashboard. private needs it, and it replaces the one before. Fathom does not say whether it stays stored after none or public.',
 				),
 		})
 		.refine(
@@ -177,7 +223,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'The name of the first item of a page, for the page before it. Not together with starting_after.',
+					'The name of the first item of a page, for the page before it, which comes in reverse order. Not together with starting_after.',
 				),
 		})
 		.refine(
@@ -235,7 +281,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'The id of the first item of a page, for the page before it. Not together with starting_after.',
+					'The id of the first item of a page, for the page before it, which comes in reverse order. Not together with starting_after.',
 				),
 		})
 		.refine(
@@ -247,10 +293,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 			'Id of the site, from sites.list. It is the one in your tracking code.',
 		),
 		name: z.string().min(1).max(30).describe('Name of the milestone.'),
-		milestone_date: z
-			.string()
-			.regex(/^\d{4}-\d{2}-\d{2}$/)
-			.describe('The day, such as 2024-01-15.'),
+		milestone_date: z.iso.date().describe('The day, such as 2024-01-15.'),
 	}),
 	'milestones.get': z.strictObject({
 		site_id: segment.describe(
@@ -268,10 +311,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 			'Id of the milestone, from milestones.list.',
 		),
 		name: z.string().min(1).max(30).describe('Name of the milestone.'),
-		milestone_date: z
-			.string()
-			.regex(/^\d{4}-\d{2}-\d{2}$/)
-			.describe('The day, such as 2024-01-15.'),
+		milestone_date: z.iso.date().describe('The day, such as 2024-01-15.'),
 	}),
 	'milestones.delete': z.strictObject({
 		site_id: segment.describe(
@@ -332,7 +372,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.enum(['hour', 'day', 'month', 'year'])
 				.optional()
 				.describe(
-					'One row for each of these periods. hour works for up to 7 days.',
+					'One row for each of these periods. hour needs date_from and works for up to 7 days.',
 				),
 			sort_by: z
 				.string()
@@ -341,19 +381,15 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.describe(
 					'A field of the report and a direction, such as pageviews:desc. With date_grouping also timestamp:asc.',
 				),
-			date_from: z
-				.string()
-				.regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
+			date_from: moment
 				.optional()
 				.describe(
-					'Start, as 2022-04-01 15:31:00, in the timezone of the site.',
+					'Start. Without it, from the first visit on record. Such as 2026-04-01 15:31:00, in the timezone of the site.',
 				),
-			date_to: z
-				.string()
-				.regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
+			date_to: moment
 				.optional()
 				.describe(
-					'End, now without it, as 2022-04-01 15:31:00, in the timezone of the site.',
+					'End, now without it. Such as 2026-04-01 15:31:00, in the timezone of the site.',
 				),
 			limit: z
 				.number()
@@ -362,7 +398,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.max(1000)
 				.optional()
 				.describe(
-					'How many rows. With field_grouping it is 500 without it. There are no further pages, so narrow the dates or filters when a report is full.',
+					'How many rows. With field_grouping it is 500 without it, and without field_grouping there is no limit. There are no further pages, so narrow the dates or filters when a report is full.',
 				),
 			filters: z
 				.array(
@@ -415,6 +451,12 @@ export const fathomanalyticsEndpointInputSchemas = {
 						) || /^is( not)?$/.test(f.operator),
 				) ?? true,
 			'This property only takes is and is not',
+		)
+		.refine(ordered, 'date_from has to be before date_to')
+		.refine(hourly, 'hour needs date_from and at most 7 days')
+		.refine(
+			sorted,
+			'sort_by takes a field in aggregates or field_grouping, or timestamp with date_grouping',
 		),
 	'reports.events': z
 		.strictObject({
@@ -463,7 +505,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.enum(['hour', 'day', 'month', 'year'])
 				.optional()
 				.describe(
-					'One row for each of these periods. hour works for up to 7 days.',
+					'One row for each of these periods. hour needs date_from and works for up to 7 days.',
 				),
 			sort_by: z
 				.string()
@@ -472,19 +514,15 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.describe(
 					'A field of the report and a direction, such as conversions:desc. With date_grouping also timestamp:asc.',
 				),
-			date_from: z
-				.string()
-				.regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
+			date_from: moment
 				.optional()
 				.describe(
-					'Start, as 2022-04-01 15:31:00, in the timezone of the site.',
+					'Start. Without it, from the first visit on record. Such as 2026-04-01 15:31:00, in the timezone of the site.',
 				),
-			date_to: z
-				.string()
-				.regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
+			date_to: moment
 				.optional()
 				.describe(
-					'End, now without it, as 2022-04-01 15:31:00, in the timezone of the site.',
+					'End, now without it. Such as 2026-04-01 15:31:00, in the timezone of the site.',
 				),
 			limit: z
 				.number()
@@ -493,7 +531,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.max(1000)
 				.optional()
 				.describe(
-					'How many rows. With field_grouping it is 500 without it. There are no further pages, so narrow the dates or filters when a report is full.',
+					'How many rows. With field_grouping it is 500 without it, and without field_grouping there is no limit. There are no further pages, so narrow the dates or filters when a report is full.',
 				),
 			filters: z
 				.array(
@@ -546,6 +584,12 @@ export const fathomanalyticsEndpointInputSchemas = {
 						) || /^is( not)?$/.test(f.operator),
 				) ?? true,
 			'This property only takes is and is not',
+		)
+		.refine(ordered, 'date_from has to be before date_to')
+		.refine(hourly, 'hour needs date_from and at most 7 days')
+		.refine(
+			sorted,
+			'sort_by takes a field in aggregates or field_grouping, or timestamp with date_grouping',
 		),
 	'reports.currentVisitors': z.strictObject({
 		site_id: id.describe('Id of the site, from sites.list.'),

@@ -58,7 +58,8 @@ export const routes = {
 		path: '/sites/{site_id}',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a site. Fathom cannot undo this.',
+		description:
+			'Delete a site. Fathom cannot undo this, and the site id in your tracking code stops working. It needs a token with full access.',
 	},
 	'events.list': {
 		method: 'GET',
@@ -137,7 +138,7 @@ export const routes = {
 		comma: ['aggregates', 'field_grouping', 'filters'],
 		riskLevel: 'read',
 		description:
-			'Report the visits of a site, in total or grouped by page, source, campaign, country, device or date. Numbers come as texts. visits and uniques are the same number, the unique visitors. Right for dates from March 2021.',
+			'Report the visits of a site, in total or grouped by page, source, campaign, country, device or date. Numbers come as texts. visits and uniques are the same number, the unique visitors. Right for dates from March 2021. Each call counts as a pageview of your plan.',
 	},
 	'reports.events': {
 		method: 'GET',
@@ -157,7 +158,7 @@ export const routes = {
 		comma: ['aggregates', 'field_grouping', 'filters'],
 		riskLevel: 'read',
 		description:
-			'Report how often an event happened on a site, in total or grouped by page, source, campaign, country, device or date. Numbers come as texts, and value is in cents.',
+			'Report how often an event happened on a site, in total or grouped by page, source, campaign, country, device or date. Numbers come as texts, and value is in cents. Each call counts as a pageview of your plan.',
 	},
 	'reports.currentVisitors': {
 		method: 'GET',
@@ -165,6 +166,6 @@ export const routes = {
 		query: ['site_id', 'detailed'],
 		riskLevel: 'read',
 		description:
-			'Count the people on a site right now. detailed also gives the top 150 pages and the top 150 sources.',
+			'Count the people on a site right now. detailed also gives the top 150 pages and the top 150 sources. Each call counts as a pageview of your plan. So do not ask again and again.',
 	},
 } as const satisfies Record<string, Route>;

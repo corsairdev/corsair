@@ -1,6 +1,6 @@
 # Fathom Analytics for Corsair
 
-Read the traffic and event reports of your websites, and manage sites, milestones and event currencies in Fathom Analytics.
+Website analytics with Fathom Analytics: read the traffic and event reports of your websites, and manage sites, milestones and event currencies.
 
 ## Connect
 
@@ -25,6 +25,6 @@ const result = await corsair.fathomanalytics.api.reports.traffic({"site_id": "CD
 
 ## Good to know
 
-Fathom allows 600 requests an hour and 5 at the same time on the included API plan. Times in reports are in the timezone of the site. A report with field_grouping has 500 rows without a limit and at most 1000, with no further pages.
+This plugin is independent and not affiliated with Fathom Analytics, and it is not for the Fathom app for meeting notes. Each call counts towards the monthly pageviews of your Fathom plan, and going over the plan can lock the account. Fathom allows 600 requests an hour and 5 at the same time on the included API plan. Times in reports are in the timezone of the site. A report with field_grouping has 500 rows without a limit and at most 1000, with no further pages.
 
 [Fathom Analytics API reference](https://usefathom.com/api/v1)
