@@ -1,6 +1,7 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
 import { kestraEndpointOutputSchemas as outputs } from './endpoints/types';
+import type { Raw } from './hide';
 import { kestraEndpointInputSchemas as inputs, kestra } from './index';
 
 const login = {
@@ -14,12 +15,12 @@ type Id = keyof typeof routes;
 let calls: {
 	method?: string;
 	url: string;
-	body: unknown;
+	body: Raw;
 	headers: Record<string, string>;
 }[];
 let replies: Response[];
 // Some replies are broken on purpose.
-const json = (body: unknown, status = 200) =>
+const json = (body: Raw, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 const problem = (status: number, detail: string, more = {}) =>
 	json(
@@ -31,14 +32,14 @@ const problem = (status: number, detail: string, more = {}) =>
 		},
 		status,
 	);
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
 		},
 		(error) => error,
 	);
-const plain = async (body: unknown) => {
+const plain = async (body: Raw) => {
 	if (body instanceof FormData)
 		return Promise.all(
 			[...body.entries()].map(async ([name, value]) =>
@@ -315,7 +316,7 @@ test.each([
 
 const H = 'io.kestra.plugin.core.http.Request';
 /** Each kind of secret, in the source and as Kestra reads it. */
-const kinds: [string, string, Record<string, unknown>][] = [
+const kinds: [string, string, Record<string, Raw>][] = [
 	[
 		'a header',
 		'    headers:\n      Authorization: Bearer hunter2X\n      Accept: json\n',
@@ -730,6 +731,133 @@ test('puts a secret back only on the line where it stood', async () => {
 	}
 });
 
+test('does not leave out one of two labels with one name', async () => {
+	const labels = [
+		{ key: 'team', value: 'shop' },
+		{ key: 'team', value: 'sales' },
+	];
+	for (const id of ['flows.search', 'executions.search'] as Id[])
+		await expect(send(options, id, { labels })).rejects.toThrow(
+			'The label team is there twice',
+		);
+	expect(calls).toHaveLength(0);
+});
+
+// Two tasks, and an anchor on the password of the first one. The second one uses it already.
+const anchored = () => ({
+	...flow,
+	tasks: [
+		{
+			id: 'load',
+			type: H,
+			uri: 'https://db.test/a',
+			options: { password: 'dbsecret1' },
+		},
+		{ id: 'copy', type: H, uri: 'https://db.test/b' },
+	],
+	source: `id: release\nnamespace: shop.orders\ntasks:\n  - id: load\n    type: ${H}\n    uri: https://db.test/a\n    options: &login\n      password: &pw dbsecret1\n  - id: copy\n    type: ${H}\n    uri: https://db.test/b\n    options:\n      <<: *login\n  - id: say\n    type: io.kestra.plugin.core.log.Log\n    message: Hello\n`,
+});
+
+test.each([
+	[
+		'in a log message',
+		(source: string) => source.replace('message: Hello', 'message: *pw'),
+	],
+	[
+		'in a list',
+		(source: string) =>
+			source.replace('message: Hello', 'message: [Hello, *pw]'),
+	],
+	[
+		'with a merge',
+		(source: string) =>
+			source.replace(
+				'    message: Hello',
+				'    <<: *login\n    message: Hello',
+			),
+	],
+	[
+		'through a second anchor',
+		(source: string) =>
+			source
+				.replace(
+					'      <<: *login',
+					'      <<: *login\n    more: &more\n      a: 1',
+				)
+				.replace('message: Hello', 'message: *more')
+				.replace('a: 1', 'a: *pw'),
+	],
+	[
+		'through a new anchor above it',
+		(source: string) =>
+			source
+				.replace('    options: &login\n', '    options: &login\n      &all\n')
+				.replace('message: Hello', 'message: *all'),
+	],
+	[
+		'under a name that was free',
+		(source: string) =>
+			source.replace('id: load\n', 'id: load\n    description: &login x\n'),
+	],
+	[
+		'in a task that was there',
+		(source: string) =>
+			source.replace(
+				'uri: https://db.test/b',
+				'uri: https://db.test/b\n    body: *login',
+			),
+	],
+])('does not put an anchored secret in a new place: %s', async (_, change) => {
+	replies = [json(anchored())];
+	const { source } = Object(await send(options, 'flows.get', FL));
+	expect(source).toContain('password: &pw __hidden_3_1__');
+	expect(change(source)).not.toBe(source);
+	calls = [];
+	replies = [json(anchored())];
+	await expect(
+		send(options, 'flows.update', {
+			...FL,
+			revision: 3,
+			source: change(source),
+		}),
+	).rejects.toThrow('nothing was changed');
+	expect(calls).toHaveLength(1);
+});
+
+test('keeps the uses of an anchored secret where they were', async () => {
+	replies = [json(anchored())];
+	const { source } = Object(await send(options, 'flows.get', FL));
+	await expect(async () => {
+		replies = [json(anchored())];
+		await send(options, 'flows.update', {
+			...FL,
+			revision: 3,
+			source: source.replace('db.test/b', 'else.test/b'),
+		});
+	}).rejects.toThrow(
+		'What &login holds would go to another address than before (https://else.test)',
+	);
+	const city = '    variables:\n      a: &city Lyon\n';
+	for (const change of [
+		(text: string) => text.replace('Hello', 'Bye'),
+		(text: string) => text.replace('    options:\n      <<: *login\n', ''),
+		// An anchor without a secret is free.
+		(text: string) =>
+			text
+				.replace('  - id: say\n', `${city}  - id: say\n`)
+				.replace('message: Hello', 'message: *city'),
+	]) {
+		calls = [];
+		replies = [json(anchored()), json({ ...anchored(), revision: 4 })];
+		await send(options, 'flows.update', {
+			...FL,
+			revision: 3,
+			source: change(source),
+		});
+		expect(calls[1]?.body).toBe(change(anchored().source));
+	}
+});
+
 test('a secret of one task does not go into another one', async () => {
 	const task = (id: string, password: string) => ({
 		type: 'io.kestra.plugin.jdbc.postgresql.Query',
@@ -840,7 +968,7 @@ const kestraFinds = (
 	total: 99,
 });
 const search = async (
-	flows: Record<string, unknown>[],
+	flows: Record<string, Raw>[],
 	args: {
 		q: string;
 		page?: number;
@@ -950,7 +1078,7 @@ test('a page of a search is full while there is more', async () => {
 	);
 });
 
-test.each<[Id, Record<string, unknown>, unknown]>([
+test.each<[Id, Record<string, Raw>, Raw]>([
 	['executions.kill', { execution_id: E1 }, execution],
 	['executions.pause', { execution_id: E1 }, execution],
 	[
@@ -1349,7 +1477,7 @@ test('does not start a flow that is switched off, or with an input it does not h
 });
 
 // What the server wants for each call, with the first looks in front.
-const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
+const wants: [Id, Record<string, Raw>, Raw[], string, Raw?][] = [
 	[
 		'executions.search',
 		{
@@ -1677,7 +1805,7 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 		},
 	],
 	...(['pause', 'resume', 'delete'] as const).map(
-		(how): [Id, Record<string, unknown>, unknown[], string, unknown] => [
+		(how): [Id, Record<string, Raw>, Raw[], string, Raw] => [
 			`triggers.${how}Backfill`,
 			TR,
 			[
@@ -1823,7 +1951,7 @@ test('sends the end and the description of a value', async () => {
 	});
 });
 
-test.each<[Id, Record<string, unknown>]>([
+test.each<[Id, Record<string, Raw>]>([
 	['executions.updateLabels', { execution_id: E1, remove: ['draft'] }],
 	['executions.delete', { execution_id: E1 }],
 	['logs.deleteForExecution', { execution_id: E1 }],
@@ -1846,7 +1974,7 @@ test.each<[Id, Record<string, unknown>]>([
 	},
 );
 
-test.each<[string, Id, Record<string, unknown>, unknown[], string]>([
+test.each<[string, Id, Record<string, Raw>, Raw[], string]>([
 	[
 		'a label that is not there',
 		'executions.updateLabels',
@@ -2003,7 +2131,7 @@ test('names the namespace each secret comes from', async () => {
 	]);
 });
 
-test.each<[string, Id, Record<string, unknown>]>([
+test.each<[string, Id, Record<string, Raw>]>([
 	['the top folder', 'files.deleteFolder', { namespace: 'shop', path: '/' }],
 	['a path with ..', 'files.delete', { namespace: 'shop', path: '/a/../b' }],
 	[
@@ -2049,7 +2177,7 @@ test.each<[string, Id, Record<string, unknown>]>([
 
 const VENDOR = { namespace: 'io.kestra.unittest', flow_id: 'test-flow' };
 // Requests from the API tests of Kestra 2.1.2, with the names of fields used here.
-const examples: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
+const examples: [Id, Record<string, Raw>, Raw[], string, Raw?][] = [
 	[
 		'keyValues.set',
 		{ namespace: 'io.namespace', key: 'quoted', value: 'PT30M' },

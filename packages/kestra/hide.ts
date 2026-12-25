@@ -4,6 +4,12 @@
  */
 export const HIDDEN = '[hidden]';
 
+/**
+ * A reply, an argument or a part of one. Each server fills these with what its users saved, and they come
+ * here before a schema has read them, so no narrower type would be true. Every use looks at the value first.
+ */
+export type Raw = unknown;
+
 /** What stands in place of a hidden value. */
 export type Cover = (value: string) => string;
 const plainly: Cover = () => HIDDEN;
@@ -17,6 +23,8 @@ const LINKS: readonly RegExp[] = [];
 // Fields that hold code, and fields that hold a lock file.
 const CODE: RegExp = /(?!)/;
 const PINS: RegExp = /(?!)/;
+// Fields that hold what a person or a program put in, and no code.
+const DATA: RegExp = /(?!)/;
 // In these, a value needs no quotes, so all of it is read like any other text.
 const SHELL = /^(?:bash|sh|powershell|nu|ansible|yaml|dockerfile)$/i;
 
@@ -60,7 +68,7 @@ export function secretName(name: string): boolean {
 }
 
 /** A number under a name such as tokens is a count. */
-const isCount = (name: string, value: unknown) =>
+const isCount = (name: string, value: Raw) =>
 	/tokens$/i.test(name) &&
 	/^\d{1,9}$/.test(String(value)) &&
 	!/(?:^|_)(?:api|app|access|auth|bearer|bot|csrf|id|login|refresh|secret|session|user)_tokens$/.test(
@@ -181,6 +189,12 @@ function blockEnd(text: string, from: number, own: number) {
 		end = stop;
 	}
 	return end;
+}
+/** A text without these signs at its end. */
+function without(text: string, signs: string) {
+	let end = text.length;
+	while (end && signs.includes(text[end - 1]!)) end -= 1;
+	return text.slice(0, end);
 }
 const lineEnd = (text: string, from: number) => {
 	const end = text.indexOf('\n', from);
@@ -315,12 +329,17 @@ function valueAt(text: string, from: number, name: Name): Place | undefined {
 	return { start, end: space.exec(text)!.index };
 }
 
+/** Brackets that never close would be read again from each one. This is how much of that is still quick. */
+const patience = (text: string) => 20 * text.length + 100_000;
+
 /** The first setting below a name, or behind a bracket. */
 const SETTING =
 	/^\{?\s*(?:-[ \t]+)?(["']?)([A-Za-z_][\w.-]{0,99})\1[ \t]*:(?=\s|["'{[])/;
 // These describe a value and are no part of it.
 const DESCRIBES =
 	/^(?:type|kind|format|title|label|description|required|nullable|name|id)$/i;
+// In a flow or a log, only the type of a login says nothing about it.
+const TYPE = /^type$/i;
 
 const COMMENT = /(?:^|\s)(?:\/\/|\/\*|#|--|\*)/;
 
@@ -328,8 +347,8 @@ const COMMENT = /(?:^|\s)(?:\/\/|\/\*|#|--|\*)/;
 function written(text: string, place: Place, at: number) {
 	if (place.sure || /^\d/.test(text.slice(place.start, place.start + 1)))
 		return true;
-	const line = text.lastIndexOf('\n', at) + 1;
-	return COMMENT.test(text.slice(Math.max(line, at - 400), at));
+	const before = text.slice(Math.max(0, at - 400), at);
+	return COMMENT.test(before.slice(before.lastIndexOf('\n') + 1));
 }
 
 // name: DB_PASSWORD, and behind it, with a few other settings between them, value: x
@@ -340,6 +359,7 @@ function pairs(text: string, take: Cover, code: boolean) {
 	const seek = new RegExp(PAIR);
 	let out = '';
 	let done = 0;
+	let read = 0;
 	for (let found = seek.exec(text); found; found = seek.exec(text)) {
 		const from = found.index + found[0]!.length;
 		if (!secretName(found[3]!)) {
@@ -358,8 +378,14 @@ function pairs(text: string, take: Cover, code: boolean) {
 			quoted: Boolean(found[4]),
 			sign: found[5]!,
 		});
-		if (!place || (code && !written(text, place, at))) continue;
-		const value = text.slice(place.start, place.end).replace(/\s+$/, '');
+		if (!place) continue;
+		read += place.end - place.start;
+		if (read > patience(text))
+			return (
+				out + text.slice(done, place.start) + take(text.slice(place.start))
+			);
+		if (code && !written(text, place, at)) continue;
+		const value = text.slice(place.start, place.end).trimEnd();
 		if (
 			!value ||
 			EMPTY.test(value) ||
@@ -377,11 +403,12 @@ function pairs(text: string, take: Cover, code: boolean) {
 /** Hides what stands behind a secret name. In code, a name or a call behind it is no secret. */
 function named(text: string, take: Cover, code: boolean) {
 	const seek = new RegExp(NAMED);
-	const anchors: string[] = [];
+	const anchors = new Set<string>();
 	let out = '';
 	let done = 0;
 	// Up to here, every setting belongs to a secret name.
 	let inner = 0;
+	let read = 0;
 	for (let found = seek.exec(text); found; found = seek.exec(text)) {
 		const all = found[0]!;
 		const name = found[2]!.replace(/[.$-]+$/, '');
@@ -393,7 +420,7 @@ function named(text: string, take: Cover, code: boolean) {
 		seek.lastIndex = alone ? found.index + all.trimEnd().length : from;
 		if (
 			!secretName(name) &&
-			(found.index >= inner || alone || DESCRIBES.test(name))
+			(found.index >= inner || alone || (code ? DESCRIBES : TYPE).test(name))
 		)
 			continue;
 		// What a parser says about its own tokens.
@@ -408,12 +435,17 @@ function named(text: string, take: Cover, code: boolean) {
 			sign: option ? '=' : sign,
 		});
 		if (!place) continue;
+		read += place.end - place.start;
+		if (read > patience(text))
+			return (
+				out + text.slice(done, place.start) + take(text.slice(place.start))
+			);
 		// Hidden already, as part of an address.
 		if (
 			/^\uE000\d+\uE001(?!\w)/.test(text.slice(place.start, place.start + 20))
 		)
 			continue;
-		const value = text.slice(place.start, place.end).replace(/\s+$/, '');
+		const value = text.slice(place.start, place.end).trimEnd();
 		const nested =
 			value.startsWith('{') || text.slice(from, place.start).includes('\n');
 		if (
@@ -430,27 +462,30 @@ function named(text: string, take: Cover, code: boolean) {
 		if (
 			!value ||
 			// Behind --password, none is a password like any other.
-			(!option && !found[1] && EMPTY.test(value.replace(/[\s,;})\]]+$/, ''))) ||
-			REFERENCE.test(value.replace(/[,;]+$/, '')) ||
+			(!option && !found[1] && EMPTY.test(without(value, ' \t\r\n,;})]'))) ||
+			REFERENCE.test(without(value, ',;')) ||
 			isCount(name, /^\d+(?![\w.-])/.exec(value)?.[0]) ||
 			(/^pass$/i.test(name) && /^\d+ [a-z]/i.test(value)) ||
 			(option && value.startsWith('-'))
 		)
 			continue;
 		const alias = /^\*([\w-]+)$/.exec(value);
-		if (alias) anchors.push(alias[1]!);
+		if (alias) anchors.add(alias[1]!);
 		out += text.slice(done, place.start) + take(value);
 		done = place.start + value.length;
 		seek.lastIndex = done;
 	}
 	out += text.slice(done);
+	if (!anchors.size) return out;
 	// password: *base shows its value where &base stands.
-	for (const name of anchors)
-		out = out.replace(
-			new RegExp(`(&${name}[ \\t]+)([^\\s\\uE000][^\\n]*)`, 'g'),
-			(_, start: string, value: string) => start + take(value),
-		);
-	return out;
+	return out.replace(/&[^\n]*/g, (line) => {
+		for (const found of line.matchAll(/&([\w-]+)[ \t]+(?=[^\s\uE000])/g)) {
+			const from = found.index + found[0].length;
+			if (anchors.has(found[1]!))
+				return line.slice(0, from) + take(line.slice(from));
+		}
+		return line;
+	});
 }
 
 /** What code puts together while it runs, such as ${token}. */
@@ -479,11 +514,8 @@ export function hideText(text: string, how?: Cover, code = false): string {
 	for (const link of LINKS) now = now.replace(link, pair);
 	now = now
 		.replace(ADDRESS, (found) => {
-			const end = (code ? /[.,;:)\]]*$/ : /[.,;:)\]}]*$/).exec(found)![0];
-			return (
-				hideAddress(found.slice(0, found.length - end.length), false, take) +
-				end
-			);
+			const address = without(found, code ? '.,;:)]' : '.,;:)]}');
+			return hideAddress(address, false, take) + found.slice(address.length);
 		})
 		.replace(FLAGS, pair)
 		.replace(GLUED, pair);
@@ -507,15 +539,54 @@ function parsed(value: string): object | undefined {
 		return undefined;
 	}
 }
-const repeat = (text: string, value: object) => {
-	const safe = JSON.stringify(hide(value, '', true));
-	return safe === JSON.stringify(value) ? text : safe;
-};
+/** Hides values in a JSON text where they stand. The rest stays as it is written, long numbers too. */
+function hideJson(text: string, value: object): string {
+	const tokens = [
+		...text.matchAll(/"[^"\\]*(?:\\.[^"\\]*)*"|[{}[\],:]|[^\s{}[\],:"]+/g),
+	];
+	let n = 0;
+	let out = '';
+	let from = 0;
+	let twice = false;
+	const walk = (one: Raw, safe: Raw, write: boolean) => {
+		const token = tokens[n]!;
+		n += 1;
+		const [sign] = token;
+		const nested = sign === '{' || sign === '[';
+		const within = write && nested && Boolean(safe) && typeof safe === 'object';
+		if (nested) {
+			const names = new Set<string | number>();
+			while (!/^[}\]]$/.test(tokens[n]![0])) {
+				const name =
+					sign === '{' ? String(JSON.parse(tokens[n]![0])) : names.size;
+				if (sign === '{') n += 2;
+				// Of a name that is there twice, only the last value was looked at, so only that one stays.
+				if (names.has(name)) twice = true;
+				names.add(name);
+				walk(Object(one)[name], Object(safe)[name], within);
+				if (tokens[n]![0] === ',') n += 1;
+			}
+			n += 1;
+		}
+		if (!write || within || one === safe) return;
+		const last = tokens[n - 1]!;
+		out += text.slice(from, token.index) + JSON.stringify(safe);
+		from = last.index + last[0].length;
+	};
+	try {
+		const safest = hide(value, '', true);
+		walk(value, safest, true);
+		return twice ? JSON.stringify(safest) : out + text.slice(from);
+	} catch {
+		// Nested too deep to follow.
+		return HIDDEN;
+	}
+}
 /** A text that can hold JSON, whole or line by line, as logs do. */
 function hideString(text: string) {
 	const whole = parsed(text);
-	if (whole) return repeat(text, whole);
-	if (!/(?:^|\n)\s*\{\s*"/.test(text)) return hideText(text);
+	if (whole) return hideJson(text, whole);
+	if (!/(?:^|\n)[ \t\r]*\{\s*"/.test(text)) return hideText(text);
 	const out: string[] = [];
 	let open = '';
 	for (const line of text.split(/(?<=\n)/)) {
@@ -526,8 +597,8 @@ function hideString(text: string) {
 		}
 		out.push(
 			hideText(open),
-			repeat(line.trimEnd(), one),
-			/\s*$/.exec(line)![0],
+			hideJson(line.trimEnd(), one),
+			line.slice(line.trimEnd().length),
 		);
 		open = '';
 	}
@@ -563,25 +634,24 @@ const PASSES: Record<string, RegExp | undefined> = {
 	login: /^-p$/,
 };
 
-const nothing = (value: unknown) =>
+const nothing = (value: Raw) =>
 	value === null ||
 	value === undefined ||
 	value === '' ||
 	typeof value === 'boolean';
 
-/** Everything in a record that is called a secret, except what only describes it. */
-// Replies have passed no schema yet, so anything can come in.
-function hideAll(value: unknown, data = false): unknown {
+/** Everything in a record that is called a secret, except what a form says about it. Data holds no forms. */
+function hideAll(value: Raw, data = false): Raw {
 	if (nothing(value) || value === HIDDEN) return value;
 	if (typeof value === 'string' && REFERENCE.test(value)) return value;
 	if (Array.isArray(value)) return value.map((item) => hideAll(item, data));
 	if (typeof value !== 'object') return HIDDEN;
-	// A form or a step describes a value, and holds it in one of a few places.
+	// A form describes a value, and holds it in one of a few places.
 	const about = FORM.test(String(Object(value).type));
 	return Object.fromEntries(
 		Object.entries(Object(value)).map(([name, item]) => [
 			name,
-			DESCRIBES.test(name) || (about && FORMAL.test(name))
+			!data && about && (DESCRIBES.test(name) || FORMAL.test(name))
 				? hide(item, name, data)
 				: hideAll(item, data),
 		]),
@@ -589,7 +659,7 @@ function hideAll(value: unknown, data = false): unknown {
 }
 
 /** A list can be a command: ['--password', 'x'], ['redis-cli', '-a', 'x'], or a pair: ['password', 'x']. */
-function hideList(list: readonly unknown[], name: string, data: boolean) {
+function hideList(list: readonly Raw[], name: string, data: boolean) {
 	const program = list
 		.map((item) =>
 			typeof item === 'string' ? PROGRAM.exec(item)?.[1] : undefined,
@@ -624,7 +694,7 @@ function hideList(list: readonly unknown[], name: string, data: boolean) {
 }
 
 /** Code keeps its names and calls, and a lock file its names and versions. */
-function hideCode(text: string, name: string, language: unknown) {
+function hideCode(text: string, name: string, language: Raw) {
 	if (PINS.test(name))
 		return text.replace(ADDRESS, (found) => hideAddress(found));
 	return SHELL.test(String(language))
@@ -632,9 +702,8 @@ function hideCode(text: string, name: string, language: unknown) {
 		: hideText(text, undefined, true);
 }
 
-/** Leaves the secrets out of a reply. In data no field holds code, whatever its name. */
-// Replies have passed no schema yet, so anything can come in.
-export function hide(value: unknown, name = '', data = false): unknown {
+/** Leaves the secrets out of a reply. In data no field holds code or describes a value, whatever its name. */
+export function hide(value: Raw, name = '', data = false): Raw {
 	if (nothing(value)) return value;
 	if (secretName(name) && !isCount(name, value))
 		return typeof value === 'string' && /hook_?ur[il]$/.test(wordsOf(name))
@@ -643,7 +712,10 @@ export function hide(value: unknown, name = '', data = false): unknown {
 	if (typeof value === 'string') return hideString(value);
 	if (Array.isArray(value)) return hideList(value, name, data);
 	if (typeof value !== 'object') return value;
-	const row = Object(value) as Record<string, unknown>;
+	const row = Object(value) as Record<string, Raw>;
+	// A fixed input of a step is data, too.
+	const holds = (key: string) =>
+		data || DATA.test(key) || (row.type === 'static' && key === 'value');
 	const keys = Object.keys(row);
 	// { name: 'API_KEY', value: 'x' }
 	const called = keys
@@ -666,7 +738,7 @@ export function hide(value: unknown, name = '', data = false): unknown {
 				VALUE.test(key) &&
 				!called.some((one) => isCount(one, item))
 			)
-				return [key, hideAll(item, data)];
+				return [key, hideAll(item, holds(key))];
 			if (
 				!data &&
 				typeof item === 'string' &&
@@ -676,13 +748,13 @@ export function hide(value: unknown, name = '', data = false): unknown {
 			// In { key: 'team', value: 'shop' } the key is a name.
 			if (paired && key.toLowerCase() === 'key' && typeof item === 'string')
 				return [key, item];
-			return [key, hide(item, key, data)];
+			return [key, hide(item, key, holds(key))];
 		}),
 	);
 }
 
 /** Refuses the mark for a hidden value, or it would be saved in place of the value. */
-export function refuseMarks(args: unknown) {
+export function refuseMarks(args: Raw) {
 	if (/\[hidden\]|%5Bhidden%5D/i.test(JSON.stringify(args)))
 		throw new Error(
 			`${HIDDEN} stands for a value this plugin does not show, so it cannot be used as one. Nothing was changed.`,
@@ -692,7 +764,7 @@ export function refuseMarks(args: unknown) {
 const PLACE =
 	/(?:^|_)(?:host(?:name)?s?|servers?|endpoint|address(?:es)?|ur[il]s?|domain|brokers?|proxy|port|site|region)$/;
 /** The servers a record or text sends to. A secret may stay in it only while these stay the same. */
-export function servers(value: unknown, name = ''): string[] {
+export function servers(value: Raw, name = ''): string[] {
 	if (Array.isArray(value)) return value.flatMap((item) => servers(item, name));
 	if (value && typeof value === 'object')
 		return Object.entries(value).flatMap(([key, item]) => servers(item, key));

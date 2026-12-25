@@ -252,7 +252,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Creates a flow from its source in YAML. Its triggers start to work right away, and the server may install plugins that the flow names.',
+			'Creates a flow from its source in YAML. Its triggers start to work right away, and the server may install plugins that the flow names. An expression in the source can show what this plugin hides: a log task with {{ vars.password }} writes that value to the log. So read the new source before you approve it.',
 	},
 	'flows.listDeprecated': {
 		method: 'GET',
@@ -315,7 +315,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away, unless it is saved as a draft. A flow that is off stays off: a source without disabled: true is refused then, unless it is saved as a draft. Kestra has no check for changes in the same moment: a revision someone else saves right then is replaced, and a flow they switch off right then is on again.',
+			'Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away, unless it is saved as a draft. A flow that is off stays off: a source without disabled: true is refused then, unless it is saved as a draft. Kestra has no check for changes in the same moment: a revision someone else saves right then is replaced, and a flow they switch off right then is on again. An expression in the source can show what this plugin hides: a log task with {{ vars.password }} writes that value to the log. So read the new source before you approve it.',
 	},
 	'flows.restoreRevision': {
 		method: 'PUT',

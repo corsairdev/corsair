@@ -1,6 +1,7 @@
 import { ApiError, resolveFileInput } from 'corsair/http';
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
+import type { Raw } from './hide';
 import {
 	HIDDEN,
 	hide,
@@ -41,7 +42,7 @@ export function server(raw: string) {
 }
 
 // Arguments and replies differ per operation; both are checked by its schemas.
-type Loose = Record<string, unknown>;
+type Loose = Record<string, Raw>;
 type Id = keyof typeof routes;
 type Pairs = [name: string, value: string | Blob][];
 
@@ -138,7 +139,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 ];
 
 // The body has passed no schema. Only names of fields are repeated from it.
-function problem(status: number, body: unknown): Problem {
+function problem(status: number, body: Raw): Problem {
 	const { detail, errors, type } = Object(body) as Loose;
 	const says = String(detail ?? '').slice(0, 2000);
 	const input = /input `([\w.-]{1,64})`/.exec(says)?.[1];
@@ -169,7 +170,7 @@ function parseJson(value: string): object | undefined {
 
 /** Kestra gives what it keeps encrypted as an object with this type. */
 // What inputs and outputs hold is up to the customer.
-function sealed(value: unknown): unknown {
+function sealed(value: Raw): Raw {
 	if (Array.isArray(value)) return value.map(sealed);
 	if (!value || typeof value !== 'object') return value;
 	if (String(Object(value).type).endsWith('aes_encrypted')) return HIDDEN;
@@ -177,11 +178,11 @@ function sealed(value: unknown): unknown {
 		Object.entries(value).map(([name, item]) => [name, sealed(item)]),
 	);
 }
-const masked = (value: unknown) => hide(sealed(value));
+const masked = (value: Raw) => hide(sealed(value), '', true);
 
 /** In inputs and variables, key can be the name of a password. Elsewhere it is mostly the name of a file or record. */
 // What inputs and variables hold is up to the customer.
-function keyed(value: unknown): unknown {
+function keyed(value: Raw): Raw {
 	if (Array.isArray(value)) return value.map(keyed);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
@@ -198,7 +199,7 @@ function keyed(value: unknown): unknown {
 
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
-function pick(value: unknown, fields: readonly string[]): Loose {
+function pick(value: Raw, fields: readonly string[]): Loose {
 	return Object.fromEntries(
 		Object.entries(Object(value)).filter(
 			([name, item]) => fields.includes(name) && item !== null,
@@ -206,7 +207,7 @@ function pick(value: unknown, fields: readonly string[]): Loose {
 	);
 }
 
-const list = (value: unknown, what: string): Loose[] => {
+const list = (value: Raw, what: string): Loose[] => {
 	if (!Array.isArray(value)) throw new Error(`The ${what} could not be read.`);
 	return value.map((item) => Object(item));
 };
@@ -224,9 +225,9 @@ type Secret = { name: string; value: string; times: number };
 
 /** Secrets written in a flow, as Kestra read them from its source. */
 // A flow has passed no schema yet, and each plugin has settings of its own.
-function secretsOf(flow: unknown) {
+function secretsOf(flow: Raw) {
 	const found: Secret[] = [];
-	const add = (name: string, value: unknown) => {
+	const add = (name: string, value: Raw) => {
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			REFERENCE.test(String(value))
@@ -244,15 +245,15 @@ function secretsOf(flow: unknown) {
 			else found.push({ name, value: line, times: 1 });
 		}
 	};
-	const addAll = (name: string, value: unknown): void => {
+	const addAll = (name: string, value: Raw): void => {
 		if (Array.isArray(value)) for (const item of value) addAll(name, item);
 		else if (value && typeof value === 'object')
 			for (const [key, item] of Object.entries(value)) {
-				if (!/^(type|kind|name|id)$/.test(key)) addAll(key, item);
+				if (key !== 'type') addAll(key, item);
 			}
 		else add(name, value);
 	};
-	const walk = (item: unknown) => {
+	const walk = (item: Raw) => {
 		if (Array.isArray(item)) return item.forEach(walk);
 		// Some plugins get their settings as JSON in a text.
 		if (typeof item === 'string') return walk(parseJson(item));
@@ -283,7 +284,7 @@ function secretsOf(flow: unknown) {
 }
 
 /** Hides these secrets wherever they stand; an anchor in the source can put one under another name. */
-const without = (secrets: readonly Secret[], value: unknown): unknown => {
+const without = (secrets: readonly Secret[], value: Raw): Raw => {
 	if (Array.isArray(value)) return value.map((item) => without(secrets, item));
 	if (value && typeof value === 'object')
 		return Object.fromEntries(
@@ -491,18 +492,75 @@ function blockEnd(lines: readonly string[], n: number) {
 	return next < 0 ? lines.length : next;
 }
 
-/** Where each mark stands: its line, and the lines it belongs to. */
+/** A line, the lines it belongs to, and the addresses that can get what stands on it. */
+const placeAt = (lines: readonly string[], n: number) => ({
+	line: lines[n]!,
+	place: [n, ...above(lines, n)]
+		.flatMap((i) => [lines[i]!.trim(), ...idOf(lines, i)])
+		.join('\n'),
+	to: reach(lines, n),
+});
+/** Where each mark stands. */
 function placesOf(text: string) {
 	const lines = text.split(/\r?\n/);
 	return lines.flatMap((line, n) => {
 		const marks = [...line.matchAll(MARK)];
 		if (!marks.length) return [];
-		const place = [n, ...above(lines, n)]
-			.flatMap((i) => [lines[i]!.trim(), ...idOf(lines, i)])
-			.join('\n');
-		const to = reach(lines, n);
-		return marks.map(([mark]) => ({ mark, line, place, to }));
+		const at = placeAt(lines, n);
+		return marks.map(([mark]) => ({ mark, ...at }));
 	});
+}
+
+const ANCHOR = /&([^\s\u0085,[\]{}]+)/g;
+/** The anchors that hold a hidden value, with each place that sets or uses them. A merge (<<) is a use. */
+function anchorsOf(text: string) {
+	const lines = text.split(/\r?\n/);
+	const on = (sign: string, name: string) =>
+		new RegExp(`\\${sign}${escaped(name)}(?![\\w-])`);
+	const names = [
+		...new Set(
+			[...text.matchAll(ANCHOR)].map(([, name]) =>
+				name!.replace(/[?:%@`]+$/, ''),
+			),
+		),
+	].filter((name) => on('*', name).test(text));
+	const blocks = names.map((name) => {
+		const sets = on('&', name);
+		const parts = lines.flatMap((line, n) => {
+			if (!sets.test(line)) return [];
+			// An anchor on a line of its own belongs to what follows it.
+			const start = line.trim().startsWith('&') ? (above(lines, n)[0] ?? 0) : n;
+			const block = lines.slice(start, blockEnd(lines, start)).join('\n');
+			const open = block.split(/[{[]/).length > block.split(/[}\]]/).length;
+			return [open ? lines.slice(start).join('\n') : block];
+		});
+		return { name, text: parts.join('\n') };
+	});
+	const held = new Set<string>();
+	let before = -1;
+	while (before < held.size) {
+		before = held.size;
+		for (const one of blocks)
+			if (
+				one.text.search(MARK) >= 0 ||
+				[...held].some((name) => on('*', name).test(one.text))
+			)
+				held.add(one.name);
+	}
+	return new Map(
+		[...held].map((name) => {
+			const sets = on('&', name);
+			const uses = on('*', name);
+			return [
+				name,
+				lines.flatMap((line, n) =>
+					sets.test(line) || uses.test(line)
+						? [{ ...placeAt(lines, n), sets: sets.test(line) }]
+						: [],
+				),
+			];
+		}),
+	);
 }
 
 const INPUT = [
@@ -518,7 +576,7 @@ const INPUT = [
 	'validator',
 ];
 
-function input(value: unknown): Loose {
+function input(value: Raw): Loose {
 	const { defaults, inputs } = Object(value);
 	const secret = secretInput(Object(value));
 	return {
@@ -530,7 +588,7 @@ function input(value: unknown): Loose {
 }
 
 /** Tasks can hold tasks; their settings stand in the source. */
-const step = (value: unknown): Loose => ({
+const step = (value: Raw): Loose => ({
 	...pick(value, ['id', 'type', 'description', 'disabled']),
 	...(Array.isArray(Object(value).tasks) && {
 		tasks: Object(value).tasks.map(step),
@@ -538,7 +596,7 @@ const step = (value: unknown): Loose => ({
 });
 
 /** Hides the secrets of a flow in what else is shown of it. A description can repeat one without its name. */
-function veil(flow: unknown) {
+function veil(flow: Raw) {
 	const secrets = [
 		...secretsOf(flow),
 		...(Object(flow).source
@@ -546,8 +604,8 @@ function veil(flow: unknown) {
 			: []
 		).map((one) => ({ name: '', value: one.trim(), times: 1 })),
 	];
-	const veiled = (item: unknown) => without(secrets, masked(item));
-	const told = (item: unknown): unknown => {
+	const veiled = (item: Raw) => without(secrets, masked(item));
+	const told = (item: Raw): Raw => {
 		if (Array.isArray(item)) return item.map(told);
 		if (!item || typeof item !== 'object') return item;
 		return Object.fromEntries(
@@ -562,7 +620,7 @@ function veil(flow: unknown) {
 	return { veiled, told };
 }
 
-function flowOf(value: unknown): Loose {
+function flowOf(value: Raw): Loose {
 	const { inputs, outputs, tasks, triggers, variables } = Object(value);
 	const { veiled, told } = veil(value);
 	return {
@@ -594,7 +652,7 @@ function flowOf(value: unknown): Loose {
 	};
 }
 
-const triggerOf = (value: unknown) =>
+const triggerOf = (value: Raw) =>
 	pick(value, [
 		'id',
 		'type',
@@ -607,10 +665,10 @@ const triggerOf = (value: unknown) =>
 		'flowId',
 	]);
 
-const stateOf = (value: unknown) =>
+const stateOf = (value: Raw) =>
 	pick(value, ['current', 'startDate', 'endDate', 'duration']);
 
-function executionOf(value: unknown): Loose {
+function executionOf(value: Raw): Loose {
 	const { state, inputs, outputs, variables, trigger, taskRunList } =
 		Object(value);
 	if (typeof Object(value).id !== 'string' || !Object(state).current)
@@ -666,7 +724,7 @@ const LOG = [
 	'message',
 ];
 
-const checksOf = (reply: unknown, given: string[]) => {
+const checksOf = (reply: Raw, given: string[]) => {
 	const { inputs, checks } = Object(reply);
 	const all = list(inputs, 'inputs');
 	const known = all.map((item) => Object(item.input).id);
@@ -712,7 +770,7 @@ const ENDED = [
 ];
 
 /** A page of rows, each one as this plugin shows it. */
-const rows = (reply: unknown, what: string, show: (row: Loose) => unknown) => ({
+const rows = (reply: Raw, what: string, show: (row: Loose) => Raw) => ({
 	results: list(Object(reply).results, what).map(show),
 	...pick(reply, ['total']),
 });
@@ -735,7 +793,7 @@ const SILENT: readonly Id[] = [
 
 /** Whether the reply shows that the change was made. */
 // The reply has passed no schema yet.
-function done(id: Id, args: Loose, reply: unknown): boolean {
+function done(id: Id, args: Loose, reply: Raw): boolean {
 	if (SILENT.includes(id)) return reply === null || reply === undefined;
 	// show() tells these two apart from a key that is not there.
 	if (id === 'keyValues.delete') return typeof reply === 'boolean';
@@ -782,7 +840,7 @@ function done(id: Id, args: Loose, reply: unknown): boolean {
 			answer.id !== args.execution_id && answer.parentId === args.execution_id
 		);
 	if (answer.id !== args.execution_id) return false;
-	const rows = (value: unknown) =>
+	const rows = (value: Raw) =>
 		(Array.isArray(value) ? value : []).map((item) => Object(item) as Loose);
 	switch (id) {
 		case 'executions.kill':
@@ -808,9 +866,7 @@ function done(id: Id, args: Loose, reply: unknown): boolean {
 				rows(args.set).every((one) =>
 					now.some((item) => item.key === one.key && item.value === one.value),
 				) &&
-				!now.some((item) =>
-					((args.remove ?? []) as unknown[]).includes(item.key),
-				)
+				!now.some((item) => ((args.remove ?? []) as Raw[]).includes(item.key))
 			);
 		}
 	}
@@ -818,7 +874,7 @@ function done(id: Id, args: Loose, reply: unknown): boolean {
 }
 
 // The reply has passed no schema yet.
-function show(id: Id, reply: unknown): unknown {
+function show(id: Id, reply: Raw): Raw {
 	switch (id) {
 		case 'executions.search':
 			return rows(reply, 'executions', executionOf);
@@ -946,7 +1002,7 @@ const AS_THEY_ARE =
 
 type Query = Record<string, string | number | boolean | string[] | undefined>;
 
-const filter = (field: string, how: string, value: unknown): Query =>
+const filter = (field: string, how: string, value: Raw): Query =>
 	value === undefined
 		? {}
 		: {
@@ -954,6 +1010,22 @@ const filter = (field: string, how: string, value: unknown): Query =>
 					? value.join(',')
 					: String(value),
 			};
+
+function byLabel(labels: Loose[]): Query {
+	const keys = labels.map(({ key }) => String(key));
+	const double = keys.find((key, n) => keys.indexOf(key) !== n);
+	// Only the last one would be sent.
+	if (double !== undefined)
+		throw new Error(
+			`The label ${double} is there twice. Look for one value of it at a time.`,
+		);
+	return Object.fromEntries(
+		labels.map(({ key, value }) => [
+			`filters[labels][EQUALS][${key}]`,
+			String(value),
+		]),
+	);
+}
 
 /** The filters that several lists share, as the server names them. */
 const filters = (args: Loose): Query => ({
@@ -964,12 +1036,7 @@ const filters = (args: Loose): Query => ({
 	),
 	...filter('flowId', 'EQUALS', args.flow_id),
 	...filter('q', 'EQUALS', args.q),
-	...Object.fromEntries(
-		((args.labels ?? []) as Loose[]).map(({ key, value }) => [
-			`filters[labels][EQUALS][${key}]`,
-			String(value),
-		]),
-	),
+	...byLabel((args.labels ?? []) as Loose[]),
 });
 
 const paging = (args: Loose, size = 25): Query => ({
@@ -977,11 +1044,11 @@ const paging = (args: Loose, size = 25): Query => ({
 	size: Number(args.size ?? size),
 });
 
-const labelsOf = (labels: unknown) =>
+const labelsOf = (labels: Raw) =>
 	(labels as Loose[] | undefined)?.map(({ key, value }) => `${key}:${value}`);
 
 /** Values for a form. Whole numbers, lists and the like go out as JSON. */
-const values = (inputs: unknown): Pairs =>
+const values = (inputs: Raw): Pairs =>
 	Object.entries(Object(inputs)).map(([name, value]) => [
 		name,
 		typeof value === 'string' ? value : JSON.stringify(value),
@@ -989,7 +1056,7 @@ const values = (inputs: unknown): Pairs =>
 
 const MB = 1024 * 1024;
 /** Up to 25 MB for one file and 50 MB for all of them. */
-const attached = async (files: unknown): Promise<Pairs> => {
+const attached = async (files: Raw): Promise<Pairs> => {
 	const all: [string, Blob][] = [];
 	let left = 50 * MB;
 	for (const { input: name, file } of (files ?? []) as {
@@ -1143,7 +1210,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			more = {},
 		}: {
 			query?: Query;
-			body?: unknown;
+			body?: Raw;
 			headers?: Record<string, string>;
 			more?: Partial<Route>;
 		} = {},
@@ -1375,7 +1442,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		if (!now.backfill)
 			throw new Error('This trigger has no backfill, so nothing was changed.');
 	};
-	const info = async (path: unknown) =>
+	const info = async (path: Raw) =>
 		Object(
 			await call(
 				'files.getInfo',
@@ -1692,6 +1759,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				string,
 				{ value: string; places: ReturnType<typeof placesOf> }
 			>();
+			const shown: ReturnType<typeof anchorsOf>[] = [];
 			for (const revision of new Set(
 				marks.map(({ mark }) => Number(mark.split('_')[3])),
 			)) {
@@ -1701,6 +1769,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 						: await flowNow({ source: true, revision, allowDeleted: true });
 				const hidden = hideSource(then);
 				const places = placesOf(hidden?.text ?? '');
+				shown.push(anchorsOf(hidden?.text ?? ''));
 				for (const [n, value] of (hidden?.values ?? []).entries()) {
 					const mark = `__hidden_${revision}_${n + 1}__`;
 					secrets.set(mark, {
@@ -1732,6 +1801,36 @@ export async function send(resolved: string, id: Id, args: Loose) {
 					throw new Error(
 						`${mark} would go to another address than before (${hideText(other)}), so nothing was changed. Write the value itself, or an expression such as {{ secret('NAME') }}, in place of the mark.`,
 					);
+			// In YAML, *name repeats the value of &name. Kestra 2.1.2 reads it as a text, but another version may not,
+			// so each use of a hidden value has to be where it was.
+			for (const [name, places] of anchorsOf(String(args.source))) {
+				const same = shown
+					.map((one) => one.get(name) ?? [])
+					.find((old) =>
+						places.filter((one) => one.sets).length > 1
+							? places.map((one) => one.place).join('\n\n') ===
+								old.map((one) => one.place).join('\n\n')
+							: places.every((one) =>
+									old.some((then) => then.place === one.place),
+								),
+					);
+				if (!same)
+					throw new Error(
+						`The anchor &${name} holds a value this plugin does not show, and the source uses it where flows.get did not show it, so nothing was changed. Write the value itself, or an expression such as {{ secret('NAME') }}, in that place.`,
+					);
+				for (const { place, to } of places) {
+					const other = to.find(
+						(server) =>
+							!same.some(
+								(one) => one.place === place && one.to.includes(server),
+							),
+					);
+					if (other !== undefined)
+						throw new Error(
+							`What &${name} holds would go to another address than before (${hideText(other)}), so nothing was changed. Write the value itself, or an expression such as {{ secret('NAME') }}, in place of *${name}.`,
+						);
+				}
+			}
 			const source = String(args.source).replace(
 				MARK,
 				(mark) => secrets.get(mark)?.value ?? mark,
