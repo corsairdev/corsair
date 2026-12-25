@@ -210,6 +210,67 @@ test('a field that only the type of a resource calls a password is hidden as wel
 	).not.toContain('hunter2');
 });
 
+test('the type of a resource also counts inside of lists, and nothing in a password is taken as harmless', async () => {
+	const word = { format: 'password' };
+	const value = {
+		entry: {
+			id: 'hunter2',
+			type: 'hunter2',
+			name: ['hunter2', '$var:f/shop/key'],
+			on: true,
+		},
+		rows: [
+			{ word: 'hunter2', size: 1 },
+			{ word: '$var:f/shop/key', size: 2 },
+		],
+		pair: ['eu', 'hunter2'],
+		way: { word: 'hunter2' },
+		size: 3,
+	};
+	const record = { path: 'f/shop/chat', value, resource_type: 'chat' };
+	const schema = {
+		properties: {
+			entry: { password: true },
+			rows: { type: 'array', items: { properties: { word } } },
+			pair: { type: 'array', items: [{ type: 'string' }, word] },
+			way: { anyOf: [{ properties: { word } }] },
+		},
+	};
+	const shown = {
+		entry: {
+			id: '[hidden]',
+			type: '[hidden]',
+			name: ['[hidden]', '$var:f/shop/key'],
+			on: true,
+		},
+		rows: [
+			{ word: '[hidden]', size: 1 },
+			{ word: '$var:f/shop/key', size: 2 },
+		],
+		pair: ['eu', '[hidden]'],
+		way: { word: '[hidden]' },
+		size: 3,
+	};
+	replies = [json(record), json({ name: 'chat', schema })];
+	expect(
+		await send(options, 'resources.get', { path: 'f/shop/chat' }),
+	).toMatchObject({ value: shown });
+	replies = [
+		json({ id: 904217, item_kind: 'resource', item_data: { row: record } }),
+		json({ name: 'chat', schema }),
+	];
+	expect(await send(options, 'trash.get', { id: 904217 })).toMatchObject({
+		item_data: { row: { value: shown } },
+	});
+	// A type that cannot be read.
+	replies = [json(record), text('Not found: x', 404)];
+	expect(
+		JSON.stringify(
+			await send(options, 'resources.get', { path: 'f/shop/chat' }),
+		),
+	).not.toContain('hunter2');
+});
+
 test('the form of a script keeps its shape without the default of a secret', async () => {
 	replies = [
 		json({

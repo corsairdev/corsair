@@ -14,6 +14,7 @@ const S = 'hunter2X';
 it.each([
 	`password: ${S}`,
 	`DB_PASSWORD=${S}`,
+	`password${' '.repeat(40)}= ${S} ok`,
 	`db-password = "${S}"`,
 	`{"tokens":["${S}"]}`,
 	`x {"password":{"value":"${S}"}} y`,
@@ -64,6 +65,8 @@ it.each([
 	`https://hooks.slack.com/services/T0/B0/${S}`,
 	`https://api.telegram.org/bot123:${S}/sendMessage`,
 	`https://shop.test/run?code=${S}`,
+	`https://shop.test/run?%74oken=${S}`,
+	`https://shop.test/run?a%=${S}`,
 	`https://shop.test/hook/${S}`,
 	`-----BEGIN PRIVATE KEY-----\n${S}\n-----END PRIVATE KEY-----`,
 	`AccountKey=${S};EndpointSuffix=core.test`,
@@ -116,6 +119,11 @@ it.each([
 	[`tokens:\n  - ${S}\n  - b\ncity: Lyon`, `tokens:\n  ${HIDDEN}\ncity: Lyon`],
 	[`password: ab: ${S}\ncity: Lyon`, `password: ${HIDDEN}\ncity: Lyon`],
 	[
+		'server --password "none" --port 80',
+		`server --password "${HIDDEN}" --port 80`,
+	],
+	['server --password=true', `server --password=${HIDDEN}`],
+	[
 		`curl -H "X-Api-Key: ${S}" https://shop.test`,
 		`curl -H "X-Api-Key: ${HIDDEN}" https://shop.test`,
 	],
@@ -155,6 +163,8 @@ it.each([
 	['log', `start\n{"level":"info","token":"${S}"}\nend`],
 	['command', ['curl', '-u', `bob:${S}`, 'https://shop.test']],
 	['Test', ['CMD', 'redis-cli', '-a', S, 'ping']],
+	['args', ['run', `--api-key=made up ${S}`, '-v']],
+	['args', [`DB_PASSWORD=made up ${S}`]],
 	['Cmd', ['mysql', `-p${S}`]],
 	['previewLabels', [`traefik.http.middlewares.a.basicauth.users=bob:${S}`]],
 	['labels', { 'traefik.http.middlewares.a.basicauth.users': `bob:${S}` }],
@@ -299,6 +309,9 @@ it('names the servers of a record and of a text', () => {
 	).toEqual(['jdbc:postgresql://db.test:5432']);
 	expect(servers('uri: https://shop.test/a?b=1\nuser: bob')).toEqual([
 		'https://shop.test',
+	]);
+	expect(servers('uri: https://{{ vars.Host }}:80/{{ vars.path }}')).toEqual([
+		'https://{{ vars.host }}:80',
 	]);
 	expect(servers({ host: 'db.test', port: 5432 })).toEqual([
 		'host=db.test',

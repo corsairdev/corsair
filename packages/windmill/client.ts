@@ -1,6 +1,13 @@
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
-import { hide, refuseMarks, secretName, servers } from './hide';
+import {
+	HIDDEN,
+	hide,
+	REFERENCE,
+	refuseMarks,
+	secretName,
+	servers,
+} from './hide';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
 
@@ -81,22 +88,51 @@ function problem(_status: number, body: unknown): Problem {
 }
 
 /** Hides all of a value but what only points to a secret. */
-const sealed = (value: unknown) => Object(hide({ secret: value })).secret;
+// A value of any form can come in, and none of its names is taken as harmless.
+function sealed(value: unknown): unknown {
+	if (
+		value === null ||
+		value === undefined ||
+		value === '' ||
+		typeof value === 'boolean'
+	)
+		return value;
+	if (typeof value === 'string' && REFERENCE.test(value)) return value;
+	if (Array.isArray(value)) return value.map(sealed);
+	if (typeof value !== 'object') return HIDDEN;
+	return Object.fromEntries(
+		Object.entries(value).map(([name, item]) => [name, sealed(item)]),
+	);
+}
 
 /** Hides the fields that the type of a resource marks as a password. */
 // A type and a value have passed no schema yet.
 function byType(schema: unknown, value: unknown, shown: unknown): unknown {
-	const { password, format, properties, oneOf } = Object(schema);
+	const { password, format, properties, items, oneOf, anyOf, allOf } =
+		Object(schema);
 	if (password === true || format === 'password') return sealed(value);
 	let now = shown;
-	if (properties && value && typeof value === 'object' && !Array.isArray(value))
+	if (Array.isArray(value) && Array.isArray(now) && items)
+		now = now.map((item, n) =>
+			byType(Array.isArray(items) ? items[n] : items, value[n], item),
+		);
+	if (
+		properties &&
+		value &&
+		typeof value === 'object' &&
+		!Array.isArray(value) &&
+		now &&
+		typeof now === 'object'
+	)
 		now = Object.fromEntries(
 			Object.entries(Object(now)).map(([name, item]) => [
 				name,
 				byType(Object(properties)[name], Object(value)[name], item),
 			]),
 		);
-	for (const one of Array.isArray(oneOf) ? oneOf : [])
+	for (const one of [oneOf, anyOf, allOf].flatMap((list) =>
+		Array.isArray(list) ? list : [],
+	))
 		now = byType(one, value, now);
 	return now;
 }

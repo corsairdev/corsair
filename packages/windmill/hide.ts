@@ -77,6 +77,16 @@ const HOOK_HOST =
 const HOOK_PATH = /hook|\/services\/T|\/bot\d+:|\/triggers?\//i;
 const QUERY = /^(?:code|key|sig|sv|session|sid|pw|pass|x-amz-.*|x-goog-.*)$/i;
 
+/** A name can be written as %74oken. One that cannot be read counts as a secret. */
+function secretQuery(name: string) {
+	try {
+		const plain = decodeURIComponent(name);
+		return secretName(plain) || QUERY.test(plain);
+	} catch {
+		return true;
+	}
+}
+
 /** Hides the login of an address, the rest of a webhook address, and secrets in its query. */
 export function hideAddress(
 	address: string,
@@ -127,9 +137,7 @@ export function hideAddress(
 			.replace(
 				/([?&;#])([^=&;#\s]{1,200})=([^&;#\s]*)/g,
 				(all, sign: string, name: string, value: string) =>
-					value && (secretName(name) || QUERY.test(name))
-						? `${sign}${name}=${cover(value)}`
-						: all,
+					value && secretQuery(name) ? `${sign}${name}=${cover(value)}` : all,
 			)
 	);
 }
@@ -152,7 +160,7 @@ const GLUED =
 	/(\b(?:mysql|mysqldump|mysqladmin|mariadb|mariadb-dump)\s(?:[^\n|;&]{0,300}?\s)?-p)("[^"]*"|'[^']*'|[^\s"']+)/g;
 // A name with a value behind it: password: x, --password=x, "password" => x, ['password'] = x, PASSWORD 'x'.
 const NAMED =
-	/(?<![\w$-])(-{0,2})([A-Za-z_$][\w$.-]{0,199})((?:\\{0,3}["'`]|\]){0,3})([ \t]{0,20}(?:=>|:=|={1,3}|!=|<>|:(?![:/]))[ \t]{0,20}|[ \t]{1,20}(?:(?:I?LIKE|IS|AS|TO|BY)[ \t]{1,20})?)/g;
+	/(?<![\w$-])(-{0,2})([A-Za-z_$][\w$.-]{0,199})((?:\\{0,3}["'`]|\]){0,3})([ \t]{0,80}(?:=>|:=|={1,3}|!=|<>|:(?![:/]))[ \t]{0,80}|[ \t]{1,20}(?:(?:I?LIKE|IS|AS|TO|BY)[ \t]{1,20})?)/g;
 
 /** The column of a name that starts its line, behind dashes, quotes and # of a comment. */
 function column(text: string, at: number) {
@@ -422,7 +430,8 @@ function named(text: string, take: Cover, code: boolean) {
 		if (code && !written(text, place, found.index)) continue;
 		if (
 			!value ||
-			EMPTY.test(value.replace(/[\s,;})\]]+$/, '')) ||
+			// Behind --password, none is a password like any other.
+			(!option && !found[1] && EMPTY.test(value.replace(/[\s,;})\]]+$/, ''))) ||
 			REFERENCE.test(value.replace(/[,;]+$/, '')) ||
 			isCount(name, /^\d+(?![\w.-])/.exec(value)?.[0]) ||
 			(/^pass$/i.test(name) && /^\d+ [a-z]/i.test(value)) ||
@@ -586,6 +595,17 @@ function hideList(list: readonly unknown[], name: string) {
 		.find(Boolean);
 	return list.map((item, n) => {
 		const before = list[n - 1];
+		// One part of a command can hold spaces: '--password=a b'.
+		const whole =
+			typeof item === 'string' && /^(-{0,2}([\w.-]{1,200})=)[^]+$/.exec(item);
+		if (
+			whole &&
+			secretName(whole[2]!) &&
+			!isCount(whole[2]!, item.slice(whole[1]!.length))
+		)
+			return REFERENCE.test(item.slice(whole[1]!.length))
+				? item
+				: whole[1] + HIDDEN;
 		if (typeof item === 'object' || typeof before !== 'string' || nothing(item))
 			return hide(item, name);
 		if (program && PASSES[program]?.test(before)) return HIDDEN;
@@ -674,7 +694,7 @@ export function servers(value: unknown, name = ''): string[] {
 	const text = String(value);
 	const found = [...text.matchAll(ADDRESS)].map(([one]) => {
 		const [, start, rest] = /^([^/]*\/\/)([\s\S]*)$/.exec(one)!;
-		return `${start}${rest!.replace(/^[^/?#]*@/, '').split(/[/?#,;)\]}]/, 1)[0]}`.toLowerCase();
+		return `${start}${/^(?:\{\{[^{}]*\}\}|[^/?#,;)\]}])*/.exec(rest!.replace(/^[^/?#]*@/, ''))![0]}`.toLowerCase();
 	});
 	for (const [, key, item] of text.matchAll(
 		/(?:^|\n)[ \t-]*["']?([\w-]{1,80})["']?[ \t]*[:=][ \t]*([^\n#]{1,300})/g,
