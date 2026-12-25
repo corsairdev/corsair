@@ -78,86 +78,75 @@ const outSuccessorPredecessorResource = z.looseObject({
 	legalId: outTaxPayerIdentificationResource.nullish(),
 });
 const outLineageInfoResource = z.looseObject({
-	successors: z.array(outSuccessorPredecessorResource).nullish(),
-	predecessors: z.array(outSuccessorPredecessorResource).nullish(),
+	successors: z
+		.union([
+			z.array(outSuccessorPredecessorResource),
+			z.record(z.string(), z.json()),
+		])
+		.nullish(),
+	predecessors: z
+		.union([
+			z.array(outSuccessorPredecessorResource),
+			z.record(z.string(), z.json()),
+		])
+		.nullish(),
 });
-const outCompanyResource = z.union([
-	z.looseObject({
-		companyId: reference.nullish(),
-		displayId: reference.nullish(),
-		legalName: z.string().nullish(),
-		communications: z.array(outCommunicationResource).nullish(),
-		hasPermission: z.boolean().nullish(),
-		legalId: outLegalIdResource.nullish(),
-		lineage: outLineageInfoResource.nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outCompanyResource = z.looseObject({
+	companyId: reference.nullish(),
+	displayId: reference.nullish(),
+	legalName: z.string().nullish(),
+	communications: z.array(outCommunicationResource).nullish(),
+	hasPermission: z.boolean().nullish(),
+	legalId: outLegalIdResource.nullish(),
+	lineage: outLineageInfoResource.nullish(),
+});
 const outJobSegmentsResource = z.looseObject({
 	segment1: z.string().nullish(),
 	segment2: z.string().nullish(),
 	segment3: z.string().nullish(),
 });
-const outJobResource = z.union([
-	z.looseObject({
-		jobId: reference.nullish(),
-		jobCorrelationId: reference.nullish(),
-		jobName: z.string().nullish(),
-		startDate: z.string().nullish(),
-		endDate: z.string().nullish(),
-		jobNumber: outJobSegmentsResource.nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outJobTitleResource = z.union([
-	z.looseObject({
-		jobTitleId: reference.nullish(),
-		title: z.string().nullish(),
-		startDate: z.string().nullish(),
-		endDate: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outLaborAssignmentResource = z.union([
-	z.looseObject({
-		laborAssignmentId: reference.nullish(),
-		name: z.string().nullish(),
-		startDate: z.string().nullish(),
-		endDate: z.string().nullish(),
-		organizationId: reference.nullish(),
-		positionId: reference.nullish(),
-		locationId: reference.nullish(),
-		rate: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outLocationResource = z.union([
-	z.looseObject({
-		locationId: reference.nullish(),
-		name: z.string().nullish(),
-		address: outCommunicationResource.nullish(),
-		movedIn: z.string().nullish(),
-		movedOut: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outOrganizationResource = z.union([
-	z.looseObject({
-		organizationId: reference.nullish(),
-		name: z.string().nullish(),
-		number: z.string().nullish(),
-		level: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outWorkerStatus = z.union([
-	z.looseObject({
-		workerStatusId: reference.nullish(),
-		statusType: z.string().nullish(),
-		statusReason: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outJobResource = z.looseObject({
+	jobId: reference.nullish(),
+	jobCorrelationId: reference.nullish(),
+	jobName: z.string().nullish(),
+	startDate: z.string().nullish(),
+	endDate: z.string().nullish(),
+	jobNumber: outJobSegmentsResource.nullish(),
+});
+const outJobTitleResource = z.looseObject({
+	jobTitleId: reference.nullish(),
+	title: z.string().nullish(),
+	startDate: z.string().nullish(),
+	endDate: z.string().nullish(),
+});
+const outLaborAssignmentResource = z.looseObject({
+	laborAssignmentId: reference.nullish(),
+	name: z.string().nullish(),
+	startDate: z.string().nullish(),
+	endDate: z.string().nullish(),
+	organizationId: reference.nullish(),
+	positionId: reference.nullish(),
+	locationId: reference.nullish(),
+	rate: z.string().nullish(),
+});
+const outLocationResource = z.looseObject({
+	locationId: reference.nullish(),
+	name: z.string().nullish(),
+	address: outCommunicationResource.nullish(),
+	movedIn: z.string().nullish(),
+	movedOut: z.string().nullish(),
+});
+const outOrganizationResource = z.looseObject({
+	organizationId: reference.nullish(),
+	name: z.string().nullish(),
+	number: z.string().nullish(),
+	level: z.string().nullish(),
+});
+const outWorkerStatus = z.looseObject({
+	workerStatusId: reference.nullish(),
+	statusType: z.string().nullish(),
+	statusReason: z.string().nullish(),
+});
 const inJobSegmentsResource = z.strictObject({
 	segment1: z
 		.string()
@@ -168,60 +157,44 @@ const inJobSegmentsResource = z.strictObject({
 	segment2: z.string().optional().describe('This is segment 2.'),
 	segment3: z.string().optional().describe('This is segment 3.'),
 });
-const outJobSegmentsConfigResource = z.union([
-	z.looseObject({
-		segmentNumber: numeric.nullish(),
-		name: z.string().nullish(),
-		segmentLength: numeric.nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outClientStateTaxResource = z.union([
-	z.looseObject({ countrySubdivisionCodes: z.array(z.string()).nullish() }),
-	z.array(z.json()),
-]);
-const outCustomEmploymentTypeResource = z.union([
-	z.looseObject({
-		customEmploymentTypeId: reference.nullish(),
-		customEmploymentTypeName: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outJobSegmentsConfigResource = z.looseObject({
+	segmentNumber: numeric.nullish(),
+	name: z.string().nullish(),
+	segmentLength: numeric.nullish(),
+});
+const outClientStateTaxResource = z.looseObject({
+	countrySubdivisionCodes: z.array(z.string()).nullish(),
+});
+const outCustomEmploymentTypeResource = z.looseObject({
+	customEmploymentTypeId: reference.nullish(),
+	customEmploymentTypeName: z.string().nullish(),
+});
 const outRelationTypeResource = z.looseObject({
 	relationshipTypeId: reference.nullish(),
 	relationshipTypeName: z.string().nullish(),
 });
-const outContactTypeResource = z.union([
-	z.looseObject({
-		contactTypeId: reference.nullish(),
-		contactTypeName: z.string().nullish(),
-		relationshipTypes: z.array(outRelationTypeResource).nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outDocumentCategoryResource = z.union([
-	z.looseObject({
-		categoryId: reference.nullish(),
-		name: z.string().nullish(),
-		customCategory: z.boolean().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outPayPeriodResource = z.union([
-	z.looseObject({
-		payPeriodId: reference.nullish(),
-		intervalCode: z.string().nullish(),
-		status: z.string().nullish(),
-		description: z.string().nullish(),
-		startDate: z.string().nullish(),
-		endDate: z.string().nullish(),
-		submitByDate: z.string().nullish(),
-		checkDate: z.string().nullish(),
-		checkCount: numeric.nullish(),
-		originalPayPeriodID: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outContactTypeResource = z.looseObject({
+	contactTypeId: reference.nullish(),
+	contactTypeName: z.string().nullish(),
+	relationshipTypes: z.array(outRelationTypeResource).nullish(),
+});
+const outDocumentCategoryResource = z.looseObject({
+	categoryId: reference.nullish(),
+	name: z.string().nullish(),
+	customCategory: z.boolean().nullish(),
+});
+const outPayPeriodResource = z.looseObject({
+	payPeriodId: reference.nullish(),
+	intervalCode: z.string().nullish(),
+	status: z.string().nullish(),
+	description: z.string().nullish(),
+	startDate: z.string().nullish(),
+	endDate: z.string().nullish(),
+	submitByDate: z.string().nullish(),
+	checkDate: z.string().nullish(),
+	checkCount: numeric.nullish(),
+	originalPayPeriodID: z.string().nullish(),
+});
 const outFrequencyIntervalsResource = z.looseObject({
 	interval1: z.string().nullish(),
 	interval2: z.string().nullish(),
@@ -231,71 +204,57 @@ const outPayComponentFrequencyTypeResource = z.looseObject({
 	occurrence: z.string().nullish(),
 	occurrenceIntervals: outFrequencyIntervalsResource.nullish(),
 });
-const outFrequencyCombinationUnitResource = z.union([
-	z.looseObject({
-		payFrequency: z.string().nullish(),
-		payComponentFrequency: outPayComponentFrequencyTypeResource.nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outPayComponentResource = z.union([
-	z.looseObject({
-		componentId: reference.nullish(),
-		checkComponentId: reference.nullish(),
-		code: z.string().nullish(),
-		name: z.string().nullish(),
-		classificationType: z.string().nullish(),
-		description: z.string().nullish(),
-		effectOnPay: z.string().nullish(),
-		startDate: z.string().nullish(),
-		endDate: z.string().nullish(),
-		appliesToWorkerTypes: z.array(z.string()).nullish(),
-		jobId: reference.nullish(),
-		laborAssignmentId: reference.nullish(),
-		calculationType: z.string().nullish(),
-		payRateId: reference.nullish(),
-		payRate: z.string().nullish(),
-		payHours: z.string().nullish(),
-		payUnits: z.string().nullish(),
-		payAmount: z.string().nullish(),
-		organization: z
-			.union([outOrganizationResource, z.array(z.json())])
-			.nullish(),
-		lineDate: z.string().nullish(),
-		memoed: z.boolean().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outCalculationBase = z.union([
-	z.looseObject({
-		calculationBaseId: reference.nullish(),
-		calculationBaseName: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outFrequencyCombinationUnitResource = z.looseObject({
+	payFrequency: z.string().nullish(),
+	payComponentFrequency: outPayComponentFrequencyTypeResource.nullish(),
+});
+const outPayComponentResource = z.looseObject({
+	componentId: reference.nullish(),
+	checkComponentId: reference.nullish(),
+	code: z.string().nullish(),
+	name: z.string().nullish(),
+	classificationType: z.string().nullish(),
+	description: z.string().nullish(),
+	effectOnPay: z.string().nullish(),
+	startDate: z.string().nullish(),
+	endDate: z.string().nullish(),
+	appliesToWorkerTypes: z.array(z.string()).nullish(),
+	jobId: reference.nullish(),
+	laborAssignmentId: reference.nullish(),
+	calculationType: z.string().nullish(),
+	payRateId: reference.nullish(),
+	payRate: z.string().nullish(),
+	payHours: z.string().nullish(),
+	payUnits: z.string().nullish(),
+	payAmount: z.string().nullish(),
+	organization: outOrganizationResource.nullish(),
+	lineDate: z.string().nullish(),
+	memoed: z.boolean().nullish(),
+});
+const outCalculationBase = z.looseObject({
+	calculationBaseId: reference.nullish(),
+	calculationBaseName: z.string().nullish(),
+});
 const outCustomFieldsDropdownResource = z.looseObject({
 	dropdownId: reference.nullish(),
 	dropdownValue: z.string().nullish(),
 	dropdownDefault: z.boolean().nullish(),
 });
-const outCustomFieldsResource = z.union([
-	z.looseObject({
-		customFieldId: reference.nullish(),
-		customFieldName: z.string().nullish(),
-		categoryId: reference.nullish(),
-		required: z.boolean().nullish(),
-		checkStub: z.boolean().nullish(),
-		employeeEditable: z.boolean().nullish(),
-		type: z.string().nullish(),
-		booleanValue: z.boolean().nullish(),
-		dateValue: z.string().nullish(),
-		textValue: z.string().nullish(),
-		maxTextLength: numeric.nullish(),
-		numericValue: numeric.nullish(),
-		dropdown: z.array(outCustomFieldsDropdownResource).nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outCustomFieldsResource = z.looseObject({
+	customFieldId: reference.nullish(),
+	customFieldName: z.string().nullish(),
+	categoryId: reference.nullish(),
+	required: z.boolean().nullish(),
+	checkStub: z.boolean().nullish(),
+	employeeEditable: z.boolean().nullish(),
+	type: z.string().nullish(),
+	booleanValue: z.boolean().nullish(),
+	dateValue: z.string().nullish(),
+	textValue: z.string().nullish(),
+	maxTextLength: numeric.nullish(),
+	numericValue: numeric.nullish(),
+	dropdown: z.array(outCustomFieldsDropdownResource).nullish(),
+});
 const inCustomFieldsDropdownResource = z.strictObject({
 	dropdownId: identifier
 		.optional()
@@ -308,13 +267,10 @@ const inCustomFieldsDropdownResource = z.strictObject({
 		.optional()
 		.describe('The default value for dropdown list'),
 });
-const outCustomFieldsCategoryResource = z.union([
-	z.looseObject({
-		categoryId: reference.nullish(),
-		categoryName: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outCustomFieldsCategoryResource = z.looseObject({
+	categoryId: reference.nullish(),
+	categoryName: z.string().nullish(),
+});
 const outNameResource = z.looseObject({
 	familyName: z.string().nullish(),
 	middleName: z.string().nullish(),
@@ -353,10 +309,8 @@ const outWorkerResource = z.union([
 		laborAssignmentId: reference.nullish(),
 		jobId: reference.nullish(),
 		locationId: reference.nullish(),
-		job: z.union([outJobTitleResource, z.array(z.json())]).nullish(),
-		organization: z
-			.union([outOrganizationResource, z.array(z.json())])
-			.nullish(),
+		job: outJobTitleResource.nullish(),
+		organization: outOrganizationResource.nullish(),
 		supervisor: outSupervisorResource.nullish(),
 		currentStatus: outStatus.nullish(),
 		communications: z.array(outCommunicationResource).nullish(),
@@ -396,68 +350,57 @@ const outSupervisorResource1 = z.looseObject({
 	workerId: reference.nullish(),
 	name: outNameResource1.nullish(),
 });
-const outStatus1 = z.union([
-	z.looseObject({
-		workerStatusId: reference.nullish(),
-		statusType: z.string().nullish(),
-		statusReason: z.string().nullish(),
-		effectiveDate: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outCommunicationResource1 = z.union([
-	z.looseObject({
-		communicationId: reference.nullish(),
-		type: z.string().nullish(),
-		usageType: z.string().nullish(),
-		dialCountry: z.string().nullish(),
-		dialArea: z.string().nullish(),
-		dialNumber: z.string().nullish(),
-		dialExtension: z.string().nullish(),
-		uri: z.string().nullish(),
-		streetLineOne: z.string().nullish(),
-		streetLineTwo: z.string().nullish(),
-		postOfficeBox: z.string().nullish(),
-		city: z.string().nullish(),
-		postalCode: z.string().nullish(),
-		postalCodeExtension: z.string().nullish(),
-		countrySubdivisionCode: z.string().nullish(),
-		countryCode: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outWorkerResourceV2 = z.union([
-	z.looseObject({
-		workerId: reference.nullish(),
-		employeeId: reference.nullish(),
-		workerType: z.string().nullish(),
-		employmentType: z.string().nullish(),
-		customEmploymentType: outCustomEmploymentTypeResource1.nullish(),
-		exemptionType: z.string().nullish(),
-		workState: z.string().nullish(),
-		birthDate: z.string().nullish(),
-		sex: z.string().nullish(),
-		ethnicityCode: z.string().nullish(),
-		hireDate: z.string().nullish(),
-		clockId: reference.nullish(),
-		name: outNameResource1.nullish(),
-		seniorityDate: z.string().nullish(),
-		profileImageURL: z.string().nullish(),
-		legalId: outLegalIdResource1.nullish(),
-		laborAssignmentId: reference.nullish(),
-		locationId: reference.nullish(),
-		jobId: reference.nullish(),
-		job: outJobTitleResource1.nullish(),
-		organization: outOrganizationResource1.nullish(),
-		supervisor: outSupervisorResource1.nullish(),
-		currentStatus: z.union([outStatus1, z.array(z.json())]).nullish(),
-		communications: z
-			.array(z.union([outCommunicationResource1, z.array(z.json())]))
-			.nullish(),
-		workerCorrelationId: reference.nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outStatus1 = z.looseObject({
+	workerStatusId: reference.nullish(),
+	statusType: z.string().nullish(),
+	statusReason: z.string().nullish(),
+	effectiveDate: z.string().nullish(),
+});
+const outCommunicationResource1 = z.looseObject({
+	communicationId: reference.nullish(),
+	type: z.string().nullish(),
+	usageType: z.string().nullish(),
+	dialCountry: z.string().nullish(),
+	dialArea: z.string().nullish(),
+	dialNumber: z.string().nullish(),
+	dialExtension: z.string().nullish(),
+	uri: z.string().nullish(),
+	streetLineOne: z.string().nullish(),
+	streetLineTwo: z.string().nullish(),
+	postOfficeBox: z.string().nullish(),
+	city: z.string().nullish(),
+	postalCode: z.string().nullish(),
+	postalCodeExtension: z.string().nullish(),
+	countrySubdivisionCode: z.string().nullish(),
+	countryCode: z.string().nullish(),
+});
+const outWorkerResourceV2 = z.looseObject({
+	workerId: reference.nullish(),
+	employeeId: reference.nullish(),
+	workerType: z.string().nullish(),
+	employmentType: z.string().nullish(),
+	customEmploymentType: outCustomEmploymentTypeResource1.nullish(),
+	exemptionType: z.string().nullish(),
+	workState: z.string().nullish(),
+	birthDate: z.string().nullish(),
+	sex: z.string().nullish(),
+	ethnicityCode: z.string().nullish(),
+	hireDate: z.string().nullish(),
+	clockId: reference.nullish(),
+	name: outNameResource1.nullish(),
+	seniorityDate: z.string().nullish(),
+	profileImageURL: z.string().nullish(),
+	legalId: outLegalIdResource1.nullish(),
+	laborAssignmentId: reference.nullish(),
+	locationId: reference.nullish(),
+	jobId: reference.nullish(),
+	job: outJobTitleResource1.nullish(),
+	organization: outOrganizationResource1.nullish(),
+	supervisor: outSupervisorResource1.nullish(),
+	currentStatus: outStatus1.nullish(),
+	communications: z.array(outCommunicationResource1).nullish(),
+	workerCorrelationId: reference.nullish(),
+});
 const inNameResource = z.strictObject({
 	familyName: z
 		.string()
@@ -513,46 +456,40 @@ const inLegalIdResource = z.strictObject({
 		.optional()
 		.describe('The federal level taxpayer id number assigned to a business'),
 });
-const inJobTitleResource = z.union([
-	z.strictObject({
-		jobTitleId: identifier
-			.optional()
-			.describe(
-				'The unique identifier associated with this job titles representation.',
-			),
-		title: z.string().optional().describe('The name of the title.'),
-		startDate: moment
-			.optional()
-			.describe('Date when this job is available to be assigned to a worker.'),
-		endDate: moment
-			.optional()
-			.describe(
-				'Date when this job is no longer available to be assigned to a worker.',
-			),
-	}),
-	z.array(z.json()),
-]);
-const inOrganizationResource = z.union([
-	z.strictObject({
-		organizationId: identifier
-			.optional()
-			.describe(
-				'The unique identifier associated with this organizations representation.',
-			),
-		name: z.string().optional().describe('The name of the organization.'),
-		number: z
-			.string()
-			.optional()
-			.describe('The number assigned to the organization.'),
-		level: z
-			.string()
-			.optional()
-			.describe(
-				'The level number within the organizational structures hierarchy.',
-			),
-	}),
-	z.array(z.json()),
-]);
+const inJobTitleResource = z.strictObject({
+	jobTitleId: identifier
+		.optional()
+		.describe(
+			'The unique identifier associated with this job titles representation.',
+		),
+	title: z.string().optional().describe('The name of the title.'),
+	startDate: moment
+		.optional()
+		.describe('Date when this job is available to be assigned to a worker.'),
+	endDate: moment
+		.optional()
+		.describe(
+			'Date when this job is no longer available to be assigned to a worker.',
+		),
+});
+const inOrganizationResource = z.strictObject({
+	organizationId: identifier
+		.optional()
+		.describe(
+			'The unique identifier associated with this organizations representation.',
+		),
+	name: z.string().optional().describe('The name of the organization.'),
+	number: z
+		.string()
+		.optional()
+		.describe('The number assigned to the organization.'),
+	level: z
+		.string()
+		.optional()
+		.describe(
+			'The level number within the organizational structures hierarchy.',
+		),
+});
 const inSupervisorResource = z.strictObject({
 	workerId: identifier.optional().describe('The supervisor Id'),
 	name: inNameResource.optional().describe('Data elements of a workers name.'),
@@ -748,61 +685,49 @@ const inSupervisorResource1 = z.strictObject({
 		.optional()
 		.describe('Information about the workers name.'),
 });
-const inStatus1 = z.union([
-	z.strictObject({
-		workerStatusId: identifier
-			.optional()
-			.describe(
-				'The unique identifier associated with this status representation.',
-			),
-		statusType: z
-			.enum(['ACTIVE', 'INACTIVE', 'TERMINATED', 'PENDING', 'IN_PROGRESS'])
-			.optional()
-			.describe('The workers current status.'),
-		statusReason: z
-			.string()
-			.optional()
-			.describe('The detailed reason of the workers current status.'),
-		effectiveDate: moment
-			.optional()
-			.describe('Date that this status has started for the worker.'),
-		keepDirectDeposits: z
-			.boolean()
-			.optional()
-			.describe(
-				"Only used when PATCHing a worker to a TERMINATED status; ignored for any other status change and never returned on a GET. true = keep the worker's direct deposit accounts active after termination.",
-			),
-	}),
-	z.array(z.json()),
-]);
-const outI9StatusResource = z.union([
-	z.looseObject({
-		status: z.string().nullish(),
-		isRemoteI9: z.boolean().nullish(),
-		remoteType: z.string().nullish(),
-		createdDate: z.string().nullish(),
-		lastUpdated: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outTimeOffResource = z.union([
-	z.looseObject({
-		policyId: reference.nullish(),
-		type: z.string().nullish(),
-		name: z.string().nullish(),
-		balance: z.string().nullish(),
-		measure: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outWorkerAssignmentDistributionsResource = z.union([
-	z.looseObject({
-		jobId: reference.nullish(),
-		laborAssignmentId: reference.nullish(),
-		value: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const inStatus1 = z.strictObject({
+	workerStatusId: identifier
+		.optional()
+		.describe(
+			'The unique identifier associated with this status representation.',
+		),
+	statusType: z
+		.enum(['ACTIVE', 'INACTIVE', 'TERMINATED', 'PENDING', 'IN_PROGRESS'])
+		.optional()
+		.describe('The workers current status.'),
+	statusReason: z
+		.string()
+		.optional()
+		.describe('The detailed reason of the workers current status.'),
+	effectiveDate: moment
+		.optional()
+		.describe('Date that this status has started for the worker.'),
+	keepDirectDeposits: z
+		.boolean()
+		.optional()
+		.describe(
+			"Only used when PATCHing a worker to a TERMINATED status; ignored for any other status change and never returned on a GET. true = keep the worker's direct deposit accounts active after termination.",
+		),
+});
+const outI9StatusResource = z.looseObject({
+	status: z.string().nullish(),
+	isRemoteI9: z.boolean().nullish(),
+	remoteType: z.string().nullish(),
+	createdDate: z.string().nullish(),
+	lastUpdated: z.string().nullish(),
+});
+const outTimeOffResource = z.looseObject({
+	policyId: reference.nullish(),
+	type: z.string().nullish(),
+	name: z.string().nullish(),
+	balance: z.string().nullish(),
+	measure: z.string().nullish(),
+});
+const outWorkerAssignmentDistributionsResource = z.looseObject({
+	jobId: reference.nullish(),
+	laborAssignmentId: reference.nullish(),
+	value: z.string().nullish(),
+});
 const outContactTypeResource1 = z.looseObject({
 	contactTypeId: reference.nullish(),
 	contactTypeName: z.string().nullish(),
@@ -1063,63 +988,51 @@ const inRelationshipResource = z.strictObject({
 			'The organization associated with this relationship. The relationship must have either a person or entity.',
 		),
 });
-const outWorkerCustomFieldsResource = z.union([
-	z.looseObject({
-		workerCustomFieldId: reference.nullish(),
-		customFieldId: reference.nullish(),
-		type: z.string().nullish(),
-		booleanValue: z.boolean().nullish(),
-		textValue: z.string().nullish(),
-		numericValue: numeric.nullish(),
-		dateValue: z.string().nullish(),
-		dropdownId: reference.nullish(),
-		dropdownValue: z.string().nullish(),
-		customFieldName: z.string().nullish(),
-		required: z.boolean().nullish(),
-		checkStub: z.boolean().nullish(),
-		employeeEditable: z.boolean().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outPayRateResource = z.union([
-	z.looseObject({
-		rateId: reference.nullish(),
-		startDate: z.string().nullish(),
-		rateNumber: z.string().nullish(),
-		rateType: z.string().nullish(),
-		description: z.string().nullish(),
-		amount: z.string().nullish(),
-		standardHours: z.string().nullish(),
-		standardOvertime: z.string().nullish(),
-		default: z.boolean().nullish(),
-		effectiveDate: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outWorkerCustomFieldsResource = z.looseObject({
+	workerCustomFieldId: reference.nullish(),
+	customFieldId: reference.nullish(),
+	type: z.string().nullish(),
+	booleanValue: z.boolean().nullish(),
+	textValue: z.string().nullish(),
+	numericValue: numeric.nullish(),
+	dateValue: z.string().nullish(),
+	dropdownId: reference.nullish(),
+	dropdownValue: z.string().nullish(),
+	customFieldName: z.string().nullish(),
+	required: z.boolean().nullish(),
+	checkStub: z.boolean().nullish(),
+	employeeEditable: z.boolean().nullish(),
+});
+const outPayRateResource = z.looseObject({
+	rateId: reference.nullish(),
+	startDate: z.string().nullish(),
+	rateNumber: z.string().nullish(),
+	rateType: z.string().nullish(),
+	description: z.string().nullish(),
+	amount: z.string().nullish(),
+	standardHours: z.string().nullish(),
+	standardOvertime: z.string().nullish(),
+	default: z.boolean().nullish(),
+	effectiveDate: z.string().nullish(),
+});
 const outErrorResource = z.looseObject({
 	code: z.string().nullish(),
 	description: z.string().nullish(),
 	resolution: z.string().nullish(),
 });
-const outCollectionResource = z.union([
-	z.looseObject({
-		metadata: outMetadataResource.nullish(),
-		content: z.array(z.record(z.string(), z.json())).nullish(),
-		errors: z.array(outErrorResource).nullish(),
-		message: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outPayStandardResource = z.union([
-	z.looseObject({
-		payFrequency: z.string().nullish(),
-		overtimeFactor: z.string().nullish(),
-		calculatedPayPeriod: z.string().nullish(),
-		calculatedAnnualSalary: z.string().nullish(),
-		calculatedAnnualSalaryFromHistory: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outCollectionResource = z.looseObject({
+	metadata: outMetadataResource.nullish(),
+	content: z.array(z.record(z.string(), z.json())).nullish(),
+	errors: z.array(outErrorResource).nullish(),
+	message: z.string().nullish(),
+});
+const outPayStandardResource = z.looseObject({
+	payFrequency: z.string().nullish(),
+	overtimeFactor: z.string().nullish(),
+	calculatedPayPeriod: z.string().nullish(),
+	calculatedAnnualSalary: z.string().nullish(),
+	calculatedAnnualSalaryFromHistory: z.string().nullish(),
+});
 const outCheckLimitResource = z.looseObject({
 	type: z.string().nullish(),
 	startsAt: z.union([z.string(), z.number()]).nullish(),
@@ -1180,6 +1093,7 @@ const inCheckLimitResource = z.strictObject({
 		.describe('This is the upper limit of the amount that can be applied.'),
 	amount: z
 		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
 		.optional()
 		.describe('This is the amount that will be taken from each check'),
 });
@@ -1210,61 +1124,54 @@ const inPayComponentFrequencyTypeResource1 = z.strictObject({
 			'Which check(s) within the payrun that the paycomponent will be applied to.FIRST_CHECK: The Pay Component will be applied to the first check for the worker within the pay run.',
 		),
 });
-const outDirectDepositResourceV2 = z.union([
-	z.looseObject({
-		directDepositId: reference.nullish(),
-		bankAccountId: reference.nullish(),
-		startDate: z.string().nullish(),
-		paymentType: z.string().nullish(),
-		accountType: z.string().nullish(),
-		value: numeric.nullish(),
-		routingNumber: z.string().nullish(),
-		accountNumber: z.string().nullish(),
-		priority: z.string().nullish(),
-		nickname: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outWorkerFederalTaxResource = z.union([
-	z.looseObject({
-		taxId: reference.nullish(),
-		filingStatus: z.string().nullish(),
-		multipleJobs: z.union([z.boolean(), z.string()]).nullish(),
-		dependentsAmount: z.string().nullish(),
-		otherIncome: z.string().nullish(),
-		deductionsAmount: z.string().nullish(),
-		taxesWithheld: z.union([z.boolean(), z.string()]).nullish(),
-		extraWithholdingAmount: z.string().nullish(),
-		overrideWithholdingAmount: z.string().nullish(),
-		extraWithholdingPercentage: z.string().nullish(),
-		overrideWithholdingPercentage: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outDirectDepositResourceV2 = z.looseObject({
+	directDepositId: reference.nullish(),
+	bankAccountId: reference.nullish(),
+	startDate: z.string().nullish(),
+	paymentType: z.string().nullish(),
+	accountType: z.string().nullish(),
+	value: numeric.nullish(),
+	routingNumber: z.string().nullish(),
+	accountNumber: z.string().nullish(),
+	priority: z.string().nullish(),
+	nickname: z.string().nullish(),
+});
+const outWorkerFederalTaxResource = z.looseObject({
+	taxId: reference.nullish(),
+	filingStatus: z.string().nullish(),
+	multipleJobs: z.union([z.boolean(), z.string()]).nullish(),
+	dependentsAmount: z.string().nullish(),
+	otherIncome: z.string().nullish(),
+	deductionsAmount: z.string().nullish(),
+	taxesWithheld: z.union([z.boolean(), z.string()]).nullish(),
+	extraWithholdingAmount: z.string().nullish(),
+	overrideWithholdingAmount: z.string().nullish(),
+	extraWithholdingPercentage: z.string().nullish(),
+	overrideWithholdingPercentage: z.string().nullish(),
+});
 const outWorkerTaxDeductionResponse = z.looseObject({
-	workerTaxDeductionId: z.record(z.string(), z.json()).nullish(),
+	workerTaxDeductionId: z
+		.union([z.record(z.string(), z.json()), z.number()])
+		.nullish(),
 	workerTaxDeductionName: z.string().nullish(),
 	amount: numeric.nullish(),
 	quantity: numeric.nullish(),
 });
-const outStateTaxResponse = z.union([
-	z.looseObject({
-		workerTaxId: reference.nullish(),
-		countrySubdivisionCode: z.string().nullish(),
-		isResidentState: z.boolean().nullish(),
-		stateAllocationPercent: numeric.nullish(),
-		regulationType: z.string().nullish(),
-		taxStatusType: z.string().nullish(),
-		filingStatusType: z.string().nullish(),
-		additionalAmount: numeric.nullish(),
-		additionalPercent: numeric.nullish(),
-		overridePercent: numeric.nullish(),
-		flatDollarOverride: numeric.nullish(),
-		exemptionReasonDescription: z.string().nullish(),
-		workerTaxDeductions: z.array(outWorkerTaxDeductionResponse).nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outStateTaxResponse = z.looseObject({
+	workerTaxId: reference.nullish(),
+	countrySubdivisionCode: z.string().nullish(),
+	isResidentState: z.boolean().nullish(),
+	stateAllocationPercent: numeric.nullish(),
+	regulationType: z.string().nullish(),
+	taxStatusType: z.string().nullish(),
+	filingStatusType: z.string().nullish(),
+	additionalAmount: numeric.nullish(),
+	additionalPercent: numeric.nullish(),
+	overridePercent: numeric.nullish(),
+	flatDollarOverride: numeric.nullish(),
+	exemptionReasonDescription: z.string().nullish(),
+	workerTaxDeductions: z.array(outWorkerTaxDeductionResponse).nullish(),
+});
 const outOrganizationResourceInternal = z.looseObject({
 	organizationId: reference.nullish(),
 	name: z.string().nullish(),
@@ -1294,21 +1201,18 @@ const outPayComponentResourceInternal = z.looseObject({
 	lineDate: z.string().nullish(),
 	memoed: z.boolean().nullish(),
 });
-const outCheckResourceInternal = z.union([
-	z.looseObject({
-		workerId: reference.nullish(),
-		paycheckId: reference.nullish(),
-		payPeriodId: reference.nullish(),
-		checkCorrelationId: reference.nullish(),
-		blockAutoDistribution: z.boolean().nullish(),
-		earnings: z.array(outPayComponentResourceInternal).nullish(),
-		deductions: z.array(outPayComponentResourceInternal).nullish(),
-		checkDate: z.string().nullish(),
-		informational: z.array(outPayComponentResourceInternal).nullish(),
-		taxes: z.array(outPayComponentResourceInternal).nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outCheckResourceInternal = z.looseObject({
+	workerId: reference.nullish(),
+	paycheckId: reference.nullish(),
+	payPeriodId: reference.nullish(),
+	checkCorrelationId: reference.nullish(),
+	blockAutoDistribution: z.boolean().nullish(),
+	earnings: z.array(outPayComponentResourceInternal).nullish(),
+	deductions: z.array(outPayComponentResourceInternal).nullish(),
+	checkDate: z.string().nullish(),
+	informational: z.array(outPayComponentResourceInternal).nullish(),
+	taxes: z.array(outPayComponentResourceInternal).nullish(),
+});
 const outOrganizationResourceInternal1 = z.looseObject({
 	organizationId: reference.nullish(),
 	name: z.string().nullish(),
@@ -1335,20 +1239,17 @@ const outPayComponentResourceInternal1 = z.looseObject({
 	lineDate: z.string().nullish(),
 	memoed: z.boolean().nullish(),
 });
-const outCheckResourceInternal1 = z.union([
-	z.looseObject({
-		workerId: reference.nullish(),
-		paycheckId: reference.nullish(),
-		payPeriodId: reference.nullish(),
-		checkCorrelationId: reference.nullish(),
-		blockAutoDistribution: z.boolean().nullish(),
-		earnings: z.array(outPayComponentResourceInternal1).nullish(),
-		deductions: z.array(outPayComponentResourceInternal1).nullish(),
-		informational: z.array(outPayComponentResourceInternal1).nullish(),
-		taxes: z.array(outPayComponentResourceInternal1).nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outCheckResourceInternal1 = z.looseObject({
+	workerId: reference.nullish(),
+	paycheckId: reference.nullish(),
+	payPeriodId: reference.nullish(),
+	checkCorrelationId: reference.nullish(),
+	blockAutoDistribution: z.boolean().nullish(),
+	earnings: z.array(outPayComponentResourceInternal1).nullish(),
+	deductions: z.array(outPayComponentResourceInternal1).nullish(),
+	informational: z.array(outPayComponentResourceInternal1).nullish(),
+	taxes: z.array(outPayComponentResourceInternal1).nullish(),
+});
 const inPayComponentResource1 = z.strictObject({
 	componentId: identifier
 		.optional()
@@ -1402,24 +1303,28 @@ const inPayComponentResource1 = z.strictObject({
 		.describe('The rate identifier for the workers compensation'),
 	payRate: z
 		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
 		.optional()
 		.describe(
 			'The rate amount that will be applied for this component. Used in conjunction with Hours or Units.',
 		),
 	payHours: z
 		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
 		.optional()
 		.describe(
 			'The number of hours that will be applied for this component. Used in conjunction with rate',
 		),
 	payUnits: z
 		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
 		.optional()
 		.describe(
 			'The number of units that will be applied for this component. Used in conjunction with rate.',
 		),
 	payAmount: z
 		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
 		.optional()
 		.describe(
 			'The flat amount to be applied for this component. Not used with Rate, Hours, or Units.',
@@ -1459,133 +1364,130 @@ const outPayComponentResource1 = z.looseObject({
 	lineDate: z.string().nullish(),
 	memoed: z.boolean().nullish(),
 });
-const outCheckResource1 = z.union([
-	z.looseObject({
-		workerId: reference.nullish(),
-		paycheckId: reference.nullish(),
-		payPeriodId: reference.nullish(),
-		checkCorrelationId: reference.nullish(),
-		blockAutoDistribution: z.boolean().nullish(),
-		earnings: z.array(outPayComponentResource1).nullish(),
-		deductions: z.array(outPayComponentResource1).nullish(),
-		informational: z.array(outPayComponentResource1).nullish(),
-		taxes: z.array(outPayComponentResource1).nullish(),
-	}),
-	z.array(z.json()),
-]);
-const inPayComponentResource = z.union([
-	z.strictObject({
-		componentId: identifier
-			.optional()
-			.describe('The unique identifier used to identify a pay component.'),
-		checkComponentId: identifier
-			.optional()
-			.describe(
-				'The unique identifier associated for the pay component on this check.',
-			),
-		code: z
-			.string()
-			.optional()
-			.describe(
-				'The Paychex standard code number for the Pay Component, can be two digit.',
-			),
-		name: z.string().optional().describe('Name given to the pay component.'),
-		classificationType: z
-			.string()
-			.optional()
-			.describe('The category that this component falls into.'),
-		description: z
-			.string()
-			.optional()
-			.describe('The description of the Pay Component.'),
-		effectOnPay: z
-			.enum([
-				'ADDITION',
-				'ADDITION_WITH_IN_OUT',
-				'EMPLOYER_INFORMATIONAL',
-				'REDUCTION',
-			])
-			.optional()
-			.describe(
-				'The effect that the pay component will have on the check amount.',
-			),
-		startDate: moment
-			.optional()
-			.describe(
-				'The date that the pay component is able to be applied on a check.',
-			),
-		endDate: moment
-			.optional()
-			.describe(
-				'The date that the pay component is not available to be applied on a check moving forward.',
-			),
-		appliesToWorkerTypes: z
-			.array(z.string())
-			.optional()
-			.describe('List of workerTypes that the component can be applied to.'),
-		jobId: identifier
-			.optional()
-			.describe(
-				'This is used optionally for overriding a job when it needs to be different than the workers default. This option is only available when the client has job costing.',
-			),
-		laborAssignmentId: identifier
-			.optional()
-			.describe(
-				'This is used optionally for overriding a labor assignment when it needs to be different than the workers assignment distribution. This option is only available when the client has labor assignment.',
-			),
-		calculationType: z
-			.string()
-			.optional()
-			.describe('Calculation type used by the pay component.'),
-		payRateId: identifier
-			.optional()
-			.describe(
-				'Unique identifier for this workers pay rate **This ID will change if this is created for an IN_PROGRESS worker that is later completed within Flex**',
-			),
-		payRate: z
-			.string()
-			.optional()
-			.describe(
-				'The rate amount that will be applied for this component. Used in conjunction with Hours or Units.',
-			),
-		payHours: z
-			.string()
-			.optional()
-			.describe(
-				'The number of hours that will be applied for this component. Used in conjunction with rate.',
-			),
-		payUnits: z
-			.string()
-			.optional()
-			.describe(
-				'The number of units that will be applied for this component. Used in conjunction with rate.',
-			),
-		payAmount: z
-			.string()
-			.optional()
-			.describe(
-				'The flat amount to be applied for this component. Not used with Rate, Hours, or Units.',
-			),
-		organization: z
-			.union([inOrganizationResource, z.array(z.json())])
-			.optional()
-			.describe(
-				'The state representation of Organizations within a company. This data field cannot be PATCHED for an IN_PROGRESS worker.',
-			),
-		lineDate: moment
-			.optional()
-			.describe(
-				'This is used optionally for specifying a date that the pay component was generated on.',
-			),
-		memoed: z
-			.boolean()
-			.optional()
-			.describe(
-				'This is used optionally for memoing the payHours or payUnits so that they are informational when using a payAmount.',
-			),
-	}),
-	z.array(z.json()),
-]);
+const outCheckResource1 = z.looseObject({
+	workerId: reference.nullish(),
+	paycheckId: reference.nullish(),
+	payPeriodId: reference.nullish(),
+	checkCorrelationId: reference.nullish(),
+	blockAutoDistribution: z.boolean().nullish(),
+	earnings: z.array(outPayComponentResource1).nullish(),
+	deductions: z.array(outPayComponentResource1).nullish(),
+	informational: z.array(outPayComponentResource1).nullish(),
+	taxes: z.array(outPayComponentResource1).nullish(),
+});
+const inPayComponentResource = z.strictObject({
+	componentId: identifier
+		.optional()
+		.describe('The unique identifier used to identify a pay component.'),
+	checkComponentId: identifier
+		.optional()
+		.describe(
+			'The unique identifier associated for the pay component on this check.',
+		),
+	code: z
+		.string()
+		.optional()
+		.describe(
+			'The Paychex standard code number for the Pay Component, can be two digit.',
+		),
+	name: z.string().optional().describe('Name given to the pay component.'),
+	classificationType: z
+		.string()
+		.optional()
+		.describe('The category that this component falls into.'),
+	description: z
+		.string()
+		.optional()
+		.describe('The description of the Pay Component.'),
+	effectOnPay: z
+		.enum([
+			'ADDITION',
+			'ADDITION_WITH_IN_OUT',
+			'EMPLOYER_INFORMATIONAL',
+			'REDUCTION',
+		])
+		.optional()
+		.describe(
+			'The effect that the pay component will have on the check amount.',
+		),
+	startDate: moment
+		.optional()
+		.describe(
+			'The date that the pay component is able to be applied on a check.',
+		),
+	endDate: moment
+		.optional()
+		.describe(
+			'The date that the pay component is not available to be applied on a check moving forward.',
+		),
+	appliesToWorkerTypes: z
+		.array(z.string())
+		.optional()
+		.describe('List of workerTypes that the component can be applied to.'),
+	jobId: identifier
+		.optional()
+		.describe(
+			'This is used optionally for overriding a job when it needs to be different than the workers default. This option is only available when the client has job costing.',
+		),
+	laborAssignmentId: identifier
+		.optional()
+		.describe(
+			'This is used optionally for overriding a labor assignment when it needs to be different than the workers assignment distribution. This option is only available when the client has labor assignment.',
+		),
+	calculationType: z
+		.string()
+		.optional()
+		.describe('Calculation type used by the pay component.'),
+	payRateId: identifier
+		.optional()
+		.describe(
+			'Unique identifier for this workers pay rate **This ID will change if this is created for an IN_PROGRESS worker that is later completed within Flex**',
+		),
+	payRate: z
+		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
+		.optional()
+		.describe(
+			'The rate amount that will be applied for this component. Used in conjunction with Hours or Units.',
+		),
+	payHours: z
+		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
+		.optional()
+		.describe(
+			'The number of hours that will be applied for this component. Used in conjunction with rate.',
+		),
+	payUnits: z
+		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
+		.optional()
+		.describe(
+			'The number of units that will be applied for this component. Used in conjunction with rate.',
+		),
+	payAmount: z
+		.string()
+		.regex(/^-?\d+(\.\d+)?$/)
+		.optional()
+		.describe(
+			'The flat amount to be applied for this component. Not used with Rate, Hours, or Units.',
+		),
+	organization: inOrganizationResource
+		.optional()
+		.describe(
+			'The state representation of Organizations within a company. This data field cannot be PATCHED for an IN_PROGRESS worker.',
+		),
+	lineDate: moment
+		.optional()
+		.describe(
+			'This is used optionally for specifying a date that the pay component was generated on.',
+		),
+	memoed: z
+		.boolean()
+		.optional()
+		.describe(
+			'This is used optionally for memoing the payHours or payUnits so that they are informational when using a payAmount.',
+		),
+});
 const outCheckResource = z.union([
 	z.looseObject({
 		workerId: reference.nullish(),
@@ -1593,19 +1495,11 @@ const outCheckResource = z.union([
 		payPeriodId: reference.nullish(),
 		checkCorrelationId: reference.nullish(),
 		blockAutoDistribution: z.boolean().nullish(),
-		earnings: z
-			.array(z.union([outPayComponentResource, z.array(z.json())]))
-			.nullish(),
-		deductions: z
-			.array(z.union([outPayComponentResource, z.array(z.json())]))
-			.nullish(),
+		earnings: z.array(outPayComponentResource).nullish(),
+		deductions: z.array(outPayComponentResource).nullish(),
 		checkDate: z.string().nullish(),
-		informational: z
-			.array(z.union([outPayComponentResource, z.array(z.json())]))
-			.nullish(),
-		taxes: z
-			.array(z.union([outPayComponentResource, z.array(z.json())]))
-			.nullish(),
+		informational: z.array(outPayComponentResource).nullish(),
+		taxes: z.array(outPayComponentResource).nullish(),
 	}),
 	z.array(z.json()),
 ]);
@@ -1640,19 +1534,16 @@ const outCheckResource2 = z.looseObject({
 	deductions: z.array(outPayComponentResource2).nullish(),
 	informational: z.array(outPayComponentResource2).nullish(),
 });
-const outDocumentManagementResource = z.union([
-	z.looseObject({
-		docId: reference.nullish(),
-		name: z.string().nullish(),
-		expirationReminderDays: numeric.nullish(),
-		expirationDate: z.string().nullish(),
-		category: z.string().nullish(),
-		workerVisible: z.boolean().nullish(),
-		workerVisibleDate: z.string().nullish(),
-		document: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outDocumentManagementResource = z.looseObject({
+	docId: reference.nullish(),
+	name: z.string().nullish(),
+	expirationReminderDays: numeric.nullish(),
+	expirationDate: z.string().nullish(),
+	category: z.string().nullish(),
+	workerVisible: z.boolean().nullish(),
+	workerVisibleDate: z.string().nullish(),
+	document: z.string().nullish(),
+});
 
 export const paychexEndpointInputSchemas = {
 	'companies.list': z.strictObject({
@@ -1669,8 +1560,7 @@ export const paychexEndpointInputSchemas = {
 	}),
 	'jobs.list': z.strictObject({
 		companyId: segment.describe('The ID of the company.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe('Returns all jobs as of the date used in the request.'),
 	}),
@@ -1679,8 +1569,7 @@ export const paychexEndpointInputSchemas = {
 	}),
 	'laborAssignments.list': z.strictObject({
 		companyId: segment.describe('The ID of the company.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe(
 				'Returns all labor assignments as of the date used in the request.',
@@ -1688,15 +1577,13 @@ export const paychexEndpointInputSchemas = {
 	}),
 	'locations.list': z.strictObject({
 		companyId: segment.describe('The ID of the company.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe('Returns all locations as of the date used in the request.'),
 	}),
 	'organizations.list': z.strictObject({
 		companyId: segment.describe('The ID of the company.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe(
 				'Returns all Organizations as of the date used in the request.',
@@ -1708,8 +1595,7 @@ export const paychexEndpointInputSchemas = {
 	'jobs.get': z.strictObject({
 		companyId: segment.describe('The ID of the company.'),
 		jobId: segment.describe('The ID of the job.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe('Returns job as of the date used in the request.'),
 	}),
@@ -1720,24 +1606,21 @@ export const paychexEndpointInputSchemas = {
 	'laborAssignments.get': z.strictObject({
 		companyId: segment.describe('The ID of the company.'),
 		laborAssignmentId: segment.describe('The ID of the labor assignment.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe('Returns labor assignment as of the date used in the request.'),
 	}),
 	'locations.get': z.strictObject({
 		companyId: segment.describe('ID associated with desired company.'),
 		locationId: segment.describe('The ID of the location.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe('Returns location as of the date used in the request.'),
 	}),
 	'organizations.get': z.strictObject({
 		companyId: segment.describe('The ID of the company.'),
 		organizationId: segment.describe('The ID of the organization.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe(
 				'Returns all Organizations as of the date used in the request.',
@@ -1814,14 +1697,12 @@ export const paychexEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe('Get PayPeriods that are in List of specific status.'),
-			from: z
-				.string()
+			from: moment
 				.optional()
 				.describe(
 					'The beginning of the search date range using the Payperiod start date.',
 				),
-			to: z
-				.string()
+			to: moment
 				.optional()
 				.describe(
 					'The ending of the search date range using the Payperiod end date.',
@@ -1854,8 +1735,7 @@ export const paychexEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('The type of effect on pay that you are requested for.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe(
 				"Returns all PayComponent's as of the date used in the request.",
@@ -1878,8 +1758,7 @@ export const paychexEndpointInputSchemas = {
 		paycomponentId: segment.describe(
 			'The unique identifier used to identify a pay component.',
 		),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe('Returns PayComponent as of the date used in the request.'),
 	}),
@@ -2086,14 +1965,12 @@ export const paychexEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('The assigned workers employee ID.'),
-		from: z
-			.string()
+		from: moment
 			.optional()
 			.describe(
 				'The beginning of the search date range using for when the worker was created.',
 			),
-		to: z
-			.string()
+		to: moment
 			.optional()
 			.describe(
 				'The ending of the search date range using for then the worker was created.',
@@ -2185,14 +2062,12 @@ export const paychexEndpointInputSchemas = {
 						.describe(
 							'The workers location. When POSTING or PATCHING this field the organization must also be present.',
 						),
-					job: z
-						.union([inJobTitleResource, z.array(z.json())])
+					job: inJobTitleResource
 						.optional()
 						.describe(
 							'The state representation of allowed worker job titles configured for the company.',
 						),
-					organization: z
-						.union([inOrganizationResource, z.array(z.json())])
+					organization: inOrganizationResource
 						.optional()
 						.describe(
 							'The state representation of Organizations within a company. This data field cannot be PATCHED for an IN_PROGRESS worker.',
@@ -2321,16 +2196,18 @@ export const paychexEndpointInputSchemas = {
 		workerId: segment.describe('ID associated with desired worker.'),
 		body: z
 			.strictObject({
-				currentStatus: z
-					.union([inStatus1, z.array(z.json())])
-					.describe(
-						'The workers employment status information. This data field cannot be POSTED or PATCHED for an IN_PROGRESS worker.',
-					),
+				currentStatus: inStatus1.describe(
+					'The workers employment status information. This data field cannot be POSTED or PATCHED for an IN_PROGRESS worker.',
+				),
 			})
 			.refine(
 				(v) => Object.values(v).some((x) => x !== undefined),
 				'Give at least one field',
-			),
+			)
+			.refine((v) => v.currentStatus.statusType !== undefined, {
+				path: ['currentStatus', 'statusType'],
+				message: 'Needed',
+			}),
 	}),
 	'workers.deleteInProgress': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
@@ -2565,8 +2442,7 @@ export const paychexEndpointInputSchemas = {
 	}),
 	'workerCustomFields.list': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe('Returns all custom fields as of the date used in the request'),
 	}),
@@ -2575,8 +2451,7 @@ export const paychexEndpointInputSchemas = {
 		workerCustomFieldId: segment.describe(
 			'ID associated with desired worker custom field.',
 		),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe('Returns custom field as of the date used in the request'),
 	}),
@@ -2688,16 +2563,14 @@ export const paychexEndpointInputSchemas = {
 	}),
 	'payRates.list': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe('Returns all pay rates as of the date used in the request'),
 	}),
 	'payRates.get': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
 		rateId: segment.describe('The id of a single workers compensation rate.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe('Returns compensation as of the date used in the request'),
 	}),
@@ -2730,15 +2603,18 @@ export const paychexEndpointInputSchemas = {
 				),
 			amount: z
 				.string()
+				.regex(/^-?\d+(\.\d+)?$/)
 				.describe('The currency amount which this rate is applied.'),
 			standardHours: z
 				.string()
+				.regex(/^-?\d+(\.\d+)?$/)
 				.optional()
 				.describe(
 					'Default standard hours that this rate is used with a pay frequency. This data field is not available for an IN_PROGRESS worker.',
 				),
 			standardOvertime: z
 				.string()
+				.regex(/^-?\d+(\.\d+)?$/)
 				.optional()
 				.describe(
 					'Default over time hours that this rate is used with a pay frequency. This data field is not available for an IN_PROGRESS worker.',
@@ -2789,16 +2665,19 @@ export const paychexEndpointInputSchemas = {
 					),
 				amount: z
 					.string()
+					.regex(/^-?\d+(\.\d+)?$/)
 					.optional()
 					.describe('The currency amount which this rate is applied.'),
 				standardHours: z
 					.string()
+					.regex(/^-?\d+(\.\d+)?$/)
 					.optional()
 					.describe(
 						'Default standard hours that this rate is used with a pay frequency. This data field is not available for an IN_PROGRESS worker.',
 					),
 				standardOvertime: z
 					.string()
+					.regex(/^-?\d+(\.\d+)?$/)
 					.optional()
 					.describe(
 						'Default over time hours that this rate is used with a pay frequency. This data field is not available for an IN_PROGRESS worker.',
@@ -2827,8 +2706,7 @@ export const paychexEndpointInputSchemas = {
 	}),
 	'payRates.getCompensation': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe(
 				'Returns worker compensation as of the date used in the request',
@@ -2845,8 +2723,7 @@ export const paychexEndpointInputSchemas = {
 			.describe(
 				'What the effect on pay will be (REDUCTION OR ADDITION), currently only reductions are available.',
 			),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe(
 				'Returns all pay components as of the date used in the request',
@@ -2871,8 +2748,7 @@ export const paychexEndpointInputSchemas = {
 		workerComponentId: segment.describe(
 			'The id of a single pay component that a "Active" worker has.',
 		),
-		asof: z
-			.string()
+		asof: moment
 			.optional()
 			.describe('Returns pay component as of the date used in the request'),
 	}),
@@ -3049,9 +2925,8 @@ export const paychexEndpointInputSchemas = {
 	}),
 	'directDeposits.list': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
-		effectivitydate: z.string().optional().describe('The effectivity date.'),
-		asof: z
-			.string()
+		effectivitydate: moment.optional().describe('The effectivity date.'),
+		asof: moment
 			.optional()
 			.describe(
 				'Returns all direct deposits as of the date used in the request',
@@ -3062,59 +2937,63 @@ export const paychexEndpointInputSchemas = {
 		directDepositId: segment.describe(
 			'The id assigned to the direct deposit for this worker.',
 		),
-		effectivitydate: z.string().optional().describe('The effectivity date.'),
+		effectivitydate: moment.optional().describe('The effectivity date.'),
 	}),
 	'directDeposits.create': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
-		body: z.strictObject({
-			startDate: moment
-				.optional()
-				.describe(
-					'The date that this direct deposit will be applied to future pay periods. This data field cannot be PATCHED.',
-				),
-			paymentType: z
-				.enum(['FLAT_DOLLAR_AMOUNT', 'PERCENTAGE', 'REMAINDER'])
-				.describe('A type of payment for the direct deposit.'),
-			accountType: z
-				.enum(['CHECKING', 'SAVINGS'])
-				.describe(
-					'Financial institutions account type. This data field cannot be PATCHED.',
-				),
-			value: z
-				.union([z.number(), z.string()])
-				.optional()
-				.describe('The amount to be applied to this direct deposit.'),
-			routingNumber: z
-				.string()
-				.regex(/^\d{9}$/)
-				.describe(
-					'The financial institutions routing number.This data field cannot be PATCHED.',
-				),
-			accountNumber: z
-				.string()
-				.regex(/^[0-9A-Za-z -]{1,34}$/)
-				.describe(
-					'The financial institutions account number.This data field cannot be PATCHED.',
-				),
-			priority: z
-				.string()
-				.optional()
-				.describe(
-					'The priority order for which the direct deposits will be performed in. When a new direct deposit is added the priority will be assigned. The priority can be modified only by swapping with a different direct deposit using the bulk PATCH.',
-				),
-			nickname: z
-				.string()
-				.optional()
-				.describe('The nickname for the direct deposit.'),
-		}),
+		body: z
+			.strictObject({
+				startDate: moment
+					.optional()
+					.describe(
+						'The date that this direct deposit will be applied to future pay periods. This data field cannot be PATCHED.',
+					),
+				paymentType: z
+					.enum(['FLAT_DOLLAR_AMOUNT', 'PERCENTAGE', 'REMAINDER'])
+					.describe('A type of payment for the direct deposit.'),
+				accountType: z
+					.enum(['CHECKING', 'SAVINGS'])
+					.describe(
+						'Financial institutions account type. This data field cannot be PATCHED.',
+					),
+				value: z
+					.union([z.number(), z.string()])
+					.optional()
+					.describe('The amount to be applied to this direct deposit.'),
+				routingNumber: z
+					.string()
+					.regex(/^\d{9}$/)
+					.describe(
+						'The financial institutions routing number.This data field cannot be PATCHED.',
+					),
+				accountNumber: z
+					.string()
+					.regex(/^[0-9A-Za-z -]{1,34}$/)
+					.describe(
+						'The financial institutions account number.This data field cannot be PATCHED.',
+					),
+				priority: z
+					.string()
+					.optional()
+					.describe(
+						'The priority order for which the direct deposits will be performed in. When a new direct deposit is added the priority will be assigned. The priority can be modified only by swapping with a different direct deposit using the bulk PATCH.',
+					),
+				nickname: z
+					.string()
+					.optional()
+					.describe('The nickname for the direct deposit.'),
+			})
+			.refine((v) => v.paymentType === 'REMAINDER' || v.value !== undefined, {
+				path: ['value'],
+				message: 'Needed unless paymentType is REMAINDER',
+			}),
 	}),
 	'directDeposits.update': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
 		directDepositId: segment.describe(
 			'The id assigned to the direct deposit for this worker.',
 		),
-		effectivitydate: z
-			.string()
+		effectivitydate: moment
 			.optional()
 			.describe(
 				'The effectivity date. Cannot be used with Content Type "application/json-patch+json"',
@@ -3141,7 +3020,7 @@ export const paychexEndpointInputSchemas = {
 	}),
 	'directDeposits.updateMany': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
-		effectivitydate: z.string().optional().describe('The effectivity date.'),
+		effectivitydate: moment.optional().describe('The effectivity date.'),
 		body: z
 			.array(
 				z.strictObject({
@@ -3175,7 +3054,7 @@ export const paychexEndpointInputSchemas = {
 		directDepositId: segment.describe(
 			'The id assigned to the direct deposit for this worker.',
 		),
-		effectivitydate: z.string().optional().describe('The effectivity date.'),
+		effectivitydate: moment.optional().describe('The effectivity date.'),
 	}),
 	'federalTax.get': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
@@ -3196,7 +3075,7 @@ export const paychexEndpointInputSchemas = {
 					.optional()
 					.describe('Filing status.'),
 				multipleJobs: z
-					.union([z.boolean(), z.string()])
+					.union([z.boolean(), z.enum(['true', 'false'])])
 					.optional()
 					.describe('See federal W-4 instructions.'),
 				dependentsAmount: z
@@ -3212,7 +3091,7 @@ export const paychexEndpointInputSchemas = {
 					.optional()
 					.describe('See federal W-4 instructions.'),
 				taxesWithheld: z
-					.union([z.boolean(), z.string()])
+					.union([z.boolean(), z.enum(['true', 'false'])])
 					.optional()
 					.describe(
 						'Should federal taxes be withheld: true means federal taxes are withheld, false means federal taxes are NOT withheld. Earnings will still be reported to state and federal agencies.',
@@ -3341,20 +3220,20 @@ export const paychexEndpointInputSchemas = {
 							'This is used optionally for blocking the auto distribution of the earnings on the workers if they are setup for auto distribution.',
 						),
 					earnings: z
-						.array(z.union([inPayComponentResource, z.array(z.json())]))
+						.array(inPayComponentResource)
 						.describe(
 							'The earnings to apply to the check.Each earning needs to define as one of the following:1 .payHours: Will use the default hourly rate defined on the worker to apply the hours against. 2. 3. 4. 5. 6. 7.',
 						),
 					deductions: z
-						.array(z.union([inPayComponentResource, z.array(z.json())]))
+						.array(inPayComponentResource)
 						.optional()
 						.describe('Deduction pay components on the check.'),
 					informational: z
-						.array(z.union([inPayComponentResource, z.array(z.json())]))
+						.array(inPayComponentResource)
 						.optional()
 						.describe('Informational pay components on the check.'),
 					taxes: z
-						.array(z.union([inPayComponentResource, z.array(z.json())]))
+						.array(inPayComponentResource)
 						.optional()
 						.describe('Tax pay components on the check.'),
 				}),
@@ -3416,24 +3295,28 @@ export const paychexEndpointInputSchemas = {
 				.describe('The rate identifier for the workers compensation'),
 			payRate: z
 				.string()
+				.regex(/^-?\d+(\.\d+)?$/)
 				.optional()
 				.describe(
 					'The rate amount that will be applied for this component. Used in conjunction with Hours or Units.',
 				),
 			payHours: z
 				.string()
+				.regex(/^-?\d+(\.\d+)?$/)
 				.optional()
 				.describe(
 					'The number of hours that will be applied for this component. Used in conjunction with rate.',
 				),
 			payUnits: z
 				.string()
+				.regex(/^-?\d+(\.\d+)?$/)
 				.optional()
 				.describe(
 					'The number of units that will be applied for this component. Used in conjunction with rate.',
 				),
 			payAmount: z
 				.string()
+				.regex(/^-?\d+(\.\d+)?$/)
 				.optional()
 				.describe(
 					'The flat amount to be applied for this component. Not used with Rate, Hours, or Units.',
@@ -3497,24 +3380,28 @@ export const paychexEndpointInputSchemas = {
 					.describe('The rate identifier for the workers compensation'),
 				payRate: z
 					.string()
+					.regex(/^-?\d+(\.\d+)?$/)
 					.optional()
 					.describe(
 						'The rate amount that will be applied for this component. Used in conjunction with Hours or Units.',
 					),
 				payHours: z
 					.string()
+					.regex(/^-?\d+(\.\d+)?$/)
 					.optional()
 					.describe(
 						'The number of hours that will be applied for this component. Used in conjunction with rate.',
 					),
 				payUnits: z
 					.string()
+					.regex(/^-?\d+(\.\d+)?$/)
 					.optional()
 					.describe(
 						'The number of units that will be applied for this component. Used in conjunction with rate.',
 					),
 				payAmount: z
 					.string()
+					.regex(/^-?\d+(\.\d+)?$/)
 					.optional()
 					.describe(
 						'The flat amount to be applied for this component. Not used with Rate, Hours, or Units.',
@@ -3633,202 +3520,184 @@ export const paychexEndpointInputSchemas = {
 export const paychexEndpointOutputSchemas = {
 	'companies.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outCompanyResource, z.array(z.json())]).nullish(),
+		content: z.array(outCompanyResource).nullish(),
 	}),
 	'companies.get': z.looseObject({
-		content: z.union([outCompanyResource, z.array(z.json())]).nullish(),
+		content: z.array(outCompanyResource).nullish(),
 	}),
 	'jobs.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outJobResource, z.array(z.json())]).nullish(),
+		content: z.array(outJobResource).nullish(),
 	}),
 	'jobTitles.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outJobTitleResource, z.array(z.json())]).nullish(),
+		content: z.array(outJobTitleResource).nullish(),
 	}),
 	'laborAssignments.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outLaborAssignmentResource, z.array(z.json())]).nullish(),
+		content: z.array(outLaborAssignmentResource).nullish(),
 	}),
 	'locations.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outLocationResource, z.array(z.json())]).nullish(),
+		content: z.array(outLocationResource).nullish(),
 	}),
 	'organizations.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outOrganizationResource, z.array(z.json())]).nullish(),
+		content: z.array(outOrganizationResource).nullish(),
 	}),
 	'workerStatuses.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outWorkerStatus, z.array(z.json())]).nullish(),
+		content: z.array(outWorkerStatus).nullish(),
 	}),
-	'jobs.get': z.looseObject({
-		content: z.union([outJobResource, z.array(z.json())]).nullish(),
-	}),
+	'jobs.get': z.looseObject({ content: z.array(outJobResource).nullish() }),
 	'jobTitles.get': z.looseObject({
-		content: z.union([outJobTitleResource, z.array(z.json())]).nullish(),
+		content: z.array(outJobTitleResource).nullish(),
 	}),
 	'laborAssignments.get': z.looseObject({
-		content: z.union([outLaborAssignmentResource, z.array(z.json())]).nullish(),
+		content: z.array(outLaborAssignmentResource).nullish(),
 	}),
 	'locations.get': z.looseObject({
-		content: z.union([outLocationResource, z.array(z.json())]).nullish(),
+		content: z.array(outLocationResource).nullish(),
 	}),
 	'organizations.get': z.looseObject({
-		content: z.union([outOrganizationResource, z.array(z.json())]).nullish(),
+		content: z.array(outOrganizationResource).nullish(),
 	}),
 	'workerStatuses.get': z.looseObject({
-		content: z.union([outWorkerStatus, z.array(z.json())]).nullish(),
+		content: z.array(outWorkerStatus).nullish(),
 	}),
-	'jobs.create': z.looseObject({
-		content: z.union([outJobResource, z.array(z.json())]).nullish(),
-	}),
-	'jobs.update': z.looseObject({
-		content: z.union([outJobResource, z.array(z.json())]).nullish(),
-	}),
+	'jobs.create': z.looseObject({ content: z.array(outJobResource).nullish() }),
+	'jobs.update': z.looseObject({ content: z.array(outJobResource).nullish() }),
 	'jobs.getSegments': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z
-			.union([outJobSegmentsConfigResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outJobSegmentsConfigResource).nullish(),
 	}),
 	'companies.listStateTaxes': z.looseObject({
-		content: z.union([outClientStateTaxResource, z.array(z.json())]).nullish(),
+		content: z.array(outClientStateTaxResource).nullish(),
 	}),
 	'companies.listEmploymentTypes': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z
-			.union([outCustomEmploymentTypeResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outCustomEmploymentTypeResource).nullish(),
 	}),
 	'companies.listContactTypes': z.looseObject({
-		content: z.union([outContactTypeResource, z.array(z.json())]).nullish(),
+		content: z.array(outContactTypeResource).nullish(),
 	}),
 	'companies.listDocumentCategories': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z
-			.union([outDocumentCategoryResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outDocumentCategoryResource).nullish(),
 	}),
 	'payPeriods.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outPayPeriodResource, z.array(z.json())]).nullish(),
+		content: z.array(outPayPeriodResource).nullish(),
 	}),
 	'payPeriods.get': z.looseObject({
-		content: z.union([outPayPeriodResource, z.array(z.json())]).nullish(),
+		content: z.array(outPayPeriodResource).nullish(),
 	}),
 	'payPeriods.listFrequencies': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z
-			.union([outFrequencyCombinationUnitResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outFrequencyCombinationUnitResource).nullish(),
 	}),
 	'companyPayComponents.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outPayComponentResource, z.array(z.json())]).nullish(),
+		content: z.array(outPayComponentResource).nullish(),
 	}),
 	'companyPayComponents.get': z.looseObject({
-		content: z.union([outPayComponentResource, z.array(z.json())]).nullish(),
+		content: z.array(outPayComponentResource).nullish(),
 	}),
 	'companyPayComponents.listCalculationBases': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outCalculationBase, z.array(z.json())]).nullish(),
+		content: z.array(outCalculationBase).nullish(),
 	}),
 	'customFields.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outCustomFieldsResource, z.array(z.json())]).nullish(),
+		content: z.array(outCustomFieldsResource).nullish(),
 	}),
 	'customFields.get': z.looseObject({
-		content: z.union([outCustomFieldsResource, z.array(z.json())]).nullish(),
+		content: z.array(outCustomFieldsResource).nullish(),
 	}),
 	'customFields.create': z.looseObject({
-		content: z.union([outCustomFieldsResource, z.array(z.json())]).nullish(),
+		content: z.array(outCustomFieldsResource).nullish(),
 	}),
 	'customFields.update': z.looseObject({
-		content: z.union([outCustomFieldsResource, z.array(z.json())]).nullish(),
+		content: z.array(outCustomFieldsResource).nullish(),
 	}),
 	'customFields.delete': z.null(),
 	'customFieldCategories.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z
-			.union([outCustomFieldsCategoryResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outCustomFieldsCategoryResource).nullish(),
 	}),
 	'customFieldCategories.get': z.looseObject({
-		content: z
-			.union([outCustomFieldsCategoryResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outCustomFieldsCategoryResource).nullish(),
 	}),
 	'customFieldCategories.create': z.looseObject({
-		content: z
-			.union([outCustomFieldsCategoryResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outCustomFieldsCategoryResource).nullish(),
 	}),
 	'customFieldCategories.update': z.looseObject({
-		content: z
-			.union([outCustomFieldsCategoryResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outCustomFieldsCategoryResource).nullish(),
 	}),
 	'customFieldCategories.delete': z.null(),
 	'workers.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outWorkerResource, z.array(z.json())]).nullish(),
+		content: z.array(z.union([outWorkerResource, z.array(z.json())])).nullish(),
 	}),
 	'workers.get': z.looseObject({
-		content: z.union([outWorkerResourceV2, z.array(z.json())]).nullish(),
+		content: z.array(outWorkerResourceV2).nullish(),
 	}),
 	'workers.listStatuses': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outStatus1, z.array(z.json())]).nullish(),
+		content: z.array(outStatus1).nullish(),
 	}),
 	'workers.create': z.looseObject({
-		content: z.union([outWorkerResource, z.array(z.json())]).nullish(),
+		content: z.array(z.union([outWorkerResource, z.array(z.json())])).nullish(),
 	}),
 	'workers.update': z.looseObject({
-		content: z.union([outWorkerResourceV2, z.array(z.json())]).nullish(),
+		content: z.array(outWorkerResourceV2).nullish(),
 	}),
 	'workers.setStatus': z.looseObject({
-		content: z.union([outWorkerResourceV2, z.array(z.json())]).nullish(),
+		content: z.array(outWorkerResourceV2).nullish(),
 	}),
 	'workers.deleteInProgress': z.null(),
 	'workers.getI9Status': z.looseObject({
-		content: z.union([outI9StatusResource, z.array(z.json())]).nullish(),
+		content: z.array(outI9StatusResource).nullish(),
 	}),
 	'workers.listTimeOff': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outTimeOffResource, z.array(z.json())]).nullish(),
+		content: z.array(outTimeOffResource).nullish(),
 	}),
 	'workers.listAssignmentDistributions': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z
-			.union([outWorkerAssignmentDistributionsResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outWorkerAssignmentDistributionsResource).nullish(),
 	}),
 	'communications.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outCommunicationResource1, z.array(z.json())]).nullish(),
+		content: z.array(outCommunicationResource1).nullish(),
 	}),
 	'communications.get': z.looseObject({
-		content: z.union([outCommunicationResource1, z.array(z.json())]).nullish(),
+		content: z.array(outCommunicationResource1).nullish(),
 	}),
 	'communications.create': z.looseObject({
-		content: z.union([outCommunicationResource1, z.array(z.json())]).nullish(),
+		content: z.array(outCommunicationResource1).nullish(),
 	}),
 	'communications.update': z.looseObject({
-		content: z.union([outCommunicationResource1, z.array(z.json())]).nullish(),
+		content: z.array(outCommunicationResource1).nullish(),
 	}),
 	'communications.delete': z.looseObject({
-		content: z.union([outCommunicationResource1, z.array(z.json())]).nullish(),
+		content: z.array(outCommunicationResource1).nullish(),
 	}),
 	'contacts.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outWorkerContactResource, z.array(z.json())]).nullish(),
+		content: z
+			.array(z.union([outWorkerContactResource, z.array(z.json())]))
+			.nullish(),
 	}),
 	'contacts.get': z.looseObject({
-		content: z.union([outWorkerContactResource, z.array(z.json())]).nullish(),
+		content: z
+			.array(z.union([outWorkerContactResource, z.array(z.json())]))
+			.nullish(),
 	}),
 	'contacts.create': z.looseObject({
-		content: z.union([outWorkerContactResource, z.array(z.json())]).nullish(),
+		content: z
+			.array(z.union([outWorkerContactResource, z.array(z.json())]))
+			.nullish(),
 	}),
 	'contacts.update': z.looseObject({
 		content: z.union([outWorkerContactResource, z.array(z.json())]).nullish(),
@@ -3836,129 +3705,125 @@ export const paychexEndpointOutputSchemas = {
 	'contacts.delete': z.null(),
 	'workerCustomFields.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z
-			.union([outWorkerCustomFieldsResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outWorkerCustomFieldsResource).nullish(),
 	}),
 	'workerCustomFields.get': z.looseObject({
-		content: z
-			.union([outWorkerCustomFieldsResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outWorkerCustomFieldsResource).nullish(),
 	}),
 	'workerCustomFields.create': z.looseObject({
-		content: z
-			.union([outWorkerCustomFieldsResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outWorkerCustomFieldsResource).nullish(),
 	}),
 	'workerCustomFields.update': z.looseObject({
-		content: z
-			.union([outWorkerCustomFieldsResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outWorkerCustomFieldsResource).nullish(),
 	}),
 	'workerCustomFields.delete': z.null(),
 	'payRates.list': z.looseObject({
-		content: z.union([outPayRateResource, z.array(z.json())]).nullish(),
+		content: z.array(outPayRateResource).nullish(),
 	}),
 	'payRates.get': z.looseObject({
-		content: z.union([outPayRateResource, z.array(z.json())]).nullish(),
+		content: z.array(outPayRateResource).nullish(),
 	}),
 	'payRates.create': z.looseObject({
-		content: z.union([outPayRateResource, z.array(z.json())]).nullish(),
+		content: z.array(outPayRateResource).nullish(),
 	}),
 	'payRates.update': z.looseObject({
-		content: z.union([outPayRateResource, z.array(z.json())]).nullish(),
+		content: z.array(outPayRateResource).nullish(),
 	}),
 	'payRates.delete': z.null(),
 	'payRates.getCompensation': z.looseObject({
-		content: z.union([outCollectionResource, z.array(z.json())]).nullish(),
+		content: z.array(outCollectionResource).nullish(),
 	}),
 	'payRates.getStandards': z.looseObject({
-		content: z.union([outPayStandardResource, z.array(z.json())]).nullish(),
+		content: z.array(outPayStandardResource).nullish(),
 	}),
 	'workerPayComponents.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outRecurringResource, z.array(z.json())]).nullish(),
+		content: z
+			.array(z.union([outRecurringResource, z.array(z.json())]))
+			.nullish(),
 	}),
 	'workerPayComponents.get': z.looseObject({
-		content: z.union([outRecurringResource, z.array(z.json())]).nullish(),
+		content: z
+			.array(z.union([outRecurringResource, z.array(z.json())]))
+			.nullish(),
 	}),
 	'workerPayComponents.create': z.looseObject({
-		content: z.union([outRecurringResource, z.array(z.json())]).nullish(),
+		content: z
+			.array(z.union([outRecurringResource, z.array(z.json())]))
+			.nullish(),
 	}),
 	'workerPayComponents.update': z.looseObject({
-		content: z.union([outRecurringResource, z.array(z.json())]).nullish(),
+		content: z
+			.array(z.union([outRecurringResource, z.array(z.json())]))
+			.nullish(),
 	}),
 	'workerPayComponents.updateMany': z.looseObject({
-		content: z.union([outRecurringResource, z.array(z.json())]).nullish(),
+		content: z
+			.array(z.union([outRecurringResource, z.array(z.json())]))
+			.nullish(),
 	}),
 	'workerPayComponents.delete': z.null(),
 	'directDeposits.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outDirectDepositResourceV2, z.array(z.json())]).nullish(),
+		content: z.array(outDirectDepositResourceV2).nullish(),
 	}),
 	'directDeposits.get': z.looseObject({
-		content: z.union([outDirectDepositResourceV2, z.array(z.json())]).nullish(),
+		content: z.array(outDirectDepositResourceV2).nullish(),
 	}),
 	'directDeposits.create': z.looseObject({
-		content: z.union([outDirectDepositResourceV2, z.array(z.json())]).nullish(),
+		content: z.array(outDirectDepositResourceV2).nullish(),
 	}),
 	'directDeposits.update': z.looseObject({
-		content: z.union([outDirectDepositResourceV2, z.array(z.json())]).nullish(),
+		content: z.array(outDirectDepositResourceV2).nullish(),
 	}),
 	'directDeposits.updateMany': z.looseObject({
-		content: z.union([outDirectDepositResourceV2, z.array(z.json())]).nullish(),
+		content: z.array(outDirectDepositResourceV2).nullish(),
 	}),
 	'directDeposits.delete': z.null(),
 	'federalTax.get': z.looseObject({
-		content: z
-			.union([outWorkerFederalTaxResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outWorkerFederalTaxResource).nullish(),
 	}),
 	'federalTax.update': z.looseObject({
-		content: z
-			.union([outWorkerFederalTaxResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outWorkerFederalTaxResource).nullish(),
 	}),
 	'stateTaxes.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outStateTaxResponse, z.array(z.json())]).nullish(),
+		content: z.array(outStateTaxResponse).nullish(),
 	}),
 	'checks.listForCompany': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outCheckResourceInternal, z.array(z.json())]).nullish(),
+		content: z.array(outCheckResourceInternal).nullish(),
 	}),
 	'checks.listForWorker': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outCheckResourceInternal1, z.array(z.json())]).nullish(),
+		content: z.array(outCheckResourceInternal1).nullish(),
 	}),
 	'checks.get': z.looseObject({
-		content: z.union([outCheckResourceInternal1, z.array(z.json())]).nullish(),
+		content: z.array(outCheckResourceInternal1).nullish(),
 	}),
 	'checks.createForWorker': z.looseObject({
-		content: z.union([outCheckResource1, z.array(z.json())]).nullish(),
+		content: z.array(outCheckResource1).nullish(),
 	}),
 	'checks.createForCompany': z.looseObject({
-		content: z.union([outCheckResource, z.array(z.json())]).nullish(),
+		content: z.array(z.union([outCheckResource, z.array(z.json())])).nullish(),
 	}),
 	'checks.delete': z.looseObject({
-		content: z.union([outCheckResource1, z.array(z.json())]).nullish(),
+		content: z.array(outCheckResource1).nullish(),
 	}),
 	'checks.deleteAllFromApp': z.null(),
 	'checks.addComponent': outCheckResource2,
 	'checks.updateComponent': outPayComponentResource2,
 	'checks.removeComponent': z.null(),
 	'documents.list': z.looseObject({
-		content: z
-			.union([outDocumentManagementResource, z.array(z.json())])
-			.nullish(),
+		content: z.array(outDocumentManagementResource).nullish(),
 	}),
 	'documents.delete': z.null(),
 	'stateTaxes.add': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outStateTaxResponse, z.array(z.json())]).nullish(),
+		content: z.array(outStateTaxResponse).nullish(),
 	}),
 	'stateTaxes.update': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.union([outStateTaxResponse, z.array(z.json())]).nullish(),
+		content: z.array(outStateTaxResponse).nullish(),
 	}),
 };

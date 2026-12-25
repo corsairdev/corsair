@@ -331,6 +331,33 @@ it.each<[string, Json, string]>([
 		{ workerId: 'a', body: [{ directDepositId: 'b', accountNumber: '1' }] },
 		'body.0',
 	],
+	[
+		'workers.setStatus',
+		{
+			workerId: 'a',
+			body: { currentStatus: { effectiveDate: '2026-01-01T00:00:00Z' } },
+		},
+		'body.currentStatus.statusType',
+	],
+	[
+		'payRates.create',
+		{ workerId: 'a', body: { rateType: 'HOURLY_RATE', amount: '$1,000' } },
+		'body.amount',
+	],
+	[
+		'directDeposits.create',
+		{
+			workerId: 'a',
+			body: {
+				paymentType: 'PERCENTAGE',
+				accountType: 'CHECKING',
+				routingNumber: '122100024',
+				accountNumber: '1',
+			},
+		},
+		'body.value',
+	],
+	['jobs.list', { companyId: 'a', asof: '2026-02-30T00:00:00Z' }, 'asof'],
 	['workers.create', { companyId: 'a', body: [] }, 'body'],
 	[
 		'workers.create',
