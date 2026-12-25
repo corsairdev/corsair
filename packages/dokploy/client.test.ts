@@ -252,6 +252,42 @@ test('a container comes back without its values and labels', async () => {
 	expect(error.message).toContain('no such container');
 });
 
+test('a secret of several words is hidden whole in the command of a container', async () => {
+	const Cmd = [
+		'server',
+		'--password',
+		'made up secret',
+		'--api-key=made up secret',
+		'-v',
+	];
+	replies = [
+		json({ Id: 'c1', Config: { Cmd: ['sh', '-c', 'run --token "made up"'] } }),
+		json({ Id: 'c1', Config: { Cmd } }),
+	];
+	expect(
+		await send(options, 'containers.get', { containerId: 'c1' }),
+	).toMatchObject({ command: 'sh -c run --token [hidden]' });
+	const { command } = Object(
+		await send(options, 'containers.get', { containerId: 'c1' }),
+	);
+	expect(command).toBe('server --password [hidden] --api-key=[hidden] -v');
+});
+
+test.each([
+	['PASSWORD="made\nup" ok', 'PASSWORD=[hidden] ok'],
+	["--token 'made\nup' ok", '--token [hidden] ok'],
+	[
+		`password${' '.repeat(40)}= made ok`,
+		`password${' '.repeat(40)}= [hidden] ok`,
+	],
+	['PASSWORD="made\nnext line', 'PASSWORD=[hidden]\nnext line'],
+])('hides the whole value in %j', async (log, shown) => {
+	replies = [json(log)];
+	expect(
+		await send(options, 'deployments.readLogs', { deploymentId: 'd1' }),
+	).toBe(shown);
+});
+
 test('a login in an address is taken out of a log', async () => {
 	replies = [json('Cloning https://sam:hunter2@git.example.org/a.git\ndone')];
 	expect(

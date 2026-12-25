@@ -29,18 +29,24 @@ export const names = (text: string) => [
 	...new Set(read(text).map(({ name }) => name)),
 ];
 
-/** Writes a value so that Dokploy reads back exactly the same one. */
-function line(name: string, value: string) {
+type Entry = { name: string; value: string };
+const same = (left: readonly Entry[], right: readonly Entry[]) =>
+	left.length === right.length &&
+	left.every(
+		({ name, value }, n) =>
+			name === right[n]?.name && value === right[n]?.value,
+	);
+
+/** Writes a value so that Dokploy reads back exactly the same one, and what follows it as before. */
+function line(
+	name: string,
+	value: string,
+	rest = '\nNEXT=1',
+	after: readonly Entry[] = [{ name: 'NEXT', value: '1' }],
+) {
 	for (const quote of ['', "'", '`', '"']) {
 		const written = `${name}=${quote}${value}${quote}`;
-		const [first, next, ...more] = read(`${written}\nNEXT=1`);
-		if (
-			first?.name === name &&
-			first.value === value &&
-			next?.name === 'NEXT' &&
-			!more.length
-		)
-			return written;
+		if (same(read(written + rest), [{ name, value }, ...after])) return written;
 	}
 	throw new Error(
 		`The value of ${name} mixes quotes in a way that Dokploy cannot keep, so nothing was changed.`,
@@ -75,13 +81,19 @@ export function edit(
 	const last = new Map(found.map((entry) => [entry.name, entry.start]));
 	let result = '';
 	let at = 0;
-	for (const { name, start, end } of found) {
-		if (!remove.includes(name) && !wanted.has(name)) continue;
+	const kept: Entry[] = [];
+	for (const [n, { name, value: old, start, end }] of found.entries()) {
+		if (!remove.includes(name) && !wanted.has(name)) {
+			kept.push({ name, value: old });
+			continue;
+		}
 		const value = left.get(name);
 		result += source.slice(at, start);
 		at = end;
 		if (value !== undefined && last.get(name) === start) {
-			result += line(name, value);
+			// A comment behind the value stays, and a quote in it must not become part of the value.
+			result += line(name, value, source.slice(end), found.slice(n + 1));
+			kept.push({ name, value });
 			left.delete(name);
 		} else {
 			// The comment on the same line goes with the variable.
@@ -90,8 +102,16 @@ export function edit(
 	}
 	result += source.slice(at);
 	const added = [...left].map(([name, value]) => line(name, value)).join('\n');
-	if (!added) return result;
-	return result && !result.endsWith('\n')
-		? `${result}\n${added}`
-		: result + added;
+	const changed = [result, added]
+		.filter(Boolean)
+		.join(result.endsWith('\n') ? '' : '\n');
+	const expected = [
+		...kept,
+		...[...left].map(([name, value]) => ({ name, value })),
+	];
+	if (!same(read(changed), expected))
+		throw new Error(
+			'The variables could not be changed without changing others, so nothing was changed.',
+		);
+	return changed;
 }

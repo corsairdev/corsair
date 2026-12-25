@@ -81,3 +81,13 @@ test('keeps the comment of a variable that gets a new value, and the one below i
 		'# about Y\nY=1',
 	);
 });
+
+test.each(["'", '"', '`'])(
+	'a quote %s in the comment does not become part of the value',
+	(quote) => {
+		const changed = edit(`X=old # note ${quote}\nY=1`, { X: `${quote}a` }, []);
+		expect(changed).toContain(` # note ${quote}\nY=1`);
+		expect(changed).not.toContain(`X=${quote}a #`);
+		expect(edit(changed, { X: 'old' }, [])).toBe(`X=old # note ${quote}\nY=1`);
+	},
+);

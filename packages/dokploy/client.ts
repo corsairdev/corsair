@@ -106,12 +106,13 @@ const redact = (text: string) =>
 		.replace(/\b([a-z][a-z0-9+.-]{0,30}:\/\/)[^\s/@]+@/gi, `$1${HIDDEN}@`)
 		.replace(/(\bBearer\s+)\S+/gi, `$1${HIDDEN}`)
 		// A name is read once from its start, so that a long log takes no longer than its length.
+		// A quoted value can go over several lines.
 		.replace(
-			/(?<![\w-])([\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|(?:api|access|private)[-_]?key)[\w-]{0,200}(?:\\?["'])?\s{0,9}[=:]\s{0,9})(\\["'].*?\\["']|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|[^\s"']+)/gi,
+			/(?<![\w-])([\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|(?:api|access|private)[-_]?key)[\w-]{0,200}(?:\\?["'])?\s*[=:]\s*)(\\["'].*?\\["']|"(?:\\[\s\S]|[^"\\]){0,4000}"|'(?:\\[\s\S]|[^'\\]){0,4000}'|"(?:\\.|[^"\\\n])*|'(?:\\.|[^'\\\n])*|[^\s"']+)/gi,
 			`$1${HIDDEN}`,
 		)
 		.replace(
-			/(--[\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|key)[\w-]{0,200}\s+)(\\["'].*?\\["']|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\S+)/gi,
+			/(--[\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|key)[\w-]{0,200}\s+)(\\["'].*?\\["']|"(?:\\[\s\S]|[^"\\]){0,4000}"|'(?:\\[\s\S]|[^'\\]){0,4000}'|"(?:\\.|[^"\\\n])*|'(?:\\.|[^'\\\n])*|\S+)/gi,
 			`$1${HIDDEN}`,
 		);
 const address = (text: string) => {
@@ -158,6 +159,20 @@ function pick(value: unknown, fields: readonly string[]) {
 	);
 }
 
+const NAMED =
+	'-{0,2}[\\w-]*(?:pass(?:word|wd|phrase)?|secret|token|key)[\\w-]*';
+const OPTION = new RegExp(`^${NAMED}$`, 'i');
+const ASSIGNED = new RegExp(`^(${NAMED}=)[^]+$`, 'i');
+/** The parts of a command in one line. A part behind a name such as --password is hidden whole. */
+const commandOf = (parts: readonly unknown[]) =>
+	parts
+		.map((part, n) =>
+			OPTION.test(String(parts[n - 1] ?? ''))
+				? HIDDEN
+				: redact(String(part).replace(ASSIGNED, `$1${HIDDEN}`)),
+		)
+		.join(' ');
+
 /** One container as Docker describes it, without its labels, which can hold logins. */
 // Docker's answer has passed no schema yet.
 function container(raw: unknown) {
@@ -176,7 +191,7 @@ function container(raw: unknown) {
 			'Restarting',
 		]),
 		health: Object(Object(State).Health).Status,
-		command: Array.isArray(Cmd) ? redact(Cmd.join(' ')) : undefined,
+		command: Array.isArray(Cmd) ? commandOf(Cmd) : undefined,
 		workingDir: WorkingDir,
 		variables: (Array.isArray(Env) ? Env : []).map(
 			(entry) => String(entry).split('=')[0],
