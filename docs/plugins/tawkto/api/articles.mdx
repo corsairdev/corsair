@@ -1,0 +1,976 @@
+---
+title: "tawk.to API: Articles"
+sidebarTitle: "Articles"
+description: "tawk.to API reference for Articles: 7 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`articles.create`
+
+Create a knowledge base article with its translation for one site. With status published and visibility public, anyone can read it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.articles.create({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	article: {
+		content: {
+			siteId: '5d107306aeb61c7d520a0fb3',
+			title: 'Opening hours',
+			status: 'draft',
+			subtitle: 'When we answer',
+			author: '503b20eec73eae740f000007',
+			slug: 'opening-hours',
+			metadata: {
+				banner: { type: 'url', content: 'https://example.com/banner.png' },
+				description: 'Answers to common questions',
+			},
+			contents: [{
+				type: 'header',
+				content: { text: 'Hello', heading: 'h2', color: '#336699' },
+			}],
+		},
+		meta: {
+			visibility: 'private',
+			categories: [{ id: '5d1072f8aeb61c7d520a0fa2', name: 'Support', primary: true }],
+			relatedArticles: [{ id: '5d1072e9aeb61c7d520a0f91', title: 'Opening hours' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property Id |
+| `article` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="article full type">
+
+```text
+{
+  content: {
+    siteId: string,
+    title: string,
+    status?: draft | published | archived,
+    subtitle?: string,
+    author?: string | null,
+    slug?: string,
+    metadata?: {
+      banner?: {
+        type: url,
+        content: string
+      } | null,
+      description?: string
+    },
+    contents?: (
+      {
+        type: header,
+        content: {
+          text: string,
+          heading: h2 | h3 | h4 | h5 | h6,
+          color?: string
+        }
+      } | {
+        type: paragraph,
+        content: {
+          text: string,
+          color?: string,
+          backgroundColor?: string,
+          size?: number
+        }
+      } | {
+        type: image,
+        content: {
+          url: string,
+          alignment?: left | center | right
+        }
+      } | {
+        type: code,
+        content: {
+          text: string,
+          mime?: string
+        }
+      } | {
+        type: video,
+        content: {
+          url: string,
+          source: youtube | vimeo | dailymotion | selfhosted,
+          options?: {
+            startTime: string,
+            endTime?: string,
+            autoplay: boolean,
+            mobile: boolean,
+            mute: boolean,
+            controls?: boolean,
+            loop?: boolean,
+            branding?: boolean,
+            privacy?: boolean,
+            controlsColor?: string,
+            introTitle?: boolean,
+            introPortrait?: boolean,
+            introByLine?: boolean,
+            info?: boolean,
+            logo?: boolean
+          }
+        }
+      } | {
+        type: divider,
+        content: {
+          type: line-min | line-full | dotted-full | blank,
+          height?: number,
+          color?: string
+        }
+      } | {
+        type: table,
+        content: {
+          rows: number,
+          columns: number,
+          color?: string,
+          backgroundColor?: string,
+          head?: {
+            cells?: {
+              value?: string
+            }[]
+          } | null,
+          body: {
+            cells?: Record<string, JsonValue>[]
+          }[]
+        }
+      }
+    )[]
+  },
+  meta?: {
+    visibility?: private | public,
+    categories?: {
+      id: string,
+      name?: string,
+      primary: boolean
+    }[],
+    relatedArticles?: {
+      id: string,
+      title: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  article: {
+    id?: string | null,
+    meta?: {
+      visibility?: string | null,
+      categories?: {
+        id?: string | null,
+        name?: string | null,
+        primary?: boolean | null
+      }[] | null,
+      relatedArticles?: {
+        id?: string | null,
+        title?: string | null
+      }[] | null,
+      sites?: {
+        id?: string | null,
+        author?: string | null,
+        status?: string | null
+      }[] | null,
+      feedback?: {
+        upvotes?: number | null,
+        downvotes?: number | null,
+        total?: number | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null,
+    content?: {
+      siteId?: string | null,
+      title?: string | null,
+      status?: string | null,
+      subtitle?: string | null,
+      author?: string | null,
+      slug?: string | null,
+      metadata?: {
+        banner?: {
+          type?: string | null,
+          content?: string | null
+        } | null,
+        description?: string | null
+      } | null,
+      contents?: (
+        {
+          type?: string | null,
+          content?: {
+            text?: string | null,
+            heading?: string | null,
+            color?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            text?: string | null,
+            color?: string | null,
+            backgroundColor?: string | null,
+            size?: number | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            url?: string | null,
+            alignment?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            text?: string | null,
+            mime?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            url?: string | null,
+            source?: string | null,
+            options?: {
+              startTime?: string | null,
+              endTime?: string | null,
+              autoplay?: boolean | null,
+              mobile?: boolean | null,
+              mute?: boolean | null,
+              controls?: boolean | null,
+              loop?: boolean | null,
+              branding?: boolean | null,
+              privacy?: boolean | null,
+              controlsColor?: string | null,
+              introTitle?: boolean | null,
+              introPortrait?: boolean | null,
+              introByLine?: boolean | null,
+              info?: boolean | null,
+              logo?: boolean | null
+            } | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            type?: string | null,
+            height?: number | null,
+            color?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            rows?: number | null,
+            columns?: number | null,
+            color?: string | null,
+            backgroundColor?: string | null,
+            head?: {
+              cells?: {
+                value?: string | null
+              }[] | null
+            } | null,
+            body?: {
+              cells?: Record<string, JsonValue>[] | null
+            }[] | null
+          } | null
+        }
+      )[] | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`articles.get`
+
+Read an article as written for one site.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.articles.get({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	articleId: '5d1072e9aeb61c7d520a0f91',
+	siteId: '5d107306aeb61c7d520a0fb3',
+	fields: ['meta'],
+	includePreviewUrl: false,
+	includeWhitelabelUrl: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property Id |
+| `articleId` | `string` | Yes | Article Id |
+| `siteId` | `string` | Yes | Site Id |
+| `fields` | `(meta \| content)[]` | No | Fields to return |
+| `includePreviewUrl` | `boolean` | No | Flag whether to return the article preview url together with the token |
+| `includeWhitelabelUrl` | `boolean` | No | Flag whether to return the whitelabel url |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  article: {
+    id?: string | null,
+    meta?: {
+      visibility?: string | null,
+      categories?: {
+        id?: string | null,
+        name?: string | null,
+        primary?: boolean | null
+      }[] | null,
+      relatedArticles?: {
+        id?: string | null,
+        title?: string | null
+      }[] | null,
+      sites?: {
+        id?: string | null,
+        author?: string | null,
+        status?: string | null
+      }[] | null,
+      feedback?: {
+        upvotes?: number | null,
+        downvotes?: number | null,
+        total?: number | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null,
+    content?: {
+      siteId?: string | null,
+      title?: string | null,
+      status?: string | null,
+      subtitle?: string | null,
+      author?: string | null,
+      slug?: string | null,
+      metadata?: {
+        banner?: {
+          type?: string | null,
+          content?: string | null
+        } | null,
+        description?: string | null
+      } | null,
+      contents?: (
+        {
+          type?: string | null,
+          content?: {
+            text?: string | null,
+            heading?: string | null,
+            color?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            text?: string | null,
+            color?: string | null,
+            backgroundColor?: string | null,
+            size?: number | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            url?: string | null,
+            alignment?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            text?: string | null,
+            mime?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            url?: string | null,
+            source?: string | null,
+            options?: {
+              startTime?: string | null,
+              endTime?: string | null,
+              autoplay?: boolean | null,
+              mobile?: boolean | null,
+              mute?: boolean | null,
+              controls?: boolean | null,
+              loop?: boolean | null,
+              branding?: boolean | null,
+              privacy?: boolean | null,
+              controlsColor?: string | null,
+              introTitle?: boolean | null,
+              introPortrait?: boolean | null,
+              introByLine?: boolean | null,
+              info?: boolean | null,
+              logo?: boolean | null
+            } | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            type?: string | null,
+            height?: number | null,
+            color?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          content?: {
+            rows?: number | null,
+            columns?: number | null,
+            color?: string | null,
+            backgroundColor?: string | null,
+            head?: {
+              cells?: {
+                value?: string | null
+              }[] | null
+            } | null,
+            body?: {
+              cells?: Record<string, JsonValue>[] | null
+            }[] | null
+          } | null
+        }
+      )[] | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`articles.list`
+
+List articles with details from the primary site, or from the first site that has a translation.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.articles.list({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	query: 'invoice',
+	filters: {
+		site: ['5d107306aeb61c7d520a0fb3'],
+		author: ['503b20eec73eae740f000007'],
+		category: ['5d1072f8aeb61c7d520a0fa2'],
+		status: 'published',
+		visibility: 'private',
+		createdAt: { from: '2026-12-01', to: '2026-12-08' },
+		updatedAt: { from: '2026-12-01', to: '2026-12-08' },
+	},
+	highlight: true,
+	sort: { field: 'title', order: 'asc' },
+	next: 'eyJwIjoyfQ',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property Id |
+| `query` | `string` | No | Article query |
+| `filters` | `object` | No | List article filters |
+| `highlight` | `boolean` | No | Article highlight match option |
+| `sort` | `object` | No | Article sort option |
+| `next` | `string` | No | Value of the next cursor |
+| `previous` | `string` | No | Value of the previous cursor |
+| `limit` | `number` | No | Number of articles to be fetched |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  site?: string[],
+  author?: string[],
+  category?: string[],
+  status?: string,
+  visibility?: private | public,
+  createdAt?: {
+    from: string | string,
+    to: string | string
+  },
+  updatedAt?: {
+    from?: string | string,
+    to?: string | string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: title | createdAt | updatedAt,
+  order: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  articles?: {
+    id?: string | null,
+    title?: string | null,
+    visibility?: string | null,
+    categories?: {
+      id?: string | null,
+      primary?: boolean | null,
+      name?: string | null
+    }[] | null,
+    sites?: {
+      id?: string | null,
+      author?: string | null,
+      status?: string | null
+    }[] | null,
+    feedback?: {
+      upvotes?: number | null,
+      downvotes?: number | null,
+      total?: number | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    highlight?: {
+      title?: string[] | null
+    } | null
+  } | null,
+  next?: string | null,
+  previous?: string | null,
+  hasNext?: boolean | null,
+  hasPrevious?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`articles.remove`
+
+Delete an article with all its translations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.articles.remove({ propertyId: '59071d1915a96b0c8ab35b74', articleId: '5d1072e9aeb61c7d520a0f91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property Id |
+| `articleId` | `string` | Yes | Article Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeTranslation
+
+`articles.removeTranslation`
+
+Delete one site's translation of an article. Deletes the whole article when it is the last one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.articles.removeTranslation({ propertyId: '59071d1915a96b0c8ab35b74', articleId: '5d1072e9aeb61c7d520a0f91', siteId: '5d107306aeb61c7d520a0fb3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property Id |
+| `articleId` | `string` | Yes | Article Id |
+| `siteId` | `string` | Yes | Site Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## search
+
+`articles.search`
+
+Search the titles, subtitles and text of articles on a site. Costs 3 rate-limit points.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.articles.search({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	siteId: '5d107306aeb61c7d520a0fb3',
+	query: 'invoice',
+	filters: {
+		slug: 'opening-hours',
+		author: '503b20eec73eae740f000007',
+		category: '5d1072f8aeb61c7d520a0fa2',
+		status: 'draft',
+		visibility: 'private',
+		createdAt: { from: '2026-12-01', to: '2026-12-08' },
+		updatedAt: { from: '2026-12-01', to: '2026-12-08' },
+	},
+	sort: { field: 'score', order: 'asc' },
+	highlight: true,
+	includeUrl: false,
+	from: 0,
+	next: 'eyJwIjoyfQ',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `siteId` | `string` | Yes | Site Id |
+| `query` | `string` | No | The keyword to be searched |
+| `filters` | `object` | No | Search article filters |
+| `sort` | `object` | No | Sorting to be applied for the search results |
+| `highlight` | `boolean` | No | If set to true the result will have the snippet property which contains the matched word from query |
+| `includeUrl` | `boolean` | No | Flag whether to return the article public and tab urls |
+| `from` | `number` | No | Article offset |
+| `next` | `string` | No | Cursor to retrieve next set of articles for next page |
+| `previous` | `string` | No | Cursor to retrieve next set of articles for next page |
+| `limit` | `number` | No | Number of articles to be fetched |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  slug?: string,
+  author?: string,
+  category?: string,
+  status?: draft | published | archived,
+  visibility?: private | public,
+  createdAt?: {
+    from: string | string,
+    to: string | string
+  },
+  updatedAt?: {
+    from?: string | string,
+    to?: string | string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: score | updatedAt,
+  order: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  articles: {
+    id?: string | null,
+    siteId?: string | null,
+    articleId?: string | null,
+    author?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    status?: string | null,
+    visibility?: string | null,
+    categories?: {
+      id?: string | null,
+      primary?: boolean | null,
+      name?: string | null
+    }[] | null,
+    highlight?: {
+      title?: string[] | null,
+      subtitle?: string[] | null,
+      contents?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[],
+  next?: string | null,
+  previous?: string | null,
+  hasNext?: boolean | null,
+  hasPrevious?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`articles.update`
+
+Change an article and its translation for one site. article.content replaces the whole translation, including its contents, and status decides whether the public sees it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.articles.update({
+	articleId: '5d1072e9aeb61c7d520a0f91',
+	propertyId: '59071d1915a96b0c8ab35b74',
+	article: {
+		content: {
+			siteId: '5d107306aeb61c7d520a0fb3',
+			title: 'Opening hours',
+			status: 'draft',
+			subtitle: 'When we answer',
+			author: '503b20eec73eae740f000007',
+			slug: 'opening-hours',
+			metadata: {
+				banner: { type: 'url', content: 'https://example.com/banner.png' },
+				description: 'Answers to common questions',
+			},
+			contents: [{
+				type: 'header',
+				content: { text: 'Hello', heading: 'h2', color: '#336699' },
+			}],
+		},
+		meta: {
+			visibility: 'private',
+			categories: [{ id: '5d1072f8aeb61c7d520a0fa2', name: 'Support', primary: true }],
+			relatedArticles: [{ id: '5d1072e9aeb61c7d520a0f91', title: 'Opening hours' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articleId` | `string` | Yes | Article Id |
+| `propertyId` | `string` | Yes | Property Id |
+| `article` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="article full type">
+
+```text
+{
+  content?: {
+    siteId: string,
+    title: string,
+    status: draft | published | archived,
+    subtitle: string,
+    author: string | null,
+    slug?: string,
+    metadata?: {
+      banner?: {
+        type: url,
+        content: string
+      } | null,
+      description?: string
+    },
+    contents: (
+      {
+        type: header,
+        content: {
+          text: string,
+          heading: h2 | h3 | h4 | h5 | h6,
+          color?: string
+        }
+      } | {
+        type: paragraph,
+        content: {
+          text: string,
+          color?: string,
+          backgroundColor?: string,
+          size?: number
+        }
+      } | {
+        type: image,
+        content: {
+          url: string,
+          alignment?: left | center | right
+        }
+      } | {
+        type: code,
+        content: {
+          text: string,
+          mime?: string
+        }
+      } | {
+        type: video,
+        content: {
+          url: string,
+          source: youtube | vimeo | dailymotion | selfhosted,
+          options?: {
+            startTime: string,
+            endTime?: string,
+            autoplay: boolean,
+            mobile: boolean,
+            mute: boolean,
+            controls?: boolean,
+            loop?: boolean,
+            branding?: boolean,
+            privacy?: boolean,
+            controlsColor?: string,
+            introTitle?: boolean,
+            introPortrait?: boolean,
+            introByLine?: boolean,
+            info?: boolean,
+            logo?: boolean
+          }
+        }
+      } | {
+        type: divider,
+        content: {
+          type: line-min | line-full | dotted-full | blank,
+          height?: number,
+          color?: string
+        }
+      } | {
+        type: table,
+        content: {
+          rows: number,
+          columns: number,
+          color?: string,
+          backgroundColor?: string,
+          head?: {
+            cells?: {
+              value?: string
+            }[]
+          } | null,
+          body: {
+            cells?: Record<string, JsonValue>[]
+          }[]
+        }
+      }
+    )[]
+  },
+  meta?: {
+    visibility?: private | public,
+    categories?: {
+      id: string,
+      name?: string,
+      primary: boolean
+    }[],
+    relatedArticles?: {
+      id: string,
+      title: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
