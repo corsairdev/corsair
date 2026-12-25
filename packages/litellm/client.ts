@@ -166,7 +166,7 @@ const LOG = [
 /** Leaves logins, keys and the path of an address out of a text such as an error message. */
 const plain = (value: string) =>
 	value
-		.replace(/(:\/\/)\S*@/g, `$1${HIDDEN}@`)
+		.replace(/(:\/\/)[^\s/?#]*@/g, `$1${HIDDEN}@`)
 		.replace(
 			/([?&][\w-]*(?:key|secret|token|password|sig|auth)[\w-]*=)[^&\s"']+/gi,
 			`$1${HIDDEN}`,
@@ -307,7 +307,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		// The server numbers a budget it makes for one record. One with a name was made to be shared.
 		if (budget_id && !UUID.test(budget_id))
 			throw new Error(
-				`This one uses the budget ${budget_id}, which others can have too, so nothing was changed. Change it for everybody with budgets.update${use}.`,
+				`This one uses a budget that others can have too, so nothing was changed. Change it for everybody with budgets.update${use}.`,
 			);
 	};
 	const everything = (models: unknown) =>
@@ -350,6 +350,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			if (!Array.isArray(data))
 				throw new Error(
 					'The deployment could not be read, so nothing was deleted.',
+				);
+			if (!data.length)
+				throw new Error(
+					'There is no such deployment, or this server has not loaded it yet, so nothing was deleted.',
 				);
 			const info = Object(Object(data[0]).model_info);
 			if (!info.team_id) break;

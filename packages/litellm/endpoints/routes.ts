@@ -357,7 +357,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Marks customers as blocked. LiteLLM answers their requests all the same, unless the check for blocked users is turned on in its config. To stop a customer in any case, set their budget to 0 with budgets.update. An id nobody has is added as a blocked customer.',
+			'Marks customers as blocked. LiteLLM answers their requests all the same, unless the check for blocked users is turned on in its config. A budget of 0, set with budgets.update, stops them too, but only once a request has cost something. An id nobody has is added as a blocked customer.',
 	},
 	'customers.create': {
 		method: 'POST',

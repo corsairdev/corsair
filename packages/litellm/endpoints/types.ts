@@ -924,7 +924,7 @@ export const litellmEndpointInputSchemas = {
 			max_budget: more
 				.optional()
 				.describe(
-					'New limit for what the customer can spend, in US dollars. LiteLLM skips a 0 here: to stop the customer, set the budget_id that customers.get shows to 0 with budgets.update. Refused while the customer has a budget that others can have too: change that with budgets.update, or give another budget_id',
+					'New limit for what the customer can spend, in US dollars. LiteLLM skips a 0 here: to stop the customer, set the budget_id that customers.get shows to 0 with budgets.update, which stops them once a request has cost something. Refused while the customer has a budget that others can have too: change that with budgets.update, or give another budget_id',
 				),
 			budget_id: z
 				.string()

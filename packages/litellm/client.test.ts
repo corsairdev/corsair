@@ -286,10 +286,11 @@ test('a budget others have too is not changed through one customer or tag', asyn
 		],
 	] as const) {
 		calls = [];
-		replies = [json(record('trial-customers'))];
-		expect((await failure(send(options, id, args))).message).toContain(
-			'budgets.update',
-		);
+		replies = [json(record('sam@example.org'))];
+		const { message } = await failure(send(options, id, args));
+		expect(message).toContain('budgets.update');
+		// The name of a budget can be that of a person.
+		expect(message).not.toContain('sam@');
 		expect(calls).toHaveLength(1);
 		for (const budget of [uuid, undefined]) {
 			calls = [];
@@ -327,12 +328,42 @@ test('the only model of a team is not deleted', async () => {
 	await send(options, 'models.delete', { id: 'm1' });
 	expect(paths()[2]).toBe('POST model/delete');
 
-	calls = [];
-	replies = [json({ detail: 'x' })];
+	for (const [unread, reason] of [
+		[{ detail: 'x' }, 'could not be read'],
+		[{ data: [] }, 'no such deployment'],
+	] as const) {
+		calls = [];
+		replies = [json(unread)];
+		expect(
+			(await failure(send(options, 'models.delete', { id: 'm1' }))).message,
+		).toContain(reason);
+		expect(calls).toHaveLength(1);
+	}
+});
+
+test('hides a login in an address, and leaves the rest of a text alone', async () => {
+	const shown = async (dotprompt_content: string) => {
+		replies = [
+			json({
+				prompt_spec: { prompt_id: 'p', litellm_params: { dotprompt_content } },
+			}),
+		];
+		return JSON.stringify(
+			await send(options, 'prompts.get', {
+				prompt_id: 'p',
+				environment: 'production',
+			}),
+		);
+	};
 	expect(
-		(await failure(send(options, 'models.delete', { id: 'm1' }))).message,
-	).toContain('nothing was deleted');
-	expect(calls).toHaveLength(1);
+		await shown('See https://example.org/profile/alex@example.net'),
+	).toContain('https://example.org/profile/alex@example.net');
+	expect(await shown('See https://sam:private@example.org/a')).toContain(
+		'https://[hidden]@example.org/a',
+	);
+	const start = Date.now();
+	await shown('https://x'.repeat(16384));
+	expect(Date.now() - start).toBeLessThan(1000);
 });
 
 test('gives the largest page of daily spend, because its totals are those of the page', async () => {
