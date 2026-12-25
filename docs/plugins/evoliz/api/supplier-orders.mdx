@@ -1,0 +1,1413 @@
+---
+title: "Evoliz API: Supplier Orders"
+sidebarTitle: "Supplier Orders"
+description: "Evoliz API reference for Supplier Orders: 5 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`supplierOrders.create`
+
+Create an order to a supplier. It gets its number at once, Evoliz has no call to delete it, and articles go into stock when the account counts stock here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.supplierOrders.create({
+	supplierid: 640,
+	documentdate: '2026-11-10',
+	term: {
+		paytermid: 1,
+		duedate: '2026-11-30',
+		paydelay: 20,
+		endmonth: true,
+		payday: 25,
+		paytypeid: 2,
+	},
+	items: [{
+		type: 'article',
+		designation: 'Vis inox',
+		quantity: 10,
+		unit_price: 20,
+		vat_rate: 20,
+	}, {
+		type: 'article',
+		articleid: 12345,
+		quantity: 15,
+		unit_price: 5,
+		rebate: '5.25%',
+	}, { type: 'sub_total', designation: 'Sous-total HT' }, { type: 'text', designation: 'Livraison en une seule fois' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplierid` | `number` | Yes | The supplier's id to attach the supplier order to, must be an enabled supplier of the company |
+| `contactid` | `number \| null` | No | Supplier contact's id to address the supplier order to, must be an enabled contact of the given supplier, see GET /contacts-suppliers |
+| `documentdate` | `string` | Yes | Document date, must be strictly before the current date + 30 days |
+| `external_document_number` | `string \| null` | No | External Document number, must be unique |
+| `delivery_date` | `string \| null` | No | Delivery date of the document |
+| `object` | `string \| null` | No | Object on the document |
+| `comment` | `string \| null` | No | Comments on the supplier order with html |
+| `term` | `object` | Yes | Supplier order condition information, bankid is prohibited |
+| `global_rebate` | `number \| string` | No | Rebate on the whole document: the number 10 is an amount, "10%" is a percentage. |
+| `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if supplier order is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
+| `templateid` | `number` | No | Template ID, only accepted when multiple templates are enabled |
+| `items` | `object[]` | Yes | Supplier order items, at least one article line is required; the classification of a line is taken from the article purchase classification. Prices are always excluding vat. |
+
+<AccordionGroup>
+<Accordion title="term full type">
+
+```text
+{
+  paytermid: number,
+  duedate?: string,
+  paydelay?: number,
+  endmonth?: boolean,
+  payday?: number,
+  paytypeid?: number
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    type?: article,
+    articleid?: number,
+    reference?: string,
+    designation?: string,
+    quantity?: number,
+    unit?: string,
+    unit_price: number,
+    vat_rate?: number | null,
+    rebate?: number | string
+  } | {
+    type: sub_total,
+    designation?: string
+  } | {
+    type: text,
+    designation: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderid` | `number \| string \| null` | No | — |
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `supplier` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `delivery_date` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier full type">
+
+```text
+{
+  supplierid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  create?: string | number | null,
+  sent?: string | number | null,
+  accept?: string | number | null,
+  reject?: string | number | null,
+  receipt?: string | number | null,
+  buy?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`supplierOrders.get`
+
+Get one order to a supplier with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.supplierOrders.get({ orderid: 9002, show_items_extended: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderid` | `string \| number` | Yes | Order id |
+| `show_items_extended` | `boolean` | No | true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderid` | `number \| string \| null` | No | — |
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `supplier` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `delivery_date` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier full type">
+
+```text
+{
+  supplierid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  create?: string | number | null,
+  sent?: string | number | null,
+  accept?: string | number | null,
+  reject?: string | number | null,
+  receipt?: string | number | null,
+  buy?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`supplierOrders.list`
+
+List orders to a supplier. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.supplierOrders.list({ period: 'custom', date_min: '2027-01-01', date_max: '2027-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `userid` | `number` | No | Order's creator id |
+| `supplierid` | `number` | No | Supplier id |
+| `currency` | `string` | No | ISO currency code |
+| `paytypeid` | `number` | No | Payment method id |
+| `analyticid` | `number` | No | Analytic axis id |
+| `status` | `filled \| create \| sent \| reject \| accept \| receipt \| buy \| all` | No | Order's status |
+| `amount_min` | `number` | No | Lowest total. Without VAT, unless amount_type is vat_include. |
+| `amount_max` | `number` | No | Highest total. Without VAT, unless amount_type is vat_include. |
+| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude. |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Which dates to look at. Left out, Evoliz takes the default period of the account. |
+| `date_min` | `string` | No | First day. It needs date_max and period custom. |
+| `date_max` | `string` | No | Last day. It needs date_min and period custom. |
+| `enabled` | `boolean` | No | Filter active / inactive supplier orders |
+| `document_number` | `string` | No | Filter the response by document_number, this filter performs strict comparison. |
+| `sort_by` | `orderid` | No | Sort the response by the given field. |
+| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc. |
+| `show_items_extended` | `boolean` | No | true also gives text and subtotal lines. Left out, Evoliz leaves them out. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  orderid?: number | string | null,
+  document_number?: string | number | null,
+  userid?: number | string | null,
+  supplier?: {
+    supplierid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null,
+    contact?: {
+      contactid?: number | string | null,
+      firstname?: string | number | null,
+      lastname?: string | number | null,
+      email?: string | number | null
+    } | null
+  } | null,
+  default_currency?: {
+    code?: string | number | null,
+    conversion?: number | string | null,
+    symbol?: string | number | null
+  } | null,
+  document_currency?: {
+    code?: string | number | null,
+    conversion?: number | string | null,
+    symbol?: string | number | null
+  } | null,
+  total?: {
+    rebate?: {
+      amount_vat_exclude?: number | string | null,
+      percent?: number | string | null
+    } | null,
+    vat_exclude?: number | string | null,
+    vat?: number | string | null,
+    vat_include?: number | string | null
+  } | null,
+  currency_total?: {
+    rebate?: {
+      amount?: number | string | null,
+      percent?: number | string | null
+    } | null,
+    vat_exclude?: number | string | null,
+    vat?: number | string | null,
+    vat_include?: number | string | null
+  } | null,
+  status_code?: number | string | null,
+  status?: string | number | null,
+  status_dates?: {
+    create?: string | number | null,
+    sent?: string | number | null,
+    accept?: string | number | null,
+    reject?: string | number | null,
+    receipt?: string | number | null,
+    buy?: string | number | null
+  } | null,
+  object?: string | number | null,
+  documentdate?: string | number | null,
+  duedate?: string | number | null,
+  delivery_date?: string | number | null,
+  term?: {
+    paytype?: {
+      paytypeid?: number | string | null,
+      label?: string | number | null
+    } | null,
+    payterm?: {
+      paytermid?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  comment?: string | number | null,
+  comment_clean?: string | number | null,
+  external_document_number?: string | number | null,
+  enabled?: boolean | number | string | null,
+  analytic?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    label?: string | number | null,
+    enabled?: boolean | number | string | null
+  } | null,
+  template?: {
+    templateid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  prices_include_vat?: boolean | number | string | null,
+  items?: (
+    {
+      itemid?: number | string | null,
+      articleid?: number | string | null,
+      reference?: string | number | null,
+      reference_clean?: string | number | null,
+      designation?: string | number | null,
+      designation_clean?: string | number | null,
+      quantity?: number | string | null,
+      type?: string | number | null,
+      unit?: string | number | null,
+      unit_price_vat_exclude?: number | string | null,
+      unit_price_vat_exclude_currency?: number | string | null,
+      vat?: number | string | null,
+      total?: {
+        rebate?: {
+          amount_vat_exclude?: number | string | null,
+          percent?: number | string | null
+        } | null,
+        vat_exclude?: number | string | null,
+        vat?: number | string | null,
+        vat_include?: number | string | null,
+        margin?: {
+          purchase_unit_price_vat_exclude?: number | string | null,
+          coefficient?: number | string | null,
+          margin_percent?: number | string | null,
+          markup_percent?: number | string | null,
+          amount?: number | string | null
+        } | null
+      } | null,
+      currency_total?: {
+        rebate?: {
+          amount_vat_exclude?: number | string | null,
+          percent?: number | string | null
+        } | null,
+        vat_exclude?: number | string | null,
+        vat?: number | string | null,
+        vat_include?: number | string | null,
+        margin?: {
+          purchase_price_vat_exclude?: number | string | null,
+          margin_percent?: number | string | null,
+          markup_percent?: number | string | null,
+          amount?: number | string | null
+        } | null
+      } | null,
+      sale_classification?: {
+        id?: string | number | null,
+        code?: string | number | null,
+        label?: string | number | null
+      } | null,
+      progress?: {
+        overall?: number | string | null,
+        current?: number | string | null
+      } | null
+    } | {
+      itemid?: number | string | null,
+      designation?: string | number | null,
+      designation_clean?: string | number | null,
+      type?: string | number | null
+    } | {
+      itemid?: number | string | null,
+      designation?: string | number | null,
+      designation_clean?: string | number | null,
+      type?: string | number | null,
+      total?: {
+        vat_exclude?: number | string | null,
+        vat_include?: number | string | null
+      } | null
+    }
+  )[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`supplierOrders.replace`
+
+Replace an order to a supplier. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get: a line takes unit_price_vat_exclude as unit_price, vat as vat_rate and total.rebate as rebate. A rebate is its percent as text, such as "10%", or else amount_vat_exclude. total.rebate is global_rebate, analytic.id is analyticid, supplier.contact.contactid is contactid. Send the text and subtotal lines too. Works until the goods are received, and only in euros.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.supplierOrders.replace({
+	orderid: 9002,
+	supplierid: 640,
+	documentdate: '2026-11-10',
+	term: {
+		paytermid: 1,
+		duedate: '2026-11-30',
+		paydelay: 20,
+		endmonth: true,
+		payday: 25,
+		paytypeid: 2,
+	},
+	items: [{
+		type: 'article',
+		designation: 'Vis inox',
+		quantity: 10,
+		unit_price: 20,
+		vat_rate: 20,
+	}, {
+		type: 'article',
+		articleid: 12345,
+		quantity: 15,
+		unit_price: 5,
+		rebate: '5.25%',
+	}, { type: 'sub_total', designation: 'Sous-total HT' }, { type: 'text', designation: 'Livraison en une seule fois' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderid` | `string \| number` | Yes | Order id |
+| `supplierid` | `number` | Yes | The supplier's id to attach the supplier order to, must be an enabled supplier of the company |
+| `contactid` | `number \| null` | No | Supplier contact's id to address the supplier order to, must be an enabled contact of the given supplier, see GET /contacts-suppliers |
+| `documentdate` | `string` | Yes | Document date, must be strictly before the current date + 30 days |
+| `external_document_number` | `string \| null` | No | External Document number, must be unique |
+| `delivery_date` | `string \| null` | No | Delivery date of the document |
+| `object` | `string \| null` | No | Object on the document |
+| `comment` | `string \| null` | No | Comments on the supplier order with html |
+| `term` | `object` | Yes | Supplier order condition information, bankid is prohibited |
+| `global_rebate` | `number \| string` | No | Rebate on the whole document: the number 10 is an amount, "10%" is a percentage. |
+| `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if supplier order is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
+| `templateid` | `number` | No | Template ID, only accepted when multiple templates are enabled |
+| `items` | `object[]` | Yes | Supplier order items, at least one article line is required; the classification of a line is taken from the article purchase classification. Prices are always excluding vat. |
+
+<AccordionGroup>
+<Accordion title="term full type">
+
+```text
+{
+  paytermid: number,
+  duedate?: string,
+  paydelay?: number,
+  endmonth?: boolean,
+  payday?: number,
+  paytypeid?: number
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    type?: article,
+    articleid?: number,
+    reference?: string,
+    designation?: string,
+    quantity?: number,
+    unit?: string,
+    unit_price: number,
+    vat_rate?: number | null,
+    rebate?: number | string
+  } | {
+    type: sub_total,
+    designation?: string
+  } | {
+    type: text,
+    designation: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderid` | `number \| string \| null` | No | — |
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `supplier` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `delivery_date` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier full type">
+
+```text
+{
+  supplierid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  create?: string | number | null,
+  sent?: string | number | null,
+  accept?: string | number | null,
+  reject?: string | number | null,
+  receipt?: string | number | null,
+  buy?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTemplate
+
+`supplierOrders.setTemplate`
+
+Change the layout template of an order to a supplier. Nothing else is changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.supplierOrders.setTemplate({ orderid: 9002, templateid: 14 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderid` | `string \| number` | Yes | Order id |
+| `templateid` | `number` | Yes | Template ID to use for this supplier order, only accepted when multiple templates are enabled |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderid` | `number \| string \| null` | No | — |
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `supplier` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `delivery_date` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier full type">
+
+```text
+{
+  supplierid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  create?: string | number | null,
+  sent?: string | number | null,
+  accept?: string | number | null,
+  reject?: string | number | null,
+  receipt?: string | number | null,
+  buy?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -554,6 +554,7 @@ export const BaseProviders = [
 	'evernote',
 	'eversign',
 	'everyinfra',
+	'evoliz',
 	'exa',
 	'exactonline',
 	'excel',
@@ -2454,6 +2455,7 @@ export const ProviderDisplayNames = {
 	evernote: 'Evernote',
 	eversign: 'Eversign',
 	everyinfra: 'Everyinfra',
+	evoliz: 'Evoliz',
 	exa: 'Exa',
 	exactonline: 'Exact Online',
 	excel: 'Excel',
@@ -4361,6 +4363,7 @@ export type AllProviders =
 	| 'evernote'
 	| 'eversign'
 	| 'everyinfra'
+	| 'evoliz'
 	| 'exa'
 	| 'exactonline'
 	| 'excel'

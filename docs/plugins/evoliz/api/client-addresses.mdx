@@ -1,0 +1,342 @@
+---
+title: "Evoliz API: Client Addresses"
+sidebarTitle: "Client Addresses"
+description: "Evoliz API reference for Client Addresses: 4 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clientAddresses.create`
+
+Create an address of a client.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.clientAddresses.create({
+	clientid: 311,
+	name: 'Workshop',
+	type: 'delivery',
+	postcode: '83130',
+	town: 'La Garde',
+	iso2: 'FR',
+	addr: '12 rue des Lilas',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientid` | `number` | Yes | The client's id to attach the address to |
+| `code` | `string` | No | Address code, if not filled it will be automatically generated |
+| `name` | `string` | Yes | Address name |
+| `type` | `delivery` | Yes | Address type |
+| `addr` | `string` | No | Address line 1. Required only when the company has enabled electronic invoicing (Evoliz: Paramètres &gt; Comptabilité &gt; Facturation électronique); otherwise the field stays optional. |
+| `addr2` | `string` | No | Address line 2 |
+| `addr3` | `string` | No | Address line 3 |
+| `postcode` | `string` | Yes | Postcode |
+| `town` | `string` | Yes | Town |
+| `iso2` | `string` | Yes | Country (ISO2 format) |
+| `favorite` | `boolean` | No | Address is client's favorite |
+| `business_number` | `string` | No | Business Number (SIRET). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `favorite` | `boolean \| number \| string \| null` | No | — |
+| `addr` | `string \| number \| null` | No | — |
+| `addr2` | `string \| number \| null` | No | — |
+| `addr3` | `string \| number \| null` | No | — |
+| `postcode` | `string \| number \| null` | No | — |
+| `town` | `string \| number \| null` | No | — |
+| `country` | `object \| null` | No | — |
+| `business_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="country full type">
+
+```text
+{
+  label?: string | number | null,
+  iso2?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`clientAddresses.get`
+
+Get one address of a client.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.clientAddresses.get({ addressid: 52 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressid` | `string \| number` | Yes | Address Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `favorite` | `boolean \| number \| string \| null` | No | — |
+| `addr` | `string \| number \| null` | No | — |
+| `addr2` | `string \| number \| null` | No | — |
+| `addr3` | `string \| number \| null` | No | — |
+| `postcode` | `string \| number \| null` | No | — |
+| `town` | `string \| number \| null` | No | — |
+| `country` | `object \| null` | No | — |
+| `business_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="country full type">
+
+```text
+{
+  label?: string | number | null,
+  iso2?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clientAddresses.list`
+
+List the addresses of clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.clientAddresses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `clientid` | `number` | No | Linked client ID |
+| `country_iso2` | `string` | No | Iso2 country code |
+| `enabled` | `boolean` | No | Filter active / inactive client addresses |
+| `code` | `string` | No | Filter addresses with address code identifier |
+| `type` | `delivery` | No | Filter addresses by their type |
+| `search` | `string` | No | Search param |
+| `sort_by` | `addressid` | No | Sort the response by the given field. If not given, the collection is sorted by lastname ascendantly. |
+| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  addressid?: number | string | null,
+  client?: {
+    clientid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null,
+    civility?: string | number | null
+  } | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  code?: string | number | null,
+  favorite?: boolean | number | string | null,
+  addr?: string | number | null,
+  addr2?: string | number | null,
+  addr3?: string | number | null,
+  postcode?: string | number | null,
+  town?: string | number | null,
+  country?: {
+    label?: string | number | null,
+    iso2?: string | number | null
+  } | null,
+  business_number?: string | number | null,
+  enabled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`clientAddresses.update`
+
+Change an address of a client.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.clientAddresses.update({ addressid: 52, town: 'Paris' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressid` | `string \| number` | Yes | Address Id |
+| `code` | `string` | No | Address code |
+| `name` | `string` | No | Address name |
+| `addr` | `string` | No | Address line 1. When the company has enabled electronic invoicing (Evoliz: Paramètres &gt; Comptabilité &gt; Facturation électronique) an existing value may not be emptied: the field can be omitted, but not sent blank. |
+| `addr2` | `string` | No | Address line 2 |
+| `addr3` | `string` | No | Address line 3 |
+| `postcode` | `string` | No | Postcode |
+| `town` | `string` | No | Town |
+| `iso2` | `string` | No | Country (ISO2 format) |
+| `favorite` | `boolean` | No | Address is client's favorite |
+| `business_number` | `string` | No | Business Number (SIRET). |
+| `enabled` | `boolean \| null` | No | Determines if the address is active |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `favorite` | `boolean \| number \| string \| null` | No | — |
+| `addr` | `string \| number \| null` | No | — |
+| `addr2` | `string \| number \| null` | No | — |
+| `addr3` | `string \| number \| null` | No | — |
+| `postcode` | `string \| number \| null` | No | — |
+| `town` | `string \| number \| null` | No | — |
+| `country` | `object \| null` | No | — |
+| `business_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="country full type">
+
+```text
+{
+  label?: string | number | null,
+  iso2?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

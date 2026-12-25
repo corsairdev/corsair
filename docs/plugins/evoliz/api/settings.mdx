@@ -1,0 +1,959 @@
+---
+title: "Evoliz API: Settings"
+sidebarTitle: "Settings"
+description: "Evoliz API reference for Settings: 20 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSaleConditions
+
+`settings.addSaleConditions`
+
+Add a PDF with general conditions of sale (CGV). settings.updateSaleConditions makes it the preferred one.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.settings.addSaleConditions({
+	file: { url: 'https://example.org/conditions-2027.pdf' },
+	label: 'Conditions 2027',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF file (application/pdf, maximum size is 10MB and minimum size is 56B. |
+| `label` | `string` | Yes | Your sale general conditions label |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteSaleConditions
+
+`settings.deleteSaleConditions`
+
+Delete general conditions of sale (CGV).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.evoliz.api.settings.deleteSaleConditions({ cgvid: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cgvid` | `string \| number` | Yes | sale general conditions ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## disableVatRate
+
+`settings.disableVatRate`
+
+Switch off a VAT rate, so that new documents cannot use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.settings.disableVatRate({ vatid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vatid` | `string \| number` | Yes | Vat rate Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## enableVatRate
+
+`settings.enableVatRate`
+
+Switch on a VAT rate for the company. For one that is on already, another accountid takes the place of the one there.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.settings.enableVatRate({ rate: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rate` | `number` | Yes | VAT rate to activate, must match an existing rate in Evoliz's catalog |
+| `accountid` | `number \| null` | No | Id of the accounting account to link with this rate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vatid` | `number \| string \| null` | No | — |
+| `rate` | `number \| string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountid?: number | string | null,
+  code?: string | number | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocumentNumbers
+
+`settings.getDocumentNumbers`
+
+Get how a kind of document is numbered.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.getDocumentNumbers({ documentType: 'invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentType` | `invoice \| quote \| credit \| delivery \| sale-order \| buy \| supplier-credit` | Yes | Document type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string \| number \| null` | No | — |
+| `year_separator` | `string \| number \| null` | No | — |
+| `month_separator` | `string \| number \| null` | No | — |
+| `counter` | `number \| string \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `is_editable` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getFeatures
+
+`settings.getFeatures`
+
+Get which features are on, electronic invoicing among them.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.getFeatures({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bonuses` | `boolean \| number \| string \| null` | No | — |
+| `retention_percent` | `number \| string \| null` | No | — |
+| `e_invoicing` | `boolean \| number \| string \| null` | No | — |
+| `e_invoicing_auto_emit_default` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getPaymentTerm
+
+`settings.getPaymentTerm`
+
+Get one payment term.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.getPaymentTerm({ paytermid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paytermid` | `string \| number` | Yes | Payment term Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paytermid` | `number \| string \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getPaymentType
+
+`settings.getPaymentType`
+
+Get one way to pay.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.getPaymentType({ paytypeid: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paytypeid` | `string \| number` | Yes | Payment type id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paytypeid` | `number \| string \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getPdf
+
+`settings.getPdf`
+
+Get the logo on documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.getPdf({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logo` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="logo full type">
+
+```text
+{
+  filename?: string | number | null,
+  url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUnitCode
+
+`settings.getUnitCode`
+
+Get one unit.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.getUnitCode({ unitcodeid: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitcodeid` | `string \| number` | Yes | Unit code id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitcodeid` | `number \| string \| null` | No | — |
+| `unitcode` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `symbol` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getVatRate
+
+`settings.getVatRate`
+
+Get one VAT rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.getVatRate({ vatid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vatid` | `string \| number` | Yes | Var rate Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vatid` | `number \| string \| null` | No | — |
+| `rate` | `number \| string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountid?: number | string | null,
+  code?: string | number | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableVatRates
+
+`settings.listAvailableVatRates`
+
+List the VAT rates that can be switched on.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.listAvailableVatRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  vatid?: number | string | null,
+  rate?: number | string | null,
+  linked?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentTerms
+
+`settings.listPaymentTerms`
+
+List the payment terms, with their ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.listPaymentTerms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  paytermid?: number | string | null,
+  label?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentTypes
+
+`settings.listPaymentTypes`
+
+List the ways to pay, with their ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.listPaymentTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  paytypeid?: number | string | null,
+  label?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSaleConditions
+
+`settings.listSaleConditions`
+
+List the general conditions of sale (CGV).
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.listSaleConditions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `enabled` | `boolean` | No | Filter active / inactive sale general conditions. - Not provided: shows all records including deleted - false: shows all records including deleted - true: shows only active (non-deleted) records |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sale_general_conditions_id?: string | number | null,
+  label?: string | number | null,
+  favorite?: boolean | number | string | null,
+  original_filename?: string | number | null,
+  active?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnitCodes
+
+`settings.listUnitCodes`
+
+List the units articles can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.listUnitCodes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  unitcodeid?: number | string | null,
+  unitcode?: string | number | null,
+  label?: string | number | null,
+  symbol?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVatRates
+
+`settings.listVatRates`
+
+List the VAT rates of the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.settings.listVatRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  vatid?: number | string | null,
+  rate?: number | string | null,
+  account?: {
+    accountid?: number | string | null,
+    code?: string | number | null,
+    label?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDocumentNumbers
+
+`settings.setDocumentNumbers`
+
+Change how a kind of document is numbered from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.settings.setDocumentNumbers({ documentType: 'invoice', prefix: 'F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentType` | `invoice \| quote \| credit \| delivery \| sale-order \| buy \| supplier-credit` | Yes | Document type |
+| `prefix` | `string` | No | The prefix for the document number. Only letters, numbers, hyphens (-), plus signs (+), and underscores (_) are allowed. |
+| `year_separator` | `- \| _ \| +` | No | The separator for the year in the document number. Only hyphen (-), underscore (_) and plus sign (+) are allowed. |
+| `month_separator` | `- \| _ \| +` | No | The separator for the month in the document number. Only hyphen (-), underscore (_) and plus sign (+) are allowed. |
+| `counter` | `number` | No | The starting counter for the document number. |
+| `length` | `number` | No | The total length of the document number. |
+| `mode` | `a \| r \| n` | No | The mode of the document number generation (monthly, yearly..). See Document numbers modes list for details |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string \| number \| null` | No | — |
+| `year_separator` | `string \| number \| null` | No | — |
+| `month_separator` | `string \| number \| null` | No | — |
+| `counter` | `number \| string \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `is_editable` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## setPdfLogo
+
+`settings.setPdfLogo`
+
+Replace the logo on every document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.settings.setPdfLogo({
+	logo: { url: 'https://example.org/logo.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logo` | `string \| object` | Yes | Logo image file (jpg, jpeg, png). Max 10MB, 2000x2000px |
+| `resize` | `boolean` | No | Resize logo to recommended dimensions. Left out, Evoliz uses true. |
+
+<AccordionGroup>
+<Accordion title="logo full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logo` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="logo full type">
+
+```text
+{
+  filename?: string | number | null,
+  url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSaleConditions
+
+`settings.updateSaleConditions`
+
+Make general conditions of sale (CGV) the preferred ones, or switch them on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.settings.updateSaleConditions({ cgvid: 8, favorite: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cgvid` | `string \| number` | Yes | Sale general conditions ID |
+| `favorite` | `boolean` | No | Mark as favorite or not |
+| `active` | `boolean` | No | Activate (true) or deactivate (false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sale_general_conditions_id?: string | number | null,
+  label?: string | number | null,
+  favorite?: boolean | number | string | null,
+  original_filename?: string | number | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
