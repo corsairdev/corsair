@@ -1252,3 +1252,32 @@ test('checks a long filter at once', () => {
 			inputs['recipes.list'].safeParse({ queryFilter }).error,
 		).toBeUndefined();
 });
+
+test('an id can be written in capitals', async () => {
+	const BIG = A.toUpperCase();
+	replies = [
+		json({ id: A, name: 'Milk' }),
+		json({ id: A, name: 'Milk', description: 'x' }),
+	];
+	await run('foods.update', { foodId: BIG, description: 'x' });
+	expect(calls.map(({ method }) => method)).toEqual(['GET', 'PUT']);
+	calls = [];
+	replies = [
+		json({ id: A, name: 'Milk' }),
+		json({ id: B, slug: 'pancakes' }),
+		json({ id: B, slug: 'pancakes' }),
+	];
+	await run('recipes.setIngredients', {
+		recipe: 'pancakes',
+		ingredients: [{ foodId: BIG }, { foodId: A }],
+	});
+	expect(calls.at(-1)!.body).toMatchObject({
+		recipeIngredient: [{ food: { name: 'Milk' } }, { food: { name: 'Milk' } }],
+	});
+	// One item in two spellings is read and sent once.
+	calls = [];
+	replies = [json({ id: A, checked: false }), json({ updatedItems: [] })];
+	await run('shoppingItems.setChecked', { ids: [A, BIG], checked: true });
+	expect(calls.map(({ method }) => method)).toEqual(['GET', 'PUT']);
+	expect(calls[1]!.body).toEqual([{ id: A, checked: true }]);
+});

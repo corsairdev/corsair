@@ -182,7 +182,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	/** Reads a record that a change depends on, and makes sure that it is the right one. */
 	const before = async (from: Id, sent: Loose, want: unknown, name = 'id') => {
 		const found = record(await read(from, sent));
-		if (found[name] !== want) stop('the current values could not be read');
+		// The server answers in small letters, however the id was written.
+		if (plain(found[name]) !== plain(want))
+			stop('the current values could not be read');
 		return found;
 	};
 	const reply = await inTurn(
@@ -274,7 +276,7 @@ async function organizers(
 	const { items } = record(await read(from, { perPage: -1 }, ALL));
 	const all = list(items);
 	return strings(ids).map((id) => {
-		const found = all.find((one) => one.id === id);
+		const found = all.find((one) => plain(one.id) === plain(id));
 		return (
 			found ??
 			stop(`there is nothing with the id ${id} in ${from.split('.')[0]}`)
@@ -300,14 +302,21 @@ async function each(
 			throw error;
 		}
 	};
-	const found = new Map<unknown, Loose>();
+	const found = new Map<string, Loose>();
 	const open = [
-		...new Set(ids.filter((id) => id !== undefined && id !== null)),
+		...new Map(
+			ids
+				.filter((id) => id !== undefined && id !== null)
+				.map((id) => [plain(id), id]),
+		).values(),
 	];
 	while (open.length)
 		for (const record of await Promise.all(open.splice(0, 8).map(one)))
-			found.set(record.id, record);
-	return found;
+			found.set(plain(record.id), record);
+	return {
+		of: (id: unknown) => found.get(plain(id)) ?? null,
+		all: () => [...found.values()],
+	};
 }
 
 async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
@@ -543,7 +552,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 				tools,
 			);
 			return call(
-				{ body: [...old.values()].map((item) => ({ ...item, checked })) },
+				{ body: old.all().map((item) => ({ ...item, checked })) },
 				{ whole: true },
 			);
 		}
@@ -644,9 +653,9 @@ async function ingredients(args: Loose, tools: Tools) {
 		recipeIngredient: lines.map(({ foodId, unitId, recipeId, ...line }) => ({
 			quantity: 0,
 			...line,
-			food: foods.get(foodId) ?? null,
-			unit: units.get(unitId) ?? null,
-			referencedRecipe: recipes.get(recipeId) ?? null,
+			food: foods.of(foodId),
+			unit: units.of(unitId),
+			referencedRecipe: recipes.of(recipeId),
 		})),
 	});
 }
