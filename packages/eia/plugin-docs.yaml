@@ -1,0 +1,47 @@
+displayName: "EIA Open Data"
+domain: eia.gov
+category: data
+description: "Read U.S. energy statistics: electricity prices and generation, oil and gas prices, forecasts and hundreds of other data sets."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: EIA API key }
+  check: { op: datasets.browse, args: { route: electricity } }
+overviewNote: |
+  The [U.S. Energy Information Administration](https://www.eia.gov/) publishes statistics on electricity, oil, natural gas, coal, nuclear power and emissions, and forecasts. The plugin covers its [Open Data API](https://www.eia.gov/opendata/documentation.php).
+
+  You need a free API key. [Register](https://www.eia.gov/opendata/register.php) with an email address, and EIA sends the key.
+
+  For common questions, start with `electricity.listRetailSales`, `petroleum.listSpotPrices` or `outlook.listShortTerm`. For everything else, walk the tree with `datasets.browse`, look up filter values with `datasets.listFacetValues`, and read the rows with `datasets.getData`.
+
+  Values come as text. Rows are sorted newest first, 100 at a time unless you raise `limit`. EIA asks for fewer than 5 requests a second and about 9,000 an hour, and it suspends a key for a short time above that.
+
+  The data is free to use. EIA asks to be [named as the source](https://www.eia.gov/about/copyrights_reuse.php).
+examples:
+  read:
+    path: petroleum.listSpotPrices
+    title: "Read the latest price of WTI crude"
+    args: {"series": ["RWTC"], "limit": 1}
+apiExamples:
+  datasets.browse:
+    args: {"route": "electricity/retail-sales"}
+  datasets.listFacetValues:
+    args: {"route": "electricity/retail-sales", "facet": "sectorid"}
+  datasets.getData:
+    args: {"route": "electricity/retail-sales", "columns": ["price"], "facets": {"sectorid": ["RES"], "stateid": ["CO"]}, "frequency": "monthly", "limit": 2}
+  series.get:
+    args: {"series_id": "ELEC.SALES.CO-RES.A"}
+  electricity.listRetailSales:
+    args: {"states": ["CO"], "sectors": ["RES"], "columns": ["price"], "start": "2008-02", "end": "2008-03", "limit": 2}
+  electricity.listGenerationByFuel:
+    args: {"operators": ["FPC"], "fuels": ["SUN"], "start": "2019-09-02T06", "end": "2019-09-02T06", "limit": 1}
+  electricity.listDemandBySubregion:
+    args: {"operators": ["CISO"], "subregions": ["PGAE"], "limit": 1}
+  petroleum.listSpotPrices:
+    args: {"series": ["RWTC"], "limit": 1}
+  naturalGas.listFutures:
+    args: {"series": ["RNGC1"], "start": "2022-09-12", "end": "2022-09-13", "limit": 2}
+  outlook.listShortTerm:
+    args: {"series": ["PAPR_OPEC"], "start": "2023-12", "end": "2023-12", "limit": 1}
+  international.list:
+    args: {"countries": ["ARE"], "products": ["55"], "start": "2024-03", "end": "2024-03", "limit": 1, "frequency": "monthly"}

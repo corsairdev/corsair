@@ -770,6 +770,7 @@ export const BaseProviders = [
 	'aiven',
 	'bitrise',
 	'confluent',
+	'eia',
 	'hotmart',
 	'immich',
 	'inngest',
@@ -2657,6 +2658,7 @@ export const ProviderDisplayNames = {
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
+	eia: 'EIA Open Data',
 	hotmart: 'Hotmart',
 	immich: 'Immich',
 	inngest: 'Inngest',
@@ -4551,6 +4553,7 @@ export type AllProviders =
 	| 'aiven'
 	| 'bitrise'
 	| 'confluent'
+	| 'eia'
 	| 'hotmart'
 	| 'immich'
 	| 'inngest'

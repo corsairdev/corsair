@@ -1,0 +1,680 @@
+---
+title: "EIA Open Data API reference"
+sidebarTitle: "API"
+description: "API reference for the EIA Open Data plugin in Corsair: every `eia.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Datasets
+
+### browse
+
+`datasets.browse`
+
+Look around the tree of data sets. A branch lists the routes below it. A data set lists its columns, filters (facets), frequencies and first and last period, which datasets.getData needs.
+
+**Risk:** `read`
+
+```ts
+await corsair.eia.api.datasets.browse({ route: 'electricity/retail-sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `route` | `string` | No | Route, such as electricity or electricity/retail-sales. Left out, the top of the tree comes back. Defaults to "". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `routes` | `object[] \| null` | No | — |
+| `frequency` | `object[] \| null` | No | — |
+| `facets` | `object[] \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `startPeriod` | `string \| null` | No | — |
+| `endPeriod` | `string \| null` | No | — |
+| `defaultDateFormat` | `string \| null` | No | — |
+| `defaultFrequency` | `string \| null` | No | — |
+| `apiVersion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="routes full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="frequency full type">
+
+```text
+{
+  id: string,
+  description?: string | null,
+  query?: string | null,
+  format?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="facets full type">
+
+```text
+{
+  id: string,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  alias?: string | null,
+  units?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getData
+
+`datasets.getData`
+
+Read rows of any data set. Look up its columns, filters and frequencies with datasets.browse first.
+
+**Risk:** `read`
+
+```ts
+await corsair.eia.api.datasets.getData({
+	route: 'electricity/retail-sales',
+	columns: ['price'],
+	facets: {
+		sectorid: ['RES'],
+		stateid: ['CO'],
+	},
+	frequency: 'monthly',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `route` | `string` | Yes | Route of the data set, such as electricity/retail-sales. |
+| `columns` | `string[]` | Yes | Columns to return, such as price. Most data sets have one column named value. |
+| `facets` | `Record<string, string[]>` | No | Filters, as the ID of the facet and a list of its values. |
+| `frequency` | `string` | No | How often, such as annual, monthly, weekly, daily or hourly. The data set has a default. |
+| `start` | `string` | No | First period, such as 2024, 2024-01, 2024-01-15 or 2024-01-15T00. Write it in the form of the frequency. |
+| `end` | `string` | No | Last period, in the same form. |
+| `newest_first` | `boolean` | No | Newest period first. This is the default. |
+| `limit` | `number` | No | Rows, up to 5000. The default is 100. |
+| `offset` | `number` | No | Rows to skip, for the next page. total says how many there are. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `string \| number` | Yes | — |
+| `dateFormat` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `warnings` | `any` | No | — |
+| `apiVersion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFacetValues
+
+`datasets.listFacetValues`
+
+List the values that a filter of a data set takes, such as every sector or region.
+
+**Risk:** `read`
+
+```ts
+await corsair.eia.api.datasets.listFacetValues({ route: 'electricity/retail-sales', facet: 'sectorid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `route` | `string` | Yes | Route of the data set, such as electricity/retail-sales. |
+| `facet` | `string` | Yes | ID of the filter, from datasets.browse. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalFacets` | `number \| null` | No | — |
+| `facets` | `object[]` | Yes | — |
+| `apiVersion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="facets full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  alias?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Electricity
+
+### listDemandBySubregion
+
+`electricity.listDemandBySubregion`
+
+List the electricity demand of the parts of a grid operator, hour by hour, in megawatthours.
+
+**Risk:** `read`
+
+```ts
+await corsair.eia.api.electricity.listDemandBySubregion({
+	operators: ['CISO'],
+	subregions: ['PGAE'],
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operators` | `string[]` | No | Codes of grid operators, such as CISO. |
+| `subregions` | `string[]` | No | Codes of the parts, such as PGAE. |
+| `start` | `string` | No | First period, such as 2024, 2024-01, 2024-01-15 or 2024-01-15T00. Write it in the form of the frequency. |
+| `end` | `string` | No | Last period, in the same form. |
+| `newest_first` | `boolean` | No | Newest period first. This is the default. |
+| `limit` | `number` | No | Rows, up to 5000. The default is 100. |
+| `offset` | `number` | No | Rows to skip, for the next page. total says how many there are. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `string \| number` | Yes | — |
+| `dateFormat` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `warnings` | `any` | No | — |
+| `apiVersion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listGenerationByFuel
+
+`electricity.listGenerationByFuel`
+
+List how much electricity each grid operator made from each fuel, hour by hour, in megawatthours.
+
+**Risk:** `read`
+
+```ts
+await corsair.eia.api.electricity.listGenerationByFuel({
+	operators: ['FPC'],
+	fuels: ['SUN'],
+	start: '2019-09-02T06',
+	end: '2019-09-02T06',
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operators` | `string[]` | No | Codes of grid operators or regions, such as CISO, MIDA or US48. datasets.listFacetValues has them all. |
+| `fuels` | `string[]` | No | Codes of fuels: SUN solar, WND wind, WAT hydro, NUC nuclear, NG natural gas, COL coal, OIL petroleum, OTH other. |
+| `start` | `string` | No | First period, such as 2024, 2024-01, 2024-01-15 or 2024-01-15T00. Write it in the form of the frequency. |
+| `end` | `string` | No | Last period, in the same form. |
+| `newest_first` | `boolean` | No | Newest period first. This is the default. |
+| `limit` | `number` | No | Rows, up to 5000. The default is 100. |
+| `offset` | `number` | No | Rows to skip, for the next page. total says how many there are. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `string \| number` | Yes | — |
+| `dateFormat` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `warnings` | `any` | No | — |
+| `apiVersion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRetailSales
+
+`electricity.listRetailSales`
+
+List the price, revenue, sales and number of customers of electricity by state and sector.
+
+**Risk:** `read`
+
+```ts
+await corsair.eia.api.electricity.listRetailSales({
+	states: ['CO'],
+	sectors: ['RES'],
+	columns: ['price'],
+	start: '2008-02',
+	end: '2008-03',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `states` | `string[]` | No | Codes of states, such as CO, or US for the country. |
+| `sectors` | `string[]` | No | RES residential, COM commercial, IND industrial, TRA transportation, OTH other or ALL. |
+| `columns` | `(price \| revenue \| sales \| customers)[]` | No | Only these columns. Defaults to ["price","revenue","sales","customers"]. |
+| `frequency` | `monthly \| quarterly \| annual` | No | How often. The default is monthly. |
+| `start` | `string` | No | First period, such as 2024, 2024-01, 2024-01-15 or 2024-01-15T00. Write it in the form of the frequency. |
+| `end` | `string` | No | Last period, in the same form. |
+| `newest_first` | `boolean` | No | Newest period first. This is the default. |
+| `limit` | `number` | No | Rows, up to 5000. The default is 100. |
+| `offset` | `number` | No | Rows to skip, for the next page. total says how many there are. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `string \| number` | Yes | — |
+| `dateFormat` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `warnings` | `any` | No | — |
+| `apiVersion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## International
+
+### list
+
+`international.list`
+
+List energy statistics of other countries.
+
+**Risk:** `read`
+
+```ts
+await corsair.eia.api.international.list({
+	countries: ['ARE'],
+	products: ['55'],
+	start: '2024-03',
+	end: '2024-03',
+	limit: 1,
+	frequency: 'monthly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countries` | `string[]` | No | Codes of countries, such as ARE. |
+| `products` | `string[]` | No | IDs of products. 55 is crude oil and other liquids. |
+| `activities` | `string[]` | No | IDs of activities, such as production or consumption. |
+| `units` | `string[]` | No | Codes of units. Values come in several units, so name one. |
+| `frequency` | `monthly \| quarterly \| annual` | No | How often. The default is annual. |
+| `start` | `string` | No | First period, such as 2024, 2024-01, 2024-01-15 or 2024-01-15T00. Write it in the form of the frequency. |
+| `end` | `string` | No | Last period, in the same form. |
+| `newest_first` | `boolean` | No | Newest period first. This is the default. |
+| `limit` | `number` | No | Rows, up to 5000. The default is 100. |
+| `offset` | `number` | No | Rows to skip, for the next page. total says how many there are. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `string \| number` | Yes | — |
+| `dateFormat` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `warnings` | `any` | No | — |
+| `apiVersion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Natural Gas
+
+### listFutures
+
+`naturalGas.listFutures`
+
+List prices of natural gas futures contracts.
+
+**Risk:** `read`
+
+```ts
+await corsair.eia.api.naturalGas.listFutures({
+	series: ['RNGC1'],
+	start: '2022-09-12',
+	end: '2022-09-13',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series` | `string[]` | No | IDs of the series. RNGC1 is the next contract to expire, RNGC2 the one after it. |
+| `frequency` | `daily \| weekly \| monthly \| annual` | No | How often. The default is daily. |
+| `start` | `string` | No | First period, such as 2024, 2024-01, 2024-01-15 or 2024-01-15T00. Write it in the form of the frequency. |
+| `end` | `string` | No | Last period, in the same form. |
+| `newest_first` | `boolean` | No | Newest period first. This is the default. |
+| `limit` | `number` | No | Rows, up to 5000. The default is 100. |
+| `offset` | `number` | No | Rows to skip, for the next page. total says how many there are. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `string \| number` | Yes | — |
+| `dateFormat` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `warnings` | `any` | No | — |
+| `apiVersion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Outlook
+
+### listShortTerm
+
+`outlook.listShortTerm`
+
+List the Short-Term Energy Outlook: past values and the forecast of EIA for the next months.
+
+**Risk:** `read`
+
+```ts
+await corsair.eia.api.outlook.listShortTerm({
+	series: ['PAPR_OPEC'],
+	start: '2023-12',
+	end: '2023-12',
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series` | `string[]` | No | IDs of the series, such as PAPR_OPEC for the petroleum supply of OPEC. |
+| `frequency` | `monthly \| quarterly \| annual` | No | How often. The default is monthly. |
+| `start` | `string` | No | First period, such as 2024, 2024-01, 2024-01-15 or 2024-01-15T00. Write it in the form of the frequency. |
+| `end` | `string` | No | Last period, in the same form. |
+| `newest_first` | `boolean` | No | Newest period first. This is the default. |
+| `limit` | `number` | No | Rows, up to 5000. The default is 100. |
+| `offset` | `number` | No | Rows to skip, for the next page. total says how many there are. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `string \| number` | Yes | — |
+| `dateFormat` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `warnings` | `any` | No | — |
+| `apiVersion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Petroleum
+
+### listSpotPrices
+
+`petroleum.listSpotPrices`
+
+List spot prices of crude oil and fuels, such as WTI crude.
+
+**Risk:** `read`
+
+```ts
+await corsair.eia.api.petroleum.listSpotPrices({
+	series: ['RWTC'],
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series` | `string[]` | No | IDs of the series. RWTC is WTI crude at Cushing, RBRTE is Brent crude. datasets.listFacetValues has the rest. |
+| `frequency` | `daily \| weekly \| monthly \| annual` | No | How often. The default is daily. |
+| `start` | `string` | No | First period, such as 2024, 2024-01, 2024-01-15 or 2024-01-15T00. Write it in the form of the frequency. |
+| `end` | `string` | No | Last period, in the same form. |
+| `newest_first` | `boolean` | No | Newest period first. This is the default. |
+| `limit` | `number` | No | Rows, up to 5000. The default is 100. |
+| `offset` | `number` | No | Rows to skip, for the next page. total says how many there are. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `string \| number` | Yes | — |
+| `dateFormat` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `warnings` | `any` | No | — |
+| `apiVersion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Series
+
+### get
+
+`series.get`
+
+Read a whole series by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D.
+
+**Risk:** `read`
+
+```ts
+await corsair.eia.api.series.get({ series_id: 'ELEC.SALES.CO-RES.A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series_id` | `string` | Yes | ID of the series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `string \| number` | Yes | — |
+| `dateFormat` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `warnings` | `any` | No | — |
+| `apiVersion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
