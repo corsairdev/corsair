@@ -1,0 +1,1058 @@
+displayName: Zammad
+domain: zammad.com
+description: 'Work on support tickets in Zammad: search, create, answer and merge them, and manage customers, organizations,
+  time, checklists, automations and the knowledge base.'
+category: support
+readmeAuthLine: In Zammad, open your profile (bottom left), then Token Access, then Create. Choose the permissions
+  the token may use, such as ticket.agent, and copy it. An administrator may first have to turn on Token Access
+  under System > API. The server address is the one you open Zammad at, such as https://example.zammad.com.
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: 'On your Zammad server, add an application under System > API with the redirect URL shown here, and copy
+    its application ID and secret. The app belongs to that one server, so also pass its address to the plugin: `zammad({
+    authType: "oauth_2", baseUrl: "https://example.zammad.com" })`.'
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://example.zammad.com
+    api_key:
+      required: true
+      label: Access token
+      placeholder: From your profile > Token Access
+  check:
+    op: users.getMe
+overviewNote: 'In Zammad, open your profile (bottom left), then Token Access, then Create. Choose the permissions
+  the token may use, such as ticket.agent, and copy it. An administrator may first have to turn on Token Access
+  under System > API. The server address is the one you open Zammad at, such as https://example.zammad.com.
+
+
+  Made for Zammad 7.3 and later. A token acts as the person who made it, within the permissions chosen for it. A
+  ticket has an id and a number, and nearly every operation wants the id. Entries added with articles.addNote stay
+  internal, articles.addPublic shows them to the customer, and articles.sendEmail and tickets.createWithEmail send
+  email. Triggers of the account can still email the customer after any change. Your own fields go into custom_fields
+  by their internal name, which objects.list shows. To receive events, create a webhook with a signature token under
+  Manage > Webhook, use it in a trigger, and enter the same token as webhook_signature. Your own Zammad server can
+  also sign people in with OAuth: add an application under System > API and set authType to oauth_2, with the address
+  of that server as baseUrl.
+
+
+  [Zammad API reference](https://docs.zammad.org/en/latest/api/intro.html)'
+examples:
+  read:
+    path: tickets.search
+    title: Find open tickets
+    args:
+      query: state.name:open
+      per_page: 20
+  write:
+    path: articles.addNote
+    title: Leave a note for the team
+    args:
+      ticket_id: '5'
+      body: Sam called, the address is right.
+apiExamples:
+  tickets.list:
+    args: {}
+  tickets.create:
+    args:
+      title: Order 4711 is late
+      article:
+        body: Sam called and asked where the order is.
+        type: phone
+      group: Sales
+      customer_email: sam@example.org
+  tickets.createPublic:
+    args:
+      title: Order 4711 is late
+      article:
+        body: Sam called and asked where the order is.
+        type: phone
+        sender: Customer
+      group: Sales
+      customer_email: sam@example.org
+  tickets.createWithEmail:
+    args:
+      title: Your order 4711
+      customer_email: sam@example.org
+      body: Hi Sam, your order leaves tomorrow.
+      group: Sales
+  tickets.search:
+    args:
+      query: welcome
+  tickets.filter:
+    args:
+      condition:
+        ticket.state_id:
+          operator: is
+          value:
+          - 2
+  tickets.get:
+    args:
+      id: '5'
+  tickets.update:
+    args:
+      id: '5'
+      state: open
+  tickets.moveToGroup:
+    args:
+      id: '5'
+      group: Sales
+  tickets.setCustomer:
+    args:
+      id: '5'
+      customer_id: abc123
+  tickets.delete:
+    args:
+      id: '5'
+  tickets.getHistory:
+    args:
+      id: '5'
+  tickets.listByCustomer:
+    args:
+      customer_id: '11'
+  tickets.getStats:
+    args:
+      user_id: '11'
+  tickets.updateMany:
+    args:
+      ticket_ids:
+      - '5'
+      - '8'
+      attributes:
+        state: open
+  tickets.applyMacro:
+    args:
+      ticket_ids:
+      - '5'
+      - '8'
+      macro_id: abc123
+  tickets.merge:
+    args:
+      source_ticket_id: '5'
+      target_ticket_number: '22001'
+  tickets.summarize:
+    args:
+      id: '5'
+  articles.listByTicket:
+    args:
+      id: '5'
+  articles.get:
+    args:
+      id: '5'
+  articles.setVisibility:
+    args:
+      id: '5'
+      internal: true
+  articles.delete:
+    args:
+      id: '5'
+  articles.addNote:
+    args:
+      ticket_id: abc123
+      body: Sam called, the address is right.
+  articles.addPublic:
+    args:
+      ticket_id: abc123
+      body: We are looking into it.
+  articles.sendEmail:
+    args:
+      ticket_id: abc123
+      body: Hi Sam, your order leaves tomorrow.
+      to:
+      - sam@example.org
+  articles.sendMessage:
+    args:
+      ticket_id: abc123
+      type: sms
+      body: Your order leaves tomorrow.
+      to: '+14155550100'
+  articles.getAttachment:
+    args:
+      ticket_id: '5'
+      article_id: '9'
+      id: '3'
+  articles.getRawEmail:
+    args:
+      id: '9'
+  tags.list:
+    args:
+      object: Ticket
+      o_id: '5'
+  tags.add:
+    args:
+      object: Ticket
+      o_id: abc123
+      item: billing
+  tags.remove:
+    args:
+      object: Ticket
+      o_id: abc123
+      item: billing
+  tags.search:
+    args:
+      term: bill
+  tags.listAll:
+    args: {}
+  tags.create:
+    args:
+      name: billing
+  tags.rename:
+    args:
+      id: '5'
+      name: billing
+  tags.delete:
+    args:
+      id: '5'
+  links.list:
+    args:
+      link_object: Ticket
+      link_object_value: '5'
+  links.add:
+    args:
+      link_type: normal
+      link_object_source: Ticket
+      link_object_source_number: '93010'
+      link_object_target: Ticket
+      link_object_target_value: '11'
+  links.remove:
+    args:
+      link_type: normal
+      link_object_source: Ticket
+      link_object_source_value: '10'
+      link_object_target: Ticket
+      link_object_target_value: '11'
+  mentions.list:
+    args:
+      mentionable_type: Ticket
+      mentionable_id: '12'
+  mentions.follow:
+    args:
+      mentionable_type: Ticket
+      mentionable_id: abc123
+  mentions.unfollow:
+    args:
+      id: '5'
+  timeEntries.list:
+    args:
+      ticket_id: '5'
+  timeEntries.create:
+    args:
+      ticket_id: '5'
+      time_unit: 15
+  timeEntries.get:
+    args:
+      ticket_id: '5'
+      id: '7'
+  timeEntries.update:
+    args:
+      ticket_id: '5'
+      id: '7'
+      time_unit: 30
+  timeEntries.delete:
+    args:
+      ticket_id: '5'
+      id: '7'
+  timeReports.byActivity:
+    args:
+      year: '2026'
+      month: '12'
+  timeReports.byTicket:
+    args:
+      year: '2026'
+      month: '12'
+  timeReports.byCustomer:
+    args:
+      year: '2026'
+      month: '12'
+  timeReports.byOrganization:
+    args:
+      year: '2026'
+      month: '12'
+  timeTypes.list:
+    args: {}
+  timeTypes.create:
+    args:
+      name: Travel
+  timeTypes.update:
+    args:
+      id: '5'
+      name: Travel
+  users.getMe:
+    args: {}
+  users.list:
+    args: {}
+  users.create:
+    args:
+      firstname: Sam
+      lastname: Lee
+      email: sam@example.org
+  users.invite:
+    args:
+      email: sam@example.org
+  users.search:
+    args:
+      query: welcome
+  users.get:
+    args:
+      id: '5'
+  users.update:
+    args:
+      id: '5'
+      phone: '+14155550100'
+  users.setLogin:
+    args:
+      id: '5'
+      email: sam@example.org
+  users.setActive:
+    args:
+      id: '5'
+      active: true
+  users.setRoles:
+    args:
+      id: '5'
+      role_ids:
+      - '3'
+  users.setGroups:
+    args:
+      id: '5'
+      group_ids:
+        '1':
+        - full
+  users.setOrganizations:
+    args:
+      id: '5'
+      organization_id: '2'
+  users.delete:
+    args:
+      id: '5'
+  users.getHistory:
+    args:
+      id: '5'
+  organizations.list:
+    args: {}
+  organizations.create:
+    args:
+      name: Example Ltd
+  organizations.search:
+    args:
+      query: welcome
+  organizations.get:
+    args:
+      id: '5'
+  organizations.update:
+    args:
+      id: '5'
+      note: Prefers phone calls
+  organizations.setSharing:
+    args:
+      id: '5'
+      shared: false
+  organizations.setMembers:
+    args:
+      id: '5'
+      member_ids:
+      - '11'
+  organizations.setActive:
+    args:
+      id: '5'
+      active: true
+  organizations.delete:
+    args:
+      id: '5'
+  organizations.getHistory:
+    args:
+      id: '5'
+  groups.list:
+    args: {}
+  groups.create:
+    args:
+      name: Sales
+  groups.search:
+    args:
+      query: welcome
+  groups.get:
+    args:
+      id: '5'
+  groups.update:
+    args:
+      id: '5'
+      name: Sales
+  groups.delete:
+    args:
+      id: '5'
+  roles.list:
+    args: {}
+  roles.create:
+    args:
+      name: Reader
+      permission_ids:
+      - '55'
+  roles.search:
+    args:
+      query: welcome
+  roles.get:
+    args:
+      id: '5'
+  roles.update:
+    args:
+      id: '5'
+      name: Reader
+  states.list:
+    args: {}
+  states.create:
+    args:
+      name: waiting for supplier
+      state_type_id: '2'
+  states.get:
+    args:
+      id: '5'
+  states.update:
+    args:
+      id: '5'
+      name: waiting for supplier
+  states.delete:
+    args:
+      id: '5'
+  priorities.list:
+    args: {}
+  priorities.create:
+    args:
+      name: 4 urgent
+  priorities.get:
+    args:
+      id: '5'
+  priorities.update:
+    args:
+      id: '5'
+      name: 4 urgent
+  priorities.delete:
+    args:
+      id: '5'
+  overviews.listMine:
+    args: {}
+  overviews.getTickets:
+    args:
+      view: my_assigned
+  overviews.list:
+    args: {}
+  overviews.create:
+    args:
+      name: Open tickets
+      condition:
+        ticket.state_id:
+          operator: is
+          value:
+          - 1
+          - 2
+      order:
+        by: created_at
+        direction: DESC
+      view:
+        s:
+        - title
+        - customer
+        - group
+        - created_at
+        view_mode_default: s
+      role_ids:
+      - '2'
+  overviews.search:
+    args:
+      query: welcome
+  overviews.get:
+    args:
+      id: '5'
+  overviews.update:
+    args:
+      id: '5'
+      name: Open tickets
+  overviews.delete:
+    args:
+      id: '5'
+  overviews.reorder:
+    args:
+      prios:
+      - - 2
+        - 1
+      - - 3
+        - 2
+  macros.list:
+    args: {}
+  macros.create:
+    args:
+      name: Mark for review
+      perform:
+        ticket.tags:
+          operator: add
+          value: review
+  macros.search:
+    args:
+      query: welcome
+  macros.get:
+    args:
+      id: '5'
+  macros.update:
+    args:
+      id: '5'
+      name: Mark for review
+  macros.delete:
+    args:
+      id: '5'
+  triggers.list:
+    args: {}
+  triggers.create:
+    args:
+      name: Tag big orders
+      condition:
+        ticket.title:
+          operator: contains
+          value: order
+      perform:
+        ticket.tags:
+          operator: add
+          value: order
+      active: false
+  triggers.search:
+    args:
+      query: welcome
+  triggers.get:
+    args:
+      id: '5'
+  triggers.update:
+    args:
+      id: '5'
+      active: false
+  triggers.delete:
+    args:
+      id: '5'
+  jobs.list:
+    args: {}
+  jobs.create:
+    args:
+      name: Tag stale tickets
+      object: Ticket
+      timeplan:
+        days:
+          Mon: true
+        hours:
+          '7': true
+        minutes:
+          '0': true
+      condition:
+        ticket.state_id:
+          operator: is
+          value:
+          - 2
+      perform:
+        ticket.tags:
+          operator: add
+          value: review
+      active: false
+  jobs.search:
+    args:
+      query: welcome
+  jobs.get:
+    args:
+      id: '5'
+  jobs.update:
+    args:
+      id: '5'
+      active: false
+  jobs.delete:
+    args:
+      id: '5'
+  jobs.run:
+    args:
+      id: '5'
+  slas.list:
+    args: {}
+  slas.create:
+    args:
+      name: Two hours
+      calendar_id: '1'
+      first_response_time: 120
+  slas.get:
+    args:
+      id: '5'
+  slas.update:
+    args:
+      id: '5'
+      first_response_time: 120
+  slas.delete:
+    args:
+      id: '5'
+  calendars.list:
+    args: {}
+  calendars.create:
+    args:
+      name: Office
+      timezone: Europe/Berlin
+      business_hours:
+        mon:
+          active: true
+          timeframes:
+          - - 09:00
+            - '17:00'
+        tue:
+          active: true
+          timeframes:
+          - - 09:00
+            - '17:00'
+        wed:
+          active: true
+          timeframes:
+          - - 09:00
+            - '17:00'
+        thu:
+          active: true
+          timeframes:
+          - - 09:00
+            - '17:00'
+        fri:
+          active: true
+          timeframes:
+          - - 09:00
+            - '17:00'
+        sat:
+          active: false
+          timeframes:
+          - - 09:00
+            - '17:00'
+        sun:
+          active: false
+          timeframes:
+          - - 09:00
+            - '17:00'
+  calendars.get:
+    args:
+      id: '5'
+  calendars.update:
+    args:
+      id: '5'
+      timezone: Europe/Berlin
+  calendars.delete:
+    args:
+      id: '5'
+  textModules.list:
+    args: {}
+  textModules.create:
+    args:
+      name: Thank you
+      content: Thank you for your message.
+  textModules.search:
+    args:
+      query: welcome
+  textModules.get:
+    args:
+      id: '5'
+  textModules.update:
+    args:
+      id: '5'
+      content: Thank you for your message.
+  textModules.delete:
+    args:
+      id: '5'
+  templates.list:
+    args: {}
+  templates.create:
+    args:
+      name: New order
+      options:
+        ticket.title:
+          value: New order
+  templates.search:
+    args:
+      query: welcome
+  templates.get:
+    args:
+      id: '5'
+  templates.update:
+    args:
+      id: '5'
+      name: New order
+  templates.delete:
+    args:
+      id: '5'
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      name: Orders
+      endpoint: https://example.org/hook
+      signature_token: a-long-random-secret
+  webhooks.search:
+    args:
+      query: welcome
+  webhooks.get:
+    args:
+      id: '5'
+  webhooks.update:
+    args:
+      id: '5'
+      active: false
+  webhooks.delete:
+    args:
+      id: '5'
+  webhooks.preview:
+    args: {}
+  reportProfiles.list:
+    args: {}
+  reportProfiles.create:
+    args:
+      name: Open tickets
+      condition:
+        ticket.state_id:
+          operator: is
+          value:
+          - '1'
+          - '2'
+  reportProfiles.search:
+    args:
+      query: welcome
+  reportProfiles.get:
+    args:
+      id: '5'
+  reportProfiles.update:
+    args:
+      id: '5'
+      name: Open tickets
+  reportProfiles.delete:
+    args:
+      id: '5'
+  workflows.list:
+    args: {}
+  workflows.create:
+    args:
+      name: Owner for high priority
+      object: Ticket
+      perform:
+        ticket.owner_id:
+          operator: set_mandatory
+          set_mandatory: 'true'
+      condition_selected:
+        ticket.priority_id:
+          operator: is
+          value:
+          - '3'
+      active: false
+  workflows.search:
+    args:
+      query: welcome
+  workflows.get:
+    args:
+      id: '5'
+  workflows.update:
+    args:
+      id: '5'
+      active: false
+  workflows.delete:
+    args:
+      id: '5'
+  signatures.list:
+    args: {}
+  signatures.create:
+    args:
+      name: Sales
+      body: Best regards
+  signatures.get:
+    args:
+      id: '5'
+  signatures.update:
+    args:
+      id: '5'
+      body: Best regards
+  emailAddresses.list:
+    args: {}
+  emailAddresses.create:
+    args:
+      name: Example Support
+      email: support@example.org
+      channel_id: '1'
+  emailAddresses.get:
+    args:
+      id: '5'
+  emailAddresses.update:
+    args:
+      id: '5'
+      name: Example Support
+  emailAddresses.delete:
+    args:
+      id: '5'
+  objects.list:
+    args: {}
+  objects.create:
+    args:
+      object: Ticket
+      name: order_number
+      display: Order number
+      data_type: input
+      data_option:
+        type: text
+        maxlength: 120
+        'null': true
+      screens:
+        edit:
+          ticket.agent:
+            shown: true
+            required: false
+      position: 1550
+  objects.get:
+    args:
+      id: '5'
+  objects.update:
+    args:
+      id: '5'
+      object: Ticket
+      name: order_number
+      display: Order number
+      data_type: input
+      data_option:
+        type: text
+        maxlength: 120
+        'null': true
+      screens:
+        edit:
+          ticket.agent:
+            shown: true
+            required: false
+      position: 1550
+  objects.delete:
+    args:
+      id: '5'
+  objects.applyChanges:
+    args: {}
+  objects.discardChanges:
+    args: {}
+  notifications.list:
+    args: {}
+  notifications.get:
+    args:
+      id: '5'
+  notifications.setSeen:
+    args:
+      id: '5'
+      seen: true
+  notifications.delete:
+    args:
+      id: '5'
+  notifications.markAllRead:
+    args: {}
+  notifications.deleteAll:
+    args: {}
+  checklists.get:
+    args:
+      id: '5'
+  checklists.update:
+    args:
+      id: '5'
+      name: Return
+  checklists.delete:
+    args:
+      id: '5'
+  checklists.create:
+    args:
+      ticket_id: abc123
+  checklistItems.get:
+    args:
+      id: '5'
+  checklistItems.update:
+    args:
+      id: '5'
+      checked: true
+  checklistItems.delete:
+    args:
+      id: '5'
+  checklistItems.create:
+    args:
+      text: Call Sam
+      checklist_id: '12'
+  checklistItems.createMany:
+    args:
+      items:
+      - text: Call Sam
+      - text: Send label
+      checklist_id: '12'
+  checklistTemplates.list:
+    args: {}
+  checklistTemplates.create:
+    args:
+      name: Example
+      items:
+      - Call Sam
+      - Send label
+  checklistTemplates.get:
+    args:
+      id: '5'
+  checklistTemplates.update:
+    args:
+      id: '5'
+      name: Return
+  checklistTemplates.delete:
+    args:
+      id: '5'
+  sharedDrafts.get:
+    args:
+      ticket_id: '5'
+  sharedDrafts.set:
+    args:
+      ticket_id: '5'
+      new_article:
+        body: example
+        subject: example
+        type: note
+        to: example
+        cc: example
+        internal: true
+        content_type: text/html
+  sharedDrafts.delete:
+    args:
+      ticket_id: '5'
+  knowledgeBase.load:
+    args: {}
+  knowledgeBase.get:
+    args:
+      kb: '1'
+  knowledgeBase.search:
+    args:
+      query: refund
+      knowledge_base_id: '1'
+      locale: en-us
+  knowledgeBase.update:
+    args:
+      kb: '1'
+      show_feed_icon: false
+  knowledgeBase.getPermissions:
+    args:
+      kb: '1'
+  knowledgeBase.setPermissions:
+    args:
+      kb: '1'
+      permissions:
+        '1': editor
+        '2': reader
+  kbCategories.get:
+    args:
+      kb: '1'
+      id: '2'
+  kbCategories.update:
+    args:
+      kb: '1'
+      id: '2'
+      category_icon: f115
+  kbCategories.delete:
+    args:
+      kb: '1'
+      id: '2'
+  kbCategories.create:
+    args:
+      kb: '1'
+      translations:
+      - kb_locale_id: '1'
+        title: Orders
+      category_icon: f115
+  kbCategories.getPermissions:
+    args:
+      kb: '1'
+      id: '2'
+  kbCategories.setPermissions:
+    args:
+      kb: '1'
+      id: '2'
+      permissions:
+        '1': editor
+        '2': reader
+  kbCategories.reorderRoot:
+    args:
+      kb: '1'
+      ordered_ids:
+      - 5
+      - 2
+      - 3
+  kbCategories.reorderChildren:
+    args:
+      kb: '1'
+      id: '2'
+      ordered_ids:
+      - 5
+      - 2
+      - 3
+  kbCategories.reorderAnswers:
+    args:
+      kb: '1'
+      id: '2'
+      ordered_ids:
+      - 5
+      - 2
+      - 3
+  kbAnswers.get:
+    args:
+      kb: '1'
+      id: '2'
+  kbAnswers.update:
+    args:
+      kb: '1'
+      id: '2'
+      promoted: false
+  kbAnswers.delete:
+    args:
+      kb: '1'
+      id: '2'
+  kbAnswers.create:
+    args:
+      kb: '1'
+      translations:
+      - kb_locale_id: '1'
+        title: Refunds
+        body: <p>Within 30 days.</p>
+      category_id: '1'
+  kbAnswers.publish:
+    args:
+      kb: '1'
+      id: '2'
+  kbAnswers.makeInternal:
+    args:
+      kb: '1'
+      id: '2'
+  kbAnswers.archive:
+    args:
+      kb: '1'
+      id: '2'
+  kbAnswers.unarchive:
+    args:
+      kb: '1'
+      id: '2'
+  kbAnswers.addAttachment:
+    args:
+      kb: '1'
+      answer: '4'
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  kbAnswers.deleteAttachment:
+    args:
+      kb: '1'
+      answer: '4'
+      id: '2'
+  search.all:
+    args:
+      query: welcome
+  auditLogs.list:
+    args: {}
+  auditLogs.search:
+    args:
+      query: welcome
+  auditLogs.get:
+    args:
+      id: '5'
+  privacyTasks.list:
+    args: {}
+  privacyTasks.create:
+    args:
+      deletable_type: User
+      deletable_id: abc123
+  privacyTasks.get:
+    args:
+      id: '5'
