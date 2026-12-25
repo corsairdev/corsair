@@ -1,0 +1,413 @@
+---
+title: "Snov.io API: Prospects"
+sidebarTitle: "Prospects"
+description: "Snov.io API reference for Prospects: 6 `snovio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Snov.io API reference](/plugins/snovio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`prospects.add`
+
+Add a person to a list. If a running campaign uses the list, the campaign starts for this person and writes to them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.prospects.add({
+	listId: 12345,
+	email: 'john.doe@example.com',
+	fullName: 'John Doe',
+	phones: ['+18882073333'],
+	customFields: { specialization: 'Software Engineer' },
+	socialLinks: { linkedIn: 'https://www.linkedin.com/in/johndoe/' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | ID of the list, from lists.list. |
+| `email` | `string` | No | Email address. Needed without a LinkedIn address. |
+| `fullName` | `string` | No | Full name. |
+| `firstName` | `string` | No | First name. |
+| `lastName` | `string` | No | Last name. |
+| `phones` | `string[]` | No | Phone numbers. |
+| `country` | `string` | No | Country, by a name Snov.io knows. |
+| `locality` | `string` | No | Place. |
+| `position` | `string` | No | Job title. |
+| `companyName` | `string` | No | Company. |
+| `companySite` | `string` | No | Website of the company, such as http://example.com. |
+| `updateContact` | `boolean` | No | true overwrites a person who is there with this email. false leaves them as they are, and is sent when you leave it out. Not together with createDuplicates. Defaults to false. |
+| `createDuplicates` | `boolean` | No | true adds a person who is there with this email a second time. false is sent when you leave it out. Defaults to false. |
+| `customFields` | `Record<string, string>` | No | Values of custom fields, by the label from prospects.listCustomFields. |
+| `socialLinks` | `Record<string, string>` | No | Addresses of social profiles by network: linkedIn, Facebook or X. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `id` | `string \| number \| null` | No | — |
+| `added` | `boolean \| number \| string \| null` | No | — |
+| `updated` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## addTags
+
+`prospects.addTags`
+
+Add tags to a person. Tags that are there stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.snovio.api.prospects.addTags({
+	prospect_id: 'abc123',
+	tags: ['Hot lead'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect_id` | `string \| number` | Yes | ID of the person, from prospects.get or prospects.findByEmail. |
+| `tags` | `string[]` | Yes | 1 to 100 names, up to 50 characters each. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+| `success` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  tags?: (string | number)[] | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findByEmail
+
+`prospects.findByEmail`
+
+Find the people in your lists who have an email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.prospects.findByEmail({ email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  industry?: string | number | null,
+  country?: string | number | null,
+  locality?: string | number | null,
+  social?: {
+    link?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  emails?: {
+    email?: string | number | null,
+    probability?: number | string | null,
+    smtpStatus?: number | string | null,
+    isVerified?: boolean | number | string | null,
+    jobStatus?: string | number | null,
+    domainType?: string | number | null,
+    isValidFormat?: boolean | number | string | null,
+    isDisposable?: boolean | number | string | null,
+    isWebmail?: boolean | number | string | null,
+    isGibberish?: boolean | number | string | null
+  }[] | null,
+  lastUpdateDate?: {
+    date?: string | number | null,
+    timezone_type?: number | string | null,
+    timezone?: string | number | null
+  } | JsonValue[] | null,
+  currentJob?: {
+    companyName?: string | number | null,
+    position?: string | number | null,
+    socialLink?: string | number | null,
+    site?: string | number | null,
+    locality?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    street2?: string | number | null,
+    postal?: string | number | null,
+    founded?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    size?: string | number | null,
+    industry?: string | number | null,
+    companyType?: string | number | null,
+    country?: string | number | null
+  }[] | null,
+  previousJob?: {
+    companyName?: string | number | null,
+    position?: string | number | null,
+    socialLink?: string | number | null,
+    site?: string | number | null,
+    locality?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    street2?: string | number | null,
+    postal?: string | number | null,
+    founded?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    size?: string | number | null,
+    industry?: string | number | null,
+    companyType?: string | number | null,
+    country?: string | number | null
+  }[] | null,
+  lists?: JsonValue | null,
+  campaigns?: JsonValue | null,
+  customFields?: Record<string, JsonValue> | JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`prospects.get`
+
+Get one person from your lists, with their lists and campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.prospects.get({ id: 'xusD3-T_K5IktGoaa8Jc8A==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the person. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  industry?: string | number | null,
+  country?: string | number | null,
+  locality?: string | number | null,
+  social?: {
+    link?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  emails?: {
+    email?: string | number | null,
+    probability?: number | string | null,
+    smtpStatus?: number | string | null,
+    isVerified?: boolean | number | string | null,
+    jobStatus?: string | number | null,
+    domainType?: string | number | null,
+    isValidFormat?: boolean | number | string | null,
+    isDisposable?: boolean | number | string | null,
+    isWebmail?: boolean | number | string | null,
+    isGibberish?: boolean | number | string | null
+  }[] | null,
+  lastUpdateDate?: {
+    date?: string | number | null,
+    timezone_type?: number | string | null,
+    timezone?: string | number | null
+  } | JsonValue[] | null,
+  currentJob?: {
+    companyName?: string | number | null,
+    position?: string | number | null,
+    socialLink?: string | number | null,
+    site?: string | number | null,
+    locality?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    street2?: string | number | null,
+    postal?: string | number | null,
+    founded?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    size?: string | number | null,
+    industry?: string | number | null,
+    companyType?: string | number | null,
+    country?: string | number | null
+  }[] | null,
+  previousJob?: {
+    companyName?: string | number | null,
+    position?: string | number | null,
+    socialLink?: string | number | null,
+    site?: string | number | null,
+    locality?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    street2?: string | number | null,
+    postal?: string | number | null,
+    founded?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    size?: string | number | null,
+    industry?: string | number | null,
+    companyType?: string | number | null,
+    country?: string | number | null
+  }[] | null,
+  lists?: JsonValue | null,
+  campaigns?: JsonValue | null,
+  customFields?: Record<string, JsonValue> | JsonValue[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`prospects.listCustomFields`
+
+List the custom fields for people.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.prospects.listCustomFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | number | null,
+  label?: string | number | null,
+  required?: boolean | number | string | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTags
+
+`prospects.removeTags`
+
+Take tags off a person. A tag nobody has any more is removed from the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.prospects.removeTags({
+	prospect_id: 'abc123',
+	tags: ['Hot lead'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect_id` | `string \| number` | Yes | ID of the person, from prospects.get or prospects.findByEmail. |
+| `tags` | `string[]` | Yes | 1 to 100 names, up to 50 characters each. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+| `success` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  tags?: (string | number)[] | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2319 @@
+---
+title: "Kisi webhooks"
+sidebarTitle: "Webhooks"
+description: "Kisi incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Kisi plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/kisi/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `card`
+  - `assigned` (`card.assigned`)
+  - `unassigned` (`card.unassigned`)
+- `controller`
+  - `tampered` (`controller.tampered`)
+- `groupLink`
+  - `created` (`groupLink.created`)
+  - `deleted` (`groupLink.deleted`)
+- `guest`
+  - `created` (`guest.created`)
+  - `deleted` (`guest.deleted`)
+- `incident`
+  - `changed` (`incident.changed`)
+  - `created` (`incident.created`)
+- `integration`
+  - `disabled` (`integration.disabled`)
+- `lock`
+  - `closed` (`lock.closed`)
+  - `forcedOpen` (`lock.forcedOpen`)
+  - `heldOpen` (`lock.heldOpen`)
+  - `lockdownEnded` (`lock.lockdownEnded`)
+  - `locked` (`lock.locked`)
+  - `lockedDown` (`lock.lockedDown`)
+  - `opened` (`lock.opened`)
+  - `tailgated` (`lock.tailgated`)
+  - `unlocked` (`lock.unlocked`)
+- `place`
+  - `lockdownEnded` (`place.lockdownEnded`)
+  - `lockedDown` (`place.lockedDown`)
+- `reader`
+  - `tampered` (`reader.tampered`)
+- `report`
+  - `finished` (`report.finished`)
+- `roleAssignment`
+  - `changed` (`roleAssignment.changed`)
+  - `created` (`roleAssignment.created`)
+  - `deleted` (`roleAssignment.deleted`)
+- `user`
+  - `changed` (`user.changed`)
+  - `created` (`user.created`)
+  - `deleted` (`user.deleted`)
+- `wirelessLock`
+  - `batteryLow` (`wirelessLock.batteryLow`)
+- `zone`
+  - `alarmRaised` (`zone.alarmRaised`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Card
+
+### Assigned
+
+`card.assigned`
+
+A card was given to someone.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `card.assign` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        card: {
+            assigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unassigned
+
+`card.unassigned`
+
+A card was taken away from someone.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `card.deassign` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        card: {
+            unassigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Controller
+
+### Tampered
+
+`controller.tampered`
+
+A controller was tampered with.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `controller.tamper` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        controller: {
+            tampered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Group Link
+
+### Created
+
+`groupLink.created`
+
+An access link was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `group_link.create` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        groupLink: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`groupLink.deleted`
+
+An access link was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `group_link.destroy` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        groupLink: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Guest
+
+### Created
+
+`guest.created`
+
+A guest was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `guest.create` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        guest: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`guest.deleted`
+
+A guest was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `guest.destroy` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        guest: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Incident
+
+### Changed
+
+`incident.changed`
+
+An incident was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `incident.update` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        incident: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`incident.created`
+
+An incident was opened.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `incident.create` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        incident: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Integration
+
+### Disabled
+
+`integration.disabled`
+
+Kisi switched an integration off after errors.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `integration.disable_due_to_error` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        integration: {
+            disabled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Lock
+
+### Closed
+
+`lock.closed`
+
+A door was closed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lock.closed` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        lock: {
+            closed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Forced Open
+
+`lock.forcedOpen`
+
+A door was forced open.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lock.forced_open` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        lock: {
+            forcedOpen: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Held Open
+
+`lock.heldOpen`
+
+A door was held open too long.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lock.held_open` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        lock: {
+            heldOpen: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Lockdown Ended
+
+`lock.lockdownEnded`
+
+The lockdown of a door ended.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lock.cancel_lockdown` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        lock: {
+            lockdownEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Locked
+
+`lock.locked`
+
+A door was locked.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lock.locked` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        lock: {
+            locked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Locked Down
+
+`lock.lockedDown`
+
+A door was locked down.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lock.lock_down` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        lock: {
+            lockedDown: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opened
+
+`lock.opened`
+
+A door was opened.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lock.opened` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        lock: {
+            opened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tailgated
+
+`lock.tailgated`
+
+More people went through a door than unlocked it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lock.tailgate` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        lock: {
+            tailgated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unlocked
+
+`lock.unlocked`
+
+Someone unlocked a door, or tried to: success says which.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lock.unlock` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        lock: {
+            unlocked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Place
+
+### Lockdown Ended
+
+`place.lockdownEnded`
+
+The lockdown of a place ended.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `place.cancel_lockdown` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        place: {
+            lockdownEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Locked Down
+
+`place.lockedDown`
+
+A place was locked down.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `place.lock_down` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        place: {
+            lockedDown: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Reader
+
+### Tampered
+
+`reader.tampered`
+
+A reader was tampered with.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `reader.tamper` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        reader: {
+            tampered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Report
+
+### Finished
+
+`report.finished`
+
+A report is ready. Get its link with reports.getDownloadUrl.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `report.finish` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        report: {
+            finished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Role Assignment
+
+### Changed
+
+`roleAssignment.changed`
+
+The role of someone was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `role_assignment.update` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        roleAssignment: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`roleAssignment.created`
+
+Someone got a role.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `role_assignment.create` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        roleAssignment: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`roleAssignment.deleted`
+
+Someone lost a role.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `role_assignment.destroy` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        roleAssignment: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## User
+
+### Changed
+
+`user.changed`
+
+A person was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `user.update` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        user: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`user.created`
+
+A person was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `user.create` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        user: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`user.deleted`
+
+A person was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `user.destroy` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        user: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Wireless Lock
+
+### Battery Low
+
+`wirelessLock.batteryLow`
+
+The battery of a wireless lock is low.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `wireless_lock.battery_warning` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        wirelessLock: {
+            batteryLow: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Zone
+
+### Alarm Raised
+
+`zone.alarmRaised`
+
+The rules of an alarm zone were broken.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `zone.policy_violate` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+| `errorCode` | `string` | No | — |
+| `objectType` | `string` | No | — |
+| `objectId` | `number \| string` | No | — |
+| `actorType` | `string` | No | — |
+| `actorId` | `number \| string` | No | — |
+| `credentialType` | `string` | No | — |
+| `credentialId` | `number \| string` | No | — |
+| `placeId` | `number \| string` | No | — |
+| `organizationId` | `number \| string` | No | — |
+| `sequence` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: lock.unlock | lock.opened | lock.closed | lock.locked | lock.forced_open | lock.held_open | lock.tailgate | lock.lock_down | lock.cancel_lockdown | place.lock_down | place.cancel_lockdown | controller.tamper | reader.tamper | user.create | user.update | user.destroy | guest.create | guest.destroy | role_assignment.create | role_assignment.update | role_assignment.destroy | group_link.create | group_link.destroy | card.assign | card.deassign | incident.create | incident.update | report.finish | wireless_lock.battery_warning | integration.disable_due_to_error | zone.policy_violate,
+  uuid: string,
+  createdAt: string,
+  success?: boolean,
+  errorCode?: string,
+  objectType?: string,
+  objectId?: number | string,
+  actorType?: string,
+  actorId?: number | string,
+  credentialType?: string,
+  credentialId?: number | string,
+  placeId?: number | string,
+  organizationId?: number | string,
+  sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kisi({
+    webhookHooks: {
+        zone: {
+            alarmRaised: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

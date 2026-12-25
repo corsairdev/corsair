@@ -1,0 +1,222 @@
+---
+title: "RepairDesk API: Estimates"
+sidebarTitle: "Estimates"
+description: "RepairDesk API reference for Estimates: 3 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`estimates.get`
+
+Get one estimate.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.estimates.get({ estimate_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subtotal?: string | number | null,
+  discount?: string | number | null,
+  discount_reason?: string | number | null,
+  total_tax?: string | number | null,
+  notes?: string | number | null,
+  items?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    product_type?: number | string | null,
+    name?: string | number | null,
+    device?: string | number | null,
+    quantity?: number | string | null,
+    price?: string | number | null,
+    original_price?: string | number | null,
+    line_discount?: string | number | null,
+    line_discount_reason?: string | number | null,
+    tax_class?: number | string | null,
+    tax_class_2?: number | string | null,
+    tax?: string | number | null,
+    tax_2?: string | number | null,
+    tax_inclusive?: boolean | number | string | null,
+    warranty?: string | number | null,
+    notes?: string | number | null
+  }[] | null,
+  status?: number | string | null,
+  id?: string | number | null,
+  ticket_id?: string | number | null,
+  mobile?: string | number | null,
+  customer_id?: string | number | null,
+  order_id?: string | number | null,
+  status_name?: string | number | null,
+  customer_name?: string | number | null,
+  customer_email?: string | number | null,
+  organization?: string | number | null,
+  customer_group?: string | number | null,
+  total?: string | number | null,
+  created_date?: string | number | null,
+  due_date?: string | number | null,
+  is_closed?: boolean | number | string | null,
+  ticket_order_id?: string | number | null,
+  invoice_id?: string | number | null,
+  invoice_order_id?: string | number | null,
+  lead_id?: string | number | null,
+  lead_order_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`estimates.list`
+
+List or filter estimates.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.estimates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `order_id \| created_date \| total` | No | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `order_id` | `string \| number` | No | Partial match on the estimate id. |
+| `customer_name` | `string` | No | Partial match on the customer name. |
+| `customer_email` | `string` | No | — |
+| `mobile` | `string` | No | Customer mobile, phone or extra contact number. |
+| `organization` | `string` | No | Customer organisation. |
+| `customer_group_id` | `string \| number` | No | Customer group id. |
+| `ticket_order_id` | `string \| number` | No | Partial match on the ticket id. |
+| `item_name` | `string` | No | Partial match on a line's name. |
+| `status` | `number[]` | No | Status types (see GET .../estimates/statuses): status[]=0&status[]=1. |
+| `created_dates` | `string[]` | No | Creation date range, YYYY-MM-DD, from then to: created_dates[]=2025-10-01&created_dates[]=2025-10-31. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    order_id?: string | number | null,
+    status?: number | string | null,
+    status_name?: string | number | null,
+    customer_id?: string | number | null,
+    customer_name?: string | number | null,
+    customer_email?: string | number | null,
+    mobile?: string | number | null,
+    organization?: string | number | null,
+    customer_group?: string | number | null,
+    total?: string | number | null,
+    created_date?: string | number | null,
+    due_date?: string | number | null,
+    is_closed?: boolean | number | string | null,
+    ticket_id?: string | number | null,
+    ticket_order_id?: string | number | null,
+    invoice_id?: string | number | null,
+    invoice_order_id?: string | number | null,
+    lead_id?: string | number | null,
+    lead_order_id?: string | number | null,
+    item_names?: (string | number)[] | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatuses
+
+`estimates.listStatuses`
+
+List estimate statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.estimates.listStatuses({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  type?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

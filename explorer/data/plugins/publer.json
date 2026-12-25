@@ -1,0 +1,2702 @@
+{
+  "id": "publer",
+  "displayName": "Publer",
+  "description": "Schedule and publish social media posts with Publer, manage drafts, media and labels, and read analytics.",
+  "npmPackageName": "@corsair-dev/publer",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 51,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "social",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "workspace_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "required": true
+      },
+      "workspace_id": {
+        "label": "Workspace ID",
+        "needed_for": "calls that do not name a workspace",
+        "example": "665f1a2b3c4d5e6f7a8b9c0d"
+      }
+    },
+    "check": {
+      "op": "users.me"
+    }
+  },
+  "api": [
+    {
+      "path": "publer.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Get one connected social media account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the account"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "social_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "picture",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "privacy_settings",
+            "optional": true,
+            "type": "{ privacy?: string | null, comment?: boolean | null, duet?: boolean | null, stitch?: boolean | null, promotional?: boolean | null, paid?: boolean | null, trial_reel?: string | null, feed?: boolean | null, ai_generated?: boolean | null, community?: { id?: string | number | null, name?: string | null, share_with_followers?: boolean | null } | null, sponsor?: { id?: string | number | null, name?: string | null, verified?: boolean | null, boost?: boolean | null } | null } | null"
+          },
+          {
+            "key": "auto_add_music",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "List the social media accounts connected to the workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, provider?: string | null, name?: string | null, social_id?: string | number | null, picture?: string | null, type?: string | null, privacy_settings?: { privacy?: string | null, comment?: boolean | null, duet?: boolean | null, stitch?: boolean | null, promotional?: boolean | null, paid?: boolean | null, trial_reel?: string | null, feed?: boolean | null, ai_generated?: boolean | null, community?: { id?: string | number | null, name?: string | null, share_with_followers?: boolean | null } | null, sponsor?: { id?: string | number | null, name?: string | null, verified?: boolean | null, boost?: boolean | null } | null } | null, auto_add_music?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "publer.api.analytics.export",
+      "shortPath": "analytics.export",
+      "description": "Make a CSV or PDF file of the analytics. Runs in the background: check jobs.get with the returned job_id. The job result holds the file.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ format?: csv | pdf, from?: string, to?: string, tab?: string, account_id?: string | number, account_type?: string, postType?: string, type?: string, query?: string, member_id?: string | number, sort_by?: string, sort_type?: string, labels?: string[], columns?: string[] }"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.analytics.getBestTimes",
+      "shortPath": "analytics.getBestTimes",
+      "description": "See which days and hours work best for an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Social media account ID to analyze posting times for. When provided, analysis is specific to this account's performance data"
+          },
+          {
+            "key": "competitors",
+            "optional": true,
+            "type": "true | false",
+            "description": "Include competitor data in best times analysis. Set to 'true' to analyze competitor posting patterns"
+          },
+          {
+            "key": "competitor_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Specific competitor ID to analyze. Used in conjunction with competitors=true parameter"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "Start date for analytics data range (YYYY-MM-DD format). Filters data from this date onwards"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "End date for analytics data range (YYYY-MM-DD format). Filters data up to this date"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, (number | string | null)[]>"
+      }
+    },
+    {
+      "path": "publer.api.analytics.getChartData",
+      "shortPath": "analytics.getChartData",
+      "description": "Get the numbers of charts for a period, next to the period before it. Name an account, or leave it out for the whole workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chart_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of chart IDs to retrieve data for. Use chart IDs from the /analytics/charts endpoint"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Account ID, from accounts.list. The whole workspace if you leave it out."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date for analytics data (YYYY-MM-DD format)"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "End date for analytics data (YYYY-MM-DD format)"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "current",
+            "optional": false,
+            "type": "Record<string, Record<string, JsonValue>>"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "Record<string, Record<string, JsonValue>> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.analytics.listCharts",
+      "shortPath": "analytics.listCharts",
+      "description": "List the charts that exist, for one type of account or all. analytics.getChartData takes their IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_type",
+            "optional": true,
+            "type": "ig_business | fb_page | twitter | linkedin | youtube | tiktok | google | pin_business | pin_personal | threads | wordpress_oauth | in_profile | in_page | mastodon | bluesky",
+            "description": "Social media platform type to filter charts for (e.g., 'ig_business', 'fb_page', 'twitter', 'linkedin', 'youtube', 'tiktok', 'google', 'pin_business')"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, title?: string | null, group_id?: string | number | null, tooltip?: string | null, type?: string | null, last_value?: boolean | null, show_percentage?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "publer.api.analytics.listHashtagPosts",
+      "shortPath": "analytics.listHashtagPosts",
+      "description": "Get up to six best posts for one hashtag. Name an account, or leave it out for the whole workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hashtag",
+            "optional": false,
+            "type": "string",
+            "description": "The hashtag to retrieve performing posts for (with # symbol). This parameter is required to filter posts by the specific hashtag"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date for posts data range (YYYY-MM-DD format). Filters posts scheduled on or after this date"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "End date for posts data range (YYYY-MM-DD format). Filters posts scheduled on or before this date"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "scheduled_at | reach | engagement | engagement_rate | click_through_rate | reach_rate | postType | likes | video_views | comments | shares | saves | link_clicks | post_clicks",
+            "description": "Field to sort post results by. Supports various engagement and performance metrics"
+          },
+          {
+            "key": "sort_type",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "Sort order direction"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Account ID, from accounts.list. The whole workspace if you leave it out."
+          },
+          {
+            "key": "member_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter posts by specific workspace member ID"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search query to filter posts by content text, title, or link information using case-insensitive matching"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, text?: string | null, title?: string | null, scheduled_at?: string | null, account_id?: string | number | null, hashtags?: (string | null)[] | null, analytics?: { reach?: number | string | null, likes?: number | string | null, comments?: number | string | null, shares?: number | string | null, engagement?: number | string | null, engagement_rate?: number | string | null, video_views?: number | string | null, link_clicks?: number | string | null, post_clicks?: number | string | null, saves?: number | string | null } | null, details?: { labels?: { id?: string | number | null, name?: string | null }[] | null } | null }[]"
+      }
+    },
+    {
+      "path": "publer.api.analytics.listHashtags",
+      "shortPath": "analytics.listHashtags",
+      "description": "List hashtags with the results of the posts that used them, 10 a page. Name an account, or leave it out for the whole workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date for hashtag insights data range (YYYY-MM-DD format). Filters posts scheduled on or after this date"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "End date for hashtag insights data range (YYYY-MM-DD format). Filters posts scheduled on or before this date"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "posts | reach | likes | comments | shares | video_views",
+            "description": "Field to sort hashtag results by. Supports various engagement and performance metrics"
+          },
+          {
+            "key": "sort_type",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "Sort order direction"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Account ID, from accounts.list. The whole workspace if you leave it out."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination (0-based indexing). Each page contains 10 hashtags"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search query to filter hashtags by name using case-insensitive matching"
+          },
+          {
+            "key": "member_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter hashtags by specific workspace member ID"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "records",
+            "optional": false,
+            "type": "{ hashtag?: string | null, posts?: number | string | null, recent_posts?: { id?: string | number | null, text?: string | null, scheduled_at?: string | null }[] | null, reach?: number | string | null, likes?: number | string | null, comments?: number | string | null, shares?: number | string | null, engagement?: number | string | null, video_views?: number | string | null, link_clicks?: number | string | null, post_clicks?: number | string | null, saves?: number | string | null, hashtag_score?: number | string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.analytics.listMembers",
+      "shortPath": "analytics.listMembers",
+      "description": "Compare the posts and results of workspace members in a period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "Start date for analytics data range (YYYY-MM-DD format). Filters data from this date onwards"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "End date for analytics data range (YYYY-MM-DD format). Filters data up to this date"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Optional account ID to filter analytics data for a specific social media account"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ engagements?: number | string | null, posts?: number | string | null, reach?: number | string | null, account_ids?: (string | null)[] | null, user?: { id?: string | number | null, name?: string | null, picture?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "publer.api.analytics.listPostInsights",
+      "shortPath": "analytics.listPostInsights",
+      "description": "List published posts of a period with their reach, engagement and clicks, 10 a page. Name an account, or leave it out for the whole workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "competitors",
+            "optional": true,
+            "type": "true | false",
+            "description": "Include competitor analysis data. Set to 'true' to retrieve competitor post insights"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Account ID, from accounts.list. The whole workspace if you leave it out."
+          },
+          {
+            "key": "competitor_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Specific competitor account ID to analyze when competitors=true. Works in conjunction with account_id parameter"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "Start date for post insights data range (YYYY-MM-DD format). Filters posts scheduled on or after this date"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "End date for post insights data range (YYYY-MM-DD format). Filters posts scheduled on or before this date"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search query to filter posts by text content, title, link description, or video title using case-insensitive matching"
+          },
+          {
+            "key": "postType",
+            "optional": true,
+            "type": "poll | status | link | carousel | photo | gif | video | reel | document | short | article | story",
+            "description": "Filter posts by specific post type (e.g., image, video, link, text, carousel)"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "scheduled_at | reach | engagement | engagement_rate | click_through_rate | reach_rate | postType | likes | video_views | comments | shares | saves | link_clicks | post_clicks",
+            "description": "Field to sort results by. Supports various engagement and performance metrics"
+          },
+          {
+            "key": "sort_type",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "Sort order direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination (0-based indexing). Each page contains 10 posts"
+          },
+          {
+            "key": "member_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter posts by specific workspace member/user ID who created or manages the posts"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "posts",
+            "optional": false,
+            "type": "{ id?: string | number | null, text?: string | null, title?: string | null, scheduled_at?: string | null, post_type?: string | null, account_id?: string | number | null, details?: { labels?: { id?: string | number | null, name?: string | null, color?: string | null }[] | null } | null, analytics?: { reach?: number | string | null, engagement?: number | string | null, engagement_rate?: number | string | null, likes?: number | string | null, comments?: number | string | null, shares?: number | string | null, saves?: number | string | null, video_views?: number | string | null, link_clicks?: number | string | null, post_clicks?: number | string | null, click_through_rate?: number | string | null, reach_rate?: number | string | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.competitors.getAnalytics",
+      "shortPath": "competitors.getAnalytics",
+      "description": "Compare the followers, engagement and posts of competitors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Account ID, from accounts.list."
+          },
+          {
+            "key": "competitor_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Specific competitor account ID to analyze"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search filter for competitor account names"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | string",
+            "description": "Start date for analytics data (ISO 8601 format, e.g., 2023-01-01)"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | string",
+            "description": "End date for analytics data (ISO 8601 format, e.g., 2023-12-31)"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination (default: 0)"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "followers | reach | engagement | posts_count | videos_count | photos_count | links_count | statuses_count",
+            "description": "Field to sort results by"
+          },
+          {
+            "key": "sort_type",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "insights",
+            "optional": false,
+            "type": "{ account?: { id?: string | number | null, name?: string | null, provider?: string | null, competitor_sync_in_queue?: boolean | null, picture?: string | null, my_account?: boolean | null } | null, followers?: number | string | null, followers_growth?: number | string | null, engagement?: number | string | null, engagement_rate?: number | string | null, reach?: number | string | null, posts_count?: number | string | null, videos_count?: number | string | null, photos_count?: number | string | null, links_count?: number | string | null, statuses_count?: number | string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.competitors.list",
+      "shortPath": "competitors.list",
+      "description": "List the competitors you follow for an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the social media account to retrieve competitors for."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ provider?: string | null, name?: string | null, social_id?: string | number | null, picture?: string | null, type?: string | null, competitor_sync_in_queue?: boolean | null, username?: string | null, verified?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "publer.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "See how a background job went. Its result comes back once: after the first complete reply, Publer removes the job. complete doesn't mean that every post was made. Empty failures means they were. No payload on the first complete reply means that some or all were not, so check posts.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the job to check"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ failures?: { account_id?: string | null, account_name?: string | null, provider?: string | null, message?: string | null }[] | Record<string, { account_id?: string | null, account_name?: string | null, provider?: string | null, message?: string | null }[] | JsonValue> | null } | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.labels.list",
+      "shortPath": "labels.list",
+      "description": "List every label in the workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, color?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.labels.listByType",
+      "shortPath": "labels.listByType",
+      "description": "List the labels in use on posts, media or time slots.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "post | medium | timeslot",
+            "description": "medium means media library items."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, color?: string | null }[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.labels.remove",
+      "shortPath": "labels.remove",
+      "description": "Delete a label and take it off everything it is on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the label to delete"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "post | medium | timeslot",
+            "description": "Label type. Required - the request is rejected without it."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.labels.update",
+      "shortPath": "labels.update",
+      "description": "Rename a label or change its color. A new name also reaches the time slots and recycling rules that use the label.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the label to update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, color?: string }"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.links.preview",
+      "shortPath": "links.preview",
+      "description": "Get the title, description and images of a web page, to use in a link post.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link",
+            "optional": false,
+            "type": "{ title?: string | null, description?: string | null, url?: string | null, original_url?: string | null, images?: (string | null)[] | null, favicon?: string | null, provider_display?: string | null, type?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.locations.searchFacebook",
+      "shortPath": "locations.searchFacebook",
+      "description": "Find a place to tag in a Facebook post.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Search query for Facebook locations"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, info?: string | null, verified?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "publer.api.locations.searchInstagram",
+      "shortPath": "locations.searchInstagram",
+      "description": "Find a place to tag in a Instagram post.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Search query for Instagram locations"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, info?: string | null, verified?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "publer.api.locations.searchThreads",
+      "shortPath": "locations.searchThreads",
+      "description": "Find a place to tag in a Threads post.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Search query for Threads locations"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, info?: string | null }[]"
+      }
+    },
+    {
+      "path": "publer.api.media.createFolder",
+      "shortPath": "media.createFolder",
+      "description": "Create a folder in the media library.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, parent_folder_id?: string | number }"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parent_folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.media.get",
+      "shortPath": "media.get",
+      "description": "Get one media item and the networks it fits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the media item"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "caption",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "favorite",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "in_library",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, color?: string | null }[] | null"
+          },
+          {
+            "key": "thumbnail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thumbnails",
+            "optional": true,
+            "type": "{ id?: string | number | null, small?: string | null, real?: string | null }[] | null"
+          },
+          {
+            "key": "validity",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.media.importFromUrl",
+      "shortPath": "media.importFromUrl",
+      "description": "Import files from public links to use in posts. Runs in the background: check jobs.get with the returned job_id. The job result holds the media IDs.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ media: { url: string, name: string, caption?: string, source?: string }[], type: single | bulk, in_library?: boolean, folder_id?: string, direct_upload?: boolean }"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.media.list",
+      "shortPath": "media.list",
+      "description": "List the media library, 20 items a page. Only items saved to the library are here. Without folder_id you get the items that are in no folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specific media IDs to retrieve. If provided, pagination and other filters are ignored"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination (0-based)"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "(photo | video | gif)[]",
+            "description": "Filter by media types. Defaults to [\"photo\",\"video\",\"gif\"]."
+          },
+          {
+            "key": "used",
+            "optional": true,
+            "type": "boolean[]",
+            "description": "Filter by used status. Defaults to [true,false]."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "(canva | vista | postnitro | contentdrips | openai | favorites)[]",
+            "description": "Filter by source"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search term to filter media by name or caption"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Restrict results to one folder. Omit for items not filed in any folder."
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by label IDs"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "media",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, name?: string | null, caption?: string | null, path?: string | null, thumbnails?: { id?: string | number | null, small?: string | null, real?: string | null }[] | null, created_at?: string | null, updated_at?: string | null, favorite?: boolean | null, in_library?: boolean | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.media.listFolders",
+      "shortPath": "media.listFolders",
+      "description": "List the folders of the media library, or the folders inside one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent_folder_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Return the direct children of this folder. Omit to return root-level folders."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folders",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, parent_folder_id?: string | number | null, created_at?: string | null }[]"
+          },
+          {
+            "key": "previous_folders",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.media.moveToFolder",
+      "shortPath": "media.moveToFolder",
+      "description": "Move media items into a folder, or out of all folders if you leave out the folder ID. The reply lists what was moved: items you may not change are skipped.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Destination folder ID. Pass a non-ID value (or omit) to move items to the library root."
+          },
+          {
+            "key": "media_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "IDs of the media items to move"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updated_ids",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.media.removeFolder",
+      "shortPath": "media.removeFolder",
+      "description": "Delete an empty folder of the media library.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the folder"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "publer.api.media.update",
+      "shortPath": "media.update",
+      "description": "Change the name, caption, folder, labels or favorite mark of a media item. A labels list replaces the old one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the media item"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ media: { name?: string, caption?: string, favorite?: boolean, folder_id?: string | number, labels?: { id?: string | number, name?: string, color?: string }[] } }"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "caption",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "favorite",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "in_library",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, color?: string | null }[] | null"
+          },
+          {
+            "key": "thumbnail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thumbnails",
+            "optional": true,
+            "type": "{ id?: string | number | null, small?: string | null, real?: string | null }[] | null"
+          },
+          {
+            "key": "validity",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.media.updateFolder",
+      "shortPath": "media.updateFolder",
+      "description": "Rename a folder or move it into another one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the folder"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, parent_folder_id?: string }"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parent_folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.media.upload",
+      "shortPath": "media.upload",
+      "description": "Upload a file to use in posts. Use the returned ID in the media list of a post.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "Photo, video, GIF or PDF, up to 200 MB."
+          },
+          {
+            "key": "in_library",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also save it to the media library. It can be used in a post either way."
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string",
+            "description": "Library folder to save it in. Needs in_library."
+          },
+          {
+            "key": "direct_upload",
+            "optional": true,
+            "type": "boolean",
+            "description": "Wait for the final address of the file. This is slower."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Where the file comes from."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thumbnail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "validity",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "caption",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.changeState",
+      "shortPath": "posts.changeState",
+      "description": "Turn a draft into a scheduled post, which then goes out on its own, or move a scheduled post back to draft. Publer doesn't say what happens to a draft without a date or with a past one, so read scheduled_at with posts.get first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the post"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ post: { state: scheduled | draft | draft_private | draft_public } }"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null, name?: string | null, picture?: string | null } | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, picture?: string | null } | null"
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null, path?: string | null, caption?: string | null }[] | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "{ url?: string | null, title?: string | null, description?: string | null, image_url?: string | null } | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, color?: string | null }[] | null"
+          },
+          {
+            "key": "auto",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recycling",
+            "optional": true,
+            "type": "{ solo?: boolean | null, gap?: number | string | null, gap_freq?: string | null, start_date?: string | null, expire_count?: number | string | null } | null"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "{ frequency?: string | null, repeat_every?: number | string | null, weekdays?: (string | null)[] | null, start_date?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.get",
+      "shortPath": "posts.get",
+      "description": "Get one post with its media, link, labels and repeat settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the post to retrieve"
+          },
+          {
+            "key": "analytics",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include analytics data. Only applies to imported/synced posts; ignored for posts created through Publer."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null, name?: string | null, picture?: string | null } | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, picture?: string | null } | null"
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null, path?: string | null, caption?: string | null }[] | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "{ url?: string | null, title?: string | null, description?: string | null, image_url?: string | null } | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, color?: string | null }[] | null"
+          },
+          {
+            "key": "auto",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recycling",
+            "optional": true,
+            "type": "{ solo?: boolean | null, gap?: number | string | null, gap_freq?: string | null, start_date?: string | null, expire_count?: number | string | null } | null"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "{ frequency?: string | null, repeat_every?: number | string | null, weekdays?: (string | null)[] | null, start_date?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.list",
+      "shortPath": "posts.list",
+      "description": "List posts. Filter by state, account, date, type, author or text. Send from and to together. Pages count from 0 up to total_pages - 1.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": true,
+            "type": "(all | scheduled | scheduled_approved | scheduled_pending | scheduled_declined | scheduled_reauth | scheduled_locked | published | published_posted | published_deleted | published_hidden | draft | draft_dated | draft_undated | draft_private | draft_public | failed | recycling | recycling_active | recycling_paused | recycling_expired | recycling_failed | recycling_pending | recycling_declined | recycling_reauth | recycling_locked | recurring)[]",
+            "description": "Only posts in these states. scheduled, published, draft and recycling each cover all their own sub-states."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | string",
+            "description": "Filter posts scheduled/published after this date - Example: 2025-05-15 Required if `to` is provided"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | string",
+            "description": "Filter posts scheduled/published before this date - Example: 2025-05-15 Required if `from` is provided"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination"
+          },
+          {
+            "key": "account_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter posts by multiple account IDs"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search query to filter posts by content"
+          },
+          {
+            "key": "postType",
+            "optional": true,
+            "type": "status | link | photo | gif | video | reel | story | short | poll | document | carousel | article",
+            "description": "Filter by post type Available options: `status`, `link`, `photo`, `gif`, `video`, `reel`, `story`, `short`, `poll`, `document`, `carousel`, `article` `photo` and `video` also return multimedia posts."
+          },
+          {
+            "key": "member_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter posts by team member ID"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "posts",
+            "optional": false,
+            "type": "{ id?: string | number | null, text?: string | null, url?: string | null, state?: string | null, type?: string | null, account_id?: string | number | null, user?: { id?: string | number | null, name?: string | null, picture?: string | null } | null, scheduled_at?: string | null, has_media?: boolean | null, network?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.publish",
+      "shortPath": "posts.publish",
+      "description": "Publish posts on social media right now. For a later time use posts.schedule. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "posts",
+            "optional": false,
+            "type": "{ id?: string, networks: { facebook?: { type: status | photo | video | link | gif | carousel, text?: string, title?: string, excerpt?: string, url?: string, question?: string, duration?: number, details?: { type?: reel | story, text_format_preset_id?: 106018623298955 | 365653833956649 | 618093735238824 | 191761991491375 | 2193627793985415 | 200521337465306 | 1821844087883360 | 177465482945164 | 160419724814650 | 248623902401250 | 240401816771706 | 1868855943417360 | 255989551804163 | 1792915444087912 | 1654916007940525 | 1679248482160767 | 518948401838663 | 423339708139719 | 204187940028597 | 621731364695726 | 518596398537417 | 134273813910336 | 217321755510854 | 323371698179784 | 901751159967576 | 552118025129095 | 263789377694911 | 606643333067842 | 458988134561491 | 548109108916650 | 175493843120364 | 338976169966519 | 206513879997925 | 168373304017982 | 1271157196337260 | 174496469882866 | 862667370603267 | 127541261450947 | 218067308976029 | 688479024672716 | 238863426886624 | 301029513638534 | 154977255088164 | 1941912679424590 | 396343990807392 | 143093446467972 | 161409924510923 | 145893972683590 | 217761075370932 | 931584293685988 | 148862695775447 | 100114277230063 | 558836317844129 | 172497526576609 | 433967226963128 | 197865920864520 | 643122496026756 | 762009070855346 | 228164237768720 | 146487026137131 | 221828835275596 | 1903718606535395 | 1881421442117417 | 249307305544279 | 1777259169190672 | 303063890126415 | 122708641613922 | 319468561816672 | 121945541697934 | 288211338285858 | 446330032368780 | 219266485227663 | 1289741387813798 | 1365883126823705, reminder?: boolean, sponsor?: { id?: string | number, name?: string, verified?: boolean, boost?: boolean } }, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, sublinks?: { url: string, provider_display?: string, original_description?: string, original_title?: string, original_images?: string[], original_url?: string, description: string, title: string, images: string[], default_image?: number, caption?: string | null, call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK, phone_number?: string, customized?: boolean }[], tags?: string[], categories?: string[], featured_media?: { path?: string }, options?: string[] }, instagram?: { type: photo | video | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { type?: reel | story, audio?: string, feed?: boolean, audio_configuration?: { audio_id: string | number, audio_volume?: number, video_volume?: number, title?: string, display_artist?: string, ig_username?: string, download_url?: string, cover_artwork_thumbnail_uri?: string, cover_artwork_thumbnail_url?: string, profile_picture_url?: string, on_platform_audio_preview_link?: string } } }, twitter?: { type: status | photo | video | link | gif | poll | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number, details?: { type?: long_post, community?: { id?: string | number, name?: string, share_with_followers?: boolean } } }, linkedin?: { type: status | photo | video | link | poll | gif, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number, question?: string, details?: { type?: document } }, pinterest?: { type: photo | video | gif, text?: string, url?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, title?: string }, google?: { type: status | photo | video | link, text?: string, title?: string, url?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { type?: photo | event | offer, title?: string, start?: string, end?: string, coupon?: string, terms?: string } }, youtube?: { type: video, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], title?: string, text?: string, details?: { type?: short, privacy?: public | unlisted | private } }, tiktok?: { type: video | photo, text?: string, title?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { privacy?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY, comment?: boolean, duet?: boolean, stitch?: boolean, promotional?: boolean, paid?: boolean, auto_add_music?: boolean, reminder?: boolean } }, wordpress_oauth?: { type: article, text?: string, excerpt?: string, title?: string, url?: string, content: { id: string | number, type: paragraph | header | list | media | table | delimiter | code | html | quote, data: { text?: string, level?: number, style?: ordered | unordered, items?: string[], url?: string, type?: photo | video, stretched?: boolean, withHeadings?: boolean, content?: string[], code?: string, html?: string, caption?: string | null } }[], categories?: string[], tags?: string[], featured_media?: { path?: string } }, wordpress_basic?: { type: article, text?: string, excerpt?: string, title?: string, url?: string, content: { id: string | number, type: paragraph | header | list | media | table | delimiter | code | html | quote, data: { text?: string, level?: number, style?: ordered | unordered, items?: string[], url?: string, type?: photo | video, stretched?: boolean, withHeadings?: boolean, content?: string[], code?: string, html?: string, caption?: string | null } }[], categories?: string[], tags?: string[], featured_media?: { path?: string } }, telegram?: { type: status | photo | video | link | gif, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, mastodon?: { type: status | photo | video | link | gif | poll, title?: string, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number }, threads?: { type: status | photo | video | link | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, bluesky?: { type: status | photo | video | link, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, default?: { type: string, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[] } }, accounts: { id: string, comments?: { text?: string, language?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], conditions?: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } } }[], share?: { account_ids?: string[], crossshare?: { enabled: boolean, dark_mode?: boolean }, text?: string, conditions?: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } }, delay?: { duration: number, unit: Minute | Hour | Day | Week } }, delete?: { conditions: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } }, hide?: boolean }, ai_generated?: boolean }[], labels?: { name: string, color?: string }[] }[]"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.publishNow",
+      "shortPath": "posts.publishNow",
+      "description": "Publish a draft, scheduled or failed post right now. Runs in the background: check jobs.get with the returned job_id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the post to publish"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.remove",
+      "shortPath": "posts.remove",
+      "description": "Delete posts from Publer by ID, such as drafts and scheduled posts. To take a published post off the social network, use posts.removePublished.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "post_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of post IDs to delete. Can include both MongoDB ObjectIDs and PostgreSQL IDs."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted_ids",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.removePublished",
+      "shortPath": "posts.removePublished",
+      "description": "Take a published post off the social network. It stays in Publer as deleted. TikTok does not allow this, and Instagram only for accounts connected through Facebook. Runs in the background: check jobs.get with the returned job_id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a published post."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.reschedule",
+      "shortPath": "posts.reschedule",
+      "description": "Move a post to another time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the post to reschedule"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ scheduled_at: string }"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.saveDrafts",
+      "shortPath": "posts.saveDrafts",
+      "description": "Save draft posts for accounts. Nothing is published, even with a date. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "posts",
+            "optional": false,
+            "type": "{ id?: string, networks: { facebook?: { type: status | photo | video | link | gif | carousel, text?: string, title?: string, excerpt?: string, url?: string, question?: string, duration?: number, details?: { type?: reel | story, text_format_preset_id?: 106018623298955 | 365653833956649 | 618093735238824 | 191761991491375 | 2193627793985415 | 200521337465306 | 1821844087883360 | 177465482945164 | 160419724814650 | 248623902401250 | 240401816771706 | 1868855943417360 | 255989551804163 | 1792915444087912 | 1654916007940525 | 1679248482160767 | 518948401838663 | 423339708139719 | 204187940028597 | 621731364695726 | 518596398537417 | 134273813910336 | 217321755510854 | 323371698179784 | 901751159967576 | 552118025129095 | 263789377694911 | 606643333067842 | 458988134561491 | 548109108916650 | 175493843120364 | 338976169966519 | 206513879997925 | 168373304017982 | 1271157196337260 | 174496469882866 | 862667370603267 | 127541261450947 | 218067308976029 | 688479024672716 | 238863426886624 | 301029513638534 | 154977255088164 | 1941912679424590 | 396343990807392 | 143093446467972 | 161409924510923 | 145893972683590 | 217761075370932 | 931584293685988 | 148862695775447 | 100114277230063 | 558836317844129 | 172497526576609 | 433967226963128 | 197865920864520 | 643122496026756 | 762009070855346 | 228164237768720 | 146487026137131 | 221828835275596 | 1903718606535395 | 1881421442117417 | 249307305544279 | 1777259169190672 | 303063890126415 | 122708641613922 | 319468561816672 | 121945541697934 | 288211338285858 | 446330032368780 | 219266485227663 | 1289741387813798 | 1365883126823705, reminder?: boolean, sponsor?: { id?: string | number, name?: string, verified?: boolean, boost?: boolean } }, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, sublinks?: { url: string, provider_display?: string, original_description?: string, original_title?: string, original_images?: string[], original_url?: string, description: string, title: string, images: string[], default_image?: number, caption?: string | null, call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK, phone_number?: string, customized?: boolean }[], tags?: string[], categories?: string[], featured_media?: { path?: string }, options?: string[] }, instagram?: { type: photo | video | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { type?: reel | story, audio?: string, feed?: boolean, audio_configuration?: { audio_id: string | number, audio_volume?: number, video_volume?: number, title?: string, display_artist?: string, ig_username?: string, download_url?: string, cover_artwork_thumbnail_uri?: string, cover_artwork_thumbnail_url?: string, profile_picture_url?: string, on_platform_audio_preview_link?: string } } }, twitter?: { type: status | photo | video | link | gif | poll | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number, details?: { type?: long_post, community?: { id?: string | number, name?: string, share_with_followers?: boolean } } }, linkedin?: { type: status | photo | video | link | poll | gif, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number, question?: string, details?: { type?: document } }, pinterest?: { type: photo | video | gif, text?: string, url?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, title?: string }, google?: { type: status | photo | video | link, text?: string, title?: string, url?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { type?: photo | event | offer, title?: string, start?: string, end?: string, coupon?: string, terms?: string } }, youtube?: { type: video, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], title?: string, text?: string, details?: { type?: short, privacy?: public | unlisted | private } }, tiktok?: { type: video | photo, text?: string, title?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { privacy?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY, comment?: boolean, duet?: boolean, stitch?: boolean, promotional?: boolean, paid?: boolean, auto_add_music?: boolean, reminder?: boolean } }, wordpress_oauth?: { type: article, text?: string, excerpt?: string, title?: string, url?: string, content: { id: string | number, type: paragraph | header | list | media | table | delimiter | code | html | quote, data: { text?: string, level?: number, style?: ordered | unordered, items?: string[], url?: string, type?: photo | video, stretched?: boolean, withHeadings?: boolean, content?: string[], code?: string, html?: string, caption?: string | null } }[], categories?: string[], tags?: string[], featured_media?: { path?: string } }, wordpress_basic?: { type: article, text?: string, excerpt?: string, title?: string, url?: string, content: { id: string | number, type: paragraph | header | list | media | table | delimiter | code | html | quote, data: { text?: string, level?: number, style?: ordered | unordered, items?: string[], url?: string, type?: photo | video, stretched?: boolean, withHeadings?: boolean, content?: string[], code?: string, html?: string, caption?: string | null } }[], categories?: string[], tags?: string[], featured_media?: { path?: string } }, telegram?: { type: status | photo | video | link | gif, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, mastodon?: { type: status | photo | video | link | gif | poll, title?: string, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number }, threads?: { type: status | photo | video | link | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, bluesky?: { type: status | photo | video | link, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, default?: { type: string, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[] } }, accounts: { id: string, scheduled_at?: string, comments?: { text?: string, language?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], conditions?: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } } }[], share?: { account_ids?: string[], crossshare?: { enabled: boolean, dark_mode?: boolean }, text?: string, conditions?: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } }, delay?: { duration: number, unit: Minute | Hour | Day | Week } }, delete?: { conditions: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } }, hide?: boolean }, ai_generated?: boolean }[], labels?: { name: string, color?: string }[] }[]"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.saveIdeas",
+      "shortPath": "posts.saveIdeas",
+      "description": "Save ideas that belong to no account yet. Nothing is published. Runs in the background: check jobs.get with the returned job_id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "public | private",
+            "description": "public shows the ideas to the whole workspace, private only to you."
+          },
+          {
+            "key": "ideas",
+            "optional": false,
+            "type": "{ type: article | status | photo | video | link, name?: string, text?: string, content?: { id: string | number, type: paragraph | header | list | media | table | delimiter | code | html | quote, data: { text?: string, level?: number, style?: ordered | unordered, items?: string[], url?: string, type?: photo | video, stretched?: boolean, withHeadings?: boolean, content?: string[], code?: string, html?: string, caption?: string | null } }[], media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url: string } }[]"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.schedule",
+      "shortPath": "posts.schedule",
+      "description": "Schedule posts to go out on their own. An account without scheduled_at gets the next free slot of its posting schedule, inside range if you set one. Every post of a call goes to the same accounts, so use one call per set of accounts. Runs in the background: check jobs.get with the returned job_id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "posts",
+            "optional": false,
+            "type": "{ id?: string, networks: { facebook?: { type: status | photo | video | link | gif | carousel, text?: string, title?: string, excerpt?: string, url?: string, question?: string, duration?: number, details?: { type?: reel | story, text_format_preset_id?: 106018623298955 | 365653833956649 | 618093735238824 | 191761991491375 | 2193627793985415 | 200521337465306 | 1821844087883360 | 177465482945164 | 160419724814650 | 248623902401250 | 240401816771706 | 1868855943417360 | 255989551804163 | 1792915444087912 | 1654916007940525 | 1679248482160767 | 518948401838663 | 423339708139719 | 204187940028597 | 621731364695726 | 518596398537417 | 134273813910336 | 217321755510854 | 323371698179784 | 901751159967576 | 552118025129095 | 263789377694911 | 606643333067842 | 458988134561491 | 548109108916650 | 175493843120364 | 338976169966519 | 206513879997925 | 168373304017982 | 1271157196337260 | 174496469882866 | 862667370603267 | 127541261450947 | 218067308976029 | 688479024672716 | 238863426886624 | 301029513638534 | 154977255088164 | 1941912679424590 | 396343990807392 | 143093446467972 | 161409924510923 | 145893972683590 | 217761075370932 | 931584293685988 | 148862695775447 | 100114277230063 | 558836317844129 | 172497526576609 | 433967226963128 | 197865920864520 | 643122496026756 | 762009070855346 | 228164237768720 | 146487026137131 | 221828835275596 | 1903718606535395 | 1881421442117417 | 249307305544279 | 1777259169190672 | 303063890126415 | 122708641613922 | 319468561816672 | 121945541697934 | 288211338285858 | 446330032368780 | 219266485227663 | 1289741387813798 | 1365883126823705, reminder?: boolean, sponsor?: { id?: string | number, name?: string, verified?: boolean, boost?: boolean } }, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, sublinks?: { url: string, provider_display?: string, original_description?: string, original_title?: string, original_images?: string[], original_url?: string, description: string, title: string, images: string[], default_image?: number, caption?: string | null, call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK, phone_number?: string, customized?: boolean }[], tags?: string[], categories?: string[], featured_media?: { path?: string }, options?: string[] }, instagram?: { type: photo | video | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { type?: reel | story, audio?: string, feed?: boolean, audio_configuration?: { audio_id: string | number, audio_volume?: number, video_volume?: number, title?: string, display_artist?: string, ig_username?: string, download_url?: string, cover_artwork_thumbnail_uri?: string, cover_artwork_thumbnail_url?: string, profile_picture_url?: string, on_platform_audio_preview_link?: string } } }, twitter?: { type: status | photo | video | link | gif | poll | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number, details?: { type?: long_post, community?: { id?: string | number, name?: string, share_with_followers?: boolean } } }, linkedin?: { type: status | photo | video | link | poll | gif, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number, question?: string, details?: { type?: document } }, pinterest?: { type: photo | video | gif, text?: string, url?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, title?: string }, google?: { type: status | photo | video | link, text?: string, title?: string, url?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { type?: photo | event | offer, title?: string, start?: string, end?: string, coupon?: string, terms?: string } }, youtube?: { type: video, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], title?: string, text?: string, details?: { type?: short, privacy?: public | unlisted | private } }, tiktok?: { type: video | photo, text?: string, title?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { privacy?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY, comment?: boolean, duet?: boolean, stitch?: boolean, promotional?: boolean, paid?: boolean, auto_add_music?: boolean, reminder?: boolean } }, wordpress_oauth?: { type: article, text?: string, excerpt?: string, title?: string, url?: string, content: { id: string | number, type: paragraph | header | list | media | table | delimiter | code | html | quote, data: { text?: string, level?: number, style?: ordered | unordered, items?: string[], url?: string, type?: photo | video, stretched?: boolean, withHeadings?: boolean, content?: string[], code?: string, html?: string, caption?: string | null } }[], categories?: string[], tags?: string[], featured_media?: { path?: string } }, wordpress_basic?: { type: article, text?: string, excerpt?: string, title?: string, url?: string, content: { id: string | number, type: paragraph | header | list | media | table | delimiter | code | html | quote, data: { text?: string, level?: number, style?: ordered | unordered, items?: string[], url?: string, type?: photo | video, stretched?: boolean, withHeadings?: boolean, content?: string[], code?: string, html?: string, caption?: string | null } }[], categories?: string[], tags?: string[], featured_media?: { path?: string } }, telegram?: { type: status | photo | video | link | gif, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, mastodon?: { type: status | photo | video | link | gif | poll, title?: string, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number }, threads?: { type: status | photo | video | link | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, bluesky?: { type: status | photo | video | link, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, default?: { type: string, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[] } }, accounts: { id: string, scheduled_at?: string, comments?: { text?: string, language?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], conditions?: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } } }[], share?: { account_ids?: string[], crossshare?: { enabled: boolean, dark_mode?: boolean }, text?: string, conditions?: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } }, delay?: { duration: number, unit: Minute | Hour | Day | Week } }, delete?: { conditions: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } }, hide?: boolean }, ai_generated?: boolean }[], labels?: { name: string, color?: string }[], auto?: boolean, range?: { start_date: string, end_date?: string | null }, share_next?: boolean, recycling?: { solo?: boolean, gap: number, gap_freq?: Day | Week | Month, start_date?: string, expire_count?: number | string, expire_date?: string } }[]"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.scheduleRecurring",
+      "shortPath": "posts.scheduleRecurring",
+      "description": "Schedule a post that repeats every day, week, month or year, until its end date. One post per call. Weekdays count from 0 for Monday to 6 for Sunday, so check the dates with posts.list afterwards. Runs in the background: check jobs.get with the returned job_id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "posts",
+            "optional": false,
+            "type": "{ id?: string, networks: { facebook?: { type: status | photo | video | link | gif | carousel, text?: string, title?: string, excerpt?: string, url?: string, question?: string, duration?: number, details?: { type?: reel | story, text_format_preset_id?: 106018623298955 | 365653833956649 | 618093735238824 | 191761991491375 | 2193627793985415 | 200521337465306 | 1821844087883360 | 177465482945164 | 160419724814650 | 248623902401250 | 240401816771706 | 1868855943417360 | 255989551804163 | 1792915444087912 | 1654916007940525 | 1679248482160767 | 518948401838663 | 423339708139719 | 204187940028597 | 621731364695726 | 518596398537417 | 134273813910336 | 217321755510854 | 323371698179784 | 901751159967576 | 552118025129095 | 263789377694911 | 606643333067842 | 458988134561491 | 548109108916650 | 175493843120364 | 338976169966519 | 206513879997925 | 168373304017982 | 1271157196337260 | 174496469882866 | 862667370603267 | 127541261450947 | 218067308976029 | 688479024672716 | 238863426886624 | 301029513638534 | 154977255088164 | 1941912679424590 | 396343990807392 | 143093446467972 | 161409924510923 | 145893972683590 | 217761075370932 | 931584293685988 | 148862695775447 | 100114277230063 | 558836317844129 | 172497526576609 | 433967226963128 | 197865920864520 | 643122496026756 | 762009070855346 | 228164237768720 | 146487026137131 | 221828835275596 | 1903718606535395 | 1881421442117417 | 249307305544279 | 1777259169190672 | 303063890126415 | 122708641613922 | 319468561816672 | 121945541697934 | 288211338285858 | 446330032368780 | 219266485227663 | 1289741387813798 | 1365883126823705, reminder?: boolean, sponsor?: { id?: string | number, name?: string, verified?: boolean, boost?: boolean } }, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, sublinks?: { url: string, provider_display?: string, original_description?: string, original_title?: string, original_images?: string[], original_url?: string, description: string, title: string, images: string[], default_image?: number, caption?: string | null, call_to_action?: NO_BUTTON | SHOP_NOW | BOOK_TRAVEL | LEARN_MORE | SIGN_UP | DOWNLOAD | GET_OFFER | GET_DIRECTIONS | BUY_NOW | CALL_NOW | APPLY_NOW | MESSAGE_PAGE | SEND_MESSAGE | CONTACT_US | SUBSCRIBE | USE_APP | PLAY_GAME | WATCH_VIDEO | WATCH_MORE | OPEN_LINK, phone_number?: string, customized?: boolean }[], tags?: string[], categories?: string[], featured_media?: { path?: string }, options?: string[] }, instagram?: { type: photo | video | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { type?: reel | story, audio?: string, feed?: boolean, audio_configuration?: { audio_id: string | number, audio_volume?: number, video_volume?: number, title?: string, display_artist?: string, ig_username?: string, download_url?: string, cover_artwork_thumbnail_uri?: string, cover_artwork_thumbnail_url?: string, profile_picture_url?: string, on_platform_audio_preview_link?: string } } }, twitter?: { type: status | photo | video | link | gif | poll | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number, details?: { type?: long_post, community?: { id?: string | number, name?: string, share_with_followers?: boolean } } }, linkedin?: { type: status | photo | video | link | poll | gif, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number, question?: string, details?: { type?: document } }, pinterest?: { type: photo | video | gif, text?: string, url?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, title?: string }, google?: { type: status | photo | video | link, text?: string, title?: string, url?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { type?: photo | event | offer, title?: string, start?: string, end?: string, coupon?: string, terms?: string } }, youtube?: { type: video, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], title?: string, text?: string, details?: { type?: short, privacy?: public | unlisted | private } }, tiktok?: { type: video | photo, text?: string, title?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], details?: { privacy?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY, comment?: boolean, duet?: boolean, stitch?: boolean, promotional?: boolean, paid?: boolean, auto_add_music?: boolean, reminder?: boolean } }, wordpress_oauth?: { type: article, text?: string, excerpt?: string, title?: string, url?: string, content: { id: string | number, type: paragraph | header | list | media | table | delimiter | code | html | quote, data: { text?: string, level?: number, style?: ordered | unordered, items?: string[], url?: string, type?: photo | video, stretched?: boolean, withHeadings?: boolean, content?: string[], code?: string, html?: string, caption?: string | null } }[], categories?: string[], tags?: string[], featured_media?: { path?: string } }, wordpress_basic?: { type: article, text?: string, excerpt?: string, title?: string, url?: string, content: { id: string | number, type: paragraph | header | list | media | table | delimiter | code | html | quote, data: { text?: string, level?: number, style?: ordered | unordered, items?: string[], url?: string, type?: photo | video, stretched?: boolean, withHeadings?: boolean, content?: string[], code?: string, html?: string, caption?: string | null } }[], categories?: string[], tags?: string[], featured_media?: { path?: string } }, telegram?: { type: status | photo | video | link | gif, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, mastodon?: { type: status | photo | video | link | gif | poll, title?: string, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number }, options?: string[], duration?: number }, threads?: { type: status | photo | video | link | multimedia, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, bluesky?: { type: status | photo | video | link, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], link?: { url?: string, title?: string, description?: string, image_id?: string | number } }, default?: { type: string, text?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[] } }, accounts: { id: string, comments?: { text?: string, language?: string, media?: { id?: string | number, type?: photo | video | gif, caption?: string | null, path?: string }[], conditions?: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } } }[], share?: { account_ids?: string[], crossshare?: { enabled: boolean, dark_mode?: boolean }, text?: string, conditions?: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } }, delay?: { duration: number, unit: Minute | Hour | Day | Week } }, delete?: { conditions: { relation?: AND | OR, clauses: { age?: { duration: number, unit: Minute | Hour | Day | Week }, engagements?: { comparison: gt | lt, value: number }, reach?: { comparison: gt | lt, value: number } } }, hide?: boolean }, ai_generated?: boolean }[], labels?: { name: string, color?: string }[], recurring: { start_date: string, end_date: string, repeat: daily | weekly | monthly | yearly, repeat_rate: number, days_of_week?: number[] } }[]"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.posts.update",
+      "shortPath": "posts.update",
+      "description": "Change the content of a post. Fields you leave out stay, but a list you send (media, labels, options) replaces the whole list. On a published post the change is live at once, as far as the network allows it. The creator of the post, the workspace owner and members with access to post actions can change it. On a recurring post the change reaches every upcoming one. If the workspace approves posts, the post goes back for approval and the approvers are notified.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the post to update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ post: { text?: string, title?: string, type?: status | link | photo | gif | video | poll | carousel | article | multimedia, url?: string, name?: string, media?: { id: string | number, type?: photo | video | gif, caption?: string | null }[], link?: { url?: string, title?: string, description?: string, images?: string[] }, details?: { type?: story | reel | short | document, privacy?: string, comment?: boolean, duet?: boolean, stitch?: boolean, ai_generated?: boolean, language?: string, reminder?: boolean }, question?: string, options?: string[], duration?: number, excerpt?: string, content?: Record<string, JsonValue>[], tags?: string[], categories?: string[], featured_media?: { path?: string }, sublinks?: Record<string, JsonValue>[], labels?: { name: string, color?: string }[], location?: { id?: string | number, name?: string } } }"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null, name?: string | null, picture?: string | null } | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, picture?: string | null } | null"
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null, path?: string | null, caption?: string | null }[] | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "{ url?: string | null, title?: string | null, description?: string | null, image_url?: string | null } | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, color?: string | null }[] | null"
+          },
+          {
+            "key": "auto",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recycling",
+            "optional": true,
+            "type": "{ solo?: boolean | null, gap?: number | string | null, gap_freq?: string | null, start_date?: string | null, expire_count?: number | string | null } | null"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "{ frequency?: string | null, repeat_every?: number | string | null, weekdays?: (string | null)[] | null, start_date?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.sounds.get",
+      "shortPath": "sounds.get",
+      "description": "Get one Instagram sound, for example for a new download link after the old one expired.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audio_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The sound's `audio_id` (digits only)"
+          },
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the Instagram account (from `GET /accounts`). It must belong to the workspace and be connected through Facebook."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audio_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "audio_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "display_artist",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration_in_ms",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "download_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cover_artwork_thumbnail_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cover_artwork_thumbnail_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ig_username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profile_picture_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_ads_eligible",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "on_platform_audio_preview_link",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.sounds.list",
+      "shortPath": "sounds.list",
+      "description": "Find sounds for an Instagram Reel: trending ones, or a search. There is one page of results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the Instagram account (from `GET /accounts`). It must belong to the workspace and be connected through Facebook."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "all | music | original_sound",
+            "description": "Which sounds to return"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Search keywords. Omit to get trending sounds."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Workspace to work in, from workspaces.list. The saved one if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ audio_id?: string | number | null, audio_type?: string | null, title?: string | null, display_artist?: string | null, duration_in_ms?: number | string | null, download_url?: string | null, cover_artwork_thumbnail_uri?: string | null, cover_artwork_thumbnail_url?: string | null, ig_username?: string | null, profile_picture_url?: string | null, is_ads_eligible?: boolean | null, on_platform_audio_preview_link?: string | null }[]"
+      }
+    },
+    {
+      "path": "publer.api.users.me",
+      "shortPath": "users.me",
+      "description": "See whose API key this is.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "picture",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Get one workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the workspace"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: string | number | null, email?: string | null, name?: string | null, first_name?: string | null, picture?: string | null } | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "members",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "picture",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "publer.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "List the workspaces of this key with their members and plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, owner?: { id?: string | number | null, email?: string | null, name?: string | null, first_name?: string | null, picture?: string | null } | null, name?: string | null, members?: Record<string, JsonValue>[] | null, plan?: string | null, picture?: string | null }[]"
+      }
+    },
+    {
+      "path": "publer.api.workspaces.listMediaOptions",
+      "shortPath": "workspaces.listMediaOptions",
+      "description": "List the albums and watermarks that accounts can use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the workspace to retrieve media options from"
+          },
+          {
+            "key": "accounts",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of account IDs to filter media options by"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, albums?: { id?: string | number | null, name?: string | null, type?: string | null }[] | null, watermarks?: { id?: string | number | null, name?: string | null, opacity?: number | string | null, size?: number | string | null, position?: string | null, default?: boolean | null, image?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "publer.api.workspaces.listSignatures",
+      "shortPath": "workspaces.listSignatures",
+      "description": "List the saved signatures of accounts, to use in posts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the workspace to retrieve signatures from"
+          },
+          {
+            "key": "accounts",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of account IDs to filter signatures by"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: string | number | null, signatures?: { id?: string | number | null, label?: string | null, text?: string | null, default?: boolean | null, in_photo_captions?: boolean | null }[] | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,495 @@
+---
+title: "OwnerRez API: Expenses"
+sidebarTitle: "Expenses"
+description: "OwnerRez API reference for Expenses: 5 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`expenses.create`
+
+Record an expense of a booking, property or owner. It can lower what the owner gets on the next statement. No money is moved.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.expenses.create({ amount: 95.5, date: '2027-03-01', description: 'Repair of the tap' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | The expense amount. |
+| `attachments` | `object[] \| null` | No | Files to attach on creation, previously uploaded with entity_type=expense. Manage later attachments through the attachment endpoints. |
+| `booking_id` | `string \| number \| null` | No | The Id of the booking the expense relates to, if any. Takes precedence over property and owner. |
+| `category_id` | `string \| number \| null` | No | The Id of the expense category, if any. |
+| `date` | `string` | Yes | The date of the expense. |
+| `description` | `string` | Yes | The expense description (maximum 256 characters). |
+| `is_pm_statement_excluded` | `boolean` | No | Whether the expense is excluded from PM statements. Setting true records the current UTC time; false clears the exclusion. |
+| `is_pre_deduct_pm` | `boolean` | No | Whether the expense is pre-deducted by the property manager. |
+| `owner_id` | `string \| number \| null` | No | The Id of the owner the expense relates to, if any. Cleared when a property or booking is set. |
+| `property_id` | `string \| number \| null` | No | The Id of the property the expense relates to, if any. Cleared when a booking is set. |
+| `vendor_id` | `string \| number \| null` | No | The Id of the vendor contact, if any. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  caption?: string | null,
+  file_id: string | number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `booking_id` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `category_id` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `deleted_utc` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `is_pm_statement_excluded` | `boolean \| number \| string \| null` | No | — |
+| `is_pre_deduct_pm` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `pm_statement_excluded_utc` | `string \| number \| null` | No | — |
+| `property_id` | `string \| number \| null` | No | — |
+| `refund_of_expense_id` | `string \| number \| null` | No | — |
+| `refund_percent` | `number \| string \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `vendor_id` | `string \| number \| null` | No | — |
+| `voided_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  caption?: string | number | null,
+  content_type?: string | number | null,
+  created_utc?: string | number | null,
+  download_url?: string | number | null,
+  entity_id?: string | number | null,
+  entity_type?: string | number | null,
+  name?: string | number | null,
+  size_bytes?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  is_system?: boolean | number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`expenses.delete`
+
+Delete an expense. One that is on a statement is voided instead, and voided_utc in the reply says so.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ownerrez.api.expenses.delete({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the expense to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `booking_id` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `category_id` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `deleted_utc` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `is_pm_statement_excluded` | `boolean \| number \| string \| null` | No | — |
+| `is_pre_deduct_pm` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `pm_statement_excluded_utc` | `string \| number \| null` | No | — |
+| `property_id` | `string \| number \| null` | No | — |
+| `refund_of_expense_id` | `string \| number \| null` | No | — |
+| `refund_percent` | `number \| string \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `vendor_id` | `string \| number \| null` | No | — |
+| `voided_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  caption?: string | number | null,
+  content_type?: string | number | null,
+  created_utc?: string | number | null,
+  download_url?: string | number | null,
+  entity_id?: string | number | null,
+  entity_type?: string | number | null,
+  name?: string | number | null,
+  size_bytes?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  is_system?: boolean | number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`expenses.get`
+
+Get one expense.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.expenses.get({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The expense unqiue Id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `booking_id` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `category_id` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `deleted_utc` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `is_pm_statement_excluded` | `boolean \| number \| string \| null` | No | — |
+| `is_pre_deduct_pm` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `pm_statement_excluded_utc` | `string \| number \| null` | No | — |
+| `property_id` | `string \| number \| null` | No | — |
+| `refund_of_expense_id` | `string \| number \| null` | No | — |
+| `refund_percent` | `number \| string \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `vendor_id` | `string \| number \| null` | No | — |
+| `voided_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  caption?: string | number | null,
+  content_type?: string | number | null,
+  created_utc?: string | number | null,
+  download_url?: string | number | null,
+  entity_id?: string | number | null,
+  entity_type?: string | number | null,
+  name?: string | number | null,
+  size_bytes?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  is_system?: boolean | number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expenses.list`
+
+List expenses, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.expenses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string \| number` | No | Only expenses for this booking. |
+| `owner_id` | `string \| number` | No | Only expenses for this owner. |
+| `category_id` | `string \| number` | No | Only expenses in this category. |
+| `since_utc` | `string` | No | Only expenses created or updated on or after this date and time (UTC). A renamed category or vendor does not return its expenses; read expenseCategories.list and contacts.list for those changes. |
+| `voided` | `boolean` | No | True for voided expenses only; false, the default, for non-voided expenses. With since_utc, false also includes expenses voided on or after that instant, so a sync sees each void. |
+| `include_attachments` | `boolean` | No | Include attachments on each expense. |
+| `property_ids` | `(string \| number)[]` | No | Only expenses for these properties, including a booking's property. |
+| `from` | `string` | No | Only expenses dated on or after this calendar date. |
+| `to` | `string` | No | Only expenses dated on or before this calendar date. |
+| `vendor_id` | `string \| number` | No | Only expenses for this vendor contact. |
+| `limit` | `number` | No | Maximum records to return. Default 20, maximum 100. |
+| `cursor` | `string` | No | The cursor value inside next_page_url of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `next_page_url` | `string \| number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  created_utc?: string | number | null,
+  updated_utc?: string | number | null,
+  amount?: number | string | null,
+  attachments?: {
+    id?: string | number | null,
+    caption?: string | number | null,
+    content_type?: string | number | null,
+    created_utc?: string | number | null,
+    download_url?: string | number | null,
+    entity_id?: string | number | null,
+    entity_type?: string | number | null,
+    name?: string | number | null,
+    size_bytes?: number | string | null
+  }[] | null,
+  booking_id?: string | number | null,
+  category?: {
+    id?: string | number | null,
+    is_system?: boolean | number | string | null,
+    name?: string | number | null
+  } | null,
+  category_id?: string | number | null,
+  date?: string | number | null,
+  deleted_utc?: string | number | null,
+  description?: string | number | null,
+  is_pm_statement_excluded?: boolean | number | string | null,
+  is_pre_deduct_pm?: boolean | number | string | null,
+  owner_id?: string | number | null,
+  pm_statement_excluded_utc?: string | number | null,
+  property_id?: string | number | null,
+  refund_of_expense_id?: string | number | null,
+  refund_percent?: number | string | null,
+  vendor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  vendor_id?: string | number | null,
+  voided_utc?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`expenses.update`
+
+Change an expense. Only what you send changes. It can change the next statement of the owner.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.expenses.update({ id: 1201, amount: 95.5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the expense to update. |
+| `amount` | `number` | No | The expense amount. |
+| `booking_id` | `string \| number \| null` | No | The Id of the booking the expense relates to, if any. Takes precedence over property and owner. |
+| `category_id` | `string \| number \| null` | No | The Id of the expense category, if any. |
+| `date` | `string` | No | The date of the expense. |
+| `description` | `string` | No | The expense description (maximum 256 characters). |
+| `is_pm_statement_excluded` | `boolean` | No | Whether the expense is excluded from PM statements. Setting true records the current UTC time; false clears the exclusion. |
+| `is_pre_deduct_pm` | `boolean` | No | Whether the expense is pre-deducted by the property manager. |
+| `owner_id` | `string \| number \| null` | No | The Id of the owner the expense relates to, if any. Cleared when a property or booking is set. |
+| `property_id` | `string \| number \| null` | No | The Id of the property the expense relates to, if any. Cleared when a booking is set. |
+| `vendor_id` | `string \| number \| null` | No | The Id of the vendor contact, if any. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `booking_id` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `category_id` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `deleted_utc` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `is_pm_statement_excluded` | `boolean \| number \| string \| null` | No | — |
+| `is_pre_deduct_pm` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `pm_statement_excluded_utc` | `string \| number \| null` | No | — |
+| `property_id` | `string \| number \| null` | No | — |
+| `refund_of_expense_id` | `string \| number \| null` | No | — |
+| `refund_percent` | `number \| string \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `vendor_id` | `string \| number \| null` | No | — |
+| `voided_utc` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  caption?: string | number | null,
+  content_type?: string | number | null,
+  created_utc?: string | number | null,
+  download_url?: string | number | null,
+  entity_id?: string | number | null,
+  entity_type?: string | number | null,
+  name?: string | number | null,
+  size_bytes?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  is_system?: boolean | number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

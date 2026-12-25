@@ -1,0 +1,4396 @@
+---
+title: "Crelate API: Jobs"
+sidebarTitle: "Jobs"
+description: "Crelate API reference for Jobs: 22 `crelate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Crelate API reference](/plugins/crelate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCandidate
+
+`jobs.addCandidate`
+
+Add a contact to the pipeline of a job. Give statusId or statusName, from workflowStatuses.list. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The account's automations may message people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crelate.api.jobs.addCandidate({ contactId: '62bae789-24c8-4407-3f13-deab8172db08', jobId: '0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301', statusName: 'New' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The Id of the Contact to add to the Job. |
+| `jobId` | `string \| number` | Yes | The Id of the Job to add the Contact to. |
+| `statusId` | `string \| number` | No | The Id of the status to set for the Contact on the Job. Either this or statusName must be provided. |
+| `statusName` | `string` | No | The name of the status to set for the Contact on the Job. Either this or statusId must be provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addCandidates
+
+`jobs.addCandidates`
+
+Add up to 50 contacts to the pipeline of a job. Give statusId or statusName, from workflowStatuses.list. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. Every one of them gets it. The account's automations may message people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crelate.api.jobs.addCandidates({
+	jobId: '0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301',
+	contact_ids: ['62bae789-24c8-4407-3f13-deab8172db08'],
+	statusName: 'New',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | The Id of the Job to add the Contact to. |
+| `contact_ids` | `(string \| number)[]` | Yes | List of comma-separated Contact ids to add to the Job. |
+| `statusId` | `string \| number` | No | The Id of the status to set for the Contact on the Job. Either this or statusName must be provided. |
+| `statusName` | `string` | No | The name of the status to set for the Contact on the Job. Either this or statusId must be provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`jobs.create`
+
+Create a job. Read jobs.getFields first for the fields this account requires. A duplicate can be refused. The account's automations may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.crelate.api.jobs.create({
+	Name: 'Store manager',
+	AccountId: { Id: '62bae789-24c8-4407-3f13-deab8172db08' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActualValue` | `number \| null` | No | This records the actual value of the Job after it is closed (either won or lost) |
+| `Approvals` | `number \| null` | No | The approvals option for Temp Hire Job. |
+| `ApprovalsDueOn` | `number \| null` | No | The enumerated option for what day time approval is due relative to the Time Submission Period end for the Job. |
+| `ApprovalsDueOnTime` | `string \| string \| null` | No | The time of day when approval of time is due relative to the Time Submission Period end for the Job. |
+| `BillRate` | `number \| null` | No | The actual or expected bill rate for this Job |
+| `Bonus` | `number \| null` | No | The actual or expected yearly bonus of the position |
+| `BurdenRate` | `number \| null` | No | A monetary amount used to calculate the total cost of hiring and maintaining an employee beyond their direct compensation in wages |
+| `BurdenRatePercentage` | `number \| null` | No | The percentage used to calculate the total cost of hiring and maintaining an employee beyond their direct compensation in wages |
+| `Cadence` | `number \| null` | No | The time submission cadence of the Job. |
+| `Commission` | `number \| null` | No | The commision charged for this Job |
+| `Compensation` | `number \| null` | No | Compensation or Job salary (Dollar amount) |
+| `CompensationDetails` | `string \| null` | No | Additional compensation (benefits, bonuses, etc.) |
+| `CustomFields` | `Record<string, JsonValue> \| null` | No | A property bag for custom fields, keyed by logical name. |
+| `Description` | `string \| null` | No | A full description of the Job (This can include formatted text) |
+| `Discount` | `number \| null` | No | Discount applied to the fee for this Job |
+| `Duration` | `number \| null` | No | Estimated duration for the assignments to this job |
+| `EstimatedCloseDate` | `string \| string \| null` | No | The date that the Job is estimated to close by |
+| `EstimatedEndDate` | `string \| string \| null` | No | Indicates when the Job is estimated to end if the Job is not permanent |
+| `ExternalPrimaryKey` | `string \| null` | No | The external Id of a record. Not guaranteed to be globally unique. |
+| `Fee` | `number \| null` | No | The fee charged for this Job |
+| `FeePercent` | `number \| null` | No | The fee charged for this Job (as a percentage of salary) |
+| `HourlyRate` | `number \| null` | No | The actual or expected hourly rate of this position |
+| `IsOnHold` | `boolean \| null` | No | Whether the Job has been put on hold |
+| `JobSchedule` | `string \| null` | No | A description of the work schedule for the Job. |
+| `Margin` | `number \| null` | No | The actual or expected margin for this Job |
+| `Name` | `string \| null` | No | Job Name |
+| `NumberOfOpenings` | `number \| null` | No | Number of openings available for this position |
+| `NumberOfPlacements` | `number \| null` | No | The number of assignments made on this Job. |
+| `OTBillRate` | `number \| null` | No | Overtime bill rate |
+| `OTBillRateMultiplier` | `number \| null` | No | Overtime bill rate multiplier. Can be used to calculate overtime bill rate |
+| `OTPayRate` | `number \| null` | No | Overtime pay rate, may be calculated based on overtime rate multiplier or a flat rate |
+| `OTPayRateMultiplier` | `number \| null` | No | Used to calculate overtime pay |
+| `PayRate` | `number \| null` | No | Pay rate for this Job can be hourly or salary depending on the PayRateType. |
+| `PayRateType` | `number \| null` | No | Determines if PayRate is hourly or salary. |
+| `PlacementStatus` | `number \| null` | No | The overall placement status of the placements/assignments on this Job. Describes the relationship between Number of Assignments and No. of Openings. |
+| `PotentialValue` | `number \| null` | No | The total potential value of the Job. This is the amount you expect to gain if this Job is "won". |
+| `Probability` | `number \| null` | No | The estimated probability that the Job will result in a "win" (percentage, 0 to 100) |
+| `Salary` | `number \| null` | No | The actual or expected salary of the position |
+| `Shift` | `number \| null` | No | General description of the work schedule |
+| `StartDate` | `string \| string \| null` | No | Work or employment start date |
+| `TimeCardDueOnTime` | `string \| string \| null` | No | The time of day when timecards are due for the Job. |
+| `TimeCardsDueOn` | `number \| null` | No | The enumerated option for what day timecards are due relative to the Time Submission Period end for the Job. |
+| `TotalHours` | `number \| null` | No | The expected total number of hours for this position |
+| `AccountId` | `object \| null` | No | The company associated with this Job |
+| `AccountManagerId` | `object \| null` | No | Account manager for the job |
+| `AdditionalContacts_Billing` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `AdditionalContacts_ExecutiveSponsor` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `AdditionalContacts_HiringManager` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `AdditionalContacts_InternalRecruiter` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `AdditionalContacts_OtherContact` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `AdditionalContacts_Sales_ClientContact` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `HiringManagerId` | `object \| null` | No | Hiring manager for the Job. The person responsible for communicating with the agency. |
+| `JobTitleId` | `object \| null` | No | The job title or short description for this Job. |
+| `JobTypeIds` | `object[] \| null` | No | The type of job (Full time, Part time, Hourly, etc.) |
+| `LeadSourceId` | `object \| null` | No | The standardized Lead Source of the Job. |
+| `Locations_Business` | `object \| null` | No | The location where this Job is available |
+| `Locations_Other` | `object \| null` | No | The location where this Job is available |
+| `OpportunityTypeId` | `object \| null` | No | The type of opportunity (e.g., Job, Project) |
+| `Owners` | `object[] \| null` | No | The people who own the record, one as the primary owner. This decides who owns the record. |
+| `ParentJobId` | `object \| null` | No | The linked parent Job of the Job. |
+| `PriorityId` | `object \| null` | No | The priority of the Job (e.g., Cold, Medium, Hot) |
+| `RecruiterId` | `object \| null` | No | The id of the primary recruiter for this job |
+| `SecondaryRecruiterId` | `object \| null` | No | An additional Recruiter working on this Job alongside the primary Recruiter. |
+| `SourcerId` | `object \| null` | No | Sourcer for the job |
+| `Tags` | `object \| null` | No | Tags for the Job. |
+| `TimeCardApproverId` | `object \| null` | No | The time keeping approver for this job. |
+| `TimeEntryFormat` | `0 \| 1 \| 2 \| null` | No | The type of time entry for Time Keeping information. |
+| `Websites_Description` | `object \| null` | No | Website addresses or URLs associated with this Job |
+| `Websites_Other` | `object \| null` | No | Website addresses or URLs associated with this Job |
+| `WorkflowTypeId` | `object \| null` | No | The type of workflow (e.g., Recruiting or EmploymentSearch) |
+
+<AccordionGroup>
+<Accordion title="AccountId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AccountManagerId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_Billing full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_ExecutiveSponsor full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_HiringManager full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_InternalRecruiter full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_OtherContact full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_Sales_ClientContact full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="HiringManagerId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="JobTitleId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="JobTypeIds full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="LeadSourceId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Locations_Business full type">
+
+```text
+{
+  City?: string | null,
+  IsPrimary?: boolean | null,
+  Line1?: string | null,
+  Line2?: string | null,
+  Location?: {
+    Lat: number,
+    Lon: number
+  } | null,
+  State?: string | null,
+  ZipCode?: string | null,
+  CountryId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Locations_Other full type">
+
+```text
+{
+  City?: string | null,
+  IsPrimary?: boolean | null,
+  Line1?: string | null,
+  Line2?: string | null,
+  Location?: {
+    Lat: number,
+    Lon: number
+  } | null,
+  State?: string | null,
+  ZipCode?: string | null,
+  CountryId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="OpportunityTypeId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Owners full type">
+
+```text
+{
+  Id: string | number,
+  IsPrimary: boolean,
+  Title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ParentJobId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PriorityId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RecruiterId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SecondaryRecruiterId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SourcerId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+Record<string, {
+  Id: string | number,
+  Title?: string | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="TimeCardApproverId full type">
+
+```text
+{
+  EntityName: string,
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Websites_Description full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Websites_Other full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="WorkflowTypeId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `string \| number` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createApplyLink
+
+`jobs.createApplyLink`
+
+Create an apply link for one contact. Whoever opens it sees the name, email and phone of the contact filled in. The job has to be on the portal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crelate.api.jobs.createApplyLink({ jobId: '0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301', contactId: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | The Id of the Job. |
+| `contactId` | `string \| number` | No | The Crelate Id of the Contact. Used in preference to externalPrimaryKey. |
+| `contactSource` | `string` | No | Optional Contact Source to record on the application, added to the URL. It is matched to one of your Contact Sources by name, ignoring case, with spaces treated as underscores and any other character outside letters, digits, ., _, ~ and - treated as a hyphen. |
+| `externalPrimaryKey` | `string` | No | The External Primary Key stored on the Contact, used when contactId is not given. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `string \| number \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`jobs.createMany`
+
+Create up to 50 jobs. All are created or none. The account's automations may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.crelate.api.jobs.createMany({
+	entities: [{
+		Name: 'Store manager',
+		AccountId: { Id: '62bae789-24c8-4407-3f13-deab8172db08' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[]` | Yes | The records to create. Up to 50 may be provided. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  ActualValue?: number | null,
+  Approvals?: number | null,
+  ApprovalsDueOn?: number | null,
+  ApprovalsDueOnTime?: string | string | null,
+  BillRate?: number | null,
+  Bonus?: number | null,
+  BurdenRate?: number | null,
+  BurdenRatePercentage?: number | null,
+  Cadence?: number | null,
+  Commission?: number | null,
+  Compensation?: number | null,
+  CompensationDetails?: string | null,
+  CustomFields?: Record<string, JsonValue> | null,
+  Description?: string | null,
+  Discount?: number | null,
+  Duration?: number | null,
+  EstimatedCloseDate?: string | string | null,
+  EstimatedEndDate?: string | string | null,
+  ExternalPrimaryKey?: string | null,
+  Fee?: number | null,
+  FeePercent?: number | null,
+  HourlyRate?: number | null,
+  IsOnHold?: boolean | null,
+  JobSchedule?: string | null,
+  Margin?: number | null,
+  Name?: string | null,
+  NumberOfOpenings?: number | null,
+  NumberOfPlacements?: number | null,
+  OTBillRate?: number | null,
+  OTBillRateMultiplier?: number | null,
+  OTPayRate?: number | null,
+  OTPayRateMultiplier?: number | null,
+  PayRate?: number | null,
+  PayRateType?: number | null,
+  PlacementStatus?: number | null,
+  PotentialValue?: number | null,
+  Probability?: number | null,
+  Salary?: number | null,
+  Shift?: number | null,
+  StartDate?: string | string | null,
+  TimeCardDueOnTime?: string | string | null,
+  TimeCardsDueOn?: number | null,
+  TotalHours?: number | null,
+  AccountId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  AccountManagerId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  AdditionalContacts_Billing?: {
+    IsPrimary?: boolean | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  AdditionalContacts_ExecutiveSponsor?: {
+    IsPrimary?: boolean | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  AdditionalContacts_HiringManager?: {
+    IsPrimary?: boolean | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  AdditionalContacts_InternalRecruiter?: {
+    IsPrimary?: boolean | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  AdditionalContacts_OtherContact?: {
+    IsPrimary?: boolean | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  AdditionalContacts_Sales_ClientContact?: {
+    IsPrimary?: boolean | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  HiringManagerId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  JobTitleId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  JobTypeIds?: {
+    Id: string | number,
+    Title?: string | null
+  }[] | null,
+  LeadSourceId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  Locations_Business?: {
+    City?: string | null,
+    IsPrimary?: boolean | null,
+    Line1?: string | null,
+    Line2?: string | null,
+    Location?: {
+      Lat: number,
+      Lon: number
+    } | null,
+    State?: string | null,
+    ZipCode?: string | null,
+    CountryId?: {
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  Locations_Other?: {
+    City?: string | null,
+    IsPrimary?: boolean | null,
+    Line1?: string | null,
+    Line2?: string | null,
+    Location?: {
+      Lat: number,
+      Lon: number
+    } | null,
+    State?: string | null,
+    ZipCode?: string | null,
+    CountryId?: {
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  OpportunityTypeId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  Owners?: {
+    Id: string | number,
+    IsPrimary: boolean,
+    Title?: string | null
+  }[] | null,
+  ParentJobId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  PriorityId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  RecruiterId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  SecondaryRecruiterId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  SourcerId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  Tags?: Record<string, {
+    Id: string | number,
+    Title?: string | null
+  }[]> | null,
+  TimeCardApproverId?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  TimeEntryFormat?: 0 | 1 | 2 | null,
+  Websites_Description?: {
+    IsPrimary?: boolean | null,
+    Value?: string | null
+  } | null,
+  Websites_Other?: {
+    IsPrimary?: boolean | null,
+    Value?: string | null
+  } | null,
+  WorkflowTypeId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `(string \| number)[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`jobs.delete`
+
+Delete a job for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crelate.api.jobs.delete({ id: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the record to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`jobs.deleteMany`
+
+Delete up to 50 jobs for good. All are deleted or none.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crelate.api.jobs.deleteMany({
+	ids: ['62bae789-24c8-4407-3f13-deab8172db08'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | The Ids of the records to delete. Up to 50 may be provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get one job.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.jobs.get({ id: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the record to retrieve. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  ActualValue?: number | string | null,
+  Approvals?: number | string | null,
+  ApprovalsDueOn?: number | string | null,
+  ApprovalsDueOnTime?: string | number | null,
+  BillRate?: number | string | null,
+  Bonus?: number | string | null,
+  BurdenRate?: number | string | null,
+  BurdenRatePercentage?: number | string | null,
+  Cadence?: number | string | null,
+  Commission?: number | string | null,
+  Compensation?: number | string | null,
+  CompensationDetails?: string | number | null,
+  CustomFields?: Record<string, JsonValue> | null,
+  Description?: string | number | null,
+  Discount?: number | string | null,
+  Duration?: number | string | null,
+  EstimatedCloseDate?: string | number | null,
+  EstimatedEndDate?: string | number | null,
+  ExternalPrimaryKey?: string | number | null,
+  Fee?: number | string | null,
+  FeePercent?: number | string | null,
+  HourlyRate?: number | string | null,
+  IsOnHold?: boolean | number | string | null,
+  JobSchedule?: string | number | null,
+  Margin?: number | string | null,
+  Name?: string | number | null,
+  NumberOfOpenings?: number | string | null,
+  NumberOfPlacements?: number | string | null,
+  OTBillRate?: number | string | null,
+  OTBillRateMultiplier?: number | string | null,
+  OTPayRate?: number | string | null,
+  OTPayRateMultiplier?: number | string | null,
+  PayRate?: number | string | null,
+  PayRateType?: number | string | null,
+  PlacementStatus?: number | string | null,
+  PotentialValue?: number | string | null,
+  Probability?: number | string | null,
+  Salary?: number | string | null,
+  Shift?: number | string | null,
+  StartDate?: string | number | null,
+  TimeCardDueOnTime?: string | number | null,
+  TimeCardsDueOn?: number | string | null,
+  TotalHours?: number | string | null,
+  AccountId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  AccountManagerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  AdditionalContacts_Billing?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_ExecutiveSponsor?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_HiringManager?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_InternalRecruiter?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_OtherContact?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_Sales_ClientContact?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AvailableDeliveryTypes?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  ClosedOn?: string | number | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  DefaultWorksiteId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  EmploymentSearchContactId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ExpectedValue?: number | string | null,
+  ExternalEmailAddress?: string | number | null,
+  HiringManagerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Id?: string | number | null,
+  InactiveDeliveryTypes?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  IsFeatured?: boolean | number | string | null,
+  IsHidden?: boolean | number | string | null,
+  IsLead?: boolean | number | string | null,
+  IsPublishedToFreeBoards?: boolean | number | string | null,
+  JobCode?: string | number | null,
+  JobNum?: number | string | null,
+  JobTitleId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  JobTypeIds?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  LastActionDate?: string | number | null,
+  LastActivityDate?: string | number | null,
+  LastActivityOrModifiedOn?: string | number | null,
+  LastEngagementDate?: string | number | null,
+  LastReachOutDate?: string | number | null,
+  LeadSourceId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Locations_Business?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Locations_Other?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  LossReasonTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ModifiedOn?: string | number | null,
+  OnPortal?: boolean | number | string | null,
+  OpportunityTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Owners?: {
+    Id?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Title?: string | number | null
+  }[] | null,
+  ParentJobId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PortalCity?: string | number | null,
+  PortalCompanyName?: string | number | null,
+  PortalCompensation?: string | number | null,
+  PortalCompensationMaximum?: number | string | null,
+  PortalCompensationMinimum?: number | string | null,
+  PortalCountryId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PortalDescription?: string | number | null,
+  PortalLastPostedOn?: string | number | null,
+  PortalState?: string | number | null,
+  PortalStreetAddress?: string | number | null,
+  PortalTitle?: string | number | null,
+  PortalUrlSlug?: string | number | null,
+  PortalVisibility?: number | string | null,
+  PortalZip?: string | number | null,
+  PrimaryDocumentAttachmentId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PriorityId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PublishedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PublishedToFreeBoardsOn?: string | number | null,
+  RecruiterId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SalesWorkflowItemStatusId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SecondaryRecruiterId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SourcerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Tags?: Record<string, {
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[]> | null,
+  TimeCardApproverId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  TimeEntryFormat?: number | string | null,
+  TimeToClose?: number | string | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  UserCloseDate?: string | number | null,
+  UserOpenDate?: string | number | null,
+  Websites_Description?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Websites_Other?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  WorkflowTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFields
+
+`jobs.getFields`
+
+Get the fields of jobs and sales opportunities: which ones are required in this account, custom fields, statuses and picklist values.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.jobs.getFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  CustomFields?: Record<string, {
+    BoundValues?: (string | number)[] | null,
+    Categories?: (string | number)[] | null,
+    DisplayName?: string | number | null,
+    IsEncrypted?: boolean | number | string | null,
+    Items?: {
+      Name?: string | number | null,
+      Value?: number | string | null
+    }[] | null,
+    LookupSources?: (string | number)[] | null,
+    Statuses?: {
+      AllowContactOption?: number | string | null,
+      IsSystemReservedStatus?: boolean | number | string | null,
+      Name?: string | number | null,
+      Value?: number | string | null,
+      VisibilityOption?: number | string | null
+    }[] | null,
+    Type?: string | number | null,
+    ValidFor?: (string | number)[] | null,
+    ValueMaskingMode?: number | string | null,
+    Values?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    }[] | null
+  }> | null,
+  Fields?: Record<string, {
+    BoundValues?: (string | number)[] | null,
+    Categories?: (string | number)[] | null,
+    DisplayName?: string | number | null,
+    IsEncrypted?: boolean | number | string | null,
+    Items?: {
+      Name?: string | number | null,
+      Value?: number | string | null
+    }[] | null,
+    LookupSources?: (string | number)[] | null,
+    Statuses?: {
+      AllowContactOption?: number | string | null,
+      IsSystemReservedStatus?: boolean | number | string | null,
+      Name?: string | number | null,
+      Value?: number | string | null,
+      VisibilityOption?: number | string | null
+    }[] | null,
+    Type?: string | number | null,
+    ValidFor?: (string | number)[] | null,
+    ValueMaskingMode?: number | string | null,
+    Values?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    }[] | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+List jobs and sales opportunities.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment_ids` | `(string \| number)[]` | No | Filter jobs to those that have active assignments matching these IDs. |
+| `candidate_ids` | `(string \| number)[]` | No | List of comma-separated contact Ids to filter on where returned Jobs have any of the provided contacts as candidates. |
+| `closed_after` | `string \| string` | No | Jobs whose user-set close date is after this date. |
+| `closed_before` | `string \| string` | No | Jobs whose user-set close date is before this date. |
+| `company_ids` | `(string \| number)[]` | No | List of comma-separated Company Ids to filter on. |
+| `external_primary_keys` | `string[]` | No | External Primary Keys of Jobs to filter on. |
+| `ids` | `(string \| number)[]` | No | List of comma-separated Ids to filter on. |
+| `job_codes` | `string[]` | No | List of comma-separated Job codes to filter on. |
+| `job_numbers` | `number[]` | No | List of comma-separated Job Numbers to filter on. |
+| `last_activity_or_modified_after` | `string \| string` | No | JobEntity that have been modified or had activity after this date. Only one "after" date filter may be provided. |
+| `last_activity_or_modified_before` | `string \| string` | No | JobEntity that have been modified or had activity before this date. Only one "before" date filter may be provided. |
+| `limit` | `number` | No | Records per page, at most 200. Default: 100. |
+| `modified_after` | `string \| string` | No | JobEntity that have been modified after this date. Only one "after" date filter may be provided. |
+| `modified_before` | `string \| string` | No | JobEntity that have been modified before this date. Only one "before" date filter may be provided. |
+| `name` | `string` | No | A loosely-matched (like/contains) string to filter by Job name. |
+| `offset` | `number` | No | Number of records to offset the retrieve by. Highly recommended to set a sort_by if setting this. |
+| `open` | `boolean` | No | If true, only Jobs whose sales stage has an open meaning ("New" or "In Progress"). If false, only Jobs whose sales stage has a closed meaning ("Done", "Done, Positive Outcome" or "Done, Negative Outcome"). Jobs in a stage whose meaning is "Related", or with no sales stage, match neither true nor false. Leads are not excluded. |
+| `opened_after` | `string \| string` | No | Jobs whose user-set open date is after this date. |
+| `opened_before` | `string \| string` | No | Jobs whose user-set open date is before this date. |
+| `opportunity_type_ids` | `(string \| number)[]` | No | List of comma-separated Opportunity Type Ids to filter on. |
+| `owner_ids` | `(string \| number)[]` | No | List of comma-separated owner (user) Ids to filter on. |
+| `published` | `boolean` | No | If the filtered records are published. If filtering to published Jobs, they must also not be hidden from the portal, not in a workflow status with a closed meaning, and have a portal title and description. |
+| `recent` | `number` | No | Jobs that have been modified in the last recent minutes. |
+| `sort_by` | `string[]` | No | Fields to sort by, each with an optional direction, such as "UserOpenDate desc". Without one it is ascending. When you page with offset, end with JobNum, so that jobs with the same value are less likely to be repeated or skipped. JobNum can be blank or double, so this does not fully prevent it. |
+| `statuses` | `string[]` | No | List of comma-separated Sales Workflow Status Ids to filter on. |
+| `tag_ids` | `(string \| number)[]` | No | List of comma-separated tag Ids to filter on. |
+| `tag_names` | `string[]` | No | List of comma-separated tag names to filter on. |
+| `zip_codes` | `string[]` | No | List of comma-separated ZIP codes to filter on. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  ActualValue?: number | string | null,
+  Approvals?: number | string | null,
+  ApprovalsDueOn?: number | string | null,
+  ApprovalsDueOnTime?: string | number | null,
+  BillRate?: number | string | null,
+  Bonus?: number | string | null,
+  BurdenRate?: number | string | null,
+  BurdenRatePercentage?: number | string | null,
+  Cadence?: number | string | null,
+  Commission?: number | string | null,
+  Compensation?: number | string | null,
+  CompensationDetails?: string | number | null,
+  CustomFields?: Record<string, JsonValue> | null,
+  Description?: string | number | null,
+  Discount?: number | string | null,
+  Duration?: number | string | null,
+  EstimatedCloseDate?: string | number | null,
+  EstimatedEndDate?: string | number | null,
+  ExternalPrimaryKey?: string | number | null,
+  Fee?: number | string | null,
+  FeePercent?: number | string | null,
+  HourlyRate?: number | string | null,
+  IsOnHold?: boolean | number | string | null,
+  JobSchedule?: string | number | null,
+  Margin?: number | string | null,
+  Name?: string | number | null,
+  NumberOfOpenings?: number | string | null,
+  NumberOfPlacements?: number | string | null,
+  OTBillRate?: number | string | null,
+  OTBillRateMultiplier?: number | string | null,
+  OTPayRate?: number | string | null,
+  OTPayRateMultiplier?: number | string | null,
+  PayRate?: number | string | null,
+  PayRateType?: number | string | null,
+  PlacementStatus?: number | string | null,
+  PotentialValue?: number | string | null,
+  Probability?: number | string | null,
+  Salary?: number | string | null,
+  Shift?: number | string | null,
+  StartDate?: string | number | null,
+  TimeCardDueOnTime?: string | number | null,
+  TimeCardsDueOn?: number | string | null,
+  TotalHours?: number | string | null,
+  AccountId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  AccountManagerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  AdditionalContacts_Billing?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_ExecutiveSponsor?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_HiringManager?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_InternalRecruiter?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_OtherContact?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_Sales_ClientContact?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AvailableDeliveryTypes?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  ClosedOn?: string | number | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  DefaultWorksiteId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  EmploymentSearchContactId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ExpectedValue?: number | string | null,
+  ExternalEmailAddress?: string | number | null,
+  HiringManagerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Id?: string | number | null,
+  InactiveDeliveryTypes?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  IsFeatured?: boolean | number | string | null,
+  IsHidden?: boolean | number | string | null,
+  IsLead?: boolean | number | string | null,
+  IsPublishedToFreeBoards?: boolean | number | string | null,
+  JobCode?: string | number | null,
+  JobNum?: number | string | null,
+  JobTitleId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  JobTypeIds?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  LastActionDate?: string | number | null,
+  LastActivityDate?: string | number | null,
+  LastActivityOrModifiedOn?: string | number | null,
+  LastEngagementDate?: string | number | null,
+  LastReachOutDate?: string | number | null,
+  LeadSourceId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Locations_Business?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Locations_Other?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  LossReasonTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ModifiedOn?: string | number | null,
+  OnPortal?: boolean | number | string | null,
+  OpportunityTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Owners?: {
+    Id?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Title?: string | number | null
+  }[] | null,
+  ParentJobId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PortalCity?: string | number | null,
+  PortalCompanyName?: string | number | null,
+  PortalCompensation?: string | number | null,
+  PortalCompensationMaximum?: number | string | null,
+  PortalCompensationMinimum?: number | string | null,
+  PortalCountryId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PortalDescription?: string | number | null,
+  PortalLastPostedOn?: string | number | null,
+  PortalState?: string | number | null,
+  PortalStreetAddress?: string | number | null,
+  PortalTitle?: string | number | null,
+  PortalUrlSlug?: string | number | null,
+  PortalVisibility?: number | string | null,
+  PortalZip?: string | number | null,
+  PrimaryDocumentAttachmentId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PriorityId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PublishedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PublishedToFreeBoardsOn?: string | number | null,
+  RecruiterId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SalesWorkflowItemStatusId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SecondaryRecruiterId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SourcerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Tags?: Record<string, {
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[]> | null,
+  TimeCardApproverId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  TimeEntryFormat?: number | string | null,
+  TimeToClose?: number | string | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  UserCloseDate?: string | number | null,
+  UserOpenDate?: string | number | null,
+  Websites_Description?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Websites_Other?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  WorkflowTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCandidateHistory
+
+`jobs.listCandidateHistory`
+
+List when the candidates of a job moved from stage to stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.jobs.listCandidateHistory({ jobId: '0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | The Job to get stage change history for. |
+| `contact_id` | `string \| number` | No | An optional contact to filter stage change history on the Job to. |
+| `created_after` | `string \| string` | No | Stage change history records for a stage change that occurred after this date. |
+| `created_before` | `string \| string` | No | Stage change history records for a stage change that occurred before this date. |
+| `include_pass_reasons` | `boolean` | No | Whether to include pass reason details on stage changes that resulted in a pass. |
+| `limit` | `number` | No | Records per page, at most 200. Default: 100. |
+| `modified_after` | `string \| string` | No | Stage change history records that have been modified after this date. |
+| `modified_before` | `string \| string` | No | Stage change history records that have been modified before this date. |
+| `offset` | `number` | No | Number of records to offset the retrieve by. It is highly recommended to set sort_by if setting this. |
+| `recent` | `number` | No | Stage change history records that have been modified in the last recent minutes |
+| `sort_by` | `string[]` | No | Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Action?: string | number | null,
+  Contact?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Date?: string | number | null,
+  Job?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PassReason?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PassReasonNotes?: string | number | null,
+  Stage?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  User?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInList
+
+`jobs.listInList`
+
+List the jobs of a static list. Get its id from lists.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.jobs.listInList({ listId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | ID of the static list. |
+| `limit` | `number` | No | Records per page, at most 200. Default: 100. |
+| `offset` | `number` | No | Number of records to offset the retrieve by. It is highly recommended to set sort_by if setting this. |
+| `sort_by` | `string[]` | No | Comma separated sort options. Each option is an attribute with an optional direction (e.g., "Name asc"). Default direction of ascending if not provided. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  ActualValue?: number | string | null,
+  Approvals?: number | string | null,
+  ApprovalsDueOn?: number | string | null,
+  ApprovalsDueOnTime?: string | number | null,
+  BillRate?: number | string | null,
+  Bonus?: number | string | null,
+  BurdenRate?: number | string | null,
+  BurdenRatePercentage?: number | string | null,
+  Cadence?: number | string | null,
+  Commission?: number | string | null,
+  Compensation?: number | string | null,
+  CompensationDetails?: string | number | null,
+  CustomFields?: Record<string, JsonValue> | null,
+  Description?: string | number | null,
+  Discount?: number | string | null,
+  Duration?: number | string | null,
+  EstimatedCloseDate?: string | number | null,
+  EstimatedEndDate?: string | number | null,
+  ExternalPrimaryKey?: string | number | null,
+  Fee?: number | string | null,
+  FeePercent?: number | string | null,
+  HourlyRate?: number | string | null,
+  IsOnHold?: boolean | number | string | null,
+  JobSchedule?: string | number | null,
+  Margin?: number | string | null,
+  Name?: string | number | null,
+  NumberOfOpenings?: number | string | null,
+  NumberOfPlacements?: number | string | null,
+  OTBillRate?: number | string | null,
+  OTBillRateMultiplier?: number | string | null,
+  OTPayRate?: number | string | null,
+  OTPayRateMultiplier?: number | string | null,
+  PayRate?: number | string | null,
+  PayRateType?: number | string | null,
+  PlacementStatus?: number | string | null,
+  PotentialValue?: number | string | null,
+  Probability?: number | string | null,
+  Salary?: number | string | null,
+  Shift?: number | string | null,
+  StartDate?: string | number | null,
+  TimeCardDueOnTime?: string | number | null,
+  TimeCardsDueOn?: number | string | null,
+  TotalHours?: number | string | null,
+  AccountId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  AccountManagerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  AdditionalContacts_Billing?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_ExecutiveSponsor?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_HiringManager?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_InternalRecruiter?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_OtherContact?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_Sales_ClientContact?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AvailableDeliveryTypes?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  ClosedOn?: string | number | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  DefaultWorksiteId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  EmploymentSearchContactId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ExpectedValue?: number | string | null,
+  ExternalEmailAddress?: string | number | null,
+  HiringManagerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Id?: string | number | null,
+  InactiveDeliveryTypes?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  IsFeatured?: boolean | number | string | null,
+  IsHidden?: boolean | number | string | null,
+  IsLead?: boolean | number | string | null,
+  IsPublishedToFreeBoards?: boolean | number | string | null,
+  JobCode?: string | number | null,
+  JobNum?: number | string | null,
+  JobTitleId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  JobTypeIds?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  LastActionDate?: string | number | null,
+  LastActivityDate?: string | number | null,
+  LastActivityOrModifiedOn?: string | number | null,
+  LastEngagementDate?: string | number | null,
+  LastReachOutDate?: string | number | null,
+  LeadSourceId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Locations_Business?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Locations_Other?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  LossReasonTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ModifiedOn?: string | number | null,
+  OnPortal?: boolean | number | string | null,
+  OpportunityTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Owners?: {
+    Id?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Title?: string | number | null
+  }[] | null,
+  ParentJobId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PortalCity?: string | number | null,
+  PortalCompanyName?: string | number | null,
+  PortalCompensation?: string | number | null,
+  PortalCompensationMaximum?: number | string | null,
+  PortalCompensationMinimum?: number | string | null,
+  PortalCountryId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PortalDescription?: string | number | null,
+  PortalLastPostedOn?: string | number | null,
+  PortalState?: string | number | null,
+  PortalStreetAddress?: string | number | null,
+  PortalTitle?: string | number | null,
+  PortalUrlSlug?: string | number | null,
+  PortalVisibility?: number | string | null,
+  PortalZip?: string | number | null,
+  PrimaryDocumentAttachmentId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PriorityId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PublishedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PublishedToFreeBoardsOn?: string | number | null,
+  RecruiterId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SalesWorkflowItemStatusId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SecondaryRecruiterId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SourcerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Tags?: Record<string, {
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[]> | null,
+  TimeCardApproverId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  TimeEntryFormat?: number | string | null,
+  TimeToClose?: number | string | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  UserCloseDate?: string | number | null,
+  UserOpenDate?: string | number | null,
+  Websites_Description?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Websites_Other?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  WorkflowTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStageHistory
+
+`jobs.listStageHistory`
+
+List when jobs moved from stage to stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.jobs.listStageHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_after` | `string \| string` | No | Stage change history records for a stage change that occurred after this date. |
+| `created_before` | `string \| string` | No | Stage change history records for a stage change that occurred before this date. |
+| `include_loss_reasons` | `boolean` | No | Whether to include loss reason details on stage changes that resulted in a loss. |
+| `job_id` | `string \| number` | No | The Job to get stage change history for. |
+| `limit` | `number` | No | Records per page, at most 200. Default: 100. |
+| `modified_after` | `string \| string` | No | Stage change history records that have been modified after this date. |
+| `modified_before` | `string \| string` | No | Stage change history records that have been modified before this date. |
+| `offset` | `number` | No | Number of records to offset the retrieve by. It is highly recommended to set sort_by if setting this. |
+| `recent` | `number` | No | Stage change history records that have been modified in the last recent minutes |
+| `sort_by` | `string[]` | No | Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Action?: string | number | null,
+  Date?: string | number | null,
+  Job?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  LossReason?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  LossReasonNotes?: string | number | null,
+  Stage?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  User?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveCandidate
+
+`jobs.moveCandidate`
+
+Move a contact to another stage of a job. Give statusId or statusName, from workflowStatuses.list. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The rules of a stage are not checked here. The account's automations may message people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crelate.api.jobs.moveCandidate({ contactId: '62bae789-24c8-4407-3f13-deab8172db08', jobId: '0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301', statusName: 'New' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The Id of the Contact. |
+| `jobId` | `string \| number` | Yes | The Id of the Job. |
+| `comment` | `string` | No | An optional comment for the stage change to include in the activity stream. This comment is ignored if the destination stage does not prompt for notes or does not create an activity. |
+| `statusId` | `string \| number` | No | The Id of the status. |
+| `statusName` | `string` | No | The name of the status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCandidate
+
+`jobs.removeCandidate`
+
+Take a contact out of the pipeline of a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crelate.api.jobs.removeCandidate({ contactId: '62bae789-24c8-4407-3f13-deab8172db08', jobId: '0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | Id of the Contact. |
+| `jobId` | `string \| number` | Yes | Id of the Job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removePosting
+
+`jobs.removePosting`
+
+Take a job off the public job portal and the free job boards it is on. The job itself stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crelate.api.jobs.removePosting({ jobId: '0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | The Id of the Job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceTags
+
+`jobs.replaceTags`
+
+Set all tags of a job. Every tag you leave out is removed, those in other categories too. Read the job with fields Tags first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crelate.api.jobs.replaceTags({
+	id: '62bae789-24c8-4407-3f13-deab8172db08',
+	Tags: {
+		'00000000-0000-0000-0000-000000000000': [{ Id: '2af526dd-8169-4557-a355-965cdd2dda08' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the record to update. |
+| `Tags` | `object` | Yes | Tags for the Job. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+Record<string, {
+  Id: string | number,
+  Title?: string | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`jobs.search`
+
+Search jobs by any text.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.jobs.search({ query: 'Ana Ruiz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page, at most 200. Default: 100. |
+| `query` | `string` | Yes | The keyword query to search against Jobs with. |
+| `skip` | `number` | No | The number of results to skip before returning, for paging with limit. Defaults to 0, maximum 9,800. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  EntityName?: string | number | null,
+  EntityStatus?: number | string | null,
+  Id?: string | number | null,
+  Title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPostings
+
+`jobs.searchPostings`
+
+Search the jobs on the job portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.jobs.searchPostings({ query: 'Ana Ruiz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `limit` | `number` | No | Records per page, at most 200. Default: 100. |
+| `offset` | `number` | No | Number of matching Job postings to skip. Offset plus limit cannot exceed 10,000. |
+| `query` | `string` | Yes | Search terms, matched against the posting's title, description, company name, compensation, city, state, zip, and country (PortalTitle, PortalDescription, PortalCompanyName, PortalCompensation, PortalCity, PortalState, PortalZip, and PortalCountryId). The Job's Name and JobNum are not searched. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  ActualValue?: number | string | null,
+  Approvals?: number | string | null,
+  ApprovalsDueOn?: number | string | null,
+  ApprovalsDueOnTime?: string | number | null,
+  BillRate?: number | string | null,
+  Bonus?: number | string | null,
+  BurdenRate?: number | string | null,
+  BurdenRatePercentage?: number | string | null,
+  Cadence?: number | string | null,
+  Commission?: number | string | null,
+  Compensation?: number | string | null,
+  CompensationDetails?: string | number | null,
+  CustomFields?: Record<string, JsonValue> | null,
+  Description?: string | number | null,
+  Discount?: number | string | null,
+  Duration?: number | string | null,
+  EstimatedCloseDate?: string | number | null,
+  EstimatedEndDate?: string | number | null,
+  ExternalPrimaryKey?: string | number | null,
+  Fee?: number | string | null,
+  FeePercent?: number | string | null,
+  HourlyRate?: number | string | null,
+  IsOnHold?: boolean | number | string | null,
+  JobSchedule?: string | number | null,
+  Margin?: number | string | null,
+  Name?: string | number | null,
+  NumberOfOpenings?: number | string | null,
+  NumberOfPlacements?: number | string | null,
+  OTBillRate?: number | string | null,
+  OTBillRateMultiplier?: number | string | null,
+  OTPayRate?: number | string | null,
+  OTPayRateMultiplier?: number | string | null,
+  PayRate?: number | string | null,
+  PayRateType?: number | string | null,
+  PlacementStatus?: number | string | null,
+  PotentialValue?: number | string | null,
+  Probability?: number | string | null,
+  Salary?: number | string | null,
+  Shift?: number | string | null,
+  StartDate?: string | number | null,
+  TimeCardDueOnTime?: string | number | null,
+  TimeCardsDueOn?: number | string | null,
+  TotalHours?: number | string | null,
+  AccountId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  AccountManagerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  AdditionalContacts_Billing?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_ExecutiveSponsor?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_HiringManager?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_InternalRecruiter?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_OtherContact?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AdditionalContacts_Sales_ClientContact?: {
+    IsPrimary?: boolean | number | string | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName?: string | number | null,
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  AvailableDeliveryTypes?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  ClosedOn?: string | number | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  DefaultWorksiteId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  EmploymentSearchContactId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ExpectedValue?: number | string | null,
+  ExternalEmailAddress?: string | number | null,
+  HiringManagerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Id?: string | number | null,
+  InactiveDeliveryTypes?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  IsFeatured?: boolean | number | string | null,
+  IsHidden?: boolean | number | string | null,
+  IsLead?: boolean | number | string | null,
+  IsPublishedToFreeBoards?: boolean | number | string | null,
+  JobCode?: string | number | null,
+  JobNum?: number | string | null,
+  JobTitleId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  JobTypeIds?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  LastActionDate?: string | number | null,
+  LastActivityDate?: string | number | null,
+  LastActivityOrModifiedOn?: string | number | null,
+  LastEngagementDate?: string | number | null,
+  LastReachOutDate?: string | number | null,
+  LeadSourceId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Locations_Business?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Locations_Other?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  LossReasonTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ModifiedOn?: string | number | null,
+  OnPortal?: boolean | number | string | null,
+  OpportunityTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Owners?: {
+    Id?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Title?: string | number | null
+  }[] | null,
+  ParentJobId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PortalCity?: string | number | null,
+  PortalCompanyName?: string | number | null,
+  PortalCompensation?: string | number | null,
+  PortalCompensationMaximum?: number | string | null,
+  PortalCompensationMinimum?: number | string | null,
+  PortalCountryId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PortalDescription?: string | number | null,
+  PortalLastPostedOn?: string | number | null,
+  PortalState?: string | number | null,
+  PortalStreetAddress?: string | number | null,
+  PortalTitle?: string | number | null,
+  PortalUrlSlug?: string | number | null,
+  PortalVisibility?: number | string | null,
+  PortalZip?: string | number | null,
+  PrimaryDocumentAttachmentId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PriorityId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PublishedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PublishedToFreeBoardsOn?: string | number | null,
+  RecruiterId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SalesWorkflowItemStatusId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SecondaryRecruiterId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SourcerId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Tags?: Record<string, {
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[]> | null,
+  TimeCardApproverId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  TimeEntryFormat?: number | string | null,
+  TimeToClose?: number | string | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  UserCloseDate?: string | number | null,
+  UserOpenDate?: string | number | null,
+  Websites_Description?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Websites_Other?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  WorkflowTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Change a job. Only what you send changes. For tags use jobs.replaceTags. The account's automations may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.crelate.api.jobs.update({ id: '62bae789-24c8-4407-3f13-deab8172db08', NumberOfOpenings: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the record to update. |
+| `ActualValue` | `number \| null` | No | This records the actual value of the Job after it is closed (either won or lost) |
+| `Approvals` | `number \| null` | No | The approvals option for Temp Hire Job. |
+| `ApprovalsDueOn` | `number \| null` | No | The enumerated option for what day time approval is due relative to the Time Submission Period end for the Job. |
+| `ApprovalsDueOnTime` | `string \| string \| null` | No | The time of day when approval of time is due relative to the Time Submission Period end for the Job. |
+| `BillRate` | `number \| null` | No | The actual or expected bill rate for this Job |
+| `Bonus` | `number \| null` | No | The actual or expected yearly bonus of the position |
+| `BurdenRate` | `number \| null` | No | A monetary amount used to calculate the total cost of hiring and maintaining an employee beyond their direct compensation in wages |
+| `BurdenRatePercentage` | `number \| null` | No | The percentage used to calculate the total cost of hiring and maintaining an employee beyond their direct compensation in wages |
+| `Cadence` | `number \| null` | No | The time submission cadence of the Job. |
+| `Commission` | `number \| null` | No | The commision charged for this Job |
+| `Compensation` | `number \| null` | No | Compensation or Job salary (Dollar amount) |
+| `CompensationDetails` | `string \| null` | No | Additional compensation (benefits, bonuses, etc.) |
+| `CustomFields` | `Record<string, JsonValue> \| null` | No | A property bag for custom fields, keyed by logical name. |
+| `Description` | `string \| null` | No | A full description of the Job (This can include formatted text) |
+| `Discount` | `number \| null` | No | Discount applied to the fee for this Job |
+| `Duration` | `number \| null` | No | Estimated duration for the assignments to this job |
+| `EstimatedCloseDate` | `string \| string \| null` | No | The date that the Job is estimated to close by |
+| `EstimatedEndDate` | `string \| string \| null` | No | Indicates when the Job is estimated to end if the Job is not permanent |
+| `ExternalPrimaryKey` | `string \| null` | No | The external Id of a record. Not guaranteed to be globally unique. |
+| `Fee` | `number \| null` | No | The fee charged for this Job |
+| `FeePercent` | `number \| null` | No | The fee charged for this Job (as a percentage of salary) |
+| `HourlyRate` | `number \| null` | No | The actual or expected hourly rate of this position |
+| `IsOnHold` | `boolean \| null` | No | Whether the Job has been put on hold |
+| `JobSchedule` | `string \| null` | No | A description of the work schedule for the Job. |
+| `Margin` | `number \| null` | No | The actual or expected margin for this Job |
+| `Name` | `string \| null` | No | Job Name |
+| `NumberOfOpenings` | `number \| null` | No | Number of openings available for this position |
+| `NumberOfPlacements` | `number \| null` | No | The number of assignments made on this Job. |
+| `OTBillRate` | `number \| null` | No | Overtime bill rate |
+| `OTBillRateMultiplier` | `number \| null` | No | Overtime bill rate multiplier. Can be used to calculate overtime bill rate |
+| `OTPayRate` | `number \| null` | No | Overtime pay rate, may be calculated based on overtime rate multiplier or a flat rate |
+| `OTPayRateMultiplier` | `number \| null` | No | Used to calculate overtime pay |
+| `PayRate` | `number \| null` | No | Pay rate for this Job can be hourly or salary depending on the PayRateType. |
+| `PayRateType` | `number \| null` | No | Determines if PayRate is hourly or salary. |
+| `PlacementStatus` | `number \| null` | No | The overall placement status of the placements/assignments on this Job. Describes the relationship between Number of Assignments and No. of Openings. |
+| `PotentialValue` | `number \| null` | No | The total potential value of the Job. This is the amount you expect to gain if this Job is "won". |
+| `Probability` | `number \| null` | No | The estimated probability that the Job will result in a "win" (percentage, 0 to 100) |
+| `Salary` | `number \| null` | No | The actual or expected salary of the position |
+| `Shift` | `number \| null` | No | General description of the work schedule |
+| `StartDate` | `string \| string \| null` | No | Work or employment start date |
+| `TimeCardDueOnTime` | `string \| string \| null` | No | The time of day when timecards are due for the Job. |
+| `TimeCardsDueOn` | `number \| null` | No | The enumerated option for what day timecards are due relative to the Time Submission Period end for the Job. |
+| `TotalHours` | `number \| null` | No | The expected total number of hours for this position |
+| `AccountId` | `object \| null` | No | The company associated with this Job |
+| `AccountManagerId` | `object \| null` | No | Account manager for the job |
+| `AdditionalContacts_Billing` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `AdditionalContacts_ExecutiveSponsor` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `AdditionalContacts_HiringManager` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `AdditionalContacts_InternalRecruiter` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `AdditionalContacts_OtherContact` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `AdditionalContacts_Sales_ClientContact` | `object \| null` | No | Contacts related to this Job (Hiring manager, executive sponsor, etc.) |
+| `HiringManagerId` | `object \| null` | No | Hiring manager for the Job. The person responsible for communicating with the agency. |
+| `JobTitleId` | `object \| null` | No | The job title or short description for this Job. |
+| `JobTypeIds` | `object[] \| null` | No | The type of job (Full time, Part time, Hourly, etc.) |
+| `LeadSourceId` | `object \| null` | No | The standardized Lead Source of the Job. |
+| `Locations_Business` | `object \| null` | No | The location where this Job is available |
+| `Locations_Other` | `object \| null` | No | The location where this Job is available |
+| `Owners` | `object[] \| null` | No | The people who own the record, one as the primary owner. This decides who owns the record. |
+| `ParentJobId` | `object \| null` | No | The linked parent Job of the Job. |
+| `PriorityId` | `object \| null` | No | The priority of the Job (e.g., Cold, Medium, Hot) |
+| `RecruiterId` | `object \| null` | No | The id of the primary recruiter for this job |
+| `SecondaryRecruiterId` | `object \| null` | No | An additional Recruiter working on this Job alongside the primary Recruiter. |
+| `SourcerId` | `object \| null` | No | Sourcer for the job |
+| `TimeCardApproverId` | `object \| null` | No | The time keeping approver for this job. |
+| `Websites_Description` | `object \| null` | No | Website addresses or URLs associated with this Job |
+| `Websites_Other` | `object \| null` | No | Website addresses or URLs associated with this Job |
+
+<AccordionGroup>
+<Accordion title="AccountId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AccountManagerId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_Billing full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Id?: string | number | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_ExecutiveSponsor full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Id?: string | number | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_HiringManager full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Id?: string | number | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_InternalRecruiter full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Id?: string | number | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_OtherContact full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Id?: string | number | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AdditionalContacts_Sales_ClientContact full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Id?: string | number | null,
+  Value?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="HiringManagerId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="JobTitleId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="JobTypeIds full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="LeadSourceId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Locations_Business full type">
+
+```text
+{
+  City?: string | null,
+  IsPrimary?: boolean | null,
+  Line1?: string | null,
+  Line2?: string | null,
+  Location?: {
+    Lat: number,
+    Lon: number
+  } | null,
+  State?: string | null,
+  ZipCode?: string | null,
+  CountryId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  Id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Locations_Other full type">
+
+```text
+{
+  City?: string | null,
+  IsPrimary?: boolean | null,
+  Line1?: string | null,
+  Line2?: string | null,
+  Location?: {
+    Lat: number,
+    Lon: number
+  } | null,
+  State?: string | null,
+  ZipCode?: string | null,
+  CountryId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  Id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Owners full type">
+
+```text
+{
+  Id: string | number,
+  IsPrimary: boolean,
+  Title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ParentJobId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PriorityId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RecruiterId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SecondaryRecruiterId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SourcerId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="TimeCardApproverId full type">
+
+```text
+{
+  EntityName: string,
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Websites_Description full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Value?: string | null,
+  Id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Websites_Other full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  Value?: string | null,
+  Id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`jobs.updateMany`
+
+Change up to 50 jobs, each by its Id. All are changed or none. The account's automations may message people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crelate.api.jobs.updateMany({
+	entities: [{ Id: '62bae789-24c8-4407-3f13-deab8172db08', Name: 'Store manager' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[]` | Yes | The records to update. Up to 50 may be provided. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  ActualValue?: number | null,
+  Approvals?: number | null,
+  ApprovalsDueOn?: number | null,
+  ApprovalsDueOnTime?: string | string | null,
+  BillRate?: number | null,
+  Bonus?: number | null,
+  BurdenRate?: number | null,
+  BurdenRatePercentage?: number | null,
+  Cadence?: number | null,
+  Commission?: number | null,
+  Compensation?: number | null,
+  CompensationDetails?: string | null,
+  CustomFields?: Record<string, JsonValue> | null,
+  Description?: string | null,
+  Discount?: number | null,
+  Duration?: number | null,
+  EstimatedCloseDate?: string | string | null,
+  EstimatedEndDate?: string | string | null,
+  ExternalPrimaryKey?: string | null,
+  Fee?: number | null,
+  FeePercent?: number | null,
+  HourlyRate?: number | null,
+  IsOnHold?: boolean | null,
+  JobSchedule?: string | null,
+  Margin?: number | null,
+  Name?: string | null,
+  NumberOfOpenings?: number | null,
+  NumberOfPlacements?: number | null,
+  OTBillRate?: number | null,
+  OTBillRateMultiplier?: number | null,
+  OTPayRate?: number | null,
+  OTPayRateMultiplier?: number | null,
+  PayRate?: number | null,
+  PayRateType?: number | null,
+  PlacementStatus?: number | null,
+  PotentialValue?: number | null,
+  Probability?: number | null,
+  Salary?: number | null,
+  Shift?: number | null,
+  StartDate?: string | string | null,
+  TimeCardDueOnTime?: string | string | null,
+  TimeCardsDueOn?: number | null,
+  TotalHours?: number | null,
+  AccountId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  AccountManagerId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  AdditionalContacts_Billing?: {
+    IsPrimary?: boolean | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  AdditionalContacts_ExecutiveSponsor?: {
+    IsPrimary?: boolean | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  AdditionalContacts_HiringManager?: {
+    IsPrimary?: boolean | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  AdditionalContacts_InternalRecruiter?: {
+    IsPrimary?: boolean | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  AdditionalContacts_OtherContact?: {
+    IsPrimary?: boolean | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  AdditionalContacts_Sales_ClientContact?: {
+    IsPrimary?: boolean | null,
+    Id?: string | number | null,
+    Value?: {
+      EntityName: string,
+      Id: string | number,
+      Title?: string | null
+    } | null
+  } | null,
+  HiringManagerId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  Id: string | number | null,
+  JobTitleId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  JobTypeIds?: {
+    Id: string | number,
+    Title?: string | null
+  }[] | null,
+  LeadSourceId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  Locations_Business?: {
+    City?: string | null,
+    IsPrimary?: boolean | null,
+    Line1?: string | null,
+    Line2?: string | null,
+    Location?: {
+      Lat: number,
+      Lon: number
+    } | null,
+    State?: string | null,
+    ZipCode?: string | null,
+    CountryId?: {
+      Id: string | number,
+      Title?: string | null
+    } | null,
+    Id?: string | number | null
+  } | null,
+  Locations_Other?: {
+    City?: string | null,
+    IsPrimary?: boolean | null,
+    Line1?: string | null,
+    Line2?: string | null,
+    Location?: {
+      Lat: number,
+      Lon: number
+    } | null,
+    State?: string | null,
+    ZipCode?: string | null,
+    CountryId?: {
+      Id: string | number,
+      Title?: string | null
+    } | null,
+    Id?: string | number | null
+  } | null,
+  Owners?: {
+    Id: string | number,
+    IsPrimary: boolean,
+    Title?: string | null
+  }[] | null,
+  ParentJobId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  PriorityId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  RecruiterId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  SecondaryRecruiterId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  SourcerId?: {
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  TimeCardApproverId?: {
+    EntityName: string,
+    Id: string | number,
+    Title?: string | null
+  } | null,
+  Websites_Description?: {
+    IsPrimary?: boolean | null,
+    Value?: string | null,
+    Id?: string | number | null
+  } | null,
+  Websites_Other?: {
+    IsPrimary?: boolean | null,
+    Value?: string | null,
+    Id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePosting
+
+`jobs.updatePosting`
+
+Change what the public job portal shows for a job. PortalVisibility decides whether the job is public.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crelate.api.jobs.updatePosting({ jobId: '0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301', PortalTitle: 'Store manager' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | The Id of the Job. |
+| `PortalAccountId` | `object \| null` | No | The portal company associated with this Job. |
+| `PortalCity` | `string \| null` | No | — |
+| `PortalCompensation` | `string \| null` | No | — |
+| `PortalCountryId` | `object \| null` | No | A lookup to a related entity of a single entity type. |
+| `PortalDescription` | `string \| null` | No | — |
+| `PortalState` | `string \| null` | No | — |
+| `PortalTitle` | `string \| null` | No | — |
+| `PortalUrlSlug` | `string \| null` | No | — |
+| `PortalVisibility` | `number \| null` | No | Determines the visibility of the Job on the Portal. Possible values are - 0 = Shown, 1 = Featured, 2 = Hidden |
+| `PortalZip` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PortalAccountId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PortalCountryId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,311 @@
+---
+title: "RepairDesk API: Devices"
+sidebarTitle: "Devices"
+description: "RepairDesk API reference for Devices: 6 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBrand
+
+`devices.createBrand`
+
+Add a brand.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.devices.createBrand({ name: 'Samsung' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Manufacturer/brand name |
+| `category_id` | `string \| number` | No | Optional. Existing repair category ID. When set, maps this brand to the given repair category so it appears under that category tree. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createModel
+
+`devices.createModel`
+
+Add a device model to a brand.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.devices.createModel({ manufacturerId: 2001, name: 'Galaxy S21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manufacturerId` | `string \| number` | Yes | Manufacturer ID under which the device will be created |
+| `name` | `string` | Yes | Device/model name |
+| `category_id` | `string \| number` | No | Optional. Existing repair category ID. When set, maps this device under the manufacturer within that repair category tree. The manufacturer must already be linked to this category. Use GET /repaircategories to obtain valid category IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  manufacturer_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`devices.list`
+
+List device models by brand and type.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.devices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand` | `string` | No | Brand/Manufacturer Name of the device |
+| `device_name` | `string` | No | Name of the device |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusCode?: number | string | null,
+  message?: string | number | null,
+  data?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    manufacturer_id?: string | number | null,
+    company?: string | number | null,
+    sort?: string | number | null,
+    image?: string | number | null,
+    colors?: (string | number)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCategories
+
+`devices.listCategories`
+
+List repair categories with their brands and models.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.devices.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  image?: string | number | null,
+  manufacturers?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    image?: string | number | null,
+    devices?: {
+      id?: JsonValue | null,
+      name?: JsonValue | null,
+      on_site_price?: JsonValue | null,
+      pickup_price?: JsonValue | null,
+      colors?: JsonValue | null,
+      image?: JsonValue | null,
+      problems?: JsonValue | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNetworks
+
+`devices.listNetworks`
+
+List mobile networks.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.devices.listNetworks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParts
+
+`devices.listParts`
+
+List the parts for a device.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.devices.listParts({ device_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | — |
+| `keyword` | `string` | No | Partial match on the part name. |
+| `service_id` | `(string \| number)[]` | No | Repair service IDs whose bundled parts to return: service_id[]=1&service_id[]=2. |
+| `customer_group_id` | `string \| number` | No | Customer group ID, for its prices. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  parts?: {
+    id?: string | number | null,
+    item_no?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null,
+    supplier_id?: string | number | null,
+    supplier_name?: string | number | null,
+    in_stock?: number | string | null,
+    retail_price?: string | number | null,
+    sale_price?: string | number | null,
+    is_serialized?: boolean | number | string | null,
+    warranty?: string | number | null,
+    warranty_timeframe?: number | string | null,
+    device_location?: string | number | null
+  }[] | null,
+  service_bundles?: {
+    service_id?: string | number | null,
+    part_ids?: (string | number)[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

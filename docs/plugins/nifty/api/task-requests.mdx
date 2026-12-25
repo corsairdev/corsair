@@ -1,0 +1,2683 @@
+---
+title: "Nifty API: Task Requests"
+sidebarTitle: "Task Requests"
+description: "Nifty API reference for Task Requests: 15 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## ask
+
+`taskRequests.ask`
+
+Ask teammates, or one outside contact by email, to approve, answer, send files or acknowledge. Nifty notifies teammates. A contact gets an email and answers in the client portal. Give parentTaskId or projectId, and askeeMemberIds or askeeContact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.taskRequests.ask({
+	kind: 'approve',
+	ask: 'Approve the launch copy',
+	parentTaskId: 'KfS0ha8P',
+	askeeMemberIds: ['P3hYIKqK'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentTaskId` | `string \| number` | No | Ask on this task: the request becomes its subtask. |
+| `projectId` | `string \| number` | No | Ask without a parent task, in this project. |
+| `subjectTaskId` | `string \| number` | No | A subtask the request is about; the people asked must be able to read it. |
+| `kind` | `approve \| answer \| provide \| acknowledge` | Yes | approve (a verdict), answer (typed fields), provide (files) or acknowledge (one tap). |
+| `ask` | `string` | Yes | The ask: it becomes the request subtask's name. 1 to 200 characters. |
+| `detail` | `string` | No | Markdown context for the person asked, at most 4096 UTF-8 bytes. |
+| `requestedSchema` | `object` | No | The answer shape. Omit for the kind default; provide needs a file field. |
+| `subject` | `object` | No | What the request is about: a file, doc, hand-off or task, optionally at a version. |
+| `onApproveStatusId` | `string \| number` | No | Approve only: move the parent task to this status when approved. |
+| `dueAt` | `string` | No | — |
+| `askeeMemberIds` | `(string \| number)[]` | No | Members to ask, 1 to 10; the first answer wins. |
+| `askeeContact` | `object` | No | Ask one external contact by email instead of teammates; they answer in the client portal. |
+| `includeDescription` | `boolean` | No | With askeeContact only: true shows the subject task's description to the contact and the task's other clients, false hides it; omitted leaves it as it is. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key: string,
+      label: string,
+      description?: string,
+      required?: boolean,
+      type: text | textarea | number | date
+    } | {
+      key: string,
+      label: string,
+      description?: string,
+      required?: boolean,
+      type: file,
+      slots: {
+        key: JsonValue,
+        label: JsonValue,
+        maxFiles: JsonValue,
+        accept: JsonValue
+      }[]
+    } | {
+      key: string,
+      label: string,
+      description?: string,
+      required?: boolean,
+      type: verdict
+    } | {
+      key: string,
+      label: string,
+      description?: string,
+      required?: boolean,
+      type: acknowledge
+    }
+  )[],
+  amount?: {
+    value: number,
+    currency: string
+  },
+  card?: {
+    category?: scope | access | othersWork,
+    facts?: string[],
+    whatWillHappen?: string[],
+    whyNow?: string,
+    preview?: {
+      label?: string,
+      text: string,
+      byline?: string
+    },
+    resource?: {
+      path: string,
+      items?: string[]
+    },
+    diff?: {
+      label?: string,
+      lines: {
+        before?: string,
+        after?: string
+      }[],
+      limit?: number
+    },
+    changes?: {
+      title: string,
+      reason?: string,
+      source?: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type: file | doc | handoff | task | hostedRunStep,
+  id: string | number,
+  version?: string
+}
+```
+</Accordion>
+
+<Accordion title="askeeContact full type">
+
+```text
+{
+  email: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `parentTaskId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `effectiveStatus` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+| `requestedSchema` | `object \| null` | No | — |
+| `risk` | `string \| number \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `signOff` | `object \| null` | No | — |
+| `cleared` | `object \| null` | No | — |
+| `onApproveStatusId` | `string \| number \| null` | No | — |
+| `dueAt` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `round` | `number \| string \| null` | No | — |
+| `requesterMemberId` | `string \| number \| null` | No | — |
+| `createdChannel` | `string \| number \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `currentRound` | `object \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null
+    } | {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null,
+      slots?: {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        maxFiles?: JsonValue | null,
+        accept?: JsonValue | null
+      }[] | null
+    }
+  )[] | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | number | null
+  } | null,
+  card?: {
+    category?: string | number | null,
+    facts?: (string | number)[] | null,
+    whatWillHappen?: (string | number)[] | null,
+    whyNow?: string | number | null,
+    preview?: {
+      label?: string | number | null,
+      text?: string | number | null,
+      byline?: string | number | null
+    } | null,
+    resource?: {
+      path?: string | number | null,
+      items?: (string | number)[] | null
+    } | null,
+    diff?: {
+      label?: string | number | null,
+      lines?: {
+        before?: string | number | null,
+        after?: string | number | null
+      }[] | null,
+      limit?: number | string | null
+    } | null,
+    changes?: {
+      title?: string | number | null,
+      reason?: string | number | null,
+      source?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOff full type">
+
+```text
+{
+  statusId?: string | number | null,
+  returnStatusId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleared full type">
+
+```text
+{
+  at?: string | number | null,
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  contactId?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  state?: string | number | null,
+  sentAt?: string | number | null,
+  deliveredAt?: string | number | null,
+  firstSeenAt?: string | number | null,
+  lastSeenAt?: string | number | null,
+  seenCount?: number | string | null,
+  answeredAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currentRound full type">
+
+```text
+{
+  round?: number | string | null,
+  name?: string | number | null,
+  response?: Record<string, JsonValue> | null,
+  respondedByMemberId?: string | number | null,
+  respondedByContactId?: string | number | null,
+  respondedAt?: string | number | null,
+  respondedChannel?: string | number | null,
+  approvedSubjectVersion?: string | number | null,
+  sideEffectStatus?: string | number | null,
+  sideEffectError?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## askAgain
+
+`taskRequests.askAgain`
+
+Ask the person who approved a sign-off again, after it was cleared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.taskRequests.askAgain({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Request. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `parentTaskId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `effectiveStatus` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+| `requestedSchema` | `object \| null` | No | — |
+| `risk` | `string \| number \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `signOff` | `object \| null` | No | — |
+| `cleared` | `object \| null` | No | — |
+| `onApproveStatusId` | `string \| number \| null` | No | — |
+| `dueAt` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `round` | `number \| string \| null` | No | — |
+| `requesterMemberId` | `string \| number \| null` | No | — |
+| `createdChannel` | `string \| number \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `currentRound` | `object \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null
+    } | {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null,
+      slots?: {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        maxFiles?: JsonValue | null,
+        accept?: JsonValue | null
+      }[] | null
+    }
+  )[] | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | number | null
+  } | null,
+  card?: {
+    category?: string | number | null,
+    facts?: (string | number)[] | null,
+    whatWillHappen?: (string | number)[] | null,
+    whyNow?: string | number | null,
+    preview?: {
+      label?: string | number | null,
+      text?: string | number | null,
+      byline?: string | number | null
+    } | null,
+    resource?: {
+      path?: string | number | null,
+      items?: (string | number)[] | null
+    } | null,
+    diff?: {
+      label?: string | number | null,
+      lines?: {
+        before?: string | number | null,
+        after?: string | number | null
+      }[] | null,
+      limit?: number | string | null
+    } | null,
+    changes?: {
+      title?: string | number | null,
+      reason?: string | number | null,
+      source?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOff full type">
+
+```text
+{
+  statusId?: string | number | null,
+  returnStatusId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleared full type">
+
+```text
+{
+  at?: string | number | null,
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  contactId?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  state?: string | number | null,
+  sentAt?: string | number | null,
+  deliveredAt?: string | number | null,
+  firstSeenAt?: string | number | null,
+  lastSeenAt?: string | number | null,
+  seenCount?: number | string | null,
+  answeredAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currentRound full type">
+
+```text
+{
+  round?: number | string | null,
+  name?: string | number | null,
+  response?: Record<string, JsonValue> | null,
+  respondedByMemberId?: string | number | null,
+  respondedByContactId?: string | number | null,
+  respondedAt?: string | number | null,
+  respondedChannel?: string | number | null,
+  approvedSubjectVersion?: string | number | null,
+  sideEffectStatus?: string | number | null,
+  sideEffectError?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## askForInfo
+
+`taskRequests.askForInfo`
+
+Ask the sender of a request for more information. Pass the round you read with taskRequests.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.taskRequests.askForInfo({ id: 'KfS0ha8P', round: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Request. |
+| `round` | `number` | Yes | The round you are acting on (round on the request); a stale round is refused. |
+| `note` | `string` | No | What you need to know, posted to the requester. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `parentTaskId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `effectiveStatus` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+| `requestedSchema` | `object \| null` | No | — |
+| `risk` | `string \| number \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `signOff` | `object \| null` | No | — |
+| `cleared` | `object \| null` | No | — |
+| `onApproveStatusId` | `string \| number \| null` | No | — |
+| `dueAt` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `round` | `number \| string \| null` | No | — |
+| `requesterMemberId` | `string \| number \| null` | No | — |
+| `createdChannel` | `string \| number \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `currentRound` | `object \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null
+    } | {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null,
+      slots?: {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        maxFiles?: JsonValue | null,
+        accept?: JsonValue | null
+      }[] | null
+    }
+  )[] | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | number | null
+  } | null,
+  card?: {
+    category?: string | number | null,
+    facts?: (string | number)[] | null,
+    whatWillHappen?: (string | number)[] | null,
+    whyNow?: string | number | null,
+    preview?: {
+      label?: string | number | null,
+      text?: string | number | null,
+      byline?: string | number | null
+    } | null,
+    resource?: {
+      path?: string | number | null,
+      items?: (string | number)[] | null
+    } | null,
+    diff?: {
+      label?: string | number | null,
+      lines?: {
+        before?: string | number | null,
+        after?: string | number | null
+      }[] | null,
+      limit?: number | string | null
+    } | null,
+    changes?: {
+      title?: string | number | null,
+      reason?: string | number | null,
+      source?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOff full type">
+
+```text
+{
+  statusId?: string | number | null,
+  returnStatusId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleared full type">
+
+```text
+{
+  at?: string | number | null,
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  contactId?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  state?: string | number | null,
+  sentAt?: string | number | null,
+  deliveredAt?: string | number | null,
+  firstSeenAt?: string | number | null,
+  lastSeenAt?: string | number | null,
+  seenCount?: number | string | null,
+  answeredAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currentRound full type">
+
+```text
+{
+  round?: number | string | null,
+  name?: string | number | null,
+  response?: Record<string, JsonValue> | null,
+  respondedByMemberId?: string | number | null,
+  respondedByContactId?: string | number | null,
+  respondedAt?: string | number | null,
+  respondedChannel?: string | number | null,
+  approvedSubjectVersion?: string | number | null,
+  sideEffectStatus?: string | number | null,
+  sideEffectError?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decline
+
+`taskRequests.decline`
+
+Decline a request you were asked, or hand it to someone else. Pass the round you read with taskRequests.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.taskRequests.decline({ id: 'KfS0ha8P', round: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Request. |
+| `round` | `number` | Yes | The round you are acting on (round on the request); a stale round is refused. |
+| `reassignToMemberId` | `string \| number` | No | Hand the request to this member instead. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `parentTaskId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `effectiveStatus` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+| `requestedSchema` | `object \| null` | No | — |
+| `risk` | `string \| number \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `signOff` | `object \| null` | No | — |
+| `cleared` | `object \| null` | No | — |
+| `onApproveStatusId` | `string \| number \| null` | No | — |
+| `dueAt` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `round` | `number \| string \| null` | No | — |
+| `requesterMemberId` | `string \| number \| null` | No | — |
+| `createdChannel` | `string \| number \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `currentRound` | `object \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null
+    } | {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null,
+      slots?: {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        maxFiles?: JsonValue | null,
+        accept?: JsonValue | null
+      }[] | null
+    }
+  )[] | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | number | null
+  } | null,
+  card?: {
+    category?: string | number | null,
+    facts?: (string | number)[] | null,
+    whatWillHappen?: (string | number)[] | null,
+    whyNow?: string | number | null,
+    preview?: {
+      label?: string | number | null,
+      text?: string | number | null,
+      byline?: string | number | null
+    } | null,
+    resource?: {
+      path?: string | number | null,
+      items?: (string | number)[] | null
+    } | null,
+    diff?: {
+      label?: string | number | null,
+      lines?: {
+        before?: string | number | null,
+        after?: string | number | null
+      }[] | null,
+      limit?: number | string | null
+    } | null,
+    changes?: {
+      title?: string | number | null,
+      reason?: string | number | null,
+      source?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOff full type">
+
+```text
+{
+  statusId?: string | number | null,
+  returnStatusId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleared full type">
+
+```text
+{
+  at?: string | number | null,
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  contactId?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  state?: string | number | null,
+  sentAt?: string | number | null,
+  deliveredAt?: string | number | null,
+  firstSeenAt?: string | number | null,
+  lastSeenAt?: string | number | null,
+  seenCount?: number | string | null,
+  answeredAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currentRound full type">
+
+```text
+{
+  round?: number | string | null,
+  name?: string | number | null,
+  response?: Record<string, JsonValue> | null,
+  respondedByMemberId?: string | number | null,
+  respondedByContactId?: string | number | null,
+  respondedAt?: string | number | null,
+  respondedChannel?: string | number | null,
+  approvedSubjectVersion?: string | number | null,
+  sideEffectStatus?: string | number | null,
+  sideEffectError?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discard
+
+`taskRequests.discard`
+
+Discard a request that is held back, before it goes to the contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.taskRequests.discard({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Request. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `parentTaskId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `effectiveStatus` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+| `requestedSchema` | `object \| null` | No | — |
+| `risk` | `string \| number \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `signOff` | `object \| null` | No | — |
+| `cleared` | `object \| null` | No | — |
+| `onApproveStatusId` | `string \| number \| null` | No | — |
+| `dueAt` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `round` | `number \| string \| null` | No | — |
+| `requesterMemberId` | `string \| number \| null` | No | — |
+| `createdChannel` | `string \| number \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `currentRound` | `object \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null
+    } | {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null,
+      slots?: {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        maxFiles?: JsonValue | null,
+        accept?: JsonValue | null
+      }[] | null
+    }
+  )[] | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | number | null
+  } | null,
+  card?: {
+    category?: string | number | null,
+    facts?: (string | number)[] | null,
+    whatWillHappen?: (string | number)[] | null,
+    whyNow?: string | number | null,
+    preview?: {
+      label?: string | number | null,
+      text?: string | number | null,
+      byline?: string | number | null
+    } | null,
+    resource?: {
+      path?: string | number | null,
+      items?: (string | number)[] | null
+    } | null,
+    diff?: {
+      label?: string | number | null,
+      lines?: {
+        before?: string | number | null,
+        after?: string | number | null
+      }[] | null,
+      limit?: number | string | null
+    } | null,
+    changes?: {
+      title?: string | number | null,
+      reason?: string | number | null,
+      source?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOff full type">
+
+```text
+{
+  statusId?: string | number | null,
+  returnStatusId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleared full type">
+
+```text
+{
+  at?: string | number | null,
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  contactId?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  state?: string | number | null,
+  sentAt?: string | number | null,
+  deliveredAt?: string | number | null,
+  firstSeenAt?: string | number | null,
+  lastSeenAt?: string | number | null,
+  seenCount?: number | string | null,
+  answeredAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currentRound full type">
+
+```text
+{
+  round?: number | string | null,
+  name?: string | number | null,
+  response?: Record<string, JsonValue> | null,
+  respondedByMemberId?: string | number | null,
+  respondedByContactId?: string | number | null,
+  respondedAt?: string | number | null,
+  respondedChannel?: string | number | null,
+  approvedSubjectVersion?: string | number | null,
+  sideEffectStatus?: string | number | null,
+  sideEffectError?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edit
+
+`taskRequests.edit`
+
+Change a request you sent. Editing one that was answered asks again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.taskRequests.edit({ id: 'KfS0ha8P', revision: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Request. |
+| `revision` | `number` | Yes | The revision you read; if the requester edited since, the call is refused with 409. |
+| `ask` | `string` | No | The ask: it becomes the request subtask's name. 1 to 200 characters. |
+| `detail` | `string \| null` | No | Markdown context for the person asked, at most 4096 UTF-8 bytes. |
+| `requestedSchema` | `object` | No | — |
+| `dueAt` | `string \| null` | No | — |
+| `subject` | `object \| null` | No | What the request is about: a file, doc, hand-off or task, optionally at a version. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key: string,
+      label: string,
+      description?: string,
+      required?: boolean,
+      type: text | textarea | number | date
+    } | {
+      key: string,
+      label: string,
+      description?: string,
+      required?: boolean,
+      type: file,
+      slots: {
+        key: JsonValue,
+        label: JsonValue,
+        maxFiles: JsonValue,
+        accept: JsonValue
+      }[]
+    } | {
+      key: string,
+      label: string,
+      description?: string,
+      required?: boolean,
+      type: verdict
+    } | {
+      key: string,
+      label: string,
+      description?: string,
+      required?: boolean,
+      type: acknowledge
+    }
+  )[],
+  amount?: {
+    value: number,
+    currency: string
+  },
+  card?: {
+    category?: scope | access | othersWork,
+    facts?: string[],
+    whatWillHappen?: string[],
+    whyNow?: string,
+    preview?: {
+      label?: string,
+      text: string,
+      byline?: string
+    },
+    resource?: {
+      path: string,
+      items?: string[]
+    },
+    diff?: {
+      label?: string,
+      lines: {
+        before?: string,
+        after?: string
+      }[],
+      limit?: number
+    },
+    changes?: {
+      title: string,
+      reason?: string,
+      source?: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type: file | doc | handoff | task | hostedRunStep,
+  id: string | number,
+  version?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `parentTaskId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `effectiveStatus` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+| `requestedSchema` | `object \| null` | No | — |
+| `risk` | `string \| number \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `signOff` | `object \| null` | No | — |
+| `cleared` | `object \| null` | No | — |
+| `onApproveStatusId` | `string \| number \| null` | No | — |
+| `dueAt` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `round` | `number \| string \| null` | No | — |
+| `requesterMemberId` | `string \| number \| null` | No | — |
+| `createdChannel` | `string \| number \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `currentRound` | `object \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null
+    } | {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null,
+      slots?: {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        maxFiles?: JsonValue | null,
+        accept?: JsonValue | null
+      }[] | null
+    }
+  )[] | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | number | null
+  } | null,
+  card?: {
+    category?: string | number | null,
+    facts?: (string | number)[] | null,
+    whatWillHappen?: (string | number)[] | null,
+    whyNow?: string | number | null,
+    preview?: {
+      label?: string | number | null,
+      text?: string | number | null,
+      byline?: string | number | null
+    } | null,
+    resource?: {
+      path?: string | number | null,
+      items?: (string | number)[] | null
+    } | null,
+    diff?: {
+      label?: string | number | null,
+      lines?: {
+        before?: string | number | null,
+        after?: string | number | null
+      }[] | null,
+      limit?: number | string | null
+    } | null,
+    changes?: {
+      title?: string | number | null,
+      reason?: string | number | null,
+      source?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOff full type">
+
+```text
+{
+  statusId?: string | number | null,
+  returnStatusId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleared full type">
+
+```text
+{
+  at?: string | number | null,
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  contactId?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  state?: string | number | null,
+  sentAt?: string | number | null,
+  deliveredAt?: string | number | null,
+  firstSeenAt?: string | number | null,
+  lastSeenAt?: string | number | null,
+  seenCount?: number | string | null,
+  answeredAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currentRound full type">
+
+```text
+{
+  round?: number | string | null,
+  name?: string | number | null,
+  response?: Record<string, JsonValue> | null,
+  respondedByMemberId?: string | number | null,
+  respondedByContactId?: string | number | null,
+  respondedAt?: string | number | null,
+  respondedChannel?: string | number | null,
+  approvedSubjectVersion?: string | number | null,
+  sideEffectStatus?: string | number | null,
+  sideEffectError?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`taskRequests.get`
+
+Get one request.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.taskRequests.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Request. |
+| `expand` | `task[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `parentTaskId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `effectiveStatus` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+| `requestedSchema` | `object \| null` | No | — |
+| `risk` | `string \| number \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `signOff` | `object \| null` | No | — |
+| `cleared` | `object \| null` | No | — |
+| `onApproveStatusId` | `string \| number \| null` | No | — |
+| `dueAt` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `round` | `number \| string \| null` | No | — |
+| `requesterMemberId` | `string \| number \| null` | No | — |
+| `createdChannel` | `string \| number \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `currentRound` | `object \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null
+    } | {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null,
+      slots?: {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        maxFiles?: JsonValue | null,
+        accept?: JsonValue | null
+      }[] | null
+    }
+  )[] | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | number | null
+  } | null,
+  card?: {
+    category?: string | number | null,
+    facts?: (string | number)[] | null,
+    whatWillHappen?: (string | number)[] | null,
+    whyNow?: string | number | null,
+    preview?: {
+      label?: string | number | null,
+      text?: string | number | null,
+      byline?: string | number | null
+    } | null,
+    resource?: {
+      path?: string | number | null,
+      items?: (string | number)[] | null
+    } | null,
+    diff?: {
+      label?: string | number | null,
+      lines?: {
+        before?: string | number | null,
+        after?: string | number | null
+      }[] | null,
+      limit?: number | string | null
+    } | null,
+    changes?: {
+      title?: string | number | null,
+      reason?: string | number | null,
+      source?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOff full type">
+
+```text
+{
+  statusId?: string | number | null,
+  returnStatusId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleared full type">
+
+```text
+{
+  at?: string | number | null,
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  contactId?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  state?: string | number | null,
+  sentAt?: string | number | null,
+  deliveredAt?: string | number | null,
+  firstSeenAt?: string | number | null,
+  lastSeenAt?: string | number | null,
+  seenCount?: number | string | null,
+  answeredAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currentRound full type">
+
+```text
+{
+  round?: number | string | null,
+  name?: string | number | null,
+  response?: Record<string, JsonValue> | null,
+  respondedByMemberId?: string | number | null,
+  respondedByContactId?: string | number | null,
+  respondedAt?: string | number | null,
+  respondedChannel?: string | number | null,
+  approvedSubjectVersion?: string | number | null,
+  sideEffectStatus?: string | number | null,
+  sideEffectError?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taskRequests.list`
+
+List requests for approvals, answers and files.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.taskRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | Restrict the list to one project. Omit to list taskRequests across every project you can access. |
+| `sort` | `createdAt \| -createdAt` | No | Field to sort by. Put - in front for the opposite order. Default: -createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `task[]` | No | Related records to return inline instead of only their ids. |
+| `taskId` | `string \| number` | No | — |
+| `taskIdIn` | `string[]` | No | One or more of these. |
+| `status` | `held \| open \| needsInfo \| answered \| withdrawn` | No | — |
+| `statusIn` | `(held \| open \| needsInfo \| answered \| withdrawn)[]` | No | One or more of these. |
+| `kind` | `approve \| choose \| answer \| provide \| do \| takeOver \| acknowledge` | No | — |
+| `kindIn` | `(approve \| choose \| answer \| provide \| do \| takeOver \| acknowledge)[]` | No | One or more of these. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  taskId?: string | number | null,
+  parentTaskId?: string | number | null,
+  kind?: string | number | null,
+  status?: string | number | null,
+  effectiveStatus?: string | number | null,
+  detail?: string | number | null,
+  requestedSchema?: {
+    fields?: (
+      {
+        key?: string | number | null,
+        label?: string | number | null,
+        description?: string | number | null,
+        required?: boolean | number | string | null,
+        type?: string | number | null
+      } | {
+        key?: string | number | null,
+        label?: string | number | null,
+        description?: string | number | null,
+        required?: boolean | number | string | null,
+        type?: string | number | null,
+        slots?: {
+          key?: JsonValue | null,
+          label?: JsonValue | null,
+          maxFiles?: JsonValue | null,
+          accept?: JsonValue | null
+        }[] | null
+      }
+    )[] | null,
+    amount?: {
+      value?: number | string | null,
+      currency?: string | number | null
+    } | null,
+    card?: {
+      category?: string | number | null,
+      facts?: (string | number)[] | null,
+      whatWillHappen?: (string | number)[] | null,
+      whyNow?: string | number | null,
+      preview?: {
+        label?: string | number | null,
+        text?: string | number | null,
+        byline?: string | number | null
+      } | null,
+      resource?: {
+        path?: string | number | null,
+        items?: (string | number)[] | null
+      } | null,
+      diff?: {
+        label?: string | number | null,
+        lines?: {
+          before?: string | number | null,
+          after?: string | number | null
+        }[] | null,
+        limit?: number | string | null
+      } | null,
+      changes?: {
+        title?: string | number | null,
+        reason?: string | number | null,
+        source?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  risk?: string | number | null,
+  subject?: {
+    type?: string | number | null,
+    id?: string | number | null,
+    version?: string | number | null
+  } | null,
+  signOff?: {
+    statusId?: string | number | null,
+    returnStatusId?: string | number | null
+  } | null,
+  cleared?: {
+    at?: string | number | null,
+    reason?: string | number | null
+  } | null,
+  onApproveStatusId?: string | number | null,
+  dueAt?: string | number | null,
+  revision?: number | string | null,
+  round?: number | string | null,
+  requesterMemberId?: string | number | null,
+  createdChannel?: string | number | null,
+  recipients?: {
+    id?: string | number | null,
+    memberId?: string | number | null,
+    contactId?: string | number | null,
+    email?: string | number | null,
+    name?: string | number | null,
+    state?: string | number | null,
+    sentAt?: string | number | null,
+    deliveredAt?: string | number | null,
+    firstSeenAt?: string | number | null,
+    lastSeenAt?: string | number | null,
+    seenCount?: number | string | null,
+    answeredAt?: string | number | null
+  }[] | null,
+  currentRound?: {
+    round?: number | string | null,
+    name?: string | number | null,
+    response?: Record<string, JsonValue> | null,
+    respondedByMemberId?: string | number | null,
+    respondedByContactId?: string | number | null,
+    respondedAt?: string | number | null,
+    respondedChannel?: string | number | null,
+    approvedSubjectVersion?: string | number | null,
+    sideEffectStatus?: string | number | null,
+    sideEffectError?: string | number | null
+  } | null,
+  createdByActorId?: string | number | null,
+  task?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEligiblePeople
+
+`taskRequests.listEligiblePeople`
+
+List who can be asked for something on a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.taskRequests.listEligiblePeople({ parentTaskId: '4KOocqYo', kind: 'approve' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentTaskId` | `string \| number` | Yes | — |
+| `subjectTaskId` | `string \| number` | No | — |
+| `kind` | `approve \| answer \| provide \| acknowledge` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `askees` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="askees full type">
+
+```text
+{
+  memberId?: string | number | null,
+  name?: string | number | null,
+  eligible?: boolean | number | string | null,
+  reason?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReceived
+
+`taskRequests.listReceived`
+
+List the requests that wait for you.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.taskRequests.listReceived({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 50. Default: 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `openCount` | `number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  taskId?: string | number | null,
+  parentTaskId?: string | number | null,
+  kind?: string | number | null,
+  status?: string | number | null,
+  effectiveStatus?: string | number | null,
+  detail?: string | number | null,
+  requestedSchema?: {
+    fields?: (
+      {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        description?: JsonValue | null,
+        required?: JsonValue | null,
+        type?: JsonValue | null
+      } | {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        description?: JsonValue | null,
+        required?: JsonValue | null,
+        type?: JsonValue | null,
+        slots?: JsonValue | null
+      }
+    )[] | null,
+    amount?: {
+      value?: number | string | null,
+      currency?: string | number | null
+    } | null,
+    card?: {
+      category?: string | number | null,
+      facts?: (string | number)[] | null,
+      whatWillHappen?: (string | number)[] | null,
+      whyNow?: string | number | null,
+      preview?: {
+        label?: string | number | null,
+        text?: string | number | null,
+        byline?: string | number | null
+      } | null,
+      resource?: {
+        path?: string | number | null,
+        items?: JsonValue[] | null
+      } | null,
+      diff?: {
+        label?: string | number | null,
+        lines?: JsonValue[] | null,
+        limit?: number | string | null
+      } | null,
+      changes?: {
+        title?: JsonValue | null,
+        reason?: JsonValue | null,
+        source?: JsonValue | null
+      }[] | null
+    } | null
+  } | null,
+  risk?: string | number | null,
+  subject?: {
+    type?: string | number | null,
+    id?: string | number | null,
+    version?: string | number | null
+  } | null,
+  signOff?: {
+    statusId?: string | number | null,
+    returnStatusId?: string | number | null
+  } | null,
+  cleared?: {
+    at?: string | number | null,
+    reason?: string | number | null
+  } | null,
+  onApproveStatusId?: string | number | null,
+  dueAt?: string | number | null,
+  revision?: number | string | null,
+  round?: number | string | null,
+  requesterMemberId?: string | number | null,
+  createdChannel?: string | number | null,
+  recipients?: {
+    id?: string | number | null,
+    memberId?: string | number | null,
+    contactId?: string | number | null,
+    email?: string | number | null,
+    name?: string | number | null,
+    state?: string | number | null,
+    sentAt?: string | number | null,
+    deliveredAt?: string | number | null,
+    firstSeenAt?: string | number | null,
+    lastSeenAt?: string | number | null,
+    seenCount?: number | string | null,
+    answeredAt?: string | number | null
+  }[] | null,
+  currentRound?: {
+    round?: number | string | null,
+    name?: string | number | null,
+    response?: Record<string, JsonValue> | null,
+    respondedByMemberId?: string | number | null,
+    respondedByContactId?: string | number | null,
+    respondedAt?: string | number | null,
+    respondedChannel?: string | number | null,
+    approvedSubjectVersion?: string | number | null,
+    sideEffectStatus?: string | number | null,
+    sideEffectError?: string | number | null
+  } | null,
+  createdByActorId?: string | number | null,
+  url?: string | number | null,
+  requesterName?: string | number | null,
+  parentTaskName?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSent
+
+`taskRequests.listSent`
+
+List the requests you sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.taskRequests.listSent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 50. Default: 20. |
+| `status` | `held \| open \| needsInfo \| answered \| withdrawn` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `openCount` | `number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  taskId?: string | number | null,
+  parentTaskId?: string | number | null,
+  kind?: string | number | null,
+  status?: string | number | null,
+  effectiveStatus?: string | number | null,
+  detail?: string | number | null,
+  requestedSchema?: {
+    fields?: (
+      {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        description?: JsonValue | null,
+        required?: JsonValue | null,
+        type?: JsonValue | null
+      } | {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        description?: JsonValue | null,
+        required?: JsonValue | null,
+        type?: JsonValue | null,
+        slots?: JsonValue | null
+      }
+    )[] | null,
+    amount?: {
+      value?: number | string | null,
+      currency?: string | number | null
+    } | null,
+    card?: {
+      category?: string | number | null,
+      facts?: (string | number)[] | null,
+      whatWillHappen?: (string | number)[] | null,
+      whyNow?: string | number | null,
+      preview?: {
+        label?: string | number | null,
+        text?: string | number | null,
+        byline?: string | number | null
+      } | null,
+      resource?: {
+        path?: string | number | null,
+        items?: JsonValue[] | null
+      } | null,
+      diff?: {
+        label?: string | number | null,
+        lines?: JsonValue[] | null,
+        limit?: number | string | null
+      } | null,
+      changes?: {
+        title?: JsonValue | null,
+        reason?: JsonValue | null,
+        source?: JsonValue | null
+      }[] | null
+    } | null
+  } | null,
+  risk?: string | number | null,
+  subject?: {
+    type?: string | number | null,
+    id?: string | number | null,
+    version?: string | number | null
+  } | null,
+  signOff?: {
+    statusId?: string | number | null,
+    returnStatusId?: string | number | null
+  } | null,
+  cleared?: {
+    at?: string | number | null,
+    reason?: string | number | null
+  } | null,
+  onApproveStatusId?: string | number | null,
+  dueAt?: string | number | null,
+  revision?: number | string | null,
+  round?: number | string | null,
+  requesterMemberId?: string | number | null,
+  createdChannel?: string | number | null,
+  recipients?: {
+    id?: string | number | null,
+    memberId?: string | number | null,
+    contactId?: string | number | null,
+    email?: string | number | null,
+    name?: string | number | null,
+    state?: string | number | null,
+    sentAt?: string | number | null,
+    deliveredAt?: string | number | null,
+    firstSeenAt?: string | number | null,
+    lastSeenAt?: string | number | null,
+    seenCount?: number | string | null,
+    answeredAt?: string | number | null
+  }[] | null,
+  currentRound?: {
+    round?: number | string | null,
+    name?: string | number | null,
+    response?: Record<string, JsonValue> | null,
+    respondedByMemberId?: string | number | null,
+    respondedByContactId?: string | number | null,
+    respondedAt?: string | number | null,
+    respondedChannel?: string | number | null,
+    approvedSubjectVersion?: string | number | null,
+    sideEffectStatus?: string | number | null,
+    sideEffectError?: string | number | null
+  } | null,
+  createdByActorId?: string | number | null,
+  askeeLostAccess?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## respond
+
+`taskRequests.respond`
+
+Answer a request you were asked. The first answer counts and cannot be changed. Approvals have to be confirmed in the Nifty app. Pass the round you read with taskRequests.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.taskRequests.respond({
+	id: 'KfS0ha8P',
+	revision: 100,
+	round: 100,
+	channel: 'inline',
+	response: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Request. |
+| `revision` | `number` | Yes | The revision you read; if the requester edited since, the call is refused with 409. |
+| `round` | `number` | Yes | The round you are acting on (round on the request); a stale round is refused. |
+| `channel` | `inline \| opened \| quick \| batch \| mcp` | Yes | Where the answer was given. From the Nifty app: opened when the whole request detail was on screen, quick for one click from the title, batch from a batch card, inline when not known (older apps). mcp from an agent. An API token or agent always counts as mcp. |
+| `response` | `Record<string, JsonValue>` | Yes | The answer, keyed by the requested schema field keys. |
+| `subjectVersion` | `string` | No | The subject version you reviewed; refused with 409 when the subject has changed. |
+| `comment` | `string` | No | Request changes on a status sign-off: required there, posted as a normal task comment. At most 4096 UTF-8 bytes. |
+| `backTo` | `string` | No | Request changes on a status sign-off only: an earlier status of the project to send the task back to. Default: the status it came from. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `parentTaskId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `effectiveStatus` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+| `requestedSchema` | `object \| null` | No | — |
+| `risk` | `string \| number \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `signOff` | `object \| null` | No | — |
+| `cleared` | `object \| null` | No | — |
+| `onApproveStatusId` | `string \| number \| null` | No | — |
+| `dueAt` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `round` | `number \| string \| null` | No | — |
+| `requesterMemberId` | `string \| number \| null` | No | — |
+| `createdChannel` | `string \| number \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `currentRound` | `object \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null
+    } | {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null,
+      slots?: {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        maxFiles?: JsonValue | null,
+        accept?: JsonValue | null
+      }[] | null
+    }
+  )[] | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | number | null
+  } | null,
+  card?: {
+    category?: string | number | null,
+    facts?: (string | number)[] | null,
+    whatWillHappen?: (string | number)[] | null,
+    whyNow?: string | number | null,
+    preview?: {
+      label?: string | number | null,
+      text?: string | number | null,
+      byline?: string | number | null
+    } | null,
+    resource?: {
+      path?: string | number | null,
+      items?: (string | number)[] | null
+    } | null,
+    diff?: {
+      label?: string | number | null,
+      lines?: {
+        before?: string | number | null,
+        after?: string | number | null
+      }[] | null,
+      limit?: number | string | null
+    } | null,
+    changes?: {
+      title?: string | number | null,
+      reason?: string | number | null,
+      source?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOff full type">
+
+```text
+{
+  statusId?: string | number | null,
+  returnStatusId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleared full type">
+
+```text
+{
+  at?: string | number | null,
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  contactId?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  state?: string | number | null,
+  sentAt?: string | number | null,
+  deliveredAt?: string | number | null,
+  firstSeenAt?: string | number | null,
+  lastSeenAt?: string | number | null,
+  seenCount?: number | string | null,
+  answeredAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currentRound full type">
+
+```text
+{
+  round?: number | string | null,
+  name?: string | number | null,
+  response?: Record<string, JsonValue> | null,
+  respondedByMemberId?: string | number | null,
+  respondedByContactId?: string | number | null,
+  respondedAt?: string | number | null,
+  respondedChannel?: string | number | null,
+  approvedSubjectVersion?: string | number | null,
+  sideEffectStatus?: string | number | null,
+  sideEffectError?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retryStep
+
+`taskRequests.retryStep`
+
+Try again to move the task after an approval, once you may do that. Pass the round you read with taskRequests.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.taskRequests.retryStep({ id: 'KfS0ha8P', round: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Request. |
+| `round` | `number` | Yes | The round you are acting on (round on the request); a stale round is refused. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `parentTaskId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `effectiveStatus` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+| `requestedSchema` | `object \| null` | No | — |
+| `risk` | `string \| number \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `signOff` | `object \| null` | No | — |
+| `cleared` | `object \| null` | No | — |
+| `onApproveStatusId` | `string \| number \| null` | No | — |
+| `dueAt` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `round` | `number \| string \| null` | No | — |
+| `requesterMemberId` | `string \| number \| null` | No | — |
+| `createdChannel` | `string \| number \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `currentRound` | `object \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null
+    } | {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null,
+      slots?: {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        maxFiles?: JsonValue | null,
+        accept?: JsonValue | null
+      }[] | null
+    }
+  )[] | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | number | null
+  } | null,
+  card?: {
+    category?: string | number | null,
+    facts?: (string | number)[] | null,
+    whatWillHappen?: (string | number)[] | null,
+    whyNow?: string | number | null,
+    preview?: {
+      label?: string | number | null,
+      text?: string | number | null,
+      byline?: string | number | null
+    } | null,
+    resource?: {
+      path?: string | number | null,
+      items?: (string | number)[] | null
+    } | null,
+    diff?: {
+      label?: string | number | null,
+      lines?: {
+        before?: string | number | null,
+        after?: string | number | null
+      }[] | null,
+      limit?: number | string | null
+    } | null,
+    changes?: {
+      title?: string | number | null,
+      reason?: string | number | null,
+      source?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOff full type">
+
+```text
+{
+  statusId?: string | number | null,
+  returnStatusId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleared full type">
+
+```text
+{
+  at?: string | number | null,
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  contactId?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  state?: string | number | null,
+  sentAt?: string | number | null,
+  deliveredAt?: string | number | null,
+  firstSeenAt?: string | number | null,
+  lastSeenAt?: string | number | null,
+  seenCount?: number | string | null,
+  answeredAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currentRound full type">
+
+```text
+{
+  round?: number | string | null,
+  name?: string | number | null,
+  response?: Record<string, JsonValue> | null,
+  respondedByMemberId?: string | number | null,
+  respondedByContactId?: string | number | null,
+  respondedAt?: string | number | null,
+  respondedChannel?: string | number | null,
+  approvedSubjectVersion?: string | number | null,
+  sideEffectStatus?: string | number | null,
+  sideEffectError?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stageUpload
+
+`taskRequests.stageUpload`
+
+Put a file, up to 3 MB, in a slot of a request you were asked. It is sent when you respond. Pass the round you read with taskRequests.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.taskRequests.stageUpload({
+	id: 'KfS0ha8P',
+	round: 1,
+	slot: 'contract',
+	file: { url: 'https://example.com/contract.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Request. |
+| `round` | `number` | Yes | The round you are acting on (round on the request); a stale round is refused. |
+| `slot` | `string` | Yes | The requested schema slot key this file fills. |
+| `name` | `string` | No | File name with its extension. Left out, the name of the file is used. |
+| `file` | `string \| object` | Yes | The file, up to 3 MB. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string \| number \| null` | No | — |
+| `slot` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## withdraw
+
+`taskRequests.withdraw`
+
+Withdraw a request you sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.taskRequests.withdraw({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Request. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `parentTaskId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `effectiveStatus` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+| `requestedSchema` | `object \| null` | No | — |
+| `risk` | `string \| number \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `signOff` | `object \| null` | No | — |
+| `cleared` | `object \| null` | No | — |
+| `onApproveStatusId` | `string \| number \| null` | No | — |
+| `dueAt` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `round` | `number \| string \| null` | No | — |
+| `requesterMemberId` | `string \| number \| null` | No | — |
+| `createdChannel` | `string \| number \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `currentRound` | `object \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedSchema full type">
+
+```text
+{
+  fields?: (
+    {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null
+    } | {
+      key?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      required?: boolean | number | string | null,
+      type?: string | number | null,
+      slots?: {
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        maxFiles?: JsonValue | null,
+        accept?: JsonValue | null
+      }[] | null
+    }
+  )[] | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | number | null
+  } | null,
+  card?: {
+    category?: string | number | null,
+    facts?: (string | number)[] | null,
+    whatWillHappen?: (string | number)[] | null,
+    whyNow?: string | number | null,
+    preview?: {
+      label?: string | number | null,
+      text?: string | number | null,
+      byline?: string | number | null
+    } | null,
+    resource?: {
+      path?: string | number | null,
+      items?: (string | number)[] | null
+    } | null,
+    diff?: {
+      label?: string | number | null,
+      lines?: {
+        before?: string | number | null,
+        after?: string | number | null
+      }[] | null,
+      limit?: number | string | null
+    } | null,
+    changes?: {
+      title?: string | number | null,
+      reason?: string | number | null,
+      source?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOff full type">
+
+```text
+{
+  statusId?: string | number | null,
+  returnStatusId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cleared full type">
+
+```text
+{
+  at?: string | number | null,
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  contactId?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  state?: string | number | null,
+  sentAt?: string | number | null,
+  deliveredAt?: string | number | null,
+  firstSeenAt?: string | number | null,
+  lastSeenAt?: string | number | null,
+  seenCount?: number | string | null,
+  answeredAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currentRound full type">
+
+```text
+{
+  round?: number | string | null,
+  name?: string | number | null,
+  response?: Record<string, JsonValue> | null,
+  respondedByMemberId?: string | number | null,
+  respondedByContactId?: string | number | null,
+  respondedAt?: string | number | null,
+  respondedChannel?: string | number | null,
+  approvedSubjectVersion?: string | number | null,
+  sideEffectStatus?: string | number | null,
+  sideEffectError?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

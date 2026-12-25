@@ -1,0 +1,676 @@
+displayName: Kisi
+domain: getkisi.com
+description: 'Run door access with Kisi: unlock and lock down doors, give people and groups access, send access
+  links, manage cards, schedules, readers and controllers, and read who came in.'
+category: security
+readmeAuthLine: 'In Kisi, open My Account > API and choose Add API Key. Use the account of an organization owner:
+  a key stops working when its owner loses their admin rights, or after six months without use.'
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: 0123456789abcdef
+  check:
+    op: account.get
+overviewNote: 'In Kisi, open My Account > API and choose Add API Key. Use the account of an organization owner:
+  a key stops working when its owner loses their admin rights, or after six months without use.
+
+
+  A key of an organization owner can open every door, so give it only to agents you trust with that. Unlocking,
+  lockdowns and every change to who may enter are marked destructive: permission mode cautious asks a person before
+  each of them, strict refuses them.
+
+
+  Start with places.list and locks.list for the ids of doors. Someone gets in through a group: groups.addLock says
+  which doors a group opens, and roleAssignments.create or invites.create puts a person in it. A role in a place
+  or the whole organization opens every door there and has no end date. An access link from groupLinks.create lets
+  a visitor in without an account.
+
+
+  The plugin asks for 250 rows a page, the most Kisi gives, and for 100 of users and members. Raise offset by that
+  number until a page comes back shorter. Read every page before you say that someone has no access. Kisi readers
+  and controllers can decide from a cache, and the reader''s cache syncs once a day, so access you took away can
+  still work for a while. To read what happened, create an event set with events.search and page through it with
+  events.getPage. Kisi allows five calls a second for each user.
+
+
+  Replies never hold the codes on cards, PINs, the secret or QR code of an access link, or tokens. Tell cards apart
+  by their id, type and owner. Events are signed. Corsair creates one webhook integration for the organization with
+  31 event types.
+
+
+  [Kisi API reference](https://api.kisi.io/docs)'
+examples:
+  read:
+    path: locks.list
+    title: List the doors of a place
+    args:
+      place_id: 1234
+  write:
+    path: locks.unlock
+    title: Unlock a door
+    args:
+      id: 5678
+apiExamples:
+  schedules.getSummary:
+    args:
+      around: 2027-06-01T00:00:00Z/2027-06-02T00:00:00Z
+      consequence: allow
+  cameras.listLocks:
+    args: {}
+  cameras.addLock:
+    args:
+      camera_id: 25
+      lock_id: 25
+  cameras.removeLock:
+    args:
+      id: 5678
+  cameras.list:
+    args: {}
+  cameras.create:
+    args:
+      place_id: 25
+      remote_id: abc123
+  cameras.get:
+    args:
+      id: 5678
+  cameras.update:
+    args:
+      id: 5678
+      name: Main entrance
+  cameras.delete:
+    args:
+      id: 5678
+  cardAssignments.list:
+    args: {}
+  cardAssignments.create:
+    args:
+      assignee_type: User
+      assignee_id: 25
+      card_id: 25
+  cardAssignments.get:
+    args:
+      id: 5678
+  cardAssignments.update:
+    args:
+      id: 5678
+      two_factor_pin: null
+  cardAssignments.delete:
+    args:
+      id: 5678
+  cardAssignments.activate:
+    args:
+      id: 5678
+  cardAssignments.deactivate:
+    args:
+      id: 5678
+  cards.list:
+    args: {}
+  cards.create:
+    args:
+      type: mifare_desfire
+      token: 0123456789abcdef
+  cards.get:
+    args:
+      id: 5678
+  cards.delete:
+    args:
+      id: 5678
+  cards.unassign:
+    args:
+      id: 5678
+  cards.activate:
+    args:
+      id: 5678
+  cards.deactivate:
+    args:
+      id: 5678
+  inputConnections.list:
+    args:
+      controller_id: 25
+  inputConnections.create:
+    args:
+      controller_input_id: 25
+      type: contact_sensor
+  inputConnections.get:
+    args:
+      id: 5678
+  inputConnections.update:
+    args:
+      id: 5678
+      name: Main entrance
+  inputConnections.delete:
+    args:
+      id: 5678
+  controllers.listInputs:
+    args:
+      controller_id: 25
+  relayConnections.list:
+    args:
+      controller_id: 25
+  relayConnections.create:
+    args:
+      type: lock
+      controller_relay_id: 25
+  relayConnections.get:
+    args:
+      id: 5678
+  relayConnections.update:
+    args:
+      id: 5678
+      name: Main entrance
+  relayConnections.delete:
+    args:
+      id: 5678
+  controllers.listRelays:
+    args:
+      controller_id: 25
+  controllers.list:
+    args: {}
+  controllers.assign:
+    args:
+      token: example
+      name: Example
+      place_id: 25
+  controllers.unassign:
+    args:
+      id: 5678
+  controllers.reboot:
+    args:
+      id: 5678
+  controllers.get:
+    args:
+      id: 5678
+  controllers.update:
+    args:
+      id: 5678
+      name: Main entrance
+  wiegandConnections.list:
+    args:
+      controller_id: 25
+  wiegandConnections.create:
+    args:
+      type: legacy_reader
+      controller_wiegand_id: 25
+  wiegandConnections.get:
+    args:
+      id: 5678
+  wiegandConnections.update:
+    args:
+      id: 5678
+      name: Main entrance
+  wiegandConnections.delete:
+    args:
+      id: 5678
+  controllers.listWiegands:
+    args:
+      controller_id: 25
+  elevators.list:
+    args: {}
+  elevators.create:
+    args:
+      name: Example
+      place_id: 25
+  elevators.get:
+    args:
+      id: 5678
+  elevators.update:
+    args:
+      id: 5678
+      name: Main entrance
+  elevators.delete:
+    args:
+      id: 5678
+  elevatorStops.list:
+    args:
+      place_id: 25
+  elevatorStops.create:
+    args:
+      elevator_id: 25
+      floor_id: 25
+  elevatorStops.get:
+    args:
+      id: 5678
+  elevatorStops.update:
+    args:
+      id: 5678
+      floor_id: 12
+  elevatorStops.delete:
+    args:
+      id: 5678
+  elevatorStops.lockDown:
+    args:
+      id: 5678
+  elevatorStops.cancelLockdown:
+    args:
+      id: 5678
+  events.search:
+    args: {}
+  events.getPage:
+    args:
+      id: 5678
+  events.listTypes:
+    args: {}
+  floors.list:
+    args:
+      place_id: 25
+  floors.create:
+    args:
+      number: 25
+      name: Example
+      place_id: 25
+  floors.get:
+    args:
+      id: 5678
+  floors.update:
+    args:
+      id: 5678
+      name: Main entrance
+  groups.listElevatorStops:
+    args:
+      group_id: 25
+  groups.addElevatorStop:
+    args:
+      group_id: 25
+      elevator_stop_id: 25
+  groups.getElevatorStop:
+    args:
+      id: 5678
+  groups.removeElevatorStop:
+    args:
+      id: 5678
+  groupLinks.list:
+    args: {}
+  groupLinks.create:
+    args:
+      group_id: 1234
+      name: Plumber
+      valid_until: '2027-01-04T17:00:00Z'
+      email: sam@example.org
+      valid_from: '2027-01-04T09:00:00Z'
+  groupLinks.delete:
+    args:
+      id: 5678
+  groups.listLocks:
+    args:
+      group_id: 25
+  groups.addLock:
+    args:
+      group_id: 25
+      lock_id: 25
+  groups.getLock:
+    args:
+      id: 5678
+  groups.removeLock:
+    args:
+      id: 5678
+  groups.list:
+    args: {}
+  groups.create:
+    args:
+      name: Example
+  groups.get:
+    args:
+      id: 5678
+  groups.update:
+    args:
+      id: 5678
+      name: Main entrance
+  groups.setRestrictions:
+    args:
+      id: 5678
+      time_restriction_enabled: true
+  groups.delete:
+    args:
+      id: 5678
+  groups.listTerminals:
+    args:
+      group_id: 25
+  groups.addTerminal:
+    args:
+      group_id: 25
+      terminal_id: 25
+  groups.getTerminal:
+    args:
+      id: 5678
+  groups.removeTerminal:
+    args:
+      id: 5678
+  groups.listZones:
+    args:
+      group_id: 25
+  groups.addZone:
+    args:
+      group_id: 25
+      zone_id: 25
+  groups.getZone:
+    args:
+      id: 5678
+  groups.removeZone:
+    args:
+      id: 5678
+  guests.list:
+    args: {}
+  guests.create:
+    args:
+      name: Example
+  guests.get:
+    args:
+      id: 5678
+  guests.delete:
+    args:
+      id: 5678
+  schedules.listHolidays:
+    args:
+      region: us
+      year: '2027'
+      observed: true
+  schedules.listHolidayRegions:
+    args: {}
+  integrations.list:
+    args: {}
+  integrations.create:
+    args:
+      name: Example
+      type: active_directory_user_import
+  integrations.get:
+    args:
+      id: 5678
+  integrations.update:
+    args:
+      id: 5678
+      name: Main entrance
+  integrations.delete:
+    args:
+      id: 5678
+  invites.create:
+    args:
+      notify: true
+      invites_to_type: Group
+      invites_to_id: 1234
+      invitee:
+        resource_type: User
+        email: sam@example.org
+        name: Sam Lee
+      role_assignment:
+        role_id: group_basic
+        valid_until: '2027-01-05T17:00:00Z'
+  locks.list:
+    args: {}
+  locks.create:
+    args:
+      name: Example
+      place_id: 25
+  locks.get:
+    args:
+      id: 5678
+  locks.update:
+    args:
+      id: 5678
+      name: Main entrance
+  locks.setRestrictions:
+    args:
+      id: 5678
+      geofence_restriction_enabled: true
+  locks.delete:
+    args:
+      id: 5678
+  locks.markFirstArrived:
+    args:
+      id: 5678
+  locks.markLastLeft:
+    args:
+      id: 5678
+  locks.unlock:
+    args:
+      id: 5678
+  locks.lockDown:
+    args:
+      id: 5678
+  locks.cancelLockdown:
+    args:
+      id: 5678
+  logins.list:
+    args: {}
+  logins.delete:
+    args:
+      id: 5678
+  members.list:
+    args: {}
+  members.get:
+    args:
+      id: 5678
+  members.delete:
+    args:
+      id: 5678
+  organization.get:
+    args: {}
+  organization.update:
+    args:
+      name: Main entrance
+  organization.getSettings:
+    args: {}
+  organization.getDashboard:
+    args: {}
+  places.list:
+    args: {}
+  places.create:
+    args:
+      name: Example
+      address: example
+  places.get:
+    args:
+      id: 5678
+  places.update:
+    args:
+      id: 5678
+      name: Main entrance
+  places.setTimeZone:
+    args:
+      id: 5678
+      time_zone: Europe/Amsterdam
+  places.delete:
+    args:
+      id: 5678
+  places.lockDown:
+    args:
+      id: 5678
+  places.cancelLockdown:
+    args:
+      id: 5678
+  places.listPresences:
+    args:
+      place_id: 25
+      date: '2026-12-01T10:00:00Z'
+  readers.list:
+    args: {}
+  readers.assign:
+    args:
+      token: example
+      name: Example
+      place_id: 25
+  readers.unassign:
+    args:
+      id: 5678
+  readers.resetTamper:
+    args:
+      id: 5678
+  readers.reboot:
+    args:
+      id: 5678
+  readers.get:
+    args:
+      id: 5678
+  readers.update:
+    args:
+      id: 5678
+      name: Main entrance
+  reports.list:
+    args: {}
+  reports.create:
+    args:
+      name: Example
+      reporter_id: 25
+  reports.get:
+    args:
+      id: 5678
+  reports.delete:
+    args:
+      id: 5678
+  reports.getDownloadUrl:
+    args:
+      id: 5678
+  roleAssignments.list:
+    args: {}
+  roleAssignments.create:
+    args:
+      applies_to_type: Group
+      applies_to_id: 1234
+      assignee_type: User
+      assignee_id: 5678
+      role_id: group_basic
+      notify: true
+      valid_from: '2027-01-04T09:00:00Z'
+      valid_until: '2027-01-05T17:00:00Z'
+  roleAssignments.get:
+    args:
+      id: 5678
+  roleAssignments.update:
+    args:
+      id: 5678
+      role_id: group_basic
+  roleAssignments.delete:
+    args:
+      id: 5678
+  roles.list:
+    args: {}
+  roles.get:
+    args:
+      id: 5678
+  schedules.list:
+    args: {}
+  schedules.create:
+    args:
+      enabled: true
+      consequence: unlock
+      scheduleable_type: Lock
+      scheduleable_id: 5678
+      type: recurring_event
+      name: Office hours
+      monday: true
+      tuesday: true
+      wednesday: true
+      thursday: true
+      friday: true
+      saturday: false
+      sunday: false
+      starts_at_time: 09:00
+      ends_at_time: '17:00'
+  schedules.get:
+    args:
+      id: 5678
+  schedules.update:
+    args:
+      id: 5678
+      type: recurring_event
+      starts_at_time: 09:30
+      ends_at_time: '16:30'
+  schedules.delete:
+    args:
+      id: 5678
+  scheduledReports.list:
+    args: {}
+  scheduledReports.create:
+    args:
+      name: Example
+      reporter_id: 25
+      period: day
+      frequency: 25
+      scheduled_at: '2026-12-01'
+      time_zone: Europe/London
+  scheduledReports.get:
+    args:
+      id: 5678
+  scheduledReports.update:
+    args:
+      id: 5678
+      name: Main entrance
+  scheduledReports.delete:
+    args:
+      id: 5678
+  organization.getSubscription:
+    args: {}
+  teamMembers.list:
+    args: {}
+  teamMembers.create:
+    args:
+      team_id: 25
+      member_id: 25
+      member_type: User
+  teamMembers.get:
+    args:
+      id: 5678
+  teamMembers.delete:
+    args:
+      id: 5678
+  teams.list:
+    args: {}
+  teams.create:
+    args:
+      name: Example
+  teams.get:
+    args:
+      id: 5678
+  teams.update:
+    args:
+      id: 5678
+      name: Main entrance
+  teams.delete:
+    args:
+      id: 5678
+  terminals.list:
+    args: {}
+  terminals.create:
+    args:
+      name: Example
+      place_id: 25
+  terminals.get:
+    args:
+      id: 5678
+  terminals.update:
+    args:
+      id: 5678
+      name: North gate
+      description: Car park
+      marketplace_installation_id: null
+  terminals.delete:
+    args:
+      id: 5678
+  terminals.trigger:
+    args:
+      id: 5678
+  users.list:
+    args: {}
+  users.create:
+    args:
+      email: sam@example.org
+  users.get:
+    args:
+      id: 5678
+  users.update:
+    args:
+      id: 5678
+      name: Main entrance
+  users.setAccess:
+    args:
+      id: 5678
+      access_enabled: false
+  users.delete:
+    args:
+      id: 5678
+  account.get:
+    args: {}
+  wirelessLocks.list:
+    args: {}

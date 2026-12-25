@@ -1,0 +1,104 @@
+---
+title: "Fergus API: Time Entries"
+sidebarTitle: "Time Entries"
+description: "Fergus API reference for Time Entries: 1 `fergus.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fergus API reference](/plugins/fergus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`timeEntries.list`
+
+List time entries by person, job, phase or period.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.timeEntries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+| `sortField` | `timeEntryDate \| jobNo \| user` | No | — |
+| `filterSearchText` | `string` | No | Searchable fields: - user - employee's username - jobPhaseTitle, - jobPhaseDetails |
+| `filterLockedOnly` | `boolean` | No | — |
+| `filterUserId` | `string \| number` | No | The user id to filter time entries by |
+| `filterJobNo` | `number` | No | The job no to filter time entries by |
+| `filterJobPhaseId` | `string \| number` | No | The job phase id to filter time entries by |
+| `filterDateFrom` | `string` | No | The start date in yyyy-mm-dd format |
+| `filterDateTo` | `string` | No | The end date in yyyy-mm-dd format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timeEntryId?: string | number | null,
+  companyId?: string | number | null,
+  userId?: string | number | null,
+  user?: string | number | null,
+  dateEntered?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  isLocked?: boolean | number | string | null,
+  payRate?: number | string | null,
+  chargeOutRate?: number | string | null,
+  paidDuration?: number | string | null,
+  unchargedTimeDuration?: number | string | null,
+  unchargedTimeStart?: string | number | null,
+  unchargedTimeType?: string | number | null,
+  isUnchargedTimeUnpaid?: boolean | number | string | null,
+  workDescription?: string | number | null,
+  jobId?: string | number | null,
+  jobNo?: number | string | null,
+  jobPhaseId?: string | number | null,
+  jobPhaseTitle?: string | number | null,
+  jobPhaseDetails?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

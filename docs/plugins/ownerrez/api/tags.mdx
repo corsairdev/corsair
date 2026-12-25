@@ -1,0 +1,186 @@
+---
+title: "OwnerRez API: Tags"
+sidebarTitle: "Tags"
+description: "OwnerRez API reference for Tags: 5 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Put a tag on a record. A name that does not exist yet becomes a new tag. The account's automations can react to a tag and message the guest.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.tags.create({ entity_id: 77120, entity_type: 'booking', name: 'VIP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string \| number` | Yes | The ID of the record to tag. |
+| `entity_type` | `booking \| inquiry \| property \| quote \| guest \| blocked_off_time \| owner` | Yes | The type of the record to tag. Not all types support tagging. Review tag support articles for supported types. |
+| `name` | `string` | No | The name of the tag. Only used if tag_definition_id is not specified. |
+| `tag_definition_id` | `string \| number` | No | The ID of the tag definition. If not specified, name will be used to match or create a new tag definition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `entity_id` | `string \| number \| null` | No | — |
+| `entity_type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `tag_definition_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Get one tag on a record.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.tags.get({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The tag unqiue Id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `entity_id` | `string \| number \| null` | No | — |
+| `entity_type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `tag_definition_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List the tags on one record.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.tags.list({ entity_id: 77120, entity_type: 'booking' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string \| number` | Yes | The ID of the entity. |
+| `entity_type` | `booking \| inquiry \| property \| quote \| guest \| blocked_off_time \| owner` | Yes | The type of the entity. |
+| `limit` | `number` | No | Maximum records to return. Default 20, maximum 100. |
+| `cursor` | `string` | No | The cursor value inside next_page_url of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `next_page_url` | `string \| number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  entity_id?: string | number | null,
+  entity_type?: string | number | null,
+  name?: string | number | null,
+  tag_definition_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`tags.remove`
+
+Take a tag off a record. The account's automations can react to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.tags.remove({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the tag to remove. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeByName
+
+`tags.removeByName`
+
+Take a tag off a record by its name. The account's automations can react to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.tags.removeByName({ name: 'Example', entity_id: 77120, entity_type: 'booking' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the tag to remove. |
+| `entity_id` | `string \| number` | Yes | The ID of the entity. |
+| `entity_type` | `booking \| inquiry \| property \| quote \| guest \| blocked_off_time \| owner` | Yes | The type of the entity. |
+
+
+
+**Output:** `null`
+
+
+---
+

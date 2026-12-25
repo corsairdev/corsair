@@ -1,0 +1,438 @@
+---
+title: "Guesty API: Reviews"
+sidebarTitle: "Reviews"
+description: "Guesty API reference for Reviews: 7 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustomChannel
+
+`reviews.createCustomChannel`
+
+Create a review channel of your own.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.reviews.createCustomChannel({
+	body: { customChannelName: 'marketing_website_a' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customChannelName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## get
+
+`reviews.get`
+
+Read one guest review.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reviews.get({ reviewId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewId` | `number \| string` | Yes | Guesty Review ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `JsonValue \| null` | No | — |
+| `accountId` | `JsonValue \| null` | No | — |
+| `externalReviewId` | `number \| string \| null` | No | — |
+| `channelId` | `number \| string \| null` | No | — |
+| `customChannelName` | `string \| null` | No | — |
+| `subListingId` | `JsonValue \| null` | No | — |
+| `listingId` | `JsonValue \| null` | No | — |
+| `complexId` | `JsonValue \| null` | No | — |
+| `externalListingId` | `number \| string \| null` | No | — |
+| `externalComplexId` | `number \| string \| null` | No | — |
+| `reservationId` | `JsonValue \| null` | No | — |
+| `externalReservationId` | `number \| string \| null` | No | — |
+| `guestId` | `JsonValue \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `createdAtGuesty` | `string \| null` | No | — |
+| `updatedAtGuesty` | `string \| null` | No | — |
+| `rawReview` | `JsonValue \| null` | No | — |
+| `contents` | `object \| null` | No | — |
+| `reviewReplies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  body?: string | null,
+  reviewerName?: string | null,
+  title?: string | null,
+  locale?: string | null,
+  rating?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reviewReplies full type">
+
+```text
+{
+  status?: string | null,
+  reviewReply?: string | null,
+  replyAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAverages
+
+`reviews.getAverages`
+
+Read the average score of listings.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reviews.getAverages({
+	listingIds: ['Listing ids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingIds` | `string[]` | Yes | Guesty Listing IDs array |
+| `includeCustomChannels` | `boolean` | No | Include custom channels in search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string \| null` | No | — |
+| `avg` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`reviews.list`
+
+List guest reviews, last changed first. Filter by listing, channel, reservation or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reviews.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `bookingCom \| airbnb2 \| homeaway2 \| custom` | No | Channel |
+| `customChannelName` | `string` | No | Custom Source Name |
+| `listingId` | `number \| string` | No | Guesty Listing ID |
+| `reservationId` | `number \| string` | No | Guesty Reservation ID |
+| `externalReservationId` | `number \| string` | No | Channel Reservation ID |
+| `startDate` | `string` | No | Start date-time, greater than equal to updatedAt date-time of the review |
+| `endDate` | `string` | No | End date-time, less than equal to updatedAt date-time of the review |
+| `limit` | `number` | No | Guesty does not say how many it returns when you leave it out. |
+| `skip` | `number` | No | The number of items to skip before starting to collect the result set |
+| `externalReviewId` | `number \| string` | No | Channel Review ID |
+| `includeCustomChannels` | `boolean` | No | Include custom channels in search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isRawResponse` | `boolean \| null` | No | — |
+| `data` | `JsonValue` | Yes | — |
+| `skip` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  data?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomChannels
+
+`reviews.listCustomChannels`
+
+List the names of your own review channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reviews.listCustomChannels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customChannelNames` | `string[] \| null` | No | — |
+
+
+
+---
+
+## publishCustomReview
+
+`reviews.publishCustomReview`
+
+Publish a review on one of your own review channels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reviews.publishCustomReview({
+	body: {
+		customChannelName: 'Marketing Website',
+		internalReservationId: 'a1b2c3',
+		externalReviewId: 'a1b2c3',
+		createdAt: '2026-01-15T10:30:00.000Z',
+		updatedAt: '2026-01-15T10:30:00.000Z',
+		rating: 1,
+		bodyText: 'Body text',
+		reviewerName: 'Reviewer name',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customChannelName: string,
+  internalReservationId: number | string,
+  externalReviewId: number | string,
+  createdAt: string,
+  updatedAt: string,
+  rating: number,
+  bodyText: string,
+  reviewerName: string,
+  titleText?: string,
+  locale?: string,
+  categoryRatings?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `JsonValue \| null` | No | — |
+| `accountId` | `JsonValue \| null` | No | — |
+| `externalReviewId` | `number \| string \| null` | No | — |
+| `channelId` | `number \| string \| null` | No | — |
+| `customChannelName` | `string \| null` | No | — |
+| `subListingId` | `JsonValue \| null` | No | — |
+| `listingId` | `JsonValue \| null` | No | — |
+| `complexId` | `JsonValue \| null` | No | — |
+| `externalListingId` | `number \| string \| null` | No | — |
+| `externalComplexId` | `number \| string \| null` | No | — |
+| `reservationId` | `JsonValue \| null` | No | — |
+| `externalReservationId` | `number \| string \| null` | No | — |
+| `guestId` | `JsonValue \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `createdAtGuesty` | `string \| null` | No | — |
+| `updatedAtGuesty` | `string \| null` | No | — |
+| `rawReview` | `JsonValue \| null` | No | — |
+| `contents` | `object \| null` | No | — |
+| `reviewReplies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  body?: string | null,
+  reviewerName?: string | null,
+  title?: string | null,
+  locale?: string | null,
+  rating?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reviewReplies full type">
+
+```text
+{
+  status?: string | null,
+  reviewReply?: string | null,
+  replyAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishReply
+
+`reviews.publishReply`
+
+Publish reply to channel and store in DB. Airbnb and Booking.com allow to publish only one reply per review. Airbnb allows to update reply. Booking.com does not allow to update reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.reviews.publishReply({
+	reviewId: 'a1b2c3',
+	body: { reviewReply: 'Review reply' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewId` | `number \| string` | Yes | Guesty Review ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reviewReply: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `JsonValue \| null` | No | — |
+| `accountId` | `JsonValue \| null` | No | — |
+| `externalReviewId` | `number \| string \| null` | No | — |
+| `channelId` | `number \| string \| null` | No | — |
+| `customChannelName` | `string \| null` | No | — |
+| `subListingId` | `JsonValue \| null` | No | — |
+| `listingId` | `JsonValue \| null` | No | — |
+| `complexId` | `JsonValue \| null` | No | — |
+| `externalListingId` | `number \| string \| null` | No | — |
+| `externalComplexId` | `number \| string \| null` | No | — |
+| `reservationId` | `JsonValue \| null` | No | — |
+| `externalReservationId` | `number \| string \| null` | No | — |
+| `guestId` | `JsonValue \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `createdAtGuesty` | `string \| null` | No | — |
+| `updatedAtGuesty` | `string \| null` | No | — |
+| `rawReview` | `JsonValue \| null` | No | — |
+| `contents` | `object \| null` | No | — |
+| `reviewReplies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  body?: string | null,
+  reviewerName?: string | null,
+  title?: string | null,
+  locale?: string | null,
+  rating?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reviewReplies full type">
+
+```text
+{
+  status?: string | null,
+  reviewReply?: string | null,
+  replyAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

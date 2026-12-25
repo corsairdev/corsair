@@ -1,0 +1,165 @@
+---
+title: "MailUp plugin"
+sidebarTitle: "Overview"
+description: "Manage MailUp lists, recipients, email and text message campaigns, and read their results."
+---
+
+Use **MailUp** through Corsair: one client, typed API calls.
+
+In the MailUp admin console, open **Settings**, **Account settings**, **Developer's corner** and register an application with the redirect URL from Corsair. If your account has no such page, MailUp gives out free developer accounts. A client ID and secret work with any MailUp account. The person who connects signs in with their own MailUp user.
+
+Start with lists.list. Most operations need a `list_id`. A person has one `recipient_id` for all lists: recipients.find looks it up by email address.
+
+Pages start at 0. `filterby` takes a condition with single quotes around text, such as `Email=='peter@example.com'`. MailUp allows about five calls a second.
+
+To send later, create the message, then call messages.sendToList with a `datetime` in UTC. With `datetime` set to `hold` the sending waits until you call sendings.schedule or sendings.start. MailUp documents this for emails only, so text messages take a time or go out at once. Someone who unsubscribed can only come back by confirming an email: recipients.addWithConfirmation.
+
+**What you get:**
+
+- 113 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mailup better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mailup better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mailup better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mailup better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mailup } from '@corsair-dev/mailup';
+
+export const corsair = createCorsair({
+	plugins: [
+		mailup(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+In the MailUp admin console, open Settings, Account settings, Developer's corner and register an application with your Corsair redirect URL. Copy its client ID and client secret. MailUp support gives you a free developer account if yours has no such page.
+
+```ts
+mailup()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for mailup. Until both are enabled, use your own OAuth app.
+
+```ts
+mailup({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mailup',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the MailUp user and account this connection works with**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mailup.api.account.get({});
+```
+
+
+**Create a list**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mailup.api.lists.create({
+	body: {
+		Name: 'New arrivals',
+		Business: false,
+		Customer: true,
+		OwnerEmail: 'jane@example.com',
+		ReplyTo: 'mike@example.com',
+		NLSenderName: 'Acme',
+		CompanyName: 'Acme',
+		ContactName: 'Jane Doe',
+		Address: 'Via Roma 1',
+		City: 'Milano',
+		CountryCode: 'IT',
+		PermissionReminder: 'You signed up on our site.',
+		WebSiteUrl: 'www.example.com',
+		UseDefaultSettings: true,
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/mailup/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mailup/api">
+    Every `mailup.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

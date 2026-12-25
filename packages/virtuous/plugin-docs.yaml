@@ -1,0 +1,2085 @@
+displayName: Virtuous
+domain: virtuous.org
+description: Look up donors, gifts, pledges and projects in Virtuous CRM+, log gifts and notes, and plan tasks, events and
+  grants.
+category: crm
+readmeAuthLine: In Virtuous CRM+, an administrator creates an API key with a permission group under Settings → Connectivity.
+  A key belongs to one organization and may expire after 30, 60 or 90 days.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+  check:
+    op: organizations.getCurrent
+overviewNote: 'In Virtuous CRM+, an administrator creates an API key with a permission group under Settings → Connectivity.
+  A key belongs to one organization and may expire after 30, 60 or 90 days.
+
+
+  A key works on the live data of one organization. Check which one with `organizations.getCurrent`.
+
+
+  Queries and most lists take `skip` and `take` (at most 1,000) and return `total`. Most short lists, such as types, come
+  whole. If a list returns `total` and you got fewer records, ask for the next page with `skip`. To build a query, read the
+  `getQueryOptions` operation of the same group first: it lists the parameters, operators and values you can filter by.
+
+
+  Reads show some dates and amounts as text, such as 9/15/2026. Send dates as 2026-09-15.
+
+
+  There are two ways to edit. `update` changes only what you send. `replace` writes the whole record and clears every field
+  you leave out, so read the record first and send each value you want to keep.
+
+
+  Submit a gift with `gifts.createTransaction`. It is not a gift yet: Virtuous holds it until a nightly import creates it,
+  and someone may first have to review and run that import in Virtuous. Amounts of a transaction are text, such as "50.00".
+  Everywhere else they are numbers.
+
+
+  Virtuous doesn''t document how its webhooks are signed, so events aren''t received here, but you can manage webhooks to
+  your own address.
+
+
+  [API reference](https://docs.virtuous.org/crm/overview)'
+examples:
+  read:
+    path: organizations.getCurrent
+    title: Check the connection
+    args: {}
+apiExamples:
+  organizations.list:
+    args: {}
+  organizations.getCurrent:
+    args: {}
+  permissions.listMine:
+    args: {}
+  contacts.get:
+    args:
+      contactId: 4821
+  contacts.replace:
+    args:
+      contactId: 4821
+      body:
+        contactType: Household
+        name: Bruce Wayne
+        informalName: Bruce
+        description: Clean water for 200 homes
+        website: https://example.org
+        maritalStatus: Married
+        anniversaryMonth: 6
+        anniversaryDay: 14
+        anniversaryYear: 1998
+        originSegmentId: 1
+        isPrivate: true
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+        customCollections:
+        - name: Bruce Wayne
+          fields:
+          - name: Bruce Wayne
+            value: Emerald
+  contacts.update:
+    args:
+      contactId: 4821
+      body:
+        informalName: Bruce
+        website: https://wayne.example
+        customFields:
+          Volunteer Interest: Events
+          Former Employer: ''
+  contacts.getByReference:
+    args:
+      referenceSource: Stripe
+      referenceId: cus_123
+  contacts.listByTag:
+    args:
+      tagId: 4821
+      descending: true
+      skip: 0
+      take: 25
+  contacts.find:
+    args:
+      email: jane@example.com
+  contacts.search:
+    args:
+      skip: 0
+      take: 25
+      body:
+        search: Weyland
+  contacts.listNearby:
+    args:
+      skip: 0
+      take: 25
+      body:
+        latitude: 25.5
+        longitude: 25.5
+        distanceInMiles: 1
+  contacts.listFollowedActivity:
+    args:
+      skip: 0
+      take: 25
+  contacts.listFollowed:
+    args:
+      skip: 0
+      take: 25
+  contacts.create:
+    args:
+      body:
+        contactType: Household
+        referenceSource: Stripe
+        referenceId: cus_123
+        name: Bruce Wayne
+        informalName: Bruce
+        description: Clean water for 200 homes
+        website: https://example.org
+        maritalStatus: Married
+        anniversaryMonth: 6
+        anniversaryDay: 14
+        anniversaryYear: 1998
+        originSegmentId: 1
+        isPrivate: true
+        isArchived: true
+        contactAddresses:
+        - label: Home
+          address1: 1007 Mountain Drive
+          address2: Suite 1
+          city: Gotham
+          stateCode: NJ
+          postal: '07001'
+          countryCode: US
+          isPrimary: true
+          latitude: 25.5
+          longitude: 25.5
+        contactIndividuals:
+        - firstName: Bruce
+          lastName: Wayne
+          prefix: Mr.
+          middleName: T
+          suffix: Jr.
+          birthMonth: 1
+          birthDay: 1
+          birthYear: 1
+          approximateAge: 1
+          gender: Male
+          passion: Clean water
+          isPrimary: true
+          isSecondary: true
+          isDeceased: true
+          contactMethods:
+          - type: Home Email
+            value: Emerald
+            isOptedIn: false
+            isPrimary: true
+          customFields: {}
+        customFields: {}
+        customCollections:
+        - name: Bruce Wayne
+          fields:
+          - name: Bruce Wayne
+            value: Emerald
+  contacts.updateMany:
+    args:
+      body:
+      - id: 1234
+        informalName: Bruce
+  contacts.archive:
+    args:
+      contactId: 4821
+      body:
+        archiveReason: Optional reason for Archiving the contact
+  contacts.unarchive:
+    args:
+      contactId: 4821
+  contacts.toggleFollow:
+    args:
+      contactId: 4821
+  contacts.listCustomCollections:
+    args: {}
+  contacts.addCollection:
+    args:
+      contactId: 4821
+      customCollectionId: 4821
+      body:
+        fields:
+        - name: Bruce Wayne
+          value: Emerald
+  contacts.replaceCollection:
+    args:
+      contactId: 4821
+      collectionInstanceId: 4821
+      body:
+        fields:
+        - name: Bruce Wayne
+          value: Emerald
+  contacts.removeCollection:
+    args:
+      contactId: 4821
+      collectionInstanceId: 4821
+  contacts.createTransaction:
+    args:
+      body:
+        referenceSource: Stripe
+        referenceId: cus_123
+        contactType: Household
+        name: Bruce Wayne
+        title: Clean Water 2027
+        firstName: Bruce
+        middleName: T
+        lastName: Wayne
+        suffix: Jr.
+        emailType: Home Email
+        email: bruce@example.com
+        phoneType: Home Phone
+        phone: 555-0100
+        address1: 1007 Mountain Drive
+        address2: Suite 1
+        city: Gotham
+        state: NJ
+        postal: '07001'
+        country: US
+        eventId: 1
+        eventName: Spring gala
+        invited: true
+        rsvp: true
+        rsvpResponse: true
+        attended: true
+        tags: Major Donor
+        originSegmentCode: YE26
+        customFields: {}
+        volunteerAttendances:
+        - volunteerOpportunityId: 1
+          volunteerOpportunityName: River cleanup
+          date: '2026-12-01'
+          hours: '3'
+  contacts.createImport:
+    args:
+      body:
+        referenceSource: Stripe
+        contacts:
+        - referenceId: cus_123
+          contactType: Household
+          name: Bruce Wayne
+          title: Clean Water 2027
+          firstName: Bruce
+          middleName: T
+          lastName: Wayne
+          suffix: Jr.
+          emailType: Home Email
+          email: bruce@example.com
+          phoneType: Home Phone
+          phone: 555-0100
+          address1: 1007 Mountain Drive
+          address2: Suite 1
+          city: Gotham
+          state: NJ
+          postal: '07001'
+          country: US
+          eventId: 1
+          eventName: Spring gala
+          invited: true
+          rsvp: true
+          rsvpResponse: true
+          attended: true
+          tags: Major Donor
+          originSegmentCode: YE26
+          customFields: {}
+          volunteerAttendances:
+          - volunteerOpportunityId: 1
+            volunteerOpportunityName: River cleanup
+            date: '2026-12-01'
+            hours: '3'
+  contacts.listPrefixes:
+    args: {}
+  contacts.listTypes:
+    args: {}
+  contacts.listCustomFields:
+    args: {}
+  contacts.getQueryOptions:
+    args: {}
+  contacts.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        groups:
+        - conditions:
+          - parameter: Contact Type
+            operator: Is
+            value: Household
+        sortBy: Id
+        descending: true
+  contacts.queryFull:
+    args:
+      skip: 0
+      take: 25
+      body:
+        groups:
+        - conditions:
+          - parameter: Contact Type
+            operator: Is
+            value: Household
+        sortBy: Id
+        descending: true
+  contacts.listReceipts:
+    args:
+      skip: 0
+      take: 25
+  contacts.getReceipt:
+    args:
+      receiptId: 4821
+  individuals.listByContact:
+    args:
+      contactId: 4821
+  individuals.get:
+    args:
+      contactIndividualId: 4821
+  individuals.replace:
+    args:
+      contactIndividualId: 4821
+      body:
+        firstName: Bruce
+        lastName: Wayne
+        prefix: Mr.
+        middleName: T
+        suffix: Jr.
+        gender: Male
+        setAsPrimary: true
+        setAsSecondary: true
+        birthMonth: 1
+        birthDay: 1
+        birthYear: 1
+        approximateAge: 1
+        isDeceased: true
+        deceasedDate: '2026-12-01T10:00:00'
+        passion: Clean water
+        avatarUrl: https://example.org/bruce.jpg
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+        customCollections:
+        - name: Bruce Wayne
+          fields:
+          - name: Bruce Wayne
+            value: Emerald
+  individuals.remove:
+    args:
+      contactIndividualId: 4821
+  individuals.find:
+    args:
+      email: jane@example.com
+  individuals.create:
+    args:
+      body:
+        contactId: 1
+        firstName: Bruce
+        lastName: Wayne
+        contactMethods:
+        - type: Home Email
+          value: Emerald
+          isOptedIn: false
+          isPrimary: true
+        prefix: Mr.
+        middleName: T
+        suffix: Jr.
+        gender: Male
+        setAsPrimary: true
+        setAsSecondary: true
+        birthMonth: 1
+        birthDay: 1
+        birthYear: 1
+        approximateAge: 1
+        isDeceased: true
+        deceasedDate: '2026-12-01T10:00:00'
+        passion: Clean water
+        avatarUrl: https://example.org/bruce.jpg
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+        customCollections:
+        - name: Bruce Wayne
+          fields:
+          - name: Bruce Wayne
+            value: Emerald
+  individuals.listCustomCollections:
+    args: {}
+  individuals.addCollection:
+    args:
+      contactIndividualId: 4821
+      customCollectionId: 4821
+      body:
+        name: Bruce Wayne
+        fields:
+        - name: Bruce Wayne
+          value: Emerald
+  individuals.replaceCollection:
+    args:
+      contactIndividualId: 4821
+      collectionInstanceId: 4821
+      body:
+        fields:
+        - name: Bruce Wayne
+          value: Emerald
+  individuals.removeCollection:
+    args:
+      contactIndividualId: 4821
+      customCollectionId: 4821
+      collectionInstanceId: 1
+  individuals.listCustomFields:
+    args: {}
+  individuals.getQueryOptions:
+    args: {}
+  individuals.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  savedQueries.list:
+    args:
+      queryType: Contact
+      skip: 0
+      take: 25
+  savedQueries.run:
+    args:
+      queryType: Contact
+      queryId: 4821
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: false
+        fields:
+        - Id
+  individuals.listEmailLists:
+    args:
+      contactIndividualId: 4821
+      skip: 0
+      take: 25
+  addresses.listByContact:
+    args:
+      contactId: 4821
+  addresses.get:
+    args:
+      contactAddressId: 4821
+  addresses.replace:
+    args:
+      contactAddressId: 4821
+      body:
+        label: Home
+        address1: 1007 Mountain Drive
+        address2: Suite 1
+        city: Gotham
+        state: NJ
+        postal: '07001'
+        country: US
+        setAsPrimary: true
+        startMonth: 1
+        startDay: 1
+        endMonth: 12
+        endDay: 31
+  addresses.remove:
+    args:
+      contactAddressId: 4821
+  addresses.create:
+    args:
+      body:
+        contactId: 1
+        label: Home
+        address1: 1007 Mountain Drive
+        address2: Suite 1
+        city: Gotham
+        state: NJ
+        postal: '07001'
+        country: US
+        setAsPrimary: true
+        startMonth: 1
+        startDay: 1
+        endMonth: 12
+        endDay: 31
+  addresses.archive:
+    args:
+      contactAddressId: 4821
+  addresses.unarchive:
+    args:
+      contactAddressId: 4821
+  contactMethods.listTypes:
+    args: {}
+  contactMethods.listRelatedTypes:
+    args:
+      name: Home Email
+  contactMethods.get:
+    args:
+      contactMethodId: 4821
+  contactMethods.replace:
+    args:
+      contactMethodId: 4821
+      body:
+        type: Home Email
+        value: Emerald
+        isOptedIn: true
+        setAsPrimary: true
+  contactMethods.remove:
+    args:
+      contactMethodId: 4821
+  contactMethods.create:
+    args:
+      body:
+        contactIndividualId: 1
+        type: Home Email
+        value: Emerald
+        isOptedIn: false
+        setAsPrimary: true
+  contactMethods.archive:
+    args:
+      contactMethodId: 4821
+  contactMethods.unarchive:
+    args:
+      contactMethodId: 4821
+  contactNotes.listByContact:
+    args:
+      contactId: 4821
+      descending: true
+      skip: 0
+      take: 25
+  contactNotes.listImportantByContact:
+    args:
+      contactId: 4821
+      descending: true
+      skip: 0
+      take: 25
+  contactNotes.get:
+    args:
+      noteId: 4821
+  contactNotes.replace:
+    args:
+      noteId: 4821
+      body:
+        type: Home Email
+        note: Called about the spring gala
+        noteDateTime: '2026-12-01T10:00:00'
+        important: true
+        private: true
+        timeSpent: 1
+  contactNotes.remove:
+    args:
+      noteId: 4821
+  contactNotes.create:
+    args:
+      body:
+        contactId: 1
+        type: Home Email
+        note: Called about the spring gala
+        noteDateTime: '2026-12-01T10:00:00'
+        important: true
+        private: true
+        timeSpent: 1
+  contactNotes.createFromEmail:
+    args:
+      body:
+        fromEmail: sam@example.org
+        toEmail: bruce@example.com
+        subject: Thank you
+        body: Thank you for your gift.
+  contactNotes.getQueryOptions:
+    args: {}
+  contactNotes.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  contactNotes.listTypes:
+    args: {}
+  contactNotes.listCustomFields:
+    args: {}
+  references.create:
+    args:
+      body:
+        contactId: 501
+        contactIndividualId: null
+        referenceSource: Stripe
+        referenceId: cus_123456
+  references.get:
+    args:
+      id: 4821
+  references.replace:
+    args:
+      id: 4821
+      body:
+        referenceId: cus_123456_updated
+        contactIndividualId: null
+  references.remove:
+    args:
+      referenceSource: Stripe
+      referenceId: cus_123
+  references.getQueryOptions:
+    args: {}
+  references.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        groups:
+        - conditions:
+          - parameter: Reference Source
+            operator: Is
+            value: Stripe
+        sortBy: Id
+        descending: true
+  tags.list:
+    args:
+      skip: 0
+      take: 25
+  tags.search:
+    args:
+      skip: 0
+      take: 25
+      body:
+        search: wayne
+  contactTags.listByContact:
+    args:
+      contactId: 4821
+      skip: 0
+      take: 25
+  contactTags.create:
+    args:
+      body:
+        tagId: 1
+        contactId: 1
+  contactTags.remove:
+    args:
+      contactTagId: 4821
+  organizationGroups.list:
+    args:
+      skip: 0
+      take: 25
+  organizationGroups.listByContact:
+    args:
+      contactId: 4821
+  organizationGroups.listContacts:
+    args:
+      organizationGroupId: 4821
+      skip: 0
+      take: 25
+  organizationGroups.get:
+    args:
+      organizationGroupId: 4821
+  organizationGroups.addContact:
+    args:
+      organizationGroupId: 4821
+      contactId: 4821
+  organizationGroups.removeContact:
+    args:
+      organizationGroupId: 4821
+      contactId: 4821
+  relationships.listByContact:
+    args:
+      contactId: 4821
+      skip: 0
+      take: 25
+  relationships.create:
+    args:
+      body:
+        contactId: 1
+        relationshipType: Spouse
+        contactIndividualId: 1
+        relatedContactId: 1
+        relatedContactIndividualId: 1
+        notes: Spoke at the gala
+  relationships.replace:
+    args:
+      relationshipId: 4821
+      body:
+        relationshipType: Spouse
+        notes: Spoke at the gala
+  relationships.remove:
+    args:
+      relationshipId: 4821
+  relationships.listTypes:
+    args: {}
+  tributes.search:
+    args: {}
+  tributes.getQueryOptions:
+    args: {}
+  tributes.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  tributes.create:
+    args:
+      body:
+        tributeType: InMemoryOf
+        firstName: Bruce
+        lastName: Wayne
+        address1: 1007 Mountain Drive
+        address2: Suite 1
+        city: Gotham
+        state: NJ
+        postalCode: '07001'
+        contactIndividualId: 1
+        defaultAcknowledgeeIndividualId: 1
+  tributes.get:
+    args:
+      tributeId: 4821
+  tributes.replace:
+    args:
+      tributeId: 4821
+      body:
+        tributeType: InMemoryOf
+        firstName: Bruce
+        lastName: Wayne
+        address1: 1007 Mountain Drive
+        address2: Suite 1
+        city: Gotham
+        state: NJ
+        postalCode: '07001'
+        contactIndividualId: 1
+        defaultAcknowledgeeIndividualId: 1
+  gifts.listByContact:
+    args:
+      contactId: 4821
+      descending: true
+      skip: 0
+      take: 25
+  gifts.listPassthroughByContact:
+    args:
+      contactId: 4821
+      descending: true
+      skip: 0
+      take: 25
+  gifts.get:
+    args:
+      giftId: 4821
+  gifts.replace:
+    args:
+      giftId: 4821
+      body:
+        giftType: Check
+        giftDate: '2026-12-01'
+        amount: 500
+        currencyCode: USD
+        batch: December
+        notes: Spoke at the gala
+        isPrivate: false
+        isTaxDeductible: true
+        receiptDate: '2026-12-02'
+        checkNumber: '1042'
+        giftDesignations:
+        - projectId: 311
+          amount: 300
+        - projectId: 412
+          amount: 200
+        customFields:
+        - name: Appeal
+          value: Gala
+  gifts.remove:
+    args:
+      giftId: 4821
+  gifts.update:
+    args:
+      giftId: 4821
+      body:
+        receiptDate: '2026-12-01T00:00:00'
+        notes: Thank-you call completed.
+        payoutId: po_1QxR2bLkdIwHu7ix
+        payoutDateTimeUtc: '2026-12-03T14:00:00Z'
+        traceId: '021000021234567'
+  gifts.getByTransaction:
+    args:
+      transactionSource: Stripe
+      transactionId: tx_1
+  gifts.updateMany:
+    args:
+      body:
+      - id: 1
+        receiptDateUtc: '2026-12-01T10:00:00'
+        segmentId: 1
+        notes: Spoke at the gala
+        customFields: {}
+  gifts.createReversal:
+    args:
+      body:
+        giftDate: '2026-12-01T10:00:00'
+        reversedGiftId: 1
+        notes: Spoke at the gala
+  gifts.createTransaction:
+    args:
+      body:
+        transactionSource: Stripe
+        transactionId: ch_123
+        contact:
+          referenceId: cus_123
+          type: Household
+          firstname: Bruce
+          lastname: Wayne
+          emailType: Home Email
+          email: bruce@example.com
+        giftDate: '2026-12-15'
+        giftType: Credit
+        amount: '50.00'
+        currencyCode: USD
+        designations:
+        - code: WATER
+          amountDesignated: '50.00'
+  gifts.createTransactions:
+    args:
+      body:
+        transactionSource: Stripe
+        createImport: false
+        transactions:
+        - transactionSource: Stripe
+          transactionId: ch_123
+          contact:
+            referenceId: cus_123
+            type: Household
+            firstname: Bruce
+            lastname: Wayne
+            emailType: Home Email
+            email: bruce@example.com
+          giftDate: '2026-12-15'
+          giftType: Credit
+          amount: '50.00'
+          currencyCode: USD
+          designations:
+          - code: WATER
+            amountDesignated: '50.00'
+  gifts.listCustomFields:
+    args: {}
+  gifts.listNonCashTypes:
+    args:
+      skip: 0
+      take: 25
+      descending: true
+  gifts.getQueryOptions:
+    args: {}
+  gifts.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        groups:
+        - conditions:
+          - parameter: Gift Date
+            operator: Between
+            value: '2024-01-01'
+            secondaryValue: '2024-12-31'
+        sortBy: Id
+        descending: true
+  gifts.queryFull:
+    args:
+      skip: 0
+      take: 25
+      body:
+        groups:
+        - conditions:
+          - parameter: Gift Date
+            operator: Between
+            value: '2024-01-01'
+            secondaryValue: '2024-12-31'
+        sortBy: Id
+        descending: true
+  giftDesignations.getQueryOptions:
+    args: {}
+  giftDesignations.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  giftAsks.listByContact:
+    args:
+      contactId: 4821
+      skip: 0
+      take: 25
+  giftAsks.listGifts:
+    args:
+      giftAskId: 4821
+  giftAsks.get:
+    args:
+      giftAskId: 4821
+  giftAsks.replace:
+    args:
+      giftAskId: 4821
+      body:
+        askAmount: 25.5
+        askDate: '2026-12-01T10:00:00'
+        expectedFulfillmentDate: '2026-12-01T10:00:00'
+        notes: Spoke at the gala
+        askType: FixedAsk
+        frequency: Monthly
+        declined: true
+        projectId: 1
+        segmentId: 1
+        assignedUserId: 1
+        secondaryAssignedUserId: 1
+        status: Submitted
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+  giftAsks.create:
+    args:
+      body:
+        contactId: 1
+        askAmount: 25.5
+        askDate: '2026-12-01T10:00:00'
+        expectedFulfillmentDate: '2026-12-01T10:00:00'
+        notes: Spoke at the gala
+        askType: FixedAsk
+        frequency: Monthly
+        declined: true
+        projectId: 1
+        segmentId: 1
+        assignedUserId: 1
+        secondaryAssignedUserId: 1
+        status: Submitted
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+  giftAsks.listCustomFields:
+    args: {}
+  giftAsks.getQueryOptions:
+    args: {}
+  giftAsks.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  plannedGifts.listByContact:
+    args:
+      contactId: 4821
+      skip: 0
+      take: 25
+  plannedGifts.get:
+    args:
+      plannedGiftId: 4821
+  plannedGifts.replace:
+    args:
+      plannedGiftId: 4821
+      body:
+        plannedGiftDate: '2026-12-01T10:00:00'
+        plannedGiftType: Bequest
+        frequency: Monthly
+        anticipatedAmount: 25.5
+        anticipatedStartDate: '2026-12-01T10:00:00'
+        numberOfOccurrences: 1
+        currentValue: 25.5
+        contactIndividualId: 1
+        assignedUserId: 1
+        projectId: 1
+        segmentId: 1
+        thankYouDate: '2026-12-01T10:00:00'
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  plannedGifts.listGifts:
+    args:
+      plannedGiftId: 4821
+  plannedGifts.create:
+    args:
+      body:
+        contactId: 1
+        plannedGiftDate: '2026-12-01T10:00:00'
+        plannedGiftType: Bequest
+        frequency: Monthly
+        anticipatedAmount: 25.5
+        anticipatedStartDate: '2026-12-01T10:00:00'
+        numberOfOccurrences: 1
+        currentValue: 25.5
+        contactIndividualId: 1
+        assignedUserId: 1
+        projectId: 1
+        segmentId: 1
+        thankYouDate: '2026-12-01T10:00:00'
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  plannedGifts.listCustomFields:
+    args: {}
+  plannedGifts.getQueryOptions:
+    args: {}
+  plannedGifts.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  pledges.listByContact:
+    args:
+      contactId: 4821
+      descending: true
+      skip: 0
+      take: 25
+  pledges.get:
+    args:
+      pledgeId: 4821
+  pledges.replace:
+    args:
+      pledgeId: 4821
+      body:
+        amountPledged: 25.5
+        frequency: Once
+        pledgeDate: '2026-12-01T10:00:00'
+        expectedFulfillmentDate: '2026-12-01T10:00:00'
+        giftAskId: 1
+        segmentId: 1
+        projectId: 1
+        isPrivate: true
+        payments:
+        - expectedPaymentDate: '2026-12-01T10:00:00'
+          expectedAmount: 25.5
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+  pledges.create:
+    args:
+      body:
+        contactId: 1
+        amountPledged: 25.5
+        frequency: Once
+        pledgeDate: '2026-12-01T10:00:00'
+        expectedFulfillmentDate: '2026-12-01T10:00:00'
+        giftAskId: 1
+        segmentId: 1
+        projectId: 1
+        isPrivate: true
+        payments:
+        - expectedPaymentDate: '2026-12-01T10:00:00'
+          expectedAmount: 25.5
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+  pledges.writeOff:
+    args:
+      pledgeId: 4821
+      body:
+        reason: Donor moved away
+  pledges.listCustomFields:
+    args: {}
+  pledges.getQueryOptions:
+    args: {}
+  pledges.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  premiums.get:
+    args:
+      premiumId: 4821
+  premiums.replace:
+    args:
+      premiumId: 4821
+      body:
+        name: Bruce Wayne
+        code: WATER
+        price: 25.5
+        fairMarketValue: 25.5
+        description: Clean water for 200 homes
+        cost: 25.5
+        inventoryCount: 1
+        isActive: true
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  premiums.getByCode:
+    args:
+      premiumCode: MUG
+  premiums.search:
+    args:
+      skip: 0
+      take: 25
+      body:
+        search: wayne
+  premiums.create:
+    args:
+      body:
+        name: Bruce Wayne
+        code: WATER
+        price: 25.5
+        fairMarketValue: 25.5
+        description: Clean water for 200 homes
+        cost: 25.5
+        inventoryCount: 1
+        isActive: true
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  premiums.addStock:
+    args:
+      premiumId: 4821
+  premiums.removeStock:
+    args:
+      premiumId: 4821
+  premiums.listCustomFields:
+    args: {}
+  premiums.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  premiums.getQueryOptions:
+    args: {}
+  recurringGifts.listByContact:
+    args:
+      contactId: 4821
+      descending: true
+      skip: 0
+      take: 25
+  recurringGifts.get:
+    args:
+      recurringGiftId: 4821
+  recurringGifts.replace:
+    args:
+      recurringGiftId: 4821
+      body:
+        startDate: '2026-12-01T10:00:00'
+        frequency: Monthly
+        amount: 25.5
+        nextExpectedPaymentDate: '2026-12-01T10:00:00'
+        anticipatedEndDate: '2026-12-01T10:00:00'
+        thankYouDate: '2026-12-01T10:00:00'
+        segmentId: 1
+        automatedPayments: true
+        trackPayments: true
+        isPrivate: true
+        designations:
+        - projectId: 1
+          amountDesignated: 25.5
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  recurringGifts.create:
+    args:
+      body:
+        contactId: 1
+        startDate: '2026-12-01T10:00:00'
+        frequency: Monthly
+        amount: 25.5
+        nextExpectedPaymentDate: '2026-12-01T10:00:00'
+        anticipatedEndDate: '2026-12-01T10:00:00'
+        thankYouDate: '2026-12-01T10:00:00'
+        segmentId: 1
+        automatedPayments: true
+        trackPayments: true
+        isPrivate: true
+        designations:
+        - projectId: 1
+          amountDesignated: 25.5
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  recurringGifts.cancel:
+    args:
+      recurringGiftId: 4821
+      body:
+        cancelReason: Donor asked to stop
+        categoryId: 1
+  recurringGifts.listCustomFields:
+    args: {}
+  recurringGifts.getQueryOptions:
+    args: {}
+  recurringGifts.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  recurringGifts.listPayments:
+    args:
+      recurringGiftId: 4821
+      skip: 0
+      take: 25
+  campaigns.get:
+    args:
+      campaignId: 4821
+  campaigns.replace:
+    args:
+      campaignId: 4821
+      body:
+        name: Bruce Wayne
+        startDate: '2026-12-01'
+        endDate: '2026-12-01'
+        description: Clean water for 200 homes
+        givingGoal: 25.5
+        newGiverGoal: 1
+        totalGiftGoal: 1
+        hashtag: '#cleanwater'
+        googleAnalyticsViewId: 1
+        googleAnalyticsCampaign: clean-water
+        ownerId: 1
+  campaigns.create:
+    args:
+      body:
+        name: Bruce Wayne
+        startDate: '2026-12-01'
+        endDate: '2026-12-01'
+        description: Clean water for 200 homes
+        givingGoal: 25.5
+        newGiverGoal: 1
+        totalGiftGoal: 1
+        hashtag: '#cleanwater'
+        googleAnalyticsViewId: 1
+        googleAnalyticsCampaign: clean-water
+        ownerId: 1
+        projectTypeNames:
+        - Program
+  campaigns.listSteps:
+    args:
+      campaignId: 4821
+  campaigns.getQueryOptions:
+    args: {}
+  campaigns.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  communications.listByCampaign:
+    args:
+      campaignId: 4821
+      descending: true
+      skip: 0
+      take: 25
+  communications.get:
+    args:
+      communicationId: 4821
+  communications.listChannelTypes:
+    args: {}
+  communications.listTypes:
+    args: {}
+  communications.create:
+    args:
+      body:
+        name: Bruce Wayne
+        campaignId: 1
+        channelType: Email
+        communicationType: Appeal
+        communicationStep: First mailing
+        startDateTime: '2026-12-01T10:00:00'
+        ownerId: 1
+        givingGoal: 25.5
+        newGiverGoal: 1
+        internalCostEstimate: 25.5
+        vendorCostEstimate: 25.5
+        networkReach: 1
+  communications.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  communications.getQueryOptions:
+    args: {}
+  segments.listByContact:
+    args:
+      contactId: 4821
+      skip: 0
+      take: 25
+  segments.get:
+    args:
+      segmentId: 4821
+  segments.replace:
+    args:
+      segmentId: 4821
+      body:
+        name: Bruce Wayne
+        code: WATER
+        description: Clean water for 200 homes
+        totalContacts: 1
+        contactQueryId: 1
+        costPerContact: 25.5
+        packageCode: A1
+        packageDescription: Letter with reply card
+        receiptSegmentId: 1
+        segmentOrganizerId: 1
+  segments.getByCode:
+    args:
+      segmentCode: YE26
+  segments.search:
+    args:
+      skip: 0
+      take: 25
+      body:
+        search: wayne
+  segments.create:
+    args:
+      body:
+        name: Bruce Wayne
+        code: WATER
+        communicationId: 1
+        description: Clean water for 200 homes
+        totalContacts: 1
+        contactQueryId: 1
+        costPerContact: 25.5
+        packageCode: A1
+        packageDescription: Letter with reply card
+        receiptSegmentId: 1
+        segmentOrganizerId: 1
+  projects.get:
+    args:
+      projectId: 4821
+  projects.replace:
+    args:
+      projectId: 4821
+      body:
+        name: Bruce Wayne
+        revenueAccountingCode: '4100'
+        inventoryStatus: None
+        type: Home Email
+        location: Gotham, NJ
+        onlineDisplayName: Clean Water
+        description: Clean water for 200 homes
+        externalAccountingCode: '4100'
+        durationType: Ongoing
+        startDate: '2026-12-01T10:00:00'
+        endDate: '2026-12-01T10:00:00'
+        financialNeedAmount: 25.5
+        financialNeedType: Total
+        financialNeedFrequency: Annually
+        isPublic: true
+        isActive: true
+        isAvailableOnline: true
+        isLimitedToFinancialNeed: true
+        isTaxDeductible: true
+        treatAsAccountsPayable: true
+        isRestrictedToGiftSpecifications: true
+        parentId: 1
+        beginningBalance: 25.5
+        currentBalance: 25.5
+        enableSync: true
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  projects.getByCode:
+    args:
+      projectCode: WATER
+  projects.search:
+    args:
+      skip: 0
+      take: 25
+      body:
+        search: wayne
+  projects.create:
+    args:
+      body:
+        name: Bruce Wayne
+        revenueAccountingCode: '4100'
+        inventoryStatus: None
+        type: Home Email
+        location: Gotham, NJ
+        onlineDisplayName: Clean Water
+        description: Clean water for 200 homes
+        externalAccountingCode: '4100'
+        durationType: Ongoing
+        startDate: '2026-12-01T10:00:00'
+        endDate: '2026-12-01T10:00:00'
+        financialNeedAmount: 25.5
+        financialNeedType: Total
+        financialNeedFrequency: Annually
+        isActive: true
+        isLimitedToFinancialNeed: true
+        isTaxDeductible: true
+        treatAsAccountsPayable: true
+        isRestrictedToGiftSpecifications: true
+        parentId: 1
+        beginningBalance: 25.5
+        currentBalance: 25.5
+        enableSync: true
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  projects.updateMany:
+    args:
+      body:
+      - id: 1
+        name: Bruce Wayne
+        projectCode: WATER
+        onlineDisplayName: Clean Water
+        description: Clean water for 200 homes
+        financialNeedAmount: 25.5
+        type: Home Email
+        startDate: '2026-12-01T10:00:00'
+        endDate: '2026-12-01T10:00:00'
+        customFields: {}
+  projects.holdStatus:
+    args:
+      projectId: 4821
+      inventoryStatus: Open
+      durationMinutes: 60
+  projects.setBalance:
+    args:
+      projectId: 4821
+      body:
+        beginningBalance: 25.5
+        currentBalance: 25.5
+  projects.listCustomFields:
+    args: {}
+  projects.listTypes:
+    args: {}
+  projects.getQueryOptions:
+    args: {}
+  projects.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  projectExpenses.list:
+    args:
+      skip: 0
+      take: 25
+  projectExpenses.create:
+    args:
+      body:
+        projectId: 1
+        expenseAmount: 25.5
+        expenseDate: '2026-12-01T10:00:00'
+        accountingCode: '4010'
+        expenseDescription: Well pump
+  projectExpenses.get:
+    args:
+      projectExpenseId: 4821
+  projectExpenses.replace:
+    args:
+      projectExpenseId: 4821
+      body:
+        expenseAmount: 25.5
+        expenseDate: '2026-12-01T10:00:00'
+        accountingCode: '4010'
+        expenseDescription: Well pump
+  projectExpenses.createMany:
+    args:
+      body:
+        projectExpenses:
+        - projectId: 1
+          expenseAmount: 25.5
+          expenseDate: '2026-12-01T10:00:00'
+          accountingCode: '4010'
+          expenseDescription: Well pump
+  projectNotes.listByProject:
+    args:
+      projectId: 4821
+      skip: 0
+      take: 25
+  projectNotes.get:
+    args:
+      noteId: 4821
+  projectNotes.replace:
+    args:
+      noteId: 4821
+      body:
+        type: Home Email
+        note: Called about the spring gala
+        important: true
+        private: true
+        contactId: 1
+  projectNotes.remove:
+    args:
+      noteId: 4821
+  projectNotes.create:
+    args:
+      body:
+        projectId: 1
+        type: Home Email
+        note: Called about the spring gala
+        important: true
+        private: true
+        contactId: 1
+  projectNotes.listTypes:
+    args: {}
+  projectRoles.listByContact:
+    args:
+      contactId: 4821
+      skip: 0
+      take: 25
+  projectRoles.listByProject:
+    args:
+      projectId: 4821
+      skip: 0
+      take: 25
+  projectRoles.get:
+    args:
+      projectRoleId: 4821
+  projectRoles.replace:
+    args:
+      projectRoleId: 4821
+      body:
+        projectRoleTypeId: 1
+  projectRoles.remove:
+    args:
+      projectRoleId: 4821
+  projectRoles.create:
+    args:
+      body:
+        projectDesignationId: 1
+        contactId: 1
+        projectRoleTypeId: 1
+  projectRoles.listTypes:
+    args:
+      skip: 0
+      take: 25
+      descending: true
+  events.list:
+    args:
+      skip: 0
+      take: 25
+  events.create:
+    args:
+      body:
+        name: Bruce Wayne
+        eventType: Gala
+        startDateTime: '2026-12-01T10:00:00'
+        endDateTime: '2026-12-01T10:00:00'
+        timeZone: US/Arizona
+        communicationId: 1
+        locationName: Town hall
+        description: Clean water for 200 homes
+        specialInstructions: Doors open at six
+        inviteOnly: true
+        rsvpRequired: true
+        tables:
+        - Table 1
+        meals:
+        - Vegetarian
+        address1: 1007 Mountain Drive
+        address2: Suite 1
+        city: Gotham
+        state: NJ
+        postal: '07001'
+        country: US
+        eventbriteId: '123456789'
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  events.get:
+    args:
+      eventId: 4821
+  events.replace:
+    args:
+      eventId: 4821
+      body:
+        name: Bruce Wayne
+        eventType: Gala
+        startDateTime: '2026-12-01T10:00:00'
+        endDateTime: '2026-12-01T10:00:00'
+        timeZone: US/Arizona
+        communicationId: 1
+        locationName: Town hall
+        description: Clean water for 200 homes
+        specialInstructions: Doors open at six
+        inviteOnly: true
+        rsvpRequired: true
+        tables:
+        - Table 1
+        meals:
+        - Vegetarian
+        address1: 1007 Mountain Drive
+        address2: Suite 1
+        city: Gotham
+        state: NJ
+        postal: '07001'
+        country: US
+        eventbriteId: '123456789'
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  events.remove:
+    args:
+      eventId: 4821
+  events.find:
+    args:
+      filter: gala
+  events.listTypes:
+    args:
+      descending: true
+      skip: 0
+      take: 25
+  events.listCustomFields:
+    args: {}
+  events.getQueryOptions:
+    args: {}
+  events.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  eventAttendees.list:
+    args:
+      eventId: 4821
+      skip: 0
+      take: 25
+  eventAttendees.create:
+    args:
+      eventId: 4821
+      body:
+        contactIndividualId: 1
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  eventAttendees.get:
+    args:
+      eventId: 4821
+      eventAttendeeId: 4821
+  eventAttendees.replace:
+    args:
+      eventId: 4821
+      eventAttendeeId: 4821
+      body:
+        invited: true
+        rsvp: true
+        rsvpResponse: true
+        attended: true
+        schedule: Evening
+        table: Table 1
+        meal: Vegetarian
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  eventAttendees.remove:
+    args:
+      eventId: 4821
+      eventAttendeeId: 4821
+  eventAttendees.listCustomFields:
+    args: {}
+  eventAttendees.getQueryOptions:
+    args: {}
+  eventAttendees.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  eventOrganizers.list:
+    args:
+      eventId: 4821
+      skip: 0
+      take: 25
+  eventOrganizers.create:
+    args:
+      eventId: 4821
+      body:
+        contactIndividualId: 1
+  eventOrganizers.get:
+    args:
+      eventContactId: 4821
+      eventId: 4821
+  eventOrganizers.remove:
+    args:
+      eventContactId: 4821
+      eventId: 4821
+  grants.listByContact:
+    args:
+      contactId: 4821
+      skip: 0
+      take: 25
+  grants.get:
+    args:
+      grantId: 4821
+  grants.replace:
+    args:
+      grantId: 4821
+      body:
+        ownerId: 1
+        title: Clean Water 2027
+        grantingOrganizationId: 1
+        description: Clean water for 200 homes
+        referenceId: cus_123
+        receivingOrganizationId: 1
+        projectId: 1
+        dueDate: '2026-12-01T10:00:00'
+        totalAnticipatedAmount: 25.5
+        status: Submitted
+        submissionDate: '2026-12-01T10:00:00'
+        anticipatedAwardDate: '2026-12-01T10:00:00'
+        pointOfContactName: Kim Fox
+        pointOfContactEmail: kim@example.org
+        pointOfContactPhone: 555-0100
+        website: https://example.org
+        awardedGrant: true
+        awardedAmount: 25.5
+        awardedDate: '2026-12-01T10:00:00'
+        awardTerms: Paid in two parts
+        grantType: Foundation
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  grants.remove:
+    args:
+      grantId: 4821
+  grants.getByReferenceId:
+    args:
+      referenceId: cus_123
+  grants.listGifts:
+    args:
+      grantId: 4821
+  grants.create:
+    args:
+      body:
+        ownerId: 1
+        title: Clean Water 2027
+        grantingOrganizationId: 1
+        description: Clean water for 200 homes
+        referenceId: cus_123
+        receivingOrganizationId: 1
+        projectId: 1
+        dueDate: '2026-12-01T10:00:00'
+        totalAnticipatedAmount: 25.5
+        status: Submitted
+        submissionDate: '2026-12-01T10:00:00'
+        anticipatedAwardDate: '2026-12-01T10:00:00'
+        pointOfContactName: Kim Fox
+        pointOfContactEmail: kim@example.org
+        pointOfContactPhone: 555-0100
+        website: https://example.org
+        awardedGrant: true
+        awardedAmount: 25.5
+        awardedDate: '2026-12-01T10:00:00'
+        awardTerms: Paid in two parts
+        grantType: Foundation
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  grants.listCustomFields:
+    args: {}
+  grants.getQueryOptions:
+    args: {}
+  grants.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  volunteerOpportunities.list:
+    args:
+      skip: 0
+      take: 25
+  volunteerOpportunities.create:
+    args:
+      body:
+        name: Bruce Wayne
+        startDateTime: '2026-12-01T10:00:00'
+        endDateTime: '2026-12-01T10:00:00'
+        timeZone: US/Arizona
+        preferredNumberOfHours: 25.5
+        projectId: 1
+        locationName: Town hall
+        description: Clean water for 200 homes
+        isActive: true
+        isLocalOnly: true
+        address1: 1007 Mountain Drive
+        address2: Suite 1
+        city: Gotham
+        state: NJ
+        postal: '07001'
+        country: US
+        preferredDateTime: '2026-12-01T10:00:00'
+        currentPriority: High
+        currentNeed: 1
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  volunteerOpportunities.get:
+    args:
+      volunteerOpportunityId: 4821
+  volunteerOpportunities.replace:
+    args:
+      volunteerOpportunityId: 4821
+      body:
+        name: Bruce Wayne
+        startDateTime: '2026-12-01T10:00:00'
+        endDateTime: '2026-12-01T10:00:00'
+        timeZone: US/Arizona
+        preferredNumberOfHours: 25.5
+        projectId: 1
+        locationName: Town hall
+        description: Clean water for 200 homes
+        isActive: true
+        isLocalOnly: true
+        address1: 1007 Mountain Drive
+        address2: Suite 1
+        city: Gotham
+        state: NJ
+        postal: '07001'
+        country: US
+        preferredDateTime: '2026-12-01T10:00:00'
+        currentPriority: High
+        currentNeed: 1
+        customFields:
+        - name: Bruce Wayne
+          value: Emerald
+          displayName: Preferred color
+  volunteerOpportunities.remove:
+    args:
+      volunteerOpportunityId: 4821
+  volunteerOpportunities.listCustomFields:
+    args: {}
+  volunteerOpportunities.getQueryOptions:
+    args: {}
+  volunteerOpportunities.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  volunteers.list:
+    args:
+      volunteerOpportunityId: 4821
+      skip: 0
+      take: 25
+  volunteers.create:
+    args:
+      volunteerOpportunityId: 4821
+      body:
+        contactIndividualId: 1
+  volunteers.get:
+    args:
+      volunteerId: 4821
+      volunteerOpportunityId: 4821
+  volunteers.remove:
+    args:
+      volunteerId: 4821
+      volunteerOpportunityId: 4821
+  volunteers.search:
+    args:
+      skip: 0
+      take: 25
+  volunteers.getQueryOptions:
+    args: {}
+  volunteers.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        sortBy: Id
+        descending: true
+  volunteerAttendance.list:
+    args:
+      volunteerOpportunityId: 4821
+      volunteerId: 4821
+  volunteerAttendance.create:
+    args:
+      volunteerOpportunityId: 4821
+      volunteerId: 4821
+      body:
+        timeZone: US/Arizona
+        hours: 25.5
+        startDateTimeUtc: '2026-12-01T10:00:00'
+        endDateTimeUtc: '2026-12-01T10:00:00'
+  volunteerAttendance.get:
+    args:
+      volunteerAttendanceId: 4821
+      volunteerOpportunityId: 4821
+  volunteerAttendance.replace:
+    args:
+      volunteerAttendanceId: 4821
+      volunteerOpportunityId: 4821
+      body:
+        timeZone: US/Arizona
+        hours: 25.5
+        startDateTimeUtc: '2026-12-01T10:00:00'
+        endDateTimeUtc: '2026-12-01T10:00:00'
+  volunteerAttendance.remove:
+    args:
+      volunteerAttendanceId: 4821
+      volunteerOpportunityId: 4821
+  volunteerOrganizers.list:
+    args:
+      volunteerOpportunityId: 4821
+  volunteerOrganizers.create:
+    args:
+      volunteerOpportunityId: 4821
+      body:
+        contactIndividualId: 1
+  volunteerOrganizers.get:
+    args:
+      volunteerOrganizerId: 4821
+      volunteerOpportunityId: 4821
+  volunteerOrganizers.remove:
+    args:
+      volunteerOrganizerId: 4821
+      volunteerOpportunityId: 4821
+  emails.search:
+    args:
+      skip: 0
+      take: 25
+      body:
+        search: wayne
+  emails.send:
+    args:
+      body:
+        emailId: 1
+        contactIds:
+        - 1
+        personalizations:
+        - contactId: 1
+          mergeFields: {}
+        sections: {}
+  emailLists.search:
+    args:
+      skip: 0
+      take: 25
+      body:
+        search: wayne
+  emailLists.addIndividuals:
+    args:
+      body:
+        emailListIds:
+        - 1
+        contactIndividualIds:
+        - 1
+  search.all:
+    args:
+      skip: 0
+      take: 25
+      body:
+        query: wayne
+        filterTypes:
+        - Contact
+  tasks.create:
+    args:
+      body:
+        taskType: General
+        task: Call Jane about the spring gala
+        description: Confirm her table sponsorship.
+        dueDateTime: '2026-10-20T15:00:00'
+        contactId: 10
+        contactIndividualId: 22
+  tasks.get:
+    args:
+      id: 4821
+  tasks.replace:
+    args:
+      id: 4821
+      body:
+        taskType: General
+        task: Call Jane about the spring gala
+        description: Confirm her table sponsorship and seating.
+        dueDateTime: '2026-10-22T15:00:00'
+        contactId: 10
+        contactIndividualId: 22
+  tasks.setStatus:
+    args:
+      id: 4821
+      body:
+        status: Completed
+  tasks.listTypes:
+    args: {}
+  tasks.query:
+    args:
+      skip: 0
+      take: 25
+      body:
+        groups:
+        - conditions:
+          - parameter: Task Status
+            operator: Is
+            value: NotStarted
+        sortBy: Id
+        descending: true
+  tasks.getQueryOptions:
+    args: {}
+  webhooks.get:
+    args:
+      webhookId: 4821
+  webhooks.replace:
+    args:
+      webhookId: 4821
+      body:
+        payloadUrl: https://example.com/virtuous
+        secret: a-long-random-secret
+        contactCreate: true
+        contactUpdate: true
+        giftCreate: true
+        giftUpdate: true
+        giftDelete: true
+        projectCreate: true
+        projectUpdate: true
+        projectDelete: true
+        formSubmission: true
+        contactNoteCreate: true
+        contactNoteUpdate: true
+        contactNoteDelete: true
+        eventCreate: true
+        eventUpdate: true
+        eventDelete: true
+        active: true
+  webhooks.remove:
+    args:
+      webhookId: 4821
+  webhooks.create:
+    args:
+      body:
+        payloadUrl: https://example.com/virtuous
+        secret: a-long-random-secret
+        contactCreate: true
+        contactUpdate: true
+        giftCreate: true
+        giftUpdate: true
+        giftDelete: true
+        projectCreate: true
+        projectUpdate: true
+        projectDelete: true
+        formSubmission: true
+        contactNoteCreate: true
+        contactNoteUpdate: true
+        contactNoteDelete: true
+        eventCreate: true
+        eventUpdate: true
+        eventDelete: true
+        active: true
+  webhooks.setActive:
+    args:
+      webhookId: 4821
+      active: false
+  gifts.replaceDesignations:
+    args:
+      giftId: 4821
+      body:
+        giftDesignations:
+        - projectId: 311
+          amount: 300
+        - projectId: 412
+          amount: 200
+  webhooks.list:
+    args: {}
