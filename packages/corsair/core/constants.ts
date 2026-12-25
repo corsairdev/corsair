@@ -775,6 +775,7 @@ export const BaseProviders = [
 	'ovhcloud',
 	'pipefy',
 	'plugandpay',
+	'rezdy',
 	'rocketchat',
 	'samcart',
 	'sendblue',
@@ -2613,6 +2614,7 @@ export const ProviderDisplayNames = {
 	ovhcloud: 'OVHcloud',
 	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
+	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
 	samcart: 'SamCart',
 	sendblue: 'Sendblue',
@@ -4458,6 +4460,7 @@ export type AllProviders =
 	| 'ovhcloud'
 	| 'pipefy'
 	| 'plugandpay'
+	| 'rezdy'
 	| 'rocketchat'
 	| 'samcart'
 	| 'sendblue'
