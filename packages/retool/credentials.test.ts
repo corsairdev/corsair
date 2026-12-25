@@ -10,7 +10,7 @@ const mock = () =>
 const sent = (spy: ReturnType<typeof mock>) =>
 	new Headers(spy.mock.calls.at(-1)![1]?.headers).get('Authorization');
 
-it('sends the key from the options and prefers a stored one', async () => {
+it('never sends a token from one place to an address from another', async () => {
 	const db = createTestDatabase();
 	const spy = mock();
 	try {
@@ -30,6 +30,9 @@ it('sends the key from the options and prefers a stored one', async () => {
 			'https://option.retool.com',
 		);
 		await app.retool.keys.set_api_key('stored');
+		const before = spy.mock.calls.length;
+		await expect(app.retool.api.users.list({})).rejects.toThrow('base_url');
+		expect(spy.mock.calls.length).toBe(before);
 		await app.retool.keys.set_base_url('acme.retool.com/apps');
 		await app.retool.api.users.list({ limit: 50 });
 		expect(sent(spy)).toBe('Bearer stored');

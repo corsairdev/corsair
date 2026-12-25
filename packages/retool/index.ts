@@ -98,14 +98,17 @@ export function retool<const T extends RetoolPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key =
-				(await stored(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			const saved = {
+				key: await stored(() => ctx.keys?.get_api_key?.()),
+				address: await stored(() => ctx.keys?.get_base_url?.()),
+			};
+			// The token goes to the address, so the two are never taken from different places.
+			const { key, address } =
+				fallback && !saved.key && !saved.address
+					? { key: options.key, address: options.baseUrl }
+					: saved;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('retool', 'api_key');
-			const address =
-				(await stored(() => ctx.keys?.get_base_url?.())) ??
-				(fallback ? options.baseUrl : undefined);
 			if (!address) throw new AuthMissingError('retool', 'base_url');
 			return JSON.stringify({ key, base_url: server(address) });
 		},

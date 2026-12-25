@@ -17,7 +17,7 @@ pnpm add @corsair-dev/retool
 | `accessRequests.list` | `retool.api.accessRequests.list` | `read` | List requests to join the organization. Pass next_token of the reply for the next part. Without limit it returns all of them. |
 | `accessTokens.get` | `retool.api.accessTokens.get` | `read` | Read the name and scopes of one API token. |
 | `accessTokens.list` | `retool.api.accessTokens.list` | `read` | List API tokens with name, scopes and last 4 characters. The tokens themselves are never shown. |
-| `apps.clone` | `retool.api.apps.clone` | `write` | Copy an app into a folder. People who can use the folder can open the copy. |
+| `apps.clone` | `retool.api.apps.clone` | `destructive` | Copy an app into a folder. People who can use the folder can open the copy. |
 | `apps.delete` | `retool.api.apps.delete` | `destructive` | Delete an app. To be able to restore it, use apps.trash. |
 | `apps.get` | `retool.api.apps.get` | `read` | Read one app. |
 | `apps.list` | `retool.api.apps.list` | `read` | List apps with folder, address and live release. Pass next_token of the reply for the next part. Without limit it returns all of them. |
@@ -81,7 +81,7 @@ pnpm add @corsair-dev/retool
 | `roles.revokeGrant` | `retool.api.roles.revokeGrant` | `destructive` | Take one role grant away, by its ID from roles.listGrants. |
 | `roles.update` | `retool.api.roles.update` | `destructive` | Change a role. Everyone who has it gets or loses that access at once. A list of scopes replaces the old list. |
 | `sourceControl.createBranch` | `retool.api.sourceControl.createBranch` | `write` | Create a Retool branch, empty or with one app, query, workflow or agent. |
-| `sourceControl.deploy` | `retool.api.sourceControl.deploy` | `destructive` | Deploy the latest changes from Git to this Retool instance. Users get the new apps. It runs in the background: sourceControl.getDeployment shows the outcome. |
+| `sourceControl.deploy` | `retool.api.sourceControl.deploy` | `destructive` | Deploy the latest changes from Git to this Retool instance. Users get the new apps. It runs in the background: sourceControl.getDeployment shows the outcome. When the reply has no ID, take the newest of sourceControl.listDeployments, and do not deploy again. |
 | `sourceControl.getDeployment` | `retool.api.sourceControl.getDeployment` | `read` | Read the status of one deployment. PARTIAL_SUCCESS means that some apps failed. |
 | `sourceControl.getSettings` | `retool.api.sourceControl.getSettings` | `read` | Read the source control settings. |
 | `sourceControl.listDeployments` | `retool.api.sourceControl.listDeployments` | `read` | List deployments with their status, newest first. |

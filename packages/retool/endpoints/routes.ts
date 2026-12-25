@@ -279,7 +279,7 @@ export const routes = {
 		method: 'POST',
 		path: '/apps/cloneApp',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Copy an app into a folder. People who can use the folder can open the copy.',
 	},
@@ -862,7 +862,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Deploy the latest changes from Git to this Retool instance. Users get the new apps. It runs in the background: sourceControl.getDeployment shows the outcome.',
+			'Deploy the latest changes from Git to this Retool instance. Users get the new apps. It runs in the background: sourceControl.getDeployment shows the outcome. When the reply has no ID, take the newest of sourceControl.listDeployments, and do not deploy again.',
 	},
 	'sourceControl.listDeployments': {
 		method: 'GET',
