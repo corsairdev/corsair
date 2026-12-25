@@ -1,0 +1,2583 @@
+{
+  "id": "adapty",
+  "displayName": "Adapty",
+  "description": "Run in-app subscriptions with Adapty: customer profiles, access levels, purchases, paywalls, virtual currency, revenue analytics and emails to subscribers.",
+  "npmPackageName": "@corsair-dev/adapty",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 35,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "analytics",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "mail_key",
+        "public_key",
+        "region"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Secret API key",
+        "placeholder": "secret_live_… from App settings > General"
+      },
+      "mail_key": {
+        "optional": true,
+        "label": "Adapty Mail secret key",
+        "placeholder": "Only for the mail operations, from Settings in Adapty Mail"
+      },
+      "public_key": {
+        "optional": true,
+        "label": "Public SDK key",
+        "placeholder": "Only for the web operations, public_live_…"
+      },
+      "region": {
+        "optional": true,
+        "label": "Region",
+        "placeholder": "Leave empty for the US servers, or type eu"
+      }
+    },
+    "check": {
+      "op": "paywalls.list",
+      "args": {
+        "page": 1,
+        "page_size": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "adapty.api.accessLevels.grant",
+      "shortPath": "accessLevels.grant",
+      "description": "Give a user paid access without a purchase, at once or from a date. expires_at null gives it for life. Adapty sends it to your webhook, not to analytics.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "access_level_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the access level, from the Access Levels page"
+          },
+          {
+            "key": "starts_at",
+            "optional": true,
+            "type": "string",
+            "description": "When the access starts, at once if you leave it out"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string | null",
+            "description": "When it ends. null gives access for life"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app_id?: string | number | null, profile_id?: string | number | null, customer_user_id?: string | number | null, total_revenue_usd?: number | string | null, segment_hash?: string | number | null, timestamp?: number | string | null, custom_attributes?: { key?: string | number | null, value?: string | number | number | string | null }[] | null, access_levels?: { access_level_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, starts_at?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null }[] | null, subscriptions?: { store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, environment?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null, commitment?: { will_renew?: boolean | number | string | null, billing_period_number?: number | string | null, total_billing_periods?: number | string | null, expires_at?: string | number | null } | null }[] | null, non_subscriptions?: { purchase_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, purchased_at?: string | number | null, environment?: string | number | null, is_refund?: boolean | number | string | null, is_consumable?: boolean | number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.accessLevels.revoke",
+      "shortPath": "accessLevels.revoke",
+      "description": "Take a paid access level from a user, at once unless you give revoke_at. The store keeps billing the user, and the next renewal gives the access back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "access_level_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the access level, from the Access Levels page"
+          },
+          {
+            "key": "revoke_at",
+            "optional": true,
+            "type": "string",
+            "description": "When the access ends. Leave out to end it now"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app_id?: string | number | null, profile_id?: string | number | null, customer_user_id?: string | number | null, total_revenue_usd?: number | string | null, segment_hash?: string | number | null, timestamp?: number | string | null, custom_attributes?: { key?: string | number | null, value?: string | number | number | string | null }[] | null, access_levels?: { access_level_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, starts_at?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null }[] | null, subscriptions?: { store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, environment?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null, commitment?: { will_renew?: boolean | number | string | null, billing_period_number?: number | string | null, total_billing_periods?: number | string | null, expires_at?: string | number | null } | null }[] | null, non_subscriptions?: { purchase_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, purchased_at?: string | number | null, environment?: string | number | null, is_refund?: boolean | number | string | null, is_consumable?: boolean | number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.analytics.getChart",
+      "shortPath": "analytics.getChart",
+      "description": "Get one chart: revenue, MRR, subscriptions, trials, refunds, installs and more. Revenue counts on the day of the transaction. For revenue by install day use analytics.getCohorts. Adapty allows two reports a second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chart_id",
+            "optional": false,
+            "type": "revenue | mrr | arr | arppu | subscriptions_active | subscriptions_new | subscriptions_renewal_cancelled | subscriptions_expired | trials_active | trials_new | trials_renewal_cancelled | trials_expired | grace_period | billing_issue | refund_events | refund_money | non_subscriptions | arpu | installs",
+            "description": "Chart"
+          },
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ date: string[], compare_date?: string[], country?: string[], store?: string[], store_product_id?: string[], duration?: string[], virtual_currency?: string[], attribution_source?: string[], attribution_status?: string[], attribution_channel?: string[], attribution_campaign?: string[], attribution_adgroup?: string[], attribution_adset?: string[], attribution_creative?: string[], offer_category?: string[], offer_type?: string[], offer_id?: string[], flow_screen_id?: string[], placement_id?: string[], audience_id?: string[], paywall_id?: string[], flow_id?: string[], segment_id?: string[] }",
+            "description": "date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses"
+          },
+          {
+            "key": "period_unit",
+            "optional": true,
+            "type": "month | day | week | quarter | year",
+            "description": "Size of one step"
+          },
+          {
+            "key": "date_type",
+            "optional": true,
+            "type": "purchase_date | profile_install_date",
+            "description": "Count by the day of the purchase or by the day of the install"
+          },
+          {
+            "key": "segmentation",
+            "optional": true,
+            "type": "period | renewal_status | cancellation_reason | store_product_id | country | store | paywall_id | audience_id | placement_id | flow_id | flow_screen_id | segment_id | duration | offer_category | offer_type | offer_id | attribution_source | attribution_status | attribution_channel | attribution_campaign | attribution_adgroup | attribution_adset | attribution_creative | day | week | month | year",
+            "description": "Split into one series per value of this"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone that days are counted in, such as Europe/Berlin"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, { data?: Record<string, JsonValue>[] | null, value?: number | string | null, value_from?: number | string | null, value_to?: number | string | null, compare_value_from?: number | string | null, compare_value_to?: number | string | null, title?: string | number | null, type?: string | number | null, default_aggregation?: string | number | null, description?: string | number | null, metric_name?: string | number | null, is_json?: boolean | number | string | null, unit?: string | number | null, recommended_period?: { date_from?: string | number | null, date_to?: string | number | null, period_unit?: string | number | null } | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.analytics.getCohorts",
+      "shortPath": "analytics.getCohorts",
+      "description": "Follow groups of users by install date: revenue, proceeds, subscribers and averages per period. Revenue counts on the day of the install, as in ad managers. Adapty allows two reports a second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ date: string[], compare_date?: string[], country?: string[], store?: string[], store_product_id?: string[], duration?: string[], virtual_currency?: string[], attribution_source?: string[], attribution_status?: string[], attribution_channel?: string[], attribution_campaign?: string[], attribution_adgroup?: string[], attribution_adset?: string[], attribution_creative?: string[], offer_category?: string[], offer_type?: string[], offer_id?: string[], flow_screen_id?: string[], placement_id?: string[], audience_id?: string[], paywall_id?: string[], flow_id?: string[], segment_id?: string[] }",
+            "description": "date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses"
+          },
+          {
+            "key": "period_unit",
+            "optional": true,
+            "type": "month | day | week | quarter | year",
+            "description": "Size of one step"
+          },
+          {
+            "key": "period_type",
+            "optional": true,
+            "type": "renewals | days",
+            "description": "Count by renewals or by days"
+          },
+          {
+            "key": "value_type",
+            "optional": true,
+            "type": "absolute | relative",
+            "description": "How values are shown"
+          },
+          {
+            "key": "value_field",
+            "optional": true,
+            "type": "revenue | arppu | arpu | arpas | subscribers | subscriptions",
+            "description": "Value"
+          },
+          {
+            "key": "accounting_type",
+            "optional": true,
+            "type": "revenue | proceeds | net_revenue",
+            "description": "proceeds is after store fees, net_revenue after fees and taxes"
+          },
+          {
+            "key": "renewal_days",
+            "optional": true,
+            "type": "number[]",
+            "description": "Days since the install, for period_type days"
+          },
+          {
+            "key": "prediction_months",
+            "optional": true,
+            "type": "3 | 6 | 9 | 12 | 18 | 24",
+            "description": "Months to predict"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone that days are counted in, such as Europe/Berlin"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ segment_start_date?: string | number | null, type?: string | number | null, title?: string | number | null, total_installs?: number | string | null, total_subscriptions?: number | string | null, total_paid_subscribers?: number | string | null, total_revenue_usd?: number | string | null, total_proceeds_usd?: number | string | null, total_net_revenue_usd?: number | string | null, total_anrpas_usd?: number | string | null, total_appas_usd?: number | string | null, total_arpas_usd?: number | string | null, total_anrppu_usd?: number | string | null, total_apppu_usd?: number | string | null, total_arppu_usd?: number | string | null, total_anrpu_usd?: number | string | null, total_appu_usd?: number | string | null, total_arpu_usd?: number | string | null, predict?: Record<string, JsonValue> | null, values?: { arpas_usd?: number | string | null, appas_usd?: number | string | null, anrpas_usd?: number | string | null, anrppu_usd?: number | string | null, apppu_usd?: number | string | null, arppu_usd?: number | string | null, anrpu_usd?: number | string | null, appu_usd?: number | string | null, arpu_usd?: number | string | null, installs?: number | string | null, period?: number | string | null, revenue_usd?: number | string | null, proceeds_usd?: number | string | null, net_revenue_usd?: number | string | null, revenue_relative?: number | string | null, proceeds_relative?: number | string | null, net_revenue_relative?: number | string | null, subscriptions?: number | string | null, subscriptions_relative?: number | string | null, subscribers?: number | string | null, subscribers_relative?: number | string | null, currently_active_period?: boolean | number | string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.analytics.getConversion",
+      "shortPath": "analytics.getConversion",
+      "description": "Get the conversion rate between two subscription states. Adapty allows two reports a second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ date: string[], compare_date?: string[], country?: string[], store?: string[], store_product_id?: string[], duration?: string[], virtual_currency?: string[], attribution_source?: string[], attribution_status?: string[], attribution_channel?: string[], attribution_campaign?: string[], attribution_adgroup?: string[], attribution_adset?: string[], attribution_creative?: string[], offer_category?: string[], offer_type?: string[], offer_id?: string[], flow_screen_id?: string[], placement_id?: string[], audience_id?: string[], paywall_id?: string[], flow_id?: string[], segment_id?: string[] }",
+            "description": "date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses"
+          },
+          {
+            "key": "from_period",
+            "optional": false,
+            "type": "string | number | null",
+            "description": "State to start from, as the Conversion page of Adapty numbers it. 1 is the first payment. Adapty lists no other values"
+          },
+          {
+            "key": "to_period",
+            "optional": false,
+            "type": "string",
+            "description": "State to reach, such as 6+ for more than 6 periods"
+          },
+          {
+            "key": "period_unit",
+            "optional": true,
+            "type": "day | week | month | quarter | year",
+            "description": "Size of one step"
+          },
+          {
+            "key": "date_type",
+            "optional": true,
+            "type": "purchase_date | profile_install_date",
+            "description": "Count by the day of the purchase or by the day of the install"
+          },
+          {
+            "key": "segmentation",
+            "optional": true,
+            "type": "period | renewal_status | cancellation_reason | store_product_id | country | store | paywall_id | audience_id | placement_id | flow_id | flow_screen_id | segment_id | duration | offer_category | offer_type | offer_id | attribution_source | attribution_status | attribution_channel | attribution_campaign | attribution_adgroup | attribution_adset | attribution_creative | day | week | month | year",
+            "description": "Split into one series per value of this"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone that days are counted in, such as Europe/Berlin"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "value_from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "value_to",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "compare_value_from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "compare_value_to",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "default_aggregation",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "metric_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_json",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recommended_period",
+            "optional": true,
+            "type": "{ date_from?: string | number | null, date_to?: string | number | null, period_unit?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.analytics.getFunnel",
+      "shortPath": "analytics.getFunnel",
+      "description": "Get the funnel from install and paywall to trial, payment and renewals, with drop-off and churn reasons. Adapty allows two reports a second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ date: string[], compare_date?: string[], country?: string[], store?: string[], store_product_id?: string[], duration?: string[], virtual_currency?: string[], attribution_source?: string[], attribution_status?: string[], attribution_channel?: string[], attribution_campaign?: string[], attribution_adgroup?: string[], attribution_adset?: string[], attribution_creative?: string[], offer_category?: string[], offer_type?: string[], offer_id?: string[], flow_screen_id?: string[], placement_id?: string[], audience_id?: string[], paywall_id?: string[], flow_id?: string[], segment_id?: string[] }",
+            "description": "date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses"
+          },
+          {
+            "key": "show_value_as",
+            "optional": true,
+            "type": "both | absolute | relative",
+            "description": "How values are shown"
+          },
+          {
+            "key": "segmentation",
+            "optional": true,
+            "type": "period | renewal_status | cancellation_reason | store_product_id | country | store | paywall_id | audience_id | placement_id | flow_id | flow_screen_id | segment_id | duration | offer_category | offer_type | offer_id | attribution_source | attribution_status | attribution_channel | attribution_campaign | attribution_adgroup | attribution_adset | attribution_creative | day | week | month | year",
+            "description": "Split into one series per value of this"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone that days are counted in, such as Europe/Berlin"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ title?: string | number | null, type?: string | number | null, values?: { period?: number | string | null, title?: string | number | null, value?: number | string | null, value_relative?: number | string | null, relative_changes?: number | string | null, following_changes?: { title?: string | number | null, value?: number | string | null, value_relative?: number | string | null } | null, churn_reason_title?: string | number | null, churn_reasons?: Record<string, JsonValue>[] | null, values?: Record<string, JsonValue>[] | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.analytics.getLtv",
+      "shortPath": "analytics.getLtv",
+      "description": "Get the lifetime value of customers as revenue, proceeds and net revenue. Adapty allows two reports a second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ date: string[], compare_date?: string[], country?: string[], store?: string[], store_product_id?: string[], duration?: string[], virtual_currency?: string[], attribution_source?: string[], attribution_status?: string[], attribution_channel?: string[], attribution_campaign?: string[], attribution_adgroup?: string[], attribution_adset?: string[], attribution_creative?: string[], offer_category?: string[], offer_type?: string[], offer_id?: string[], flow_screen_id?: string[], placement_id?: string[], audience_id?: string[], paywall_id?: string[], flow_id?: string[], segment_id?: string[] }",
+            "description": "date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses"
+          },
+          {
+            "key": "period_unit",
+            "optional": true,
+            "type": "month | day | week | quarter | year",
+            "description": "Size of one step"
+          },
+          {
+            "key": "period_type",
+            "optional": true,
+            "type": "renewals | days",
+            "description": "Count by renewals or by days"
+          },
+          {
+            "key": "segmentation",
+            "optional": true,
+            "type": "period | renewal_status | cancellation_reason | store_product_id | country | store | paywall_id | audience_id | placement_id | flow_id | flow_screen_id | segment_id | duration | offer_category | offer_type | offer_id | attribution_source | attribution_status | attribution_channel | attribution_campaign | attribution_adgroup | attribution_adset | attribution_creative | day | week | month | year",
+            "description": "Split into one series per value of this"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone that days are counted in, such as Europe/Berlin"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "revenue",
+            "optional": true,
+            "type": "{ data?: { title?: string | number | null, type?: string | number | null, value?: number | string | null, values?: Record<string, JsonValue>[] | null, cohort_size?: number | string | null }[] | null, description?: string | number | null, value?: number | string | null, unit?: string | number | null, title?: string | number | null } | null"
+          },
+          {
+            "key": "proceeds",
+            "optional": true,
+            "type": "{ data?: { title?: string | number | null, type?: string | number | null, value?: number | string | null, values?: Record<string, JsonValue>[] | null, cohort_size?: number | string | null }[] | null, description?: string | number | null, value?: number | string | null, unit?: string | number | null, title?: string | number | null } | null"
+          },
+          {
+            "key": "net_revenue",
+            "optional": true,
+            "type": "{ data?: { title?: string | number | null, type?: string | number | null, value?: number | string | null, values?: Record<string, JsonValue>[] | null, cohort_size?: number | string | null }[] | null, description?: string | number | null, value?: number | string | null, unit?: string | number | null, title?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.analytics.getRetention",
+      "shortPath": "analytics.getRetention",
+      "description": "See how many subscribers stay over time. Adapty allows two reports a second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ date: string[], compare_date?: string[], country?: string[], store?: string[], store_product_id?: string[], duration?: string[], virtual_currency?: string[], attribution_source?: string[], attribution_status?: string[], attribution_channel?: string[], attribution_campaign?: string[], attribution_adgroup?: string[], attribution_adset?: string[], attribution_creative?: string[], offer_category?: string[], offer_type?: string[], offer_id?: string[], flow_screen_id?: string[], placement_id?: string[], audience_id?: string[], paywall_id?: string[], flow_id?: string[], segment_id?: string[] }",
+            "description": "date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses"
+          },
+          {
+            "key": "segmentation",
+            "optional": true,
+            "type": "period | renewal_status | cancellation_reason | store_product_id | country | store | paywall_id | audience_id | placement_id | flow_id | flow_screen_id | segment_id | duration | offer_category | offer_type | offer_id | attribution_source | attribution_status | attribution_channel | attribution_campaign | attribution_adgroup | attribution_adset | attribution_creative | day | week | month | year",
+            "description": "Split into one series per value of this"
+          },
+          {
+            "key": "use_trial",
+            "optional": true,
+            "type": "boolean",
+            "description": "Start from the trial"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone that days are counted in, such as Europe/Berlin"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "metric_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "value_type",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.analytics.listPlacements",
+      "shortPath": "analytics.listPlacements",
+      "description": "List the placements of one type with their audiences, segments, A/B tests and what each audience gets. Adapty allows two reports a second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "placement_type",
+            "optional": false,
+            "type": "paywall | onboarding | flow",
+            "description": "Type of placement"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paywall_placements",
+            "optional": true,
+            "type": "{ developer_id?: string | number | null, placement_name?: string | number | null, audience_name?: string | number | null, segment_name?: string | number | null, cross_placement_ab_test_name?: string | number | null, ab_test_name?: string | number | null, paywall_name?: string | number | null }[] | null"
+          },
+          {
+            "key": "onboarding_placements",
+            "optional": true,
+            "type": "{ developer_id?: string | number | null, placement_name?: string | number | null, audience_name?: string | number | null, segment_name?: string | number | null, cross_placement_ab_test_name?: string | number | null, ab_test_name?: string | number | null, onboarding_name?: string | number | null }[] | null"
+          },
+          {
+            "key": "flow_placements",
+            "optional": true,
+            "type": "{ developer_id?: string | number | null, placement_name?: string | number | null, audience_name?: string | number | null, segment_name?: string | number | null, cross_placement_ab_test_name?: string | number | null, ab_test_name?: string | number | null, flow_name?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.currency.createTransaction",
+      "shortPath": "currency.createTransaction",
+      "description": "Add virtual currency to a user with a positive amount, or take it with a negative one. All items are applied, or none. Added currency never expires. After an unclear outcome, repeat the call with the same idempotency_key within an hour: it does not count twice.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ currency_code: string, amount: number }[]",
+            "description": "Up to 20 changes, one per currency. A positive amount adds, a negative one takes away"
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "reward | top_up | refund | spend | spend_reversal | reward_reversal | exchange | expiry | migration | adjustment",
+            "description": "What it means. Adapty needs this for its currency analytics"
+          },
+          {
+            "key": "feature",
+            "optional": true,
+            "type": "string",
+            "description": "What it was spent on or given for: one word, or two with a dot between"
+          },
+          {
+            "key": "customer_placement_id",
+            "optional": true,
+            "type": "string",
+            "description": "Screen of your app where it happened, your own ID"
+          },
+          {
+            "key": "reference_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID in your own system, such as a support ticket. No personal data"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 5 notes of your own"
+          },
+          {
+            "key": "is_sandbox",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for a test"
+          },
+          {
+            "key": "store",
+            "optional": true,
+            "type": "string",
+            "description": "Store of the purchase this belongs to. If that purchase is refunded, Adapty takes the currency back, except in a custom store. Give it with store_transaction_id"
+          },
+          {
+            "key": "store_transaction_id",
+            "optional": true,
+            "type": "string",
+            "description": "Transaction ID of that purchase"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "A new random UUID v4 for this change. Use the same one only to repeat it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transaction_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "transaction_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ currency_code?: string | number | null, amount?: number | string | null, balance_after?: number | string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | number> | null"
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "feature",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "customer_placement_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reference_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_sandbox",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "store",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "store_transaction_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "response_created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "balances",
+            "optional": true,
+            "type": "{ code?: string | number | null, name?: string | number | null, balance?: number | string | null, held?: number | string | null, available?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.currency.listBalances",
+      "shortPath": "currency.listBalances",
+      "description": "Read the balance of every virtual currency for a user, with what expires when.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ code?: string | number | null, name?: string | number | null, balance?: number | string | null, held?: number | string | null, available?: number | string | null, expiry?: { non_expiring?: number | string | null, expiring?: { amount?: number | string | null, expires_at?: string | number | null }[] | null, expiring_later?: number | string | null, expired?: number | string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.currency.listTransactions",
+      "shortPath": "currency.listTransactions",
+      "description": "List the virtual currency history of a user, newest first. Go on with pagination.next_cursor until it is null.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currency_code",
+            "optional": true,
+            "type": "string",
+            "description": "Only this currency"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "From pagination.next_cursor of the last reply"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ transaction_id?: string | number | null, transaction_type?: string | number | null, items?: { currency_code?: string | number | null, amount?: number | string | null, balance_after?: number | string | null }[] | null, metadata?: Record<string, string | number> | null, operation?: string | number | null, feature?: string | number | null, customer_placement_id?: string | number | null, reference_id?: string | number | null, is_sandbox?: boolean | number | string | null, store?: string | number | null, store_transaction_id?: string | number | null, created_at?: string | number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.integrationIds.get",
+      "shortPath": "integrationIds.get",
+      "description": "Read the IDs this user has in other tools, such as Amplitude, AppsFlyer, Mixpanel and Firebase.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "adjust_device_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "airbridge_device_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "amplitude_device_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "amplitude_user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "appmetrica_device_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "appmetrica_profile_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "appsflyer_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "branch_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "facebook_anonymous_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firebase_app_instance_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mixpanel_user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "one_signal_player_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "one_signal_subscription_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "posthog_distinct_user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pushwoosh_hwid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tenjin_analytics_installation_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.integrationIds.set",
+      "shortPath": "integrationIds.set",
+      "description": "Save the IDs this user has in other tools. Adapty uses them when it sends events there.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "adjust_device_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Adjust device ID"
+          },
+          {
+            "key": "airbridge_device_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Airbridge device ID"
+          },
+          {
+            "key": "amplitude_device_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Amplitude device ID"
+          },
+          {
+            "key": "amplitude_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Amplitude user ID"
+          },
+          {
+            "key": "appmetrica_device_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "AppMetrica device ID"
+          },
+          {
+            "key": "appmetrica_profile_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "AppMetrica profile ID"
+          },
+          {
+            "key": "appsflyer_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "AppsFlyer ID"
+          },
+          {
+            "key": "branch_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Branch ID"
+          },
+          {
+            "key": "facebook_anonymous_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Facebook anonymous ID"
+          },
+          {
+            "key": "firebase_app_instance_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Firebase app instance ID"
+          },
+          {
+            "key": "mixpanel_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Mixpanel user ID"
+          },
+          {
+            "key": "one_signal_player_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "OneSignal player ID, the older kind"
+          },
+          {
+            "key": "one_signal_subscription_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "OneSignal subscription ID"
+          },
+          {
+            "key": "posthog_distinct_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "PostHog distinct ID"
+          },
+          {
+            "key": "pushwoosh_hwid",
+            "optional": true,
+            "type": "string",
+            "description": "Pushwoosh hardware ID"
+          },
+          {
+            "key": "tenjin_analytics_installation_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Tenjin installation ID"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adapty.api.mail.deleteProfile",
+      "shortPath": "mail.deleteProfile",
+      "description": "Erase the personal data of one person in Adapty Mail and cancel their scheduled emails. It cannot be taken back. Adapty Mail looks by external_profile_id first, then customer_user_id, then email. Afterwards nobody can be saved with the same external_profile_id or customer_user_id, but the address is not blocked: with new IDs it makes a new person.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "external_profile_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Stable ID of the user in your app. Never a per-install ID"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of the user in your own system, if Adapty knows it too"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adapty.api.mail.saveProfile",
+      "shortPath": "mail.saveProfile",
+      "description": "Add or update a person in Adapty Mail. This can start email sequences, and every later save counts as Profile updated, which can start a sequence again. The email address is fixed once saved. For a person erased with mail.deleteProfile the reply is the same, but nobody is saved.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "external_profile_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Stable ID of the user in your app. Never a per-install ID"
+          },
+          {
+            "key": "external_created_at",
+            "optional": false,
+            "type": "string",
+            "description": "When the user was created"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address. Later saves do not change it"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of the user in your own system, if Adapty knows it too"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "First name"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Last name"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "string",
+            "description": "Gender"
+          },
+          {
+            "key": "birthday",
+            "optional": true,
+            "type": "string",
+            "description": "Birthday, for birthday emails"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Country, two letters"
+          },
+          {
+            "key": "store_country",
+            "optional": true,
+            "type": "string",
+            "description": "Country of the app store account"
+          },
+          {
+            "key": "email_consent",
+            "optional": false,
+            "type": "no | yes | keep",
+            "description": "What the person answered about marketing email. Never guess it. keep leaves the saved answer as it is, for a person who is in Adapty Mail already: a new person without an answer gets marketing email"
+          },
+          {
+            "key": "already_saved",
+            "optional": true,
+            "type": "true",
+            "description": "Needed with keep: say it only when you know that this person was saved before. Adapty Mail has no way to look a person up, so the plugin cannot check it. It is not sent"
+          },
+          {
+            "key": "custom_attributes",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "Attributes for segments"
+          },
+          {
+            "key": "device_info",
+            "optional": true,
+            "type": "{ platform: string, device?: string, os?: string, locale?: string, timezone?: string, app_version?: string }",
+            "description": "Device. locale picks the language of emails, timezone the hour"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adapty.api.mail.sendCustomEvent",
+      "shortPath": "mail.sendCustomEvent",
+      "description": "Tell Adapty Mail that something happened in your app. This starts or stops the email sequences that wait for this event. The reply does not say whether one started.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the event, as in the rule of the purpose"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Your own ID of this event. Adapty Mail ignores one it already has"
+          },
+          {
+            "key": "event_datetime",
+            "optional": false,
+            "type": "string",
+            "description": "When it happened"
+          },
+          {
+            "key": "external_profile_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Stable ID of the user in your app. Never a per-install ID"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of the user in your own system, if Adapty knows it too"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Where the event comes from"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Data to show in emails, all as text"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adapty.api.mail.sendTransactionEvent",
+      "shortPath": "mail.sendTransactionEvent",
+      "description": "Tell Adapty Mail about a purchase or a change of a subscription. This can start emails to the person, such as for a failed payment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "subscription_started | subscription_renewed | subscription_renewal_cancelled | subscription_renewal_reactivated | billing_issue_detected | entered_grace_period | subscription_refunded | subscription_expired | non_subscription_purchase | non_subscription_purchase_refunded",
+            "description": "What happened"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Your own ID of this event. Use a new one for each event, and the same one when you repeat a call"
+          },
+          {
+            "key": "event_datetime",
+            "optional": false,
+            "type": "string",
+            "description": "When it was recorded"
+          },
+          {
+            "key": "external_profile_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Stable ID of the user in your app. Never a per-install ID"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of the user in your own system, if Adapty knows it too"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address, only to find the person"
+          },
+          {
+            "key": "store",
+            "optional": false,
+            "type": "string",
+            "description": "Store, such as app_store, play_store or stripe"
+          },
+          {
+            "key": "store_product_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product ID in the store"
+          },
+          {
+            "key": "store_transaction_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Transaction ID in the store"
+          },
+          {
+            "key": "store_original_transaction_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the first transaction of the chain"
+          },
+          {
+            "key": "purchased_at",
+            "optional": false,
+            "type": "string",
+            "description": "When this transaction was made"
+          },
+          {
+            "key": "originally_purchased_at",
+            "optional": false,
+            "type": "string",
+            "description": "When the subscription first started"
+          },
+          {
+            "key": "price_usd",
+            "optional": true,
+            "type": "string",
+            "description": "Amount in USD as text"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string",
+            "description": "When the paid period ends. Required for subscription events"
+          },
+          {
+            "key": "offer",
+            "optional": true,
+            "type": "{ category: introductory | promotional | offer_code | win_back, offer_type: free_trial | pay_as_you_go | pay_up_front, offer_id?: string }",
+            "description": "Offer of the purchase"
+          },
+          {
+            "key": "payment_context",
+            "optional": true,
+            "type": "{ amount: number, currency: string, tax_amount?: number, method: { type: card | apple_pay | google_pay | paypal | pix | other, brand?: visa | mastercard | amex | discover | jcb | unionpay | other, last4?: string }, product_name: string }",
+            "description": "What was paid and how, for emails that show it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adapty.api.paywalls.get",
+      "shortPath": "paywalls.get",
+      "description": "Get one paywall with its products and the remote config of every language.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paywall_id",
+            "optional": false,
+            "type": "string",
+            "description": "Paywall ID, from paywalls.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paywall_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "use_paywall_builder",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "use_paywall_builder_legacy",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "web_purchase_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "{ product_id?: string | number | null, title?: string | number | null, product_set?: string | number | null, offer?: { product_offer_id?: string | number | null, title?: string | number | null } | null }[] | null"
+          },
+          {
+            "key": "remote_configs",
+            "optional": true,
+            "type": "{ locale?: string | number | null, data?: string | number | null }[] | null"
+          },
+          {
+            "key": "main_screenshot",
+            "optional": true,
+            "type": "{ image_id?: string | number | null, url?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.paywalls.list",
+      "shortPath": "paywalls.list",
+      "description": "List the paywalls of the app with state and products. meta.pagination.pages says how many pages there are.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many on a page, 20 if you leave it out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ title?: string | number | null, paywall_id?: string | number | null, use_paywall_builder?: boolean | number | string | null, use_paywall_builder_legacy?: boolean | number | string | null, updated_at?: string | number | null, created_at?: string | number | null, state?: string | number | null, is_deleted?: boolean | number | string | null, web_purchase_url?: string | number | null, products?: { product_id?: string | number | null, title?: string | number | null, product_set?: string | number | null, offer?: { product_offer_id?: string | number | null, title?: string | number | null } | null }[] | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, page?: number | string | null, pages?: number | string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.paywalls.updateRemoteConfigs",
+      "shortPath": "paywalls.updateRemoteConfigs",
+      "description": "Replace all remote configs of a paywall. Languages you leave out are deleted, and users of a live paywall see the change. Adapty does not notice when someone else changed it in between. So let nobody else edit it meanwhile, read it right before, also before a second try, and give every language back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paywall_id",
+            "optional": false,
+            "type": "string",
+            "description": "Paywall ID, from paywalls.list"
+          },
+          {
+            "key": "remote_configs",
+            "optional": false,
+            "type": "{ locale: string, data: string }[]",
+            "description": "Every remote config the paywall must have. data is the config as JSON text"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paywall_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "use_paywall_builder",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "use_paywall_builder_legacy",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "web_purchase_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "products",
+            "optional": false,
+            "type": "{ product_id?: string | number | null, title?: string | number | null, product_set?: string | number | null, offer?: { product_offer_id?: string | number | null, title?: string | number | null } | null }[]"
+          },
+          {
+            "key": "remote_configs",
+            "optional": true,
+            "type": "{ locale?: string | number | null, data?: string | number | null }[] | null"
+          },
+          {
+            "key": "main_screenshot",
+            "optional": true,
+            "type": "{ image_id?: string | number | null, url?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.profiles.create",
+      "shortPath": "profiles.create",
+      "description": "Create the profile of a user in Adapty. For a user who uses the app with the Adapty SDK, the SDK makes the profile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "First name"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Last name"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "f | m | o",
+            "description": "Gender"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number"
+          },
+          {
+            "key": "birthday",
+            "optional": true,
+            "type": "string",
+            "description": "Birthday"
+          },
+          {
+            "key": "ip_country",
+            "optional": true,
+            "type": "string",
+            "description": "Country the user is in, two letters"
+          },
+          {
+            "key": "ip_v4_address",
+            "optional": true,
+            "type": "string",
+            "description": "IPv4 address"
+          },
+          {
+            "key": "store_country",
+            "optional": true,
+            "type": "string",
+            "description": "Country of the app store account, two letters"
+          },
+          {
+            "key": "store",
+            "optional": true,
+            "type": "app_store | play_store | stripe | adapty | paddle",
+            "description": "Where the user makes purchases"
+          },
+          {
+            "key": "store_account_token",
+            "optional": true,
+            "type": "string",
+            "description": "Store account token"
+          },
+          {
+            "key": "att_status",
+            "optional": true,
+            "type": "0 | 1 | 2 | 3",
+            "description": "App Tracking Transparency: 0 not determined, 1 restricted, 2 denied, 3 authorized"
+          },
+          {
+            "key": "analytics_disabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true opts the user out of external analytics"
+          },
+          {
+            "key": "custom_attributes",
+            "optional": true,
+            "type": "{ key: string, value: string | number }[]",
+            "description": "Up to 30 attributes of your own. A value is text up to 50 characters, or a number"
+          },
+          {
+            "key": "installation_meta",
+            "optional": false,
+            "type": "{ device_id: string, device?: string, locale?: string, os?: string, platform?: iOS | macOS | iPadOS | Android | visionOS | web, timezone?: string, user_agent?: string, app_build?: string, app_version?: string, adapty_sdk_version?: string, idfa?: string, idfv?: string, advertising_id?: string, android_id?: string, android_app_set_id?: string }",
+            "description": "Installation of the app. device_id is the UUID of the user device in your own data, so ask for it if you have none"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "iOS | macOS | iPadOS | visionOS | Android | web",
+            "description": "Platform the user has the app on"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app_id?: string | number | null, profile_id?: string | number | null, customer_user_id?: string | number | null, total_revenue_usd?: number | string | null, segment_hash?: string | number | null, timestamp?: number | string | null, custom_attributes?: { key?: string | number | null, value?: string | number | number | string | null }[] | null, access_levels?: { access_level_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, starts_at?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null }[] | null, subscriptions?: { store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, environment?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null, commitment?: { will_renew?: boolean | number | string | null, billing_period_number?: number | string | null, total_billing_periods?: number | string | null, expires_at?: string | number | null } | null }[] | null, non_subscriptions?: { purchase_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, purchased_at?: string | number | null, environment?: string | number | null, is_refund?: boolean | number | string | null, is_consumable?: boolean | number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.profiles.delete",
+      "shortPath": "profiles.delete",
+      "description": "Erase a user: personal data, attributes, integration identifiers, subscriptions, purchases, access levels and integration events. Transactions stay without a profile. It cannot be taken back. The store keeps billing the subscription, and apps that already received the data keep it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adapty.api.profiles.get",
+      "shortPath": "profiles.get",
+      "description": "Get one user of the app: details, attributes, access levels, subscriptions, other purchases and total revenue in USD. The reply holds personal data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app_id?: string | number | null, profile_id?: string | number | null, customer_user_id?: string | number | null, total_revenue_usd?: number | string | null, segment_hash?: string | number | null, timestamp?: number | string | null, custom_attributes?: { key?: string | number | null, value?: string | number | number | string | null }[] | null, access_levels?: { access_level_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, starts_at?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null }[] | null, subscriptions?: { store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, environment?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null, commitment?: { will_renew?: boolean | number | string | null, billing_period_number?: number | string | null, total_billing_periods?: number | string | null, expires_at?: string | number | null } | null }[] | null, non_subscriptions?: { purchase_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, purchased_at?: string | number | null, environment?: string | number | null, is_refund?: boolean | number | string | null, is_consumable?: boolean | number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.profiles.setAnalyticsDisabled",
+      "shortPath": "profiles.setAnalyticsDisabled",
+      "description": "Opt a user out of external analytics, or back in. false sends the data of the user to other tools again, so do that only when the user asked for it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "analytics_disabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true opts the user out, false opts the user in again"
+          },
+          {
+            "key": "installation_meta",
+            "optional": true,
+            "type": "{ device_id: string, device?: string, locale?: string, os?: string, platform?: iOS | macOS | iPadOS | Android | visionOS | web, timezone?: string, user_agent?: string, app_build?: string, app_version?: string, adapty_sdk_version?: string, idfa?: string, idfv?: string, advertising_id?: string, android_id?: string, android_app_set_id?: string }",
+            "description": "Installation of the app. Adapty documents it as required here too: if a change is refused without it, ask the user for the device_id, a UUID"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "iOS | macOS | iPadOS | visionOS | Android | web",
+            "description": "Platform the user has the app on"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app_id?: string | number | null, profile_id?: string | number | null, customer_user_id?: string | number | null, total_revenue_usd?: number | string | null, segment_hash?: string | number | null, timestamp?: number | string | null, custom_attributes?: { key?: string | number | null, value?: string | number | number | string | null }[] | null, access_levels?: { access_level_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, starts_at?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null }[] | null, subscriptions?: { store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, environment?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null, commitment?: { will_renew?: boolean | number | string | null, billing_period_number?: number | string | null, total_billing_periods?: number | string | null, expires_at?: string | number | null } | null }[] | null, non_subscriptions?: { purchase_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, purchased_at?: string | number | null, environment?: string | number | null, is_refund?: boolean | number | string | null, is_consumable?: boolean | number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.profiles.update",
+      "shortPath": "profiles.update",
+      "description": "Change details of a user. Only the fields you give are sent. Adapty does not say whether custom_attributes replace the ones the profile has, so read the profile first and give all that must stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "First name"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Last name"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "f | m | o",
+            "description": "Gender"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number"
+          },
+          {
+            "key": "birthday",
+            "optional": true,
+            "type": "string",
+            "description": "Birthday"
+          },
+          {
+            "key": "ip_country",
+            "optional": true,
+            "type": "string",
+            "description": "Country the user is in, two letters"
+          },
+          {
+            "key": "ip_v4_address",
+            "optional": true,
+            "type": "string",
+            "description": "IPv4 address"
+          },
+          {
+            "key": "store_country",
+            "optional": true,
+            "type": "string",
+            "description": "Country of the app store account, two letters"
+          },
+          {
+            "key": "store",
+            "optional": true,
+            "type": "app_store | play_store | stripe | adapty | paddle",
+            "description": "Where the user makes purchases"
+          },
+          {
+            "key": "store_account_token",
+            "optional": true,
+            "type": "string",
+            "description": "Store account token"
+          },
+          {
+            "key": "att_status",
+            "optional": true,
+            "type": "0 | 1 | 2 | 3",
+            "description": "App Tracking Transparency: 0 not determined, 1 restricted, 2 denied, 3 authorized"
+          },
+          {
+            "key": "custom_attributes",
+            "optional": true,
+            "type": "{ key: string, value: string | number }[]",
+            "description": "Up to 30 attributes of your own. A value is text up to 50 characters, or a number"
+          },
+          {
+            "key": "installation_meta",
+            "optional": true,
+            "type": "{ device_id: string, device?: string, locale?: string, os?: string, platform?: iOS | macOS | iPadOS | Android | visionOS | web, timezone?: string, user_agent?: string, app_build?: string, app_version?: string, adapty_sdk_version?: string, idfa?: string, idfv?: string, advertising_id?: string, android_id?: string, android_app_set_id?: string }",
+            "description": "Installation of the app. Adapty documents it as required here too: if a change is refused without it, ask the user for the device_id, a UUID"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "iOS | macOS | iPadOS | visionOS | Android | web",
+            "description": "Platform the user has the app on"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app_id?: string | number | null, profile_id?: string | number | null, customer_user_id?: string | number | null, total_revenue_usd?: number | string | null, segment_hash?: string | number | null, timestamp?: number | string | null, custom_attributes?: { key?: string | number | null, value?: string | number | number | string | null }[] | null, access_levels?: { access_level_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, starts_at?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null }[] | null, subscriptions?: { store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, environment?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null, commitment?: { will_renew?: boolean | number | string | null, billing_period_number?: number | string | null, total_billing_periods?: number | string | null, expires_at?: string | number | null } | null }[] | null, non_subscriptions?: { purchase_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, purchased_at?: string | number | null, environment?: string | number | null, is_refund?: boolean | number | string | null, is_consumable?: boolean | number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.purchases.importPaddle",
+      "shortPath": "purchases.importPaddle",
+      "description": "Check a Paddle purchase with the Paddle account set up in Adapty. If it is valid, Adapty imports the whole transaction history, gives the access and makes the profile if there is none.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Your own ID of the user"
+          },
+          {
+            "key": "paddle_token",
+            "optional": false,
+            "type": "string",
+            "description": "Paddle ID of the transaction (txn_) or the subscription (sub_)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app_id?: string | number | null, profile_id?: string | number | null, customer_user_id?: string | number | null, total_revenue_usd?: number | string | null, segment_hash?: string | number | null, timestamp?: number | string | null, custom_attributes?: { key?: string | number | null, value?: string | number | number | string | null }[] | null, access_levels?: { access_level_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, starts_at?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null }[] | null, subscriptions?: { store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, environment?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null, commitment?: { will_renew?: boolean | number | string | null, billing_period_number?: number | string | null, total_billing_periods?: number | string | null, expires_at?: string | number | null } | null }[] | null, non_subscriptions?: { purchase_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, purchased_at?: string | number | null, environment?: string | number | null, is_refund?: boolean | number | string | null, is_consumable?: boolean | number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.purchases.importStripe",
+      "shortPath": "purchases.importStripe",
+      "description": "Check a Stripe purchase with the Stripe account set up in Adapty. If it is valid, Adapty imports the whole transaction history, gives the access and makes the profile if there is none. Imported transactions count towards the tracked revenue Adapty bills by.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Your own ID of the user"
+          },
+          {
+            "key": "stripe_token",
+            "optional": false,
+            "type": "string",
+            "description": "Stripe ID of the subscription (sub_) or the payment intent (pi_)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.purchases.recordOneTime",
+      "shortPath": "purchases.recordOneTime",
+      "description": "Record a one-time purchase of a user and give the access that comes with the product. It counts in analytics and goes to every connected app. No money moves. Adapty does not say what happens to a field you leave out when the ID exists, so give the whole transaction again, with null for what no longer holds.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "store",
+            "optional": false,
+            "type": "string",
+            "description": "app_store, play_store, stripe, paddle, or the ID of a custom store"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "Production | Sandbox",
+            "description": "Production counts in revenue. Sandbox is for tests"
+          },
+          {
+            "key": "store_product_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product ID in the store"
+          },
+          {
+            "key": "store_transaction_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of this transaction in the store. A new ID counts as a new transaction"
+          },
+          {
+            "key": "store_original_transaction_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the first transaction of the chain. The same as store_transaction_id for a first purchase"
+          },
+          {
+            "key": "is_family_shared",
+            "optional": true,
+            "type": "boolean",
+            "description": "Bought through family sharing"
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "{ country: string, currency: string, value: number, fee_amount?: number, tax_amount?: number }",
+            "description": "What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither. Repeat them on updates, refunds and second tries: with another value and without them, Adapty goes back to its default fee and no tax"
+          },
+          {
+            "key": "purchased_at",
+            "optional": false,
+            "type": "string",
+            "description": "When the purchase was made"
+          },
+          {
+            "key": "variation_id",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "Variation of the A/B test"
+          },
+          {
+            "key": "offer",
+            "optional": true,
+            "type": "{ category: introductory | promotional | offer_code | win_back | retention, type: free_trial | pay_as_you_go | pay_up_front, id?: string } | null",
+            "description": "Offer the user bought with"
+          },
+          {
+            "key": "refunded_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the purchase was refunded. This records a refund, it does not make one"
+          },
+          {
+            "key": "cancellation_reason",
+            "optional": true,
+            "type": "billing_error | cancelled_by_developer | new_subscription_replace | price_increase | product_was_not_available | refund | unknown | upgraded | voluntarily_cancelled | adapty_revoked | null",
+            "description": "Why it was cancelled"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app_id?: string | number | null, profile_id?: string | number | null, customer_user_id?: string | number | null, total_revenue_usd?: number | string | null, segment_hash?: string | number | null, timestamp?: number | string | null, custom_attributes?: { key?: string | number | null, value?: string | number | number | string | null }[] | null, access_levels?: { access_level_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, starts_at?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null }[] | null, subscriptions?: { store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, environment?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null, commitment?: { will_renew?: boolean | number | string | null, billing_period_number?: number | string | null, total_billing_periods?: number | string | null, expires_at?: string | number | null } | null }[] | null, non_subscriptions?: { purchase_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, purchased_at?: string | number | null, environment?: string | number | null, is_refund?: boolean | number | string | null, is_consumable?: boolean | number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.purchases.recordSubscription",
+      "shortPath": "purchases.recordSubscription",
+      "description": "Record a subscription payment or change of a user and give the access that comes with it. It counts in analytics and goes to every connected app. No money moves. A new store_transaction_id is a renewal; to change dates only, use the ID that exists. Adapty does not say what happens to a field you leave out when the ID exists, so give the whole transaction again, with null for what no longer holds.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "store",
+            "optional": false,
+            "type": "string",
+            "description": "app_store, play_store, stripe, paddle, or the ID of a custom store"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "Production | Sandbox",
+            "description": "Production counts in revenue. Sandbox is for tests"
+          },
+          {
+            "key": "store_product_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product ID in the store"
+          },
+          {
+            "key": "store_transaction_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of this transaction in the store. A new ID counts as a new transaction"
+          },
+          {
+            "key": "store_original_transaction_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the first transaction of the chain. The same as store_transaction_id for a first purchase"
+          },
+          {
+            "key": "is_family_shared",
+            "optional": true,
+            "type": "boolean",
+            "description": "Bought through family sharing"
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "{ country: string, currency: string, value: number, fee_amount?: number, tax_amount?: number }",
+            "description": "What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither. Repeat them on updates, refunds and second tries: with another value and without them, Adapty goes back to its default fee and no tax"
+          },
+          {
+            "key": "purchased_at",
+            "optional": false,
+            "type": "string",
+            "description": "When the purchase was made"
+          },
+          {
+            "key": "variation_id",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "Variation of the A/B test"
+          },
+          {
+            "key": "offer",
+            "optional": true,
+            "type": "{ category: introductory | promotional | offer_code | win_back | retention, type: free_trial | pay_as_you_go | pay_up_front, id?: string } | null",
+            "description": "Offer the user bought with"
+          },
+          {
+            "key": "refunded_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the purchase was refunded. This records a refund, it does not make one"
+          },
+          {
+            "key": "cancellation_reason",
+            "optional": true,
+            "type": "billing_error | cancelled_by_developer | new_subscription_replace | price_increase | product_was_not_available | refund | unknown | upgraded | voluntarily_cancelled | adapty_revoked | null",
+            "description": "Why it was cancelled"
+          },
+          {
+            "key": "originally_purchased_at",
+            "optional": false,
+            "type": "string",
+            "description": "When the subscription first started"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string",
+            "description": "When the paid period ends"
+          },
+          {
+            "key": "renew_status",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether it will renew"
+          },
+          {
+            "key": "renew_status_changed_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When renew_status changed"
+          },
+          {
+            "key": "billing_issue_detected_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When a payment failed. null when it is solved"
+          },
+          {
+            "key": "grace_period_expires_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the grace period ends"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app_id?: string | number | null, profile_id?: string | number | null, customer_user_id?: string | number | null, total_revenue_usd?: number | string | null, segment_hash?: string | number | null, timestamp?: number | string | null, custom_attributes?: { key?: string | number | null, value?: string | number | number | string | null }[] | null, access_levels?: { access_level_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, starts_at?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null }[] | null, subscriptions?: { store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null, environment?: string | number | null, purchased_at?: string | number | null, originally_purchased_at?: string | number | null, expires_at?: string | number | null, renewal_cancelled_at?: string | number | null, billing_issue_detected_at?: string | number | null, is_in_grace_period?: boolean | number | string | null, cancellation_reason?: string | number | null, commitment?: { will_renew?: boolean | number | string | null, billing_period_number?: number | string | null, total_billing_periods?: number | string | null, expires_at?: string | number | null } | null }[] | null, non_subscriptions?: { purchase_id?: string | number | null, store?: string | number | null, store_product_id?: string | number | null, store_base_plan_id?: string | number | null, store_transaction_id?: string | number | null, store_original_transaction_id?: string | number | null, purchased_at?: string | number | null, environment?: string | number | null, is_refund?: boolean | number | string | null, is_consumable?: boolean | number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.refundSaver.get",
+      "shortPath": "refundSaver.get",
+      "description": "Read what Adapty asks the store to do with refund requests of this user, and whether the user agreed to share data with Apple.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "{ consent?: boolean | number | string | null, custom_preference?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.refundSaver.update",
+      "shortPath": "refundSaver.update",
+      "description": "Choose what Adapty asks the App Store and Google Play to do with refund requests of this user, or record their consent. This can decide whether the user gets money back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custom_preference",
+            "optional": true,
+            "type": "no_preference | grant | grant_prorated | decline",
+            "description": "grant: approve every request. grant_prorated: approve the part not used yet, App Store only. no_preference: leave it to the store. decline: ask the store to refuse"
+          },
+          {
+            "key": "consent",
+            "optional": true,
+            "type": "boolean",
+            "description": "true only if this user agreed to share their data with Apple"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ consent?: boolean | number | string | null, custom_preference?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.web.addAttribution",
+      "shortPath": "web.addAttribution",
+      "description": "Save which marketing brought a user. Needs the public SDK key.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "organic | non_organic | unknown",
+            "description": "Whether marketing brought the user"
+          },
+          {
+            "key": "attribution_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID the attribution source gave the user"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string",
+            "description": "Channel"
+          },
+          {
+            "key": "campaign",
+            "optional": true,
+            "type": "string",
+            "description": "Campaign"
+          },
+          {
+            "key": "ad_group",
+            "optional": true,
+            "type": "string",
+            "description": "Ad group"
+          },
+          {
+            "key": "ad_set",
+            "optional": true,
+            "type": "string",
+            "description": "Ad set"
+          },
+          {
+            "key": "creative",
+            "optional": true,
+            "type": "string",
+            "description": "Creative"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adapty.api.web.getPaywall",
+      "shortPath": "web.getPaywall",
+      "description": "Get the paywall a user would see at a placement on the web, with its products. Needs the public SDK key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "store",
+            "optional": false,
+            "type": "string",
+            "description": "app_store, play_store, stripe, or the ID of a custom store"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language, such as en or pt-br"
+          },
+          {
+            "key": "placement_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Placement ID as in the dashboard"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "placement_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "variation_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paywall_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "ab_test_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paywall_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "{ title?: string | number | null, is_consumable?: boolean | number | string | null, adapty_product_id?: string | number | null, vendor_product_id?: string | number | null, introductory_offer_eligibility?: boolean | number | string | null, promotional_offer_eligibility?: boolean | number | string | null, base_plan_id?: string | number | null, offer?: { category?: string | number | null, type?: string | number | null, id?: string | number | null } | null }[] | null"
+          },
+          {
+            "key": "remote_config",
+            "optional": true,
+            "type": "{ lang?: string | number | null, data?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adapty.api.web.recordPaywallView",
+      "shortPath": "web.recordPaywallView",
+      "description": "Record that a user saw a paywall on the web. It counts in conversion analytics. Needs the public SDK key.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "store",
+            "optional": false,
+            "type": "string",
+            "description": "app_store, play_store, stripe, or the ID of a custom store"
+          },
+          {
+            "key": "variation_id",
+            "optional": false,
+            "type": "string",
+            "description": "variation_id, from web.getPaywall"
+          },
+          {
+            "key": "visited_at",
+            "optional": true,
+            "type": "string",
+            "description": "When the user saw it"
+          },
+          {
+            "key": "customer_user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own ID of the user. Give this or profile_id"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Adapty ID of the profile. Give this or customer_user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

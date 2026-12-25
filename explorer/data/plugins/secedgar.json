@@ -1,0 +1,727 @@
+{
+  "id": "secedgar",
+  "displayName": "SEC EDGAR",
+  "description": "Look up US public companies, list and read their filings, search the text of filings since 2001, and get the figures they report.",
+  "npmPackageName": "@corsair-dev/secedgar",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 10,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Your name or company and email address",
+        "placeholder": "Example Research admin@example.com",
+        "example": "Corsair Tests fixture@corsair.dev"
+      }
+    },
+    "check": {
+      "op": "companies.get",
+      "args": {
+        "cik": "320193"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "secedgar.api.companies.find",
+      "shortPath": "companies.find",
+      "description": "Find a listed company by its ticker or by words in its name, and get its CIK, which the other operations need. It covers only companies with a ticker today: companies that left the exchange, private companies, most funds and people are missing. filings.search finds those by name, and its results give the CIK.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "Ticker such as AAPL or BRK.B, or part of the name."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many companies to return, up to 100. 10 without it. Defaults to 10."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "companies",
+            "optional": false,
+            "type": "{ cik: number, ticker: string, title: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "secedgar.api.companies.get",
+      "shortPath": "companies.get",
+      "description": "Read what the SEC knows about a company or person: names, tickers, exchange, industry, address and fiscal year. fiscalYearEnd is month and day, such as 0926. formerNames has earlier names. When a new parent company took over, such as Alphabet for Google, the older filings stay under the old CIK. Filings are in filings.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cik",
+            "optional": false,
+            "type": "string | number",
+            "description": "Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cik",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entityType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sic",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sicDescription",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ownerOrg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tickers",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "exchanges",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "ein",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lei",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "investorWebsite",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fiscalYearEnd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stateOfIncorporation",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stateOfIncorporationDescription",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "addresses",
+            "optional": true,
+            "type": "{ mailing?: { street1?: string | null, street2?: string | null, city?: string | null, stateOrCountry?: string | null, stateOrCountryDescription?: string | null, zipCode?: string | null, country?: string | null, countryCode?: string | null } | null, business?: { street1?: string | null, street2?: string | null, city?: string | null, stateOrCountry?: string | null, stateOrCountryDescription?: string | null, zipCode?: string | null, country?: string | null, countryCode?: string | null } | null } | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "flags",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formerNames",
+            "optional": true,
+            "type": "{ name?: string | null, from?: string | null, to?: string | null }[] | null"
+          },
+          {
+            "key": "insiderTransactionForOwnerExists",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "insiderTransactionForIssuerExists",
+            "optional": true,
+            "type": "number | boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "secedgar.api.facts.compare",
+      "shortPath": "facts.compare",
+      "description": "Read one figure for every company that reported it for about the same period. Companies that report it under another concept or in another unit are missing, so this is not a full list or a ranking of all. val is in full, in the unit uom. start and end are those of each company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "concept",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the figure, such as Assets, NetIncomeLoss or AccountsPayableCurrent. facts.listConcepts shows which ones a company reports. Companies use different ones for the same thing: sales can be Revenues or RevenueFromContractWithCustomerExcludingAssessedTax."
+          },
+          {
+            "key": "period",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar period: CY2023 for a year, CY2023Q1 for a quarter, CY2023Q1I for a balance at the end of a quarter, such as Assets."
+          },
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "string",
+            "description": "Unit, such as USD, shares, pure or USD-per-shares. USD without it. Defaults to \"USD\"."
+          },
+          {
+            "key": "taxonomy",
+            "optional": true,
+            "type": "us-gaap | ifrs-full | dei | srt | invest | ffd",
+            "description": "Set of concepts: us-gaap for most US companies, ifrs-full for many foreign ones, dei for facts about the company such as its number of shares. us-gaap without it. Defaults to \"us-gaap\"."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taxonomy",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ccp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "uom",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ accn?: string | null, cik: number, entityName?: string | null, loc?: string | null, start?: string | null, end?: string | null, val?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "secedgar.api.facts.getAll",
+      "shortPath": "facts.getAll",
+      "description": "Read all figures a company has ever reported. This is several megabytes for a large company, so prefer facts.getConcept. Take the period from start and end, not from fy and fp: those are of the report the value was printed in, which also repeats earlier years. A balance has only an end. The same period can come back in several reports: among rows with the same start and end, take the one filed last. Check start, because a quarterly report also gives the year so far. frame is missing on some periods, so do not filter by it. Values are in full, in the unit that is the name of the list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cik",
+            "optional": false,
+            "type": "string | number",
+            "description": "Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cik",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "entityName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "facts",
+            "optional": false,
+            "type": "Record<string, Record<string, { label?: string | null, description?: string | null, units: Record<string, { start?: string | null, end?: string | null, val?: number | string | null, accn?: string | null, fy?: number | null, fp?: string | null, form?: string | null, filed?: string | null, frame?: string | null }[]> }>>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "secedgar.api.facts.getConcept",
+      "shortPath": "facts.getConcept",
+      "description": "Read every value a company has reported for one figure, such as net income by quarter and year. Take the period from start and end, not from fy and fp: those are of the report the value was printed in, which also repeats earlier years. A balance has only an end. The same period can come back in several reports: among rows with the same start and end, take the one filed last. Check start, because a quarterly report also gives the year so far. frame is missing on some periods, so do not filter by it. Values are in full, not in thousands, in the unit that is the name of the list, such as USD, shares or USD/shares.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cik",
+            "optional": false,
+            "type": "string | number",
+            "description": "Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others."
+          },
+          {
+            "key": "concept",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the figure, such as Assets, NetIncomeLoss or AccountsPayableCurrent. facts.listConcepts shows which ones a company reports. Companies use different ones for the same thing: sales can be Revenues or RevenueFromContractWithCustomerExcludingAssessedTax."
+          },
+          {
+            "key": "taxonomy",
+            "optional": true,
+            "type": "us-gaap | ifrs-full | dei | srt | invest | ffd",
+            "description": "Set of concepts: us-gaap for most US companies, ifrs-full for many foreign ones, dei for facts about the company such as its number of shares. us-gaap without it. Defaults to \"us-gaap\"."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cik",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "taxonomy",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entityName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "units",
+            "optional": false,
+            "type": "Record<string, { start?: string | null, end?: string | null, val?: number | string | null, accn?: string | null, fy?: number | null, fp?: string | null, form?: string | null, filed?: string | null, frame?: string | null }[]>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "secedgar.api.facts.listConcepts",
+      "shortPath": "facts.listConcepts",
+      "description": "List the figures a company has reported, with their labels and units but without values. A concept can have ended years ago, when the company or the rules moved to another one: look at the last end in facts.getConcept.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cik",
+            "optional": false,
+            "type": "string | number",
+            "description": "Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Only concepts with this text in their name or label, such as revenue."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cik",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "entityName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concepts",
+            "optional": false,
+            "type": "{ taxonomy: string, concept: string, label?: string | null, units: string[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "secedgar.api.filings.getDocument",
+      "shortPath": "filings.getDocument",
+      "description": "Download one file of a filing, such as the main document or an exhibit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cik",
+            "optional": false,
+            "type": "string | number",
+            "description": "Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others."
+          },
+          {
+            "key": "accession_number",
+            "optional": false,
+            "type": "string",
+            "description": "Number of the filing, such as 0001213900-24-004875."
+          },
+          {
+            "key": "document",
+            "optional": false,
+            "type": "string",
+            "description": "File name from filings.listDocuments, filings.search or primaryDocument in filings.list. The accession number with .txt is the whole filing in one file."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "secedgar.api.filings.list",
+      "shortPath": "filings.list",
+      "description": "List the filings of one company, newest first, with links to their main documents. Covers at least a year or the last 1,000 filings. Older ones are in the files named in older_files, and total counts all filings that match in the file that was read, also those on later pages. size is in bytes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cik",
+            "optional": false,
+            "type": "string | number",
+            "description": "Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others."
+          },
+          {
+            "key": "forms",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these forms, such as 10-K, 10-Q, 8-K or 4. An amendment is its own form, such as 10-K/A."
+          },
+          {
+            "key": "filed_from",
+            "optional": true,
+            "type": "string",
+            "description": "Only filings from this day on. When it is before the oldest filing here, read the older_files too."
+          },
+          {
+            "key": "filed_to",
+            "optional": true,
+            "type": "string",
+            "description": "Only filings up to this day."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many filings to return, up to 1000. 50 without it. total says how many match in this file. Defaults to 50."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many matching filings to skip, for the next page: add limit to it until you have total. Keep the other inputs the same. Defaults to 0."
+          },
+          {
+            "key": "older_file",
+            "optional": true,
+            "type": "string",
+            "description": "Read one of the older_files of an earlier reply instead of the recent filings."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "filings",
+            "optional": false,
+            "type": "{ accessionNumber: string, form: string, filingDate: string, reportDate?: string | null, acceptanceDateTime?: string | null, items?: string | null, size?: number | null, primaryDocument?: string | null, primaryDocDescription?: string | null, url: string }[]"
+          },
+          {
+            "key": "older_files",
+            "optional": true,
+            "type": "{ name: string, filingCount?: number | null, filingFrom?: string | null, filingTo?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "secedgar.api.filings.listDocuments",
+      "shortPath": "filings.listDocuments",
+      "description": "List the files of one filing: the main document, exhibits, data files and pictures. size is in bytes, and empty for some files.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cik",
+            "optional": false,
+            "type": "string | number",
+            "description": "Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others."
+          },
+          {
+            "key": "accession_number",
+            "optional": false,
+            "type": "string",
+            "description": "Number of the filing, such as 0001213900-24-004875."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "directory",
+            "optional": false,
+            "type": "{ name?: string | null, item: { name: string, type?: string | null, size?: string | null, last-modified?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "secedgar.api.filings.search",
+      "shortPath": "filings.search",
+      "description": "Search the full text of filings and their exhibits since 2001. Returns 100 documents a page, and counts by company, form, industry and state. A total with value 10000 and relation gte means 10,000 or more. An empty reply has a note with what to check.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for. Every word has to be in the document. Put a phrase in double quotes. OR in capitals and a leading minus work too."
+          },
+          {
+            "key": "forms",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these forms, such as 10-K. Amendments are included."
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only 8-K reports with these items, such as 1.05 for a cybersecurity incident."
+          },
+          {
+            "key": "ciks",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only filings of these companies or people, by CIK."
+          },
+          {
+            "key": "filed_from",
+            "optional": true,
+            "type": "string",
+            "description": "Only filings from this day on, 2001 or later."
+          },
+          {
+            "key": "filed_to",
+            "optional": true,
+            "type": "string",
+            "description": "Only filings up to this day."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many documents to skip, for the next page: 100, 200 and so on up to 9900."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hits",
+            "optional": false,
+            "type": "{ total: { value: number, relation?: string | null }, hits: { _id: string, _score?: number | null, _source: { adsh: string, ciks?: (string | null)[] | null, display_names?: (string | null)[] | null, form?: string | null, root_forms?: (string | null)[] | null, file_date?: string | null, period_ending?: string | null, file_type?: string | null, file_description?: string | null, items?: (string | null)[] | null, sics?: (string | null)[] | null, biz_states?: (string | null)[] | null, biz_locations?: (string | null)[] | null, inc_states?: (string | null)[] | null, file_num?: (string | null)[] | null, film_num?: (string | null)[] | null } }[] }"
+          },
+          {
+            "key": "aggregations",
+            "optional": true,
+            "type": "{ entity_filter?: { sum_other_doc_count?: number | null, buckets: { key: string, doc_count: number }[] } | null, form_filter?: { sum_other_doc_count?: number | null, buckets: { key: string, doc_count: number }[] } | null, sic_filter?: { sum_other_doc_count?: number | null, buckets: { key: string, doc_count: number }[] } | null, biz_states_filter?: { sum_other_doc_count?: number | null, buckets: { key: string, doc_count: number }[] } | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
