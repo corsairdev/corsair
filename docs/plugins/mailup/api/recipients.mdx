@@ -13,7 +13,7 @@ Part of the [MailUp API reference](/plugins/mailup/api), which lists every opera
 
 `recipients.add`
 
-Subscribe a person to a list. Someone who left the list stays unsubscribed, but the fields you send are saved in every case. The reply is the recipient ID. Automatic emails of the account can go to the person.
+Subscribe a person to a list. Someone who left the list stays unsubscribed, but the fields you send are saved in every case, and an empty value clears the one that is there. The reply is the recipient ID. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the person.
 
 **Risk:** `write`
 
@@ -65,7 +65,7 @@ await corsair.mailup.api.recipients.add({
 
 `recipients.addToGroup`
 
-Subscribe a person to the list of a group, and put them in the group. The fields you send are saved in every case. Automatic emails of the account can go to the person.
+Subscribe a person to the list of a group, and put them in the group. Someone who left the list stays unsubscribed. The fields you send are saved in every case, and an empty value clears the one that is there. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the person.
 
 **Risk:** `write`
 
@@ -117,7 +117,7 @@ await corsair.mailup.api.recipients.addToGroup({
 
 `recipients.addWithConfirmation`
 
-Add a person to a list as pending, and email them a request to confirm. This is the only way back for someone who left the list.
+Add a person to a list as pending, and email them a request to confirm. This is the only way back for someone who left the list. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits.
 
 **Risk:** `destructive`
 
@@ -253,7 +253,7 @@ await corsair.mailup.api.recipients.find({ email: 'peter@example.com', pageNumbe
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `email` | `string` | No | — |
-| `sms` | `string` | No | Mobile number. |
+| `sms` | `string` | No | Mobile number with its country prefix, such as 00393351234567. |
 | `pageNumber` | `number` | No | The first page is 0. |
 | `pageSize` | `number` | No | The default is 20. |
 | `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. |
@@ -359,14 +359,14 @@ await corsair.mailup.api.recipients.get({ recipient_id: 12 });
 
 `recipients.importAsUnsubscribed`
 
-Mark up to 5,000 people as unsubscribed from a list, in the background. New addresses are added as unsubscribed. MailUp runs one import at a time. The reply is the import ID for imports.getStatus.
+Mark up to 5,000 people as unsubscribed from a list, in the background. New addresses are added as unsubscribed. People who still have to confirm stay pending. MailUp runs one import at a time. The reply is the import ID for imports.getStatus.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.mailup.api.recipients.importAsUnsubscribed({
 	list_id: 12,
-	body: [{ Email: 'peter@example.com' }],
+	body: [{ Email: 'peter@example.com', Name: '' }],
 });
 ```
 
@@ -382,7 +382,8 @@ await corsair.mailup.api.recipients.importAsUnsubscribed({
 
 ```text
 {
-  Email: string
+  Email: string,
+  Name: string
 }[]
 ```
 </Accordion>
@@ -399,7 +400,7 @@ await corsair.mailup.api.recipients.importAsUnsubscribed({
 
 `recipients.importToGroup`
 
-Subscribe up to 5,000 people to the list of a group, and put them in the group, in the background. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. Automatic emails of the account can go to the people.
+Subscribe up to 5,000 people to the list of a group, and put them in the group, in the background. People who left the list or still have to confirm stay as they are. An empty value changes nothing. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the people.
 
 **Risk:** `write`
 
@@ -451,7 +452,7 @@ await corsair.mailup.api.recipients.importToGroup({
 
 `recipients.importToList`
 
-Subscribe up to 5,000 people to a list in the background. People who left the list stay unsubscribed. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. Automatic emails of the account can go to the people.
+Subscribe up to 5,000 people to a list in the background. People who left the list or still have to confirm stay as they are. An empty value changes nothing. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the people.
 
 **Risk:** `write`
 
@@ -850,7 +851,7 @@ await corsair.mailup.api.recipients.listUnsubscribed({ list_id: 12, pageNumber: 
 
 `recipients.subscribe`
 
-Subscribe a person who is in the account to one more list. It does not bring back someone who left that list. Automatic emails of the account can go to the person.
+Subscribe a person who is in the account to one more list. It reads the person first, and refuses if they left that list or still have to confirm it: use recipients.addWithConfirmation then. Automatic emails of the account can go to the person.
 
 **Risk:** `write`
 
@@ -876,7 +877,7 @@ await corsair.mailup.api.recipients.subscribe({ list_id: 12, recipient_id: 12 })
 
 `recipients.unsubscribe`
 
-Unsubscribe a person from a list. Only they can come back, by confirming an email.
+Unsubscribe a person from a list. Only they can come back, by confirming an email. If SendEmailOptout is on for a list, MailUp emails them a goodbye message.
 
 **Risk:** `destructive`
 
@@ -902,7 +903,7 @@ await corsair.mailup.api.recipients.unsubscribe({ list_id: 12, recipient_id: 12 
 
 `recipients.unsubscribeFromLists`
 
-Unsubscribe a person from several lists. Only they can come back, by confirming an email.
+Unsubscribe a person from several lists. Only they can come back, by confirming an email. If SendEmailOptout is on for a list, MailUp emails them a goodbye message.
 
 **Risk:** `destructive`
 
@@ -937,7 +938,7 @@ await corsair.mailup.api.recipients.unsubscribeFromLists({
 
 `recipients.update`
 
-Change the fields of a person on every list. Send the present name and mobile number to keep them. null means there is none.
+Change the fields of a person on every list. Read it with recipients.get and send the present name and mobile number to keep them: the lists of people can show null for a number that is there. null or an empty text means there is none.
 
 **Risk:** `write`
 

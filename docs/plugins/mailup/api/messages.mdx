@@ -13,7 +13,7 @@ Part of the [MailUp API reference](/plugins/mailup/api), which lists every opera
 
 `messages.copy`
 
-Copy an email message. Nothing is sent.
+Copy an email message, with a new subject or new notes if you send them. Nothing is sent.
 
 **Risk:** `write`
 
@@ -31,15 +31,15 @@ await corsair.mailup.api.messages.copy({
 |------|------|----------|-------------|
 | `list_id` | `number \| string` | Yes | — |
 | `message_id` | `number \| string` | Yes | — |
-| `body` | `object` | Yes | — |
+| `body` | `object` | No | — |
 
 <AccordionGroup>
 <Accordion title="body full type">
 
 ```text
 {
-  Subject: string,
-  Notes: string
+  Subject?: string,
+  Notes?: string
 }
 ```
 </Accordion>
@@ -585,8 +585,8 @@ await corsair.mailup.api.messages.sendToGroup({ group_id: 12, message_id: 12 });
 |------|------|----------|-------------|
 | `group_id` | `number \| string` | Yes | — |
 | `message_id` | `number \| string` | Yes | — |
-| `datetime` | `hold \| string` | No | A time in UTC, such as 2026-12-31 09:00:00Z, or the word hold. hold keeps the sending waiting until sendings.schedule or sendings.start. Leave it out to send now. |
-| `SenderName` | `string` | No | — |
+| `datetime` | `hold \| string` | No | A time in UTC that is still to come, such as 2030-01-31 09:00:00Z, or the word hold. hold keeps the sending waiting until sendings.schedule or sendings.start. Leave it out to send now. |
+| `SenderName` | `string` | No | Needs SenderAddress. |
 | `SenderAddress` | `string` | No | An address MailUp trusts, from trustedSenders.list. Needs SenderName. |
 | `replyto` | `string` | No | — |
 
@@ -615,7 +615,7 @@ Email a message to everyone who is subscribed to the list, or to some groups of 
 **Risk:** `destructive`
 
 ```ts
-await corsair.mailup.api.messages.sendToList({ list_id: 12, message_id: 12, datetime: '2026-12-31 09:00:00Z' });
+await corsair.mailup.api.messages.sendToList({ list_id: 12, message_id: 12, datetime: '2030-01-31 09:00:00Z' });
 ```
 
 **Input**
@@ -626,8 +626,8 @@ await corsair.mailup.api.messages.sendToList({ list_id: 12, message_id: 12, date
 | `message_id` | `number \| string` | Yes | — |
 | `inGroups` | `number[]` | No | Only people in one of these groups. |
 | `notInGroups` | `number[]` | No | Leave out people in one of these groups. |
-| `datetime` | `hold \| string` | No | A time in UTC, such as 2026-12-31 09:00:00Z, or the word hold. hold keeps the sending waiting until sendings.schedule or sendings.start. Leave it out to send now. |
-| `SenderName` | `string` | No | — |
+| `datetime` | `hold \| string` | No | A time in UTC that is still to come, such as 2030-01-31 09:00:00Z, or the word hold. hold keeps the sending waiting until sendings.schedule or sendings.start. Leave it out to send now. |
+| `SenderName` | `string` | No | Needs SenderAddress. |
 | `SenderAddress` | `string` | No | An address MailUp trusts, from trustedSenders.list. Needs SenderName. |
 | `replyto` | `string` | No | — |
 
@@ -665,7 +665,7 @@ await corsair.mailup.api.messages.sendToRecipient({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `SenderName` | `string` | No | — |
+| `SenderName` | `string` | No | Needs SenderAddress. |
 | `SenderAddress` | `string` | No | An address MailUp trusts, from trustedSenders.list. Needs SenderName. |
 | `replyto` | `string` | No | — |
 | `body` | `object` | Yes | — |
@@ -729,7 +729,7 @@ await corsair.mailup.api.messages.setOnlineVisibility({ list_id: 12, message_id:
 
 `messages.update`
 
-Replace the content and settings of an email message. Read it with messages.get and send everything back with your changes. A sending on hold goes out with the new text. With an empty Tags the old tags stay.
+Replace the content and settings of an email message. Read it with messages.get and send everything back with your changes. That read never shows the PreHeader, so ask for its text or it is lost. A sending on hold goes out with the new text. With an empty Tags the old tags stay.
 
 **Risk:** `destructive`
 
@@ -742,6 +742,7 @@ await corsair.mailup.api.messages.update({
 		Content: '<p>Hello [firstname]</p>',
 		Notes: 'Issue 5',
 		UseDynamicField: true,
+		PreHeader: 'New in store',
 		Tags: [],
 		Embed: false,
 		IsConfirmation: false,
@@ -769,22 +770,22 @@ await corsair.mailup.api.messages.update({
 {
   Subject: string,
   Content: string,
-  Notes?: string | null,
-  PreHeader?: string | null,
-  Tags?: {
+  Notes: string | null,
+  PreHeader: string,
+  Tags: {
     Id: number,
     Name?: string,
     Enabled?: boolean
-  }[] | null,
+  }[],
   Fields?: {
     Id: number,
     Description?: string | null,
     Value: string | null
   }[] | null,
-  UseDynamicField?: boolean | null,
-  Embed?: boolean,
-  IsConfirmation?: boolean,
-  TrackingInfo?: {
+  UseDynamicField: boolean | null,
+  Embed: boolean,
+  IsConfirmation: boolean,
+  TrackingInfo: {
     Enabled: boolean,
     Protocols?: string[] | null,
     CustomParams?: string | null

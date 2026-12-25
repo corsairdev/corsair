@@ -312,9 +312,100 @@ async function checkGroups(key: string, args: Fields) {
 				'.',
 		);
 }
+// One step before a request that could undo a choice someone made. If the answer
+// can't be read, nothing is sent.
+const nothing = (id: Id, why: string) =>
+	new Error('MailUp ' + id + ' sent nothing: ' + why + '.');
+const itemsOf = (reply: Unchecked): Unchecked[] | undefined =>
+	reply &&
+	typeof reply === 'object' &&
+	'Items' in reply &&
+	Array.isArray(reply.Items)
+		? reply.Items
+		: undefined;
+// The six lists of list IDs on a person. MailUp's page writes one name with a space after it.
+function listsOf(person: Unchecked, name: string): Unchecked[] | undefined {
+	const all = Object.entries(Object(person));
+	const found = all.find(([key]) => key.trim() === name)?.[1];
+	return Array.isArray(found) ? found : undefined;
+}
+function checkPerson(
+	id: Id,
+	person: Unchecked,
+	channel: string,
+	list: Unchecked,
+) {
+	for (const [state, why] of [
+		['Unsubscribed', 'the person left this list'],
+		['Pending', 'the person still has to confirm this list'],
+	] as const) {
+		const lists = listsOf(person, state + 'On' + channel + 'Channel');
+		if (!lists)
+			throw nothing(id, 'MailUp did not say which lists the person left');
+		if (lists.some((v) => String(v) === String(list))) throw nothing(id, why);
+	}
+}
+const readFirst = (key: string, id: Id, args: Fields) =>
+	send(key, id, args, routes[id]);
+const checks: { [K in Id]?: (key: string, args: Fields) => Promise<void> } = {
+	'messages.sendToList': checkGroups,
+	'recipients.subscribe': async (key, { recipient_id, list_id }) =>
+		checkPerson(
+			'recipients.subscribe',
+			await readFirst(key, 'recipients.get', { recipient_id }),
+			'Email',
+			list_id,
+		),
+	'smsRecipients.subscribe': async (key, { recipient_id, list_id }) =>
+		checkPerson(
+			'smsRecipients.subscribe',
+			await readFirst(key, 'recipients.get', { recipient_id }),
+			'Sms',
+			list_id,
+		),
+	async 'smsMessages.sendToRecipient'(key, { list_id, body }) {
+		const id = 'smsMessages.sendToRecipient';
+		const { Number, Prefix, idMessage } = body as Record<string, string>;
+		// Answers 404 when the message is not in this list.
+		await readFirst(key, 'smsMessages.get', { list_id, message_id: idMessage });
+		// The same number can be saved with 00 or with a plus sign.
+		const rest = Prefix!.replace(/^(00|\+)/, '') + Number;
+		const people = itemsOf(
+			await readFirst(key, 'recipients.find', {
+				sms: '00' + rest + ',+' + rest,
+			}),
+		);
+		if (!people) throw nothing(id, 'the number could not be looked up');
+		for (const person of people) checkPerson(id, person, 'Sms', list_id);
+	},
+	async 'trustedSenders.request'(key, { body }) {
+		const id = 'trustedSenders.request';
+		const { Email } = body as { Email: string };
+		for (let pageNumber = 0; ; pageNumber++) {
+			const senders = itemsOf(
+				await readFirst(key, 'trustedSenders.list', {
+					pageNumber,
+					pageSize: 1000,
+				}),
+			);
+			if (!senders) throw nothing(id, 'the present senders could not be read');
+			const fields = senders.map((s): Fields => Object(s));
+			// 0 means not confirmed. MailUp trusts an address with any other status.
+			if (
+				fields.some(
+					(s) =>
+						String(s.EmailAddress).toLowerCase() === Email.toLowerCase() &&
+						s.StatusCode !== 0,
+				)
+			)
+				throw nothing(id, 'this address works already');
+			if (senders.length < 1000) return;
+		}
+	},
+};
 export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
 	withRenewal(ctx, routes[id].riskLevel, async (key) => {
-		if (id === 'messages.sendToList') await checkGroups(key, args);
+		await checks[id]?.(key, args);
 		// MailUp takes the word undefined for a sending without a time.
 		const sent =
 			args.datetime === 'hold' ? { ...args, datetime: 'undefined' } : args;

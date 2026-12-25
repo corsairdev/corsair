@@ -316,7 +316,7 @@ await corsair.mailup.api.smsMessages.listReportDetails({ message_id: 12, pageNum
 
 `smsMessages.sendToGroup`
 
-Text a message to everyone in a group who is subscribed to texts. It uses SMS credits, which cost money.
+Text a message to everyone in a group who is subscribed to texts. It uses SMS credits, which cost money. MailUp documents no way to stop it.
 
 **Risk:** `destructive`
 
@@ -330,7 +330,7 @@ await corsair.mailup.api.smsMessages.sendToGroup({ group_id: 12, message_id: 12 
 |------|------|----------|-------------|
 | `group_id` | `number \| string` | Yes | — |
 | `message_id` | `number \| string` | Yes | — |
-| `datetime` | `hold \| string` | No | A time in UTC, such as 2026-12-31 09:00:00Z, or the word hold. hold keeps the sending waiting until smsSendings.schedule or smsSendings.start. Leave it out to send now. |
+| `datetime` | `string` | No | A time in UTC that is still to come, such as 2030-01-31 09:00:00Z. Leave it out to send now. |
 
 
 
@@ -352,12 +352,12 @@ await corsair.mailup.api.smsMessages.sendToGroup({ group_id: 12, message_id: 12 
 
 `smsMessages.sendToList`
 
-Text a message to everyone who is subscribed to texts on the list. It uses SMS credits, which cost money.
+Text a message to everyone who is subscribed to texts on the list. It uses SMS credits, which cost money. MailUp documents no way to stop it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.mailup.api.smsMessages.sendToList({ list_id: 12, message_id: 12, datetime: '2026-12-31 09:00:00Z' });
+await corsair.mailup.api.smsMessages.sendToList({ list_id: 12, message_id: 12, datetime: '2030-01-31 09:00:00Z' });
 ```
 
 **Input**
@@ -366,7 +366,7 @@ await corsair.mailup.api.smsMessages.sendToList({ list_id: 12, message_id: 12, d
 |------|------|----------|-------------|
 | `list_id` | `number \| string` | Yes | — |
 | `message_id` | `number \| string` | Yes | — |
-| `datetime` | `hold \| string` | No | A time in UTC, such as 2026-12-31 09:00:00Z, or the word hold. hold keeps the sending waiting until smsSendings.schedule or smsSendings.start. Leave it out to send now. |
+| `datetime` | `string` | No | A time in UTC that is still to come, such as 2030-01-31 09:00:00Z. Leave it out to send now. |
 
 
 
@@ -388,12 +388,13 @@ await corsair.mailup.api.smsMessages.sendToList({ list_id: 12, message_id: 12, d
 
 `smsMessages.sendToRecipient`
 
-Text a message to one person. It uses SMS credits, which cost money.
+Text a message to one person. MailUp also subscribes them to the texts of the list of the message, so they get later ones too. It checks first, and refuses someone who left the texts of that list or still has to confirm. It uses SMS credits, which cost money. MailUp documents no way to stop it.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.mailup.api.smsMessages.sendToRecipient({
+	list_id: 12,
 	body: { Number: '3351234567', Prefix: '0039', idMessage: 41 },
 });
 ```
@@ -402,6 +403,7 @@ await corsair.mailup.api.smsMessages.sendToRecipient({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | The list of the message. Used for the check only. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

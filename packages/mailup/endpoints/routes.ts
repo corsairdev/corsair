@@ -77,7 +77,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a list. MailUp advises against a list per campaign: use groups for that. The other settings come from the list in IdSettings, or from the default list with UseDefaultSettings true. Send one of the two, not both.',
+			'Create a list. MailUp advises against a list per campaign: use groups for that. The list is not public and sends no welcome texts or goodbye emails. Every other setting comes from the list in IdSettings, or from the default list with UseDefaultSettings true. Send one of the two, not both.',
+		fixed: { Public: false, SendConfirmSms: false, SendEmailOptout: false },
 	},
 	'lists.delete': {
 		method: 'DELETE',
@@ -170,7 +171,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Find a person by email address or by mobile number, whether subscribed or not.',
-		quoted: ['filterby', 'orderby'],
+		quoted: ['email', 'sms'],
 	},
 	'recipients.get': {
 		method: 'GET',
@@ -226,7 +227,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Subscribe a person to a list. Someone who left the list stays unsubscribed, but the fields you send are saved in every case. The reply is the recipient ID. Automatic emails of the account can go to the person.',
+			'Subscribe a person to a list. Someone who left the list stays unsubscribed, but the fields you send are saved in every case, and an empty value clears the one that is there. The reply is the recipient ID. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the person.',
 	},
 	'recipients.addWithConfirmation': {
 		method: 'POST',
@@ -234,7 +235,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add a person to a list as pending, and email them a request to confirm. This is the only way back for someone who left the list.',
+			'Add a person to a list as pending, and email them a request to confirm. This is the only way back for someone who left the list. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits.',
 	},
 	'recipients.addToGroup': {
 		method: 'POST',
@@ -242,7 +243,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Subscribe a person to the list of a group, and put them in the group. The fields you send are saved in every case. Automatic emails of the account can go to the person.',
+			'Subscribe a person to the list of a group, and put them in the group. Someone who left the list stays unsubscribed. The fields you send are saved in every case, and an empty value clears the one that is there. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the person.',
 	},
 	'recipients.importToList': {
 		method: 'POST',
@@ -250,7 +251,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Subscribe up to 5,000 people to a list in the background. People who left the list stay unsubscribed. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. Automatic emails of the account can go to the people.',
+			'Subscribe up to 5,000 people to a list in the background. People who left the list or still have to confirm stay as they are. An empty value changes nothing. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the people.',
 	},
 	'recipients.importToGroup': {
 		method: 'POST',
@@ -258,7 +259,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Subscribe up to 5,000 people to the list of a group, and put them in the group, in the background. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. Automatic emails of the account can go to the people.',
+			'Subscribe up to 5,000 people to the list of a group, and put them in the group, in the background. People who left the list or still have to confirm stay as they are. An empty value changes nothing. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the people.',
 	},
 	'recipients.importAsUnsubscribed': {
 		method: 'POST',
@@ -266,7 +267,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Mark up to 5,000 people as unsubscribed from a list, in the background. New addresses are added as unsubscribed. MailUp runs one import at a time. The reply is the import ID for imports.getStatus.',
+			'Mark up to 5,000 people as unsubscribed from a list, in the background. New addresses are added as unsubscribed. People who still have to confirm stay pending. MailUp runs one import at a time. The reply is the import ID for imports.getStatus.',
 	},
 	'recipients.update': {
 		method: 'PUT',
@@ -274,7 +275,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the fields of a person on every list. Send the present name and mobile number to keep them. null means there is none.',
+			'Change the fields of a person on every list. Read it with recipients.get and send the present name and mobile number to keep them: the lists of people can show null for a number that is there. null or an empty text means there is none.',
 	},
 	'recipients.subscribe': {
 		method: 'POST',
@@ -282,7 +283,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Subscribe a person who is in the account to one more list. It does not bring back someone who left that list. Automatic emails of the account can go to the person.',
+			'Subscribe a person who is in the account to one more list. It reads the person first, and refuses if they left that list or still have to confirm it: use recipients.addWithConfirmation then. Automatic emails of the account can go to the person.',
 		empty: true,
 	},
 	'recipients.unsubscribe': {
@@ -291,7 +292,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Unsubscribe a person from a list. Only they can come back, by confirming an email.',
+			'Unsubscribe a person from a list. Only they can come back, by confirming an email. If SendEmailOptout is on for a list, MailUp emails them a goodbye message.',
 		empty: true,
 	},
 	'recipients.unsubscribeFromLists': {
@@ -300,7 +301,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Unsubscribe a person from several lists. Only they can come back, by confirming an email.',
+			'Unsubscribe a person from several lists. Only they can come back, by confirming an email. If SendEmailOptout is on for a list, MailUp emails them a goodbye message.',
 	},
 	'recipients.joinGroup': {
 		method: 'POST',
@@ -427,7 +428,8 @@ export const routes = {
 		path: '/List/{list_id}/Email/{message_id}',
 		query: [],
 		riskLevel: 'write',
-		description: 'Copy an email message. Nothing is sent.',
+		description:
+			'Copy an email message, with a new subject or new notes if you send them. Nothing is sent.',
 	},
 	'messages.update': {
 		method: 'PUT',
@@ -435,7 +437,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace the content and settings of an email message. Read it with messages.get and send everything back with your changes. A sending on hold goes out with the new text. With an empty Tags the old tags stay.',
+			'Replace the content and settings of an email message. Read it with messages.get and send everything back with your changes. That read never shows the PreHeader, so ask for its text or it is lost. A sending on hold goes out with the new text. With an empty Tags the old tags stay.',
 	},
 	'messages.setOnlineVisibility': {
 		method: 'PUT',
@@ -628,7 +630,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Schedule a text message sending that is on hold. It goes to all its people at that time, and the time cannot be changed afterwards. Text messages use credits.',
+			'Schedule a text message sending that is on hold. It goes to all its people at that time, and the time cannot be changed afterwards. Text messages use credits, and MailUp documents no way to stop them.',
 	},
 	'smsSendings.start': {
 		method: 'POST',
@@ -636,7 +638,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Start a text message sending that is on hold. It goes to all its people now. Text messages use credits.',
+			'Start a text message sending that is on hold. It goes to all its people now. Text messages use credits, and MailUp documents no way to stop them.',
 	},
 	'sendings.stop': {
 		method: 'POST',
@@ -670,7 +672,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Ask to send emails from an address. MailUp emails that address a link to approve it.',
+			'Ask to send emails from an address. MailUp emails that address a link to approve it. It refuses an address that works already, because MailUp would switch it off until someone opens the new link.',
 	},
 	'smsMessages.list': {
 		method: 'GET',
@@ -716,7 +718,7 @@ export const routes = {
 		query: ['datetime'],
 		riskLevel: 'destructive',
 		description:
-			'Text a message to everyone who is subscribed to texts on the list. It uses SMS credits, which cost money.',
+			'Text a message to everyone who is subscribed to texts on the list. It uses SMS credits, which cost money. MailUp documents no way to stop it.',
 		quoted: ['datetime'],
 	},
 	'smsMessages.sendToGroup': {
@@ -725,7 +727,7 @@ export const routes = {
 		query: ['datetime'],
 		riskLevel: 'destructive',
 		description:
-			'Text a message to everyone in a group who is subscribed to texts. It uses SMS credits, which cost money.',
+			'Text a message to everyone in a group who is subscribed to texts. It uses SMS credits, which cost money. MailUp documents no way to stop it.',
 		quoted: ['datetime'],
 	},
 	'smsMessages.sendToRecipient': {
@@ -734,7 +736,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Text a message to one person. It uses SMS credits, which cost money.',
+			'Text a message to one person. MailUp also subscribes them to the texts of the list of the message, so they get later ones too. It checks first, and refuses someone who left the texts of that list or still has to confirm. It uses SMS credits, which cost money. MailUp documents no way to stop it.',
 	},
 	'smsMessages.getReport': {
 		method: 'GET',
@@ -774,7 +776,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Subscribe a mobile number to the texts of a list. The reply is the recipient ID. Automatic messages of the account can go to the person.',
+			'Subscribe a mobile number to the texts of a list. The reply is the recipient ID. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic messages of the account can go to the person.',
 	},
 	'smsRecipients.subscribe': {
 		method: 'POST',
@@ -782,7 +784,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Subscribe a person who is in the account to the texts of a list.',
+			'Subscribe a person who is in the account to the texts of a list. It reads the person first, and refuses if they left those texts or still have to confirm. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits.',
 		empty: true,
 	},
 	'smsRecipients.unsubscribe': {

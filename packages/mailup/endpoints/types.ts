@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// z.json() stands where the reference gives no shape, or where people choose the
+// names of the fields themselves.
+
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
@@ -20,7 +23,7 @@ const exists = (v: string) => {
 	);
 };
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
-const email = z.string().regex(/^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/);
+const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 export const id = z.union([
 	z.number().int().positive(),
 	z.string().regex(/^[1-9]\d*$/),
@@ -69,16 +72,18 @@ const fieldValues = z.array(
 		Value: z.string().nullable(),
 	}),
 );
+// An empty text means that there is none, as in MailUp's own examples.
+const prefix = z.string().regex(/^((00|\+)?\d{1,4})?$/);
 const mobile = {
 	MobileNumber: z
 		.string()
-		.regex(/^\d{4,15}$/)
+		.regex(/^(\d{4,15})?$/)
 		.nullable()
 		.optional()
-		.describe('Without the country prefix.'),
-	MobilePrefix: z
-		.string()
-		.regex(/^(00|\+)?\d{1,4}$/)
+		.describe(
+			'Without the country prefix. A number also subscribes the person to the texts of the list.',
+		),
+	MobilePrefix: prefix
 		.nullable()
 		.optional()
 		.describe('Country prefix, such as 0039.'),
@@ -89,15 +94,18 @@ const person = z.strictObject({
 	...mobile,
 	Fields: fieldValues.optional(),
 });
-// MailUp wants the name of each person in an import. It may be empty.
+// MailUp wants a name for each person in an import. It may be empty, so that is sent when nobody gives one.
+const named = z.string().default('');
 const people = z
-	.array(person.extend({ Name: z.string() }))
+	.array(person.extend({ Name: named }))
 	.min(1)
 	.max(5000);
 const texter = z.strictObject({
 	MobileNumber: z.string().regex(/^\d{4,15}$/),
-	MobilePrefix: z.string().regex(/^(00|\+)?\d{1,4}$/),
-	Name: z.string().optional(),
+	MobilePrefix: prefix.describe(
+		'Country prefix, such as 0039. With an empty text, the one of the list applies.',
+	),
+	Name: named,
 	Fields: fieldValues.optional(),
 });
 const tag = z.strictObject({
@@ -143,6 +151,24 @@ const known = {
 	CreationDate: z.string().nullable().optional(),
 	Structure: z.string().nullable().optional(),
 };
+// An update replaces the message, so nothing it knows may be left out by accident.
+const whole = {
+	Tags: z
+		.array(tag)
+		.describe(
+			'Tags of the list, from messageTags.list. Empty keeps the old ones.',
+		),
+	PreHeader: z
+		.string()
+		.describe(
+			'messages.get always shows null here. Send the present text to keep it, or an empty text for none.',
+		),
+	Notes: message.Notes.unwrap(),
+	UseDynamicField: message.UseDynamicField.unwrap(),
+	Embed: message.Embed.unwrap(),
+	IsConfirmation: message.IsConfirmation.unwrap(),
+	TrackingInfo: message.TrackingInfo.unwrap(),
+};
 const sms = {
 	Subject: text.describe('For the team only.'),
 	Content: text.describe('What the person reads.'),
@@ -157,7 +183,7 @@ const sms = {
 		.nullable()
 		.optional()
 		.describe(
-			'Up to 11 letters and digits, or a phone number. MailUp uses the sender of the list if that one is set.',
+			'Up to 11 letters and digits, or a phone number. MailUp keeps it, but always sends with the sender of the list.',
 		),
 	UseDynamicField: z.boolean().nullable().optional(),
 	Tags: z.array(tag).nullable().optional(),
@@ -166,30 +192,44 @@ const sms = {
 const utc = z
 	.string()
 	.regex(/^\d{4}-\d\d-\d\d ([01]\d|2[0-3]):[0-5]\d:[0-5]\dZ$/)
-	.refine(exists, 'Use a date that exists')
-	.describe('A time in UTC, such as 2026-12-31 09:00:00Z.');
-const hold = (group: string) =>
-	z
-		.union([z.literal('hold'), utc])
-		.optional()
-		.describe(
-			'A time in UTC, such as 2026-12-31 09:00:00Z, or the word hold. hold keeps the sending waiting until ' +
-				group +
-				'.schedule or ' +
-				group +
-				'.start. Leave it out to send now.',
-		);
-const when = hold('sendings');
-const whenSms = hold('smsSendings');
+	.refine(exists, 'Use a date that exists');
+// MailUp does not say what it does with a time that is over.
+const after = (minutes: number) =>
+	utc.refine(
+		(v) => Date.parse(v) > Date.now() + minutes * 60_000,
+		'Use a later time',
+	);
+const when = z
+	.union([z.literal('hold'), after(0)])
+	.optional()
+	.describe(
+		'A time in UTC that is still to come, such as 2030-01-31 09:00:00Z, or the word hold. hold keeps the sending waiting until sendings.schedule or sendings.start. Leave it out to send now.',
+	);
+const whenSms = after(0)
+	.optional()
+	.describe(
+		'A time in UTC that is still to come, such as 2030-01-31 09:00:00Z. Leave it out to send now.',
+	);
+const planned = z.strictObject({
+	Date: after(5).describe(
+		'A time in UTC, at least 5 minutes from now, such as 2030-01-31 09:00:00Z.',
+	),
+});
 const groups = z.array(z.number().int().positive()).min(1).optional();
 const sender = {
-	SenderName: expression.optional(),
+	SenderName: expression.optional().describe('Needs SenderAddress.'),
 	SenderAddress: email
 		.optional()
 		.describe(
 			'An address MailUp trusts, from trustedSenders.list. Needs SenderName.',
 		),
 	replyto: email.optional(),
+};
+const bothOrNone = (v: { SenderName?: string; SenderAddress?: string }) =>
+	(v.SenderName === undefined) === (v.SenderAddress === undefined);
+const alone = {
+	path: ['SenderName'],
+	message: 'Send SenderName and SenderAddress together',
 };
 const sent = z.looseObject({
 	Id: numeric.nullish(),
@@ -290,9 +330,11 @@ export const mailupEndpointInputSchemas = {
 			email: email.optional(),
 			sms: z
 				.string()
-				.regex(/^\+?\d{5,20}$/)
+				.regex(/^(00|\+)\d{6,19}$/)
 				.optional()
-				.describe('Mobile number.'),
+				.describe(
+					'Mobile number with its country prefix, such as 00393351234567.',
+				),
 			pageNumber: paging.pageNumber,
 			pageSize: paging.pageSize,
 			filterby: paging.filterby,
@@ -350,7 +392,7 @@ export const mailupEndpointInputSchemas = {
 	'recipients.importAsUnsubscribed': z.strictObject({
 		list_id: id,
 		body: z
-			.array(z.strictObject({ Email: email }))
+			.array(z.strictObject({ Email: email, Name: named }))
 			.min(1)
 			.max(5000),
 	}),
@@ -430,13 +472,16 @@ export const mailupEndpointInputSchemas = {
 	'messages.copy': z.strictObject({
 		list_id: id,
 		message_id: id,
-		body: z.strictObject({ Subject: text, Notes: z.string() }),
+		body: z
+			.strictObject({ Subject: text.optional(), Notes: z.string().optional() })
+			.optional(),
 	}),
 	'messages.update': z.strictObject({
 		list_id: id,
 		message_id: id,
 		body: z.strictObject({
 			...message,
+			...whole,
 			...known,
 			Attachments: z
 				.array(z.json())
@@ -478,33 +523,39 @@ export const mailupEndpointInputSchemas = {
 		}),
 	}),
 	'messageTags.delete': z.strictObject({ list_id: id, tag_id: id }),
-	'messages.sendToList': z.strictObject({
-		list_id: id,
-		message_id: id,
-		inGroups: groups.describe('Only people in one of these groups.'),
-		notInGroups: groups.describe('Leave out people in one of these groups.'),
-		datetime: when,
-		SenderName: sender.SenderName,
-		SenderAddress: sender.SenderAddress,
-		replyto: sender.replyto,
-	}),
-	'messages.sendToGroup': z.strictObject({
-		group_id: id,
-		message_id: id,
-		datetime: when,
-		SenderName: sender.SenderName,
-		SenderAddress: sender.SenderAddress,
-		replyto: sender.replyto,
-	}),
-	'messages.sendToRecipient': z.strictObject({
-		SenderName: sender.SenderName,
-		SenderAddress: sender.SenderAddress,
-		replyto: sender.replyto,
-		body: z.strictObject({
-			Email: email,
-			idMessage: z.number().int().positive(),
-		}),
-	}),
+	'messages.sendToList': z
+		.strictObject({
+			list_id: id,
+			message_id: id,
+			inGroups: groups.describe('Only people in one of these groups.'),
+			notInGroups: groups.describe('Leave out people in one of these groups.'),
+			datetime: when,
+			SenderName: sender.SenderName,
+			SenderAddress: sender.SenderAddress,
+			replyto: sender.replyto,
+		})
+		.refine(bothOrNone, alone),
+	'messages.sendToGroup': z
+		.strictObject({
+			group_id: id,
+			message_id: id,
+			datetime: when,
+			SenderName: sender.SenderName,
+			SenderAddress: sender.SenderAddress,
+			replyto: sender.replyto,
+		})
+		.refine(bothOrNone, alone),
+	'messages.sendToRecipient': z
+		.strictObject({
+			SenderName: sender.SenderName,
+			SenderAddress: sender.SenderAddress,
+			replyto: sender.replyto,
+			body: z.strictObject({
+				Email: email,
+				idMessage: z.number().int().positive(),
+			}),
+		})
+		.refine(bothOrNone, alone),
 	'messages.listSendHistory': z.strictObject({
 		list_id: id,
 		message_id: id,
@@ -532,10 +583,7 @@ export const mailupEndpointInputSchemas = {
 		orderby: paging.orderby,
 	}),
 	'sendings.getEarliestTime': z.strictObject({ sending_id: id }),
-	'sendings.schedule': z.strictObject({
-		sending_id: id,
-		body: z.strictObject({ Date: utc }),
-	}),
+	'sendings.schedule': z.strictObject({ sending_id: id, body: planned }),
 	'sendings.start': z.strictObject({ sending_id: id }),
 	'smsSendings.listRunning': z.strictObject({
 		pageNumber: paging.pageNumber,
@@ -556,10 +604,7 @@ export const mailupEndpointInputSchemas = {
 		orderby: paging.orderby,
 	}),
 	'smsSendings.getEarliestTime': z.strictObject({ sending_id: id }),
-	'smsSendings.schedule': z.strictObject({
-		sending_id: id,
-		body: z.strictObject({ Date: utc }),
-	}),
+	'smsSendings.schedule': z.strictObject({ sending_id: id, body: planned }),
 	'smsSendings.start': z.strictObject({ sending_id: id }),
 	'sendings.stop': z.strictObject({ sending_id: id }),
 	'sendings.delete': z.strictObject({ sending_id: id }),
@@ -601,6 +646,7 @@ export const mailupEndpointInputSchemas = {
 		datetime: whenSms,
 	}),
 	'smsMessages.sendToRecipient': z.strictObject({
+		list_id: id.describe('The list of the message. Used for the check only.'),
 		body: z.strictObject({
 			Number: z.string().regex(/^\d{4,15}$/),
 			Prefix: z.string().regex(/^(00|\+)?\d{1,4}$/),

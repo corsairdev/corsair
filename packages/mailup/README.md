@@ -25,7 +25,7 @@ pnpm add @corsair-dev/mailup
 | `imports.getStatus` | `mailup.api.imports.getStatus` | `read` | Read how far an import is, and how many people it added, changed or refused. |
 | `imports.list` | `mailup.api.imports.list` | `read` | List the imports of recipients. |
 | `lists.countRecipients` | `mailup.api.lists.countRecipients` | `read` | Count who is subscribed to a list. |
-| `lists.create` | `mailup.api.lists.create` | `write` | Create a list. MailUp advises against a list per campaign: use groups for that. The other settings come from the list in IdSettings, or from the default list with UseDefaultSettings true. Send one of the two, not both. |
+| `lists.create` | `mailup.api.lists.create` | `write` | Create a list. MailUp advises against a list per campaign: use groups for that. The list is not public and sends no welcome texts or goodbye emails. Every other setting comes from the list in IdSettings, or from the default list with UseDefaultSettings true. Send one of the two, not both. |
 | `lists.delete` | `mailup.api.lists.delete` | `destructive` | Delete a list. MailUp checks the list_guid against the list. It does not say what happens to the messages and groups, so expect to lose them. |
 | `lists.get` | `mailup.api.lists.get` | `read` | Read one list with all its settings. |
 | `lists.getTemplate` | `mailup.api.lists.getTemplate` | `read` | Read one email template with its HTML. |
@@ -36,7 +36,7 @@ pnpm add @corsair-dev/mailup
 | `messageAttachments.add` | `mailup.api.messageAttachments.add` | `write` | Add a file of up to 10 MB to an email message. It refuses a slot that holds a file already. The reply lists all attachments of the message. |
 | `messageAttachments.delete` | `mailup.api.messageAttachments.delete` | `destructive` | Take the attachment out of a slot of an email message. |
 | `messageAttachments.list` | `mailup.api.messageAttachments.list` | `read` | List the attachments of an email message with the slot each one is in. |
-| `messages.copy` | `mailup.api.messages.copy` | `write` | Copy an email message. Nothing is sent. |
+| `messages.copy` | `mailup.api.messages.copy` | `write` | Copy an email message, with a new subject or new notes if you send them. Nothing is sent. |
 | `messages.create` | `mailup.api.messages.create` | `write` | Create an email message in a list. Nothing is sent. |
 | `messages.createFromTemplate` | `mailup.api.messages.createFromTemplate` | `write` | Create an email message from a template of the list. Nothing is sent. |
 | `messages.delete` | `mailup.api.messages.delete` | `destructive` | Delete an email message. |
@@ -50,7 +50,7 @@ pnpm add @corsair-dev/mailup
 | `messages.sendToList` | `mailup.api.messages.sendToList` | `destructive` | Email a message to everyone who is subscribed to the list, or to some groups of it. Before it sends, it checks that the groups belong to the list, because MailUp would ignore a wrong one and send to everyone. Do not delete groups of the list while it sends: MailUp has no way to check and send in one step. |
 | `messages.sendToRecipient` | `mailup.api.messages.sendToRecipient` | `destructive` | Email a message to one person, such as a test to yourself. |
 | `messages.setOnlineVisibility` | `mailup.api.messages.setOnlineVisibility` | `destructive` | Publish a message on the public web page of the list, or take it off. |
-| `messages.update` | `mailup.api.messages.update` | `destructive` | Replace the content and settings of an email message. Read it with messages.get and send everything back with your changes. A sending on hold goes out with the new text. With an empty Tags the old tags stay. |
+| `messages.update` | `mailup.api.messages.update` | `destructive` | Replace the content and settings of an email message. Read it with messages.get and send everything back with your changes. That read never shows the PreHeader, so ask for its text or it is lost. A sending on hold goes out with the new text. With an empty Tags the old tags stay. |
 | `messageStats.countBounces` | `mailup.api.messageStats.countBounces` | `read` | Count the bounces of an email message. MailUp keeps this for at most 12 months. After that a count is 0 and a list is empty. |
 | `messageStats.countClicks` | `mailup.api.messageStats.countClicks` | `read` | Count the clicks in an email message. MailUp keeps this for at most 12 months. After that a count is 0 and a list is empty. |
 | `messageStats.countRecipients` | `mailup.api.messageStats.countRecipients` | `read` | Count who got an email message. MailUp keeps this for at most 12 months. After that a count is 0 and a list is empty. |
@@ -68,16 +68,16 @@ pnpm add @corsair-dev/mailup
 | `messageTags.list` | `mailup.api.messageTags.list` | `read` | List the tags for messages of a list. |
 | `messageTags.rename` | `mailup.api.messageTags.rename` | `write` | Rename a tag, or turn it off. |
 | `recipientFields.list` | `mailup.api.recipientFields.list` | `read` | List the personal fields of the account with their IDs, such as FirstName. |
-| `recipients.add` | `mailup.api.recipients.add` | `write` | Subscribe a person to a list. Someone who left the list stays unsubscribed, but the fields you send are saved in every case. The reply is the recipient ID. Automatic emails of the account can go to the person. |
-| `recipients.addToGroup` | `mailup.api.recipients.addToGroup` | `write` | Subscribe a person to the list of a group, and put them in the group. The fields you send are saved in every case. Automatic emails of the account can go to the person. |
-| `recipients.addWithConfirmation` | `mailup.api.recipients.addWithConfirmation` | `destructive` | Add a person to a list as pending, and email them a request to confirm. This is the only way back for someone who left the list. |
+| `recipients.add` | `mailup.api.recipients.add` | `write` | Subscribe a person to a list. Someone who left the list stays unsubscribed, but the fields you send are saved in every case, and an empty value clears the one that is there. The reply is the recipient ID. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the person. |
+| `recipients.addToGroup` | `mailup.api.recipients.addToGroup` | `write` | Subscribe a person to the list of a group, and put them in the group. Someone who left the list stays unsubscribed. The fields you send are saved in every case, and an empty value clears the one that is there. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the person. |
+| `recipients.addWithConfirmation` | `mailup.api.recipients.addWithConfirmation` | `destructive` | Add a person to a list as pending, and email them a request to confirm. This is the only way back for someone who left the list. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. |
 | `recipients.deleteEverywhere` | `mailup.api.recipients.deleteEverywhere` | `destructive` | Remove a person from every list, with the record that they joined or left. The reply says for each list whether it worked. To stop emails, unsubscribe them instead. |
 | `recipients.deleteFromList` | `mailup.api.recipients.deleteFromList` | `destructive` | Remove a person from a list, with the record that they joined or left. To stop emails, unsubscribe them instead. |
 | `recipients.find` | `mailup.api.recipients.find` | `read` | Find a person by email address or by mobile number, whether subscribed or not. |
 | `recipients.get` | `mailup.api.recipients.get` | `read` | Read one person with their fields, and the lists they are on, left or have to confirm. |
-| `recipients.importAsUnsubscribed` | `mailup.api.recipients.importAsUnsubscribed` | `destructive` | Mark up to 5,000 people as unsubscribed from a list, in the background. New addresses are added as unsubscribed. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. |
-| `recipients.importToGroup` | `mailup.api.recipients.importToGroup` | `write` | Subscribe up to 5,000 people to the list of a group, and put them in the group, in the background. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. Automatic emails of the account can go to the people. |
-| `recipients.importToList` | `mailup.api.recipients.importToList` | `write` | Subscribe up to 5,000 people to a list in the background. People who left the list stay unsubscribed. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. Automatic emails of the account can go to the people. |
+| `recipients.importAsUnsubscribed` | `mailup.api.recipients.importAsUnsubscribed` | `destructive` | Mark up to 5,000 people as unsubscribed from a list, in the background. New addresses are added as unsubscribed. People who still have to confirm stay pending. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. |
+| `recipients.importToGroup` | `mailup.api.recipients.importToGroup` | `write` | Subscribe up to 5,000 people to the list of a group, and put them in the group, in the background. People who left the list or still have to confirm stay as they are. An empty value changes nothing. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the people. |
+| `recipients.importToList` | `mailup.api.recipients.importToList` | `write` | Subscribe up to 5,000 people to a list in the background. People who left the list or still have to confirm stay as they are. An empty value changes nothing. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the people. |
 | `recipients.joinGroup` | `mailup.api.recipients.joinGroup` | `write` | Put a person in a group without changing whether they are subscribed. |
 | `recipients.leaveGroup` | `mailup.api.recipients.leaveGroup` | `write` | Take a person out of a group. They stay on the list. |
 | `recipients.listGroups` | `mailup.api.recipients.listGroups` | `read` | List the groups a person is in on one list. |
@@ -85,10 +85,10 @@ pnpm add @corsair-dev/mailup
 | `recipients.listSubscribed` | `mailup.api.recipients.listSubscribed` | `read` | List who is subscribed to a list. |
 | `recipients.listSubscriptions` | `mailup.api.recipients.listSubscriptions` | `read` | List when a person joined and left each list. |
 | `recipients.listUnsubscribed` | `mailup.api.recipients.listUnsubscribed` | `read` | List who left a list. |
-| `recipients.subscribe` | `mailup.api.recipients.subscribe` | `write` | Subscribe a person who is in the account to one more list. It does not bring back someone who left that list. Automatic emails of the account can go to the person. |
-| `recipients.unsubscribe` | `mailup.api.recipients.unsubscribe` | `destructive` | Unsubscribe a person from a list. Only they can come back, by confirming an email. |
-| `recipients.unsubscribeFromLists` | `mailup.api.recipients.unsubscribeFromLists` | `destructive` | Unsubscribe a person from several lists. Only they can come back, by confirming an email. |
-| `recipients.update` | `mailup.api.recipients.update` | `write` | Change the fields of a person on every list. Send the present name and mobile number to keep them. null means there is none. |
+| `recipients.subscribe` | `mailup.api.recipients.subscribe` | `write` | Subscribe a person who is in the account to one more list. It reads the person first, and refuses if they left that list or still have to confirm it: use recipients.addWithConfirmation then. Automatic emails of the account can go to the person. |
+| `recipients.unsubscribe` | `mailup.api.recipients.unsubscribe` | `destructive` | Unsubscribe a person from a list. Only they can come back, by confirming an email. If SendEmailOptout is on for a list, MailUp emails them a goodbye message. |
+| `recipients.unsubscribeFromLists` | `mailup.api.recipients.unsubscribeFromLists` | `destructive` | Unsubscribe a person from several lists. Only they can come back, by confirming an email. If SendEmailOptout is on for a list, MailUp emails them a goodbye message. |
+| `recipients.update` | `mailup.api.recipients.update` | `write` | Change the fields of a person on every list. Read it with recipients.get and send the present name and mobile number to keep them: the lists of people can show null for a number that is there. null or an empty text means there is none. |
 | `recipientStats.listBounces` | `mailup.api.recipientStats.listBounces` | `read` | List the messages that bounced for a person. MailUp keeps this for at most 12 months. After that a count is 0 and a list is empty. |
 | `recipientStats.listClicks` | `mailup.api.recipientStats.listClicks` | `read` | List the messages a person clicked in. MailUp keeps this for at most 12 months. After that a count is 0 and a list is empty. |
 | `recipientStats.listDeliveries` | `mailup.api.recipientStats.listDeliveries` | `read` | List the messages a person got. MailUp keeps this for at most 12 months. After that a count is 0 and a list is empty. |
@@ -108,23 +108,23 @@ pnpm add @corsair-dev/mailup
 | `smsMessages.getReport` | `mailup.api.smsMessages.getReport` | `read` | Read how many texts a message sent, what they cost and how long it took. |
 | `smsMessages.list` | `mailup.api.smsMessages.list` | `read` | List the text messages of a list. |
 | `smsMessages.listReportDetails` | `mailup.api.smsMessages.listReportDetails` | `read` | List what happened to each text of a message. |
-| `smsMessages.sendToGroup` | `mailup.api.smsMessages.sendToGroup` | `destructive` | Text a message to everyone in a group who is subscribed to texts. It uses SMS credits, which cost money. |
-| `smsMessages.sendToList` | `mailup.api.smsMessages.sendToList` | `destructive` | Text a message to everyone who is subscribed to texts on the list. It uses SMS credits, which cost money. |
-| `smsMessages.sendToRecipient` | `mailup.api.smsMessages.sendToRecipient` | `destructive` | Text a message to one person. It uses SMS credits, which cost money. |
+| `smsMessages.sendToGroup` | `mailup.api.smsMessages.sendToGroup` | `destructive` | Text a message to everyone in a group who is subscribed to texts. It uses SMS credits, which cost money. MailUp documents no way to stop it. |
+| `smsMessages.sendToList` | `mailup.api.smsMessages.sendToList` | `destructive` | Text a message to everyone who is subscribed to texts on the list. It uses SMS credits, which cost money. MailUp documents no way to stop it. |
+| `smsMessages.sendToRecipient` | `mailup.api.smsMessages.sendToRecipient` | `destructive` | Text a message to one person. MailUp also subscribes them to the texts of the list of the message, so they get later ones too. It checks first, and refuses someone who left the texts of that list or still has to confirm. It uses SMS credits, which cost money. MailUp documents no way to stop it. |
 | `smsMessages.update` | `mailup.api.smsMessages.update` | `destructive` | Replace a text message. Read it with smsMessages.get and send everything back with your changes. A sending on hold goes out with the new text. |
-| `smsRecipients.add` | `mailup.api.smsRecipients.add` | `write` | Subscribe a mobile number to the texts of a list. The reply is the recipient ID. Automatic messages of the account can go to the person. |
+| `smsRecipients.add` | `mailup.api.smsRecipients.add` | `write` | Subscribe a mobile number to the texts of a list. The reply is the recipient ID. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic messages of the account can go to the person. |
 | `smsRecipients.listSubscribed` | `mailup.api.smsRecipients.listSubscribed` | `read` | List who is subscribed to texts on a list. |
 | `smsRecipients.listUnsubscribed` | `mailup.api.smsRecipients.listUnsubscribed` | `read` | List who left the texts of a list. |
-| `smsRecipients.subscribe` | `mailup.api.smsRecipients.subscribe` | `write` | Subscribe a person who is in the account to the texts of a list. |
+| `smsRecipients.subscribe` | `mailup.api.smsRecipients.subscribe` | `write` | Subscribe a person who is in the account to the texts of a list. It reads the person first, and refuses if they left those texts or still have to confirm. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. |
 | `smsRecipients.unsubscribe` | `mailup.api.smsRecipients.unsubscribe` | `destructive` | Unsubscribe a person from the texts of a list. |
 | `smsSendings.getEarliestTime` | `mailup.api.smsSendings.getEarliestTime` | `read` | Read the earliest time a sending on hold can be scheduled for. |
 | `smsSendings.listOnHold` | `mailup.api.smsSendings.listOnHold` | `read` | List the text message sendings that are on hold without a time. |
 | `smsSendings.listRunning` | `mailup.api.smsSendings.listRunning` | `read` | List the text message sendings that are being sent now. |
 | `smsSendings.listScheduled` | `mailup.api.smsSendings.listScheduled` | `read` | List the text message sendings that are scheduled for later. |
-| `smsSendings.schedule` | `mailup.api.smsSendings.schedule` | `destructive` | Schedule a text message sending that is on hold. It goes to all its people at that time, and the time cannot be changed afterwards. Text messages use credits. |
-| `smsSendings.start` | `mailup.api.smsSendings.start` | `destructive` | Start a text message sending that is on hold. It goes to all its people now. Text messages use credits. |
+| `smsSendings.schedule` | `mailup.api.smsSendings.schedule` | `destructive` | Schedule a text message sending that is on hold. It goes to all its people at that time, and the time cannot be changed afterwards. Text messages use credits, and MailUp documents no way to stop them. |
+| `smsSendings.start` | `mailup.api.smsSendings.start` | `destructive` | Start a text message sending that is on hold. It goes to all its people now. Text messages use credits, and MailUp documents no way to stop them. |
 | `trustedSenders.list` | `mailup.api.trustedSenders.list` | `read` | List the addresses emails can come from, and which are still waiting for approval. |
-| `trustedSenders.request` | `mailup.api.trustedSenders.request` | `destructive` | Ask to send emails from an address. MailUp emails that address a link to approve it. |
+| `trustedSenders.request` | `mailup.api.trustedSenders.request` | `destructive` | Ask to send emails from an address. MailUp emails that address a link to approve it. It refuses an address that works already, because MailUp would switch it off until someone opens the new link. |
 
 ## Auth
 

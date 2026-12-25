@@ -47,6 +47,21 @@ function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
 }
 const mock = () => jest.spyOn(globalThis, 'fetch');
 const byId: Record<string, Route> = routes;
+const lists = {
+	UnsubscribedOnEmailChannel: [4],
+	PendingOnEmailChannel: [5],
+	'UnsubscribedOnSmsChannel ': [6],
+	PendingOnSmsChannel: [7],
+};
+// What the plugin reads before it sends one of these.
+const readsBefore: Record<string, Value[]> = {
+	'recipients.subscribe': [lists],
+	'smsRecipients.subscribe': [lists],
+	'smsMessages.sendToRecipient': [{ idMessage: 41 }, { Items: [lists] }],
+	'trustedSenders.request': [
+		{ Items: [{ EmailAddress: 'news@example.org', StatusCode: 0 }] },
+	],
+};
 const byRisk = (risk: string) =>
 	cases.find((c) => byId[c.id]!.riskLevel === risk)!;
 // Resolves with the refusal, so its fields can be checked.
@@ -66,14 +81,17 @@ it('has a request fixture for every route', () => {
 });
 
 it.each(cases)('$id sends $method and reads the reply', async (c) => {
-	const spy = mock().mockResolvedValueOnce(
+	const spy = mock();
+	const before = readsBefore[c.id] ?? [];
+	for (const body of before) spy.mockResolvedValueOnce(Response.json(body));
+	spy.mockResolvedValueOnce(
 		reply(c.response, c.status ? { status: c.status } : undefined),
 	);
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(spy).toHaveBeenCalledTimes(1);
-	const [url, init] = spy.mock.calls[0]!;
+	expect(spy).toHaveBeenCalledTimes(before.length + 1);
+	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -91,12 +109,14 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 });
 
 it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
 	for (const [id, args] of examples.requests) {
 		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
 	}
 });
 it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
@@ -294,10 +314,31 @@ it.each<[string, Json, string]>([
 	],
 	['lists.delete', { list_id: 1 }, 'list_guid'],
 	[
-		'recipients.importToList',
-		{ list_id: 1, body: [{ Email: 'a@example.com' }] },
-		'body.0.Name',
+		'smsMessages.sendToList',
+		{ list_id: 1, message_id: 2, datetime: 'hold' },
+		'datetime',
 	],
+	[
+		'messages.sendToList',
+		{ list_id: 1, message_id: 2, datetime: '2014-10-20 05:00:00Z' },
+		'datetime',
+	],
+	[
+		'sendings.schedule',
+		{ sending_id: 1, body: { Date: '2014-10-20 05:00:00Z' } },
+		'body.Date',
+	],
+	[
+		'messages.sendToList',
+		{ list_id: 1, message_id: 2, SenderAddress: 'a@example.com' },
+		'SenderName',
+	],
+	[
+		'messages.sendToRecipient',
+		{ SenderName: 'A', body: { Email: 'a@example.com', idMessage: 1 } },
+		'SenderName',
+	],
+	['lists.create', { body: { Public: true } }, 'body.Name'],
 	[
 		'recipients.update',
 		{
@@ -421,7 +462,7 @@ describe('sending to groups of a list', () => {
 });
 it.each<[string, Json]>([
 	['messages.sendToList', { list_id: 1, message_id: 2 }],
-	['smsMessages.sendToGroup', { group_id: 1, message_id: 2 }],
+	['messages.sendToGroup', { group_id: 1, message_id: 2 }],
 ])(
 	'%s keeps a sending on hold, and never by leaving out the time',
 	async (id, args) => {
@@ -445,6 +486,105 @@ it.each<[string, Json, Json]>([
 	await expect(call(id, args)).rejects.toThrow(
 		'MailUp ' + id + ' deleted nothing',
 	);
+});
+const text = { Number: '3351234567', Prefix: '+39', idMessage: 41 };
+it.each<[string, Json, Value[], string]>([
+	[
+		'recipients.subscribe',
+		{ list_id: 4, recipient_id: 1 },
+		[lists],
+		'the person left this list',
+	],
+	[
+		'recipients.subscribe',
+		{ list_id: 5, recipient_id: 1 },
+		[lists],
+		'has to confirm',
+	],
+	[
+		'recipients.subscribe',
+		{ list_id: 1, recipient_id: 1 },
+		[{ idRecipient: 1 }],
+		'did not say',
+	],
+	[
+		'smsRecipients.subscribe',
+		{ list_id: 6, recipient_id: 1 },
+		[lists],
+		'the person left this list',
+	],
+	[
+		'smsMessages.sendToRecipient',
+		{ list_id: 6, body: text },
+		[{}, { Items: [{ ...lists, UnsubscribedOnSmsChannel: [] }, lists] }],
+		'left this list',
+	],
+	[
+		'smsMessages.sendToRecipient',
+		{ list_id: 7, body: text },
+		[{}, { Items: [lists] }],
+		'has to confirm',
+	],
+	[
+		'smsMessages.sendToRecipient',
+		{ list_id: 1, body: text },
+		[{}, {}],
+		'could not be looked up',
+	],
+	[
+		'trustedSenders.request',
+		{ body: { Email: 'News@example.org' } },
+		[{ Items: [{ EmailAddress: 'news@example.org', StatusCode: 1 }] }],
+		'works already',
+	],
+	[
+		'trustedSenders.request',
+		{ body: { Email: 'news@example.org' } },
+		[{}],
+		'could not be read',
+	],
+])(
+	'%s %j is refused before it changes anything',
+	async (id, args, replies, why) => {
+		const spy = mock();
+		for (const body of replies) spy.mockResolvedValueOnce(Response.json(body));
+		const error = await call(id, args).catch((e: Error) => e);
+		expect(String(error)).toContain('MailUp ' + id + ' sent nothing: ');
+		expect(String(error)).toContain(why);
+		expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual(
+			replies.map(() => 'GET'),
+		);
+	},
+);
+it('looks a number up with both ways to write its prefix', async () => {
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json({ idMessage: 41 }))
+		.mockResolvedValueOnce(Response.json({ Items: [] }))
+		.mockResolvedValueOnce(Response.json({ Sent: 1, idMessage: 41 }));
+	await call('smsMessages.sendToRecipient', { list_id: 1, body: text });
+	const { searchParams } = new URL(String(spy.mock.calls[1]![0]));
+	expect(searchParams.get('sms')).toBe('"00393351234567,+393351234567"');
+});
+it('sends an empty name with an import when nobody gives one', async () => {
+	const spy = mock().mockResolvedValueOnce(Response.json(7));
+	const body = [{ Email: 'john@example.com' }];
+	await call('recipients.importAsUnsubscribed', { list_id: 1, body });
+	expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toEqual([
+		{ ...body[0], Name: '' },
+	]);
+});
+it('takes back an empty mobile number as it was read', async () => {
+	const spy = mock().mockResolvedValueOnce(Response.json({ idRecipient: 1 }));
+	const body = {
+		idRecipient: 1,
+		Email: 'peter@example.com',
+		Name: '',
+		MobileNumber: '',
+		MobilePrefix: '',
+		Fields: [{ Id: 1, Value: 'Peter' }],
+	};
+	await call('recipients.update', { body });
+	expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toEqual(body);
 });
 it('says for each list whether a person was removed', async () => {
 	const reply = [
@@ -494,6 +634,12 @@ it('saves a message exactly as it was read', async () => {
 		.mockResolvedValueOnce(Response.json({ idList: 2, idMessage: 24 }));
 	const body = await call('messages.get', { list_id: 2, message_id: 24 });
 	expect(body).toEqual(saved);
-	await call('messages.update', { list_id: 2, message_id: 24, body });
-	expect(JSON.parse(String(spy.mock.calls[1]![1]?.body))).toEqual(saved);
+	// MailUp never shows the PreHeader, so saving what was read would lose it.
+	const ids = { list_id: 2, message_id: 24 };
+	await expect(call('messages.update', { ...ids, body })).rejects.toThrow(
+		'body.PreHeader',
+	);
+	const whole = { ...saved, PreHeader: 'New in store' };
+	await call('messages.update', { ...ids, body: whole });
+	expect(JSON.parse(String(spy.mock.calls[1]![1]?.body))).toEqual(whole);
 });
