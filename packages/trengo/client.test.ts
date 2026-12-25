@@ -80,6 +80,7 @@ test('leaves the password of a voice channel out', async () => {
 });
 
 test('refuses choices that do not fit together', async () => {
+	// Calls of different operations in one list.
 	const bad: Promise<unknown>[] = [
 		api.tickets.assign({ ticket_id: 1, type: 'user' }),
 		api.tickets.assign({ ticket_id: 1, type: 'team', user_id: 1 }),
@@ -92,6 +93,13 @@ test('refuses choices that do not fit together', async () => {
 		}),
 		api.boards.updateCard({ boardId: 1, cardId: 1 }),
 		api.contacts.update({ id: 1 }),
+		api.whatsapp.createTemplate({
+			title: 'a',
+			slug: 'a',
+			channel_id: 1,
+			language: 'en',
+			category: 'UTILITY',
+		}),
 		api.reports.listAgents({ start_date: '2027-06-01T00:00:00Z' }),
 		api.reports.listAgents({
 			start_date: '2027-02-30T00:00:00Z',

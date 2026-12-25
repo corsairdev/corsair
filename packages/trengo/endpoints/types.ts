@@ -165,60 +165,65 @@ export const trengoEndpointInputSchemas = {
 			),
 		page: z.number().int().min(1).optional().describe('The page, from 1.'),
 	}),
-	'whatsapp.createTemplate': z.strictObject({
-		title: z.string().describe('The name of the template in Trengo.'),
-		slug: z
-			.string()
-			.describe(
-				'The name of the template at Meta. Lowercase letters, digits and underscores only, for example order_shipped. Meta refuses a name that already exists in the same language for the same WhatsApp Business Account.',
+	'whatsapp.createTemplate': z
+		.strictObject({
+			title: z.string().describe('The name of the template in Trengo.'),
+			slug: z
+				.string()
+				.describe(
+					'The name of the template at Meta. Lowercase letters, digits and underscores only, for example order_shipped. Meta refuses a name that already exists in the same language for the same WhatsApp Business Account.',
+				),
+			channel_id: id.describe(
+				'The ID of the WhatsApp Business channel. Required, also when you send channel_ids.',
 			),
-		channel_id: id.describe(
-			'The ID of the WhatsApp Business channel. Required, also when you send channel_ids.',
-		),
-		language: z
-			.string()
-			.describe('The language code, for example en, nl, en_US or pt_BR.'),
-		category: z
-			.enum(['UTILITY', 'MARKETING', 'AUTHENTICATION'])
-			.describe(
-				'UTILITY for a message about an order or an account, MARKETING for promotions, AUTHENTICATION for one-time codes. Meta can change the category during review.',
-			),
-		message: z
-			.string()
-			.optional()
-			.describe(
-				'The body text, up to 1024 characters. Required, except for AUTHENTICATION. Use numbered placeholders {{1}}, {{2}} and so on: start at {{1}}, do not skip a number, and do not start or end the text with a placeholder. Formatting: bold, _italic_, ~strikethrough~.',
-			),
-		variable_examples: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'One example value for each placeholder in message, in order: the first item is the example for {{1}}. Meta uses the examples to review the template. Do not use real customer data.',
-			),
-		button_url_examples: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'One example for each URL button that ends in {{1}}, in the order of those buttons. The example replaces {{1}}, up to 200 characters.',
-			),
-		components: z
-			.array(
-				z.strictObject({
-					type: z.enum(['HEADER', 'FOOTER', 'BUTTONS']),
-					sub_type: z.string().optional(),
-					value: z.string(),
-					details: z.string().optional(),
-				}),
-			)
-			.optional()
-			.describe(
-				'The header, the footer and the buttons. At most 1 HEADER, 1 FOOTER, 3 QUICK_REPLY buttons, 2 URL buttons and 1 PHONE_NUMBER button. Send the URL and PHONE_NUMBER buttons before the QUICK_REPLY buttons.',
-			),
-		channel_ids: z
-			.array(id)
-			.optional()
-			.describe('All WhatsApp Business channels that get the template.'),
-	}),
+			language: z
+				.string()
+				.describe('The language code, for example en, nl, en_US or pt_BR.'),
+			category: z
+				.enum(['UTILITY', 'MARKETING', 'AUTHENTICATION'])
+				.describe(
+					'UTILITY for a message about an order or an account, MARKETING for promotions, AUTHENTICATION for one-time codes. Meta can change the category during review.',
+				),
+			message: z
+				.string()
+				.optional()
+				.describe(
+					'The body text, up to 1024 characters. Required, except for AUTHENTICATION. Use numbered placeholders {{1}}, {{2}} and so on: start at {{1}}, do not skip a number, and do not start or end the text with a placeholder. Formatting: bold, _italic_, ~strikethrough~.',
+				),
+			variable_examples: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'One example value for each placeholder in message, in order: the first item is the example for {{1}}. Meta uses the examples to review the template. Do not use real customer data.',
+				),
+			button_url_examples: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'One example for each URL button that ends in {{1}}, in the order of those buttons. The example replaces {{1}}, up to 200 characters.',
+				),
+			components: z
+				.array(
+					z.strictObject({
+						type: z.enum(['HEADER', 'FOOTER', 'BUTTONS']),
+						sub_type: z.string().optional(),
+						value: z.string(),
+						details: z.string().optional(),
+					}),
+				)
+				.optional()
+				.describe(
+					'The header, the footer and the buttons. At most 1 HEADER, 1 FOOTER, 3 QUICK_REPLY buttons, 2 URL buttons and 1 PHONE_NUMBER button. Send the URL and PHONE_NUMBER buttons before the QUICK_REPLY buttons.',
+				),
+			channel_ids: z
+				.array(id)
+				.optional()
+				.describe('All WhatsApp Business channels that get the template.'),
+		})
+		.refine((v) => v.category === 'AUTHENTICATION' || v.message !== undefined, {
+			message: 'every category but AUTHENTICATION needs a message',
+			path: ['message'],
+		}),
 	'contacts.create': z.strictObject({
 		channel_id: segment.describe('The channel ID active for this contact'),
 		identifier: z

@@ -68,8 +68,13 @@ overviewNote: 'In Trengo, open Settings > Integrations > Rest API and create an 
   To react to one type only, such as new incoming messages, create only that webhook in Trengo.
 
 
-  Trengo posts forms, not JSON. If you receive the webhooks on your own server, check the raw body with webhookContract.verify,
-  then give processWebhook the fields of the form.
+  Trengo posts forms, not JSON. If you receive the webhooks on your own server, check the raw body with webhookContract.verify
+  first. If it holds, call processWebhook with the headers, the fields of the form, and the options { plugin: ''trengo'',
+  hubVerified: true }. Never pass hubVerified for a body you did not check.
+
+
+  Journeys take no API key: the ID of a journey is all it takes to start it. Treat these IDs like keys, and don''t
+  let users of your app pass in IDs of their own.
 
 
   [Trengo API reference](https://developers.trengo.com/reference/list-all-tickets)'
@@ -123,6 +128,10 @@ apiExamples:
       channel_id: 123
       language: en
       category: UTILITY
+      message: Hi {{1}}, your order {{2}} has shipped. Thank you.
+      variable_examples:
+      - Anna
+      - A-1042
   contacts.create:
     args:
       channel_id: 25
@@ -213,8 +222,8 @@ apiExamples:
   files.upload:
     args:
       file:
-        base64: SGVsbG8=
-        filename: note.txt
-        contentType: text/plain
+        base64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC
+        filename: header.png
+        contentType: image/png
   users.list:
     args: {}
