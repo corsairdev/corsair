@@ -757,6 +757,7 @@ export const BaseProviders = [
 	'krisp',
 	'lessannoyingcrm',
 	'lofty',
+	'mautic',
 	'memberful',
 	'memberpress',
 	'meraki',
@@ -2581,6 +2582,7 @@ export const ProviderDisplayNames = {
 	krisp: 'Krisp',
 	lessannoyingcrm: 'Less Annoying CRM',
 	lofty: 'Lofty',
+	mautic: 'Mautic',
 	memberful: 'Memberful',
 	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
@@ -4412,6 +4414,7 @@ export type AllProviders =
 	| 'krisp'
 	| 'lessannoyingcrm'
 	| 'lofty'
+	| 'mautic'
 	| 'memberful'
 	| 'memberpress'
 	| 'meraki'
