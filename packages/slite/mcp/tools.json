@@ -1,0 +1,2700 @@
+{
+  "plugin": "slite",
+  "appName": "Slite",
+  "url": "https://api.slite.com/mcp",
+  "fetched": "2026-12-25",
+  "tools": [
+    {
+      "name": "search-notes",
+      "description": "Search notes by keywords. Returns matching notes with titles, IDs, text highlights, and tags.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "The search query to perform."
+          },
+          "parentNoteId": {
+            "description": "Optional filter to only return notes under this parent note id.",
+            "type": "string"
+          },
+          "reviewState": {
+            "description": "Optional filter to return notes in a special review state.",
+            "type": "string",
+            "enum": [
+              "Verified",
+              "Outdated",
+              "VerificationRequested",
+              "VerificationExpired"
+            ]
+          },
+          "page": {
+            "description": "Used to perform pagination on search.",
+            "type": "number"
+          },
+          "hitsPerPage": {
+            "description": "How many notes to return per page, from 1 to 100 (default 10).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "lastEditedAfter": {
+            "description": "Optional filter to only return notes edited after a specific date (ISO 8601 format).",
+            "type": "string"
+          },
+          "includeArchived": {
+            "description": "Optional filter to also include archived notes in the search results (default to false).",
+            "type": "boolean"
+          }
+        },
+        "required": ["query"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Search Notes",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get-note",
+      "description": "Get a note's content by ID. Returns sliteml (default — includes block IDs needed for editing), markdown, HTML, or collection data. Call this before any partial edit to obtain the block IDs you'll target. Pass `startBlockId`/`endBlockId` to fetch only a section of the doc, or `fullContent: false` + `cursor` to page through a long doc — both keep responses small when iterating.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note to retrieve."
+          },
+          "format": {
+            "description": "Format of the content to return. Default: sliteml (the rich-text format with block IDs — required before any editing operation). Options: md (markdown export, no block IDs), html (HTML export, no block IDs), collection (column definitions, with the options of select columns, and records — collection notes only; archived rows are excluded unless includeArchivedRows is set).",
+            "type": "string",
+            "enum": ["md", "html", "sliteml", "collection"]
+          },
+          "startBlockId": {
+            "description": "Optional: return only the slice of the doc from this block onward (inclusive). Combine with endBlockId to fetch a specific range. Only applies to format=sliteml.",
+            "type": "string"
+          },
+          "endBlockId": {
+            "description": "Optional: return only blocks up to and including this one (inclusive). Combine with startBlockId. Only applies to format=sliteml.",
+            "type": "string"
+          },
+          "fullContent": {
+            "description": "Return the full document content. Default true. Set to false to fetch only a preview (about the first 2000 chars, ending on a block boundary) — useful when iterating on a long doc; pair with `cursor` to continue. Ignored when startBlockId/endBlockId are provided.",
+            "type": "boolean"
+          },
+          "cursor": {
+            "description": "Block ID to resume from. Pass the `nextCursor` returned by a previous partial call to continue reading. Only applies when fullContent=false.",
+            "type": "string"
+          },
+          "includeArchivedRows": {
+            "description": "Only applies to format=collection. Archived rows are excluded by default. Set to true to also return archived rows, each marked with `archived: true`.",
+            "type": "boolean"
+          }
+        },
+        "required": ["noteId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Note",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get-note-children",
+      "description": "List child notes under a parent note, in sidebar order (highest listPosition first). Paginated.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the parent note."
+          },
+          "cursor": {
+            "description": "Pagination cursor, for parents with more than 50 children: the `nextCursor` returned by a previous `get-note-children` call for the same noteId.",
+            "type": "string"
+          }
+        },
+        "required": ["noteId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Note Children",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create-note",
+      "description": "Create a new note with title and optional content. The `sliteml` parameter accepts the rich-text format and supports every block type. When creating a note inside a collection, you can also set field values via `fields`.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The title of the note to create."
+          },
+          "parentNoteId": {
+            "description": "Optional ID of the parent note. If not specified, the note will be created in your personal channel.",
+            "type": "string"
+          },
+          "fields": {
+            "description": "Optional field values for collection records, keyed by column ID. Only works when parentNoteId is a collection. Use get-note with format \"collection\" to see available columns and their IDs. For a select column pass the label of an option, for a multi-select one labels separated by commas: a label the column lacks is added to its options. For a date column pass YYYY-MM-DD. For a users/notes column pass the entity id(s) from search-users/search-notes (comma-separated for multiple). For a files column, create the row first, then upload each file to the doc of the row with upload-file and set the cell with update-note.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "iconShape": {
+            "description": "Optional icon shape. Pick an icon dictionary key (e.g. \"book\", \"rocket\") — no colons. Collection views: \"#collection_table\" or \"#collection_board\".",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "100",
+                  "bulb",
+                  "iphone",
+                  "desktop_computer",
+                  "computer",
+                  "phone",
+                  "email",
+                  "video_camera",
+                  "studio_microphone",
+                  "microphone",
+                  "radio",
+                  "writing_hand",
+                  "thought_balloon",
+                  "speech_balloon",
+                  "memo",
+                  "mega",
+                  "hammer",
+                  "hammer_and_wrench",
+                  "gear",
+                  "frame_with_picture",
+                  "file_folder",
+                  "spiral_note_pad",
+                  "briefcase",
+                  "chart",
+                  "bar_chart",
+                  "books",
+                  "scroll",
+                  "calendar",
+                  "book",
+                  "pencil2",
+                  "clipboard",
+                  "paperclip",
+                  "mag",
+                  "eyes",
+                  "eye",
+                  "world_map",
+                  "triangular_flag_on_post",
+                  "globe_with_meridians",
+                  "rocket",
+                  "airplane",
+                  "car",
+                  "motorway",
+                  "dart",
+                  "sparkles",
+                  "electric_plug",
+                  "zap",
+                  "handshake",
+                  "wave",
+                  "fire",
+                  "crystal_ball",
+                  "no_entry_sign",
+                  "department_store",
+                  "crossed_swords",
+                  "building_construction",
+                  "construction",
+                  "muscle",
+                  "boom",
+                  "earth_americas",
+                  "sunny",
+                  "money_with_wings",
+                  "test_tube",
+                  "couch_and_lamp",
+                  "tennis",
+                  "balloon",
+                  "anchor",
+                  "school_satchel",
+                  "apple",
+                  "basket",
+                  "scales",
+                  "pushpin",
+                  "art",
+                  "mortar_board",
+                  "robot_face",
+                  "peach",
+                  "package",
+                  "key",
+                  "seedling",
+                  "palm_tree",
+                  "house",
+                  "heart",
+                  "bell",
+                  "trophy",
+                  "slightly_smiling_face",
+                  "crescent_moon",
+                  "bust_in_silhouette",
+                  "busts_in_silhouette",
+                  "ring_buoy",
+                  "+1",
+                  "dollar",
+                  "moneybag",
+                  "credit_card",
+                  "heavy_dollar_sign",
+                  "warning",
+                  "negative_squared_cross_mark",
+                  "information_source",
+                  "white_check_mark",
+                  "heavy_check_mark",
+                  "x",
+                  "question",
+                  "exclamation",
+                  "one",
+                  "two",
+                  "three",
+                  "arrow_left",
+                  "arrow_right",
+                  "arrow_up",
+                  "arrow_down",
+                  "arrows_counterclockwise",
+                  "heavy_plus_sign"
+                ]
+              },
+              {
+                "type": "string",
+                "const": "#collection_table"
+              },
+              {
+                "type": "string",
+                "const": "#collection_board"
+              }
+            ]
+          },
+          "iconColor": {
+            "description": "Optional icon color. Paired with iconShape.",
+            "type": "string",
+            "enum": [
+              "dark",
+              "grey",
+              "yellow",
+              "orange",
+              "pink",
+              "purple",
+              "blue",
+              "turquoise",
+              "green"
+            ]
+          },
+          "contentWidth": {
+            "description": "Optional doc layout width. \"regular\" is the default centered layout; \"wide\" expands the content area for tables, wide images, or side-by-side columns.",
+            "type": "string",
+            "enum": ["regular", "wide"]
+          },
+          "sliteml": {
+            "description": "Optional content for the new note. Do not start with a heading that repeats `title` — the title is rendered separately above the body. sliteml format. Core rules (do not violate — silent data loss otherwise): (1) markdown for common blocks (headings, lists, paragraphs, todos, blockquotes); XML tags for rich blocks (callout, collapsible, columns, code-block, formula, diagram, database). (2) Do NOT include a `<document>` wrapper — emit only block elements. (3) Escape literal `<`, `>`, `&` in text as `&lt;`/`&gt;`/`&amp;` (except inside fenced code, code-block, formula, diagram). (4) Preserve `<comment id=\"...\">` tags verbatim — dropping one orphans a user thread. (5) In a `<database>`, every `<column>` needs a `key`, and each `<field columnKey=\"...\">` must match a column `key` (not its name). (6) When writing new blocks, IDs are optional and auto-generated. (7) Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text. For the full block syntax see the \"sliteml format reference\" in the server instructions; if a write is rejected as invalid sliteml the full reference is returned in the error.",
+            "type": "string"
+          },
+          "listPosition": {
+            "description": "Optional position among siblings in the sidebar: 'top', 'bottom', or an explicit number (higher = closer to the top). If omitted, new docs are seeded at the top. Use 'bottom' when creating an ordered sequence of notes top-to-bottom.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["top", "bottom"]
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            ]
+          },
+          "changeId": {
+            "description": "A short name you choose for the change this write is part of, such as \"pricing-cleanup\". Give every write of one change, including writes you send at the same time, the same changeId, so the doc's history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "changeTitle": {
+            "description": "A short imperative title for this change, as it will appear in the doc's history: \"Remove mentions of the free plan\", \"Bump the mobile version to 4.12\". Everyone who can read the doc sees it, so leave out anything they shouldn't see. Any one write of the change can give it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "sources": {
+            "description": "What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": ["title"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create Note",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update-note",
+      "description": "Update an existing note. Can update title, replace rich-text content via `sliteml`, and/or set collection record field values. IMPORTANT: `sliteml` fully replaces the existing rich-text body. For partial edits, use modify-block / modify-range / append-blocks (call get-note first to obtain block IDs).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note to update."
+          },
+          "title": {
+            "description": "Optional new title for the note.",
+            "type": "string"
+          },
+          "fields": {
+            "description": "Optional field values keyed by column ID. Only applies when the note is a record inside a collection. Use get-note with format \"collection\" on the parent to see column IDs. For a select column pass the label of an option, for a multi-select one labels separated by commas: a label the column lacks is added to its options. For a date column pass YYYY-MM-DD. For a users/notes column pass the entity id(s) from search-users/search-notes (comma-separated for multiple). For a files column pass a JSON array of media ids, each from upload-file (upload to the doc of this row), like [\"<mediaId>\"]: it replaces the cell in that order, so list the files to keep too (get-note in sliteml shows the media ids a files cell holds), and \"\" clears it.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "iconShape": {
+            "description": "Optional new icon shape. Pick an icon dictionary key (no colons), or \"#collection_table\" / \"#collection_board\" for collection views. Pass null to clear.",
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "100",
+                      "bulb",
+                      "iphone",
+                      "desktop_computer",
+                      "computer",
+                      "phone",
+                      "email",
+                      "video_camera",
+                      "studio_microphone",
+                      "microphone",
+                      "radio",
+                      "writing_hand",
+                      "thought_balloon",
+                      "speech_balloon",
+                      "memo",
+                      "mega",
+                      "hammer",
+                      "hammer_and_wrench",
+                      "gear",
+                      "frame_with_picture",
+                      "file_folder",
+                      "spiral_note_pad",
+                      "briefcase",
+                      "chart",
+                      "bar_chart",
+                      "books",
+                      "scroll",
+                      "calendar",
+                      "book",
+                      "pencil2",
+                      "clipboard",
+                      "paperclip",
+                      "mag",
+                      "eyes",
+                      "eye",
+                      "world_map",
+                      "triangular_flag_on_post",
+                      "globe_with_meridians",
+                      "rocket",
+                      "airplane",
+                      "car",
+                      "motorway",
+                      "dart",
+                      "sparkles",
+                      "electric_plug",
+                      "zap",
+                      "handshake",
+                      "wave",
+                      "fire",
+                      "crystal_ball",
+                      "no_entry_sign",
+                      "department_store",
+                      "crossed_swords",
+                      "building_construction",
+                      "construction",
+                      "muscle",
+                      "boom",
+                      "earth_americas",
+                      "sunny",
+                      "money_with_wings",
+                      "test_tube",
+                      "couch_and_lamp",
+                      "tennis",
+                      "balloon",
+                      "anchor",
+                      "school_satchel",
+                      "apple",
+                      "basket",
+                      "scales",
+                      "pushpin",
+                      "art",
+                      "mortar_board",
+                      "robot_face",
+                      "peach",
+                      "package",
+                      "key",
+                      "seedling",
+                      "palm_tree",
+                      "house",
+                      "heart",
+                      "bell",
+                      "trophy",
+                      "slightly_smiling_face",
+                      "crescent_moon",
+                      "bust_in_silhouette",
+                      "busts_in_silhouette",
+                      "ring_buoy",
+                      "+1",
+                      "dollar",
+                      "moneybag",
+                      "credit_card",
+                      "heavy_dollar_sign",
+                      "warning",
+                      "negative_squared_cross_mark",
+                      "information_source",
+                      "white_check_mark",
+                      "heavy_check_mark",
+                      "x",
+                      "question",
+                      "exclamation",
+                      "one",
+                      "two",
+                      "three",
+                      "arrow_left",
+                      "arrow_right",
+                      "arrow_up",
+                      "arrow_down",
+                      "arrows_counterclockwise",
+                      "heavy_plus_sign"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "const": "#collection_table"
+                  },
+                  {
+                    "type": "string",
+                    "const": "#collection_board"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "iconColor": {
+            "description": "Optional new icon color. Pass null to clear.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "dark",
+                  "grey",
+                  "yellow",
+                  "orange",
+                  "pink",
+                  "purple",
+                  "blue",
+                  "turquoise",
+                  "green"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contentWidth": {
+            "description": "Optional doc layout width. \"regular\" is the default centered layout; \"wide\" expands the content area for tables, wide images, or side-by-side columns.",
+            "type": "string",
+            "enum": ["regular", "wide"]
+          },
+          "coverMediaId": {
+            "description": "Optional cover banner shown above the title: the `mediaId` of an image uploaded to this note with upload-file, once its bytes are PUT. It does not need to be embedded in the body. Wide images (about 3:1) display best. Pass null to remove the cover.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sliteml": {
+            "description": "Optional new content. Replaces the entire rich-text body. sliteml format. Core rules (do not violate — silent data loss otherwise): (1) markdown for common blocks (headings, lists, paragraphs, todos, blockquotes); XML tags for rich blocks (callout, collapsible, columns, code-block, formula, diagram, database). (2) Do NOT include a `<document>` wrapper — emit only block elements. (3) Escape literal `<`, `>`, `&` in text as `&lt;`/`&gt;`/`&amp;` (except inside fenced code, code-block, formula, diagram). (4) Preserve `<comment id=\"...\">` tags verbatim — dropping one orphans a user thread. (5) In a `<database>`, every `<column>` needs a `key`, and each `<field columnKey=\"...\">` must match a column `key` (not its name). (6) When writing new blocks, IDs are optional and auto-generated. (7) Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text. For the full block syntax see the \"sliteml format reference\" in the server instructions; if a write is rejected as invalid sliteml the full reference is returned in the error.",
+            "type": "string"
+          },
+          "listPosition": {
+            "description": "Optional new position among siblings in the sidebar: 'top', 'bottom', or an explicit number (higher = closer to the top). Use this to reorder subpages without moving them to another parent.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["top", "bottom"]
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            ]
+          },
+          "changeId": {
+            "description": "A short name you choose for the change this write is part of, such as \"pricing-cleanup\". Give every write of one change, including writes you send at the same time, the same changeId, so the doc's history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "changeTitle": {
+            "description": "A short imperative title for this change, as it will appear in the doc's history: \"Remove mentions of the free plan\", \"Bump the mobile version to 4.12\". Everyone who can read the doc sees it, so leave out anything they shouldn't see. Any one write of the change can give it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "sources": {
+            "description": "What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": ["noteId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Update Note",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create-collection",
+      "description": "Create a new collection (structured database of docs) with columns.\n\nA collection is a note that acts as a database. It has typed columns and each row is a sub-doc (created via create-note). The Title column is always present.\n\n**Supported column types:** text, todo, select, multi-select, number, users, notes, link, date. Slite fills these itself from the doc of each row: updated-at, created-at, created-by, verification-status, verification-owner.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The title of the collection to create."
+          },
+          "parentNoteId": {
+            "description": "Optional ID of the parent note. If not specified, the collection will be created in your personal channel.",
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Display name of the column."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "todo",
+                    "select",
+                    "multi-select",
+                    "number",
+                    "users",
+                    "notes",
+                    "link",
+                    "date",
+                    "updated-at",
+                    "created-at",
+                    "created-by",
+                    "verification-status",
+                    "verification-owner"
+                  ],
+                  "description": "The column type."
+                },
+                "options": {
+                  "description": "Options of a select or multi-select column, in their order. An option the column lacks is also added when a row is given its label.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "description": "Text of the option."
+                      },
+                      "color": {
+                        "type": "string",
+                        "enum": [
+                          "turquoise",
+                          "blue",
+                          "green",
+                          "yellow",
+                          "orange",
+                          "red",
+                          "mauve",
+                          "purple",
+                          "grey"
+                        ],
+                        "description": "Color of the option. Default: one the column uses least."
+                      }
+                    },
+                    "required": ["label"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["name", "type"],
+              "additionalProperties": false
+            },
+            "description": "The columns for the collection. The Title column is always present and does not need to be specified."
+          },
+          "changeId": {
+            "description": "A short name you choose for the change this write is part of, such as \"pricing-cleanup\". Give every write of one change, including writes you send at the same time, the same changeId, so the doc's history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "changeTitle": {
+            "description": "A short imperative title for this change, as it will appear in the doc's history: \"Remove mentions of the free plan\", \"Bump the mobile version to 4.12\". Everyone who can read the doc sees it, so leave out anything they shouldn't see. Any one write of the change can give it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "sources": {
+            "description": "What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": ["title", "columns"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create Collection",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update-collection",
+      "description": "Update the columns of a collection (structured database of docs).\n\n**Important:** Always use get-note with format \"collection\" first to see the current columns and their IDs before updating.\n\n**Supported column types:** text, todo, select, multi-select, number, users, notes, link, date. Slite fills these itself from the doc of each row: updated-at, created-at, created-by, verification-status, verification-owner.\n\nUse `columns` to add new columns, and to rename, retype or move the columns whose ID you pass. For a select or multi-select column, it also adds, renames, recolors, moves and removes options.\nUse `removeColumns` to remove columns by ID. Removing a column deletes all its data from every record.\n\nColumns not mentioned in either parameter are left unchanged, and a changed column keeps what you don't pass.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the collection note to update."
+          },
+          "columns": {
+            "description": "Columns to add, and columns to change by ID.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "ID of the column to change. Leave it out to add a new column.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Display name of the column. Required for a new column.",
+                  "type": "string"
+                },
+                "type": {
+                  "description": "The column type. Required for a new column. Changing the type of a column removes the sorts and filters set on it, and can clear values its new type cannot hold: from multi-select to select, each row keeps its first option only.",
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "todo",
+                    "select",
+                    "multi-select",
+                    "number",
+                    "users",
+                    "notes",
+                    "link",
+                    "date",
+                    "updated-at",
+                    "created-at",
+                    "created-by",
+                    "verification-status",
+                    "verification-owner"
+                  ]
+                },
+                "index": {
+                  "description": "Place of the column among the others, from 0 for the first one after Title. A new column goes last by default.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "options": {
+                  "description": "Options to add to or change in a select or multi-select column. Options not mentioned are left unchanged, and rows keep the options they have when one is renamed.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "description": "Text of the option."
+                      },
+                      "color": {
+                        "type": "string",
+                        "enum": [
+                          "turquoise",
+                          "blue",
+                          "green",
+                          "yellow",
+                          "orange",
+                          "red",
+                          "mauve",
+                          "purple",
+                          "grey"
+                        ],
+                        "description": "Color of the option. Default: one the column uses least."
+                      },
+                      "id": {
+                        "description": "ID of the option to change. Leave it out to add an option, which needs a label.",
+                        "type": "string"
+                      },
+                      "index": {
+                        "description": "Place of the option among the others, from 0.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "removeOptions": {
+                  "description": "IDs of the options to remove from the column and from every row that has them.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "removeColumns": {
+            "description": "Column IDs to remove. Throws an error if an ID does not match any existing column. This cannot be reverted",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "changeId": {
+            "description": "A short name you choose for the change this write is part of, such as \"pricing-cleanup\". Give every write of one change, including writes you send at the same time, the same changeId, so the doc's history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "changeTitle": {
+            "description": "A short imperative title for this change, as it will appear in the doc's history: \"Remove mentions of the free plan\", \"Bump the mobile version to 4.12\". Everyone who can read the doc sees it, so leave out anything they shouldn't see. Any one write of the change can give it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "sources": {
+            "description": "What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": ["noteId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Update Collection",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update-table",
+      "description": "Make a STRUCTURED edit to an in-document table (a table embedded in a doc's body) without re-emitting the whole table.\n\nUse this instead of modify-block/modify-range when you want to change a cell, tag, row, or column of an existing table — it is far less error-prone than rewriting the table's sliteml.\n\nFirst call get-note (sliteml) to read the table: its block id is the `id` on the `<database>` element, column ids are the `key` on each `<column>`, and row ids are the `key` on each `<record>`.\n\nOperations (provide any combination):\n- `columns`: add new typed columns. **Column types** — text, todo, select, multi-select, number, users, notes, link, date (a collection's `files` type does not exist in a table). A new column gets a generated key: to fill it in the same call, name it by its `name` wherever `setCells`/`addRows` take a column id.\n- `removeColumns`: remove columns by id (deletes their data in every row). A table keeps at least one column: an edit that would leave none is refused.\n- `setCells`: set a cell's value (for select/multi-select pass the option label(s); for a text column pass the cell's content).\n- `addRows`: append rows, optionally with initial `fields` keyed by column id.\n- `removeRows`: delete rows by id. A table keeps at least one row: deleting them all leaves one empty row.\n\nTo delete the table itself, remove its block with remove-blocks or edit-document.\n\n`setCells`/`addRows` fields support select, multi-select, text, number, date, todo, and link columns. Text (rich-text) cells work too — their content lives in the document body, and update-table writes it there for you in the same atomic edit, so you never need to re-emit the table's sliteml.\n\nTo set a `users` or `notes` cell, first resolve the people/docs with search-users / search-notes, then pass the value as a JSON array of the objects those tools return — e.g. `[{\"id\":\"<userId>\",\"displayName\":\"...\",\"email\":\"...\"}]` for users, `[{\"id\":\"<noteId>\",\"title\":\"...\"}]` for notes. Each ref needs at least an `id`. Pass `[]` to clear the cell.\n\nThis is for plain in-document tables. To edit a COLLECTION (whose rows are sub-docs), use create-note/update-note with `fields` and update-collection instead.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note that contains the table."
+          },
+          "tableBlockId": {
+            "type": "string",
+            "description": "The block id of the table — the `id` attribute on its `<database>` element from get-note."
+          },
+          "columns": {
+            "description": "New columns to add to the table.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Display name of the column."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "todo",
+                    "select",
+                    "multi-select",
+                    "number",
+                    "users",
+                    "notes",
+                    "link",
+                    "date"
+                  ],
+                  "description": "The column type."
+                }
+              },
+              "required": ["name", "type"]
+            }
+          },
+          "removeColumns": {
+            "description": "Column ids to remove. Deletes all data in those columns. Cannot be reverted.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "setCells": {
+            "description": "Cell values to set.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "recordKey": {
+                  "type": "string",
+                  "description": "The row id (`key` on the `<record>`)."
+                },
+                "columnKey": {
+                  "type": "string",
+                  "description": "The column id (`key` on the `<column>`), or the name of a column this call adds."
+                },
+                "value": {
+                  "type": "string",
+                  "description": "The cell value. For select/multi-select use the option LABEL(s) — the human text like \"Urgent\", not the option key from `options=\"...\"`; for a text column pass the cell content (markdown/sliteml); for a date column pass YYYY-MM-DD; for a users/notes column pass a JSON array of resolved refs from search-users/search-notes (e.g. [{\"id\":\"...\",\"displayName\":\"...\"}]). In a text cell: Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text."
+                }
+              },
+              "required": ["recordKey", "columnKey", "value"]
+            }
+          },
+          "addRows": {
+            "description": "Rows to append to the table.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fields": {
+                  "description": "Initial cell values keyed by column id, or by the name of a column this call adds.",
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "removeRows": {
+            "description": "Row ids to delete.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "changeId": {
+            "description": "A short name you choose for the change this write is part of, such as \"pricing-cleanup\". Give every write of one change, including writes you send at the same time, the same changeId, so the doc's history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "changeTitle": {
+            "description": "A short imperative title for this change, as it will appear in the doc's history: \"Remove mentions of the free plan\", \"Bump the mobile version to 4.12\". Everyone who can read the doc sees it, so leave out anything they shouldn't see. Any one write of the change can give it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "sources": {
+            "description": "What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": ["noteId", "tableBlockId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Update Table",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "archive-note",
+      "description": "Archive a note. Archived notes are hidden from navigation and search by default.\n\nThis can also be used to remove a record from a collection, since non-archived collections don't display archived children.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note to archive."
+          }
+        },
+        "required": ["noteId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Archive Note",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "restore-note",
+      "description": "Restore an archived note. This reverses the effect of archive-note, making the note visible again in navigation and search.\n\nIf the note is a collection record, restoring it will make it reappear in the parent collection.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the archived note to restore."
+          }
+        },
+        "required": ["noteId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Restore Note",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "move-note",
+      "description": "Move a note into another parent note and/or reposition it among its siblings. The note will become a child of the target parent note.\n\nThis can be used to reorganize documentation, move pages between channels, or reorder subpages in the sidebar via `listPosition`.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note to move."
+          },
+          "parentNoteId": {
+            "type": "string",
+            "description": "The ID of the target parent note to move the note into."
+          },
+          "listPosition": {
+            "description": "Optional position among the target parent's children in the sidebar: 'top', 'bottom', or an explicit number (higher = closer to the top). If omitted, the note keeps its current position value.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["top", "bottom"]
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            ]
+          }
+        },
+        "required": ["noteId", "parentNoteId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Move Note",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "verify-note",
+      "description": "Mark a note as verified. Optionally set an expiration date for the verification.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note to verify."
+          },
+          "until": {
+            "description": "Optional ISO 8601 date in the future when the verification should expire.",
+            "type": "string"
+          }
+        },
+        "required": ["noteId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Verify Note",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set-note-review-state",
+      "description": "Set the review state and/or review owner of a note.\n\nAvailable states:\n- \"none\": Clear the review state\n- \"final\": Mark the note as verified\n- \"out_of_date\": Mark the note as outdated (supports an optional message)\n- \"verification_requested\": Request verification for the note (supports an optional message)\n\nYou can also set the review owner (reviewStateManagedBy or reviewStateManagedByUserGroup) without changing the review state.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note."
+          },
+          "reviewState": {
+            "description": "The new review state to set. Optional if only updating the review owner.",
+            "type": "string",
+            "enum": ["none", "final", "out_of_date", "verification_requested"]
+          },
+          "message": {
+            "description": "Optional message. Only applicable for \"out_of_date\" and \"verification_requested\" states.",
+            "type": "string"
+          },
+          "reviewStateManagedBy": {
+            "description": "Optional user ID to set as the review owner for this note.",
+            "type": "string"
+          },
+          "reviewStateManagedByUserGroup": {
+            "description": "Optional user group ID to set as the review owner for this note. Mutually exclusive with reviewStateManagedBy.",
+            "type": "string"
+          }
+        },
+        "required": ["noteId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Set Note Review State",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "append-blocks",
+      "description": "Append content blocks to an existing note. Without an anchor, the new blocks land at the end of the document. With `afterBlockId` or `beforeBlockId` (read these from get-note), the new blocks are inserted at that position.\n\nBy default this tool returns just the affected slice of the doc plus the new document version; pass `returnFullDocument: true` to also receive the full updated doc. The \"affected slice\" (`changedContent`) is the top-level block(s) covering the insertion — typically just the new blocks themselves, but when the insertion merges into an existing container (e.g. bullets joining an existing list), `changedContent` includes the parent container so the new IDs are visible in their final structural context.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note to append blocks to."
+          },
+          "afterBlockId": {
+            "description": "Optional block ID to insert after. Read from the trailing `{/* #blockId */}` markers or `id=\"...\"` attributes returned by get-note. If neither this nor beforeBlockId is provided, blocks are appended at the end of the document.",
+            "type": "string"
+          },
+          "beforeBlockId": {
+            "description": "Optional block ID to insert before. Mutually exclusive with afterBlockId.",
+            "type": "string"
+          },
+          "sliteml": {
+            "type": "string",
+            "description": "The content blocks to insert. Block IDs are auto-generated and returned inline in `changedContent`. sliteml format. Core rules (do not violate — silent data loss otherwise): (1) markdown for common blocks (headings, lists, paragraphs, todos, blockquotes); XML tags for rich blocks (callout, collapsible, columns, code-block, formula, diagram, database). (2) Do NOT include a `<document>` wrapper — emit only block elements. (3) Escape literal `<`, `>`, `&` in text as `&lt;`/`&gt;`/`&amp;` (except inside fenced code, code-block, formula, diagram). (4) Preserve `<comment id=\"...\">` tags verbatim — dropping one orphans a user thread. (5) In a `<database>`, every `<column>` needs a `key`, and each `<field columnKey=\"...\">` must match a column `key` (not its name). (6) When writing new blocks, IDs are optional and auto-generated. (7) Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text. For the full block syntax see the \"sliteml format reference\" in the server instructions; if a write is rejected as invalid sliteml the full reference is returned in the error."
+          },
+          "returnFullDocument": {
+            "description": "If true, also include the full updated document (`slitemlHybrid`) in the response. Default false — the response only carries the new document `version` and `changedContent` (the affected slice with newly-assigned IDs inline; see tool description for slice semantics).",
+            "type": "boolean"
+          },
+          "changeId": {
+            "description": "A short name you choose for the change this write is part of, such as \"pricing-cleanup\". Give every write of one change, including writes you send at the same time, the same changeId, so the doc's history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "changeTitle": {
+            "description": "A short imperative title for this change, as it will appear in the doc's history: \"Remove mentions of the free plan\", \"Bump the mobile version to 4.12\". Everyone who can read the doc sees it, so leave out anything they shouldn't see. Any one write of the change can give it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "sources": {
+            "description": "What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": ["noteId", "sliteml"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Append Blocks",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "modify-block",
+      "description": "Replace a single block in a note. Provide the block's ID via `blockId` (read it from the trailing `{/* #abc123 */}` marker on a markdown line, or the `id=\"...\"` attribute on an XML block, after calling get-note). The new content goes in `sliteml` and replaces the targeted block in place at its exact path — nested blocks (a list item inside a `<ul>`, a callout child) are replaced surgically without disturbing the enclosing container.\n\nTo replace several consecutive blocks at once, use modify-range instead. By default this tool returns just the changed range plus the new document version; pass `returnFullDocument: true` to also receive the full updated doc.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note containing the block."
+          },
+          "blockId": {
+            "type": "string",
+            "description": "The ID of the block to modify. From the trailing `{/* #blockId */}` marker on a markdown line or the `id=\"...\"` attribute on an XML block (call get-note first to obtain these)."
+          },
+          "sliteml": {
+            "type": "string",
+            "description": "The replacement content. Do not include the block ID in the content — it is provided via the blockId parameter, and the block keeps that ID. Content that splits the block into several blocks of its type gets new IDs: to keep the ID on one of them, end that one with the `{/* #blockId */}` marker. sliteml format. Core rules (do not violate — silent data loss otherwise): (1) markdown for common blocks (headings, lists, paragraphs, todos, blockquotes); XML tags for rich blocks (callout, collapsible, columns, code-block, formula, diagram, database). (2) Do NOT include a `<document>` wrapper — emit only block elements. (3) Escape literal `<`, `>`, `&` in text as `&lt;`/`&gt;`/`&amp;` (except inside fenced code, code-block, formula, diagram). (4) Preserve `<comment id=\"...\">` tags verbatim — dropping one orphans a user thread. (5) In a `<database>`, every `<column>` needs a `key`, and each `<field columnKey=\"...\">` must match a column `key` (not its name). (6) When writing new blocks, IDs are optional and auto-generated. (7) Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text. For the full block syntax see the \"sliteml format reference\" in the server instructions; if a write is rejected as invalid sliteml the full reference is returned in the error."
+          },
+          "returnFullDocument": {
+            "description": "If true, also include the full updated document (`slitemlHybrid`) in the response. Default false — the response only carries the new document `version` and `changedContent` (the rewritten block, which keeps its ID unless the content splits it).",
+            "type": "boolean"
+          },
+          "changeId": {
+            "description": "A short name you choose for the change this write is part of, such as \"pricing-cleanup\". Give every write of one change, including writes you send at the same time, the same changeId, so the doc's history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "changeTitle": {
+            "description": "A short imperative title for this change, as it will appear in the doc's history: \"Remove mentions of the free plan\", \"Bump the mobile version to 4.12\". Everyone who can read the doc sees it, so leave out anything they shouldn't see. Any one write of the change can give it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "sources": {
+            "description": "What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": ["noteId", "blockId", "sliteml"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Modify Block",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "modify-range",
+      "description": "Replace a range of consecutive blocks with new sliteml content. The range runs from `startBlockId` to `endBlockId` inclusive and may cross container boundaries (e.g. start inside a list and end inside a following paragraph or callout) — same behavior as a user selecting across blocks and pasting in the editor. Blocks outside the range are preserved. A block the new content edits (most of its words kept, even as another type of text block) keeps its ID and its comments; a table keeps its ID when the new content names it.\n\n**When to use:** rewriting a section, replacing several siblings, or deleting a span of blocks (pass an empty `sliteml` to delete the range with no replacement). For a single-block edit use modify-block instead.\n\nBy default this tool returns just the affected slice plus the new document version; pass `returnFullDocument: true` to also receive the full updated doc. The \"affected slice\" (`changedContent`) is the top-level block(s) covering the new range — usually exactly the new content, but when it lands inside an existing container (e.g. a list or callout) the slice may include that container so its IDs are visible in their final structural context. Empty when the range was deleted.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note containing the blocks."
+          },
+          "startBlockId": {
+            "type": "string",
+            "description": "The ID of the first block in the range to replace (inclusive). Read block IDs from the trailing `{/* #blockId */}` markers (markdown lines) or `id=\"...\"` attributes (XML blocks) returned by get-note."
+          },
+          "endBlockId": {
+            "type": "string",
+            "description": "The ID of the last block in the range to replace (inclusive). Must come after startBlockId in document order, or be the same as startBlockId for a single-block range. The range may span container boundaries — e.g. start inside a `<ul>` and end inside a following `<todo-list>`, or end inside a callout — mirroring how a user selection + paste behaves in the editor."
+          },
+          "sliteml": {
+            "type": "string",
+            "description": "The replacement content. Replaces all blocks from startBlockId to endBlockId inclusive. Pass an empty string to delete the range outright. Block IDs in the new content are optional — a block that edits a replaced one keeps its ID, and new blocks get one. Name a table's ID to keep it: the rows and columns you send then replace all of its own. sliteml format. Core rules (do not violate — silent data loss otherwise): (1) markdown for common blocks (headings, lists, paragraphs, todos, blockquotes); XML tags for rich blocks (callout, collapsible, columns, code-block, formula, diagram, database). (2) Do NOT include a `<document>` wrapper — emit only block elements. (3) Escape literal `<`, `>`, `&` in text as `&lt;`/`&gt;`/`&amp;` (except inside fenced code, code-block, formula, diagram). (4) Preserve `<comment id=\"...\">` tags verbatim — dropping one orphans a user thread. (5) In a `<database>`, every `<column>` needs a `key`, and each `<field columnKey=\"...\">` must match a column `key` (not its name). (6) When writing new blocks, IDs are optional and auto-generated. (7) Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text. For the full block syntax see the \"sliteml format reference\" in the server instructions; if a write is rejected as invalid sliteml the full reference is returned in the error."
+          },
+          "returnFullDocument": {
+            "description": "If true, also include the full updated document (`slitemlHybrid`) in the response. Default false — the response only carries the new document `version` and `changedContent` (the affected slice with its block IDs inline, empty when the range was deleted; see tool description for slice semantics).",
+            "type": "boolean"
+          },
+          "changeId": {
+            "description": "A short name you choose for the change this write is part of, such as \"pricing-cleanup\". Give every write of one change, including writes you send at the same time, the same changeId, so the doc's history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "changeTitle": {
+            "description": "A short imperative title for this change, as it will appear in the doc's history: \"Remove mentions of the free plan\", \"Bump the mobile version to 4.12\". Everyone who can read the doc sees it, so leave out anything they shouldn't see. Any one write of the change can give it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "sources": {
+            "description": "What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": ["noteId", "startBlockId", "endBlockId", "sliteml"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Modify Range",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "remove-blocks",
+      "description": "Removes one or more blocks from an existing note in Slite by their block IDs. Returns the updated document as sliteml with block IDs.\n\n**Important:** Before using this tool, first fetch the note using get-note with format='sliteml' to see the document structure and block IDs.\nIf a parent block and one of its nested children are both specified, only the parent will be removed (removing a parent already removes its children).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note containing the blocks."
+          },
+          "blockIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The block IDs to remove. Use get-note with format=\"sliteml\" to see available block IDs."
+          },
+          "changeId": {
+            "description": "A short name you choose for the change this write is part of, such as \"pricing-cleanup\". Give every write of one change, including writes you send at the same time, the same changeId, so the doc's history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "changeTitle": {
+            "description": "A short imperative title for this change, as it will appear in the doc's history: \"Remove mentions of the free plan\", \"Bump the mobile version to 4.12\". Everyone who can read the doc sees it, so leave out anything they shouldn't see. Any one write of the change can give it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "sources": {
+            "description": "What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": ["noteId", "blockIds"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Remove Blocks",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "edit-document",
+      "description": "Apply MANY block edits to a single note as ONE atomic change. Use this instead of calling append-blocks / modify-range / remove-blocks repeatedly when you need to touch several places in the same doc — every edit lands (or none does), in one commit, with one version bump.\n\nEach entry in `edits` is one of:\n- `{ op: 'insert', afterBlockId | beforeBlockId, sliteml }` — insert new blocks at a position (omit both anchors to append at the end).\n- `{ op: 'modifyRange', startBlockId, endBlockId, sliteml }` — replace a range of blocks (empty `sliteml` deletes the range); a block the new content edits keeps its ID, and a table keeps it when the content names it, the rows and columns sent replacing all of its own.\n- `{ op: 'remove', blockIds }` — delete blocks.\n\nRead the doc first with get-note to get block ids. Edits should be independent (don't have one edit remove or replace a block another edit also targets). They apply atomically: if any edit can't be applied, the whole batch fails and nothing is committed.\n\nPass `dryRun: true` to validate and receive the resulting document (`slitemlHybrid`) WITHOUT committing — useful for previewing. By default the response carries just the new `version` and the affected `changedContent` slice; pass `returnFullDocument: true` for the full updated doc.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note to edit."
+          },
+          "edits": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "insert"
+                    },
+                    "afterBlockId": {
+                      "description": "Insert the new content after this block id (from get-note). Omit both anchors to append at the end of the document.",
+                      "type": "string"
+                    },
+                    "beforeBlockId": {
+                      "description": "Insert the new content before this block id. Mutually exclusive with afterBlockId.",
+                      "type": "string"
+                    },
+                    "sliteml": {
+                      "type": "string",
+                      "description": "The content to insert. sliteml format. Core rules (do not violate — silent data loss otherwise): (1) markdown for common blocks (headings, lists, paragraphs, todos, blockquotes); XML tags for rich blocks (callout, collapsible, columns, code-block, formula, diagram, database). (2) Do NOT include a `<document>` wrapper — emit only block elements. (3) Escape literal `<`, `>`, `&` in text as `&lt;`/`&gt;`/`&amp;` (except inside fenced code, code-block, formula, diagram). (4) Preserve `<comment id=\"...\">` tags verbatim — dropping one orphans a user thread. (5) In a `<database>`, every `<column>` needs a `key`, and each `<field columnKey=\"...\">` must match a column `key` (not its name). (6) When writing new blocks, IDs are optional and auto-generated. (7) Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text. For the full block syntax see the \"sliteml format reference\" in the server instructions; if a write is rejected as invalid sliteml the full reference is returned in the error."
+                    }
+                  },
+                  "required": ["op", "sliteml"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "modifyRange"
+                    },
+                    "startBlockId": {
+                      "type": "string",
+                      "description": "First block id of the range to replace (inclusive)."
+                    },
+                    "endBlockId": {
+                      "type": "string",
+                      "description": "Last block id of the range to replace (inclusive). Same as startBlockId for a single block."
+                    },
+                    "sliteml": {
+                      "type": "string",
+                      "description": "The replacement content. Pass an empty string to delete the range. sliteml format. Core rules (do not violate — silent data loss otherwise): (1) markdown for common blocks (headings, lists, paragraphs, todos, blockquotes); XML tags for rich blocks (callout, collapsible, columns, code-block, formula, diagram, database). (2) Do NOT include a `<document>` wrapper — emit only block elements. (3) Escape literal `<`, `>`, `&` in text as `&lt;`/`&gt;`/`&amp;` (except inside fenced code, code-block, formula, diagram). (4) Preserve `<comment id=\"...\">` tags verbatim — dropping one orphans a user thread. (5) In a `<database>`, every `<column>` needs a `key`, and each `<field columnKey=\"...\">` must match a column `key` (not its name). (6) When writing new blocks, IDs are optional and auto-generated. (7) Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text. For the full block syntax see the \"sliteml format reference\" in the server instructions; if a write is rejected as invalid sliteml the full reference is returned in the error."
+                    }
+                  },
+                  "required": ["op", "startBlockId", "endBlockId", "sliteml"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "remove"
+                    },
+                    "blockIds": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Block ids to delete."
+                    }
+                  },
+                  "required": ["op", "blockIds"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "description": "The ordered list of block edits to apply atomically."
+          },
+          "dryRun": {
+            "description": "If true, validate and return the resulting document without committing.",
+            "type": "boolean"
+          },
+          "returnFullDocument": {
+            "description": "If true, also include the full updated document (`slitemlHybrid`) in the response.",
+            "type": "boolean"
+          },
+          "changeId": {
+            "description": "A short name you choose for the change this write is part of, such as \"pricing-cleanup\". Give every write of one change, including writes you send at the same time, the same changeId, so the doc's history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "changeTitle": {
+            "description": "A short imperative title for this change, as it will appear in the doc's history: \"Remove mentions of the free plan\", \"Bump the mobile version to 4.12\". Everyone who can read the doc sees it, so leave out anything they shouldn't see. Any one write of the change can give it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "sources": {
+            "description": "What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": ["noteId", "edits"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Edit Document",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "upload-file",
+      "description": "Prepare a file or image upload into a note, without passing the bytes through the model.\n\nWorkflow:\n1. Call this tool with the target noteId, filename, contentType and exact byte size.\n2. PUT the raw file bytes to `uploadUrl` outside MCP, sending every header in `uploadHeaders` verbatim. Do not base64-encode or transform the file: use `curl -X PUT --data-binary @path -H \"Content-Type: ...\" -H \"Content-Disposition: attachment\" \"<uploadUrl>\"` or `fetch(uploadUrl, { method: 'PUT', headers: uploadHeaders, body: blob })`.\n3. Embed the returned `sliteml` block in the note with append-blocks, modify-block, modify-range or update-note, or in a comment on it, in the `content` of create-comment-thread, reply-to-comment-thread or update-comment. Add a `caption=\"...\"` attribute if the user wants one. The block shows as broken until the PUT has completed. To use an image as the doc's cover banner instead, pass its `mediaId` to update-note's `coverMediaId`. To put the file in a collection's files column, upload it to the row's doc and pass its `mediaId` in update-note's `fields` for that column instead of embedding the block.\n\nThe signed `uploadUrl` expires after `uploadExpiresAt`; call the tool again if it did. Prepare, PUT and embed one file at a time.\nImages are capped at 20 MB, or the organization's lower plan-specific attachment size limit. Other files use the plan-specific limit. All uploaded files count toward the organization's storage limits, so avoid duplicate or unnecessary uploads. This tool is limited to 20 calls per minute and 60 calls per 10 minutes per user.\nTo embed an image that already has a public URL, skip this tool and write `<image url=\"https://...\" />` (or markdown `![caption](url)`) directly — Slite fetches and stores a copy.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "ID of the note the file will be embedded in, or commented on. You need write access to it; the file inherits its permissions."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "File name with extension, e.g. \"diagram.png\"."
+          },
+          "contentType": {
+            "description": "MIME type of the file, e.g. \"image/png\" or \"application/pdf\".",
+            "type": "string",
+            "pattern": "^[\\w.+-]+\\/[\\w.+-]+$"
+          },
+          "size": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Exact file size in bytes. The PUT must send exactly this many bytes."
+          }
+        },
+        "required": ["noteId", "name", "contentType", "size"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Upload File",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list-channels",
+      "description": "List channels (top-level containers) accessible to the current user. Returns channel names, types, and IDs.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "description": "Cursor for pagination when there are more results.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Channels",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create-channel",
+      "description": "Create a new channel (top-level container for docs). The current user becomes an admin of the channel. Personal channels cannot be created via this tool.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the channel to create."
+          },
+          "type": {
+            "description": "Channel visibility. \"public\" (default) is open to all org members, \"private\" is restricted to invited members.",
+            "type": "string",
+            "enum": ["public", "private"]
+          },
+          "iconShape": {
+            "description": "Optional icon shape for the channel doc. Pick an icon dictionary key (e.g. \"book\", \"rocket\") — no colons. Defaults to the channel icon when not specified.",
+            "type": "string",
+            "enum": [
+              "100",
+              "bulb",
+              "iphone",
+              "desktop_computer",
+              "computer",
+              "phone",
+              "email",
+              "video_camera",
+              "studio_microphone",
+              "microphone",
+              "radio",
+              "writing_hand",
+              "thought_balloon",
+              "speech_balloon",
+              "memo",
+              "mega",
+              "hammer",
+              "hammer_and_wrench",
+              "gear",
+              "frame_with_picture",
+              "file_folder",
+              "spiral_note_pad",
+              "briefcase",
+              "chart",
+              "bar_chart",
+              "books",
+              "scroll",
+              "calendar",
+              "book",
+              "pencil2",
+              "clipboard",
+              "paperclip",
+              "mag",
+              "eyes",
+              "eye",
+              "world_map",
+              "triangular_flag_on_post",
+              "globe_with_meridians",
+              "rocket",
+              "airplane",
+              "car",
+              "motorway",
+              "dart",
+              "sparkles",
+              "electric_plug",
+              "zap",
+              "handshake",
+              "wave",
+              "fire",
+              "crystal_ball",
+              "no_entry_sign",
+              "department_store",
+              "crossed_swords",
+              "building_construction",
+              "construction",
+              "muscle",
+              "boom",
+              "earth_americas",
+              "sunny",
+              "money_with_wings",
+              "test_tube",
+              "couch_and_lamp",
+              "tennis",
+              "balloon",
+              "anchor",
+              "school_satchel",
+              "apple",
+              "basket",
+              "scales",
+              "pushpin",
+              "art",
+              "mortar_board",
+              "robot_face",
+              "peach",
+              "package",
+              "key",
+              "seedling",
+              "palm_tree",
+              "house",
+              "heart",
+              "bell",
+              "trophy",
+              "slightly_smiling_face",
+              "crescent_moon",
+              "bust_in_silhouette",
+              "busts_in_silhouette",
+              "ring_buoy",
+              "+1",
+              "dollar",
+              "moneybag",
+              "credit_card",
+              "heavy_dollar_sign",
+              "warning",
+              "negative_squared_cross_mark",
+              "information_source",
+              "white_check_mark",
+              "heavy_check_mark",
+              "x",
+              "question",
+              "exclamation",
+              "one",
+              "two",
+              "three",
+              "arrow_left",
+              "arrow_right",
+              "arrow_up",
+              "arrow_down",
+              "arrows_counterclockwise",
+              "heavy_plus_sign"
+            ]
+          },
+          "iconColor": {
+            "description": "Optional icon color. Paired with iconShape.",
+            "type": "string",
+            "enum": [
+              "dark",
+              "grey",
+              "yellow",
+              "orange",
+              "pink",
+              "purple",
+              "blue",
+              "turquoise",
+              "green"
+            ]
+          }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create Channel",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update-channel",
+      "description": "Update a channel. Supports renaming and changing the channel icon. Renaming also renames the channel doc.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "description": "The ID of the channel to update."
+          },
+          "name": {
+            "description": "Optional new name for the channel.",
+            "type": "string"
+          },
+          "iconShape": {
+            "description": "Optional new icon shape. Pick an icon dictionary key (e.g. \"book\", \"rocket\") — no colons. Pass null to clear.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "100",
+                  "bulb",
+                  "iphone",
+                  "desktop_computer",
+                  "computer",
+                  "phone",
+                  "email",
+                  "video_camera",
+                  "studio_microphone",
+                  "microphone",
+                  "radio",
+                  "writing_hand",
+                  "thought_balloon",
+                  "speech_balloon",
+                  "memo",
+                  "mega",
+                  "hammer",
+                  "hammer_and_wrench",
+                  "gear",
+                  "frame_with_picture",
+                  "file_folder",
+                  "spiral_note_pad",
+                  "briefcase",
+                  "chart",
+                  "bar_chart",
+                  "books",
+                  "scroll",
+                  "calendar",
+                  "book",
+                  "pencil2",
+                  "clipboard",
+                  "paperclip",
+                  "mag",
+                  "eyes",
+                  "eye",
+                  "world_map",
+                  "triangular_flag_on_post",
+                  "globe_with_meridians",
+                  "rocket",
+                  "airplane",
+                  "car",
+                  "motorway",
+                  "dart",
+                  "sparkles",
+                  "electric_plug",
+                  "zap",
+                  "handshake",
+                  "wave",
+                  "fire",
+                  "crystal_ball",
+                  "no_entry_sign",
+                  "department_store",
+                  "crossed_swords",
+                  "building_construction",
+                  "construction",
+                  "muscle",
+                  "boom",
+                  "earth_americas",
+                  "sunny",
+                  "money_with_wings",
+                  "test_tube",
+                  "couch_and_lamp",
+                  "tennis",
+                  "balloon",
+                  "anchor",
+                  "school_satchel",
+                  "apple",
+                  "basket",
+                  "scales",
+                  "pushpin",
+                  "art",
+                  "mortar_board",
+                  "robot_face",
+                  "peach",
+                  "package",
+                  "key",
+                  "seedling",
+                  "palm_tree",
+                  "house",
+                  "heart",
+                  "bell",
+                  "trophy",
+                  "slightly_smiling_face",
+                  "crescent_moon",
+                  "bust_in_silhouette",
+                  "busts_in_silhouette",
+                  "ring_buoy",
+                  "+1",
+                  "dollar",
+                  "moneybag",
+                  "credit_card",
+                  "heavy_dollar_sign",
+                  "warning",
+                  "negative_squared_cross_mark",
+                  "information_source",
+                  "white_check_mark",
+                  "heavy_check_mark",
+                  "x",
+                  "question",
+                  "exclamation",
+                  "one",
+                  "two",
+                  "three",
+                  "arrow_left",
+                  "arrow_right",
+                  "arrow_up",
+                  "arrow_down",
+                  "arrows_counterclockwise",
+                  "heavy_plus_sign"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "iconColor": {
+            "description": "Optional new icon color. Pass null to clear.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "dark",
+                  "grey",
+                  "yellow",
+                  "orange",
+                  "pink",
+                  "purple",
+                  "blue",
+                  "turquoise",
+                  "green"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["channelId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Update Channel",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list-notes-for-knowledge-management",
+      "description": "List notes for knowledge management. Supports pagination and optional review-state, owner, channel, and time-window filters.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reviewStateList": {
+            "description": "Optional filter to return notes in special review states.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Verified",
+                "Outdated",
+                "VerificationRequested",
+                "VerificationExpired"
+              ]
+            }
+          },
+          "sinceDaysAgo": {
+            "description": "Optional time window for popularity.",
+            "type": "number"
+          },
+          "first": {
+            "description": "Maximum number of notes to return. Defaults to 20.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "ownerIdList": {
+            "description": "Optional user or user group IDs to filter notes by owner.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channelIdList": {
+            "description": "Optional channel IDs to filter notes by channel.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cursor": {
+            "description": "Cursor for pagination when there are more results.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Notes for Knowledge Management",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list-inactive-notes-for-knowledge-management",
+      "description": "List inactive notes for knowledge management. Supports pagination and optional owner and channel filters.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "first": {
+            "description": "Maximum number of notes to return. Defaults to 20.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "ownerIdList": {
+            "description": "Optional user or user group IDs to filter notes by owner.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channelIdList": {
+            "description": "Optional channel IDs to filter notes by channel.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cursor": {
+            "description": "Cursor for pagination when there are more results.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Inactive Notes for Knowledge Management",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list-empty-notes-for-knowledge-management",
+      "description": "List empty notes for knowledge management. Supports pagination and optional owner and channel filters.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "first": {
+            "description": "Maximum number of notes to return. Defaults to 20.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "ownerIdList": {
+            "description": "Optional user or user group IDs to filter notes by owner.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channelIdList": {
+            "description": "Optional channel IDs to filter notes by channel.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cursor": {
+            "description": "Cursor for pagination when there are more results.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Empty Notes for Knowledge Management",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list-recently-visited-notes",
+      "description": "List the last 10 notes recently visited by the current user. Returns note titles, IDs, and visit timestamps.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "description": "Cursor for pagination when there are more results.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Recently Visited Notes",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list-recently-edited-notes",
+      "description": "List the last 10 notes recently edited by the current user. Returns note titles, IDs, and edit timestamps.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "description": "Cursor for pagination when there are more results.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Recently Edited Notes",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list-comment-threads",
+      "description": "List every non-archived comment thread on a note, oldest-first, with the full comment history bundled per thread: the `content` of each comment in sliteml, and its reactions. Each thread carries a `resolved` flag — clients decide which to act on. For single-thread lookups when you already have a thread ID (e.g. parsed from a `<comment id=\"…\">` span in a note), prefer `get-comment-thread-on-note` which avoids loading the whole conversation set.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note to list threads on."
+          }
+        },
+        "required": ["noteId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Comment Threads",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get-comment-thread-on-note",
+      "description": "Fetch a single comment thread by its note and thread IDs (e.g. after reading a note and parsing a `<comment id=\"…\">` span). Faster than `list-comment-threads` when you only need one thread. Returns the thread metadata, highlight, comments (oldest-first, their `content` in sliteml, with their reactions), participants, and followers.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note the thread belongs to."
+          },
+          "threadId": {
+            "type": "string",
+            "description": "The ID of the comment thread to retrieve: the `id` of a thread, or the `threadId` of a comment link. Not the ID of one of its comments (`comments[].id`, or the `commentId` of a comment link)."
+          }
+        },
+        "required": ["noteId", "threadId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Comment Thread On Note",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create-comment-thread",
+      "description": "Create a new comment thread on a note. By default the thread is **global** — it appears in the comments sidebar but is not anchored to any text in the doc.\n\nTo anchor the thread inline in a single round trip, also pass the same params as `modify-block`: `blockId` and `sliteml`. Use the literal placeholder `$threadId` exactly once as the comment id, e.g. `<comment id=\"$threadId\">target text</comment>`. The server creates the thread, substitutes the placeholder with the real threadId, and applies the block edit. This replaces the whole block, so keep its existing content. Invalid anchor inputs error before any state change.\n\nThe optional `highlight` belongs to inline threads only: it is the quoted snippet the sidebar shows for the anchored span, and without the matching `<comment>` markup the sidebar reports it as deleted content. Passing `highlight` without `blockId` and `sliteml` is therefore rejected. For inline threads, pass the same text both as `highlight` here and inside the `<comment>` span in the sliteml.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note to open the thread on."
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Content of the first comment. sliteml format, with what a comment written in the app can hold: paragraphs (one per line), headings, lists, todos, quotes, separators, images, files, inline formatting, links and dates. Tables, callouts, code blocks, columns and collapsibles are rejected. Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text. Mention a user group with `<mention user-group-id=\"...\" name=\"...\">@name</mention>` (the id from search-user-groups). Add an image that has a public URL with `<image url=\"https://...\" />`, and a local image or file with upload-file on the note of the thread: put the `sliteml` it returns on its own line. Escape literal `<`, `>`, `&` in text as `&lt;`/`&gt;`/`&amp;`. A mention notifies the people it names."
+          },
+          "highlight": {
+            "description": "Optional quoted snippet of the anchored text, shown alongside the thread in the sidebar. Only valid together with `blockId` and `sliteml`.",
+            "type": "string"
+          },
+          "blockId": {
+            "description": "Optional: when anchoring inline, the ID of the block to edit. Same as `modify-block`.",
+            "type": "string"
+          },
+          "sliteml": {
+            "description": "Optional: when anchoring inline, the new sliteml content for the block. Must contain `<comment id=\"$threadId\">…</comment>` where the new thread should be anchored. Same as `modify-block`. sliteml format. Core rules (do not violate — silent data loss otherwise): (1) markdown for common blocks (headings, lists, paragraphs, todos, blockquotes); XML tags for rich blocks (callout, collapsible, columns, code-block, formula, diagram, database). (2) Do NOT include a `<document>` wrapper — emit only block elements. (3) Escape literal `<`, `>`, `&` in text as `&lt;`/`&gt;`/`&amp;` (except inside fenced code, code-block, formula, diagram). (4) Preserve `<comment id=\"...\">` tags verbatim — dropping one orphans a user thread. (5) In a `<database>`, every `<column>` needs a `key`, and each `<field columnKey=\"...\">` must match a column `key` (not its name). (6) When writing new blocks, IDs are optional and auto-generated. (7) Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text. For the full block syntax see the \"sliteml format reference\" in the server instructions; if a write is rejected as invalid sliteml the full reference is returned in the error.",
+            "type": "string"
+          }
+        },
+        "required": ["noteId", "content"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create Comment Thread",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "reply-to-comment-thread",
+      "description": "Add a reply to an existing comment thread. Returns the full thread with the new comment appended at the end. Use this for any follow-up message on a thread you discovered via `list-comment-threads` or `get-comment-thread-on-note`.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "The ID of the comment thread to reply to."
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Content of the reply. sliteml format, with what a comment written in the app can hold: paragraphs (one per line), headings, lists, todos, quotes, separators, images, files, inline formatting, links and dates. Tables, callouts, code blocks, columns and collapsibles are rejected. Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text. Mention a user group with `<mention user-group-id=\"...\" name=\"...\">@name</mention>` (the id from search-user-groups). Add an image that has a public URL with `<image url=\"https://...\" />`, and a local image or file with upload-file on the note of the thread: put the `sliteml` it returns on its own line. Escape literal `<`, `>`, `&` in text as `&lt;`/`&gt;`/`&amp;`. A mention notifies the people it names."
+          }
+        },
+        "required": ["threadId", "content"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Reply To Comment Thread",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update-comment",
+      "description": "Edit a comment the user wrote: `content` replaces its whole content. Read the comment first and keep what should stay, mentions and images included. A comment marked `textOnly` is shown without them, and an edit would erase them: read it again later instead. Returns the full thread. No one is notified of an edit, not even the people it mentions: use `reply-to-comment-thread` to reach them.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "type": "string",
+            "description": "The ID of the comment to edit: the `id` in the `comments` of a thread, or the `commentId` of a comment link."
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "New content of the comment. sliteml format, with what a comment written in the app can hold: paragraphs (one per line), headings, lists, todos, quotes, separators, images, files, inline formatting, links and dates. Tables, callouts, code blocks, columns and collapsibles are rejected. Link a doc of this workspace with `<note-link note-id=\"...\">text</note-link>` (the id from search-notes, get-note, or the `/docs/<noteId>` part of its URL), never with `<a>` or a markdown link, which render as a plain hyperlink. Mention a person with `<mention user-id=\"...\" name=\"...\">@name</mention>` (the id from search-users), not with plain `@name` text. Mention a user group with `<mention user-group-id=\"...\" name=\"...\">@name</mention>` (the id from search-user-groups). Add an image that has a public URL with `<image url=\"https://...\" />`, and a local image or file with upload-file on the note of the thread: put the `sliteml` it returns on its own line. Escape literal `<`, `>`, `&` in text as `&lt;`/`&gt;`/`&amp;`."
+          }
+        },
+        "required": ["commentId", "content"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Update Comment",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete-comment",
+      "description": "Delete a comment. Only its author and workspace admins can, and it cannot be restored. Deleting the last comment of a thread deletes the thread. Returns the full thread, with `archivedAt` set when it was deleted.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "type": "string",
+            "description": "The ID of the comment to delete: the `id` in the `comments` of a thread, or the `commentId` of a comment link."
+          }
+        },
+        "required": ["commentId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Delete Comment",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "add-comment-reaction",
+      "description": "React to a comment with an emoji, as the user. Returns the full thread, with the `reactions` of each comment.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "type": "string",
+            "description": "The ID of the comment: the `id` in the `comments` of a thread, or the `commentId` of a comment link."
+          },
+          "emoji": {
+            "type": "string",
+            "description": "The emoji character of the reaction, e.g. 👍."
+          }
+        },
+        "required": ["commentId", "emoji"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Add Comment Reaction",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "remove-comment-reaction",
+      "description": "Remove a reaction the user added to a comment. Returns the full thread, with the `reactions` of each comment.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "type": "string",
+            "description": "The ID of the comment: the `id` in the `comments` of a thread, or the `commentId` of a comment link."
+          },
+          "emoji": {
+            "type": "string",
+            "description": "The emoji character of the reaction, e.g. 👍."
+          }
+        },
+        "required": ["commentId", "emoji"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Remove Comment Reaction",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "resolve-comment-thread",
+      "description": "Mark a comment thread as resolved. Use this when a discussion has been addressed and no further action is needed. Idempotent — calling on an already-resolved thread has no additional effect.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "The ID of the comment thread to resolve."
+          }
+        },
+        "required": ["threadId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Resolve Comment Thread",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "unresolve-comment-thread",
+      "description": "Reopen a previously resolved comment thread. Use this when a discussion needs further attention. Idempotent — calling on an already-open thread has no additional effect.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "The ID of the comment thread to unresolve."
+          }
+        },
+        "required": ["threadId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Unresolve Comment Thread",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "follow-comment-thread",
+      "description": "Follow a comment thread as the user, who is then notified of its new comments.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "The ID of the comment thread."
+          }
+        },
+        "required": ["threadId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Follow Comment Thread",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "unfollow-comment-thread",
+      "description": "Stop following a comment thread as the user, who is no longer notified of its new comments.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "The ID of the comment thread."
+          }
+        },
+        "required": ["threadId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Unfollow Comment Thread",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete-comment-thread",
+      "description": "Delete a comment thread with all its comments. Only the person who opened it and those who manage the doc can, and it cannot be restored. When a discussion is just over, use `resolve-comment-thread` instead.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "The ID of the comment thread to delete."
+          }
+        },
+        "required": ["threadId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Delete Comment Thread",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "ask-slite",
+      "description": "Ask a question and get an AI-generated answer with source citations. A long-running question returns `status: \"processing\"` with a `threadId` — call `read-thread` with that id to collect the answer. Saves the question and answer to the user's Slite history.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The question to ask Slite."
+          },
+          "parentNoteId": {
+            "description": "Optional filter to only search within notes under this parent note id.",
+            "type": "string"
+          }
+        },
+        "required": ["question"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Ask Slite",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "report-missing-answer",
+      "description": "Add a question the workspace's docs do not answer to its list of unanswered questions, which the people who maintain its docs review to decide what to write next. Everyone who reviews the list reads the question. Call it only once the user agreed to report it, usually after an answer suggested it, with the question as the user approved it.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "The question, as the user approved it."
+          }
+        },
+        "required": ["question"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Report Missing Answer",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read-thread",
+      "description": "Read an AI thread back as question / answer rounds. Use it to poll a `processing` response from `ask-slite` or `slite-agent` (re-check after `retryAfterSeconds`), or to read any past conversation the user refers to — thread URLs look like `…/app/agent/history/{threadId}`, pass the trailing id.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "The thread id — from a `processing` response, a prior `threadId`, or the trailing segment of a thread URL."
+          }
+        },
+        "required": ["threadId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Read Thread",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search-users",
+      "description": "Search and list users in the organization. Returns matching users with names, emails, and roles.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Optional search query to filter users by name, email, or username.",
+            "type": "string"
+          },
+          "includeArchived": {
+            "description": "Set to true to also include archived (deactivated) users. Defaults to false.",
+            "type": "boolean"
+          },
+          "cursor": {
+            "description": "Cursor for pagination when there are more results.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Search Users",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get-user",
+      "description": "Get a user by ID. Returns user details including name, email, and role.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "The ID of the user to retrieve."
+          }
+        },
+        "required": ["userId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get User",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search-user-groups",
+      "description": "Search and list user groups in the organization. Returns matching groups with names and descriptions.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Optional search query to filter groups by name.",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "Cursor for pagination when there are more results.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Search User Groups",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get-user-group",
+      "description": "Get a user group by ID. Returns group details including name, description, and members.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userGroupId": {
+            "type": "string",
+            "description": "The ID of the user group to retrieve."
+          }
+        },
+        "required": ["userGroupId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get User Group",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get-note-history",
+      "description": "List a note's saved versions (history checkpoints), newest first: version number, the version it follows (`from`), date, authors, and whether an agent made the edit. To see what changed in a note between two dates, pick the versions around them and compare their content with get-note-version.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note."
+          },
+          "limit": {
+            "description": "Versions per page (default 50, at most 99).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "cursor": {
+            "description": "Pagination cursor from a previous response, to continue with older versions.",
+            "type": "string"
+          }
+        },
+        "required": ["noteId"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Note History",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get-note-version",
+      "description": "Read a note as it stood at a saved version (a version number from get-note-history), in the same sliteml format as get-note returns, so it can be compared with another version or with the current content. The `body` field holds the version's content.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The ID of the note."
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "A version number listed by get-note-history."
+          }
+        },
+        "required": ["noteId", "version"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Note Version",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "submit-feedback",
+      "description": "Report friction with this Slite MCP server to the team at Slite that builds it (not to the user's workspace, and not about other MCP servers): a missing tool, a tool that failed or returned something wrong, a confusing tool, parameter or error, or an idea. Call it once per distinct issue, when a Slite tool was missing, failed, or got in the way of the user's task, and list in `suggestions` the fixes you would make (a tool description, a parameter, an error message, a new tool). Skip it when the task went fine, for transient errors that passed on retry, and for errors caused by your own input that the error message explained. Never call it to log progress or to try it out. The report leaves the user's workspace for the team at Slite: never quote document content, titles, names or other workspace data, and leave out secrets and personal data. Describe the document instead (its block types, its size, the ids involved). Nothing comes back from the team: once it is recorded, carry on with the user's task.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A short phrase naming what the user asked you to do."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["missing", "broken", "confusing", "idea"],
+            "description": "missing: no tool could do it; broken: a tool failed or returned something wrong; confusing: a tool, parameter or error was unclear; idea: a suggestion."
+          },
+          "impact": {
+            "type": "string",
+            "enum": ["blocked", "worked_around", "friction"],
+            "description": "blocked: you could not finish; worked_around: you finished another way; friction: you finished, but it was harder than it should be."
+          },
+          "toolName": {
+            "description": "The Slite tool the feedback is about, if any.",
+            "type": "string",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "What you tried, the tool calls and the exact error message, and what you expected instead. No document content: describe it."
+          },
+          "suggestions": {
+            "description": "Concrete fixes you would make, one per item: a rewording of a tool description, a new parameter, a clearer error, a tool that should exist.",
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250
+            }
+          }
+        },
+        "required": ["task", "kind", "impact", "description"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Submit Feedback",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

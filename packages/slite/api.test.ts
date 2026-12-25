@@ -1,6 +1,7 @@
 import { ApiError } from 'corsair/http';
 import type { SliteContext } from './context';
 import * as endpoints from './endpoints';
+import { sliteSignIn } from './index';
 
 // The bare context has no event log; only the API calls are under test.
 jest.mock('corsair/core', () => ({
@@ -62,5 +63,21 @@ live('slite live', () => {
 		} finally {
 			await endpoints.notesDelete(ctx, { noteId });
 		}
+	});
+
+	// Slite's MCP server takes the API key too, so the tools a sign-in has can be
+	// read here. Reads only: what a sign-in's token may do is not under test.
+	it('reads through the MCP tools', async () => {
+		const { mcp } = sliteSignIn.endpoints;
+		const mcpCtx = ctx as unknown as Parameters<typeof mcp.searchNotes>[0];
+		await expect(
+			mcp.searchNotes(mcpCtx, { query: 'a', hitsPerPage: 1 }),
+		).resolves.toMatchObject({ data: { results: expect.any(Array) } });
+		await expect(mcp.searchUsers(mcpCtx, {})).resolves.toMatchObject({
+			data: { users: expect.any(Array) },
+		});
+		await expect(
+			mcp.getNote(mcpCtx, { noteId: 'corsair-plugin-test-none' }),
+		).rejects.toMatchObject({ kind: 'not_found' });
 	});
 });

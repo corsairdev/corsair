@@ -10,6 +10,9 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
+import type { OperationSet, WayOf } from 'corsair/mcp-tools';
+import { mcpOperations, pickWay } from 'corsair/mcp-tools';
 import type { SliteContext } from './context';
 import {
 	accountMe,
@@ -48,7 +51,8 @@ import {
 } from './endpoints';
 import { EndpointInputSchemas, EndpointOutputSchemas } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
-import { SliteSchema } from './schema';
+import { sliteMcpTools } from './mcp/tools';
+import { SliteSchema, SliteSignInSchema } from './schema';
 
 export type { SliteContext };
 export type {
@@ -332,27 +336,40 @@ export const sliteEndpointMeta = {
 	'groups.search': read('Search for groups by name'),
 } as const satisfies RequiredPluginEndpointMeta<typeof sliteEndpointsNested>;
 
+/**
+ * A sign-in's token works only on Slite's MCP server, not on the REST API the
+ * operations above call. Signed in, the plugin has these in their place.
+ */
+export const sliteSignIn = mcpOperations(
+	{ plugin: 'slite', appName: 'Slite', url: 'https://api.slite.com/mcp' },
+	sliteMcpTools,
+);
+
 const defaultAuthType = 'api_key' as const satisfies AuthTypes;
 
 export const sliteAuthConfig = {
 	api_key: { account: [] as const },
+	managed: { account: [] as const },
 } as const satisfies PluginAuthConfig;
 
 export type SlitePluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/** `managed` signs in with Slite through Corsair Hub; see `sliteSignIn`. */
+	authType?: PickAuth<'api_key' | 'managed'>;
 	/** A Slite personal API key (Settings > API), sent in the x-slite-api-key header. It acts as the user who made it. */
 	key?: string;
 	hooks?: InternalSlitePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
-	permissions?: PluginPermissionsConfig<typeof sliteEndpointsNested>;
+	permissions?: PluginPermissionsConfig<
+		typeof sliteEndpointsNested & typeof sliteSignIn.endpoints
+	>;
 };
 
 export type SliteKeyBuilderContext = KeyBuilderContext<SlitePluginOptions>;
 
 export type BaseSlitePlugin<T extends SlitePluginOptions> = CorsairPlugin<
 	'slite',
-	typeof SliteSchema,
-	typeof sliteEndpointsNested,
+	WayOf<T, typeof SliteSchema, typeof SliteSignInSchema>,
+	WayOf<T, typeof sliteEndpointsNested, typeof sliteSignIn.endpoints>,
 	typeof sliteWebhooksNested,
 	T,
 	typeof defaultAuthType
@@ -370,16 +387,23 @@ export function slite<const T extends SlitePluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
-	return {
+	const plugin = {
 		id: 'slite',
 		authConfig: sliteAuthConfig,
-		schema: SliteSchema,
+		// Only the REST operations save records locally.
+		schema: options.authType === 'managed' ? SliteSignInSchema : SliteSchema,
 		options,
 		hooks: options.hooks,
-		endpoints: sliteEndpointsNested,
+		...pickWay(options.authType, {
+			appName: 'Slite',
+			key: {
+				endpoints: sliteEndpointsNested,
+				endpointMeta: sliteEndpointMeta,
+				endpointSchemas: sliteEndpointSchemas,
+			},
+			signIn: sliteSignIn,
+		}),
 		webhooks: sliteWebhooksNested,
-		endpointMeta: sliteEndpointMeta,
-		endpointSchemas: sliteEndpointSchemas,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error and
 			// DEFAULT matches everything, so DEFAULT stays last.
@@ -399,7 +423,17 @@ export function slite<const T extends SlitePluginOptions>(
 				if (!key) throw new AuthMissingError('slite', 'api_key');
 				return key;
 			}
-			throw new AuthMissingError('slite', 'api_key');
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'slite');
+			}
+			throw new AuthMissingError('slite', options.authType);
 		},
-	} satisfies InternalSlitePlugin;
+	} satisfies Omit<
+		InternalSlitePlugin,
+		'schema' | 'endpoints' | 'endpointMeta'
+	> &
+		OperationSet & { schema: unknown };
+	// The operations and the schema depend on the auth type in T, which
+	// TypeScript can't work out inside the function.
+	return plugin as unknown as ExternalSlitePlugin<T>;
 }
