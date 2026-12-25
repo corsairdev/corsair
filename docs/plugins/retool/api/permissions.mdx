@@ -26,7 +26,7 @@ await corsair.retool.api.permissions.getAccessList({ objectId: '23ba02f3-12c2-45
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `objectId` | `number \| string` | Yes | Object ID. Apps can be accessed by numeric id or UUID. Folders can be accessed by numeric id. Resources use the API resource id/name. |
-| `objectType` | `number \| string` | Yes | — |
+| `objectType` | `app \| folder \| resource \| workflow \| agent` | Yes | — |
 
 
 
@@ -112,15 +112,15 @@ await corsair.retool.api.permissions.getAccessList({ objectId: '23ba02f3-12c2-45
 
 `permissions.grant`
 
-Give a group or user access to one object. For a folder it also covers everything directly inside it, but not its subfolders.
+Give a group or user access to one object. A level that is there already is replaced, also by a lower one. For a folder it also covers everything directly inside it, where it replaces levels too, but not its subfolders.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.retool.api.permissions.grant({
 	body: {
-		subject: { type: 'group', id: 251 },
-		object: { type: 'folder', id: 'app_440' },
+		subject: { type: 'group', id: 999999999 },
+		object: { type: 'folder', id: 'example-id' },
 		access_level: 'use',
 	},
 });
@@ -188,7 +188,7 @@ await corsair.retool.api.permissions.grant({
 
 `permissions.listObjects`
 
-List what one group or user can reach. include_inherited_access adds what comes from folders and groups: without it the list can miss access the person has.
+List what one group or user can reach. include_inherited_access adds what comes from folders and groups: without it the list can miss access the person has. has_more true means that the list is cut, and this call has no way to read on: say so, and use permissions.getAccessList for a single object.
 
 **Risk:** `read`
 
@@ -267,8 +267,8 @@ Take away the access of a group or user to one object. For a folder it also cove
 ```ts
 await corsair.retool.api.permissions.revoke({
 	body: {
-		subject: { type: 'group', id: 251 },
-		object: { type: 'folder', id: 'app_440' },
+		subject: { type: 'group', id: 999999999 },
+		object: { type: 'folder', id: 'example-id' },
 	},
 });
 ```

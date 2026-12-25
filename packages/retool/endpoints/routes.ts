@@ -29,6 +29,12 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** A finished change answers with at least one of these fields. */
+	tells?: readonly string[];
+	/** What a finished change answers: a field by its path, and its value. One of them is enough. */
+	says?: Readonly<Record<string, string>>;
+	/** The list a finished delete answers with, empty or not. */
+	emptied?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -53,7 +59,7 @@ export const routes = {
 		query: ['email', 'first_name', 'last_name', 'limit', 'next_token'],
 		riskLevel: 'read',
 		description:
-			'List the users of the organization with email, seat, last activity and whether they are active. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List the users of the organization with email, seat, last activity and whether they are active. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 	},
 	'users.get': {
 		method: 'GET',
@@ -67,7 +73,9 @@ export const routes = {
 		path: '/users',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Create a user, who can sign in at once and takes a seat.',
+		description:
+			'Create a user, who can sign in at once and takes a seat, which can cost money. Without seat_type it is the default seat type that the organization has set for people who join by themselves.',
+		tells: ['data'],
 	},
 	'users.update': {
 		method: 'PATCH',
@@ -76,6 +84,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Change the name or the metadata of a user.',
 		patch: true,
+		tells: ['data'],
 	},
 	'users.setAccess': {
 		method: 'PATCH',
@@ -85,6 +94,7 @@ export const routes = {
 		description:
 			'Turn a user on or off, or change the seat. A user who is off can no longer sign in. Turning one on again can take a paid seat.',
 		patch: true,
+		tells: ['data'],
 	},
 	'users.disable': {
 		method: 'DELETE',
@@ -110,6 +120,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'End every Retool session of a user. They can sign in again.',
+		tells: ['data'],
 	},
 	'users.setAttribute': {
 		method: 'POST',
@@ -118,13 +129,16 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Set one attribute of a user. Apps can use attributes to decide what someone sees. The attribute has to exist: see userAttributes.list.',
+		tells: ['data'],
 	},
 	'users.deleteAttribute': {
 		method: 'DELETE',
 		path: '/users/{userId}/user_attributes/{attributeName}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Remove one attribute from a user.',
+		description:
+			'Remove the value of one attribute from a user. When the attribute has a default value, the user gets that one again.',
+		tells: ['data'],
 	},
 	'groups.list': {
 		method: 'GET',
@@ -132,7 +146,7 @@ export const routes = {
 		query: ['name_contains', 'limit', 'next_token'],
 		riskLevel: 'read',
 		description:
-			'List the permission groups with their members and what they can reach. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List the permission groups with their members and what they can reach. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 		invites: true,
 	},
 	'groups.get': {
@@ -149,8 +163,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a permission group. Its members get the access you set for every app, resource or workflow.',
+			'Create a permission group. Its members get the access you set for every app, resource, workflow and shared query, present and future. All four levels are asked for, because Retool names no default. Every switch you leave out is sent as false.',
 		invites: true,
+		tells: ['data'],
 	},
 	'groups.update': {
 		method: 'PATCH',
@@ -161,6 +176,7 @@ export const routes = {
 			'Change the name of a group or what all its members can reach. Fields you leave out stay.',
 		invites: true,
 		patch: true,
+		tells: ['data'],
 	},
 	'groups.delete': {
 		method: 'DELETE',
@@ -168,7 +184,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a permission group. Its members lose the access that came from it.',
+			'Delete a permission group. Its members lose the access that came from it. They can also see more: a data security policy that limits them through this group no longer does. And workflows that run as the group lose the user they run as, so their runs can fail. Read dataSecurity.listPolicies and workflows.list first and say what is affected.',
 		empty: true,
 	},
 	'groups.addMembers': {
@@ -179,6 +195,7 @@ export const routes = {
 		description:
 			'Add users to a group. For users who are already in it, only is_group_admin changes.',
 		invites: true,
+		tells: ['data'],
 	},
 	'groups.removeMember': {
 		method: 'DELETE',
@@ -186,8 +203,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Remove a user from a group. They lose the access that came from it.',
+			'Remove a user from a group. They lose the access that came from it. A data security policy that limits them through this group no longer does, so they can also see more: read dataSecurity.listPolicies first.',
 		invites: true,
+		tells: ['data'],
 	},
 	'groups.addInvites': {
 		method: 'POST',
@@ -197,6 +215,7 @@ export const routes = {
 		description:
 			'Add invited people to a group, which they join when they accept.',
 		invites: true,
+		tells: ['data'],
 	},
 	'groups.removeInvite': {
 		method: 'DELETE',
@@ -212,7 +231,7 @@ export const routes = {
 		query: ['name_contains', 'limit', 'next_token'],
 		riskLevel: 'read',
 		description:
-			'List the folders for apps, workflows, resources and agents. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List the folders for apps, workflows, resources and agents. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 	},
 	'folders.get': {
 		method: 'GET',
@@ -227,6 +246,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a folder.',
+		tells: ['data'],
 	},
 	'folders.rename': {
 		method: 'PATCH',
@@ -235,6 +255,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Give a folder another name.',
 		patch: true,
+		tells: ['data'],
 	},
 	'folders.move': {
 		method: 'PATCH',
@@ -244,6 +265,7 @@ export const routes = {
 		description:
 			'Move a folder into another one. Who can open its contents can change with the new place.',
 		patch: true,
+		tells: ['data'],
 	},
 	'folders.delete': {
 		method: 'DELETE',
@@ -251,7 +273,7 @@ export const routes = {
 		query: ['recursive'],
 		riskLevel: 'destructive',
 		description:
-			'Delete a folder. With recursive true, everything inside it goes too.',
+			'Delete a folder. With recursive true, everything inside it goes too, which Retool supports for app folders only.',
 		empty: true,
 	},
 	'apps.list': {
@@ -266,7 +288,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List apps with folder, address and live release. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List apps with folder, address and live release. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 	},
 	'apps.get': {
 		method: 'GET',
@@ -282,6 +304,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Copy an app into a folder. People who can use the folder can open the copy.',
+		tells: ['data'],
 	},
 	'apps.trash': {
 		method: 'POST',
@@ -321,6 +344,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a space with its own users, apps and address. Retool sends its creator an invite unless create_admin_user is true.',
+		tells: ['data'],
 	},
 	'spaces.update': {
 		method: 'PUT',
@@ -329,6 +353,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the name and the address of a space. Links with the old address stop working. Give both values.',
+		tells: ['data'],
 	},
 	'spaces.delete': {
 		method: 'DELETE',
@@ -345,6 +370,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Copy apps, queries, resources and workflows to another space, with everything they depend on.',
+		tells: ['data'],
 	},
 	'userAttributes.list': {
 		method: 'GET',
@@ -359,6 +385,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create an attribute for users.',
+		tells: ['data'],
 	},
 	'userAttributes.delete': {
 		method: 'DELETE',
@@ -391,7 +418,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Invite someone. The reply has their sign-up link, which works for 7 days for anyone who has it. Give it to that person only. It is not shown again.',
+			'Invite someone. The reply has their sign-up link, which works for 7 days for anyone who has it. Give it to that person only. It is not shown again. Retool does not say whether it also emails the person. The person takes a seat, internalUser unless seatType says another, which can cost money.',
+		tells: ['data'],
 	},
 	'userInvites.delete': {
 		method: 'DELETE',
@@ -407,6 +435,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Set one attribute that the person gets when they accept.',
+		tells: ['data'],
 	},
 	'userInvites.deleteAttribute': {
 		method: 'DELETE',
@@ -414,6 +443,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Remove one attribute from an invite.',
+		tells: ['data'],
 	},
 	'accessRequests.list': {
 		method: 'GET',
@@ -421,7 +451,7 @@ export const routes = {
 		query: ['status', 'limit', 'next_token'],
 		riskLevel: 'read',
 		description:
-			'List requests to join the organization. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List requests to join the organization. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 	},
 	'accessRequests.get': {
 		method: 'GET',
@@ -438,6 +468,7 @@ export const routes = {
 		description:
 			'Approve or deny a request to join. Approving lets the person into the organization.',
 		patch: true,
+		tells: ['data'],
 	},
 	'accessTokens.list': {
 		method: 'GET',
@@ -468,7 +499,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'List what one group or user can reach. include_inherited_access adds what comes from folders and groups: without it the list can miss access the person has.',
+			'List what one group or user can reach. include_inherited_access adds what comes from folders and groups: without it the list can miss access the person has. has_more true means that the list is cut, and this call has no way to read on: say so, and use permissions.getAccessList for a single object.',
 	},
 	'permissions.grant': {
 		method: 'POST',
@@ -476,7 +507,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Give a group or user access to one object. For a folder it also covers everything directly inside it, but not its subfolders.',
+			'Give a group or user access to one object. A level that is there already is replaced, also by a lower one. For a folder it also covers everything directly inside it, where it replaces levels too, but not its subfolders.',
+		tells: ['data'],
 	},
 	'permissions.revoke': {
 		method: 'POST',
@@ -485,6 +517,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take away the access of a group or user to one object. For a folder it also covers everything directly inside it, but not its subfolders. Access from another group stays.',
+		emptied: 'data',
 	},
 	'roles.list': {
 		method: 'GET',
@@ -500,6 +533,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a role. It gives nobody access until roles.grant assigns it.',
+		tells: ['id'],
 	},
 	'roles.update': {
 		method: 'PATCH',
@@ -507,14 +541,16 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a role. Everyone who has it gets or loses that access at once. A list of scopes replaces the old list.',
+			'Change a role. Everyone who has it gets or loses that access at once. A list of scopes replaces the old list. Default roles cannot be changed.',
+		tells: ['id'],
 	},
 	'roles.delete': {
 		method: 'DELETE',
 		path: '/role_permissions/roles/{roleId}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete a role.',
+		description:
+			'Delete a role with all its grants, at once: everyone who has it loses that access. This cannot be undone. Default roles cannot be deleted. roles.listGrants shows who has it.',
 		empty: true,
 	},
 	'roles.listGrants': {
@@ -530,7 +566,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List who has which role, and on what. A grant without object_type counts for the whole organization. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List who has which role, and on what. A grant without object_type counts for the whole organization. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 	},
 	'roles.grant': {
 		method: 'POST',
@@ -539,7 +575,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Give a role to a group, user or invited person. Without object_type and object_id it counts for the whole organization, all present and future objects included.',
-		empty: true,
+		tells: ['id', 'data'],
+		mayBeEmpty: true,
 	},
 	'roles.revokeGrant': {
 		method: 'DELETE',
@@ -555,7 +592,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Take a role away from a group, user or invited person. Give the object to end the grant on that object.',
+			'Take a role away from a group, user or invited person. To end one grant, use roles.revokeGrant. Without an object, Retool removes every grant of this role for the subject, on all objects, so that needs allGrants true. With an object, its guide says that only the grant on that object ends, while its reference says that grants on objects are deleted as well: read roles.listGrants before and after.',
 		empty: true,
 	},
 	'resources.list': {
@@ -564,7 +601,7 @@ export const routes = {
 		query: ['resource_type', 'name_contains', 'limit', 'next_token'],
 		riskLevel: 'read',
 		description:
-			'List the databases and APIs that apps connect to. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List the databases and APIs that apps connect to. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 	},
 	'resources.get': {
 		method: 'GET',
@@ -581,6 +618,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Connect a database or an API, with its credentials. Groups with access to all resources can query it at once.',
+		tells: ['data'],
 	},
 	'resources.rename': {
 		method: 'PATCH',
@@ -589,6 +627,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Give a resource another display name.',
 		patch: true,
+		tells: ['data'],
 	},
 	'resources.delete': {
 		method: 'DELETE',
@@ -611,7 +650,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List the connection settings of resources for each environment. Credentials, headers and user names are left out. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List the connection settings of resources for each environment. Credentials, headers and user names are left out. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 		options: true,
 	},
 	'resourceConfigurations.get': {
@@ -631,6 +670,7 @@ export const routes = {
 		description:
 			'Add the connection settings of a resource for one more environment, with its credentials.',
 		options: true,
+		tells: ['data'],
 	},
 	'resourceConfigurations.replaceOptions': {
 		method: 'PATCH',
@@ -641,6 +681,7 @@ export const routes = {
 			'Replace all connection settings of a resource in one environment. Reading shows only part of them, so give every setting again, with the credentials. What is missing is gone, and apps can stop working.',
 		options: true,
 		patch: true,
+		tells: ['data'],
 	},
 	'resourceConfigurations.delete': {
 		method: 'DELETE',
@@ -657,7 +698,7 @@ export const routes = {
 		query: ['limit', 'next_token'],
 		riskLevel: 'read',
 		description:
-			'List the users whose data on this resource is limited by data security policies. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List the users whose data on this resource is limited by data security policies. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 	},
 	'environments.list': {
 		method: 'GET',
@@ -679,6 +720,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create an environment.',
+		tells: ['data'],
 	},
 	'environments.update': {
 		method: 'PATCH',
@@ -687,13 +729,15 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change the name, description or color of an environment.',
 		patch: true,
+		tells: ['data'],
 	},
 	'environments.delete': {
 		method: 'DELETE',
 		path: '/environments/{environmentId}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete an environment.',
+		description:
+			'Delete an environment. Production cannot be deleted. Retool does not say what happens to its connection settings and variable values, so read resourceConfigurations.list and variables.list first.',
 		empty: true,
 	},
 	'variables.list': {
@@ -719,6 +763,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a configuration variable that apps and resources can use.',
+		tells: ['data'],
 	},
 	'variables.replace': {
 		method: 'PUT',
@@ -727,6 +772,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace a configuration variable with its value for every environment. Apps use the new values. Give all values again, also the secret ones, which a read does not show.',
+		tells: ['data'],
 	},
 	'variables.delete': {
 		method: 'DELETE',
@@ -743,7 +789,7 @@ export const routes = {
 		query: ['name_contains', 'folder_id', 'limit', 'next_token'],
 		riskLevel: 'read',
 		description:
-			'List workflows with schedule and whether they are on. An admin sees all of them, others only what they can open. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List workflows with schedule and whether they are on. An admin sees all of them, others only what they can open. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 	},
 	'workflows.get': {
 		method: 'GET',
@@ -758,7 +804,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the memory limit of a workflow, or the group it runs as, which decides what its runs can reach. null clears a value.',
+			'Change the memory limit of a workflow, or the group it runs as, which decides what its runs can reach. null clears a value. A new group counts at once when the workflow has no published release, otherwise once this version is published. You have to belong to the group.',
+		tells: ['data'],
 	},
 	'workflows.addTrigger': {
 		method: 'POST',
@@ -767,6 +814,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Add a schedule or a webhook trigger to a workflow. It starts disabled: someone turns it on in Retool. A workflow has one webhook trigger at most.',
+		tells: ['data'],
 	},
 	'workflows.delete': {
 		method: 'DELETE',
@@ -799,7 +847,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List tasks that workflows wait for people to do. Pass next_token of the reply for the next part. Without limit it returns the first part.',
+			'List tasks that workflows wait for people to do. Pass next_token of the reply for the next part, with the same limit. Without limit it returns the first part.',
 		lists: 'csv',
 	},
 	'userTasks.submit': {
@@ -809,6 +857,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Complete a task in the name of a user. The workflow goes on with the output you give.',
+		tells: ['data'],
 	},
 	'userTasks.cancel': {
 		method: 'PATCH',
@@ -816,7 +865,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Cancel a task in the name of a user. The workflow goes on without its answer.',
+			'Cancel a task in the name of a user. Nobody can complete it any more.',
+		tells: ['data'],
 	},
 	'userTasks.reassign': {
 		method: 'PATCH',
@@ -824,6 +874,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Give a task to other people or groups.',
+		tells: ['data'],
 	},
 	'sourceControl.testConnection': {
 		method: 'GET',
@@ -846,7 +897,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace the source control settings. Read them first and give all of them: a setting you leave out can go back to its default.',
+			'Replace all source control settings. Read sourceControl.getSettings first and give every one back: Retool overwrites what is there, and sets what is missing to its default, which can let it delete branches by itself. All six switches are asked for.',
+		tells: ['data'],
 	},
 	'sourceControl.testDeploy': {
 		method: 'POST',
@@ -863,6 +915,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Deploy the latest changes from Git to this Retool instance. Users get the new apps. It runs in the background: sourceControl.getDeployment shows the outcome. When the reply has no ID, take the newest of sourceControl.listDeployments, and do not deploy again.',
+		tells: ['data'],
 	},
 	'sourceControl.listDeployments': {
 		method: 'GET',
@@ -886,6 +939,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a Retool branch, empty or with one app, query, workflow or agent.',
+		tells: ['data'],
 	},
 	'sourceControl.resetBranch': {
 		method: 'POST',
@@ -894,6 +948,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Throw away the changes that are only on a Retool app branch, and load the branch from Git again.',
+		tells: ['data'],
 	},
 	'releases.list': {
 		method: 'GET',
@@ -909,6 +964,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a release of an app or workflow. It pushes a branch to Git, or for a new kind of app a tag. It does not change the version people use.',
+		tells: ['data'],
 	},
 	'manifests.list': {
 		method: 'GET',
@@ -931,7 +987,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Push a branch to Git that creates a release manifest or replaces all of it. It counts after someone merges the branch.',
+			'Push a branch to Git that creates a release manifest or replaces all of it: an app or workflow you do not name is no longer in it. Read manifests.get first. It counts after someone merges the branch.',
+		tells: ['data'],
 	},
 	'manifests.setRelease': {
 		method: 'PUT',
@@ -940,6 +997,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Push a branch to Git that sets the release of one app or workflow in a manifest. It counts after someone merges the branch.',
+		tells: ['data'],
 	},
 	'manifests.removeElement': {
 		method: 'POST',
@@ -948,6 +1006,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Push a branch to Git that takes one app or workflow out of a manifest.',
+		tells: ['data'],
 	},
 	'manifests.delete': {
 		method: 'POST',
@@ -955,6 +1014,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Push a branch to Git that deletes a release manifest.',
+		tells: ['data'],
 	},
 	'themes.list': {
 		method: 'GET',
@@ -975,7 +1035,8 @@ export const routes = {
 		path: '/app_themes/{id}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete an app theme. Apps that use it lose their look.',
+		description:
+			'Delete an app theme. Retool does not say what apps that use it look like afterwards.',
 		empty: true,
 	},
 	'usage.listOrganizations': {
@@ -1018,7 +1079,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Read the views and saves of one app in a period, by user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'Read the views and saves of one app in a period, by user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 		lists: 'csv',
 	},
 	'usage.listUsers': {
@@ -1045,7 +1106,7 @@ export const routes = {
 		query: ['org_ids', 'start_date', 'end_date', 'limit', 'next_token'],
 		riskLevel: 'read',
 		description:
-			'List the AI tokens used per day with your own provider keys, by model and user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part. Without limit it returns 50.',
+			'List the AI tokens used per day with your own provider keys, by model and user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part, with the same limit. Without limit it returns 50.',
 		lists: 'csv',
 	},
 	'usage.listAiCredits': {
@@ -1054,7 +1115,7 @@ export const routes = {
 		query: ['org_ids', 'start_date', 'end_date', 'limit', 'next_token'],
 		riskLevel: 'read',
 		description:
-			'List the Retool AI credits used per day, by model and user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part. Without limit it returns 50.',
+			'List the Retool AI credits used per day, by model and user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part, with the same limit. Without limit it returns 50.',
 		lists: 'csv',
 	},
 	'organization.getSettings': {
@@ -1072,6 +1133,7 @@ export const routes = {
 		description:
 			'Change settings for everyone in the organization, such as whether two-factor sign-in is required. Fields you leave out stay.',
 		patch: true,
+		tells: ['data'],
 	},
 	'organization.logoutEveryone': {
 		method: 'POST',
@@ -1096,7 +1158,7 @@ export const routes = {
 		query: ['limit', 'next_token'],
 		riskLevel: 'read',
 		description:
-			'List data security policies with status and groups. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List data security policies with status and groups. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 	},
 	'dataSecurity.getPolicy': {
 		method: 'GET',
@@ -1111,6 +1173,6 @@ export const routes = {
 		query: ['limit', 'next_token'],
 		riskLevel: 'read',
 		description:
-			'List the users a policy applies to. Pass next_token of the reply for the next part. Without limit it returns all of them.',
+			'List the users a policy applies to. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.',
 	},
 } as const satisfies Record<string, Route>;

@@ -94,23 +94,21 @@ export function retool<const T extends RetoolPluginOptions>(
 			ctx: KeyBuilderContext<RetoolPluginOptions, typeof retoolAuthConfig>,
 			source,
 		) => {
-			// Options are for a single-tenant setup. A stored value always wins.
+			// Options are for a single-tenant setup. A saved account always wins.
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
 			const saved = {
 				key: await stored(() => ctx.keys?.get_api_key?.()),
-				address: await stored(() => ctx.keys?.get_base_url?.()),
+				baseUrl: await stored(() => ctx.keys?.get_base_url?.()),
 			};
-			// The token goes to the address, so the two are never taken from different places.
-			const { key, address } =
-				fallback && !saved.key && !saved.address
-					? { key: options.key, address: options.baseUrl }
-					: saved;
+			// Saved values and options are never mixed: options count only when nothing is saved.
+			const inline = fallback && Object.values(saved).every((value) => !value);
+			const { key, baseUrl } = inline ? options : saved;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('retool', 'api_key');
-			if (!address) throw new AuthMissingError('retool', 'base_url');
-			return JSON.stringify({ key, base_url: server(address) });
+			if (!baseUrl) throw new AuthMissingError('retool', 'base_url');
+			return JSON.stringify({ key, base_url: server(baseUrl) });
 		},
 	};
 }

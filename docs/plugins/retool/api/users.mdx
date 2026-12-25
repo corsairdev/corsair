@@ -13,17 +13,17 @@ Part of the [Retool API reference](/plugins/retool/api), which lists every opera
 
 `users.create`
 
-Create a user, who can sign in at once and takes a seat.
+Create a user, who can sign in at once and takes a seat, which can cost money. Without seat_type it is the default seat type that the organization has set for people who join by themselves.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.retool.api.users.create({
 	body: {
-		email: 'sam@example.org',
+		email: 'sam@example.invalid',
 		first_name: 'Sam',
-		last_name: 'Lee',
-		active: true,
+		last_name: 'Example',
+		active: false,
 	},
 });
 ```
@@ -91,12 +91,12 @@ await corsair.retool.api.users.create({
 
 `users.deleteAttribute`
 
-Remove one attribute from a user.
+Remove the value of one attribute from a user. When the attribute has a default value, the user gets that one again.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.retool.api.users.deleteAttribute({ userId: 'user_7dece57cfdad4aebad07f04e22374f94', attributeName: 'department' });
+await corsair.retool.api.users.deleteAttribute({ userId: 'example-user-id', attributeName: 'example_attribute' });
 ```
 
 **Input**
@@ -139,7 +139,7 @@ Disable a user, who can no longer sign in. The user is not deleted: users.setAcc
 **Risk:** `destructive`
 
 ```ts
-await corsair.retool.api.users.disable({ userId: 'user_7dece57cfdad4aebad07f04e22374f94' });
+await corsair.retool.api.users.disable({ userId: 'example-user-id' });
 ```
 
 **Input**
@@ -172,7 +172,7 @@ await corsair.retool.api.users.get({ userId: 'user_7dece57cfdad4aebad07f04e22374
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `userId` | `number \| string` | Yes | The unique identifier for the user. |
-| `includeGroups` | `boolean \| null` | No | Whether to include a list of groups for which this user is a member. |
+| `includeGroups` | `boolean` | No | Whether to include a list of groups for which this user is a member. |
 
 
 
@@ -219,7 +219,7 @@ await corsair.retool.api.users.get({ userId: 'user_7dece57cfdad4aebad07f04e22374
 
 `users.list`
 
-List the users of the organization with email, seat, last activity and whether they are active. Pass next_token of the reply for the next part. Without limit it returns all of them.
+List the users of the organization with email, seat, last activity and whether they are active. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.
 
 **Risk:** `read`
 
@@ -286,7 +286,7 @@ End every Retool session of a user. They can sign in again.
 
 ```ts
 await corsair.retool.api.users.logout({
-	userId: 'user_7dece57cfdad4aebad07f04e22374f94',
+	userId: 'example-user-id',
 	body: { sso_logout: false },
 });
 ```
@@ -344,7 +344,7 @@ Turn off every two-factor method of a user. Until they set one up again, only th
 **Risk:** `destructive`
 
 ```ts
-await corsair.retool.api.users.resetTwoFactor({ userId: 'user_7dece57cfdad4aebad07f04e22374f94' });
+await corsair.retool.api.users.resetTwoFactor({ userId: 'example-user-id' });
 ```
 
 **Input**
@@ -370,7 +370,7 @@ Turn a user on or off, or change the seat. A user who is off can no longer sign 
 
 ```ts
 await corsair.retool.api.users.setAccess({
-	userId: 'user_7dece57cfdad4aebad07f04e22374f94',
+	userId: 'example-user-id',
 	body: { active: false },
 });
 ```
@@ -440,7 +440,7 @@ Set one attribute of a user. Apps can use attributes to decide what someone sees
 
 ```ts
 await corsair.retool.api.users.setAttribute({
-	userId: 'user_7dece57cfdad4aebad07f04e22374f94',
+	userId: 'example-user-id',
 	body: { name: 'department', value: 'Sales' },
 });
 ```
@@ -498,7 +498,7 @@ Change the name or the metadata of a user.
 
 ```ts
 await corsair.retool.api.users.update({
-	userId: 'user_7dece57cfdad4aebad07f04e22374f94',
+	userId: 'example-user-id',
 	body: { first_name: 'Updated', last_name: 'TestUser' },
 });
 ```

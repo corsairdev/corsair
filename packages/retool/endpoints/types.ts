@@ -32,6 +32,8 @@ const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 const text = z.string().min(1);
 // Groups have numbers as IDs, and some calls want them as text.
 const asText = identifier.transform(String);
+const count = z.number().int().min(1);
+const numberId = z.union([count, z.string().regex(/^[1-9]\d{0,15}$/)]);
 const level = z.enum(['none', 'use', 'edit', 'own']);
 const some = (v: object) => Object.values(v).some((x) => x !== undefined);
 const need = 'Give at least one field';
@@ -42,7 +44,9 @@ const metadata = z
 	);
 const seat = z
 	.enum(['builder', 'internalUser', 'externalUser'])
-	.describe('Needs named seats on the plan. A builder seat can cost more.');
+	.describe(
+		'Needs named seats on the plan. A builder seat can cost more. Left out, a new user gets the default seat of the organization and an invited one gets internalUser.',
+	);
 const access = {
 	universal_app_access: level
 		.optional()
@@ -62,6 +66,27 @@ const access = {
 	account_details_access: z.boolean().optional(),
 	landing_page_app_id: z.string().nullable().optional(),
 };
+const off = z.boolean().default(false);
+// Retool names no default for the levels, so a new group says them all. Switches are off.
+const newAccess = {
+	...access,
+	universal_app_access: level.describe('Access to every app, now and later.'),
+	universal_resource_access: level.describe(
+		'Access to every resource, now and later.',
+	),
+	universal_workflow_access: level.describe(
+		'Access to every workflow, now and later.',
+	),
+	universal_query_library_access: z
+		.enum(['none', 'use', 'edit'])
+		.describe('Access to the shared queries.'),
+	user_list_access: off,
+	audit_log_access: off,
+	unpublished_release_access: off,
+	usage_analytics_access: off,
+	theme_access: off,
+	account_details_access: off,
+};
 const members = z
 	.array(
 		z.strictObject({
@@ -73,7 +98,7 @@ const members = z
 	)
 	.min(1);
 const subject = z.union([
-	z.strictObject({ type: z.literal('group'), id: z.number().int() }),
+	z.strictObject({ type: z.literal('group'), id: count }),
 	z.strictObject({ type: z.literal('user'), id: text }),
 ]);
 const object = z.union([
@@ -105,6 +130,9 @@ const roleSubject = {
 		.optional(),
 	object_id: asText.optional(),
 };
+type Grants = { object_type?: string; allGrants?: true };
+const oneOrAll = (v: Grants) =>
+	(v.object_type === undefined) === (v.allGrants === true);
 const both = (v: { object_type?: string; object_id?: string }) =>
 	(v.object_type === undefined) === (v.object_id === undefined);
 const pair = {
@@ -136,33 +164,43 @@ const variable = z.strictObject({
 		.optional()
 		.describe('For environments that have no value of their own.'),
 });
-const release = z.union([z.literal('latest'), text]);
-const releases = z.array(z.strictObject({ uuid: text, release })).optional();
+const release = z.union([
+	z.literal('latest'),
+	z.string().regex(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/),
+]);
+const releases = z
+	.array(z.strictObject({ uuid: text, release }))
+	.min(1)
+	.optional();
 
 export const retoolEndpointInputSchemas = {
-	'users.list': z.strictObject({
-		email: z.string().optional().describe('Filter users by email address.'),
-		first_name: z.string().optional().describe('Filter users by first name.'),
-		last_name: z.string().optional().describe('Filter users by last name.'),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'users.list': z
+		.strictObject({
+			email: z.string().optional().describe('Filter users by email address.'),
+			first_name: z.string().optional().describe('Filter users by first name.'),
+			last_name: z.string().optional().describe('Filter users by last name.'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'users.get': z.strictObject({
 		userId: segment.describe('The unique identifier for the user.'),
 		includeGroups: z
 			.boolean()
-			.nullable()
 			.optional()
 			.describe(
 				'Whether to include a list of groups for which this user is a member.',
@@ -218,32 +256,36 @@ export const retoolEndpointInputSchemas = {
 			'The name of the user attribute to delete.',
 		),
 	}),
-	'groups.list': z.strictObject({
-		name_contains: z
-			.string()
-			.optional()
-			.describe(
-				'Filter groups whose name contains this value (case-insensitive).',
-			),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'groups.list': z
+		.strictObject({
+			name_contains: z
+				.string()
+				.optional()
+				.describe(
+					'Filter groups whose name contains this value (case-insensitive).',
+				),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'groups.get': z.strictObject({
-		groupId: segment.describe("The group's ID number."),
+		groupId: numberId,
 		excludeDisabledUsers: z
 			.boolean()
-			.nullable()
 			.optional()
 			.describe(
 				'Whether to exclude disabled users from the members list in the response.',
@@ -253,55 +295,58 @@ export const retoolEndpointInputSchemas = {
 		body: z.strictObject({
 			name: text,
 			members: members.optional(),
-			...access,
+			...newAccess,
 		}),
 	}),
 	'groups.update': z.strictObject({
-		groupId: segment.describe("The group's ID number."),
+		groupId: numberId,
 		body: z
 			.strictObject({ name: text.optional(), ...access })
 			.refine(some, need),
 	}),
-	'groups.delete': z.strictObject({
-		groupId: segment.describe("The group's ID number."),
-	}),
+	'groups.delete': z.strictObject({ groupId: numberId }),
 	'groups.addMembers': z.strictObject({
-		groupId: segment.describe("The group's ID number."),
+		groupId: numberId,
 		body: z.strictObject({ members }),
 	}),
 	'groups.removeMember': z.strictObject({
-		groupId: segment.describe("The group's ID number."),
+		groupId: numberId,
 		userId: segment.describe('The unique identifier for the user.'),
 	}),
 	'groups.addInvites': z.strictObject({
-		groupId: segment.describe("The group's ID number."),
-		body: z.strictObject({ userInviteIds: z.array(z.number().int()).min(1) }),
+		groupId: numberId,
+		body: z.strictObject({ userInviteIds: z.array(count).min(1) }),
 	}),
 	'groups.removeInvite': z.strictObject({
-		groupId: segment.describe("The group's ID number."),
-		userInviteId: segment.describe("The user invite's ID number."),
+		groupId: numberId,
+		userInviteId: numberId,
 	}),
-	'folders.list': z.strictObject({
-		name_contains: z
-			.string()
-			.optional()
-			.describe(
-				'Filter folders whose name contains this value (case-insensitive).',
-			),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'folders.list': z
+		.strictObject({
+			name_contains: z
+				.string()
+				.optional()
+				.describe(
+					'Filter folders whose name contains this value (case-insensitive).',
+				),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'folders.get': z.strictObject({
 		folderId: segment.describe('The id of the folder'),
 	}),
@@ -327,50 +372,56 @@ export const retoolEndpointInputSchemas = {
 		folderId: segment.describe('The id of the folder'),
 		recursive: z
 			.boolean()
-			.nullable()
 			.describe(
-				"Should the folder's contents also be deleted? (Only supported for app folders.)",
+				'true also deletes everything inside. Retool supports that for app folders only.',
 			),
 	}),
-	'apps.list': z.strictObject({
-		using_resource: z
-			.string()
-			.optional()
-			.describe(
-				"Filter only for apps that use this resource, specified by the resource's UUID. Available on Retool versions 3.176.0+.",
-			),
-		name_contains: z
-			.string()
-			.optional()
-			.describe(
-				'Filter apps whose name contains this value (case-insensitive).',
-			),
-		exclude_trashed: z
-			.boolean()
-			.optional()
-			.describe(
-				'When true, omits apps in the Trash, including apps inside trashed folders and personal trash folders. Defaults to false. Available on Retool versions 4.63.0+.',
-			),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'apps.list': z
+		.strictObject({
+			using_resource: z
+				.string()
+				.optional()
+				.describe(
+					"Filter only for apps that use this resource, specified by the resource's UUID. Available on Retool versions 3.176.0+.",
+				),
+			name_contains: z
+				.string()
+				.optional()
+				.describe(
+					'Filter apps whose name contains this value (case-insensitive).',
+				),
+			exclude_trashed: z
+				.boolean()
+				.optional()
+				.describe(
+					'When true, omits apps in the Trash, including apps inside trashed folders and personal trash folders. Defaults to false. Available on Retool versions 4.63.0+.',
+				),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'apps.get': z.strictObject({ appId: segment.describe('The app ID.') }),
 	'apps.clone': z.strictObject({
 		body: z.strictObject({
 			app_id: text,
 			new_app_name: text,
-			folder_id: text.optional(),
+			folder_id: text.describe(
+				'From folders.list. Retool does not say where a copy without a folder goes.',
+			),
 		}),
 	}),
 	'apps.trash': z.strictObject({ appId: segment.describe('The app ID.') }),
@@ -437,55 +488,54 @@ export const retoolEndpointInputSchemas = {
 			.describe('Whether to update existing users with the deleted attribute.'),
 	}),
 	'userInvites.list': z.strictObject({}),
-	'userInvites.get': z.strictObject({
-		userInviteId: segment.describe("The user invite's ID"),
-	}),
+	'userInvites.get': z.strictObject({ userInviteId: numberId }),
 	'userInvites.create': z.strictObject({
 		body: z.strictObject({
 			email: email,
 			defaultGroupIds: z
-				.array(z.number().int())
+				.array(count)
 				.optional()
 				.describe('Groups the person joins.'),
 			seatType: seat.optional(),
 			metadata: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'userInvites.delete': z.strictObject({
-		userInviteId: segment.describe("The user invite's ID"),
-	}),
+	'userInvites.delete': z.strictObject({ userInviteId: numberId }),
 	'userInvites.setAttribute': z.strictObject({
-		userInviteId: segment.describe("The user invite's ID"),
+		userInviteId: numberId,
 		body: z.strictObject({ name: text, value: z.string().nullable() }),
 	}),
 	'userInvites.deleteAttribute': z.strictObject({
-		userInviteId: segment.describe("The user invite's ID"),
+		userInviteId: numberId,
 		attributeName: segment,
 	}),
-	'accessRequests.list': z.strictObject({
-		status: z
-			.enum(['PENDING', 'APPROVED', 'DENIED'])
-			.optional()
-			.describe('The status of the access request'),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
-	'accessRequests.get': z.strictObject({
-		accessRequestId: segment.describe("The access request's ID number"),
-	}),
+	'accessRequests.list': z
+		.strictObject({
+			status: z
+				.enum(['PENDING', 'APPROVED', 'DENIED'])
+				.optional()
+				.describe('The status of the access request'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
+	'accessRequests.get': z.strictObject({ accessRequestId: numberId }),
 	'accessRequests.decide': z.strictObject({
-		accessRequestId: segment.describe('The ID of the access request'),
+		accessRequestId: numberId,
 		body: z.strictObject({ status: z.enum(['APPROVED', 'DENIED']) }),
 	}),
 	'accessTokens.list': z.strictObject({}),
@@ -494,7 +544,7 @@ export const retoolEndpointInputSchemas = {
 		objectId: segment.describe(
 			'Object ID. Apps can be accessed by numeric id or UUID. Folders can be accessed by numeric id. Resources use the API resource id/name.',
 		),
-		objectType: segment,
+		objectType: z.enum(['app', 'folder', 'resource', 'workflow', 'agent']),
 	}),
 	'permissions.listObjects': z.strictObject({
 		body: z.strictObject({
@@ -541,38 +591,45 @@ export const retoolEndpointInputSchemas = {
 	'roles.delete': z.strictObject({
 		roleId: segment.describe('The id of the role'),
 	}),
-	'roles.listGrants': z.strictObject({
-		role_id: identifier.optional().describe('Only return grants of this role.'),
-		user_id: identifier
-			.optional()
-			.describe(
-				'Only return grants given directly to this user. Set `include_group_grants` to also return the grants of their groups. Grants identify a user by their numeric ID in `subject_id`, not this ID. An unknown user returns 404.',
-			),
-		include_group_grants: z
-			.boolean()
-			.optional()
-			.describe(
-				"With `user_id`, also return grants given to the user's groups. Archived groups are skipped.",
-			),
-		group_id: identifier
-			.optional()
-			.describe(
-				'Only return grants given to this group. An unknown group returns no grants.',
-			),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'roles.listGrants': z
+		.strictObject({
+			role_id: identifier
+				.optional()
+				.describe('Only return grants of this role.'),
+			user_id: identifier
+				.optional()
+				.describe(
+					'Only return grants given directly to this user. Set `include_group_grants` to also return the grants of their groups. Grants identify a user by their numeric ID in `subject_id`, not this ID. An unknown user returns 404.',
+				),
+			include_group_grants: z
+				.boolean()
+				.optional()
+				.describe(
+					"With `user_id`, also return grants given to the user's groups. Archived groups are skipped.",
+				),
+			group_id: identifier
+				.optional()
+				.describe(
+					'Only return grants given to this group. An unknown group returns no grants.',
+				),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'roles.grant': z.strictObject({
 		body: z.strictObject(roleSubject).refine(both, pair),
 	}),
@@ -580,127 +637,147 @@ export const retoolEndpointInputSchemas = {
 		roleGrantId: segment.describe('The id of the role grant'),
 	}),
 	'roles.revokeFromSubject': z.strictObject({
-		body: z.strictObject(roleSubject).refine(both, pair),
+		body: z
+			.strictObject({
+				...roleSubject,
+				allGrants: z
+					.literal(true)
+					.optional()
+					.describe(
+						'true removes every grant of the role for this subject, in place of an object.',
+					),
+			})
+			.refine(both, pair)
+			.refine(oneOrAll, {
+				path: ['allGrants'],
+				message: 'Give an object, or allGrants true',
+			})
+			.transform(({ allGrants: _, ...sent }) => sent),
 	}),
-	'resources.list': z.strictObject({
-		resource_type: z
-			.enum([
-				'airflow',
-				'alloydb',
-				'anthropic',
-				'asana',
-				'athena',
-				'awsBedrock',
-				'azureAI',
-				'azureBlob',
-				'basecamp',
-				'bigid',
-				'bigquery',
-				'cassandra',
-				'circleci',
-				'clickhouse',
-				'closeio',
-				'cockroachdb',
-				'cosmosdb',
-				'couchdb',
-				'customAIProvider',
-				'databricks',
-				'databricksLakebase',
-				'datadog',
-				'datastore',
-				'dbServer',
-				'denodo',
-				'dynamodb',
-				'elasticsearch',
-				'firebase',
-				'front',
-				'gcs',
-				'github',
-				'googleAnalytics',
-				'googleCalendar',
-				'googleDocs',
-				'googleGemini',
-				'googleMaps',
-				'googleSearchConsole',
-				'googleSlides',
-				'googleVertexAI',
-				'googleapi',
-				'googlesheets',
-				'graphql',
-				'grpc',
-				'hubspot',
-				'jdbc',
-				'jira',
-				'kafka',
-				'lambda',
-				'launchdarkly',
-				'mcp',
-				'microsoftTeams',
-				'mongodb',
-				'motherduck',
-				'mssql',
-				'mysql',
-				'notion',
-				'onesignal',
-				'openAI',
-				'openAIProvider',
-				'openapi',
-				'oracledb',
-				'postgresql',
-				'presto',
-				'redis',
-				'redshift',
-				'restapi',
-				'rethinkdb',
-				'retoolAI',
-				'retoolDb',
-				'retoolEmail',
-				'retoolFast',
-				'retoolSdk',
-				'retoolStorage',
-				's3',
-				'salesforce',
-				'saphana',
-				'sendgrid',
-				'serviceNow',
-				'shell',
-				'slack',
-				'slackopenapi',
-				'smtp',
-				'snowflake',
-				'snowflakepostgres',
-				'sns',
-				'sqs',
-				'stripe',
-				'tavily',
-				'twilio',
-				'vertica',
-				'gmail',
-				'googleDrive',
-				'microsoftGraph',
-			])
-			.optional()
-			.describe('The type of resource.'),
-		name_contains: z
-			.string()
-			.optional()
-			.describe(
-				'Filter resources whose name contains this value (case-insensitive). The name is the technical identifier used in TypeScript bindings, not the display name.',
-			),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'resources.list': z
+		.strictObject({
+			resource_type: z
+				.enum([
+					'airflow',
+					'alloydb',
+					'anthropic',
+					'asana',
+					'athena',
+					'awsBedrock',
+					'azureAI',
+					'azureBlob',
+					'basecamp',
+					'bigid',
+					'bigquery',
+					'cassandra',
+					'circleci',
+					'clickhouse',
+					'closeio',
+					'cockroachdb',
+					'cosmosdb',
+					'couchdb',
+					'customAIProvider',
+					'databricks',
+					'databricksLakebase',
+					'datadog',
+					'datastore',
+					'dbServer',
+					'denodo',
+					'dynamodb',
+					'elasticsearch',
+					'firebase',
+					'front',
+					'gcs',
+					'github',
+					'googleAnalytics',
+					'googleCalendar',
+					'googleDocs',
+					'googleGemini',
+					'googleMaps',
+					'googleSearchConsole',
+					'googleSlides',
+					'googleVertexAI',
+					'googleapi',
+					'googlesheets',
+					'graphql',
+					'grpc',
+					'hubspot',
+					'jdbc',
+					'jira',
+					'kafka',
+					'lambda',
+					'launchdarkly',
+					'mcp',
+					'microsoftTeams',
+					'mongodb',
+					'motherduck',
+					'mssql',
+					'mysql',
+					'notion',
+					'onesignal',
+					'openAI',
+					'openAIProvider',
+					'openapi',
+					'oracledb',
+					'postgresql',
+					'presto',
+					'redis',
+					'redshift',
+					'restapi',
+					'rethinkdb',
+					'retoolAI',
+					'retoolDb',
+					'retoolEmail',
+					'retoolFast',
+					'retoolSdk',
+					'retoolStorage',
+					's3',
+					'salesforce',
+					'saphana',
+					'sendgrid',
+					'serviceNow',
+					'shell',
+					'slack',
+					'slackopenapi',
+					'smtp',
+					'snowflake',
+					'snowflakepostgres',
+					'sns',
+					'sqs',
+					'stripe',
+					'tavily',
+					'twilio',
+					'vertica',
+					'gmail',
+					'googleDrive',
+					'microsoftGraph',
+				])
+				.optional()
+				.describe('The type of resource.'),
+			name_contains: z
+				.string()
+				.optional()
+				.describe(
+					'Filter resources whose name contains this value (case-insensitive). The name is the technical identifier used in TypeScript bindings, not the display name.',
+				),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'resources.get': z.strictObject({
 		resourceId: segment.describe('The uuid or name for the resource.'),
 	}),
@@ -726,123 +803,128 @@ export const retoolEndpointInputSchemas = {
 				'Whether to delete the underlying retool database when deleting the resource.',
 			),
 	}),
-	'resourceConfigurations.list': z.strictObject({
-		resource_type: z
-			.enum([
-				'airflow',
-				'alloydb',
-				'anthropic',
-				'asana',
-				'athena',
-				'awsBedrock',
-				'azureAI',
-				'azureBlob',
-				'basecamp',
-				'bigid',
-				'bigquery',
-				'cassandra',
-				'circleci',
-				'clickhouse',
-				'closeio',
-				'cockroachdb',
-				'cosmosdb',
-				'couchdb',
-				'customAIProvider',
-				'databricks',
-				'databricksLakebase',
-				'datadog',
-				'datastore',
-				'dbServer',
-				'denodo',
-				'dynamodb',
-				'elasticsearch',
-				'firebase',
-				'front',
-				'gcs',
-				'github',
-				'googleAnalytics',
-				'googleCalendar',
-				'googleDocs',
-				'googleGemini',
-				'googleMaps',
-				'googleSearchConsole',
-				'googleSlides',
-				'googleVertexAI',
-				'googleapi',
-				'googlesheets',
-				'graphql',
-				'grpc',
-				'hubspot',
-				'jdbc',
-				'jira',
-				'kafka',
-				'lambda',
-				'launchdarkly',
-				'mcp',
-				'microsoftTeams',
-				'mongodb',
-				'motherduck',
-				'mssql',
-				'mysql',
-				'notion',
-				'onesignal',
-				'openAI',
-				'openAIProvider',
-				'openapi',
-				'oracledb',
-				'postgresql',
-				'presto',
-				'redis',
-				'redshift',
-				'restapi',
-				'rethinkdb',
-				'retoolAI',
-				'retoolDb',
-				'retoolEmail',
-				'retoolFast',
-				'retoolSdk',
-				'retoolStorage',
-				's3',
-				'salesforce',
-				'saphana',
-				'sendgrid',
-				'serviceNow',
-				'shell',
-				'slack',
-				'slackopenapi',
-				'smtp',
-				'snowflake',
-				'snowflakepostgres',
-				'sns',
-				'sqs',
-				'stripe',
-				'tavily',
-				'twilio',
-				'vertica',
-				'gmail',
-				'googleDrive',
-				'microsoftGraph',
-			])
-			.optional()
-			.describe('The type of resource.'),
-		resource_id: identifier
-			.optional()
-			.describe('The uuid or name for the resource.'),
-		environment_id: identifier.optional(),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'resourceConfigurations.list': z
+		.strictObject({
+			resource_type: z
+				.enum([
+					'airflow',
+					'alloydb',
+					'anthropic',
+					'asana',
+					'athena',
+					'awsBedrock',
+					'azureAI',
+					'azureBlob',
+					'basecamp',
+					'bigid',
+					'bigquery',
+					'cassandra',
+					'circleci',
+					'clickhouse',
+					'closeio',
+					'cockroachdb',
+					'cosmosdb',
+					'couchdb',
+					'customAIProvider',
+					'databricks',
+					'databricksLakebase',
+					'datadog',
+					'datastore',
+					'dbServer',
+					'denodo',
+					'dynamodb',
+					'elasticsearch',
+					'firebase',
+					'front',
+					'gcs',
+					'github',
+					'googleAnalytics',
+					'googleCalendar',
+					'googleDocs',
+					'googleGemini',
+					'googleMaps',
+					'googleSearchConsole',
+					'googleSlides',
+					'googleVertexAI',
+					'googleapi',
+					'googlesheets',
+					'graphql',
+					'grpc',
+					'hubspot',
+					'jdbc',
+					'jira',
+					'kafka',
+					'lambda',
+					'launchdarkly',
+					'mcp',
+					'microsoftTeams',
+					'mongodb',
+					'motherduck',
+					'mssql',
+					'mysql',
+					'notion',
+					'onesignal',
+					'openAI',
+					'openAIProvider',
+					'openapi',
+					'oracledb',
+					'postgresql',
+					'presto',
+					'redis',
+					'redshift',
+					'restapi',
+					'rethinkdb',
+					'retoolAI',
+					'retoolDb',
+					'retoolEmail',
+					'retoolFast',
+					'retoolSdk',
+					'retoolStorage',
+					's3',
+					'salesforce',
+					'saphana',
+					'sendgrid',
+					'serviceNow',
+					'shell',
+					'slack',
+					'slackopenapi',
+					'smtp',
+					'snowflake',
+					'snowflakepostgres',
+					'sns',
+					'sqs',
+					'stripe',
+					'tavily',
+					'twilio',
+					'vertica',
+					'gmail',
+					'googleDrive',
+					'microsoftGraph',
+				])
+				.optional()
+				.describe('The type of resource.'),
+			resource_id: identifier
+				.optional()
+				.describe('The uuid or name for the resource.'),
+			environment_id: identifier.optional(),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'resourceConfigurations.get': z.strictObject({
 		configurationId: segment.describe('The resource configuration id.'),
 	}),
@@ -856,22 +938,27 @@ export const retoolEndpointInputSchemas = {
 	'resourceConfigurations.delete': z.strictObject({
 		configurationId: segment.describe('The resource configuration id.'),
 	}),
-	'resourceConfigurations.listImpactedUsers': z.strictObject({
-		configurationId: segment.describe('The resource configuration id.'),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'resourceConfigurations.listImpactedUsers': z
+		.strictObject({
+			configurationId: segment.describe('The resource configuration id.'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'environments.list': z.strictObject({}),
 	'environments.get': z.strictObject({ environmentId: segment }),
 	'environments.create': z.strictObject({
@@ -910,32 +997,37 @@ export const retoolEndpointInputSchemas = {
 	'variables.delete': z.strictObject({
 		id: segment.describe('The ID of the configuration variable'),
 	}),
-	'workflows.list': z.strictObject({
-		name_contains: z
-			.string()
-			.optional()
-			.describe(
-				'Filter workflows whose name contains this value (case-insensitive).',
-			),
-		folder_id: identifier
-			.optional()
-			.describe(
-				'Only return workflows directly in this folder. A folder that is not a workflow folder returns no workflows.',
-			),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'workflows.list': z
+		.strictObject({
+			name_contains: z
+				.string()
+				.optional()
+				.describe(
+					'Filter workflows whose name contains this value (case-insensitive).',
+				),
+			folder_id: identifier
+				.optional()
+				.describe(
+					'Only return workflows directly in this folder. A folder that is not a workflow folder returns no workflows.',
+				),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'workflows.get': z.strictObject({
 		workflowId: segment.describe('The Workflow ID.'),
 	}),
@@ -946,10 +1038,11 @@ export const retoolEndpointInputSchemas = {
 				code_executor_memory_limit_mbs: z
 					.number()
 					.int()
-					.min(1)
+					.min(256)
+					.max(32768)
 					.nullable()
 					.optional(),
-				run_as_group_id: z.number().int().nullable().optional(),
+				run_as_group_id: count.nullable().optional(),
 			})
 			.refine(some, need),
 	}),
@@ -979,46 +1072,51 @@ export const retoolEndpointInputSchemas = {
 	'workflows.getRun': z.strictObject({
 		id: segment.describe('The ID of the workflow run.'),
 	}),
-	'userTasks.list': z.strictObject({
-		assigned_to_users: z
-			.string()
-			.optional()
-			.describe(
-				'Filter tasks by assignment. Provide one or more user ids. If not provided, returns all accessible tasks.',
-			),
-		statuses: z
-			.array(z.enum(['submitted', 'pending', 'cancelled', 'expired']))
-			.min(1)
-			.optional()
-			.describe('A comma-separated list of statuses.'),
-		workflow_ids: z
-			.array(identifier)
-			.min(1)
-			.optional()
-			.describe('A comma-separated list of workflow IDs.'),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.optional()
-			.describe('The maximum number of tasks to include in the response.'),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-		starting_after: z
-			.string()
-			.optional()
-			.describe(
-				'The ID of the task following which the response will include subsequent tasks.',
-			),
-		ending_before: z
-			.string()
-			.optional()
-			.describe(
-				'The ID of the task before which the response will include preceding tasks.',
-			),
-	}),
+	'userTasks.list': z
+		.strictObject({
+			assigned_to_users: z
+				.string()
+				.optional()
+				.describe(
+					'Filter tasks by assignment. Provide one or more user ids. If not provided, returns all accessible tasks.',
+				),
+			statuses: z
+				.array(z.enum(['submitted', 'pending', 'cancelled', 'expired']))
+				.min(1)
+				.optional()
+				.describe('A comma-separated list of statuses.'),
+			workflow_ids: z
+				.array(identifier)
+				.min(1)
+				.optional()
+				.describe('A comma-separated list of workflow IDs.'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.optional()
+				.describe('The maximum number of tasks to include in the response.'),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+			starting_after: z
+				.string()
+				.optional()
+				.describe(
+					'The ID of the task following which the response will include subsequent tasks.',
+				),
+			ending_before: z
+				.string()
+				.optional()
+				.describe(
+					'The ID of the task before which the response will include preceding tasks.',
+				),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'userTasks.submit': z.strictObject({
 		taskId: segment.describe('The ID of the user task.'),
 		body: z.strictObject({
@@ -1050,22 +1148,54 @@ export const retoolEndpointInputSchemas = {
 	'sourceControl.getSettings': z.strictObject({}),
 	'sourceControl.replaceSettings': z.strictObject({
 		body: z.strictObject({
-			settings: z.strictObject({
-				auto_branch_naming_enabled: z
-					.boolean()
-					.optional()
-					.describe('true when left out.'),
-				custom_pull_request_template_enabled: z.boolean().optional(),
-				version_control_locked: z
-					.boolean()
-					.describe(
-						'true makes this instance read-only: nobody can edit apps.',
-					),
-				force_uuid_mapping: z.boolean().optional(),
-				auto_cleanup_branches_enabled: z.boolean().optional(),
-				multi_instance_releases_enabled: z.boolean().optional(),
-				custom_pull_request_template: z.string().optional(),
-			}),
+			settings: z
+				.strictObject({
+					auto_branch_naming_enabled: z
+						.boolean()
+						.describe(
+							'Retool suggests a name for each new branch. Its default is true.',
+						),
+					custom_pull_request_template_enabled: z
+						.boolean()
+						.describe(
+							'Pull requests use custom_pull_request_template. Its default is false.',
+						),
+					version_control_locked: z
+						.boolean()
+						.describe(
+							'true makes this instance read-only: nobody can edit apps. Its default is false.',
+						),
+					force_uuid_mapping: z
+						.boolean()
+						.describe(
+							'Keeps a mapping of UUIDs for protected elements in the repository. Its default is false.',
+						),
+					auto_cleanup_branches_enabled: z
+						.boolean()
+						.describe(
+							'true lets Retool delete branches by itself: after a merge, when the remote branch is gone and nothing is uncommitted. Its default is true.',
+						),
+					multi_instance_releases_enabled: z
+						.boolean()
+						.describe(
+							'Turns on releases for several instances. Its default is false.',
+						),
+					custom_pull_request_template: z
+						.string()
+						.optional()
+						.describe(
+							'Needed when its switch is on. Left out, the saved text can be lost.',
+						),
+				})
+				.refine(
+					(v) =>
+						!v.custom_pull_request_template_enabled ||
+						Boolean(v.custom_pull_request_template),
+					{
+						path: ['custom_pull_request_template'],
+						message: 'Needed when its switch is on',
+					},
+				),
 		}),
 	}),
 	'sourceControl.testDeploy': z.strictObject({
@@ -1165,8 +1295,8 @@ export const retoolEndpointInputSchemas = {
 		body: z.strictObject({ commit_message: z.string().optional() }),
 	}),
 	'themes.list': z.strictObject({}),
-	'themes.get': z.strictObject({ id: segment }),
-	'themes.delete': z.strictObject({ id: segment }),
+	'themes.get': z.strictObject({ id: numberId }),
+	'themes.delete': z.strictObject({ id: numberId }),
 	'usage.listOrganizations': z.strictObject({}),
 	'usage.getSummary': z.strictObject({
 		org_ids: z
@@ -1194,35 +1324,40 @@ export const retoolEndpointInputSchemas = {
 				'The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used.',
 			),
 	}),
-	'usage.getApp': z.strictObject({
-		org_ids: z
-			.array(identifier)
-			.min(1)
-			.optional()
-			.describe('Only these organizations.'),
-		start_date: day.describe('The start date of the date range'),
-		end_date: day
-			.optional()
-			.describe(
-				'The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used.',
-			),
-		app_name: z
-			.string()
-			.describe('The name of the app to retrieve usage data for'),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'usage.getApp': z
+		.strictObject({
+			org_ids: z
+				.array(identifier)
+				.min(1)
+				.optional()
+				.describe('Only these organizations.'),
+			start_date: day.describe('The start date of the date range'),
+			end_date: day
+				.optional()
+				.describe(
+					'The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used.',
+				),
+			app_name: z
+				.string()
+				.describe('The name of the app to retrieve usage data for'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'usage.listUsers': z.strictObject({
 		org_ids: z
 			.array(identifier)
@@ -1252,58 +1387,68 @@ export const retoolEndpointInputSchemas = {
 			.string()
 			.describe('The email of the user to retrieve usage data for'),
 	}),
-	'usage.listAiTokens': z.strictObject({
-		org_ids: z
-			.array(identifier)
-			.min(1)
-			.optional()
-			.describe('Only these organizations.'),
-		start_date: day.describe('The start date of the date range'),
-		end_date: day
-			.optional()
-			.describe(
-				'The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used.',
-			),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. Defaults to 50. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
-	'usage.listAiCredits': z.strictObject({
-		org_ids: z
-			.array(identifier)
-			.min(1)
-			.optional()
-			.describe('Only these organizations.'),
-		start_date: day.describe('The start date of the date range'),
-		end_date: day
-			.optional()
-			.describe(
-				'The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used.',
-			),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. Defaults to 50. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'usage.listAiTokens': z
+		.strictObject({
+			org_ids: z
+				.array(identifier)
+				.min(1)
+				.optional()
+				.describe('Only these organizations.'),
+			start_date: day.describe('The start date of the date range'),
+			end_date: day
+				.optional()
+				.describe(
+					'The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used.',
+				),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. Defaults to 50. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
+	'usage.listAiCredits': z
+		.strictObject({
+			org_ids: z
+				.array(identifier)
+				.min(1)
+				.optional()
+				.describe('Only these organizations.'),
+			start_date: day.describe('The start date of the date range'),
+			end_date: day
+				.optional()
+				.describe(
+					'The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used.',
+				),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. Defaults to 50. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'organization.getSettings': z.strictObject({}),
 	'organization.updateSettings': z.strictObject({
 		body: z
@@ -1324,52 +1469,64 @@ export const retoolEndpointInputSchemas = {
 				workflow_run_retention_period_mins: z
 					.number()
 					.int()
-					.min(1)
+					.min(1440)
 					.optional()
-					.describe('In minutes. Older run history is deleted.'),
+					.describe(
+						'In minutes, a day (1440) at least here. Run history that is older is deleted, so a smaller number deletes history.',
+					),
 			})
 			.refine(some, need),
 	}),
 	'organization.logoutEveryone': z.strictObject({}),
 	'organization.getIpAllowlist': z.strictObject({}),
-	'dataSecurity.listPolicies': z.strictObject({
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
-			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+	'dataSecurity.listPolicies': z
+		.strictObject({
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 	'dataSecurity.getPolicy': z.strictObject({
 		policyId: segment.describe(
 			'The unique identifier for the data security policy.',
 		),
 	}),
-	'dataSecurity.listPolicyUsers': z.strictObject({
-		policyId: segment.describe(
-			'The unique identifier for the data security policy.',
-		),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe(
-				'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+	'dataSecurity.listPolicyUsers': z
+		.strictObject({
+			policyId: segment.describe(
+				'The unique identifier for the data security policy.',
 			),
-		next_token: z
-			.string()
-			.optional()
-			.describe('From the reply before, with the same other fields.'),
-	}),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe(
+					'Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100.',
+				),
+			next_token: z
+				.string()
+				.optional()
+				.describe('From the reply before, with the same other fields.'),
+		})
+		.refine((v) => v.next_token === undefined || v.limit !== undefined, {
+			path: ['limit'],
+			message: 'Needed with next_token',
+		}),
 };
 export const retoolEndpointOutputSchemas = {
 	'users.list': z.looseObject({
@@ -2474,7 +2631,7 @@ export const retoolEndpointOutputSchemas = {
 		next_token: z.string().nullish(),
 		has_more: z.boolean().nullish(),
 	}),
-	'roles.grant': z.null(),
+	'roles.grant': z.looseObject({ id: reference.nullish() }).nullable(),
 	'roles.revokeGrant': z.null(),
 	'roles.revokeFromSubject': z.null(),
 	'resources.list': z.looseObject({

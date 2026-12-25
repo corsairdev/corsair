@@ -84,6 +84,32 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
+// saved"}. A change is done when the documented reply comes back, or nothing where
+// nothing is documented.
+function saysDone(value: Unchecked, route: Route): boolean {
+	if (Array.isArray(value))
+		return (
+			!route.empty &&
+			(value.length > 0 || Boolean(route.mayBeEmpty)) &&
+			value.every((row) => saysDone(row, route))
+		);
+	if (value === null || typeof value !== 'object')
+		return !route.empty || value === null || value === true;
+	if (route.emptied) return Array.isArray(Reflect.get(value, route.emptied));
+	const names = Object.entries(value)
+		.filter(
+			([, item]) =>
+				item !== null &&
+				item !== false &&
+				item !== '' &&
+				!(Array.isArray(item) && !item.length),
+		)
+		.map(([name]) => name);
+	if (route.empty || !Object.keys(value).length)
+		return !names.length && Boolean(route.empty || route.mayBeEmpty);
+	return !route.tells || names.some((name) => route.tells?.includes(name));
+}
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -106,12 +132,23 @@ const pick = (value: Unchecked, names: string[]) =>
 function bare(value: Unchecked) {
 	try {
 		const url = new URL(String(value));
+		if (!url.host) return '***';
 		const plain =
-			!url.username && !url.password && !url.search && url.pathname === '/';
-		return plain ? url.origin : url.origin + '/***';
+			!url.username &&
+			!url.password &&
+			!url.search &&
+			/^\/?$/.test(url.pathname);
+		return url.protocol + '//' + url.host + (plain ? '' : '/***');
 	} catch {
 		return '***';
 	}
+}
+/** A host can be a whole address with a login in it. */
+function database(options: Unchecked) {
+	const kept = pick(options, ['host', 'port', 'name', 'schema', 'warehouse']);
+	return typeof kept?.host === 'string' && /[@/?]/.test(kept.host)
+		? { ...kept, host: bare(kept.host) }
+		: kept;
 }
 // Any other setting can be a credential, or hold one, such as a header.
 function harmless(options: Unchecked) {
@@ -122,11 +159,7 @@ function harmless(options: Unchecked) {
 		...(server_url ? { server_url: bare(server_url) } : {}),
 		...(region ? { region } : {}),
 		...(options.database_options
-			? {
-					database_options: pick(options.database_options, [
-						...['host', 'port', 'name', 'schema', 'warehouse'],
-					]),
-				}
+			? { database_options: database(options.database_options) }
 			: {}),
 		...(options.authentication_options
 			? {
@@ -137,6 +170,13 @@ function harmless(options: Unchecked) {
 			: {}),
 	};
 }
+/** What a read shows in place of the rest of an address can't be saved back. */
+const masked = (value: Unchecked): boolean =>
+	typeof value === 'string'
+		? value === '***' || value.endsWith('/***')
+		: typeof value === 'object' &&
+			value !== null &&
+			Object.values(value).some(masked);
 function withoutLink(record: Unchecked): Unchecked {
 	if (!isRecord(record)) return record;
 	const { invite_link: _, ...rest } = record;
@@ -249,6 +289,10 @@ export async function send(
 						}
 					: content,
 			);
+		if (isRecord(content) && masked(content.options))
+			throw new Error(
+				'*** stands for a part that is not shown. Give the whole address, and every other setting.',
+			);
 		if (typeof body === 'string' && body.includes(MASK))
 			throw new Error(
 				MASK +
@@ -328,14 +372,11 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) {
-		// Blank, {}, a record or true mean done. false, 0 or a sentence do not.
-		if (value !== null && value !== true && typeof value !== 'object')
-			throw new Error(
-				'Retool answered ' + id + ' in a way it does not document.' + warning,
-			);
-		return null;
-	}
+	if (route.riskLevel !== 'read' && !saysDone(value, route))
+		throw new Error(
+			'Retool answered ' + id + ' in a way it does not document.' + warning,
+		);
+	if (route.empty) return null;
 
 	if (route.invites) return each(value, withoutLink);
 	if (route.options)

@@ -19,9 +19,9 @@ Add invited people to a group, which they join when they accept.
 
 ```ts
 await corsair.retool.api.groups.addInvites({
-	groupId: 251,
+	groupId: 999999999,
 	body: {
-		userInviteIds: [17],
+		userInviteIds: [999999999],
 	},
 });
 ```
@@ -30,7 +30,7 @@ await corsair.retool.api.groups.addInvites({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `number \| string` | Yes | The group's ID number. |
+| `groupId` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -116,9 +116,9 @@ Add users to a group. For users who are already in it, only is_group_admin chang
 
 ```ts
 await corsair.retool.api.groups.addMembers({
-	groupId: 251,
+	groupId: 999999999,
 	body: {
-		members: [{ id: 'user_7dece57cfdad4aebad07f04e22374f94', is_group_admin: false }],
+		members: [{ id: 'example-id', is_group_admin: false }],
 	},
 });
 ```
@@ -127,7 +127,7 @@ await corsair.retool.api.groups.addMembers({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `number \| string` | Yes | The group's ID number. |
+| `groupId` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -210,13 +210,19 @@ await corsair.retool.api.groups.addMembers({
 
 `groups.create`
 
-Create a permission group. Its members get the access you set for every app, resource or workflow.
+Create a permission group. Its members get the access you set for every app, resource, workflow and shared query, present and future. All four levels are asked for, because Retool names no default. Every switch you leave out is sent as false.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.retool.api.groups.create({
-	body: { name: 'Support team', universal_app_access: 'none', universal_resource_access: 'none' },
+	body: {
+		name: 'Support team',
+		universal_app_access: 'none',
+		universal_resource_access: 'none',
+		universal_workflow_access: 'none',
+		universal_query_library_access: 'none',
+	},
 });
 ```
 
@@ -236,16 +242,16 @@ await corsair.retool.api.groups.create({
     id: string,
     is_group_admin: boolean
   }[],
-  universal_app_access?: none | use | edit | own,
-  universal_resource_access?: none | use | edit | own,
-  universal_workflow_access?: none | use | edit | own,
-  universal_query_library_access?: none | use | edit,
-  user_list_access?: boolean,
-  audit_log_access?: boolean,
-  unpublished_release_access?: boolean,
-  usage_analytics_access?: boolean,
-  theme_access?: boolean,
-  account_details_access?: boolean,
+  universal_app_access: none | use | edit | own,
+  universal_resource_access: none | use | edit | own,
+  universal_workflow_access: none | use | edit | own,
+  universal_query_library_access: none | use | edit,
+  user_list_access: boolean,
+  audit_log_access: boolean,
+  unpublished_release_access: boolean,
+  usage_analytics_access: boolean,
+  theme_access: boolean,
+  account_details_access: boolean,
   landing_page_app_id?: string | null
 }
 ```
@@ -318,19 +324,19 @@ await corsair.retool.api.groups.create({
 
 `groups.delete`
 
-Delete a permission group. Its members lose the access that came from it.
+Delete a permission group. Its members lose the access that came from it. They can also see more: a data security policy that limits them through this group no longer does. And workflows that run as the group lose the user they run as, so their runs can fail. Read dataSecurity.listPolicies and workflows.list first and say what is affected.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.retool.api.groups.delete({ groupId: 251 });
+await corsair.retool.api.groups.delete({ groupId: 999999999 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `number \| string` | Yes | The group's ID number. |
+| `groupId` | `number \| string` | Yes | — |
 
 
 
@@ -355,8 +361,8 @@ await corsair.retool.api.groups.get({ groupId: 251 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `number \| string` | Yes | The group's ID number. |
-| `excludeDisabledUsers` | `boolean \| null` | No | Whether to exclude disabled users from the members list in the response. |
+| `groupId` | `number \| string` | Yes | — |
+| `excludeDisabledUsers` | `boolean` | No | Whether to exclude disabled users from the members list in the response. |
 
 
 
@@ -424,7 +430,7 @@ await corsair.retool.api.groups.get({ groupId: 251 });
 
 `groups.list`
 
-List the permission groups with their members and what they can reach. Pass next_token of the reply for the next part. Without limit it returns all of them.
+List the permission groups with their members and what they can reach. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.
 
 **Risk:** `read`
 
@@ -514,15 +520,15 @@ Take an invited person out of a group. The invite stays.
 **Risk:** `destructive`
 
 ```ts
-await corsair.retool.api.groups.removeInvite({ groupId: 251, userInviteId: 17 });
+await corsair.retool.api.groups.removeInvite({ groupId: 999999999, userInviteId: 999999999 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `number \| string` | Yes | The group's ID number. |
-| `userInviteId` | `number \| string` | Yes | The user invite's ID number. |
+| `groupId` | `number \| string` | Yes | — |
+| `userInviteId` | `number \| string` | Yes | — |
 
 
 
@@ -535,19 +541,19 @@ await corsair.retool.api.groups.removeInvite({ groupId: 251, userInviteId: 17 })
 
 `groups.removeMember`
 
-Remove a user from a group. They lose the access that came from it.
+Remove a user from a group. They lose the access that came from it. A data security policy that limits them through this group no longer does, so they can also see more: read dataSecurity.listPolicies first.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.retool.api.groups.removeMember({ groupId: 251, userId: 'user_7dece57cfdad4aebad07f04e22374f94' });
+await corsair.retool.api.groups.removeMember({ groupId: 999999999, userId: 'example-user-id' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `number \| string` | Yes | The group's ID number. |
+| `groupId` | `number \| string` | Yes | — |
 | `userId` | `number \| string` | Yes | The unique identifier for the user. |
 
 
@@ -622,7 +628,7 @@ Change the name of a group or what all its members can reach. Fields you leave o
 
 ```ts
 await corsair.retool.api.groups.update({
-	groupId: 251,
+	groupId: 999999999,
 	body: { universal_app_access: 'none' },
 });
 ```
@@ -631,7 +637,7 @@ await corsair.retool.api.groups.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `number \| string` | Yes | The group's ID number. |
+| `groupId` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

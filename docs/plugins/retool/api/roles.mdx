@@ -73,12 +73,12 @@ await corsair.retool.api.roles.create({
 
 `roles.delete`
 
-Delete a role.
+Delete a role with all its grants, at once: everyone who has it loses that access. This cannot be undone. Default roles cannot be deleted. roles.listGrants shows who has it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.retool.api.roles.delete({ roleId: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+await corsair.retool.api.roles.delete({ roleId: 'example-role-id' });
 ```
 
 **Input**
@@ -105,11 +105,11 @@ Give a role to a group, user or invited person. Without object_type and object_i
 ```ts
 await corsair.retool.api.roles.grant({
 	body: {
-		role_id: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+		role_id: 'example-role-id',
 		subject_type: 'group',
-		subject_id: '251',
+		subject_id: 'example-subject-id',
 		object_type: 'app',
-		object_id: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+		object_id: 'example-object-id',
 	},
 });
 ```
@@ -137,7 +137,12 @@ await corsair.retool.api.roles.grant({
 
 
 
-**Output:** `null`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
 
 
 ---
@@ -193,7 +198,7 @@ await corsair.retool.api.roles.list({});
 
 `roles.listGrants`
 
-List who has which role, and on what. A grant without object_type counts for the whole organization. Pass next_token of the reply for the next part. Without limit it returns all of them.
+List who has which role, and on what. A grant without object_type counts for the whole organization. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.
 
 **Risk:** `read`
 
@@ -251,13 +256,19 @@ await corsair.retool.api.roles.listGrants({ limit: 50 });
 
 `roles.revokeFromSubject`
 
-Take a role away from a group, user or invited person. Give the object to end the grant on that object.
+Take a role away from a group, user or invited person. To end one grant, use roles.revokeGrant. Without an object, Retool removes every grant of this role for the subject, on all objects, so that needs allGrants true. With an object, its guide says that only the grant on that object ends, while its reference says that grants on objects are deleted as well: read roles.listGrants before and after.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.retool.api.roles.revokeFromSubject({
-	body: { role_id: '23ba02f3-12c2-456e-826f-13b616daa5ce', subject_type: 'user', subject_id: 'user_7dece57cfdad4aebad07f04e22374f94' },
+	body: {
+		role_id: 'example-role-id',
+		subject_type: 'user',
+		subject_id: 'example-subject-id',
+		object_type: 'app',
+		object_id: 'example-object-id',
+	},
 });
 ```
 
@@ -276,7 +287,8 @@ await corsair.retool.api.roles.revokeFromSubject({
   subject_type: group | user | userInvite,
   subject_id: number | string,
   object_type?: app | resource | workflow | agent | folder | appFolder | workflowFolder | agentFolder | resourceFolder | universalFolder | package | screen,
-  object_id?: number | string
+  object_id?: number | string,
+  allGrants?: true
 }
 ```
 </Accordion>
@@ -298,7 +310,7 @@ Take one role grant away, by its ID from roles.listGrants.
 **Risk:** `destructive`
 
 ```ts
-await corsair.retool.api.roles.revokeGrant({ roleGrantId: '23ba02f3-12c2-456e-826f-13b616daa5ce' });
+await corsair.retool.api.roles.revokeGrant({ roleGrantId: 'example-role-grant-id' });
 ```
 
 **Input**
@@ -318,13 +330,13 @@ await corsair.retool.api.roles.revokeGrant({ roleGrantId: '23ba02f3-12c2-456e-82
 
 `roles.update`
 
-Change a role. Everyone who has it gets or loses that access at once. A list of scopes replaces the old list.
+Change a role. Everyone who has it gets or loses that access at once. A list of scopes replaces the old list. Default roles cannot be changed.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.retool.api.roles.update({
-	roleId: '23ba02f3-12c2-456e-826f-13b616daa5ce',
+	roleId: 'example-role-id',
 	body: {
 		object_scopes: ['apps:edit'],
 	},
