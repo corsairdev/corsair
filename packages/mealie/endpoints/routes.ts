@@ -563,7 +563,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Finds recipes that can be cooked with the foods and tools given, and says what is missing. Without orderBy the ones that miss least come first.',
+			'Finds recipes that can be cooked with the foods and tools given, and says what is missing. The ones that miss least come first.',
 	},
 	'recipes.get': {
 		method: 'GET',

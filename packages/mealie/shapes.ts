@@ -54,6 +54,12 @@ const take = (value: unknown, names: string): Loose =>
 			.filter(([, found]) => found !== undefined && found !== null),
 	);
 
+/** Only a record is cut down. Anything else goes on, and the output schema refuses it. */
+const part = (value: unknown, cut: (item: Loose) => Loose) =>
+	value && typeof value === 'object' && !Array.isArray(value)
+		? cut(value as Loose)
+		: value;
+
 function tidy(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(tidy);
 	if (!value || typeof value !== 'object') return value;
@@ -67,7 +73,7 @@ function tidy(value: unknown): unknown {
 				return [
 					name,
 					Array.isArray(item)
-						? item.map((one) => take(one, names))
+						? item.map((one) => part(one, (found) => take(found, names)))
 						: take(item, names),
 				];
 			}),
@@ -100,11 +106,13 @@ export function shape(id: string, reply: unknown): unknown {
 					per_page,
 					total,
 					total_pages,
-					items: items.map((item) => named(item, names)),
+					items: items.map((item) =>
+						part(item, (found) => named(found, names)),
+					),
 				}
-			: named(reply, names);
+			: part(reply, (found) => named(found, names));
 	}
 	if (/^household\.(get|update)Preferences$/.test(id))
-		return take(reply, PREFERENCES);
+		return part(reply, (found) => take(found, PREFERENCES));
 	return tidy(reply);
 }

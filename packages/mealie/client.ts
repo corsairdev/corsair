@@ -4,6 +4,7 @@ import { routes } from './endpoints/routes';
 import { record, shape } from './shapes';
 import type { Problem, Route, Target } from './transport';
 import { run } from './transport';
+import { inTurn } from './turns';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
 export function server(raw: string) {
@@ -179,7 +180,16 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		if (found[name] !== want) stop('the current values could not be read');
 		return found;
 	};
-	return shape(id, await perform(id, args, { call, before, read, stop }));
+	const reply = await inTurn(
+		target.base,
+		id,
+		routes[id],
+		args,
+		() => perform(id, args, { call, before, read, stop }),
+		// A list is sent back with all its items, so a change of an item has to wait too.
+		/^shopping(Lists|Items)\./.test(id) ? 'shopping' : undefined,
+	);
+	return shape(id, reply);
 }
 
 type Tools = {

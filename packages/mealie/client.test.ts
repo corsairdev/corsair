@@ -1,6 +1,9 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
-import { mealieEndpointInputSchemas as inputs } from './index';
+import {
+	mealieEndpointInputSchemas as inputs,
+	mealieEndpointOutputSchemas as outputs,
+} from './index';
 
 const ORIGIN = 'https://mealie.example.org';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
@@ -920,6 +923,10 @@ const refused: [Id, object][] = [
 	['foods.merge', { fromFood: A, toFood: A }],
 	['foods.update', { foodId: A }],
 	['mealPlans.create', { date: '2027-01-08', entryType: 'dinner' }],
+	[
+		'mealPlans.create',
+		{ date: '2027-01-08', entryType: 'dinner', text: 'Eat out' },
+	],
 	['shoppingItems.create', { shoppingListId: A, items: [{ quantity: 1 }] }],
 	['shoppingItems.delete', { ids: [] }],
 	['household.updatePreferences', {}],
@@ -929,4 +936,64 @@ test('the list of refused inputs is filled', () =>
 	expect(refused.length).toBeGreaterThan(10));
 test.each(refused)('%s refuses %j', (id, args) => {
 	expect(inputs[id].safeParse(args).success).toBe(false);
+});
+
+test('a new item waits until the list has its new name', async () => {
+	replies = [
+		json({ id: A, name: 'Old', listItems: [] }),
+		json({ id: A }),
+		json({ createdItems: [] }),
+	];
+	const rename = run('shoppingLists.rename', {
+		shoppingListId: A,
+		name: 'New',
+	});
+	await Promise.all([
+		rename,
+		run('shoppingItems.create', {
+			shoppingListId: A,
+			items: [{ note: 'Salt' }],
+		}),
+	]);
+	expect(calls.map(({ method }) => method)).toEqual(['GET', 'PUT', 'POST']);
+});
+
+test('an answer that is no record is not made into an empty one', async () => {
+	for (const id of [
+		'server.getInfo',
+		'household.getPreferences',
+		'users.getMe',
+	] as const)
+		for (const reply of [42, []]) {
+			replies = [json(reply)];
+			const shown = await run(id, {});
+			expect([id, shown]).toEqual([id, reply]);
+			expect(outputs[id].safeParse(shown).success).toBe(false);
+		}
+});
+
+test('checks a long filter at once', () => {
+	const start = Date.now();
+	for (const queryFilter of [
+		`a${' '.repeat(100_000)}!`,
+		`${'a '.repeat(999)}!`,
+		`${'NOT '.repeat(499)}!`,
+		`a${' '.repeat(1990)}!`,
+	])
+		expect(inputs['recipes.list'].safeParse({ queryFilter }).success).toBe(
+			false,
+		);
+	expect(Date.now() - start).toBeLessThan(1000);
+	for (const queryFilter of [
+		'tags.name = "Quick"',
+		'rating >= 4 AND (tags.name IN ["a"])',
+		'(name LIKE "%a%")',
+		'tags.name NOT IN ["a"]',
+		'lastMade IS NULL',
+		'tags.name CONTAINS ALL ["a"]',
+		'name="a"',
+	])
+		expect(
+			inputs['recipes.list'].safeParse({ queryFilter }).error,
+		).toBeUndefined();
 });

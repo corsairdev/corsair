@@ -30,8 +30,9 @@ const recipe = z
 /** The server takes a filter it cannot read as no filter at all, so one without a comparison is refused here. */
 const filter = z
 	.string()
+	.max(2000)
 	.regex(
-		/^[\w.()\s]+\s*(=|<>|<=|>=|<|>|\b(NOT\s+)?(IN|LIKE)\b|\bCONTAINS\s+ALL\b|\bIS\b)\s*\S/i,
+		/^[\w.()\s]*[\w.)]\s*(=|<>|<=|>=|<|>|\b(NOT\s+)?(IN|LIKE)\b|\bCONTAINS\s+ALL\b|\bIS\b)\s*\S/i,
 		'Give a filter such as tags.name = "Quick"',
 	);
 
@@ -581,8 +582,8 @@ export const mealieEndpointInputSchemas = {
 			text: z.string().optional().describe('Text of an entry without a recipe'),
 		})
 		.refine(
-			(v) => v.recipeId !== undefined || Boolean(v.title || v.text),
-			'Give recipeId, or a title or text',
+			(v) => v.recipeId !== undefined || Boolean(v.title),
+			'Give recipeId or a title',
 		),
 	'mealPlans.listToday': z.strictObject({}),
 	'mealPlans.createRandom': z.strictObject({
