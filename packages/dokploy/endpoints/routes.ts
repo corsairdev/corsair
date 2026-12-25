@@ -24,7 +24,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Restarts the application with its saved settings, without a new build. It can be away for a moment.',
+			'Restarts the application with its saved settings, without a new build. It can be away for a moment, and one that is stopped starts. What the container kept outside of the mounts set in Dokploy is lost.',
 	},
 	'applications.delete': {
 		method: 'POST',
@@ -41,7 +41,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Stops the application. People get an error until it is started. Dokploy says yes also when Docker could not stop it: containers.listByService shows it.',
+			'Stops the application. People get an error until it is started. What the container kept outside of the mounts set in Dokploy is lost. Dokploy says yes also when Docker could not stop it: containers.listByService shows it.',
 	},
 	'applications.start': {
 		method: 'POST',
@@ -58,7 +58,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Queues a rebuild from the source that was fetched last, and replaces the running version. The answer comes before it is done.',
+			'Queues a rebuild from the source that was fetched last, and replaces the running version. What the old container kept outside of the mounts set in Dokploy is lost. The answer comes before it is done.',
 	},
 	'applications.setVariables': {
 		method: 'POST',
@@ -123,7 +123,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Queues a deploy: fetches the source again, builds it and replaces the running version. The answer comes before the deploy is done.',
+			'Queues a deploy: fetches the source again, builds it and replaces the running version. What the old container kept outside of the mounts set in Dokploy is lost. The answer comes before the deploy is done.',
 	},
 	'applications.cancelQueued': {
 		method: 'POST',
@@ -210,7 +210,8 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a backup schedule. The files in the storage stay.',
+		description:
+			'Deletes a backup schedule. The files in the storage stay. The backup of Dokploy itself is refused.',
 	},
 	'backups.run': {
 		method: 'POST',
@@ -338,7 +339,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Queues a deploy: fetches the source again, builds it and replaces the running containers. The answer comes before the deploy is done.',
+			'Queues a deploy: fetches the source again, builds it and replaces the containers that changed. What they kept outside of their volumes is lost. The answer comes before the deploy is done.',
 	},
 	'compose.redeploy': {
 		method: 'POST',
@@ -346,7 +347,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Queues a deploy from the source that was fetched last. The answer comes before it is done.',
+			'Queues a deploy from the source that was fetched last, and replaces the containers that changed. What they kept outside of their volumes is lost. The answer comes before it is done.',
 	},
 	'compose.stop': {
 		method: 'POST',
@@ -354,7 +355,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Stops its containers. The data stays. A stack is taken off the swarm until the next deploy.',
+			'Stops its containers. The data in volumes stays. A stack is taken off the swarm until the next deploy.',
 	},
 	'compose.start': {
 		method: 'POST',
@@ -477,7 +478,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a storage from Dokploy together with every backup schedule that uses it. The files in it stay.',
+			'Deletes a storage from Dokploy together with every backup schedule that uses it, also the one of Dokploy itself. The files in it stay.',
 	},
 	'containers.list': {
 		method: 'GET',
@@ -493,7 +494,8 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Restarts a container. It is away for a moment.',
+		description:
+			'Restarts a container. It is away for a moment. Containers of Dokploy itself are refused.',
 	},
 	'containers.start': {
 		method: 'POST',
@@ -510,7 +512,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Stops a container. One that belongs to an application is started again by the swarm, use applications.stop for that.',
+			'Stops a container. Containers of Dokploy itself are refused. One that belongs to an application is started again by the swarm, use applications.stop for that.',
 	},
 	'containers.remove': {
 		method: 'POST',
@@ -520,7 +522,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a container by force, also a running one. What it kept outside of volumes is lost.',
+			'Deletes a container by force, also a running one. What it kept outside of volumes is lost. Containers of Dokploy itself are refused.',
 	},
 	'containers.get': {
 		method: 'GET',
@@ -773,7 +775,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Opens the database to the internet on a port of the server, or closes it. The database restarts at once.',
+			'Opens the database to the internet on a port of the server, or closes it. The database restarts at once, and one that is stopped starts.',
 	},
 	'databases.deploy': {
 		method: 'POST',
@@ -1179,7 +1181,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a schedule with the logs of its runs. It no longer runs.',
+			'Deletes a schedule with the logs of its runs. It no longer runs. Schedules of the server itself are refused.',
 	},
 	'schedules.list': {
 		method: 'GET',
@@ -1201,7 +1203,8 @@ export const routes = {
 		path: '/api/schedule.runManually',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Runs a scheduled command now, and answers when it is done.',
+		description:
+			'Runs a scheduled command now, and answers when it is done. Schedules of the server itself are refused.',
 	},
 	'rollbacks.run': {
 		method: 'POST',
@@ -1210,7 +1213,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Puts the application back to the version of an earlier deployment, at once. Variables and settings go back with it for that run.',
+			'Puts the application back to the version of an earlier deployment, at once. What the container kept outside of the mounts set in Dokploy is lost. Variables and settings go back with it for that run.',
 	},
 	'volumeBackups.list': {
 		method: 'GET',

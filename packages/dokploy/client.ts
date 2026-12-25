@@ -272,6 +272,9 @@ const EVENTS = [
 	'serverThreshold',
 ];
 
+/** The containers Dokploy itself consists of. */
+const OWN = /^\/?dokploy(-(postgres|redis|traefik|monitoring))?(\.|$)/;
+
 /** The databases operations are one route per kind of database. */
 function database(
 	route: Route,
@@ -354,6 +357,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				`Dokploy ${id}: the backup ${status === 'error' ? 'failed' : 'did not say that it is done'}. deployments.listByType and deployments.readLogs show why.`,
 			);
 		return { status, deploymentId };
+	};
+	/** Dokploy would share its own address with an application. */
+	const elsewhere = (host: unknown) => {
+		if (String(host).toLowerCase() === new URL(target.base).hostname)
+			throw new Error(
+				'This is the host name of Dokploy itself, so nothing was changed.',
+			);
 	};
 	switch (id) {
 		case 'projects.setVariables':
@@ -446,16 +456,52 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				]),
 				...args,
 			});
+		// These would cut the connection off, or stop Dokploy for everyone.
+		case 'containers.restart':
+		case 'containers.start':
+		case 'containers.stop':
+		case 'containers.remove': {
+			const { Name, Config } = Object(
+				await call('containers.get', args),
+			) as Loose;
+			const { Image } = Object(Config);
+			if (typeof Name !== 'string' || typeof Image !== 'string')
+				throw new Error(
+					'There is no such container on this server, so nothing was changed.',
+				);
+			if (OWN.test(Name) || /^dokploy\/dokploy([:@]|$)/.test(Image))
+				throw new Error(
+					'This container belongs to Dokploy itself, so nothing was changed. Do it on the server.',
+				);
+			break;
+		}
+		case 'domains.create':
+			elsewhere(args.host);
+			break;
 		case 'domains.update': {
 			const { host } = await current('domains.get', 'domainId');
+			if (args.host !== undefined) elsewhere(args.host);
 			return finish({ host, ...args });
 		}
-		case 'schedules.update': {
+		case 'backups.delete':
+			if (
+				!KINDS.includes(
+					String((await current('backups.get', 'backupId')).databaseType),
+				)
+			)
+				throw new Error(
+					'This is the backup of Dokploy itself, so it was not deleted. Delete it in Dokploy.',
+				);
+			break;
+		case 'schedules.update':
+		case 'schedules.run':
+		case 'schedules.delete': {
 			const now = await current('schedules.get', 'scheduleId');
 			if (now.scheduleType !== 'application' && now.scheduleType !== 'compose')
 				throw new Error(
-					'This schedule runs on the server itself, not in a container, so nothing was changed. Change it in Dokploy.',
+					'This schedule runs on the server itself, not in a container, so nothing was done. Use Dokploy for it.',
 				);
+			if (id !== 'schedules.update') break;
 			return finish({
 				...pick(now, ['name', 'cronExpression', 'command']),
 				...args,

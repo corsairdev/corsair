@@ -82,7 +82,14 @@ function answer(c: Followed) {
 async function sent(init: RequestInit | undefined) {
 	const body = init?.body;
 	if (body === undefined || body === null) return null;
-	if (typeof body === 'string') return JSON.parse(body);
+	if (typeof body === 'string') {
+		try {
+			return JSON.parse(body);
+		} catch {
+			// Some bodies are plain text.
+			return body;
+		}
+	}
 	if (body instanceof URLSearchParams) return [...body];
 	if (body instanceof FormData)
 		return Promise.all(
@@ -181,7 +188,10 @@ it('covers every operation', () => {
 
 it('never takes an odd answer to a change for a done one', async () => {
 	const changes = requests.filter(
-		(c) => c.risk !== 'read' && !('looks' in c && c.at < c.looks.length - 1),
+		(c) =>
+			c.risk !== 'read' &&
+			!ANY_VALUE.includes(c.id) &&
+			!('looks' in c && c.at < c.looks.length - 1),
 	);
 	const taken: string[] = [];
 	for (const c of changes)
@@ -314,10 +324,14 @@ it('takes no refusal inside a good status for a result', async () => {
 });
 
 it('warns about an unclear write and hides the cause', async () => {
-	for (const c of wire.filter((v) => v.risk !== 'read')) {
+	const writes = requests.filter((c) => c.risk !== 'read');
+	expect(writes.length).toBeGreaterThan(0);
+	for (const c of writes) {
+		mock.mockReset().mockRejectedValue(new Error('offline'));
+		if ('looks' in c) answer({ ...c, looks: c.looks.slice(0, c.at) });
 		mock.mockRejectedValueOnce(new Error('private address'));
 		const error: Error = await call(c.id, c.args).then(
-			() => new Error('no failure'),
+			() => new Error(`no failure ${c.id}`),
 			(e) => e,
 		);
 		expect(error.message).toContain('Check the outcome before retrying.');
@@ -352,3 +366,5 @@ it('uses options only for the default account and refuses a broken key', async (
 });
 
 const PATHS: Partial<Record<Id, readonly string[]>> = {};
+// These show a value of the customer, which can be anything.
+const ANY_VALUE: readonly string[] = [];

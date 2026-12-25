@@ -547,11 +547,60 @@ test.each([
 		'Dokploy itself',
 	],
 	[
+		'schedules.run',
+		{ scheduleId: 's1' },
+		{ scheduleId: 's1', scheduleType: 'server' },
+		'server itself',
+	],
+	[
+		'schedules.delete',
+		{ scheduleId: 's1' },
+		{ scheduleId: 's1', scheduleType: 'dokploy-server' },
+		'server itself',
+	],
+	[
 		'backups.run',
 		{ backupId: 'b1' },
 		{ backupId: 'b1', databaseType: 'web-server' },
 		'cannot run a backup',
 	],
+	[
+		'backups.delete',
+		{ backupId: 'b1' },
+		{ backupId: 'b1', databaseType: 'web-server' },
+		'Dokploy itself',
+	],
+	[
+		'domains.update',
+		{ domainId: 'd1', host: 'dokploy.example.org' },
+		{ domainId: 'd1', host: 'a.example' },
+		'Dokploy itself',
+	],
+	[
+		'containers.stop',
+		{ containerId: 'c1' },
+		{ Name: '/dokploy-postgres.1.x2y', Config: { Image: 'postgres:16' } },
+		'Dokploy itself',
+	],
+	[
+		'containers.remove',
+		{ containerId: 'c1' },
+		{ Name: '/dokploy.1.x2y', Config: { Image: 'dokploy/dokploy:v0.32.0' } },
+		'Dokploy itself',
+	],
+	[
+		'containers.restart',
+		{ containerId: 'c1' },
+		{ Name: '/dokploy-traefik', Config: { Image: 'traefik:v3' } },
+		'Dokploy itself',
+	],
+	[
+		'containers.start',
+		{ containerId: 'c1' },
+		{ Name: '/main', Config: { Image: 'dokploy/dokploy' } },
+		'Dokploy itself',
+	],
+	['containers.stop', { containerId: 'c1' }, null, 'no such container'],
 ] as const)(
 	'%s leaves the server itself alone',
 	async (id, args, record, words) => {
@@ -559,6 +608,59 @@ test.each([
 		const error = await failure(send(options, id, args));
 		expect(error.message).toContain(words);
 		expect(calls).toHaveLength(1);
+	},
+);
+
+test('the address of Dokploy is not given to an application', async () => {
+	replies = [];
+	const args = {
+		applicationId: 'a1',
+		host: 'Dokploy.example.org',
+		https: true,
+		certificateType: 'none',
+	};
+	expect(
+		(await failure(send(options, 'domains.create', args))).message,
+	).toContain('Dokploy itself');
+	expect(calls).toHaveLength(0);
+});
+
+test.each([
+	...(['restart', 'start', 'stop', 'remove'] as const).map((what) => [
+		`containers.${what}`,
+		{ containerId: 'c1' },
+		{ Name: '/dokploy-shop-x1.1.a', Config: { Image: 'nginx' } },
+		null,
+		'GET docker.getConfig?containerId=c1',
+	]),
+	[
+		'schedules.run',
+		{ scheduleId: 's1' },
+		{ scheduleId: 's1', scheduleType: 'application' },
+		{ status: 'done', deploymentId: 'd1' },
+		'GET schedule.one?scheduleId=s1',
+	],
+	[
+		'schedules.delete',
+		{ scheduleId: 's1' },
+		{ scheduleId: 's1', scheduleType: 'compose' },
+		true,
+		'GET schedule.one?scheduleId=s1',
+	],
+	[
+		'backups.delete',
+		{ backupId: 'b1' },
+		{ backupId: 'b1', databaseType: 'postgres' },
+		{ backupId: 'b1' },
+		'GET backup.one?backupId=b1',
+	],
+] as [Id, Record<string, unknown>, unknown, unknown, string][])(
+	'%s looks first and then does it',
+	async (id, args, record, reply, look) => {
+		replies = [json(record), json(reply)];
+		await send(options, id, args);
+		expect(paths()[0]).toBe(look);
+		expect(calls[1]).toMatchObject({ method: 'POST', body: args });
 	},
 );
 
@@ -599,7 +701,10 @@ test('a backup is done only when its last run says so', async () => {
 });
 
 test('an answer of false is not a success', async () => {
-	replies = [json(false)];
+	replies = [
+		json({ scheduleId: 's1', scheduleType: 'application' }),
+		json(false),
+	];
 	const error = await failure(
 		send(options, 'schedules.delete', { scheduleId: 's1' }),
 	);
