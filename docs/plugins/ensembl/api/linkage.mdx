@@ -1,0 +1,164 @@
+---
+title: "Ensembl API: Linkage"
+sidebarTitle: "Linkage"
+description: "Ensembl API reference for Linkage: 3 `ensembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPair
+
+`linkage.getPair`
+
+Read how strongly two variants are inherited together.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.linkage.getPair({
+	species: 'human',
+	id1: 'rs6792369',
+	id2: 'rs1042779',
+	population: '1000GENOMES:phase_3:KHV',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `id1` | `string` | Yes | First variant, such as rs6792369. |
+| `id2` | `string` | Yes | Second variant. |
+| `population` | `string` | No | Population, such as 1000GENOMES:phase_3:KHV. species.listPopulations has them. |
+| `r2` | `number` | No | Only pairs with at least this r². |
+| `d_prime` | `number` | No | Only pairs with at least this D'. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  r2?: string | null,
+  variation2?: string | null,
+  variation1?: string | null,
+  population_name?: string | null,
+  d_prime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAround
+
+`linkage.listAround`
+
+List variants that are inherited together with one variant in a population.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.linkage.listAround({
+	species: 'human',
+	id: 'rs1042779',
+	population: '1000GENOMES:phase_3:KHV',
+	window_size: 50,
+	r2: 0.85,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `id` | `string` | Yes | ID of the variant, such as rs56116432, COSV or a ClinVar ID. |
+| `population` | `string` | Yes | Population, such as 1000GENOMES:phase_3:KHV. species.listPopulations with LD shows them. |
+| `window_size` | `number` | No | How far to look, in thousands of bases, up to 500. The default is 500. |
+| `r2` | `number` | No | Only pairs with at least this r². |
+| `d_prime` | `number` | No | Only pairs with at least this D'. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  r2?: string | null,
+  variation2?: string | null,
+  variation1?: string | null,
+  population_name?: string | null,
+  d_prime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInRegion
+
+`linkage.listInRegion`
+
+List pairs of variants in a place in the genome that are inherited together.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.linkage.listInRegion({
+	species: 'human',
+	region: '6:25837556-25843455',
+	population: '1000GENOMES:phase_3:KHV',
+	r2: 0.9,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `region` | `string` | Yes | Place in the genome, as chromosome:start-end, such as 6:25837556-25843455. At most 500,000 bases. |
+| `population` | `string` | Yes | Population, such as 1000GENOMES:phase_3:KHV. |
+| `r2` | `number` | No | Only pairs with at least this r². |
+| `d_prime` | `number` | No | Only pairs with at least this D'. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  r2?: string | null,
+  variation2?: string | null,
+  variation1?: string | null,
+  population_name?: string | null,
+  d_prime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

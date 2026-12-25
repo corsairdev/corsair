@@ -1,0 +1,148 @@
+displayName: "Ensembl"
+domain: ensembl.org
+category: publicdata
+description: "Look up genes, transcripts, variants and sequences for humans and thousands of other species, and predict what a variant does."
+credentialFree: true
+readmeAuthLine: "Public access. No credentials are required."
+overviewNote: |
+  [Ensembl](https://www.ensembl.org/) holds the genomes of humans and thousands of other animals, plants, fungi and microbes, with their genes, variants and the relations between them. The plugin covers its [REST API](https://rest.ensembl.org/). No account or key is needed.
+
+  Start with `genes.findBySymbol` to turn a gene name into an Ensembl ID, then use the ID in `sequences.get`, `homology.listByGene` or `genes.listPhenotypes`. The `variants.predict` operations take HGVS names, known IDs or positions, and say what a variant does to each transcript. These are research data and not medical advice. The makers of CADD, REVEL and SpliceAI allow free use of their scores for non-commercial work only.
+
+  Human positions are on GRCh38. Operations with an `assembly` input can also ask GRCh37, and `coordinates.convertAssembly` converts between them. Species go by a name such as `homo_sapiens` or an alias such as `human`.
+
+  Ensembl allows 55,000 requests an hour for each IP address, and answers 429 with a wait time after that. The data is open. EMBL-EBI [expects attribution](https://www.ebi.ac.uk/about/terms-of-use/), and Ensembl says [how to cite it](https://www.ensembl.org/info/about/publications.html).
+examples:
+  read:
+    path: genes.findBySymbol
+    title: "Find the human gene BRCA2"
+    args: {"species": "homo_sapiens", "symbol": "BRCA2"}
+apiExamples:
+  genes.lookup:
+    args: {"id": "ENSG00000157764", "expand": true, "mane": true}
+  genes.lookupMany:
+    args: {"ids": ["ENSG00000157764", "ENSG00000248378"]}
+  genes.findBySymbol:
+    args: {"species": "homo_sapiens", "symbol": "BRCA2"}
+  genes.findManyBySymbol:
+    args: {"species": "homo_sapiens", "symbols": ["BRCA2", "BRAF"]}
+  genes.listReferences:
+    args: {"id": "ENSG00000157764"}
+  genes.findByReference:
+    args: {"species": "homo_sapiens", "symbol": "BRCA2"}
+  genes.searchReferences:
+    args: {"species": "human", "name": "BRCA2"}
+  genes.getLatestVersion:
+    args: {"id": "ENSG00000157764"}
+  genes.getLatestVersions:
+    args: {"ids": ["ENSG00000157764", "ENSG00000248378"]}
+  genes.listPhenotypes:
+    args: {"species": "homo_sapiens", "gene": "BRCA2", "include_pubmed_id": true}
+  sequences.get:
+    args: {"id": "ENSP00000493543", "type": "protein"}
+  sequences.getMany:
+    args: {"ids": ["ENSP00000493543", "ENSP00000369497"], "type": "protein"}
+  sequences.getRegion:
+    args: {"species": "human", "region": "X:1000000-1000100"}
+  sequences.getRegions:
+    args: {"species": "homo_sapiens", "regions": ["X:1000000-1000100", "7:140753320-140753350"]}
+  regions.listFeatures:
+    args: {"species": "human", "region": "7:140719327-140924929", "features": ["gene"]}
+  regions.listFeaturesAt:
+    args: {"id": "ENSG00000157764", "features": ["gene"]}
+  regions.listProteinFeatures:
+    args: {"id": "ENSP00000493543", "type": "Pfam"}
+  regions.listPhenotypes:
+    args: {"species": "homo_sapiens", "region": "9:22125500-22126000"}
+  regions.getAlignment:
+    args: {"species": "homo_sapiens", "region": "2:106040000-106040050", "species_set_group": "mammals"}
+  coordinates.convertAssembly:
+    args: {"species": "human", "from": "GRCh37", "region": "X:1000000-1000100", "to": "GRCh38"}
+  coordinates.fromCdna:
+    args: {"id": "ENST00000288602", "range": "100-300"}
+  coordinates.fromCds:
+    args: {"id": "ENST00000288602", "range": "1-1000"}
+  coordinates.fromProtein:
+    args: {"id": "ENSP00000288602", "range": "100-300"}
+  variants.get:
+    args: {"species": "human", "id": "rs56116432"}
+  variants.getMany:
+    args: {"species": "homo_sapiens", "ids": ["rs56116432", "rs1042779"]}
+  variants.listByPubmedId:
+    args: {"species": "human", "pmid": "26318936"}
+  variants.listByPmcId:
+    args: {"species": "human", "pmcid": "PMC5002951"}
+  variants.convertNames:
+    args: {"species": "human", "ids": ["rs56116432"]}
+  variants.predictByHgvs:
+    args: {"species": "human", "notations": ["ENST00000646891.2:c.1799T>A"], "pick": true}
+  variants.predictById:
+    args: {"species": "human", "ids": ["rs56116432"]}
+  variants.predictByPosition:
+    args: {"species": "homo_sapiens", "variants": ["21 26960070 rs116645811 G A . . ."]}
+  linkage.listAround:
+    args: {"species": "human", "id": "rs1042779", "population": "1000GENOMES:phase_3:KHV", "window_size": 50, "r2": 0.85}
+  linkage.getPair:
+    args: {"species": "human", "id1": "rs6792369", "id2": "rs1042779", "population": "1000GENOMES:phase_3:KHV"}
+  linkage.listInRegion:
+    args: {"species": "human", "region": "6:25837556-25843455", "population": "1000GENOMES:phase_3:KHV", "r2": 0.9}
+  phenotypes.listByTerm:
+    args: {"species": "homo_sapiens", "term": "coffee consumption"}
+  phenotypes.listByAccession:
+    args: {"species": "homo_sapiens", "accession": "EFO:0003900"}
+  homology.listByGene:
+    args: {"species": "human", "id": "ENSG00000157764", "type": "orthologues", "target_species": "mouse", "format": "condensed"}
+  homology.listBySymbol:
+    args: {"species": "human", "symbol": "BRCA2", "type": "orthologues", "target_species": "mouse", "format": "condensed"}
+  geneTrees.get:
+    args: {"id": "ENSGT00390000003602", "prune_taxon": 9443, "sequence": "none"}
+  geneTrees.getByGene:
+    args: {"species": "human", "id": "ENSG00000157764", "prune_taxon": 9604, "sequence": "none"}
+  geneTrees.getBySymbol:
+    args: {"species": "human", "symbol": "BRCA2", "prune_taxon": 9604, "sequence": "none"}
+  regulation.getBindingMatrix:
+    args: {"species": "homo_sapiens", "matrix_id": "ENSPFM0001"}
+  regulation.listHaplotypes:
+    args: {"species": "homo_sapiens", "id": "ENST00000288602"}
+  ontologies.getTerm:
+    args: {"id": "GO:0005667"}
+  ontologies.findTerms:
+    args: {"name": "transcription factor complex"}
+  ontologies.listAncestors:
+    args: {"id": "GO:0005667"}
+  ontologies.listDescendants:
+    args: {"id": "GO:0005667", "closest_term": true}
+  taxonomy.get:
+    args: {"id": 9606}
+  taxonomy.listAncestors:
+    args: {"id": 9606}
+  taxonomy.find:
+    args: {"name": "human"}
+  species.list:
+    args: {"division": "EnsemblPlants"}
+  species.getGenome:
+    args: {"name": "arabidopsis_thaliana"}
+  species.findGenomesByTaxon:
+    args: {"taxon": "Arabidopsis"}
+  species.findGenomeByAssembly:
+    args: {"accession": "GCA_000001735.1"}
+  species.getAssembly:
+    args: {"species": "homo_sapiens"}
+  species.getChromosome:
+    args: {"species": "homo_sapiens", "chromosome": "X", "synonyms": true}
+  species.listBiotypes:
+    args: {"species": "homo_sapiens"}
+  species.listDatabases:
+    args: {"species": "homo_sapiens", "filter": "HGNC%"}
+  species.listVariantSources:
+    args: {"species": "homo_sapiens"}
+  species.listPopulations:
+    args: {"species": "homo_sapiens", "filter": "LD"}
+  reference.listConsequences:
+    args: {"rank": true}
+  reference.listCompareMethods:
+    args: {}
+  reference.listSpeciesSets:
+    args: {"method": "EPO"}
+  reference.getRelease:
+    args: {}

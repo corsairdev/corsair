@@ -1,0 +1,177 @@
+---
+title: "Ensembl API: Homology"
+sidebarTitle: "Homology"
+description: "Ensembl API reference for Homology: 2 `ensembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listByGene
+
+`homology.listByGene`
+
+List related genes in the same or in other species, by the ID of a gene.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.homology.listByGene({
+	species: 'human',
+	id: 'ENSG00000157764',
+	type: 'orthologues',
+	target_species: 'mouse',
+	format: 'condensed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `id` | `string` | Yes | Ensembl ID of the gene, such as ENSG00000157764. |
+| `type` | `orthologues \| paralogues \| projections \| all` | No | orthologues are the same gene in other species, paralogues are copies in the same one. The default is all. |
+| `target_species` | `string` | No | Only this other species, such as mouse. |
+| `target_taxon` | `number` | No | Only species below this NCBI taxon ID. |
+| `format` | `full \| condensed` | No | full adds the aligned sequences. The default here is condensed. |
+| `sequence` | `none \| cdna \| protein` | No | With full, which sequences to include. The default is protein. |
+| `compara` | `string` | No | Database to search: vertebrates, plants, fungi, metazoa, protists or pan_homology. The default is vertebrates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  homologies?: {
+    method_link_type?: string | null,
+    taxonomy_level?: string | null,
+    type?: string | null,
+    species?: string | null,
+    protein_id?: string | null,
+    id?: number | string | null,
+    target?: {
+      perc_pos?: number | string | null,
+      align_seq?: string | null,
+      cigar_line?: string | null,
+      species?: string | null,
+      protein_id?: string | null,
+      taxon_id?: number | string | null,
+      id?: number | string | null,
+      perc_id?: number | string | null
+    } | null,
+    source?: {
+      perc_id?: number | string | null,
+      taxon_id?: number | string | null,
+      id?: number | string | null,
+      protein_id?: string | null,
+      species?: string | null,
+      perc_pos?: number | string | null,
+      cigar_line?: string | null,
+      align_seq?: string | null
+    } | null,
+    dn_ds?: any | null
+  }[] | null,
+  id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBySymbol
+
+`homology.listBySymbol`
+
+List related genes in the same or in other species, by the name of a gene.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.homology.listBySymbol({
+	species: 'human',
+	symbol: 'BRCA2',
+	type: 'orthologues',
+	target_species: 'mouse',
+	format: 'condensed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `symbol` | `string` | Yes | Name of the gene, such as BRCA2. |
+| `type` | `orthologues \| paralogues \| projections \| all` | No | orthologues are the same gene in other species, paralogues are copies in the same one. The default is all. |
+| `target_species` | `string` | No | Only this other species, such as mouse. |
+| `target_taxon` | `number` | No | Only species below this NCBI taxon ID. |
+| `format` | `full \| condensed` | No | full adds the aligned sequences. The default here is condensed. |
+| `sequence` | `none \| cdna \| protein` | No | With full, which sequences to include. The default is protein. |
+| `compara` | `string` | No | Database to search: vertebrates, plants, fungi, metazoa, protists or pan_homology. The default is vertebrates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  homologies?: {
+    method_link_type?: string | null,
+    taxonomy_level?: string | null,
+    type?: string | null,
+    species?: string | null,
+    protein_id?: string | null,
+    id?: number | string | null,
+    target?: {
+      perc_pos?: number | string | null,
+      align_seq?: string | null,
+      cigar_line?: string | null,
+      species?: string | null,
+      protein_id?: string | null,
+      taxon_id?: number | string | null,
+      id?: number | string | null,
+      perc_id?: number | string | null
+    } | null,
+    source?: {
+      perc_id?: number | string | null,
+      taxon_id?: number | string | null,
+      id?: number | string | null,
+      protein_id?: string | null,
+      species?: string | null,
+      perc_pos?: number | string | null,
+      cigar_line?: string | null,
+      align_seq?: string | null
+    } | null,
+    dn_ds?: any | null
+  }[] | null,
+  id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,349 @@
+---
+title: "Ensembl API: Regions"
+sidebarTitle: "Regions"
+description: "Ensembl API reference for Regions: 5 `ensembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAlignment
+
+`regions.getAlignment`
+
+Compare a place in the genome with other species: aligned sequences in blocks.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.regions.getAlignment({ species: 'homo_sapiens', region: '2:106040000-106040050', species_set_group: 'mammals' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `region` | `string` | Yes | Place in the genome, as chromosome:start-end, such as 2:106040000-106040050. At most 10 million bases. |
+| `species_set_group` | `mammals \| amniotes \| fish \| sauropsids \| murinae` | No | Group of species to compare with. The default is mammals. |
+| `method` | `EPO \| EPO_EXTENDED \| PECAN \| LASTZ_NET \| BLASTZ_NET \| TRANSLATED_BLAT_NET \| CACTUS_HAL \| CACTUS_HAL_PW` | No | How the genomes were aligned. The default is EPO. |
+| `compact` | `boolean` | No | Leave out the parts of the tree that hold one sequence. The default is true. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alignments?: {
+    species?: string | null,
+    seq?: string | null,
+    strand?: number | string | null,
+    start?: number | string | null,
+    seq_region?: string | null,
+    description?: string | null,
+    end?: number | string | null
+  }[] | null,
+  tree?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFeatures
+
+`regions.listFeatures`
+
+List genes, transcripts, variants, regulatory elements and other features in a place in the genome.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.regions.listFeatures({
+	species: 'human',
+	region: '7:140719327-140924929',
+	features: ['gene'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `region` | `string` | Yes | Place in the genome, as chromosome:start-end, such as 7:140719327-140724764. At most 5 million bases. |
+| `features` | `(band \| gene \| transcript \| cds \| exon \| repeat \| simple \| misc \| variation \| somatic_variation \| structural_variation \| somatic_structural_variation \| constrained \| regulatory \| motif \| mane)[]` | Yes | What to list. variation can return very many records, so keep the region small. |
+| `biotype` | `string` | No | Only genes or transcripts of this biotype, such as protein_coding. |
+| `consequence` | `string` | No | Only variants with this effect, as a Sequence Ontology term such as missense_variant or SO:0001583. |
+| `variant_set` | `string` | No | Only variants in this set, such as ClinVar or 1kg_3. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  gene_id?: string | null,
+  strand?: number | string | null,
+  assembly_name?: string | null,
+  start?: number | string | null,
+  source?: string | null,
+  id?: number | string | null,
+  canonical_transcript?: string | null,
+  logic_name?: string | null,
+  description?: string | null,
+  biotype?: string | null,
+  feature_type?: string | null,
+  end?: number | string | null,
+  external_name?: string | null,
+  version?: number | string | null,
+  seq_region_name?: string | null,
+  is_canonical?: number | string | null,
+  ccdsid?: string | null,
+  tag?: string[] | null,
+  transcript_support_level?: string | null,
+  transcript_id?: string | null,
+  Parent?: string | null,
+  protein_id?: string | null,
+  phase?: number | string | null,
+  rank?: number | string | null,
+  constitutive?: number | string | null,
+  ensembl_phase?: number | string | null,
+  ensembl_end_phase?: number | string | null,
+  exon_id?: string | null,
+  alleles?: string[] | null,
+  consequence_type?: string | null,
+  clinical_significance?: string[] | null,
+  refseq_match?: string | null,
+  type?: string | null,
+  extended_start?: number | string | null,
+  extended_end?: number | string | null,
+  ID?: number | string | null,
+  score?: number | string | null,
+  stain?: string | null,
+  binding_matrix_stable_id?: string | null,
+  transcription_factor_complex?: string | null,
+  stable_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFeaturesAt
+
+`regions.listFeaturesAt`
+
+List features that overlap a gene, transcript or other Ensembl ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.regions.listFeaturesAt({
+	id: 'ENSG00000157764',
+	features: ['gene'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Ensembl ID of the gene, transcript or exon, such as ENSG00000157764. |
+| `features` | `(band \| gene \| transcript \| cds \| exon \| repeat \| simple \| misc \| variation \| somatic_variation \| structural_variation \| somatic_structural_variation \| constrained \| regulatory \| motif \| mane)[]` | Yes | What to list. variation can return very many records, so keep the region small. |
+| `biotype` | `string` | No | Only genes or transcripts of this biotype, such as protein_coding. |
+| `consequence` | `string` | No | Only variants with this effect, as a Sequence Ontology term such as missense_variant or SO:0001583. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  gene_id?: string | null,
+  strand?: number | string | null,
+  assembly_name?: string | null,
+  start?: number | string | null,
+  source?: string | null,
+  id?: number | string | null,
+  canonical_transcript?: string | null,
+  logic_name?: string | null,
+  description?: string | null,
+  biotype?: string | null,
+  feature_type?: string | null,
+  end?: number | string | null,
+  external_name?: string | null,
+  version?: number | string | null,
+  seq_region_name?: string | null,
+  is_canonical?: number | string | null,
+  ccdsid?: string | null,
+  tag?: string[] | null,
+  transcript_support_level?: string | null,
+  transcript_id?: string | null,
+  Parent?: string | null,
+  protein_id?: string | null,
+  phase?: number | string | null,
+  rank?: number | string | null,
+  constitutive?: number | string | null,
+  ensembl_phase?: number | string | null,
+  ensembl_end_phase?: number | string | null,
+  exon_id?: string | null,
+  alleles?: string[] | null,
+  consequence_type?: string | null,
+  clinical_significance?: string[] | null,
+  refseq_match?: string | null,
+  type?: string | null,
+  extended_start?: number | string | null,
+  extended_end?: number | string | null,
+  ID?: number | string | null,
+  score?: number | string | null,
+  stain?: string | null,
+  binding_matrix_stable_id?: string | null,
+  transcription_factor_complex?: string | null,
+  stable_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPhenotypes
+
+`regions.listPhenotypes`
+
+List phenotypes and diseases linked to variants and genes in a place in the genome.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.regions.listPhenotypes({ species: 'homo_sapiens', region: '9:22125500-22126000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `region` | `string` | Yes | Place in the genome, as chromosome:start-end, such as 9:22125500-22136000. At most 5 million bases. |
+| `feature_type` | `Variation \| StructuralVariation \| Gene \| QTL` | No | Only phenotypes of this kind of feature. |
+| `include_pubmed_id` | `boolean` | No | Include PubMed IDs of the papers. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  phenotype_associations?: {
+    description?: string | null,
+    location?: string | null,
+    source?: string | null,
+    ontology_accessions?: string[] | null,
+    attributes?: {
+      external_reference?: string | null,
+      p_value?: string | null,
+      risk_allele?: string | null,
+      beta_coefficient?: string | null,
+      associated_gene?: string | null,
+      odds_ratio?: string | null,
+      external_id?: string | null,
+      clinical_significance?: string | null,
+      pubmed_ids?: string[] | null,
+      MIM?: string | null
+    } | null
+  }[] | null,
+  id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProteinFeatures
+
+`regions.listProteinFeatures`
+
+List the domains and other features of a protein, or the variants in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.regions.listProteinFeatures({ id: 'ENSP00000493543', type: 'Pfam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Ensembl ID of the protein, such as ENSP00000493543. |
+| `feature` | `protein_feature \| transcript_variation \| somatic_transcript_variation \| residue_overlap \| translation_exon` | No | What to list. The default is protein_feature. |
+| `type` | `string` | No | Only from this source or of this effect, such as Pfam or missense_variant. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hseqname?: string | null,
+  interpro?: string | null,
+  feature_type?: string | null,
+  align_type?: any | null,
+  id?: number | string | null,
+  cigar_string?: string | null,
+  translation_id?: number | string | null,
+  description?: string | null,
+  end?: number | string | null,
+  Parent?: string | null,
+  hit_end?: number | string | null,
+  seq_region_name?: string | null,
+  hit_start?: number | string | null,
+  type?: string | null,
+  start?: number | string | null,
+  polyphen?: number | string | null,
+  sift?: number | string | null,
+  minor_allele_frequency?: number | string | null,
+  allele?: string | null,
+  clinical_significance?: string[] | null,
+  translation?: string | null,
+  residues?: string | null,
+  codons?: string | null,
+  rank?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

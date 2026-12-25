@@ -1,0 +1,140 @@
+---
+title: "Ensembl API: Reference"
+sidebarTitle: "Reference"
+description: "Ensembl API reference for Reference: 4 `ensembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRelease
+
+`reference.getRelease`
+
+Read which Ensembl data release the service uses now.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.reference.getRelease({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `releases` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## listCompareMethods
+
+`reference.listCompareMethods`
+
+List the methods used to compare genomes and genes.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.reference.listCompareMethods({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `class` | `string` | No | Only this class, such as GenomicAlign or Homology. |
+
+
+
+**Output:** `Record<string, string[]>`
+
+
+---
+
+## listConsequences
+
+`reference.listConsequences`
+
+List every effect that a variant can have, with its Sequence Ontology ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.reference.listConsequences({ rank: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rank` | `boolean` | No | Add how severe each is, 1 for the most severe. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  consequence_ranking?: string | null,
+  description?: string | null,
+  SO_term?: string | null,
+  label?: string | null,
+  SO_accession?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSpeciesSets
+
+`reference.listSpeciesSets`
+
+List the groups of species that were compared with one method.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.reference.listSpeciesSets({ method: 'EPO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string` | Yes | Name of the method, from reference.listCompareMethods, such as EPO. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  species_set_group?: string | null,
+  method?: string | null,
+  species_set?: string[] | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

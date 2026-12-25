@@ -1,0 +1,58 @@
+---
+title: "Ensembl plugin"
+sidebarTitle: "Overview"
+description: "Look up genes, transcripts, variants and sequences for humans and thousands of other species, and predict what a variant does."
+---
+
+Use **Ensembl** through Corsair: one client, typed API calls.
+
+[Ensembl](https://www.ensembl.org/) holds the genomes of humans and thousands of other animals, plants, fungi and microbes, with their genes, variants and the relations between them. The plugin covers its [REST API](https://rest.ensembl.org/). No account or key is needed.
+
+Start with `genes.findBySymbol` to turn a gene name into an Ensembl ID, then use the ID in `sequences.get`, `homology.listByGene` or `genes.listPhenotypes`. The `variants.predict` operations take HGVS names, known IDs or positions, and say what a variant does to each transcript. These are research data and not medical advice. The makers of CADD, REVEL and SpliceAI allow free use of their scores for non-commercial work only.
+
+Human positions are on GRCh38. Operations with an `assembly` input can also ask GRCh37, and `coordinates.convertAssembly` converts between them. Species go by a name such as `homo_sapiens` or an alias such as `human`.
+
+Ensembl allows 55,000 requests an hour for each IP address, and answers 429 with a wait time after that. The data is open. EMBL-EBI [expects attribution](https://www.ebi.ac.uk/about/terms-of-use/), and Ensembl says [how to cite it](https://www.ensembl.org/info/about/publications.html).
+
+**What you get:**
+
+- 64 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/ensembl
+```
+
+```ts
+import { createCorsair } from 'corsair';
+import { ensembl } from '@corsair-dev/ensembl';
+
+export const corsair = createCorsair({
+	plugins: [
+		ensembl(),
+	],
+});
+```
+
+## Example API calls
+
+**Find the human gene BRCA2**
+
+```ts
+await corsair.ensembl.api.genes.findBySymbol({ species: 'homo_sapiens', symbol: 'BRCA2' });
+```
+
+
+See the full list on the [API](/plugins/ensembl/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ensembl/api">
+    Every `ensembl.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

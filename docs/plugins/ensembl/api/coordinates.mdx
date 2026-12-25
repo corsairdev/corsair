@@ -1,0 +1,225 @@
+---
+title: "Ensembl API: Coordinates"
+sidebarTitle: "Coordinates"
+description: "Ensembl API reference for Coordinates: 4 `ensembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convertAssembly
+
+`coordinates.convertAssembly`
+
+Convert a place from one version of a genome to another, such as GRCh37 to GRCh38.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.coordinates.convertAssembly({
+	species: 'human',
+	from: 'GRCh37',
+	region: 'X:1000000-1000100',
+	to: 'GRCh38',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `from` | `string` | Yes | Version the place is given in, such as GRCh37. |
+| `region` | `string` | Yes | Place, as chromosome:start-end. |
+| `to` | `string` | Yes | Version to convert to, such as GRCh38. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mappings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  mapped?: {
+    coord_system?: string | null,
+    seq_region_name?: string | null,
+    end?: number | string | null,
+    start?: number | string | null,
+    assembly?: string | null,
+    strand?: number | string | null
+  } | null,
+  original?: {
+    assembly?: string | null,
+    strand?: number | string | null,
+    seq_region_name?: string | null,
+    coord_system?: string | null,
+    end?: number | string | null,
+    start?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fromCdna
+
+`coordinates.fromCdna`
+
+Convert positions in the transcript to positions in the genome.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.coordinates.fromCdna({ id: 'ENST00000288602', range: '100-300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Ensembl ID of the transcript, such as ENST00000288602. |
+| `range` | `string` | Yes | First and last position, such as 100-300. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mappings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  coord_system?: string | null,
+  rank?: number | string | null,
+  strand?: number | string | null,
+  start?: number | string | null,
+  seq_region_name?: string | null,
+  assembly_name?: string | null,
+  end?: number | string | null,
+  gap?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fromCds
+
+`coordinates.fromCds`
+
+Convert positions in the coding part of a transcript to positions in the genome.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.coordinates.fromCds({ id: 'ENST00000288602', range: '1-1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Ensembl ID of the transcript, such as ENST00000288602. |
+| `range` | `string` | Yes | First and last position, such as 1-1000. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mappings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  coord_system?: string | null,
+  rank?: number | string | null,
+  strand?: number | string | null,
+  start?: number | string | null,
+  seq_region_name?: string | null,
+  assembly_name?: string | null,
+  end?: number | string | null,
+  gap?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fromProtein
+
+`coordinates.fromProtein`
+
+Convert positions in a protein to positions in the genome.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.coordinates.fromProtein({ id: 'ENSP00000288602', range: '100-300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Ensembl ID of the protein, such as ENSP00000288602. |
+| `range` | `string` | Yes | First and last position, such as 100-300. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mappings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  coord_system?: string | null,
+  rank?: number | string | null,
+  strand?: number | string | null,
+  start?: number | string | null,
+  seq_region_name?: string | null,
+  assembly_name?: string | null,
+  end?: number | string | null,
+  gap?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

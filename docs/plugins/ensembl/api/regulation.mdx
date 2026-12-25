@@ -1,0 +1,139 @@
+---
+title: "Ensembl API: Regulation"
+sidebarTitle: "Regulation"
+description: "Ensembl API reference for Regulation: 2 `ensembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBindingMatrix
+
+`regulation.getBindingMatrix`
+
+Read the binding matrix of a transcription factor: how often each base occurs at each position.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.regulation.getBindingMatrix({ species: 'homo_sapiens', matrix_id: 'ENSPFM0001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `matrix_id` | `string` | Yes | ID of the matrix, such as ENSPFM0001. |
+| `unit` | `frequencies \| probabilities \| bits` | No | Unit of the numbers. The default is frequencies. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `associated_transcription_factor_complexes` | `string[] \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `elements` | `Record<string, Record<string, number \| string>> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `max_position_sum` | `number \| string \| null` | No | — |
+| `threshold` | `number \| string \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+| `elements_string` | `string \| null` | No | — |
+| `stable_id` | `string \| null` | No | — |
+
+
+
+---
+
+## listHaplotypes
+
+`regulation.listHaplotypes`
+
+List the versions of a transcript and its protein that occur in people, with their frequency. Slow for long transcripts.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.regulation.listHaplotypes({ species: 'homo_sapiens', id: 'ENST00000288602' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `id` | `string` | Yes | Ensembl ID of the transcript, such as ENST00000288602. |
+| `sequence` | `boolean` | No | Include the sequences. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_haplotype_count` | `number \| string \| null` | No | — |
+| `cds_haplotypes` | `object[] \| null` | No | — |
+| `protein_haplotypes` | `object[] \| null` | No | — |
+| `total_population_counts` | `Record<string, number \| string> \| null` | No | — |
+| `transcript_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cds_haplotypes full type">
+
+```text
+{
+  name?: string | null,
+  population_counts?: Record<string, number | string> | null,
+  hex?: string | null,
+  has_indel?: number | string | null,
+  other_hexes?: Record<string, any> | null,
+  contributing_variants?: string[] | null,
+  type?: string | null,
+  frequency?: number | string | null,
+  population_frequencies?: Record<string, number | string> | null,
+  diffs?: {
+    variation_feature_id?: number | string | null,
+    variation_feature?: string | null,
+    diff?: string | null
+  }[] | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="protein_haplotypes full type">
+
+```text
+{
+  other_hexes?: Record<string, any> | null,
+  has_indel?: number | string | null,
+  contributing_variants?: any[] | null,
+  type?: string | null,
+  population_frequencies?: Record<string, number | string> | null,
+  frequency?: number | string | null,
+  diffs?: {
+    diff?: string | null,
+    polyphen_prediction?: string | null,
+    sift_score?: number | string | null,
+    sift_prediction?: string | null,
+    polyphen_score?: number | string | null
+  }[] | null,
+  count?: number | string | null,
+  flags?: any[] | null,
+  population_counts?: Record<string, number | string> | null,
+  name?: string | null,
+  hex?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

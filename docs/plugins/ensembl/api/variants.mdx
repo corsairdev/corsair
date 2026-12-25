@@ -1,0 +1,867 @@
+---
+title: "Ensembl API: Variants"
+sidebarTitle: "Variants"
+description: "Ensembl API reference for Variants: 8 `ensembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convertNames
+
+`variants.convertNames`
+
+Turn variant IDs, HGVS or SPDI names into every other name for the same variants. Up to 200 at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.variants.convertNames({
+	species: 'human',
+	ids: ['rs56116432'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `ids` | `string[]` | Yes | Names of the variants, such as rs56116432, ENST00000646891.2:c.1799T&gt;A or NC_000001.11:230710047:A:G. |
+| `fields` | `string` | No | Only these kinds of name, joined with commas: id, hgvsg, hgvsc, hgvsp, spdi, var_synonyms or vcf_string. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  input?: string | null,
+  id?: string[] | null,
+  hgvsg?: string[] | null,
+  hgvsc?: string[] | null,
+  hgvsp?: string[] | null,
+  spdi?: string[] | null,
+  vcf_string?: string[] | null,
+  var_synonyms?: Record<string, any> | null
+} | string[]>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`variants.get`
+
+Read a known variant: alleles, place, worst effect, frequency, clinical significance and synonyms.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.variants.get({ species: 'human', id: 'rs56116432' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `id` | `string` | Yes | ID of the variant, such as rs56116432, COSV or a ClinVar ID. |
+| `phenotypes` | `boolean` | No | Include phenotypes and diseases. |
+| `populations` | `boolean` | No | Include how often it occurs in each population. |
+| `genotypes` | `boolean` | No | Include the genotype of each sampled person in public studies. Can be long. |
+| `population_genotypes` | `boolean` | No | Include genotype frequencies for each population. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `minor_allele` | `string \| null` | No | — |
+| `ambiguity` | `string \| null` | No | — |
+| `most_severe_consequence` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `evidence` | `string[] \| null` | No | — |
+| `var_class` | `string \| null` | No | — |
+| `MAF` | `number \| string \| null` | No | — |
+| `mappings` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `synonyms` | `string[] \| null` | No | — |
+| `phenotypes` | `object[] \| null` | No | — |
+| `populations` | `object[] \| null` | No | — |
+| `clinical_significance` | `string[] \| null` | No | — |
+| `population_genotypes` | `object[] \| null` | No | — |
+| `genotypes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  seq_region_name?: string | null,
+  location?: string | null,
+  end?: number | string | null,
+  coord_system?: string | null,
+  start?: number | string | null,
+  assembly_name?: string | null,
+  allele_string?: string | null,
+  ancestral_allele?: string | null,
+  strand?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phenotypes full type">
+
+```text
+{
+  ontology_accessions?: string[] | null,
+  genes?: string | null,
+  source?: string | null,
+  risk_allele?: string | null,
+  variants?: string | null,
+  trait?: string | null,
+  study?: string | null,
+  pvalue?: string | null,
+  beta_coefficient?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="populations full type">
+
+```text
+{
+  population?: string | null,
+  allele_count?: number | string | null,
+  frequency?: number | string | null,
+  allele?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="population_genotypes full type">
+
+```text
+{
+  count?: number | string | null,
+  genotype?: string | null,
+  population?: string | null,
+  frequency?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="genotypes full type">
+
+```text
+{
+  sample?: string | null,
+  gender?: string | null,
+  genotype?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`variants.getMany`
+
+Read up to 200 known variants of one species. Unknown IDs are left out of the reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.variants.getMany({
+	species: 'homo_sapiens',
+	ids: ['rs56116432', 'rs1042779'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `ids` | `string[]` | Yes | IDs of the variants, such as rs56116432. |
+| `phenotypes` | `boolean` | No | Include phenotypes and diseases. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  minor_allele?: string | null,
+  ambiguity?: string | null,
+  most_severe_consequence?: string | null,
+  source?: string | null,
+  evidence?: string[] | null,
+  var_class?: string | null,
+  MAF?: number | string | null,
+  mappings?: {
+    seq_region_name?: string | null,
+    location?: string | null,
+    end?: number | string | null,
+    coord_system?: string | null,
+    start?: number | string | null,
+    assembly_name?: string | null,
+    allele_string?: string | null,
+    ancestral_allele?: string | null,
+    strand?: number | string | null
+  }[] | null,
+  name?: string | null,
+  synonyms?: string[] | null,
+  phenotypes?: {
+    ontology_accessions?: string[] | null,
+    genes?: string | null,
+    source?: string | null,
+    risk_allele?: string | null,
+    variants?: string | null,
+    trait?: string | null,
+    study?: string | null,
+    pvalue?: string | null,
+    beta_coefficient?: string | null
+  }[] | null,
+  populations?: {
+    population?: string | null,
+    allele_count?: number | string | null,
+    frequency?: number | string | null,
+    allele?: string | null
+  }[] | null,
+  clinical_significance?: string[] | null,
+  population_genotypes?: {
+    count?: number | string | null,
+    genotype?: string | null,
+    population?: string | null,
+    frequency?: number | string | null
+  }[] | null,
+  genotypes?: {
+    sample?: string | null,
+    gender?: string | null,
+    genotype?: string | null
+  }[] | null
+} | null>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByPmcId
+
+`variants.listByPmcId`
+
+List the variants that a paper mentions, by its PubMed Central ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.variants.listByPmcId({ species: 'human', pmcid: 'PMC5002951' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `pmcid` | `string` | Yes | PubMed Central ID of the paper. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  minor_allele?: string | null,
+  ambiguity?: string | null,
+  most_severe_consequence?: string | null,
+  source?: string | null,
+  evidence?: string[] | null,
+  var_class?: string | null,
+  MAF?: number | string | null,
+  mappings?: {
+    seq_region_name?: string | null,
+    location?: string | null,
+    end?: number | string | null,
+    coord_system?: string | null,
+    start?: number | string | null,
+    assembly_name?: string | null,
+    allele_string?: string | null,
+    ancestral_allele?: string | null,
+    strand?: number | string | null
+  }[] | null,
+  name?: string | null,
+  synonyms?: string[] | null,
+  phenotypes?: {
+    ontology_accessions?: string[] | null,
+    genes?: string | null,
+    source?: string | null,
+    risk_allele?: string | null,
+    variants?: string | null,
+    trait?: string | null,
+    study?: string | null,
+    pvalue?: string | null,
+    beta_coefficient?: string | null
+  }[] | null,
+  populations?: {
+    population?: string | null,
+    allele_count?: number | string | null,
+    frequency?: number | string | null,
+    allele?: string | null
+  }[] | null,
+  clinical_significance?: string[] | null,
+  population_genotypes?: {
+    count?: number | string | null,
+    genotype?: string | null,
+    population?: string | null,
+    frequency?: number | string | null
+  }[] | null,
+  genotypes?: {
+    sample?: string | null,
+    gender?: string | null,
+    genotype?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByPubmedId
+
+`variants.listByPubmedId`
+
+List the variants that a paper mentions, by its PubMed ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.variants.listByPubmedId({ species: 'human', pmid: '26318936' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `pmid` | `string` | Yes | PubMed ID of the paper. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  minor_allele?: string | null,
+  ambiguity?: string | null,
+  most_severe_consequence?: string | null,
+  source?: string | null,
+  evidence?: string[] | null,
+  var_class?: string | null,
+  MAF?: number | string | null,
+  mappings?: {
+    seq_region_name?: string | null,
+    location?: string | null,
+    end?: number | string | null,
+    coord_system?: string | null,
+    start?: number | string | null,
+    assembly_name?: string | null,
+    allele_string?: string | null,
+    ancestral_allele?: string | null,
+    strand?: number | string | null
+  }[] | null,
+  name?: string | null,
+  synonyms?: string[] | null,
+  phenotypes?: {
+    ontology_accessions?: string[] | null,
+    genes?: string | null,
+    source?: string | null,
+    risk_allele?: string | null,
+    variants?: string | null,
+    trait?: string | null,
+    study?: string | null,
+    pvalue?: string | null,
+    beta_coefficient?: string | null
+  }[] | null,
+  populations?: {
+    population?: string | null,
+    allele_count?: number | string | null,
+    frequency?: number | string | null,
+    allele?: string | null
+  }[] | null,
+  clinical_significance?: string[] | null,
+  population_genotypes?: {
+    count?: number | string | null,
+    genotype?: string | null,
+    population?: string | null,
+    frequency?: number | string | null
+  }[] | null,
+  genotypes?: {
+    sample?: string | null,
+    gender?: string | null,
+    genotype?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## predictByHgvs
+
+`variants.predictByHgvs`
+
+Predict what variants do to genes and proteins, from their HGVS names. Up to 200 at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.variants.predictByHgvs({
+	species: 'human',
+	notations: ['ENST00000646891.2:c.1799T>A'],
+	pick: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `notations` | `string[]` | Yes | HGVS names, such as ENST00000646891.2:c.1799T&gt;A or 9:g.22125504G&gt;C. |
+| `canonical` | `boolean` | No | Mark the canonical transcripts. |
+| `hgvs` | `boolean` | No | Include the HGVS names of the effect. |
+| `mane` | `boolean` | No | Mark the MANE transcripts, the agreed reference for clinical use. |
+| `protein` | `boolean` | No | Include the ID of the protein. |
+| `uniprot` | `boolean` | No | Include UniProt IDs. |
+| `domains` | `boolean` | No | Include protein domains that it touches. |
+| `numbers` | `boolean` | No | Include the numbers of the exons and introns. |
+| `variant_class` | `boolean` | No | Include the kind of variant, such as SNV or deletion. |
+| `pick` | `boolean` | No | Return one effect for each variant instead of one for each transcript. |
+| `alpha_missense` | `boolean` | No | Include AlphaMissense scores. |
+| `cadd` | `boolean` | No | Include CADD scores. |
+| `revel` | `boolean` | No | Include REVEL scores. |
+| `splice_ai` | `boolean` | No | Include SpliceAI scores. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  allele_string?: string | null,
+  input?: string | null,
+  transcript_consequences?: {
+    variant_allele?: string | null,
+    impact?: string | null,
+    sift_score?: number | string | null,
+    amino_acids?: string | null,
+    polyphen_prediction?: string | null,
+    gene_symbol?: string | null,
+    transcript_id?: string | null,
+    hgnc_id?: string | null,
+    biotype?: string | null,
+    cdna_end?: number | string | null,
+    gene_id?: string | null,
+    gene_symbol_source?: string | null,
+    codons?: string | null,
+    cdna_start?: number | string | null,
+    sift_prediction?: string | null,
+    protein_end?: number | string | null,
+    consequence_terms?: string[] | null,
+    cds_start?: number | string | null,
+    polyphen_score?: number | string | null,
+    protein_start?: number | string | null,
+    strand?: number | string | null,
+    cds_end?: number | string | null,
+    protein_id?: string | null,
+    trembl?: string[] | null,
+    uniparc?: string[] | null,
+    domains?: {
+      name?: number | string | null,
+      db?: string | null
+    }[] | null,
+    hgvsc?: string | null,
+    hgvsp?: string | null,
+    exon?: string | null,
+    flags?: string[] | null,
+    intron?: string | null,
+    mane_plus_clinical?: string | null,
+    mane?: string[] | null,
+    canonical?: number | string | null,
+    swissprot?: string[] | null,
+    mane_select?: string | null,
+    cadd_phred?: number | string | null,
+    distance?: number | string | null,
+    cadd_raw?: number | string | null,
+    revel?: number | string | null,
+    alphamissense?: {
+      am_pathogenicity?: number | string | null,
+      am_class?: string | null
+    } | null,
+    spliceai?: {
+      DP_AL?: number | string | null,
+      DS_AG?: number | string | null,
+      DS_AL?: number | string | null,
+      DP_AG?: number | string | null,
+      DP_DL?: number | string | null,
+      DS_DG?: number | string | null,
+      DS_DL?: number | string | null,
+      SYMBOL?: string | null,
+      DP_DG?: number | string | null
+    } | null
+  }[] | null,
+  assembly_name?: string | null,
+  colocated_variants?: {
+    phenotype_or_disease?: number | string | null,
+    start?: number | string | null,
+    strand?: number | string | null,
+    clinvar_somatic_classification?: string | null,
+    id?: number | string | null,
+    seq_region_name?: string | null,
+    end?: number | string | null,
+    allele_string?: string | null,
+    somatic?: number | string | null,
+    var_synonyms?: Record<string, (number | string)[]> | null,
+    frequencies?: Record<string, any> | null,
+    clin_sig_allele?: string | null,
+    pubmed?: (number | string)[] | null,
+    clin_sig?: string[] | null,
+    clin_sig_ref_allele?: string | null,
+    variation_id?: number | string | null
+  }[] | null,
+  end?: number | string | null,
+  most_severe_consequence?: string | null,
+  strand?: number | string | null,
+  seq_region_name?: string | null,
+  start?: number | string | null,
+  id?: number | string | null,
+  variant_class?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## predictById
+
+`variants.predictById`
+
+Predict what known variants do to genes and proteins, from their IDs. Up to 200 at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.variants.predictById({
+	species: 'human',
+	ids: ['rs56116432'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `ids` | `string[]` | Yes | IDs of the variants, such as rs56116432. |
+| `canonical` | `boolean` | No | Mark the canonical transcripts. |
+| `hgvs` | `boolean` | No | Include the HGVS names of the effect. |
+| `mane` | `boolean` | No | Mark the MANE transcripts, the agreed reference for clinical use. |
+| `protein` | `boolean` | No | Include the ID of the protein. |
+| `uniprot` | `boolean` | No | Include UniProt IDs. |
+| `domains` | `boolean` | No | Include protein domains that it touches. |
+| `numbers` | `boolean` | No | Include the numbers of the exons and introns. |
+| `variant_class` | `boolean` | No | Include the kind of variant, such as SNV or deletion. |
+| `pick` | `boolean` | No | Return one effect for each variant instead of one for each transcript. |
+| `alpha_missense` | `boolean` | No | Include AlphaMissense scores. |
+| `cadd` | `boolean` | No | Include CADD scores. |
+| `revel` | `boolean` | No | Include REVEL scores. |
+| `splice_ai` | `boolean` | No | Include SpliceAI scores. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  allele_string?: string | null,
+  input?: string | null,
+  transcript_consequences?: {
+    variant_allele?: string | null,
+    impact?: string | null,
+    sift_score?: number | string | null,
+    amino_acids?: string | null,
+    polyphen_prediction?: string | null,
+    gene_symbol?: string | null,
+    transcript_id?: string | null,
+    hgnc_id?: string | null,
+    biotype?: string | null,
+    cdna_end?: number | string | null,
+    gene_id?: string | null,
+    gene_symbol_source?: string | null,
+    codons?: string | null,
+    cdna_start?: number | string | null,
+    sift_prediction?: string | null,
+    protein_end?: number | string | null,
+    consequence_terms?: string[] | null,
+    cds_start?: number | string | null,
+    polyphen_score?: number | string | null,
+    protein_start?: number | string | null,
+    strand?: number | string | null,
+    cds_end?: number | string | null,
+    protein_id?: string | null,
+    trembl?: string[] | null,
+    uniparc?: string[] | null,
+    domains?: {
+      name?: number | string | null,
+      db?: string | null
+    }[] | null,
+    hgvsc?: string | null,
+    hgvsp?: string | null,
+    exon?: string | null,
+    flags?: string[] | null,
+    intron?: string | null,
+    mane_plus_clinical?: string | null,
+    mane?: string[] | null,
+    canonical?: number | string | null,
+    swissprot?: string[] | null,
+    mane_select?: string | null,
+    cadd_phred?: number | string | null,
+    distance?: number | string | null,
+    cadd_raw?: number | string | null,
+    revel?: number | string | null,
+    alphamissense?: {
+      am_pathogenicity?: number | string | null,
+      am_class?: string | null
+    } | null,
+    spliceai?: {
+      DP_AL?: number | string | null,
+      DS_AG?: number | string | null,
+      DS_AL?: number | string | null,
+      DP_AG?: number | string | null,
+      DP_DL?: number | string | null,
+      DS_DG?: number | string | null,
+      DS_DL?: number | string | null,
+      SYMBOL?: string | null,
+      DP_DG?: number | string | null
+    } | null
+  }[] | null,
+  assembly_name?: string | null,
+  colocated_variants?: {
+    phenotype_or_disease?: number | string | null,
+    start?: number | string | null,
+    strand?: number | string | null,
+    clinvar_somatic_classification?: string | null,
+    id?: number | string | null,
+    seq_region_name?: string | null,
+    end?: number | string | null,
+    allele_string?: string | null,
+    somatic?: number | string | null,
+    var_synonyms?: Record<string, (number | string)[]> | null,
+    frequencies?: Record<string, any> | null,
+    clin_sig_allele?: string | null,
+    pubmed?: (number | string)[] | null,
+    clin_sig?: string[] | null,
+    clin_sig_ref_allele?: string | null,
+    variation_id?: number | string | null
+  }[] | null,
+  end?: number | string | null,
+  most_severe_consequence?: string | null,
+  strand?: number | string | null,
+  seq_region_name?: string | null,
+  start?: number | string | null,
+  id?: number | string | null,
+  variant_class?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## predictByPosition
+
+`variants.predictByPosition`
+
+Predict what variants do to genes and proteins, from their place and alleles. Up to 200 at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.variants.predictByPosition({
+	species: 'homo_sapiens',
+	variants: ['21 26960070 rs116645811 G A . . .'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `variants` | `string[]` | Yes | Each as chromosome, start, ID or a dot, reference allele and new allele, such as 21 26960070 rs116645811 G A. |
+| `canonical` | `boolean` | No | Mark the canonical transcripts. |
+| `hgvs` | `boolean` | No | Include the HGVS names of the effect. |
+| `mane` | `boolean` | No | Mark the MANE transcripts, the agreed reference for clinical use. |
+| `protein` | `boolean` | No | Include the ID of the protein. |
+| `uniprot` | `boolean` | No | Include UniProt IDs. |
+| `domains` | `boolean` | No | Include protein domains that it touches. |
+| `numbers` | `boolean` | No | Include the numbers of the exons and introns. |
+| `variant_class` | `boolean` | No | Include the kind of variant, such as SNV or deletion. |
+| `pick` | `boolean` | No | Return one effect for each variant instead of one for each transcript. |
+| `alpha_missense` | `boolean` | No | Include AlphaMissense scores. |
+| `cadd` | `boolean` | No | Include CADD scores. |
+| `revel` | `boolean` | No | Include REVEL scores. |
+| `splice_ai` | `boolean` | No | Include SpliceAI scores. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  allele_string?: string | null,
+  input?: string | null,
+  transcript_consequences?: {
+    variant_allele?: string | null,
+    impact?: string | null,
+    sift_score?: number | string | null,
+    amino_acids?: string | null,
+    polyphen_prediction?: string | null,
+    gene_symbol?: string | null,
+    transcript_id?: string | null,
+    hgnc_id?: string | null,
+    biotype?: string | null,
+    cdna_end?: number | string | null,
+    gene_id?: string | null,
+    gene_symbol_source?: string | null,
+    codons?: string | null,
+    cdna_start?: number | string | null,
+    sift_prediction?: string | null,
+    protein_end?: number | string | null,
+    consequence_terms?: string[] | null,
+    cds_start?: number | string | null,
+    polyphen_score?: number | string | null,
+    protein_start?: number | string | null,
+    strand?: number | string | null,
+    cds_end?: number | string | null,
+    protein_id?: string | null,
+    trembl?: string[] | null,
+    uniparc?: string[] | null,
+    domains?: {
+      name?: number | string | null,
+      db?: string | null
+    }[] | null,
+    hgvsc?: string | null,
+    hgvsp?: string | null,
+    exon?: string | null,
+    flags?: string[] | null,
+    intron?: string | null,
+    mane_plus_clinical?: string | null,
+    mane?: string[] | null,
+    canonical?: number | string | null,
+    swissprot?: string[] | null,
+    mane_select?: string | null,
+    cadd_phred?: number | string | null,
+    distance?: number | string | null,
+    cadd_raw?: number | string | null,
+    revel?: number | string | null,
+    alphamissense?: {
+      am_pathogenicity?: number | string | null,
+      am_class?: string | null
+    } | null,
+    spliceai?: {
+      DP_AL?: number | string | null,
+      DS_AG?: number | string | null,
+      DS_AL?: number | string | null,
+      DP_AG?: number | string | null,
+      DP_DL?: number | string | null,
+      DS_DG?: number | string | null,
+      DS_DL?: number | string | null,
+      SYMBOL?: string | null,
+      DP_DG?: number | string | null
+    } | null
+  }[] | null,
+  assembly_name?: string | null,
+  colocated_variants?: {
+    phenotype_or_disease?: number | string | null,
+    start?: number | string | null,
+    strand?: number | string | null,
+    clinvar_somatic_classification?: string | null,
+    id?: number | string | null,
+    seq_region_name?: string | null,
+    end?: number | string | null,
+    allele_string?: string | null,
+    somatic?: number | string | null,
+    var_synonyms?: Record<string, (number | string)[]> | null,
+    frequencies?: Record<string, any> | null,
+    clin_sig_allele?: string | null,
+    pubmed?: (number | string)[] | null,
+    clin_sig?: string[] | null,
+    clin_sig_ref_allele?: string | null,
+    variation_id?: number | string | null
+  }[] | null,
+  end?: number | string | null,
+  most_severe_consequence?: string | null,
+  strand?: number | string | null,
+  seq_region_name?: string | null,
+  start?: number | string | null,
+  id?: number | string | null,
+  variant_class?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

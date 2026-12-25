@@ -1,0 +1,212 @@
+---
+title: "Ensembl API: Gene Trees"
+sidebarTitle: "Gene Trees"
+description: "Ensembl API reference for Gene Trees: 3 `ensembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`geneTrees.get`
+
+Read the family tree of a gene across species, by the ID of the tree.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.geneTrees.get({ id: 'ENSGT00390000003602', prune_taxon: 9443, sequence: 'none' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the tree, such as ENSGT00390000003602. |
+| `prune_species` | `string` | No | Only this species. |
+| `prune_taxon` | `number` | No | Only species below this NCBI taxon ID, such as 9443 for primates. Trees are large, so give it when you can. |
+| `sequence` | `none \| cdna \| protein` | No | Which sequences to include. The default here is none. |
+| `aligned` | `boolean` | No | Return them aligned. |
+| `compara` | `string` | No | Database to search: vertebrates, plants, fungi, metazoa, protists or pan_homology. The default is vertebrates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tree` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `rooted` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tree full type">
+
+```text
+{
+  confidence?: {
+    bootstrap?: number | string | null,
+    duplication_confidence_score?: number | string | null
+  } | null,
+  taxonomy?: {
+    scientific_name?: string | null,
+    common_name?: string | null,
+    timetree_mya?: number | string | null,
+    id?: number | string | null
+  } | null,
+  events?: {
+    type?: string | null
+  } | null,
+  children?: any[] | null,
+  branch_length?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByGene
+
+`geneTrees.getByGene`
+
+Read the family tree of a gene across species, by the ID of a gene in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.geneTrees.getByGene({
+	species: 'human',
+	id: 'ENSG00000157764',
+	prune_taxon: 9604,
+	sequence: 'none',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `id` | `string` | Yes | Ensembl ID of the gene, such as ENSG00000157764. |
+| `prune_species` | `string` | No | Only this species. |
+| `prune_taxon` | `number` | No | Only species below this NCBI taxon ID, such as 9443 for primates. Trees are large, so give it when you can. |
+| `sequence` | `none \| cdna \| protein` | No | Which sequences to include. The default here is none. |
+| `aligned` | `boolean` | No | Return them aligned. |
+| `compara` | `string` | No | Database to search: vertebrates, plants, fungi, metazoa, protists or pan_homology. The default is vertebrates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tree` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `rooted` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tree full type">
+
+```text
+{
+  confidence?: {
+    bootstrap?: number | string | null,
+    duplication_confidence_score?: number | string | null
+  } | null,
+  taxonomy?: {
+    scientific_name?: string | null,
+    common_name?: string | null,
+    timetree_mya?: number | string | null,
+    id?: number | string | null
+  } | null,
+  events?: {
+    type?: string | null
+  } | null,
+  children?: any[] | null,
+  branch_length?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBySymbol
+
+`geneTrees.getBySymbol`
+
+Read the family tree of a gene across species, by the name of a gene in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.geneTrees.getBySymbol({
+	species: 'human',
+	symbol: 'BRCA2',
+	prune_taxon: 9604,
+	sequence: 'none',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `symbol` | `string` | Yes | Name of the gene, such as BRCA2. |
+| `prune_species` | `string` | No | Only this species. |
+| `prune_taxon` | `number` | No | Only species below this NCBI taxon ID, such as 9443 for primates. Trees are large, so give it when you can. |
+| `sequence` | `none \| cdna \| protein` | No | Which sequences to include. The default here is none. |
+| `aligned` | `boolean` | No | Return them aligned. |
+| `compara` | `string` | No | Database to search: vertebrates, plants, fungi, metazoa, protists or pan_homology. The default is vertebrates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tree` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `rooted` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tree full type">
+
+```text
+{
+  confidence?: {
+    bootstrap?: number | string | null,
+    duplication_confidence_score?: number | string | null
+  } | null,
+  taxonomy?: {
+    scientific_name?: string | null,
+    common_name?: string | null,
+    timetree_mya?: number | string | null,
+    id?: number | string | null
+  } | null,
+  events?: {
+    type?: string | null
+  } | null,
+  children?: any[] | null,
+  branch_length?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

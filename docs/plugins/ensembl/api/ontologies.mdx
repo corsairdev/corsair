@@ -1,0 +1,267 @@
+---
+title: "Ensembl API: Ontologies"
+sidebarTitle: "Ontologies"
+description: "Ensembl API reference for Ontologies: 4 `ensembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## findTerms
+
+`ontologies.findTerms`
+
+Find ontology terms by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.ontologies.findTerms({ name: 'transcription factor complex' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the term. % stands for any text. |
+| `ontology` | `string` | No | Only this ontology, such as GO. |
+| `simple` | `boolean` | No | Leave out the parent and child terms. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  subsets?: string[] | null,
+  synonyms?: string[] | null,
+  ontology?: string | null,
+  accession?: string | null,
+  parents?: {
+    subsets?: string[] | null,
+    namespace?: string | null,
+    ontology?: string | null,
+    name?: string | null,
+    definition?: string | null,
+    synonyms?: string[] | null,
+    accession?: string | null
+  }[] | null,
+  children?: {
+    subsets?: string[] | null,
+    namespace?: string | null,
+    ontology?: string | null,
+    name?: string | null,
+    definition?: string | null,
+    synonyms?: string[] | null,
+    accession?: string | null
+  }[] | null,
+  namespace?: string | null,
+  definition?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTerm
+
+`ontologies.getTerm`
+
+Read a term of an ontology such as GO, SO or EFO, with its definition and the terms around it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.ontologies.getTerm({ id: 'GO:0005667' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the term, such as GO:0005667. |
+| `simple` | `boolean` | No | Leave out the parent and child terms. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subsets` | `string[] \| null` | No | — |
+| `synonyms` | `string[] \| null` | No | — |
+| `ontology` | `string \| null` | No | — |
+| `accession` | `string \| null` | No | — |
+| `parents` | `object[] \| null` | No | — |
+| `children` | `object[] \| null` | No | — |
+| `namespace` | `string \| null` | No | — |
+| `definition` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parents full type">
+
+```text
+{
+  subsets?: string[] | null,
+  namespace?: string | null,
+  ontology?: string | null,
+  name?: string | null,
+  definition?: string | null,
+  synonyms?: string[] | null,
+  accession?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+  subsets?: string[] | null,
+  namespace?: string | null,
+  ontology?: string | null,
+  name?: string | null,
+  definition?: string | null,
+  synonyms?: string[] | null,
+  accession?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAncestors
+
+`ontologies.listAncestors`
+
+List the broader terms above an ontology term.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.ontologies.listAncestors({ id: 'GO:0005667' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the term, such as GO:0005667. |
+| `ontology` | `string` | No | Only this ontology, such as GO. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  subsets?: string[] | null,
+  synonyms?: string[] | null,
+  ontology?: string | null,
+  accession?: string | null,
+  parents?: {
+    subsets?: string[] | null,
+    namespace?: string | null,
+    ontology?: string | null,
+    name?: string | null,
+    definition?: string | null,
+    synonyms?: string[] | null,
+    accession?: string | null
+  }[] | null,
+  children?: {
+    subsets?: string[] | null,
+    namespace?: string | null,
+    ontology?: string | null,
+    name?: string | null,
+    definition?: string | null,
+    synonyms?: string[] | null,
+    accession?: string | null
+  }[] | null,
+  namespace?: string | null,
+  definition?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDescendants
+
+`ontologies.listDescendants`
+
+List the narrower terms below an ontology term.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.ontologies.listDescendants({ id: 'GO:0005667', closest_term: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the term, such as GO:0005667. |
+| `ontology` | `string` | No | Only this ontology, such as GO. |
+| `closest_term` | `boolean` | No | Only the terms right below it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  subsets?: string[] | null,
+  synonyms?: string[] | null,
+  ontology?: string | null,
+  accession?: string | null,
+  parents?: {
+    subsets?: string[] | null,
+    namespace?: string | null,
+    ontology?: string | null,
+    name?: string | null,
+    definition?: string | null,
+    synonyms?: string[] | null,
+    accession?: string | null
+  }[] | null,
+  children?: {
+    subsets?: string[] | null,
+    namespace?: string | null,
+    ontology?: string | null,
+    name?: string | null,
+    definition?: string | null,
+    synonyms?: string[] | null,
+    accession?: string | null
+  }[] | null,
+  namespace?: string | null,
+  definition?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

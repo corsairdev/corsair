@@ -1,0 +1,1091 @@
+---
+title: "Ensembl API: Genes"
+sidebarTitle: "Genes"
+description: "Ensembl API reference for Genes: 10 `ensembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## findByReference
+
+`genes.findByReference`
+
+Find the Ensembl records linked to a name or to an ID of another database, such as a synonym, a RefSeq or a UniProt ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.genes.findByReference({ species: 'homo_sapiens', symbol: 'BRCA2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `symbol` | `string` | Yes | Name, synonym or ID in another database. |
+| `external_db` | `string` | No | Only links from this database. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## findBySymbol
+
+`genes.findBySymbol`
+
+Find a gene by its name in one species.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.genes.findBySymbol({ species: 'homo_sapiens', symbol: 'BRCA2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `symbol` | `string` | Yes | Name of the gene, such as BRCA2. |
+| `expand` | `boolean` | No | Include the transcripts, exons and protein of a gene. The default is false. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| null` | No | — |
+| `start` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `species` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `strand` | `number \| string \| null` | No | — |
+| `assembly_name` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `end` | `number \| string \| null` | No | — |
+| `logic_name` | `string \| null` | No | — |
+| `seq_region_name` | `string \| null` | No | — |
+| `db_type` | `string \| null` | No | — |
+| `canonical_transcript` | `string \| null` | No | — |
+| `Transcript` | `object[] \| null` | No | — |
+| `object_type` | `string \| null` | No | — |
+| `biotype` | `string \| null` | No | — |
+| `phenotypes` | `object[] \| null` | No | — |
+| `Parent` | `string \| null` | No | — |
+| `UTR` | `object[] \| null` | No | — |
+| `Exon` | `object[] \| null` | No | — |
+| `ens_canon_extended` | `number \| string \| null` | No | — |
+| `gencode_primary` | `number \| string \| null` | No | — |
+| `MANE` | `object[] \| null` | No | — |
+| `is_canonical` | `number \| string \| null` | No | — |
+| `Translation` | `object \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Transcript full type">
+
+```text
+{
+  biotype?: string | null,
+  is_canonical?: number | string | null,
+  object_type?: string | null,
+  MANE?: {
+    db_type?: string | null,
+    id?: number | string | null,
+    strand?: number | string | null,
+    object_type?: string | null,
+    assembly_name?: string | null,
+    type?: string | null,
+    start?: number | string | null,
+    version?: number | string | null,
+    Parent?: string | null,
+    species?: string | null,
+    end?: number | string | null,
+    refseq_match?: string | null,
+    seq_region_name?: string | null
+  }[] | null,
+  Exon?: {
+    object_type?: string | null,
+    strand?: number | string | null,
+    assembly_name?: string | null,
+    db_type?: string | null,
+    id?: number | string | null,
+    end?: number | string | null,
+    species?: string | null,
+    seq_region_name?: string | null,
+    start?: number | string | null,
+    version?: number | string | null
+  }[] | null,
+  db_type?: string | null,
+  seq_region_name?: string | null,
+  end?: number | string | null,
+  logic_name?: string | null,
+  version?: number | string | null,
+  Translation?: {
+    object_type?: string | null,
+    id?: number | string | null,
+    length?: number | string | null,
+    db_type?: string | null,
+    end?: number | string | null,
+    species?: string | null,
+    Parent?: string | null,
+    start?: number | string | null,
+    version?: number | string | null
+  } | null,
+  ens_canon_extended?: number | string | null,
+  display_name?: string | null,
+  assembly_name?: string | null,
+  strand?: number | string | null,
+  id?: number | string | null,
+  gencode_primary?: number | string | null,
+  length?: number | string | null,
+  species?: string | null,
+  Parent?: string | null,
+  start?: number | string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phenotypes full type">
+
+```text
+{
+  variants?: any | null,
+  source?: string | null,
+  genes?: any | null,
+  ontology_accessions?: string[] | null,
+  trait?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="UTR full type">
+
+```text
+{
+  id?: number | string | null,
+  strand?: number | string | null,
+  source?: string | null,
+  assembly_name?: string | null,
+  type?: string | null,
+  Parent?: string | null,
+  start?: number | string | null,
+  end?: number | string | null,
+  db_type?: string | null,
+  species?: string | null,
+  seq_region_name?: string | null,
+  object_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Exon full type">
+
+```text
+{
+  start?: number | string | null,
+  db_type?: string | null,
+  end?: number | string | null,
+  species?: string | null,
+  object_type?: string | null,
+  seq_region_name?: string | null,
+  version?: number | string | null,
+  strand?: number | string | null,
+  id?: number | string | null,
+  assembly_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="MANE full type">
+
+```text
+{
+  type?: string | null,
+  Parent?: string | null,
+  assembly_name?: string | null,
+  id?: number | string | null,
+  strand?: number | string | null,
+  version?: number | string | null,
+  seq_region_name?: string | null,
+  object_type?: string | null,
+  species?: string | null,
+  refseq_match?: string | null,
+  end?: number | string | null,
+  db_type?: string | null,
+  start?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Translation full type">
+
+```text
+{
+  Parent?: string | null,
+  id?: number | string | null,
+  species?: string | null,
+  object_type?: string | null,
+  version?: number | string | null,
+  start?: number | string | null,
+  length?: number | string | null,
+  end?: number | string | null,
+  db_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findManyBySymbol
+
+`genes.findManyBySymbol`
+
+Find up to 1000 genes by name in one species. Unknown names are left out of the reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.genes.findManyBySymbol({
+	species: 'homo_sapiens',
+	symbols: ['BRCA2', 'BRAF'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `symbols` | `string[]` | Yes | Names of the genes, such as BRCA2. |
+| `expand` | `boolean` | No | Include the transcripts, exons and protein of a gene. The default is false. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  source?: string | null,
+  start?: number | string | null,
+  description?: string | null,
+  species?: string | null,
+  id?: number | string | null,
+  strand?: number | string | null,
+  assembly_name?: string | null,
+  display_name?: string | null,
+  version?: number | string | null,
+  end?: number | string | null,
+  logic_name?: string | null,
+  seq_region_name?: string | null,
+  db_type?: string | null,
+  canonical_transcript?: string | null,
+  Transcript?: {
+    biotype?: string | null,
+    is_canonical?: number | string | null,
+    object_type?: string | null,
+    MANE?: {
+      db_type?: string | null,
+      id?: number | string | null,
+      strand?: number | string | null,
+      object_type?: string | null,
+      assembly_name?: string | null,
+      type?: string | null,
+      start?: number | string | null,
+      version?: number | string | null,
+      Parent?: string | null,
+      species?: string | null,
+      end?: number | string | null,
+      refseq_match?: string | null,
+      seq_region_name?: string | null
+    }[] | null,
+    Exon?: {
+      object_type?: string | null,
+      strand?: number | string | null,
+      assembly_name?: string | null,
+      db_type?: string | null,
+      id?: number | string | null,
+      end?: number | string | null,
+      species?: string | null,
+      seq_region_name?: string | null,
+      start?: number | string | null,
+      version?: number | string | null
+    }[] | null,
+    db_type?: string | null,
+    seq_region_name?: string | null,
+    end?: number | string | null,
+    logic_name?: string | null,
+    version?: number | string | null,
+    Translation?: {
+      object_type?: string | null,
+      id?: number | string | null,
+      length?: number | string | null,
+      db_type?: string | null,
+      end?: number | string | null,
+      species?: string | null,
+      Parent?: string | null,
+      start?: number | string | null,
+      version?: number | string | null
+    } | null,
+    ens_canon_extended?: number | string | null,
+    display_name?: string | null,
+    assembly_name?: string | null,
+    strand?: number | string | null,
+    id?: number | string | null,
+    gencode_primary?: number | string | null,
+    length?: number | string | null,
+    species?: string | null,
+    Parent?: string | null,
+    start?: number | string | null,
+    source?: string | null
+  }[] | null,
+  object_type?: string | null,
+  biotype?: string | null,
+  phenotypes?: {
+    variants?: any | null,
+    source?: string | null,
+    genes?: any | null,
+    ontology_accessions?: string[] | null,
+    trait?: string | null
+  }[] | null,
+  Parent?: string | null,
+  UTR?: {
+    id?: number | string | null,
+    strand?: number | string | null,
+    source?: string | null,
+    assembly_name?: string | null,
+    type?: string | null,
+    Parent?: string | null,
+    start?: number | string | null,
+    end?: number | string | null,
+    db_type?: string | null,
+    species?: string | null,
+    seq_region_name?: string | null,
+    object_type?: string | null
+  }[] | null,
+  Exon?: {
+    start?: number | string | null,
+    db_type?: string | null,
+    end?: number | string | null,
+    species?: string | null,
+    object_type?: string | null,
+    seq_region_name?: string | null,
+    version?: number | string | null,
+    strand?: number | string | null,
+    id?: number | string | null,
+    assembly_name?: string | null
+  }[] | null,
+  ens_canon_extended?: number | string | null,
+  gencode_primary?: number | string | null,
+  MANE?: {
+    type?: string | null,
+    Parent?: string | null,
+    assembly_name?: string | null,
+    id?: number | string | null,
+    strand?: number | string | null,
+    version?: number | string | null,
+    seq_region_name?: string | null,
+    object_type?: string | null,
+    species?: string | null,
+    refseq_match?: string | null,
+    end?: number | string | null,
+    db_type?: string | null,
+    start?: number | string | null
+  }[] | null,
+  is_canonical?: number | string | null,
+  Translation?: {
+    Parent?: string | null,
+    id?: number | string | null,
+    species?: string | null,
+    object_type?: string | null,
+    version?: number | string | null,
+    start?: number | string | null,
+    length?: number | string | null,
+    end?: number | string | null,
+    db_type?: string | null
+  } | null,
+  length?: number | string | null
+} | null>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLatestVersion
+
+`genes.getLatestVersion`
+
+Read the latest version of an Ensembl ID, whether it is still in use, and what may replace it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.genes.getLatestVersion({ id: 'ENSG00000157764' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Ensembl ID of the gene, transcript or protein, such as ENSG00000157764. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_current` | `string \| null` | No | — |
+| `latest` | `string \| null` | No | — |
+| `possible_replacement` | `any[] \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `assembly` | `string \| null` | No | — |
+| `release` | `number \| string \| null` | No | — |
+| `peptide` | `any \| null` | No | — |
+
+
+
+---
+
+## getLatestVersions
+
+`genes.getLatestVersions`
+
+Read the latest version of up to 1000 Ensembl IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.genes.getLatestVersions({
+	ids: ['ENSG00000157764', 'ENSG00000248378'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Ensembl IDs. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  is_current?: string | null,
+  latest?: string | null,
+  possible_replacement?: any[] | null,
+  id?: number | string | null,
+  type?: string | null,
+  version?: number | string | null,
+  assembly?: string | null,
+  release?: number | string | null,
+  peptide?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPhenotypes
+
+`genes.listPhenotypes`
+
+List phenotypes and diseases linked to a gene, with the source of each link.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.genes.listPhenotypes({ species: 'homo_sapiens', gene: 'BRCA2', include_pubmed_id: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `gene` | `string` | Yes | Name or Ensembl ID of the gene. |
+| `include_associated` | `boolean` | No | Include phenotypes of the variants reported for the gene. |
+| `include_overlap` | `boolean` | No | Include phenotypes of everything that overlaps the gene. |
+| `include_pubmed_id` | `boolean` | No | Include PubMed IDs of the papers. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Gene?: string | null,
+  location?: string | null,
+  description?: string | null,
+  ontology_accessions?: string[] | null,
+  source?: string | null,
+  attributes?: Record<string, any> | null,
+  Variation?: string | null,
+  mapped_to_accession?: string | null,
+  SupportingStructuralVariation?: string | null,
+  StructuralVariation?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReferences
+
+`genes.listReferences`
+
+List the records of other databases for a gene, transcript or protein, such as HGNC, UniProt or NCBI Gene.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.genes.listReferences({ id: 'ENSG00000157764' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Ensembl ID of the gene, transcript or protein, such as ENSG00000157764. |
+| `all_levels` | `boolean` | No | Also list the records of the transcripts and proteins of a gene. Without it only those of the ID itself. |
+| `external_db` | `string` | No | Only this database, such as HGNC or Uniprot_gn. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  info_text?: string | null,
+  synonyms?: string[] | null,
+  db_display_name?: string | null,
+  primary_id?: string | null,
+  description?: string | null,
+  dbname?: string | null,
+  display_id?: string | null,
+  version?: number | string | null,
+  info_type?: string | null,
+  ensembl_identity?: number | string | null,
+  xref_identity?: number | string | null,
+  ensembl_start?: number | string | null,
+  cigar_line?: string | null,
+  xref_start?: number | string | null,
+  ensembl_end?: number | string | null,
+  evalue?: any | null,
+  xref_end?: number | string | null,
+  score?: number | string | null,
+  linkage_types?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lookup
+
+`genes.lookup`
+
+Read what an Ensembl ID stands for: gene, transcript, exon or protein, with its name, place and biotype.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.genes.lookup({ id: 'ENSG00000157764', expand: true, mane: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Ensembl ID of the gene, transcript, exon or protein, such as ENSG00000157764. |
+| `expand` | `boolean` | No | Include the transcripts, exons and protein of a gene. The default is false. |
+| `mane` | `boolean` | No | With expand, mark the MANE transcripts, the agreed reference for clinical use. |
+| `utr` | `boolean` | No | With expand, include the untranslated regions. |
+| `phenotypes` | `boolean` | No | Include phenotypes and diseases. Only for genes. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| null` | No | — |
+| `start` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `species` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `strand` | `number \| string \| null` | No | — |
+| `assembly_name` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `end` | `number \| string \| null` | No | — |
+| `logic_name` | `string \| null` | No | — |
+| `seq_region_name` | `string \| null` | No | — |
+| `db_type` | `string \| null` | No | — |
+| `canonical_transcript` | `string \| null` | No | — |
+| `Transcript` | `object[] \| null` | No | — |
+| `object_type` | `string \| null` | No | — |
+| `biotype` | `string \| null` | No | — |
+| `phenotypes` | `object[] \| null` | No | — |
+| `Parent` | `string \| null` | No | — |
+| `UTR` | `object[] \| null` | No | — |
+| `Exon` | `object[] \| null` | No | — |
+| `ens_canon_extended` | `number \| string \| null` | No | — |
+| `gencode_primary` | `number \| string \| null` | No | — |
+| `MANE` | `object[] \| null` | No | — |
+| `is_canonical` | `number \| string \| null` | No | — |
+| `Translation` | `object \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Transcript full type">
+
+```text
+{
+  biotype?: string | null,
+  is_canonical?: number | string | null,
+  object_type?: string | null,
+  MANE?: {
+    db_type?: string | null,
+    id?: number | string | null,
+    strand?: number | string | null,
+    object_type?: string | null,
+    assembly_name?: string | null,
+    type?: string | null,
+    start?: number | string | null,
+    version?: number | string | null,
+    Parent?: string | null,
+    species?: string | null,
+    end?: number | string | null,
+    refseq_match?: string | null,
+    seq_region_name?: string | null
+  }[] | null,
+  Exon?: {
+    object_type?: string | null,
+    strand?: number | string | null,
+    assembly_name?: string | null,
+    db_type?: string | null,
+    id?: number | string | null,
+    end?: number | string | null,
+    species?: string | null,
+    seq_region_name?: string | null,
+    start?: number | string | null,
+    version?: number | string | null
+  }[] | null,
+  db_type?: string | null,
+  seq_region_name?: string | null,
+  end?: number | string | null,
+  logic_name?: string | null,
+  version?: number | string | null,
+  Translation?: {
+    object_type?: string | null,
+    id?: number | string | null,
+    length?: number | string | null,
+    db_type?: string | null,
+    end?: number | string | null,
+    species?: string | null,
+    Parent?: string | null,
+    start?: number | string | null,
+    version?: number | string | null
+  } | null,
+  ens_canon_extended?: number | string | null,
+  display_name?: string | null,
+  assembly_name?: string | null,
+  strand?: number | string | null,
+  id?: number | string | null,
+  gencode_primary?: number | string | null,
+  length?: number | string | null,
+  species?: string | null,
+  Parent?: string | null,
+  start?: number | string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phenotypes full type">
+
+```text
+{
+  variants?: any | null,
+  source?: string | null,
+  genes?: any | null,
+  ontology_accessions?: string[] | null,
+  trait?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="UTR full type">
+
+```text
+{
+  id?: number | string | null,
+  strand?: number | string | null,
+  source?: string | null,
+  assembly_name?: string | null,
+  type?: string | null,
+  Parent?: string | null,
+  start?: number | string | null,
+  end?: number | string | null,
+  db_type?: string | null,
+  species?: string | null,
+  seq_region_name?: string | null,
+  object_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Exon full type">
+
+```text
+{
+  start?: number | string | null,
+  db_type?: string | null,
+  end?: number | string | null,
+  species?: string | null,
+  object_type?: string | null,
+  seq_region_name?: string | null,
+  version?: number | string | null,
+  strand?: number | string | null,
+  id?: number | string | null,
+  assembly_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="MANE full type">
+
+```text
+{
+  type?: string | null,
+  Parent?: string | null,
+  assembly_name?: string | null,
+  id?: number | string | null,
+  strand?: number | string | null,
+  version?: number | string | null,
+  seq_region_name?: string | null,
+  object_type?: string | null,
+  species?: string | null,
+  refseq_match?: string | null,
+  end?: number | string | null,
+  db_type?: string | null,
+  start?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Translation full type">
+
+```text
+{
+  Parent?: string | null,
+  id?: number | string | null,
+  species?: string | null,
+  object_type?: string | null,
+  version?: number | string | null,
+  start?: number | string | null,
+  length?: number | string | null,
+  end?: number | string | null,
+  db_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookupMany
+
+`genes.lookupMany`
+
+Read up to 1000 Ensembl IDs at once. The reply has one entry for each ID, and null for an unknown one.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.genes.lookupMany({
+	ids: ['ENSG00000157764', 'ENSG00000248378'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Ensembl IDs. |
+| `expand` | `boolean` | No | Include the transcripts, exons and protein of a gene. The default is false. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  source?: string | null,
+  start?: number | string | null,
+  description?: string | null,
+  species?: string | null,
+  id?: number | string | null,
+  strand?: number | string | null,
+  assembly_name?: string | null,
+  display_name?: string | null,
+  version?: number | string | null,
+  end?: number | string | null,
+  logic_name?: string | null,
+  seq_region_name?: string | null,
+  db_type?: string | null,
+  canonical_transcript?: string | null,
+  Transcript?: {
+    biotype?: string | null,
+    is_canonical?: number | string | null,
+    object_type?: string | null,
+    MANE?: {
+      db_type?: string | null,
+      id?: number | string | null,
+      strand?: number | string | null,
+      object_type?: string | null,
+      assembly_name?: string | null,
+      type?: string | null,
+      start?: number | string | null,
+      version?: number | string | null,
+      Parent?: string | null,
+      species?: string | null,
+      end?: number | string | null,
+      refseq_match?: string | null,
+      seq_region_name?: string | null
+    }[] | null,
+    Exon?: {
+      object_type?: string | null,
+      strand?: number | string | null,
+      assembly_name?: string | null,
+      db_type?: string | null,
+      id?: number | string | null,
+      end?: number | string | null,
+      species?: string | null,
+      seq_region_name?: string | null,
+      start?: number | string | null,
+      version?: number | string | null
+    }[] | null,
+    db_type?: string | null,
+    seq_region_name?: string | null,
+    end?: number | string | null,
+    logic_name?: string | null,
+    version?: number | string | null,
+    Translation?: {
+      object_type?: string | null,
+      id?: number | string | null,
+      length?: number | string | null,
+      db_type?: string | null,
+      end?: number | string | null,
+      species?: string | null,
+      Parent?: string | null,
+      start?: number | string | null,
+      version?: number | string | null
+    } | null,
+    ens_canon_extended?: number | string | null,
+    display_name?: string | null,
+    assembly_name?: string | null,
+    strand?: number | string | null,
+    id?: number | string | null,
+    gencode_primary?: number | string | null,
+    length?: number | string | null,
+    species?: string | null,
+    Parent?: string | null,
+    start?: number | string | null,
+    source?: string | null
+  }[] | null,
+  object_type?: string | null,
+  biotype?: string | null,
+  phenotypes?: {
+    variants?: any | null,
+    source?: string | null,
+    genes?: any | null,
+    ontology_accessions?: string[] | null,
+    trait?: string | null
+  }[] | null,
+  Parent?: string | null,
+  UTR?: {
+    id?: number | string | null,
+    strand?: number | string | null,
+    source?: string | null,
+    assembly_name?: string | null,
+    type?: string | null,
+    Parent?: string | null,
+    start?: number | string | null,
+    end?: number | string | null,
+    db_type?: string | null,
+    species?: string | null,
+    seq_region_name?: string | null,
+    object_type?: string | null
+  }[] | null,
+  Exon?: {
+    start?: number | string | null,
+    db_type?: string | null,
+    end?: number | string | null,
+    species?: string | null,
+    object_type?: string | null,
+    seq_region_name?: string | null,
+    version?: number | string | null,
+    strand?: number | string | null,
+    id?: number | string | null,
+    assembly_name?: string | null
+  }[] | null,
+  ens_canon_extended?: number | string | null,
+  gencode_primary?: number | string | null,
+  MANE?: {
+    type?: string | null,
+    Parent?: string | null,
+    assembly_name?: string | null,
+    id?: number | string | null,
+    strand?: number | string | null,
+    version?: number | string | null,
+    seq_region_name?: string | null,
+    object_type?: string | null,
+    species?: string | null,
+    refseq_match?: string | null,
+    end?: number | string | null,
+    db_type?: string | null,
+    start?: number | string | null
+  }[] | null,
+  is_canonical?: number | string | null,
+  Translation?: {
+    Parent?: string | null,
+    id?: number | string | null,
+    species?: string | null,
+    object_type?: string | null,
+    version?: number | string | null,
+    start?: number | string | null,
+    length?: number | string | null,
+    end?: number | string | null,
+    db_type?: string | null
+  } | null,
+  length?: number | string | null
+} | null>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchReferences
+
+`genes.searchReferences`
+
+Read what other databases say about a gene name: their ID, description and synonyms.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.genes.searchReferences({ species: 'human', name: 'BRCA2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `name` | `string` | Yes | Name or ID in the other database, such as BRCA2. |
+| `external_db` | `string` | No | Only this database, such as HGNC. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  info_text?: string | null,
+  synonyms?: string[] | null,
+  db_display_name?: string | null,
+  primary_id?: string | null,
+  description?: string | null,
+  dbname?: string | null,
+  display_id?: string | null,
+  version?: number | string | null,
+  info_type?: string | null,
+  ensembl_identity?: number | string | null,
+  xref_identity?: number | string | null,
+  ensembl_start?: number | string | null,
+  cigar_line?: string | null,
+  xref_start?: number | string | null,
+  ensembl_end?: number | string | null,
+  evalue?: any | null,
+  xref_end?: number | string | null,
+  score?: number | string | null,
+  linkage_types?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

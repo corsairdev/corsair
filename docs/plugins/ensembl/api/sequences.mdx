@@ -1,0 +1,201 @@
+---
+title: "Ensembl API: Sequences"
+sidebarTitle: "Sequences"
+description: "Ensembl API reference for Sequences: 4 `ensembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sequences.get`
+
+Read the sequence of a gene, transcript, exon or protein.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.sequences.get({ id: 'ENSP00000493543', type: 'protein' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Ensembl ID of the gene, transcript, exon or protein, such as ENSP00000493543. |
+| `type` | `genomic \| cdna \| cds \| protein` | No | cdna is the spliced transcript, cds only its coding part, protein the translation. The default is genomic, or protein for a protein ID. |
+| `start` | `number` | No | Where to begin within it, from 1. Not together with the expand inputs. |
+| `end` | `number` | No | Where to stop within it. |
+| `expand_5prime` | `number` | No | Extra bases before it. |
+| `expand_3prime` | `number` | No | Extra bases after it. |
+| `mask` | `hard \| soft` | No | hard writes repeats as N, soft in small letters. Only for genomic. |
+| `multiple_sequences` | `boolean` | No | Return every sequence when there is more than one, such as the proteins of a gene. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  query?: string | null,
+  seq?: string | null,
+  desc?: any | null,
+  molecule?: string | null,
+  id?: number | string | null,
+  version?: number | string | null
+} | {
+  query?: string | null,
+  seq?: string | null,
+  desc?: any | null,
+  molecule?: string | null,
+  id?: number | string | null,
+  version?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMany
+
+`sequences.getMany`
+
+Read the sequences of up to 50 IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.sequences.getMany({
+	ids: ['ENSP00000493543', 'ENSP00000369497'],
+	type: 'protein',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Ensembl IDs. |
+| `type` | `genomic \| cdna \| cds \| protein` | No | cdna is the spliced transcript, cds only its coding part, protein the translation. The default is genomic, or protein for a protein ID. |
+| `mask` | `hard \| soft` | No | hard writes repeats as N, soft in small letters. Only for genomic. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  query?: string | null,
+  seq?: string | null,
+  desc?: any | null,
+  molecule?: string | null,
+  id?: number | string | null,
+  version?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRegion
+
+`sequences.getRegion`
+
+Read the DNA of a place in the genome.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.sequences.getRegion({ species: 'human', region: 'X:1000000-1000100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `region` | `string` | Yes | Place in the genome, as chromosome:start-end, or with :-1 at the end for the reverse strand, such as X:1000000-1000100:-1. At most 10 million bases. |
+| `expand_5prime` | `number` | No | Extra bases before it. |
+| `expand_3prime` | `number` | No | Extra bases after it. |
+| `mask` | `hard \| soft` | No | hard writes repeats as N, soft in small letters. Only for genomic. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| null` | No | — |
+| `seq` | `string \| null` | No | — |
+| `desc` | `any \| null` | No | — |
+| `molecule` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getRegions
+
+`sequences.getRegions`
+
+Read the DNA of up to 50 places in the genome of one species.
+
+**Risk:** `read`
+
+```ts
+await corsair.ensembl.api.sequences.getRegions({
+	species: 'homo_sapiens',
+	regions: ['X:1000000-1000100', '7:140753320-140753350'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
+| `regions` | `string[]` | Yes | Places, as chromosome:start-end, such as X:1000000-1000100. |
+| `mask` | `hard \| soft` | No | hard writes repeats as N, soft in small letters. Only for genomic. |
+| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  query?: string | null,
+  seq?: string | null,
+  desc?: any | null,
+  molecule?: string | null,
+  id?: number | string | null,
+  version?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
