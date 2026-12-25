@@ -1696,7 +1696,8 @@ export const routes = {
 		path: '/stockadjustment',
 		query: [],
 		riskLevel: 'write',
-		description: 'Write a stock adjustment as a draft.',
+		description:
+			'Write a stock adjustment as a draft. Quantity is the new available stock, or the new stock on hand with UpdateOnHand true.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'stockAdjustments.create': {
@@ -1705,7 +1706,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write a stock adjustment. With the status COMPLETED, stock changes.',
+			'Write a stock adjustment. With the status COMPLETED, stock changes. Quantity is the new available stock, or the new stock on hand with UpdateOnHand true.',
 	},
 	'stockAdjustments.update': {
 		method: 'PUT',
@@ -1713,7 +1714,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a stock adjustment, or complete it, and then stock changes. Lines you send replace the lines it has, so send all of them. stockAdjustments.get shows its lines as ExistingStockLines and NewStockLines. Send each one in Lines with its product, location, batch and expiry date, and with Quantity as the new stock on hand: that is Adjustment in an existing line.',
+			'Change a stock adjustment, or complete it, and then stock changes. Lines you send replace the lines it has, so send all of them. Quantity is the new available stock, or the new stock on hand with UpdateOnHand true. stockAdjustments.get shows its lines as ExistingStockLines and NewStockLines. Send each one in Lines with its product, location, batch and expiry date, and with Quantity. For an existing line that is its Adjustment, the new stock on hand, so send UpdateOnHand true with it.',
 	},
 	'stockAdjustments.void': {
 		method: 'DELETE',
