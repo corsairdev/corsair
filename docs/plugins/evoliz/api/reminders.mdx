@@ -1,0 +1,87 @@
+---
+title: "Evoliz API: Reminders"
+sidebarTitle: "Reminders"
+description: "Evoliz API reference for Reminders: 2 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reminders.create`
+
+Write a payment reminder for an invoice. reminders.sendByEmail sends it.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.reminders.create({
+	invoiceid: 24459,
+	recovery_date: '2025-10-17',
+	subject: 'Subject of your recovery',
+	body: '<h1>Hello world !</h1> <p>Here is your recovery</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `number` | Yes | Invoice ID |
+| `contactid` | `number` | No | Invoice client's contact ID |
+| `recovery_templateid` | `number` | No | Recovery content template ID |
+| `recovery_date` | `string` | Yes | Recovery date |
+| `subject` | `string` | Yes | Recovery content subject |
+| `body` | `string` | Yes | Recovery content body |
+| `signature` | `boolean` | No | Add signature of your company in the recovery body |
+| `comment` | `string` | No | Recovery comment (invisible by the client) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recoveryid` | `number \| string` | Yes | — |
+
+
+
+---
+
+## sendByEmail
+
+`reminders.sendByEmail`
+
+Email a payment reminder with the invoice to people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.reminders.sendByEmail({
+	recoveryid: 31,
+	to: ['sam@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recoveryid` | `string \| number` | Yes | Recovery ID |
+| `to` | `string[]` | Yes | Array of email recipients address (maximum 15), when in demo mode you are only allowed to send email to the email address of the authenticated company. |
+| `cc` | `string[]` | No | Array of carbon copy (Cc) email addresses (maximum 5). Ignored (forced to empty) when in demo mode. |
+| `cci` | `string[]` | No | Array of blind carbon copy (Cci/Bcc) email addresses (maximum 5). Ignored (forced to empty) when in demo mode. |
+| `from` | `string` | No | You can select any email from your configured SMTP servers. The default sender's email is your favored SMTP address. If not set, it defaults to notification@evoliz.com |
+| `copy` | `boolean` | No | Send copy to your user email address |
+| `attachment` | `boolean` | No | Add the PDF document as an attachment. When parameter is not set, the parameter in Evoliz app email setting is used. |
+
+
+
+**Output:** `null`
+
+
+---
+

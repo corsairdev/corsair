@@ -1,0 +1,146 @@
+---
+title: "Evoliz API: Events"
+sidebarTitle: "Events"
+description: "Evoliz API reference for Events: 2 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`events.get`
+
+Get one event of a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.events.get({ eventid: 77 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventid` | `string \| number` | Yes | Event Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventid` | `number \| string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `action` | `string \| number \| null` | No | — |
+| `linked_element` | `object \| null` | No | — |
+| `stampdate` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_element full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  info?: string | number | null,
+  link?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List what happened to documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.events.list({ period: 'custom', date_min: '2027-01-01', date_max: '2027-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userid` | `number` | No | Event's creator ID |
+| `action` | `accept \| bintray_create \| create \| delete \| disable \| filled \| invoice \| match \| reactivate \| reject \| sent \| update` | No | Event action |
+| `element_type` | `advance \| buy \| client \| contact_client \| contact_prospect \| corder \| credit \| delivery \| invoice \| payment \| prospect \| quote` | No | Element type where the event occured |
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Events period |
+| `date_min` | `string` | No | Events min date (Y-m-d or Y-m-d H:i:s). Must be used with date_max and period set to custom. |
+| `date_max` | `string` | No | Events max date (Y-m-d or Y-m-d H:i:s). Must be used with date_min and period set to custom. |
+| `latest_per_document` | `boolean` | No | If set to 1, only the most recent event per document is returned (instead of the full history within the period). |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  eventid?: number | string | null,
+  userid?: number | string | null,
+  action?: string | number | null,
+  linked_element?: {
+    type?: string | number | null,
+    id?: string | number | null,
+    info?: string | number | null,
+    link?: string | number | null
+  } | null,
+  stampdate?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,192 @@
+---
+title: "Evoliz API: Inbox"
+sidebarTitle: "Inbox"
+description: "Evoliz API reference for Inbox: 4 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`inbox.list`
+
+List documents in the reception box, where invoices of suppliers arrive.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.inbox.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_type` | `buy \| expense_report` | No | Document type |
+| `source` | `web \| email \| scan \| portal \| mobile \| api \| ext \| pa` | No | Source of the file. Use pa to keep only the electronic invoices received from the Plateforme Agréée. |
+| `e_invoicing_status` | `received \| refused \| cashed` | No | Keep only the documents carrying the given e-invoicing status. Documents that were not received from the Plateforme Agréée never match. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  documentid?: number | string | null,
+  filename?: string | number | null,
+  date?: string | number | null,
+  source?: string | number | null,
+  file?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    label?: string | number | null
+  } | null,
+  document_type?: string | number | null,
+  e_invoicing?: {
+    status?: string | number | null,
+    status_code?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMine
+
+`inbox.listMine`
+
+List your own documents in the reception box.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.inbox.listMine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_type` | `buy \| expense_report` | No | Document type |
+| `source` | `web \| email \| scan \| portal \| mobile \| api \| ext \| pa` | No | Source of the file. Use pa to keep only the electronic invoices received from the Plateforme Agréée. |
+| `e_invoicing_status` | `received \| refused \| cashed` | No | Keep only the documents carrying the given e-invoicing status. Documents that were not received from the Plateforme Agréée never match. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  documentid?: number | string | null,
+  filename?: string | number | null,
+  date?: string | number | null,
+  source?: string | number | null,
+  file?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    label?: string | number | null
+  } | null,
+  document_type?: string | number | null,
+  e_invoicing?: {
+    status?: string | number | null,
+    status_code?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refuse
+
+`inbox.refuse`
+
+Refuse a document that came through the approved platform (Plateforme Agréée). The supplier is told, and it cannot be taken back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.evoliz.api.inbox.refuse({ documentid: 66, reason_code: 'DOUBLON' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentid` | `string \| number` | Yes | Reception box document Id, the documentid returned by GET /bintray |
+| `reason_code` | `TX_TVA_ERR \| DEST_ERR \| TRANSAC_INC \| EMMET_INC \| CONTRAT_TERM \| DOUBLE_FACT \| NON_CONFORME \| DOUBLON \| CMD_ERR \| REF_CT_ABSENT \| CALCUL_ERR \| MONTANTTOTAL_ERR \| ADR_ERR` | Yes | Reason of the refusal \| Code \| Reason \| \|---\|---\| \| TX_TVA_ERR \| Incorrect VAT rate \| \| DEST_ERR \| Wrong recipient \| \| TRANSAC_INC \| Unknown transaction \| \| EMMET_INC \| Unknown issuer \| \| CONTRAT_TERM \| Contract ended \| \| DOUBLE_FACT \| Double invoicing \| \| NON_CONFORME \| Missing legal mention \| \| DOUBLON \| Duplicate invoice \| \| CMD_ERR \| Commitment number incorrect, non-existent or already invoiced \| \| REF_CT_ABSENT \| Missing… |
+| `note` | `string \| null` | No | Comment for the supplier, the wording of the reason is sent when omitted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `documentid` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## upload
+
+`inbox.upload`
+
+Put files with invoices of suppliers in the reception box.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.inbox.upload({
+	files: [{ base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | Array of files that can contain multiple jpeg files or a pdf. Each file must not exceed 10MB, and a PDF must not exceed 20 pages. |
+| `document_type` | `buy \| expense_report` | No | Submitted document type |
+| `purchase_classificationid` | `number` | No | Submitted document purchase classification id (Allowed only with expense_report document type) |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

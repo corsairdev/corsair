@@ -1,0 +1,154 @@
+---
+title: "Evoliz plugin"
+sidebarTitle: "Overview"
+description: "Do French invoicing and bookkeeping in Evoliz: clients, quotes, orders, invoices, credit notes, payments, reminders, suppliers, purchases, articles, banks, journals and electronic invoices."
+---
+
+Use **Evoliz** through Corsair: one client, typed API calls.
+
+In Evoliz, open Applications, then Available Connectors, and enable the Evoliz API connector. Create an API key there and copy the public key and the secret key. An accountant with several companies can also fill in the customer number of one: it stands below your name at the bottom left.
+
+Lists have 15 rows on a page, or up to 100 with per_page. Read the next one with page; meta.last_page says how many there are. Invoices, credit notes and sale orders are listed for the default period of the account unless you give period, so a missing one can be outside it.
+
+An invoice starts as a draft. invoices.finalize gives it its number, and after that it can only be corrected with a credit note. Then invoices.sendByEmail or, for electronic invoicing, invoices.transmit brings it to the client. Finalizing asks whether to transmit and whether to send automatic reminders, because Evoliz follows the settings of the account when nothing is said.
+
+Amounts and prices are in euros unless a document has another currency. VAT rates, payment types and payment terms differ per account: read them with settings.listVatRates, settings.listPaymentTypes and settings.listPaymentTerms.
+
+Evoliz allows 100 calls a minute. It has no webhooks, so this plugin has no events.
+
+[Evoliz API reference](https://www.evoliz.io/documentation)
+
+**What you get:**
+
+- 216 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/evoliz better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/evoliz better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/evoliz better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/evoliz better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { evoliz } from '@corsair-dev/evoliz';
+
+export const corsair = createCorsair({
+	plugins: [
+		evoliz({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Evoliz credentials for the selected tenant and account. Supply `api_key` or `public_key`, `secret_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+evoliz({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'evoliz',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the invoices of this year**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.evoliz.api.invoices.list({ period: 'currentyear', per_page: 50 });
+```
+
+
+**Create a draft invoice**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.evoliz.api.invoices.create({
+	clientid: 311,
+	documentdate: '2027-06-01',
+	business_process: 'services',
+	term: { paytermid: 1 },
+	items: [{
+		designation: 'Consulting',
+		quantity: 2,
+		unit_price: 90,
+		vat_rate: 20,
+	}],
+});
+```
+
+
+See the full list on the [API](/plugins/evoliz/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/evoliz/api">
+    Every `evoliz.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

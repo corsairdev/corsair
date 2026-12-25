@@ -1,0 +1,1424 @@
+displayName: Evoliz
+domain: evoliz.com
+description: 'Do French invoicing and bookkeeping in Evoliz: clients, quotes, orders, invoices, credit notes, payments,
+  reminders, suppliers, purchases, articles, banks, journals and electronic invoices.'
+category: finance
+readmeAuthLine: 'In Evoliz, open Applications, then Available Connectors, and enable the Evoliz API connector. Create
+  an API key there and copy the public key and the secret key. An accountant with several companies can also fill
+  in the customer number of one: it stands below your name at the bottom left.'
+recommendedAuth: api_key
+connect:
+  fields:
+    public_key:
+      required: true
+      label: Public key
+      placeholder: abc123
+    secret_key:
+      required: true
+      label: Secret key
+    company_id:
+      label: Customer number
+      placeholder: '12345'
+      needed_for: Accountants who work on one of several companies
+  instead_of_key:
+  - public_key
+  - secret_key
+  check:
+    op: settings.listPaymentTypes
+overviewNote: 'In Evoliz, open Applications, then Available Connectors, and enable the Evoliz API connector. Create
+  an API key there and copy the public key and the secret key. An accountant with several companies can also fill
+  in the customer number of one: it stands below your name at the bottom left.
+
+
+  Lists have 15 rows on a page, or up to 100 with per_page. Read the next one with page; meta.last_page says how
+  many there are. Invoices, credit notes and sale orders are listed for the default period of the account unless
+  you give period, so a missing one can be outside it.
+
+
+  An invoice starts as a draft. invoices.finalize gives it its number, and after that it can only be corrected with
+  a credit note. Then invoices.sendByEmail or, for electronic invoicing, invoices.transmit brings it to the client.
+  Finalizing asks whether to transmit and whether to send automatic reminders, because Evoliz follows the settings
+  of the account when nothing is said.
+
+
+  Amounts and prices are in euros unless a document has another currency. VAT rates, payment types and payment terms
+  differ per account: read them with settings.listVatRates, settings.listPaymentTypes and settings.listPaymentTerms.
+
+
+  Evoliz allows 100 calls a minute. It has no webhooks, so this plugin has no events.
+
+
+  [Evoliz API reference](https://www.evoliz.io/documentation)'
+examples:
+  read:
+    path: invoices.list
+    title: List the invoices of this year
+    args:
+      period: currentyear
+      per_page: 50
+  write:
+    path: invoices.create
+    title: Create a draft invoice
+    args:
+      clientid: 311
+      documentdate: '2027-06-01'
+      business_process: services
+      term:
+        paytermid: 1
+      items:
+      - designation: Consulting
+        quantity: 2
+        unit_price: 90
+        vat_rate: 20
+apiExamples:
+  clients.list:
+    args: {}
+  clients.create:
+    args:
+      name: Example
+      type: Particulier
+      address:
+        addr: example
+        addr2: example
+        addr3: example
+        postcode: example
+        town: example
+        iso2: FR
+  clients.createMany:
+    args:
+      items:
+      - code: example
+        name: Example
+        civility: example
+        type: Particulier
+        legalform: example
+        activity_number: example
+        immat_number: example
+        bank_information: {}
+        address:
+          postcode: example
+          town: example
+          iso2: FR
+        phone: '+14155550100'
+        mobile: example
+        fax: example
+        website: example
+        safe_amount: 4000.0
+        term: {}
+        ttc: true
+        comment: example
+        business_number: '73282932000009'
+        business_identification_number: '732829320'
+        vat_number: example
+        default_addressing_identifier: 0225:130025265_13002526500013_SERVICE-JURIDIQUE
+        custom_fields: {}
+  clients.get:
+    args:
+      clientid: 311
+  clients.update:
+    args:
+      clientid: 311
+      phone: '+33612345678'
+  clients.setBilling:
+    args:
+      clientid: 311
+      default_addressing_identifier: 0225:130025265_13002526500013
+  companies.list:
+    args: {}
+  companies.get:
+    args:
+      companyid: 12345
+  settings.listSaleConditions:
+    args: {}
+  settings.addSaleConditions:
+    args:
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+      label: example
+  settings.updateSaleConditions:
+    args:
+      cgvid: 8
+      favorite: true
+  settings.deleteSaleConditions:
+    args:
+      cgvid: 8
+  settings.getFeatures:
+    args: {}
+  settings.getPdf:
+    args: {}
+  settings.setPdfLogo:
+    args:
+      logo:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  clientContacts.list:
+    args: {}
+  clientContacts.create:
+    args:
+      clientid: 311
+      lastname: example
+  clientContacts.get:
+    args:
+      contactid: 733
+  clientContacts.update:
+    args:
+      contactid: 733
+      lastname: Doe
+  clientContacts.setConsent:
+    args:
+      contactid: 733
+      consent: without
+  clientAddresses.list:
+    args: {}
+  clientAddresses.create:
+    args:
+      clientid: 311
+      name: Example
+      type: delivery
+      postcode: '83130'
+      town: La Garde
+      iso2: FR
+  clientAddresses.get:
+    args:
+      addressid: 52
+  clientAddresses.update:
+    args:
+      addressid: 52
+      town: Paris
+  prospectContacts.list:
+    args: {}
+  prospectContacts.create:
+    args:
+      prospectid: 88
+      lastname: example
+  prospectContacts.get:
+    args:
+      contactid: 733
+  deliveries.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  deliveries.create:
+    args:
+      clientid: 311
+      documentdate: '2025-10-10'
+      term:
+        paytermid: 1
+        duedate: '2025-10-10'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+        bankid: 4
+        recovery_indemnity: false
+      items:
+      - type: article
+        reference: PROD001
+        designation: Product 1
+        quantity: 10
+        unit: U
+        unit_price: 25.0
+        weight: 1.5
+      - type: article
+        articleid: 12345
+        quantity: 5
+        weight: 2.0
+      - type: text
+        designation: Additional information
+  payments.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  payments.get:
+    args:
+      paymentid: 7001
+  payments.delete:
+    args:
+      paymentid: 7001
+  purchaseClassifications.list:
+    args: {}
+  purchaseClassifications.create:
+    args:
+      code: '06'
+      label: Fuel
+  purchaseClassifications.get:
+    args:
+      classificationid: 17
+  purchaseClassifications.update:
+    args:
+      classificationid: 17
+      label: Travel
+  purchaseClassifications.delete:
+    args:
+      classificationid: 17
+  purchaseAllocations.list:
+    args: {}
+  purchaseAllocations.create:
+    args:
+      code: FR-BANK
+      label: Frais bancaire
+  purchaseAllocations.get:
+    args:
+      affectationid: 18
+  purchaseAllocations.update:
+    args:
+      affectationid: 18
+      label: Travel
+  purchaseAllocations.delete:
+    args:
+      affectationid: 18
+  invoices.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  invoices.create:
+    args:
+      clientid: 311
+      documentdate: '2025-10-10'
+      term:
+        penalty: 3.0
+        nopenalty: false
+        recovery_indemnity: false
+        discount_term: 0
+        no_discount_term: false
+        paytermid: 1
+        duedate: '2025-10-10'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+        bankid: 4
+      items:
+      - type: article
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25%
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 22.0
+      - type: article
+        articleid: 12345
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 20.0
+      - type: sub_total
+        designation: Sous-total HT
+      - type: text
+        designation: This is an example of a text item designation
+  invoices.finalize:
+    args:
+      invoiceid: 24459
+      auto_recovery_enabled: false
+      transmit: false
+  invoices.credit:
+    args:
+      invoiceid: 24459
+      transmit: false
+  invoices.creditPart:
+    args:
+      invoiceid: 24459
+      clientid: 311
+      documentdate: '2025-10-10'
+      term:
+        penalty: 3.0
+        nopenalty: false
+        recovery_indemnity: false
+        discount_term: 0
+        no_discount_term: false
+        paytermid: 1
+        duedate: '2025-10-10'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+        bankid: 4
+      items:
+      - type: article
+        reference: REF001
+        designation: Product name
+        quantity: 2
+        unit: U
+        unit_price: 100.0
+        vat_rate: 20.0
+        rebate: 25
+        sale_classificationid: 25
+        purchase_unit_price_vat_exclude: 25
+  advances.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  advances.listPayments:
+    args:
+      advanceid: 24461
+  advances.addPayment:
+    args:
+      advanceid: 24461
+      paydate: '2027-06-11'
+      label: Bank transfer 1042
+      paytypeid: 2
+      amount: 34.7
+  credits.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  credits.create:
+    args:
+      clientid: 311
+      documentdate: '2025-10-10'
+      term:
+        penalty: 3.0
+        nopenalty: false
+        recovery_indemnity: false
+        discount_term: 0
+        no_discount_term: false
+        paytermid: 1
+        duedate: '2025-10-10'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+        bankid: 4
+      items:
+      - type: article
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25%
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 22.0
+      - type: article
+        articleid: 12345
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 20.0
+      - type: sub_total
+        designation: Sous-total HT
+      - type: text
+        designation: This is an example of a text item designation
+  purchases.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  purchases.create:
+    args:
+      supplierid: 640
+      documentdate: '2025-03-30'
+      label: Abonnement Logiciel Gestion Commerciale
+      total_vat_include: 80.75
+      items:
+      - classificationid: 17
+        total_vat_exclude: 25.23
+  saleClassifications.list:
+    args: {}
+  saleClassifications.create:
+    args:
+      code: '01'
+      label: Table et chaise
+  saleClassifications.get:
+    args:
+      classificationid: 17
+  saleClassifications.update:
+    args:
+      classificationid: 17
+      label: Consulting
+  saleClassifications.delete:
+    args:
+      classificationid: 17
+  saleAllocations.list:
+    args: {}
+  saleAllocations.create:
+    args:
+      code: '01'
+      label: Table et chaise
+  saleAllocations.get:
+    args:
+      affectationid: 18
+  saleAllocations.update:
+    args:
+      affectationid: 18
+      label: Consulting
+  saleAllocations.delete:
+    args:
+      affectationid: 18
+  supplierCredits.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  purchases.get:
+    args:
+      buyid: 805
+  purchases.setLocked:
+    args:
+      buyid: 805
+      locked: true
+  purchases.refuse:
+    args:
+      buyid: 805
+      reason_code: DOUBLON
+  inbox.list:
+    args: {}
+  inbox.upload:
+    args:
+      files:
+      - base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  inbox.listMine:
+    args: {}
+  inbox.refuse:
+    args:
+      documentid: 66
+      reason_code: DOUBLON
+  supplierCredits.get:
+    args:
+      supplier_creditid: 806
+  supplierCredits.setLocked:
+    args:
+      supplier_creditid: 806
+      locked: true
+  supplierOrders.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  supplierOrders.create:
+    args:
+      supplierid: 640
+      documentdate: '2026-11-10'
+      term:
+        paytermid: 1
+        duedate: '2026-11-30'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+      items:
+      - type: article
+        designation: Vis inox
+        quantity: 10
+        unit_price: 20
+        vat_rate: 20
+      - type: article
+        articleid: 12345
+        quantity: 15
+        unit_price: 5
+        rebate: 5.25%
+      - type: sub_total
+        designation: Sous-total HT
+      - type: text
+        designation: Livraison en une seule fois
+  supplierOrders.get:
+    args:
+      orderid: 9002
+  supplierOrders.replace:
+    args:
+      orderid: 9002
+      supplierid: 640
+      documentdate: '2026-11-10'
+      term:
+        paytermid: 1
+        duedate: '2026-11-30'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+      items:
+      - type: article
+        designation: Vis inox
+        quantity: 10
+        unit_price: 20
+        vat_rate: 20
+      - type: article
+        articleid: 12345
+        quantity: 15
+        unit_price: 5
+        rebate: 5.25%
+      - type: sub_total
+        designation: Sous-total HT
+      - type: text
+        designation: Livraison en une seule fois
+  supplierOrders.setTemplate:
+    args:
+      orderid: 9002
+      templateid: 14
+  receipts.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  receipts.create:
+    args:
+      supplierid: 640
+      documentdate: '2026-11-10'
+      term:
+        paytermid: 1
+        duedate: '2026-11-30'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+      items:
+      - type: article
+        designation: Vis inox
+        quantity: 10
+        unit_price: 20
+        vat_rate: 20
+      - type: article
+        articleid: 12345
+        quantity: 15
+        unit_price: 5
+        rebate: 5.25%
+      - type: sub_total
+        designation: Sous-total HT
+      - type: text
+        designation: Livraison en une seule fois
+  receipts.get:
+    args:
+      receiptid: 807
+  receipts.replace:
+    args:
+      receiptid: 807
+      supplierid: 640
+      documentdate: '2026-11-10'
+      term:
+        paytermid: 1
+        duedate: '2026-11-30'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+      items:
+      - type: article
+        designation: Vis inox
+        quantity: 10
+        unit_price: 20
+        vat_rate: 20
+      - type: article
+        articleid: 12345
+        quantity: 15
+        unit_price: 5
+        rebate: 5.25%
+      - type: sub_total
+        designation: Sous-total HT
+      - type: text
+        designation: Livraison en une seule fois
+  receipts.setTemplate:
+    args:
+      receiptid: 807
+      templateid: 14
+  supplierCredits.refuse:
+    args:
+      supplier_creditid: 806
+      reason_code: DOUBLON
+  reports.listOverdueInvoices:
+    args: {}
+  reports.listOverdueBills:
+    args: {}
+  reports.getTurnover:
+    args: {}
+  journals.getTrialBalance:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  journals.getGeneralLedger:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  journals.getPurchases:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  journals.getMiscellaneous:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  journals.getOpeningBalance:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  journals.getBanks:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  journals.getSales:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  journals.getCash:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  journals.getFec:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  invoices.get:
+    args:
+      invoiceid: 24459
+  invoices.replace:
+    args:
+      invoiceid: 24459
+      clientid: 311
+      documentdate: '2025-10-10'
+      term:
+        penalty: 3.0
+        nopenalty: false
+        recovery_indemnity: false
+        discount_term: 0
+        no_discount_term: false
+        paytermid: 1
+        duedate: '2025-10-10'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+        bankid: 4
+      items:
+      - type: article
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25%
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 22.0
+      - type: article
+        articleid: 12345
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 20.0
+      - type: sub_total
+        designation: Sous-total HT
+      - type: text
+        designation: This is an example of a text item designation
+  invoices.setTemplate:
+    args:
+      invoiceid: 24459
+      templateid: 14
+  invoices.delete:
+    args:
+      invoiceid: 24459
+  invoices.updateProgress:
+    args:
+      invoiceid: 24459
+  files.listLinked:
+    args:
+      doc_type: payment
+      docid: 24459
+  invoices.addItems:
+    args:
+      invoiceid: 24459
+      items:
+      - type: article
+        reference: ITEM001
+        designation: Item added to situation invoice
+        quantity: 5
+        unit: U
+        unit_price: 150.0
+        vat_rate: 20.0
+      - type: article
+        articleid: 12345
+        quantity: 2
+        unit_price: 200.0
+        vat_rate: 20.0
+  invoices.deleteItem:
+    args:
+      invoiceid: 24459
+      itemid: 25
+  invoices.sendByEmail:
+    args:
+      invoiceid: 24459
+      to:
+      - sam@example.org
+  invoices.listPayments:
+    args:
+      invoiceid: 24459
+  invoices.addPayment:
+    args:
+      invoiceid: 24459
+      paydate: '2027-06-11'
+      label: Bank transfer 1042
+      paytypeid: 2
+      amount: 34.7
+  invoices.listBonusPayments:
+    args:
+      invoiceid: 24459
+  invoices.addBonusPayment:
+    args:
+      invoiceid: 24459
+      paydate: '2026-01-10'
+      label: Règlement prime
+      paytypeid: 2
+      amount: 537.71
+  credits.get:
+    args:
+      creditid: 24460
+  credits.replace:
+    args:
+      creditid: 24460
+      clientid: 311
+      documentdate: '2025-10-10'
+      term:
+        penalty: 3.0
+        nopenalty: false
+        recovery_indemnity: false
+        discount_term: 0
+        no_discount_term: false
+        paytermid: 1
+        duedate: '2025-10-10'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+        bankid: 4
+      items:
+      - type: article
+        reference: example
+        designation: example
+        quantity: 25
+        unit: example
+        unit_price: 25
+        vat_rate: 25
+        rebate: 25
+        sale_classificationid: 25
+        purchase_unit_price_vat_exclude: 25
+  credits.setTemplate:
+    args:
+      creditid: 24460
+      templateid: 14
+  credits.delete:
+    args:
+      creditid: 24460
+  credits.finalize:
+    args:
+      creditid: 24460
+      transmit: false
+  credits.sendByEmail:
+    args:
+      creditid: 24460
+      to:
+      - sam@example.org
+  advances.get:
+    args:
+      advanceid: 24461
+  advances.credit:
+    args:
+      advanceid: 24461
+      transmit: false
+  banks.list:
+    args: {}
+  banks.create:
+    args:
+      label: example
+  banks.get:
+    args:
+      bankid: 4
+  banks.update:
+    args:
+      bankid: 4
+      label: Main account
+  banks.listItems:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  banks.getItem:
+    args:
+      bank_itemid: 409
+  banks.setItemLocked:
+    args:
+      bank_itemid: 409
+      locked: true
+  files.getDocument:
+    args:
+      doc_type: buy
+      docid: 24459
+  files.listAttachments:
+    args:
+      doc_type: invoices
+      docid: 24459
+  files.addAttachment:
+    args:
+      doc_type: invoices
+      docid: 24459
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  files.getAttachment:
+    args:
+      doc_type: invoices
+      docid: 24459
+      fileid: 91
+  analyticAxes.list:
+    args: {}
+  analyticAxes.get:
+    args:
+      analyticid: 5
+  articles.list:
+    args: {}
+  articles.create:
+    args:
+      reference: example
+      designation: example
+  articles.createMany:
+    args:
+      items:
+      - reference: example
+        nature: product
+        designation: example
+        quantity: 25
+        weight: 25
+        unit: example
+        sale_classificationid: 25
+        unit_price: 25
+        vat_rate: 25
+        ttc: true
+        purchase_unit_price_vat_exclude: 25
+        purchase_classificationid: 25
+        supplierid: 640
+        supplier_reference: example
+        stock_management: true
+        stocked_quantity: 25
+        custom_fields: {}
+  articles.get:
+    args:
+      articleid: 12
+  articles.update:
+    args:
+      articleid: 12
+      designation: Banana mug
+  users.list:
+    args: {}
+  users.create:
+    args:
+      firstname: François
+      lastname: Aupetit
+      email: contact@triiptic.fr
+      email_notification: true
+  users.get:
+    args:
+      userid: 12
+  users.setEnabled:
+    args:
+      userid: 12
+      enabled: true
+  prospects.list:
+    args: {}
+  prospects.create:
+    args:
+      type: Particulier
+      name: Example
+      address:
+        addr: example
+        addr2: example
+        postcode: example
+        town: example
+        iso2: FR
+  prospects.get:
+    args:
+      prospectid: 88
+  prospects.makeClient:
+    args:
+      prospectid: 88
+  saleOrders.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  saleOrders.create:
+    args:
+      clientid: 311
+      documentdate: '2025-10-10'
+      term:
+        penalty: 3.0
+        nopenalty: false
+        recovery_indemnity: false
+        discount_term: 0
+        no_discount_term: false
+        paytermid: 1
+        duedate: '2025-10-10'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+        bankid: 4
+      items:
+      - type: article
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25%
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 22.0
+      - type: article
+        articleid: 12345
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 20.0
+      - type: sub_total
+        designation: Sous-total HT
+      - type: text
+        designation: This is an example of a text item designation
+  saleOrders.get:
+    args:
+      orderid: 9002
+  saleOrders.replace:
+    args:
+      orderid: 9002
+      clientid: 311
+      documentdate: '2025-10-10'
+      term:
+        penalty: 3.0
+        nopenalty: false
+        recovery_indemnity: false
+        discount_term: 0
+        no_discount_term: false
+        paytermid: 1
+        duedate: '2025-10-10'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+        bankid: 4
+      items:
+      - type: article
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25%
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 22.0
+      - type: article
+        articleid: 12345
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 20.0
+      - type: sub_total
+        designation: Sous-total HT
+      - type: text
+        designation: This is an example of a text item designation
+  saleOrders.setTemplate:
+    args:
+      orderid: 9002
+      templateid: 14
+  saleOrders.invoice:
+    args:
+      orderid: 9002
+  saleOrders.invoiceProgress:
+    args:
+      orderid: 9002
+      body:
+        progress:
+          overall: 80
+  saleOrders.createAdvance:
+    args:
+      orderid: 9002
+      documentdate: '2025-01-06'
+      amount: 537.71
+  quotes.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  quotes.create:
+    args:
+      documentdate: '2025-10-10'
+      term:
+        penalty: 3.0
+        nopenalty: false
+        recovery_indemnity: false
+        discount_term: 0
+        no_discount_term: false
+        paytermid: 1
+        duedate: '2025-10-10'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+        bankid: 4
+      items:
+      - type: article
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25%
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 22.0
+      - type: article
+        articleid: 12345
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 20.0
+      - type: sub_total
+        designation: Sous-total HT
+      - type: text
+        designation: This is an example of a text item designation
+  quotes.get:
+    args:
+      quoteid: 9001
+  quotes.replace:
+    args:
+      quoteid: 9001
+      documentdate: '2025-10-10'
+      term:
+        penalty: 3.0
+        nopenalty: false
+        recovery_indemnity: false
+        discount_term: 0
+        no_discount_term: false
+        paytermid: 1
+        duedate: '2025-10-10'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+        bankid: 4
+      items:
+      - type: article
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25%
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 22.0
+      - type: article
+        articleid: 12345
+        reference: SPLIT
+        designation: 'Banana Split <br />
+
+          Pour une durée de 12 mois'
+        quantity: 12.5
+        unit: U
+        unit_price: 28.25
+        vat_rate: 5.5
+        rebate: 5.25
+        sale_classificationid: 45732
+        purchase_unit_price_vat_exclude: 20.0
+      - type: sub_total
+        designation: Sous-total HT
+      - type: text
+        designation: This is an example of a text item designation
+  quotes.setTemplate:
+    args:
+      quoteid: 9001
+      templateid: 14
+  quotes.delete:
+    args:
+      quoteid: 9001
+  quotes.invoice:
+    args:
+      quoteid: 9001
+  quotes.invoiceProgress:
+    args:
+      quoteid: 9001
+      body:
+        progress:
+          overall: 80
+  quotes.createAdvance:
+    args:
+      quoteid: 9001
+      documentdate: '2025-01-06'
+      amount: 537.71
+  quotes.sendByEmail:
+    args:
+      quoteid: 9001
+      to:
+      - sam@example.org
+  deliveries.get:
+    args:
+      deliveryid: 9003
+  deliveries.replace:
+    args:
+      deliveryid: 9003
+      clientid: 311
+      documentdate: '2025-10-10'
+      term:
+        paytermid: 1
+        duedate: '2025-10-10'
+        paydelay: 20
+        endmonth: true
+        payday: 25
+        paytypeid: 2
+        bankid: 4
+        recovery_indemnity: false
+      items:
+      - type: article
+        reference: PROD001
+        designation: Product 1
+        quantity: 10
+        unit: U
+        unit_price: 25.0
+        weight: 1.5
+      - type: article
+        articleid: 12345
+        quantity: 5
+        weight: 2.0
+      - type: text
+        designation: Additional information
+  deliveries.delete:
+    args:
+      deliveryid: 9003
+  deliveries.invoice:
+    args:
+      deliveryid: 9003
+  deliveries.sendByEmail:
+    args:
+      deliveryid: 9003
+      to:
+      - sam@example.org
+  deliveries.setTemplate:
+    args:
+      deliveryid: 9003
+      templateid: 14
+  accounts.list:
+    args: {}
+  accounts.create:
+    args:
+      code: '6061'
+      label: Fournitures non stockable
+  accounts.get:
+    args:
+      accountid: 607
+  accounts.update:
+    args:
+      accountid: 607
+      label: Travel
+  accounts.delete:
+    args:
+      accountid: 607
+  integrations.getInqom:
+    args: {}
+  settings.listPaymentTypes:
+    args: {}
+  settings.getPaymentType:
+    args:
+      paytypeid: 2
+  settings.listUnitCodes:
+    args: {}
+  settings.getUnitCode:
+    args:
+      unitcodeid: 6
+  settings.listVatRates:
+    args: {}
+  settings.enableVatRate:
+    args:
+      rate: 20
+  settings.getVatRate:
+    args:
+      vatid: 3
+  settings.disableVatRate:
+    args:
+      vatid: 3
+  settings.listAvailableVatRates:
+    args: {}
+  settings.listPaymentTerms:
+    args: {}
+  settings.getPaymentTerm:
+    args:
+      paytermid: 1
+  events.list:
+    args:
+      period: custom
+      date_min: '2027-01-01'
+      date_max: '2027-03-31'
+  events.get:
+    args:
+      eventid: 77
+  settings.getDocumentNumbers:
+    args:
+      documentType: invoice
+  settings.setDocumentNumbers:
+    args:
+      documentType: invoice
+  documentTemplates.list:
+    args: {}
+  documentTemplates.get:
+    args:
+      templateid: 14
+  suppliers.list:
+    args: {}
+  suppliers.create:
+    args:
+      name: Example
+  suppliers.get:
+    args:
+      supplierid: 640
+  supplierContacts.list:
+    args: {}
+  supplierContacts.create:
+    args:
+      supplierid: 640
+      lastname: Gasquet
+  supplierContacts.get:
+    args:
+      contactid: 733
+  supplierContacts.update:
+    args:
+      contactid: 733
+      lastname: Doe
+  supplierContacts.setConsent:
+    args:
+      contactid: 733
+      consent: without
+  cashRegisters.list:
+    args: {}
+  cashRegisters.get:
+    args:
+      cashid: 2
+  cashRegisters.listEntries:
+    args:
+      cashid: 2
+  cashRegisters.addEntry:
+    args:
+      cashid: 2
+      date: '2026-03-15'
+  cashRegisters.getEntry:
+    args:
+      cashid: 2
+      entryid: 21
+  reminders.create:
+    args:
+      invoiceid: 24459
+      recovery_date: '2025-10-17'
+      subject: Subject of your recovery
+      body: <h1>Hello world !</h1> <p>Here is your recovery</p>
+  reminders.sendByEmail:
+    args:
+      recoveryid: 31
+      to:
+      - sam@example.org
+  invoices.listElectronicAddresses:
+    args:
+      invoiceid: 24459
+  invoices.setElectronicAddress:
+    args:
+      invoiceid: 24459
+      addressing_identifier: 0225:130025265_13002526500013_SERVICE-JURIDIQUE
+  credits.setElectronicAddress:
+    args:
+      creditid: 24460
+      addressing_identifier: 0225:130025265_13002526500013_SERVICE-JURIDIQUE
+  advances.setElectronicAddress:
+    args:
+      advanceid: 24461
+      addressing_identifier: 0225:130025265_13002526500013_SERVICE-JURIDIQUE
+  invoices.transmit:
+    args:
+      invoiceid: 24459
+  credits.transmit:
+    args:
+      creditid: 24460
+  advances.transmit:
+    args:
+      advanceid: 24461
+  credits.listElectronicAddresses:
+    args:
+      creditid: 24460
+  advances.listElectronicAddresses:
+    args:
+      advanceid: 24461
+  payments.notifyPlatform:
+    args:
+      paymentid: 7001

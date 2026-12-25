@@ -1,0 +1,334 @@
+---
+title: "Evoliz API: Files"
+sidebarTitle: "Files"
+description: "Evoliz API reference for Files: 5 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachment
+
+`files.addAttachment`
+
+Attach a file to a purchase, quote, invoice or client.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.files.addAttachment({
+	doc_type: 'invoices',
+	docid: 24459,
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_type` | `string \| number` | Yes | Document name |
+| `docid` | `string \| number` | Yes | Document Id |
+| `file` | `string \| object` | Yes | The file to upload. Maximum size is 10MB and minimum size is 56B. Accepted file extensions are : pdf, gif, jpeg, png, tiff, txt, zip, rar, ods, odt, odp, odg, xls, xlsm, xslx doc, csv, ppt, pptx, docx. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentid` | `number \| string \| null` | No | — |
+| `doc_type` | `string \| number \| null` | No | — |
+| `docid` | `number \| string \| null` | No | — |
+| `file_name` | `string \| number \| null` | No | — |
+| `file_size` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getAttachment
+
+`files.getAttachment`
+
+Get one attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.files.getAttachment({ doc_type: 'invoices', docid: 24459, fileid: 91 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_type` | `string \| number` | Yes | Document name |
+| `docid` | `string \| number` | Yes | Document Id |
+| `fileid` | `string \| number` | Yes | File Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentid` | `number \| string \| null` | No | — |
+| `doc_type` | `string \| number \| null` | No | — |
+| `docid` | `number \| string \| null` | No | — |
+| `file_name` | `string \| number \| null` | No | — |
+| `file_size` | `number \| string \| null` | No | — |
+| `file_content` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getDocument
+
+`files.getDocument`
+
+Get the accounting file of a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.files.getDocument({ doc_type: 'buy', docid: 24459 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_type` | `string \| number` | Yes | Document name |
+| `docid` | `string \| number` | Yes | Document Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string \| number \| null` | No | — |
+| `file_size` | `number \| string \| null` | No | — |
+| `file_content` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listAttachments
+
+`files.listAttachments`
+
+List the attachments of a purchase, quote, invoice or client.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.files.listAttachments({ doc_type: 'invoices', docid: 24459 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_type` | `string \| number` | Yes | Document name |
+| `docid` | `string \| number` | Yes | Document Id |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  attachmentid?: number | string | null,
+  doc_type?: string | number | null,
+  docid?: number | string | null,
+  file_name?: string | number | null,
+  file_size?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinked
+
+`files.listLinked`
+
+List the documents that belong to a document, such as the invoice of a quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.files.listLinked({ doc_type: 'payment', docid: 24459 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_type` | `string \| number` | Yes | Type of document |
+| `docid` | `string \| number` | Yes | Document id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `advances` | `object[] \| null` | No | — |
+| `invoices` | `object[] \| null` | No | — |
+| `deliveries` | `object[] \| null` | No | — |
+| `sale_orders` | `object[] \| null` | No | — |
+| `quotes` | `object[] \| null` | No | — |
+| `cashentries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credits full type">
+
+```text
+{
+  id?: string | number | null,
+  link?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | number | null,
+  link?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="advances full type">
+
+```text
+{
+  id?: string | number | null,
+  link?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invoices full type">
+
+```text
+{
+  id?: string | number | null,
+  link?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliveries full type">
+
+```text
+{
+  id?: string | number | null,
+  link?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sale_orders full type">
+
+```text
+{
+  id?: string | number | null,
+  link?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quotes full type">
+
+```text
+{
+  id?: string | number | null,
+  link?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cashentries full type">
+
+```text
+{
+  id?: string | number | null,
+  link?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

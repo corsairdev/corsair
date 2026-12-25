@@ -1,0 +1,386 @@
+---
+title: "Evoliz API: Supplier Credits"
+sidebarTitle: "Supplier Credits"
+description: "Evoliz API reference for Supplier Credits: 4 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`supplierCredits.get`
+
+Get one credit note of a supplier.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.supplierCredits.get({ supplier_creditid: 806 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_creditid` | `string \| number` | Yes | Supplier credit Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_dates` | `object \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+| `document_number` | `string \| number \| null` | No | — |
+| `supplier` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `input_mode` | `string \| number \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `webdoc` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `items` | `object \| null` | No | — |
+| `supplier_creditid` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_dates full type">
+
+```text
+{
+  create?: string | number | null,
+  inpayment?: string | number | null,
+  paid?: string | number | null,
+  match?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supplier full type">
+
+```text
+{
+  supplierid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  paid?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | number | null,
+  status_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  itemid?: number | string | null,
+  total?: {
+    vat_exclude?: number | string | null,
+    vat?: number | string | null
+  } | null,
+  purchase_classification?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    label?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`supplierCredits.list`
+
+List credit notes of suppliers.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.supplierCredits.list({ period: 'custom', date_min: '2027-01-01', date_max: '2027-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `userid` | `number` | No | Supplier credit’s creator ID |
+| `supplierid` | `number` | No | Supplier’s ID |
+| `enabled` | `boolean` | No | Filter active / inactive supplier credit |
+| `file` | `boolean` | No | Supplier credit has file or not |
+| `status` | `create \| inpayment \| paid \| match \| nopaid \| locked \| vat` | No | Supplier credit's status. inpayment keeps the credits partially consumed by settlements, nopaid keeps those not fully consumed yet (create and inpayment). |
+| `classificationid` | `number` | No | Buy classification id |
+| `amount_min` | `number` | No | Minimun amount (require amount_max parameter) |
+| `amount_max` | `number` | No | Maximum amount (require amount_min parameter) |
+| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. |
+| `search` | `string` | No | Search param |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Supplier credit period |
+| `date_min` | `string` | No | Supplier credits min date. Must be used with date_max and period set to custom. |
+| `date_max` | `string` | No | Supplier credits max date. Must be used with date_min and period set to custom. |
+| `paytypeid` | `number` | No | Payment method id |
+| `analyticid` | `number` | No | Analytic axis id |
+| `source` | `web \| email \| scan \| portal \| mobile \| api \| ext \| pa` | No | Keep only the documents ingested through the given channel, read from the reception box document they were created from. Use pa to keep only the electronic invoices received from the Plateforme Agréée. |
+| `e_invoicing_status` | `received \| refused \| cashed` | No | Keep only the documents carrying the given e-invoicing status. Documents that were not received from the Plateforme Agréée never match. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  status_dates?: {
+    create?: string | number | null,
+    inpayment?: string | number | null,
+    paid?: string | number | null,
+    match?: string | number | null
+  } | null,
+  locked?: boolean | number | string | null,
+  lockdate?: string | number | null,
+  document_number?: string | number | null,
+  supplier?: {
+    supplierid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  default_currency?: {
+    code?: string | number | null,
+    conversion?: number | string | null,
+    symbol?: string | number | null
+  } | null,
+  total?: {
+    vat_exclude?: number | string | null,
+    vat?: number | string | null,
+    vat_include?: number | string | null,
+    paid?: number | string | null,
+    net_to_pay?: number | string | null
+  } | null,
+  status_code?: number | string | null,
+  status?: string | number | null,
+  documentdate?: string | number | null,
+  duedate?: string | number | null,
+  term?: {
+    paytype?: {
+      paytypeid?: number | string | null,
+      label?: string | number | null
+    } | null,
+    payterm?: {
+      paytermid?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  comment?: string | number | null,
+  label?: string | number | null,
+  external_document_number?: string | number | null,
+  enabled?: boolean | number | string | null,
+  input_mode?: string | number | null,
+  analytic?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    label?: string | number | null,
+    enabled?: boolean | number | string | null
+  } | null,
+  file?: string | number | null,
+  webdoc?: string | number | null,
+  source?: string | number | null,
+  e_invoicing?: {
+    status?: string | number | null,
+    status_code?: string | number | null
+  } | null,
+  items?: {
+    itemid?: number | string | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat?: number | string | null
+    } | null,
+    purchase_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  supplier_creditid?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refuse
+
+`supplierCredits.refuse`
+
+Refuse a credit note that came through the approved platform (Plateforme Agréée). The supplier is told, and it cannot be taken back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.evoliz.api.supplierCredits.refuse({ supplier_creditid: 806, reason_code: 'DOUBLON' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_creditid` | `string \| number` | Yes | Supplier credit Id |
+| `reason_code` | `TX_TVA_ERR \| DEST_ERR \| TRANSAC_INC \| EMMET_INC \| CONTRAT_TERM \| DOUBLE_FACT \| NON_CONFORME \| DOUBLON \| CMD_ERR \| REF_CT_ABSENT \| CALCUL_ERR \| MONTANTTOTAL_ERR \| ADR_ERR` | Yes | Reason of the refusal \| Code \| Reason \| \|---\|---\| \| TX_TVA_ERR \| Incorrect VAT rate \| \| DEST_ERR \| Wrong recipient \| \| TRANSAC_INC \| Unknown transaction \| \| EMMET_INC \| Unknown issuer \| \| CONTRAT_TERM \| Contract ended \| \| DOUBLE_FACT \| Double invoicing \| \| NON_CONFORME \| Missing legal mention \| \| DOUBLON \| Duplicate invoice \| \| CMD_ERR \| Commitment number incorrect, non-existent or already invoiced \| \| REF_CT_ABSENT \| Missing… |
+| `note` | `string \| null` | No | Comment for the supplier, the wording of the reason is sent when omitted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `documentid` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## setLocked
+
+`supplierCredits.setLocked`
+
+Lock a credit note of a supplier in the books, or unlock it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.supplierCredits.setLocked({ supplier_creditid: 806, locked: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_creditid` | `string \| number` | Yes | Supplier credit Id |
+| `locked` | `boolean` | Yes | Locked state |
+
+
+
+**Output:** `null`
+
+
+---
+

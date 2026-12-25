@@ -1,0 +1,332 @@
+---
+title: "Evoliz API: Payments"
+sidebarTitle: "Payments"
+description: "Evoliz API reference for Payments: 4 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`payments.delete`
+
+Delete a payment. What is left to pay on its document goes up again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.evoliz.api.payments.delete({ paymentid: 7001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentid` | `string \| number` | Yes | Payment Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`payments.get`
+
+Get one payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.payments.get({ paymentid: 7001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentid` | `string \| number` | Yes | Payment Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentid` | `number \| string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `cashentry` | `object \| null` | No | — |
+| `paydate` | `string \| number \| null` | No | — |
+| `stampdate` | `string \| number \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `paytype` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency_amount` | `number \| string \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  invoiceid?: number | string | null,
+  creditid?: number | string | null,
+  advanceid?: number | string | null,
+  document_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cashentry full type">
+
+```text
+{
+  entryid?: number | string | null,
+  date?: string | number | null,
+  cash?: {
+    cashid?: number | string | null,
+    label?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paytype full type">
+
+```text
+{
+  paytypeid?: number | string | null,
+  paytype?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+List payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.payments.list({ period: 'custom', date_min: '2027-01-01', date_max: '2027-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `amount_min` | `number` | No | Amount minimum must be used with amount_max |
+| `amount_max` | `number` | No | Amount maximum must be used with amount_min |
+| `clientid` | `number` | No | Linked client Id |
+| `paytypeid` | `number` | No | Payment method id |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Period of payments |
+| `date_min` | `string` | No | Date minimum of payments. Must be used with date_min and period set to custom. |
+| `date_max` | `string` | No | Date maximum of payments. Must be used with date_max and period set to custom. |
+| `userid` | `number` | No | Creator of payments |
+| `typedoc` | `invoice \| advance` | No | Payment's type |
+| `search` | `string` | No | Search param |
+| `sort_by` | `paymentid` | No | Sort the response by the given field, if not given the collection is sorted by paydate descendantly. |
+| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  paymentid?: number | string | null,
+  userid?: number | string | null,
+  document?: {
+    invoiceid?: number | string | null,
+    creditid?: number | string | null,
+    advanceid?: number | string | null,
+    document_number?: string | number | null
+  } | null,
+  cashentry?: {
+    entryid?: number | string | null,
+    date?: string | number | null,
+    cash?: {
+      cashid?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  paydate?: string | number | null,
+  stampdate?: string | number | null,
+  client?: {
+    clientid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null,
+    civility?: string | number | null,
+    contact?: {
+      contactid?: number | string | null,
+      firstname?: string | number | null,
+      lastname?: string | number | null,
+      email?: string | number | null
+    } | null,
+    delivery_address?: {
+      delivery_addressid?: number | string | null,
+      code?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  label?: string | number | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    paytype?: string | number | null
+  } | null,
+  default_currency?: {
+    code?: string | number | null,
+    conversion?: number | string | null,
+    symbol?: string | number | null
+  } | null,
+  document_currency?: {
+    code?: string | number | null,
+    conversion?: number | string | null,
+    symbol?: string | number | null
+  } | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  links?: string | number | null,
+  comment?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notifyPlatform
+
+`payments.notifyPlatform`
+
+Tell the approved platform (Plateforme Agréée) that a payment on a transmitted invoice was received.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.evoliz.api.payments.notifyPlatform({ paymentid: 7001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentid` | `string \| number` | Yes | Payment Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `tracking_id` | `string \| number \| null` | No | — |
+| `tech_status` | `string \| number \| null` | No | — |
+
+
+
+---
+

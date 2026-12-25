@@ -1,0 +1,5244 @@
+---
+title: "Evoliz API: Invoices"
+sidebarTitle: "Invoices"
+description: "Evoliz API reference for Invoices: 20 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addBonusPayment
+
+`invoices.addBonusPayment`
+
+Record the payment of a bonus (prime) on an invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.invoices.addBonusPayment({
+	invoiceid: 24459,
+	paydate: '2026-01-10',
+	label: 'Règlement prime',
+	paytypeid: 2,
+	amount: 537.71,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+| `paydate` | `string` | Yes | Payment entry date |
+| `label` | `string` | Yes | Payment label |
+| `paytypeid` | `number` | Yes | Payment method id (paytypeid 13 for credit note payment is not allowed) |
+| `amount` | `number` | Yes | Payment amount (cannot be greater than bonuses left to pay). |
+| `comment` | `string` | No | Comments on the payment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentid` | `number \| string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `paydate` | `string \| number \| null` | No | — |
+| `stampdate` | `string \| number \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `paytype` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency_amount` | `number \| string \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paytype full type">
+
+```text
+{
+  paytypeid?: number | string | null,
+  paytype?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addItems
+
+`invoices.addItems`
+
+Add lines to a draft progress invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.invoices.addItems({
+	invoiceid: 24459,
+	items: [{
+		type: 'article',
+		reference: 'ITEM001',
+		designation: 'Item added to situation invoice',
+		quantity: 5,
+		unit: 'U',
+		unit_price: 150,
+		vat_rate: 20,
+	}, {
+		type: 'article',
+		articleid: 12345,
+		quantity: 2,
+		unit_price: 200,
+		vat_rate: 20,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Progress invoice id |
+| `items` | `object[]` | Yes | Array of items to add to the invoice |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    type?: article,
+    reference?: string,
+    designation: string,
+    quantity: number,
+    unit?: string,
+    unit_price: number,
+    vat_rate?: number | null,
+    rebate?: number | string,
+    sale_classificationid?: number,
+    purchase_unit_price_vat_exclude?: number | null
+  } | {
+    type?: article,
+    articleid: number,
+    reference?: string,
+    designation?: string,
+    quantity?: number,
+    unit?: string,
+    unit_price?: number,
+    vat_rate?: number | null,
+    rebate?: number | string,
+    sale_classificationid?: number,
+    purchase_unit_price_vat_exclude?: number | null
+  } | {
+    type: sub_total,
+    designation?: string
+  } | {
+    type: text,
+    designation: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `execdate` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `additional_information` | `string \| number \| null` | No | — |
+| `additional_information_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `vat_exoneration` | `number \| string \| string \| number \| null` | No | — |
+| `vat_exoneration_other_reason` | `string \| number \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `webdoc` | `string \| number \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `business_process` | `object \| null` | No | — |
+| `recovery_number` | `number \| string \| null` | No | — |
+| `retention` | `object \| null` | No | — |
+| `bonuses` | `object[] \| null` | No | — |
+| `legal_commitment_code` | `string \| number \| null` | No | — |
+| `buyer_reference` | `string \| number \| null` | No | — |
+| `addressing` | `object \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `invoiceid` | `number \| string \| null` | No | — |
+| `typedoc` | `string \| number \| null` | No | — |
+| `advance_deduction_mode` | `string \| number \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  advance?: number | string | null,
+  paid?: number | string | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  inpayment?: string | number | null,
+  paid?: string | number | null,
+  match?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number | string | null,
+  nopenalty?: boolean | number | string | null,
+  recovery_indemnity?: boolean | number | string | null,
+  discount_term?: number | string | null,
+  no_discount_term?: boolean | number | string | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  bank?: {
+    bankid?: number | string | null,
+    label?: string | number | null,
+    iban?: string | number | null,
+    bic?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_process full type">
+
+```text
+{
+  label?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number | string | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  date?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  bonusid?: number | string | null,
+  label?: string | number | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | number | null,
+  status_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  overall?: number | string | null,
+  current?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addPayment
+
+`invoices.addPayment`
+
+Record a payment you received on an invoice, or settle it with a credit note: paytypeid 13 with creditid and no amount.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.invoices.addPayment({
+	invoiceid: 24459,
+	paydate: '2027-06-11',
+	label: 'Bank transfer 1042',
+	paytypeid: 2,
+	amount: 34.7,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+| `paydate` | `string` | Yes | Payment entry date |
+| `label` | `string` | Yes | Payment label |
+| `paytypeid` | `number` | Yes | Payment method id (paytypeid 13 for credit note payment is now allowed) |
+| `amount` | `number` | No | Payment amount (cannot be greater than invoice left to pay). PROHIBITED when using paytypeid 13 (credit note) |
+| `creditid` | `number` | No | Credit note id. REQUIRED when paytypeid is 13, PROHIBITED otherwise. The payment amount will be automatically calculated from the credit note |
+| `comment` | `string` | No | Comments on the payment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentid` | `number \| string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `cashentry` | `object \| null` | No | — |
+| `paydate` | `string \| number \| null` | No | — |
+| `stampdate` | `string \| number \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `paytype` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency_amount` | `number \| string \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  invoiceid?: number | string | null,
+  creditid?: number | string | null,
+  advanceid?: number | string | null,
+  document_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cashentry full type">
+
+```text
+{
+  entryid?: number | string | null,
+  date?: string | number | null,
+  cash?: {
+    cashid?: number | string | null,
+    label?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paytype full type">
+
+```text
+{
+  paytypeid?: number | string | null,
+  paytype?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Create a draft invoice. invoices.finalize makes it definitive.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.invoices.create({
+	clientid: 311,
+	documentdate: '2025-10-10',
+	term: {
+		penalty: 3,
+		nopenalty: false,
+		recovery_indemnity: false,
+		discount_term: 0,
+		no_discount_term: false,
+		paytermid: 1,
+		duedate: '2025-10-10',
+		paydelay: 20,
+		endmonth: true,
+		payday: 25,
+		paytypeid: 2,
+		bankid: 4,
+	},
+	items: [{
+		type: 'article',
+		reference: 'SPLIT',
+		designation: 'Banana Split <br />\nPour une durée de 12 mois',
+		quantity: 12.5,
+		unit: 'U',
+		unit_price: 28.25,
+		vat_rate: 5.5,
+		rebate: '5.25%',
+		sale_classificationid: 45732,
+		purchase_unit_price_vat_exclude: 22,
+	}, {
+		type: 'article',
+		articleid: 12345,
+		reference: 'SPLIT',
+		designation: 'Banana Split <br />\nPour une durée de 12 mois',
+		quantity: 12.5,
+		unit: 'U',
+		unit_price: 28.25,
+		vat_rate: 5.5,
+		rebate: 5.25,
+		sale_classificationid: 45732,
+		purchase_unit_price_vat_exclude: 20,
+	}, { type: 'sub_total', designation: 'Sous-total HT' }, { type: 'text', designation: 'This is an example of a text item designation' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientid` | `number` | Yes | The client's id to attach the invoice to |
+| `contactid` | `number` | No | The client's contact id to address the invoice to |
+| `delivery_addressid` | `number` | No | The client's delivery address id to attach the invoice to |
+| `documentdate` | `string` | Yes | Document date |
+| `execdate` | `string` | No | Execution date of payment terms |
+| `external_document_number` | `string \| null` | No | External Document number, must be unique |
+| `legal_commitment_code` | `string \| null` | No | Legal commitment (engagement) number, carried by the Factur-X on BT-13. Never mandatory here, even when the recipient requires one: the routing address endpoints (PATCH /invoices/&#123;invoiceid&#125;/routing-address, PATCH /credits/&#123;creditid&#125;/routing-address) keep the stored number when their own legal_commitment_code is omitted, and only reject a document left without one for an address that requires it. |
+| `buyer_reference` | `string \| null` | No | Buyer reference: the reference the client asks for on its invoices (internal order number, service to charge), carried by the Factur-X on BT-10. The stored reference is returned as buyer_reference by the invoice, credit and advance endpoints. |
+| `addressing_identifier` | `string \| null` | No | Electronic address of the buyer (addressing line, BT-49), carried by the Factur-X generated at the save: the addressing_identifier of an active directory line of the client, as returned by the electronic-addresses endpoints or as default_addressing by the client endpoints. It is read again in the directory, which gives the routing code: an unknown or inactive line is rejected (422, invalid_addressing) and nothing is created or updated. |
+| `object` | `string \| null` | No | object on the document |
+| `comment` | `string \| null` | No | Comments on the invoice with html |
+| `additional_information` | `string \| null` | No | Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X |
+| `term` | `object` | Yes | Invoice condition information |
+| `vat_exoneration` | `number \| string` | No | VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400. |
+| `vat_exoneration_other_reason` | `string \| null` | No | Custom vat exoneration reason, only accepted when vat_exoneration is other |
+| `prices_include_vat` | `boolean` | No | Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate. |
+| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `retention` | `object` | No | Retention information (requires retention to be enabled in company settings) |
+| `bonuses` | `object[]` | No | Post-VAT deductions (bonuses) applied to the invoice. Maximum 3 bonuses per invoice. The total sum of all bonuses amounts cannot exceed the invoice's net to pay amount (before bonuses are applied). |
+| `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if invoice is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
+| `business_process` | `goods \| services \| mixed \| null` | No | Business process type associated with the document (FR: nature des opérations). Mandatory for invoices and credits only when the company has enabled electronic invoicing (Evoliz: Paramètres &gt; Comptabilité &gt; Facturation électronique). For such a company the request is rejected (400) when it would result in a document without a business process. A company that has not enabled the feature keeps the field optional and may leave it null. |
+| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not |
+| `templateid` | `number` | No | Template ID |
+| `items` | `object[]` | Yes | Invoice items |
+
+<AccordionGroup>
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number,
+  nopenalty?: boolean,
+  recovery_indemnity?: boolean,
+  discount_term?: number,
+  no_discount_term?: boolean,
+  paytermid: number,
+  duedate?: string,
+  paydelay?: number,
+  endmonth?: boolean,
+  payday?: number,
+  paytypeid?: number,
+  bankid?: number
+}
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number,
+  date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  label: string,
+  amount: number
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    type?: article,
+    reference?: string,
+    designation: string,
+    quantity: number,
+    unit?: string,
+    unit_price: number,
+    vat_rate?: number | null,
+    rebate?: number | string,
+    sale_classificationid?: number,
+    purchase_unit_price_vat_exclude?: number | null
+  } | {
+    type?: article,
+    articleid: number,
+    reference?: string,
+    designation?: string,
+    quantity?: number,
+    unit?: string,
+    unit_price?: number,
+    vat_rate?: number | null,
+    rebate?: number | string,
+    sale_classificationid?: number,
+    purchase_unit_price_vat_exclude?: number | null
+  } | {
+    type: sub_total,
+    designation?: string
+  } | {
+    type: text,
+    designation: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `execdate` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `additional_information` | `string \| number \| null` | No | — |
+| `additional_information_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `vat_exoneration` | `number \| string \| string \| number \| null` | No | — |
+| `vat_exoneration_other_reason` | `string \| number \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `webdoc` | `string \| number \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `business_process` | `object \| null` | No | — |
+| `recovery_number` | `number \| string \| null` | No | — |
+| `retention` | `object \| null` | No | — |
+| `bonuses` | `object[] \| null` | No | — |
+| `legal_commitment_code` | `string \| number \| null` | No | — |
+| `buyer_reference` | `string \| number \| null` | No | — |
+| `addressing` | `object \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `invoiceid` | `number \| string \| null` | No | — |
+| `typedoc` | `string \| number \| null` | No | — |
+| `advance_deduction_mode` | `string \| number \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  advance?: number | string | null,
+  paid?: number | string | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  inpayment?: string | number | null,
+  paid?: string | number | null,
+  match?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number | string | null,
+  nopenalty?: boolean | number | string | null,
+  recovery_indemnity?: boolean | number | string | null,
+  discount_term?: number | string | null,
+  no_discount_term?: boolean | number | string | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  bank?: {
+    bankid?: number | string | null,
+    label?: string | number | null,
+    iban?: string | number | null,
+    bic?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_process full type">
+
+```text
+{
+  label?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number | string | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  date?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  bonusid?: number | string | null,
+  label?: string | number | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | number | null,
+  status_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  overall?: number | string | null,
+  current?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## credit
+
+`invoices.credit`
+
+Cancel a whole invoice with a definitive credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.evoliz.api.invoices.credit({ invoiceid: 24459, transmit: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+| `documentdate` | `string` | No | Credit note date (optional). If not provided, today's date is used. Must be between today and +30 days. |
+| `transmit` | `boolean` | Yes | true sends the document to the approved platform and so to the buyer, right after it is saved. false never does. Always say which, because Evoliz follows a setting of the account when nothing is said. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `execdate` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `additional_information` | `string \| number \| null` | No | — |
+| `additional_information_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `vat_exoneration` | `number \| string \| string \| number \| null` | No | — |
+| `vat_exoneration_other_reason` | `string \| number \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `webdoc` | `string \| number \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `business_process` | `object \| null` | No | — |
+| `retention` | `object \| null` | No | — |
+| `bonuses` | `object[] \| null` | No | — |
+| `invoice_ref` | `string \| number \| null` | No | — |
+| `invoice_ref_date` | `string \| number \| null` | No | — |
+| `legal_commitment_code` | `string \| number \| null` | No | — |
+| `buyer_reference` | `string \| number \| null` | No | — |
+| `addressing` | `object \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `creditid` | `number \| string \| null` | No | — |
+| `transmission` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  advance?: number | string | null,
+  paid?: number | string | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  inpayment?: string | number | null,
+  paid?: string | number | null,
+  match?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number | string | null,
+  nopenalty?: boolean | number | string | null,
+  recovery_indemnity?: boolean | number | string | null,
+  discount_term?: number | string | null,
+  no_discount_term?: boolean | number | string | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  bank?: {
+    bankid?: number | string | null,
+    label?: string | number | null,
+    iban?: string | number | null,
+    bic?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_process full type">
+
+```text
+{
+  label?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number | string | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  date?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  bonusid?: number | string | null,
+  label?: string | number | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | number | null,
+  status_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="transmission full type">
+
+```text
+{
+  status?: number | string | null,
+  success?: boolean | number | string | null,
+  error?: string | number | null,
+  message?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditPart
+
+`invoices.creditPart`
+
+Make a draft credit note for a part of an invoice. Give amounts above 0, Evoliz turns them around.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.invoices.creditPart({
+	invoiceid: 24459,
+	clientid: 311,
+	documentdate: '2025-10-10',
+	term: {
+		penalty: 3,
+		nopenalty: false,
+		recovery_indemnity: false,
+		discount_term: 0,
+		no_discount_term: false,
+		paytermid: 1,
+		duedate: '2025-10-10',
+		paydelay: 20,
+		endmonth: true,
+		payday: 25,
+		paytypeid: 2,
+		bankid: 4,
+	},
+	items: [{
+		type: 'article',
+		reference: 'REF001',
+		designation: 'Product name',
+		quantity: 2,
+		unit: 'U',
+		unit_price: 100,
+		vat_rate: 20,
+		rebate: 25,
+		sale_classificationid: 25,
+		purchase_unit_price_vat_exclude: 25,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+| `clientid` | `number` | Yes | The client's id to attach the credit to |
+| `contactid` | `number` | No | The client's contact id to address the credit to |
+| `delivery_addressid` | `number` | No | The client's delivery address id to attach the credit to |
+| `documentdate` | `string` | Yes | Document date |
+| `execdate` | `string` | No | Execution date of payment terms |
+| `external_document_number` | `string \| null` | No | External Document number, must be unique |
+| `legal_commitment_code` | `string \| null` | No | Legal commitment (engagement) number, carried by the Factur-X on BT-13. Never mandatory here, even when the recipient requires one: the routing address endpoints (PATCH /invoices/&#123;invoiceid&#125;/routing-address, PATCH /credits/&#123;creditid&#125;/routing-address) keep the stored number when their own legal_commitment_code is omitted, and only reject a document left without one for an address that requires it. |
+| `buyer_reference` | `string \| null` | No | Buyer reference: the reference the client asks for on its invoices (internal order number, service to charge), carried by the Factur-X on BT-10. The stored reference is returned as buyer_reference by the invoice, credit and advance endpoints. |
+| `addressing_identifier` | `string \| null` | No | Electronic address of the buyer (addressing line, BT-49), carried by the Factur-X generated at the save: the addressing_identifier of an active directory line of the client, as returned by the electronic-addresses endpoints or as default_addressing by the client endpoints. It is read again in the directory, which gives the routing code: an unknown or inactive line is rejected (422, invalid_addressing) and nothing is created or updated. |
+| `object` | `string \| null` | No | object on the document |
+| `comment` | `string \| null` | No | Comments on the credit with html |
+| `additional_information` | `string \| null` | No | Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X |
+| `term` | `object` | Yes | Credit condition information |
+| `vat_exoneration` | `number \| string` | No | VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400. |
+| `vat_exoneration_other_reason` | `string \| null` | No | Custom vat exoneration reason, only accepted when vat_exoneration is other |
+| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `retention` | `object` | No | Credit retention information |
+| `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if credit is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
+| `business_process` | `goods \| services \| mixed \| null` | No | Business process type associated with the document (FR: nature des opérations). On creation, when the field is omitted, the default nature configured in the company settings (Evoliz: Paramètres) is applied, taking the professional or the private individual default according to the client (or, on a quote, the prospect) type. |
+| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not |
+| `templateid` | `number` | No | Template ID |
+| `items` | `object[]` | Yes | Credit items with partial quantities/amounts. Important: User provides positive amounts, system automatically inverts to negative. |
+
+<AccordionGroup>
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number,
+  nopenalty?: boolean,
+  recovery_indemnity?: boolean,
+  discount_term?: number,
+  no_discount_term?: boolean,
+  paytermid: number,
+  duedate?: string,
+  paydelay?: number,
+  endmonth?: boolean,
+  payday?: number,
+  paytypeid?: number,
+  bankid?: number
+}
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number,
+  date?: string
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    type?: article,
+    reference?: string,
+    designation: string,
+    quantity: number,
+    unit?: string,
+    unit_price: number,
+    vat_rate?: number | null,
+    rebate?: number | string,
+    sale_classificationid?: number,
+    purchase_unit_price_vat_exclude?: number | null
+  } | {
+    articleid: number,
+    quantity?: number,
+    unit_price?: number,
+    rebate?: number | string,
+    sale_classificationid?: number,
+    purchase_unit_price_vat_exclude?: number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `execdate` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `additional_information` | `string \| number \| null` | No | — |
+| `additional_information_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `vat_exoneration` | `number \| string \| string \| number \| null` | No | — |
+| `vat_exoneration_other_reason` | `string \| number \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `webdoc` | `string \| number \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `business_process` | `object \| null` | No | — |
+| `retention` | `object \| null` | No | — |
+| `bonuses` | `object[] \| null` | No | — |
+| `invoice_ref` | `string \| number \| null` | No | — |
+| `invoice_ref_date` | `string \| number \| null` | No | — |
+| `legal_commitment_code` | `string \| number \| null` | No | — |
+| `buyer_reference` | `string \| number \| null` | No | — |
+| `addressing` | `object \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `creditid` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  advance?: number | string | null,
+  paid?: number | string | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  inpayment?: string | number | null,
+  paid?: string | number | null,
+  match?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number | string | null,
+  nopenalty?: boolean | number | string | null,
+  recovery_indemnity?: boolean | number | string | null,
+  discount_term?: number | string | null,
+  no_discount_term?: boolean | number | string | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  bank?: {
+    bankid?: number | string | null,
+    label?: string | number | null,
+    iban?: string | number | null,
+    bic?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_process full type">
+
+```text
+{
+  label?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number | string | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  date?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  bonusid?: number | string | null,
+  label?: string | number | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | number | null,
+  status_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Delete a draft invoice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.evoliz.api.invoices.delete({ invoiceid: 24459 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteItem
+
+`invoices.deleteItem`
+
+Delete a line that was added to a draft progress invoice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.evoliz.api.invoices.deleteItem({ invoiceid: 24459, itemid: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Progress invoice id |
+| `itemid` | `string \| number` | Yes | Item id to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `execdate` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `additional_information` | `string \| number \| null` | No | — |
+| `additional_information_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `vat_exoneration` | `number \| string \| string \| number \| null` | No | — |
+| `vat_exoneration_other_reason` | `string \| number \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `webdoc` | `string \| number \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `business_process` | `object \| null` | No | — |
+| `recovery_number` | `number \| string \| null` | No | — |
+| `retention` | `object \| null` | No | — |
+| `bonuses` | `object[] \| null` | No | — |
+| `legal_commitment_code` | `string \| number \| null` | No | — |
+| `buyer_reference` | `string \| number \| null` | No | — |
+| `addressing` | `object \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `invoiceid` | `number \| string \| null` | No | — |
+| `typedoc` | `string \| number \| null` | No | — |
+| `advance_deduction_mode` | `string \| number \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  advance?: number | string | null,
+  paid?: number | string | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  inpayment?: string | number | null,
+  paid?: string | number | null,
+  match?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number | string | null,
+  nopenalty?: boolean | number | string | null,
+  recovery_indemnity?: boolean | number | string | null,
+  discount_term?: number | string | null,
+  no_discount_term?: boolean | number | string | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  bank?: {
+    bankid?: number | string | null,
+    label?: string | number | null,
+    iban?: string | number | null,
+    bic?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_process full type">
+
+```text
+{
+  label?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number | string | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  date?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  bonusid?: number | string | null,
+  label?: string | number | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | number | null,
+  status_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  overall?: number | string | null,
+  current?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## finalize
+
+`invoices.finalize`
+
+Make a draft invoice definitive. It gets its number and can no longer be changed or deleted, only corrected with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. auto_recovery_enabled true lets Evoliz send reminders to the client by itself.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.evoliz.api.invoices.finalize({ invoiceid: 24459, auto_recovery_enabled: false, transmit: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Draft Invoice Id |
+| `auto_recovery_enabled` | `boolean` | Yes | true lets Evoliz send payment reminders to the client by itself. Always say which, because Evoliz follows a setting of the account when nothing is said. |
+| `transmit` | `boolean` | Yes | true sends the document to the approved platform and so to the buyer, right after it is saved. false never does. Always say which, because Evoliz follows a setting of the account when nothing is said. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `execdate` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `additional_information` | `string \| number \| null` | No | — |
+| `additional_information_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `vat_exoneration` | `number \| string \| string \| number \| null` | No | — |
+| `vat_exoneration_other_reason` | `string \| number \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `webdoc` | `string \| number \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `business_process` | `object \| null` | No | — |
+| `recovery_number` | `number \| string \| null` | No | — |
+| `retention` | `object \| null` | No | — |
+| `bonuses` | `object[] \| null` | No | — |
+| `legal_commitment_code` | `string \| number \| null` | No | — |
+| `buyer_reference` | `string \| number \| null` | No | — |
+| `addressing` | `object \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `invoiceid` | `number \| string \| null` | No | — |
+| `typedoc` | `string \| number \| null` | No | — |
+| `advance_deduction_mode` | `string \| number \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `transmission` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  advance?: number | string | null,
+  paid?: number | string | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  inpayment?: string | number | null,
+  paid?: string | number | null,
+  match?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number | string | null,
+  nopenalty?: boolean | number | string | null,
+  recovery_indemnity?: boolean | number | string | null,
+  discount_term?: number | string | null,
+  no_discount_term?: boolean | number | string | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  bank?: {
+    bankid?: number | string | null,
+    label?: string | number | null,
+    iban?: string | number | null,
+    bic?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_process full type">
+
+```text
+{
+  label?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number | string | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  date?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  bonusid?: number | string | null,
+  label?: string | number | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | number | null,
+  status_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  overall?: number | string | null,
+  current?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transmission full type">
+
+```text
+{
+  status?: number | string | null,
+  success?: boolean | number | string | null,
+  error?: string | number | null,
+  message?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Get one invoice with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.invoices.get({ invoiceid: 24459 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+| `show_items_extended` | `boolean` | No | Indicate whether to include items of types text and sub_total in the items field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `execdate` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `additional_information` | `string \| number \| null` | No | — |
+| `additional_information_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `vat_exoneration` | `number \| string \| string \| number \| null` | No | — |
+| `vat_exoneration_other_reason` | `string \| number \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `webdoc` | `string \| number \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `business_process` | `object \| null` | No | — |
+| `recovery_number` | `number \| string \| null` | No | — |
+| `retention` | `object \| null` | No | — |
+| `bonuses` | `object[] \| null` | No | — |
+| `legal_commitment_code` | `string \| number \| null` | No | — |
+| `buyer_reference` | `string \| number \| null` | No | — |
+| `addressing` | `object \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `invoiceid` | `number \| string \| null` | No | — |
+| `typedoc` | `string \| number \| null` | No | — |
+| `advance_deduction_mode` | `string \| number \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  advance?: number | string | null,
+  paid?: number | string | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  inpayment?: string | number | null,
+  paid?: string | number | null,
+  match?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number | string | null,
+  nopenalty?: boolean | number | string | null,
+  recovery_indemnity?: boolean | number | string | null,
+  discount_term?: number | string | null,
+  no_discount_term?: boolean | number | string | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  bank?: {
+    bankid?: number | string | null,
+    label?: string | number | null,
+    iban?: string | number | null,
+    bic?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_process full type">
+
+```text
+{
+  label?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number | string | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  date?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  bonusid?: number | string | null,
+  label?: string | number | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | number | null,
+  status_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  overall?: number | string | null,
+  current?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List invoices. Without period, only those of the default period of the account may be shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.invoices.list({ period: 'custom', date_min: '2027-01-01', date_max: '2027-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `userid` | `number` | No | Invoice's creator ID. |
+| `clientid` | `number` | No | Client id |
+| `currency` | `string` | No | ISO currency code. |
+| `enabled` | `boolean` | No | Filter active / inactive invoices. |
+| `typedoc` | `invoice \| retention \| situation \| benefit` | No | Invoice's type. |
+| `status` | `filled \| create \| sent \| inpayment \| paid \| match \| nopaid \| unpaid \| all \| locked \| vat \| directdebit` | No | Invoice's status. |
+| `amount_min` | `number` | No | Minimun amount (require amount_max parameter). |
+| `amount_max` | `number` | No | Maximum amount (require amount_min parameter). |
+| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. |
+| `search` | `string` | No | Search param. |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Invoices period. |
+| `date_min` | `string` | No | Invoices min date. Must be used with date_max and period set to custom. |
+| `date_max` | `string` | No | Invoices max date. Must be used with date_min and period set to custom. |
+| `paytypeid` | `number` | No | Payment method id. |
+| `analyticid` | `number` | No | Analytic axis id. |
+| `direct_debit` | `boolean` | No | Direct debit initialized on invoices or not. |
+| `sort_by` | `invoiceid` | No | Sort the response by the given field, if not given the collection is sorted by document_date and document_number descendantly. |
+| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending |
+| `document_number` | `string` | No | Filter the response by document_number, this filter performs strict comparison. |
+| `show_items_extended` | `boolean` | No | Indicate whether to include items of types text and sub_total in the items field. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  document_number?: string | number | null,
+  userid?: number | string | null,
+  client?: {
+    clientid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null,
+    civility?: string | number | null,
+    contact?: {
+      contactid?: number | string | null,
+      firstname?: string | number | null,
+      lastname?: string | number | null,
+      email?: string | number | null
+    } | null,
+    delivery_address?: {
+      delivery_addressid?: number | string | null,
+      code?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  default_currency?: {
+    code?: string | number | null,
+    conversion?: number | string | null,
+    symbol?: string | number | null
+  } | null,
+  document_currency?: {
+    code?: string | number | null,
+    conversion?: number | string | null,
+    symbol?: string | number | null
+  } | null,
+  total?: {
+    rebate?: {
+      amount_vat_exclude?: number | string | null,
+      percent?: number | string | null
+    } | null,
+    vat_exclude?: number | string | null,
+    vat?: number | string | null,
+    vat_include?: number | string | null,
+    margin?: {
+      purchase_price_vat_exclude?: number | string | null,
+      margin_percent?: number | string | null,
+      markup_percent?: number | string | null,
+      amount?: number | string | null
+    } | null,
+    advance?: number | string | null,
+    paid?: number | string | null,
+    bonus?: number | string | null,
+    net_to_pay?: number | string | null
+  } | null,
+  currency_total?: {
+    rebate?: {
+      amount_vat_exclude?: number | string | null,
+      percent?: number | string | null
+    } | null,
+    vat_exclude?: number | string | null,
+    vat?: number | string | null,
+    vat_include?: number | string | null,
+    margin?: {
+      purchase_price_vat_exclude?: number | string | null,
+      margin_percent?: number | string | null,
+      markup_percent?: number | string | null,
+      amount?: number | string | null
+    } | null,
+    bonus?: number | string | null,
+    net_to_pay?: number | string | null
+  } | null,
+  status_code?: number | string | null,
+  status?: string | number | null,
+  status_dates?: {
+    inpayment?: string | number | null,
+    paid?: string | number | null,
+    match?: string | number | null
+  } | null,
+  locked?: boolean | number | string | null,
+  lockdate?: string | number | null,
+  object?: string | number | null,
+  documentdate?: string | number | null,
+  duedate?: string | number | null,
+  execdate?: string | number | null,
+  term?: {
+    penalty?: number | string | null,
+    nopenalty?: boolean | number | string | null,
+    recovery_indemnity?: boolean | number | string | null,
+    discount_term?: number | string | null,
+    no_discount_term?: boolean | number | string | null,
+    payterm?: {
+      paytermid?: number | string | null,
+      label?: string | number | null
+    } | null,
+    paytype?: {
+      paytypeid?: number | string | null,
+      label?: string | number | null
+    } | null,
+    bank?: {
+      bankid?: number | string | null,
+      label?: string | number | null,
+      iban?: string | number | null,
+      bic?: string | number | null
+    } | null
+  } | null,
+  comment?: string | number | null,
+  comment_clean?: string | number | null,
+  additional_information?: string | number | null,
+  additional_information_clean?: string | number | null,
+  external_document_number?: string | number | null,
+  enabled?: boolean | number | string | null,
+  analytic?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    label?: string | number | null,
+    enabled?: boolean | number | string | null
+  } | null,
+  vat_exoneration?: number | string | string | number | null,
+  vat_exoneration_other_reason?: string | number | null,
+  file?: string | number | null,
+  links?: string | number | null,
+  webdoc?: string | number | null,
+  prices_include_vat?: boolean | number | string | null,
+  business_process?: {
+    label?: string | number | null,
+    code?: string | number | null
+  } | null,
+  recovery_number?: number | string | null,
+  retention?: {
+    percent?: number | string | null,
+    amount?: number | string | null,
+    currency_amount?: number | string | null,
+    date?: number | string | null
+  } | null,
+  bonuses?: {
+    bonusid?: number | string | null,
+    label?: string | number | null,
+    amount?: number | string | null,
+    currency_amount?: number | string | null
+  }[] | null,
+  legal_commitment_code?: string | number | null,
+  buyer_reference?: string | number | null,
+  addressing?: {
+    addressing_identifier?: string | number | null,
+    routing_identifier?: string | number | null
+  } | null,
+  e_invoicing?: {
+    status?: string | number | null,
+    status_code?: string | number | null
+  } | null,
+  template?: {
+    templateid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  items?: (
+    {
+      itemid?: number | string | null,
+      articleid?: number | string | null,
+      reference?: string | number | null,
+      reference_clean?: string | number | null,
+      designation?: string | number | null,
+      designation_clean?: string | number | null,
+      quantity?: number | string | null,
+      type?: string | number | null,
+      unit?: string | number | null,
+      unit_price_vat_exclude?: number | string | null,
+      unit_price_vat_exclude_currency?: number | string | null,
+      vat?: number | string | null,
+      total?: {
+        rebate?: {
+          amount_vat_exclude?: number | string | null,
+          percent?: number | string | null
+        } | null,
+        vat_exclude?: number | string | null,
+        vat?: number | string | null,
+        vat_include?: number | string | null,
+        margin?: {
+          purchase_unit_price_vat_exclude?: number | string | null,
+          coefficient?: number | string | null,
+          margin_percent?: number | string | null,
+          markup_percent?: number | string | null,
+          amount?: number | string | null
+        } | null
+      } | null,
+      currency_total?: {
+        rebate?: {
+          amount_vat_exclude?: number | string | null,
+          percent?: number | string | null
+        } | null,
+        vat_exclude?: number | string | null,
+        vat?: number | string | null,
+        vat_include?: number | string | null,
+        margin?: {
+          purchase_price_vat_exclude?: number | string | null,
+          margin_percent?: number | string | null,
+          markup_percent?: number | string | null,
+          amount?: number | string | null
+        } | null
+      } | null,
+      sale_classification?: {
+        id?: string | number | null,
+        code?: string | number | null,
+        label?: string | number | null
+      } | null,
+      progress?: {
+        overall?: number | string | null,
+        current?: number | string | null
+      } | null
+    } | {
+      itemid?: number | string | null,
+      designation?: string | number | null,
+      designation_clean?: string | number | null,
+      type?: string | number | null
+    } | {
+      itemid?: number | string | null,
+      designation?: string | number | null,
+      designation_clean?: string | number | null,
+      type?: string | number | null,
+      total?: {
+        vat_exclude?: number | string | null,
+        vat_include?: number | string | null
+      } | null
+    }
+  )[] | null,
+  invoiceid?: number | string | null,
+  typedoc?: string | number | null,
+  advance_deduction_mode?: string | number | null,
+  progress?: {
+    overall?: number | string | null,
+    current?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBonusPayments
+
+`invoices.listBonusPayments`
+
+List the payments of bonuses (primes) on an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.invoices.listBonusPayments({ invoiceid: 24459 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  paymentid?: number | string | null,
+  userid?: number | string | null,
+  document?: {
+    invoiceid?: number | string | null,
+    creditid?: number | string | null,
+    advanceid?: number | string | null,
+    document_number?: string | number | null
+  } | null,
+  cashentry?: {
+    entryid?: number | string | null,
+    date?: string | number | null,
+    cash?: {
+      cashid?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  paydate?: string | number | null,
+  stampdate?: string | number | null,
+  client?: {
+    clientid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null,
+    civility?: string | number | null,
+    contact?: {
+      contactid?: number | string | null,
+      firstname?: string | number | null,
+      lastname?: string | number | null,
+      email?: string | number | null
+    } | null,
+    delivery_address?: {
+      delivery_addressid?: number | string | null,
+      code?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  label?: string | number | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    paytype?: string | number | null
+  } | null,
+  default_currency?: {
+    code?: string | number | null,
+    conversion?: number | string | null,
+    symbol?: string | number | null
+  } | null,
+  document_currency?: {
+    code?: string | number | null,
+    conversion?: number | string | null,
+    symbol?: string | number | null
+  } | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  links?: string | number | null,
+  comment?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listElectronicAddresses
+
+`invoices.listElectronicAddresses`
+
+List the electronic addresses the buyer of a definitive invoice can receive it at. skip true means that none is needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.invoices.listElectronicAddresses({ invoiceid: 24459 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total?: number | string | null,
+  results?: {
+    addressing_identifier?: string | number | null,
+    siren?: string | number | null,
+    siret?: string | number | null,
+    status?: string | number | null,
+    business_name?: string | number | null,
+    facility_name?: string | number | null,
+    routing_identifier?: string | number | null,
+    routing_code_name?: string | number | null,
+    needs_legal_commitment?: boolean | number | string | null
+  }[] | null
+} | {
+  skip?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPayments
+
+`invoices.listPayments`
+
+List the payments on an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.invoices.listPayments({ invoiceid: 24459 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  paymentid?: number | string | null,
+  userid?: number | string | null,
+  document?: {
+    invoiceid?: number | string | null,
+    creditid?: number | string | null,
+    advanceid?: number | string | null,
+    document_number?: string | number | null
+  } | null,
+  cashentry?: {
+    entryid?: number | string | null,
+    date?: string | number | null,
+    cash?: {
+      cashid?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  paydate?: string | number | null,
+  stampdate?: string | number | null,
+  client?: {
+    clientid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null,
+    civility?: string | number | null,
+    contact?: {
+      contactid?: number | string | null,
+      firstname?: string | number | null,
+      lastname?: string | number | null,
+      email?: string | number | null
+    } | null,
+    delivery_address?: {
+      delivery_addressid?: number | string | null,
+      code?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  label?: string | number | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    paytype?: string | number | null
+  } | null,
+  default_currency?: {
+    code?: string | number | null,
+    conversion?: number | string | null,
+    symbol?: string | number | null
+  } | null,
+  document_currency?: {
+    code?: string | number | null,
+    conversion?: number | string | null,
+    symbol?: string | number | null
+  } | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  links?: string | number | null,
+  comment?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`invoices.replace`
+
+Replace a draft invoice. Send every value you want to keep: what you send takes the place of the whole document, lines included. Another client also changes the electronic address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.invoices.replace({
+	invoiceid: 24459,
+	clientid: 311,
+	documentdate: '2025-10-10',
+	term: {
+		penalty: 3,
+		nopenalty: false,
+		recovery_indemnity: false,
+		discount_term: 0,
+		no_discount_term: false,
+		paytermid: 1,
+		duedate: '2025-10-10',
+		paydelay: 20,
+		endmonth: true,
+		payday: 25,
+		paytypeid: 2,
+		bankid: 4,
+	},
+	items: [{
+		type: 'article',
+		reference: 'SPLIT',
+		designation: 'Banana Split <br />\nPour une durée de 12 mois',
+		quantity: 12.5,
+		unit: 'U',
+		unit_price: 28.25,
+		vat_rate: 5.5,
+		rebate: '5.25%',
+		sale_classificationid: 45732,
+		purchase_unit_price_vat_exclude: 22,
+	}, {
+		type: 'article',
+		articleid: 12345,
+		reference: 'SPLIT',
+		designation: 'Banana Split <br />\nPour une durée de 12 mois',
+		quantity: 12.5,
+		unit: 'U',
+		unit_price: 28.25,
+		vat_rate: 5.5,
+		rebate: 5.25,
+		sale_classificationid: 45732,
+		purchase_unit_price_vat_exclude: 20,
+	}, { type: 'sub_total', designation: 'Sous-total HT' }, { type: 'text', designation: 'This is an example of a text item designation' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice id |
+| `clientid` | `number` | Yes | The client's id to attach the invoice to |
+| `contactid` | `number` | No | The client's contact id to address the invoice to |
+| `delivery_addressid` | `number` | No | The client's delivery address id to attach the invoice to |
+| `documentdate` | `string` | Yes | Document date |
+| `execdate` | `string` | No | Execution date of payment terms |
+| `external_document_number` | `string \| null` | No | External Document number, must be unique |
+| `legal_commitment_code` | `string \| null` | No | Legal commitment (engagement) number, carried by the Factur-X on BT-13. Never mandatory here, even when the recipient requires one: the routing address endpoints (PATCH /invoices/&#123;invoiceid&#125;/routing-address, PATCH /credits/&#123;creditid&#125;/routing-address) keep the stored number when their own legal_commitment_code is omitted, and only reject a document left without one for an address that requires it. |
+| `buyer_reference` | `string \| null` | No | Buyer reference: the reference the client asks for on its invoices (internal order number, service to charge), carried by the Factur-X on BT-10. The stored reference is returned as buyer_reference by the invoice, credit and advance endpoints. |
+| `addressing_identifier` | `string \| null` | No | Electronic address of the buyer (addressing line, BT-49), carried by the Factur-X generated at the save: the addressing_identifier of an active directory line of the client, as returned by the electronic-addresses endpoints or as default_addressing by the client endpoints. It is read again in the directory, which gives the routing code: an unknown or inactive line is rejected (422, invalid_addressing) and nothing is created or updated. |
+| `object` | `string \| null` | No | object on the document |
+| `comment` | `string \| null` | No | Comments on the invoice with html |
+| `additional_information` | `string \| null` | No | Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X; omitting it clears the stored value |
+| `term` | `object` | Yes | Invoice condition information |
+| `vat_exoneration` | `number \| string` | No | VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400. |
+| `vat_exoneration_other_reason` | `string \| null` | No | Custom vat exoneration reason, only accepted when vat_exoneration is other |
+| `prices_include_vat` | `boolean` | No | Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate. |
+| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `retention` | `object` | No | Invoice retention information |
+| `bonuses` | `object[]` | No | Post-VAT deductions (bonuses) applied to the invoice. Maximum 3 bonuses per invoice. The total sum of all bonuses amounts cannot exceed the invoice's net to pay amount (before bonuses are applied). |
+| `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if invoice is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
+| `business_process` | `goods \| services \| mixed \| null` | No | Business process type associated with the document (FR: nature des opérations). Mandatory for invoices and credits only when the company has enabled electronic invoicing (Evoliz: Paramètres &gt; Comptabilité &gt; Facturation électronique). For such a company the request is rejected (400) when it would result in a document without a business process. A company that has not enabled the feature keeps the field optional and may leave it null. |
+| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not |
+| `templateid` | `number` | No | Template ID |
+| `items` | `object[]` | Yes | Invoice items |
+
+<AccordionGroup>
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number,
+  nopenalty?: boolean,
+  recovery_indemnity?: boolean,
+  discount_term?: number,
+  no_discount_term?: boolean,
+  paytermid: number,
+  duedate?: string,
+  paydelay?: number,
+  endmonth?: boolean,
+  payday?: number,
+  paytypeid?: number,
+  bankid?: number
+}
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number,
+  date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  label: string,
+  amount: number
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    type?: article,
+    reference?: string,
+    designation: string,
+    quantity: number,
+    unit?: string,
+    unit_price: number,
+    vat_rate?: number | null,
+    rebate?: number | string,
+    sale_classificationid?: number,
+    purchase_unit_price_vat_exclude?: number | null
+  } | {
+    type?: article,
+    articleid: number,
+    reference?: string,
+    designation?: string,
+    quantity?: number,
+    unit?: string,
+    unit_price?: number,
+    vat_rate?: number | null,
+    rebate?: number | string,
+    sale_classificationid?: number,
+    purchase_unit_price_vat_exclude?: number | null
+  } | {
+    type: sub_total,
+    designation?: string
+  } | {
+    type: text,
+    designation: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `execdate` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `additional_information` | `string \| number \| null` | No | — |
+| `additional_information_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `vat_exoneration` | `number \| string \| string \| number \| null` | No | — |
+| `vat_exoneration_other_reason` | `string \| number \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `webdoc` | `string \| number \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `business_process` | `object \| null` | No | — |
+| `recovery_number` | `number \| string \| null` | No | — |
+| `retention` | `object \| null` | No | — |
+| `bonuses` | `object[] \| null` | No | — |
+| `legal_commitment_code` | `string \| number \| null` | No | — |
+| `buyer_reference` | `string \| number \| null` | No | — |
+| `addressing` | `object \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `invoiceid` | `number \| string \| null` | No | — |
+| `typedoc` | `string \| number \| null` | No | — |
+| `advance_deduction_mode` | `string \| number \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  advance?: number | string | null,
+  paid?: number | string | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  inpayment?: string | number | null,
+  paid?: string | number | null,
+  match?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number | string | null,
+  nopenalty?: boolean | number | string | null,
+  recovery_indemnity?: boolean | number | string | null,
+  discount_term?: number | string | null,
+  no_discount_term?: boolean | number | string | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  bank?: {
+    bankid?: number | string | null,
+    label?: string | number | null,
+    iban?: string | number | null,
+    bic?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_process full type">
+
+```text
+{
+  label?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number | string | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  date?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  bonusid?: number | string | null,
+  label?: string | number | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | number | null,
+  status_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  overall?: number | string | null,
+  current?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendByEmail
+
+`invoices.sendByEmail`
+
+Email a link to the invoice to people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.invoices.sendByEmail({
+	invoiceid: 24459,
+	to: ['sam@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+| `to` | `string[]` | Yes | Array of email recipients address (maximum 15), when in demo mode you are only allowed to send email to the email address of the authenticated company. |
+| `cc` | `string[]` | No | Array of carbon copy (Cc) email addresses (maximum 5). Ignored (forced to empty) when in demo mode. |
+| `cci` | `string[]` | No | Array of blind carbon copy (Cci/Bcc) email addresses (maximum 5). Ignored (forced to empty) when in demo mode. |
+| `from` | `string` | No | You can select any email from your configured SMTP servers. The default sender's email is your favored SMTP address. If not set, it defaults to notification@evoliz.com |
+| `copy` | `boolean` | No | Send copy to your user email address |
+| `attachment` | `boolean` | No | Add the PDF document as an attachment. When parameter is not set, the parameter in Evoliz app email setting is used. |
+| `signature` | `boolean` | No | Send signature of your company in the email |
+| `contact` | `object` | No | — |
+| `subject` | `string` | No | Subject of the email. See dynamic fields |
+| `body` | `string` | No | Body of the email in txt or Html. See dynamic fields |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  civility?: string,
+  lastname?: string,
+  firstname?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setElectronicAddress
+
+`invoices.setElectronicAddress`
+
+Choose the electronic address a invoice goes to. invoices.transmit sends it.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.invoices.setElectronicAddress({ invoiceid: 24459, addressing_identifier: '0225:130025265_13002526500013_SERVICE-JURIDIQUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+| `addressing_identifier` | `string` | Yes | The recipient's electronic address, as returned by the electronic-addresses endpoint. Its routing code is re-derived and validated server-side, so no other field is needed to identify the recipient. |
+| `legal_commitment_code` | `string \| null` | No | Legal commitment (engagement) number, carried by the Factur-X on BT-13. Always accepted and always persisted, whatever the chosen address requires. When omitted, the number already stored on the document (legal_commitment_code sent at creation or update) is kept; null removes it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `addressing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null,
+  legal_commitment_code?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTemplate
+
+`invoices.setTemplate`
+
+Change the layout template of a invoice. Nothing else is changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.invoices.setTemplate({ invoiceid: 24459, templateid: 14 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice id |
+| `templateid` | `number` | Yes | Template ID to assign to the invoice. Note: This field is only allowed if the company has MULTITEMPLATE enabled. The template must exist for the company and be of type 'invoice'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `execdate` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `additional_information` | `string \| number \| null` | No | — |
+| `additional_information_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `vat_exoneration` | `number \| string \| string \| number \| null` | No | — |
+| `vat_exoneration_other_reason` | `string \| number \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `webdoc` | `string \| number \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `business_process` | `object \| null` | No | — |
+| `recovery_number` | `number \| string \| null` | No | — |
+| `retention` | `object \| null` | No | — |
+| `bonuses` | `object[] \| null` | No | — |
+| `legal_commitment_code` | `string \| number \| null` | No | — |
+| `buyer_reference` | `string \| number \| null` | No | — |
+| `addressing` | `object \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `invoiceid` | `number \| string \| null` | No | — |
+| `typedoc` | `string \| number \| null` | No | — |
+| `advance_deduction_mode` | `string \| number \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  advance?: number | string | null,
+  paid?: number | string | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  inpayment?: string | number | null,
+  paid?: string | number | null,
+  match?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number | string | null,
+  nopenalty?: boolean | number | string | null,
+  recovery_indemnity?: boolean | number | string | null,
+  discount_term?: number | string | null,
+  no_discount_term?: boolean | number | string | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  bank?: {
+    bankid?: number | string | null,
+    label?: string | number | null,
+    iban?: string | number | null,
+    bic?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_process full type">
+
+```text
+{
+  label?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number | string | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  date?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  bonusid?: number | string | null,
+  label?: string | number | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | number | null,
+  status_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  overall?: number | string | null,
+  current?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transmit
+
+`invoices.transmit`
+
+Send a definitive invoice to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.evoliz.api.invoices.transmit({ invoiceid: 24459 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Invoice Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `tracking_id` | `string \| number \| null` | No | — |
+| `tech_status` | `string \| number \| null` | No | — |
+| `pa_response` | `Record<string, JsonValue> \| null` | No | — |
+| `ack` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateProgress
+
+`invoices.updateProgress`
+
+Change a draft progress invoice: how far each line is, bonuses and texts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.invoices.updateProgress({ invoiceid: 24459 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceid` | `string \| number` | Yes | Progress invoice id |
+| `documentdate` | `string` | No | Invoice date |
+| `execdate` | `string` | No | Execution date of payment terms |
+| `object` | `string \| null` | No | Object on the document |
+| `comment` | `string \| null` | No | Comments on the invoice with html |
+| `additional_information` | `string \| null` | No | Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X; omitted keeps the stored value, null clears it |
+| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `retention` | `object \| null` | No | Retention information (requires retention to be enabled in company settings) |
+| `bonus_ids` | `(string \| number)[]` | No | Array of bonus IDs from the source document to apply to this progress invoice. - If omitted (field not present in request): existing bonuses on the invoice are preserved - If empty array ([]): all bonuses are removed from the invoice - If array with IDs ([1, 2]): replaces existing bonuses with the specified ones Note: Do not send bonus_ids: null - the field must be either omitted entirely or contain an array. |
+| `progress` | `object \| null` | No | Progress information for situation invoices (progress invoices) |
+| `business_process` | `goods \| services \| mixed \| null` | No | Business process type associated with the document (FR: nature des opérations). On creation, when the field is omitted, the default nature configured in the company settings (Evoliz: Paramètres) is applied, taking the professional or the private individual default according to the client (or, on a quote, the prospect) type. |
+| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not |
+| `items` | `object[]` | No | Items to update or add. - Items with itemid: update progression of existing items linked to the quote - Items without itemid: add new free items not linked to the quote |
+
+<AccordionGroup>
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number,
+  date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  overall?: number,
+  current?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid: number,
+    progress?: {
+      overall?: number,
+      current?: number
+    } | null,
+    quantity?: number
+  } | {
+    type?: article,
+    reference?: string,
+    designation: string,
+    quantity: number,
+    unit?: string,
+    unit_price: number,
+    vat_rate?: number | null,
+    rebate?: number | string,
+    sale_classificationid?: number
+  } | {
+    type?: article,
+    articleid: number,
+    reference?: string,
+    designation?: string,
+    quantity?: number,
+    unit?: string,
+    unit_price?: number,
+    vat_rate?: number | null,
+    rebate?: number | string,
+    sale_classificationid?: number
+  } | {
+    type: sub_total,
+    designation?: string
+  } | {
+    type: text,
+    designation: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_number` | `string \| number \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `client` | `object \| null` | No | — |
+| `default_currency` | `object \| null` | No | — |
+| `document_currency` | `object \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `currency_total` | `object \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_dates` | `object \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `documentdate` | `string \| number \| null` | No | — |
+| `duedate` | `string \| number \| null` | No | — |
+| `execdate` | `string \| number \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `comment_clean` | `string \| number \| null` | No | — |
+| `additional_information` | `string \| number \| null` | No | — |
+| `additional_information_clean` | `string \| number \| null` | No | — |
+| `external_document_number` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `analytic` | `object \| null` | No | — |
+| `vat_exoneration` | `number \| string \| string \| number \| null` | No | — |
+| `vat_exoneration_other_reason` | `string \| number \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+| `links` | `string \| number \| null` | No | — |
+| `webdoc` | `string \| number \| null` | No | — |
+| `prices_include_vat` | `boolean \| number \| string \| null` | No | — |
+| `business_process` | `object \| null` | No | — |
+| `recovery_number` | `number \| string \| null` | No | — |
+| `retention` | `object \| null` | No | — |
+| `bonuses` | `object[] \| null` | No | — |
+| `legal_commitment_code` | `string \| number \| null` | No | — |
+| `buyer_reference` | `string \| number \| null` | No | — |
+| `addressing` | `object \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `invoiceid` | `number \| string \| null` | No | — |
+| `typedoc` | `string \| number \| null` | No | — |
+| `advance_deduction_mode` | `string \| number \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  clientid?: number | string | null,
+  code?: string | number | null,
+  name?: string | number | null,
+  civility?: string | number | null,
+  contact?: {
+    contactid?: number | string | null,
+    firstname?: string | number | null,
+    lastname?: string | number | null,
+    email?: string | number | null
+  } | null,
+  delivery_address?: {
+    delivery_addressid?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_currency full type">
+
+```text
+{
+  code?: string | number | null,
+  conversion?: number | string | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  advance?: number | string | null,
+  paid?: number | string | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_total full type">
+
+```text
+{
+  rebate?: {
+    amount_vat_exclude?: number | string | null,
+    percent?: number | string | null
+  } | null,
+  vat_exclude?: number | string | null,
+  vat?: number | string | null,
+  vat_include?: number | string | null,
+  margin?: {
+    purchase_price_vat_exclude?: number | string | null,
+    margin_percent?: number | string | null,
+    markup_percent?: number | string | null,
+    amount?: number | string | null
+  } | null,
+  bonus?: number | string | null,
+  net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_dates full type">
+
+```text
+{
+  inpayment?: string | number | null,
+  paid?: string | number | null,
+  match?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number | string | null,
+  nopenalty?: boolean | number | string | null,
+  recovery_indemnity?: boolean | number | string | null,
+  discount_term?: number | string | null,
+  no_discount_term?: boolean | number | string | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  bank?: {
+    bankid?: number | string | null,
+    label?: string | number | null,
+    iban?: string | number | null,
+    bic?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analytic full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_process full type">
+
+```text
+{
+  label?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  percent?: number | string | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null,
+  date?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonuses full type">
+
+```text
+{
+  bonusid?: number | string | null,
+  label?: string | number | null,
+  amount?: number | string | null,
+  currency_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | number | null,
+  status_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateid?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    itemid?: number | string | null,
+    articleid?: number | string | null,
+    reference?: string | number | null,
+    reference_clean?: string | number | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    quantity?: number | string | null,
+    type?: string | number | null,
+    unit?: string | number | null,
+    unit_price_vat_exclude?: number | string | null,
+    unit_price_vat_exclude_currency?: number | string | null,
+    vat?: number | string | null,
+    total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_unit_price_vat_exclude?: number | string | null,
+        coefficient?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    currency_total?: {
+      rebate?: {
+        amount_vat_exclude?: number | string | null,
+        percent?: number | string | null
+      } | null,
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      margin?: {
+        purchase_price_vat_exclude?: number | string | null,
+        margin_percent?: number | string | null,
+        markup_percent?: number | string | null,
+        amount?: number | string | null
+      } | null
+    } | null,
+    sale_classification?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null
+    } | null,
+    progress?: {
+      overall?: number | string | null,
+      current?: number | string | null
+    } | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null
+  } | {
+    itemid?: number | string | null,
+    designation?: string | number | null,
+    designation_clean?: string | number | null,
+    type?: string | number | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat_include?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  overall?: number | string | null,
+  current?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
