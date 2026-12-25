@@ -192,7 +192,7 @@ describe('setup', () => {
 		rows = [
 			{ id: 1, type: 'event_webhook', name: 'Mine', url: target },
 			{ id: 2, type: 'braxos_elevator', name: 'Corsair events' },
-			ours(3, 'https://hub.example/webhooks/other'),
+			ours(3, `${target}?tenant=b`),
 		];
 		expect(await subscribe()).toEqual({ vendorId: `99 ${target}` });
 		expect(sent).toEqual(['GET', 'GET 3', 'POST']);

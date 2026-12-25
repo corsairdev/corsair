@@ -5,8 +5,7 @@ import type {
 import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
-import { hidden } from '../address';
-import { send } from '../client';
+import { request } from '../client';
 
 type Context = { key: string };
 const NAME = 'Corsair events';
@@ -22,10 +21,10 @@ const row = z.looseObject({
 async function call(
 	ctx: Context,
 	id: `integrations.${'list' | 'get' | 'create' | 'update' | 'delete'}`,
-	args: Parameters<typeof send>[2],
+	args: Parameters<typeof request>[2],
 ) {
 	try {
-		return await send(ctx.key, id, args);
+		return await request(ctx.key, id, args);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 403)
 			throw new WebhookSubscribeError(
@@ -46,8 +45,7 @@ async function at(ctx: Context, target: string) {
 		for (const { id, type, name } of page) {
 			if (type !== 'event_webhook' || name !== NAME) continue;
 			const { url } = row.parse(await call(ctx, 'integrations.get', { id }));
-			// The address comes back without the values in its query.
-			if (url === hidden(target)) mine.push(id);
+			if (url === target) mine.push(id);
 		}
 		if (page.length < PAGE) return mine;
 	}
@@ -90,6 +88,7 @@ export const subscriber = (events: string[]) => ({
 					...settings,
 				}),
 			).id;
+		// This one works, so the others at this address can go. One that stays is removed next time.
 		await Promise.allSettled(
 			found.filter((other) => other !== id).map((other) => remove(ctx, other)),
 		);

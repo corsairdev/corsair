@@ -855,7 +855,7 @@ export const routes = {
 		wrap: 'invite',
 		riskLevel: 'destructive',
 		description:
-			'Invite a person or guest to a place, group, team or the organization, with a role. Kisi emails or texts them unless notify is false. This decides who can get in.',
+			'Invite a person or guest to a place, group or team, with a role. Kisi emails or texts them unless notify is false. This decides who can get in.',
 	},
 	'locks.list': {
 		method: 'GET',

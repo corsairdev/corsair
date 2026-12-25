@@ -21,6 +21,10 @@ const map = z.record(z.string(), z.json());
 /** An exact moment, such as 2027-06-01T12:00:00Z. */
 const instant = z.iso.datetime({ offset: true, local: true });
 const day = z.iso.date();
+/** A time of day, such as 09:30. */
+const clock = z
+	.string()
+	.regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Give a time as hh:mm');
 
 const cameraReply = z.looseObject({
 	id: text.nullish(),
@@ -2000,58 +2004,63 @@ export const kisiEndpointInputSchemas = {
 				'Sort the results. Prepend - to sort in reverse order. last_used_at - sort by when the card was last used',
 			),
 	}),
-	'cards.create': z.strictObject({
-		token: z.string().optional().describe('The token of the Card.'),
-		type: z
-			.enum([
-				'mifare_desfire',
-				'third_party_hf',
-				'third_party_hf_mifare_classic',
-				'third_party_lf_hid_corporate1000_35',
-				'third_party_lf_hid_h10301',
-				'third_party_lf_hid_h10302',
-				'third_party_lf_hid_h10304',
-				'third_party_lf_hid_h2004064',
-				'third_party_lf_em_410x_26',
-				'third_party_lf_em_410x_32_34',
-				'third_party_lf_keyscan_c15001',
-				'third_party_lf_hid_d10202',
-				'third_party_lf',
-				'third_party_qr_code',
-				'third_party_barcode',
-				'third_party_qr_code_rotating_timestamp',
-				'third_party_barcode_rotating_timestamp',
-				'third_party_qr_code_club_os',
-			])
-			.describe('The type of the Card.'),
-		uid: z
-			.union([z.string(), z.string().max(2000)])
-			.optional()
-			.describe('The UID of the Card.'),
-		data_block_value: z
-			.string()
-			.optional()
-			.describe('The data block value used in the Card.'),
-		facility_code: z
-			.number()
-			.int()
-			.optional()
-			.describe('The facility code of the Card'),
-		card_number: z
-			.number()
-			.int()
-			.optional()
-			.describe('The card number of the Card'),
-		card_id: id.optional().describe('The card id of the Card'),
-		oem: z.number().int().optional().describe('The oem of the Card'),
-		length: z.number().int().optional().describe('The bit length of the uid'),
-		validity_window: z
-			.enum(['PT5S', 'PT10S', 'PT30S', 'PT1M', 'PT5M', 'PT1H', 'P1D'])
-			.optional()
-			.describe(
-				'How long after it was issued a code is accepted, as an ISO8601 duration. Defaults to PT5M.',
-			),
-	}),
+	'cards.create': z
+		.strictObject({
+			token: z.string().optional().describe('The token of the Card.'),
+			type: z
+				.enum([
+					'mifare_desfire',
+					'third_party_hf',
+					'third_party_hf_mifare_classic',
+					'third_party_lf_hid_corporate1000_35',
+					'third_party_lf_hid_h10301',
+					'third_party_lf_hid_h10302',
+					'third_party_lf_hid_h10304',
+					'third_party_lf_hid_h2004064',
+					'third_party_lf_em_410x_26',
+					'third_party_lf_em_410x_32_34',
+					'third_party_lf_keyscan_c15001',
+					'third_party_lf_hid_d10202',
+					'third_party_lf',
+					'third_party_qr_code',
+					'third_party_barcode',
+					'third_party_qr_code_rotating_timestamp',
+					'third_party_barcode_rotating_timestamp',
+					'third_party_qr_code_club_os',
+				])
+				.describe('The type of the Card.'),
+			uid: z
+				.union([z.string(), z.string().max(2000)])
+				.optional()
+				.describe('The UID of the Card.'),
+			data_block_value: z
+				.string()
+				.optional()
+				.describe('The data block value used in the Card.'),
+			facility_code: z
+				.number()
+				.int()
+				.optional()
+				.describe('The facility code of the Card'),
+			card_number: z
+				.number()
+				.int()
+				.optional()
+				.describe('The card number of the Card'),
+			card_id: id.optional().describe('The card id of the Card'),
+			oem: z.number().int().optional().describe('The oem of the Card'),
+			length: z.number().int().optional().describe('The bit length of the uid'),
+			validity_window: z
+				.enum(['PT5S', 'PT10S', 'PT30S', 'PT1M', 'PT5M', 'PT1H', 'P1D'])
+				.optional()
+				.describe(
+					'How long after it was issued a code is accepted, as an ISO8601 duration. Defaults to PT5M.',
+				),
+		})
+		.refine(
+			({ type, token }) => type !== 'mifare_desfire' || token !== undefined,
+			'Give the token of the card',
+		),
 	'cards.get': z.strictObject({ id: segment.describe('The ID of the object') }),
 	'cards.delete': z.strictObject({
 		id: segment.describe('The ID of the object'),
@@ -4884,6 +4893,16 @@ export const kisiEndpointInputSchemas = {
 		ends_at: instant
 			.optional()
 			.describe('When the schedule ends at. Seconds are ignored.'),
+		starts_at_time: clock
+			.optional()
+			.describe(
+				'When a recurring schedule starts on its days, as hh:mm. Leave both out for the whole day.',
+			),
+		ends_at_time: clock
+			.optional()
+			.describe(
+				'When a recurring schedule ends on its days, as hh:mm. Leave both out for the whole day.',
+			),
 	}),
 	'schedules.get': z.strictObject({
 		id: segment.describe('The ID of the object'),
@@ -5206,6 +5225,16 @@ export const kisiEndpointInputSchemas = {
 			ends_at: instant
 				.optional()
 				.describe('When the schedule ends at. Seconds are ignored.'),
+			starts_at_time: clock
+				.optional()
+				.describe(
+					'When a recurring schedule starts on its days, as hh:mm. Leave both out for the whole day.',
+				),
+			ends_at_time: clock
+				.optional()
+				.describe(
+					'When a recurring schedule ends on its days, as hh:mm. Leave both out for the whole day.',
+				),
 		})
 		.refine(
 			(value) => Object.keys(value).length > 1,

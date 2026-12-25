@@ -102,7 +102,7 @@ pnpm add @corsair-dev/kisi
 | `integrations.get` | `kisi.api.integrations.get` | `read` | Get one integration. The query of its address is hidden, and keys are left out. |
 | `integrations.list` | `kisi.api.integrations.list` | `read` | List integrations. |
 | `integrations.update` | `kisi.api.integrations.update` | `destructive` | Change an integration. Only what you send changes. |
-| `invites.create` | `kisi.api.invites.create` | `destructive` | Invite a person or guest to a place, group, team or the organization, with a role. Kisi emails or texts them unless notify is false. This decides who can get in. |
+| `invites.create` | `kisi.api.invites.create` | `destructive` | Invite a person or guest to a place, group or team, with a role. Kisi emails or texts them unless notify is false. This decides who can get in. |
 | `locks.cancelLockdown` | `kisi.api.locks.cancelLockdown` | `destructive` | End the lockdown of a door. People can open it again. |
 | `locks.create` | `kisi.api.locks.create` | `write` | Add a door to a place. Nobody can open it until a group gets it. |
 | `locks.delete` | `kisi.api.locks.delete` | `destructive` | Delete a door. Nobody can open it through Kisi any more. |

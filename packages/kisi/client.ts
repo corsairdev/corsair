@@ -45,12 +45,10 @@ const SECRETS: [RegExp, readonly string[]][] = [
 	[/^integrations\./, ['api_key', 'signature_key']],
 ];
 
-/** Sends one operation with the API key. */
-export async function send(resolved: string, id: Id, args: Loose) {
+/** Sends one operation with the API key and returns the reply as it came. */
+export async function request(resolved: string, id: Id, args: Loose) {
 	const { key }: { key: string } = JSON.parse(resolved);
-	const integration = id.startsWith('integrations.');
-	if (integration) refuseHidden(args.url);
-	const reply = await run(
+	return run(
 		id,
 		routes[id],
 		{
@@ -61,6 +59,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		args,
 		problem,
 	);
+}
+
+export async function send(resolved: string, id: Id, args: Loose) {
+	const integration = id.startsWith('integrations.');
+	if (integration) refuseHidden(args.url);
+	const reply = await request(resolved, id, args);
 	const secret = SECRETS.find(([operations]) => operations.test(id))?.[1];
 	if (!secret || reply === null) return reply;
 	return JSON.parse(JSON.stringify(reply), (name, value) =>

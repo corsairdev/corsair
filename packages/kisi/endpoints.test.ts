@@ -19,6 +19,8 @@ type Case = {
 	// Request and reply bodies differ per operation.
 	body: unknown;
 	encode: string;
+	/** A type the route wants although it has no body. */
+	contentType?: string;
 	accept: string;
 	status: number;
 	// Request and reply bodies differ per operation.
@@ -124,7 +126,7 @@ it.each(wire)('$id sends $method $path', async (c) => {
 		expect(headers.get(name)).toBe(value);
 	expect(headers.get('Accept')).toBe(c.accept);
 	expect(headers.get('Content-Type')).toBe(
-		c.encode === 'json' ? 'application/json' : null,
+		c.contentType ?? (c.encode === 'json' ? 'application/json' : null),
 	);
 	expect(await sent(init)).toEqual(
 		['form', 'multipart'].includes(c.encode)
