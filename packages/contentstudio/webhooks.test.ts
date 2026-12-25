@@ -287,6 +287,18 @@ describe('setting itself up', () => {
 			}
 			if (init?.method === 'GET')
 				return Response.json({ status: true, data: rows });
+			if (path.endsWith('/rotate-secret'))
+				return Response.json({
+					status: true,
+					data: { ...rows[0], secret: 'whsec_bmV3' },
+				});
+			if (init?.method === 'PUT') {
+				expect(JSON.parse(String(init.body))).toEqual({
+					event_types: ['post.published'],
+					status: 'enabled',
+				});
+				return Response.json({ status: true, data: rows[0] });
+			}
 			// Hub's secret goes out in the form ContentStudio wants.
 			expect(JSON.parse(String(init?.body))).toEqual({
 				name: 'Corsair',
@@ -310,23 +322,47 @@ describe('setting itself up', () => {
 		});
 		expect(seen).toEqual(['POST /w1/webhooks']);
 	});
-	it('replaces its own, the new one first', async () => {
-		const seen = vendor([row('1')]);
-		await webhookContract.subscribe(ctx, ask);
-		expect(seen).toEqual(['POST /w1/webhooks', 'DELETE /w1/webhooks/1']);
+	it('keeps its own working and gives it the events and a new secret', async () => {
+		const seen = vendor([row('1'), row('2')]);
+		expect(await webhookContract.subscribe(ctx, ask)).toEqual({
+			vendorId: '1' + mark,
+			secret: 'whsec_bmV3',
+		});
+		expect(seen).toEqual([
+			'PUT /w1/webhooks/1',
+			'POST /w1/webhooks/1/rotate-secret',
+			'DELETE /w1/webhooks/2',
+		]);
 	});
-	it('makes room only by removing its own', async () => {
+	it('needs a free place only for a new one, and never removes one to get it', async () => {
 		const others = ['1', '2', '3', '4'].map((v) =>
 			row(v, 'https://other.example.org/' + v),
 		);
 		const seen = vendor([...others, row('5')]);
 		await webhookContract.subscribe(ctx, ask);
-		expect(seen).toEqual(['DELETE /w1/webhooks/5', 'POST /w1/webhooks']);
+		expect(seen).toEqual([
+			'PUT /w1/webhooks/5',
+			'POST /w1/webhooks/5/rotate-secret',
+		]);
 		const full = vendor([...others, row('6', 'https://other.example.org/6')]);
 		await expect(webhookContract.subscribe(ctx, ask)).rejects.toMatchObject({
 			code: 'limit',
 		});
 		expect(full).toEqual([]);
+	});
+	it('takes a webhook that vanishes during the removal for removed', async () => {
+		const rows = [row('1')];
+		const seen = vendor(rows);
+		const answer = jest.mocked(globalThis.fetch).getMockImplementation()!;
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+			if (init?.method === 'DELETE') rows.length = 0;
+			return answer(url, init);
+		});
+		await webhookContract.unsubscribe(ctx, {
+			vendorId: '1' + mark,
+			resource: '',
+		});
+		expect(seen).toEqual(['DELETE /w1/webhooks/1']);
 	});
 	it('says so when the account has no workspace', async () => {
 		vendor([], []);

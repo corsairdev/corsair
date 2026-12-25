@@ -66,14 +66,19 @@ it('has a request fixture for every route', () => {
 });
 
 it.each(cases)('$id sends $method and reads the reply', async (c) => {
-	const spy = mock().mockResolvedValueOnce(
+	const spy = mock();
+	// Before a post goes out, the plugin looks for accounts on YouTube and TikTok.
+	const reads = ['posts.create', 'posts.update'].includes(c.id) ? 1 : 0;
+	if (reads)
+		spy.mockResolvedValueOnce(Response.json({ status: true, data: [] }));
+	spy.mockResolvedValueOnce(
 		reply(c.response, c.status ? { status: c.status } : undefined),
 	);
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(spy).toHaveBeenCalledTimes(1);
-	const [url, init] = spy.mock.calls[0]!;
+	expect(spy).toHaveBeenCalledTimes(reads + 1);
+	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -143,6 +148,113 @@ it('keeps path values inside their segment', async () => {
 			}
 	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
+});
+describe('who can see a video', () => {
+	const post = (extra: object = {}) => ({
+		workspace_id: 'w1',
+		body: {
+			content: { text: 'Hi' },
+			accounts: ['fb1', 'yt1'],
+			scheduling: { publish_type: 'now' },
+			...extra,
+		},
+	});
+	const list = (data: object[], last_page = 1) =>
+		Response.json({ status: true, data, last_page });
+	const video = { id: 'yt1', platform: 'youtube' };
+	it('has to be said for YouTube and TikTok, also on a later page', async () => {
+		const spy = mock()
+			.mockResolvedValueOnce(list([{ id: 'yt9', platform: 'youtube' }], 2))
+			.mockResolvedValueOnce(list([video], 2));
+		await expect(call('posts.create', post())).rejects.toThrow(
+			'input at body.youtube_options.privacy_status',
+		);
+		expect(spy).toHaveBeenCalledTimes(2);
+		expect(spy.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(
+			true,
+		);
+	});
+	it('counts the accounts of a category too', async () => {
+		mock()
+			.mockResolvedValueOnce(
+				Response.json({ status: true, data: { id: 'c1', accounts: ['tt1'] } }),
+			)
+			.mockResolvedValueOnce(list([{ id: 'tt1', platform: 'tiktok' }]));
+		const body = {
+			accounts: undefined,
+			content_category_id: 'c1',
+			scheduling: { publish_type: 'content_category' },
+		};
+		const { workspace_id, body: all } = post(body);
+		await expect(
+			call(
+				'posts.create',
+				JSON.parse(JSON.stringify({ workspace_id, body: all })),
+			),
+		).rejects.toThrow('input at body.tiktok_options.privacy_level');
+	});
+	it('needs no look when both are given, nor for a draft', async () => {
+		const spy = mock().mockImplementation(async () =>
+			Response.json({ status: true, data: { id: 'p1' } }),
+		);
+		await call(
+			'posts.create',
+			post({
+				youtube_options: { privacy_status: 'private' },
+				tiktok_options: { privacy_level: 'SELF_ONLY' },
+			}),
+		);
+		await call(
+			'posts.createDraft',
+			post({ scheduling: { publish_type: 'draft' } }),
+		);
+		expect(spy).toHaveBeenCalledTimes(2);
+	});
+	it('posts nothing when the accounts cannot be read', async () => {
+		const spy = mock().mockResolvedValueOnce(
+			Response.json({ status: false }, { status: 500 }),
+		);
+		await expect(call('posts.create', post())).rejects.toMatchObject({
+			status: 500,
+		});
+		expect(spy).toHaveBeenCalledTimes(1);
+	});
+});
+it('takes a picture without a word, and overrides for every network', async () => {
+	const { input } = endpointSchemas['posts.createDraft'];
+	const draft = (content: object, extra: object = {}) =>
+		input.safeParse({
+			workspace_id: 'w1',
+			body: { content, scheduling: { publish_type: 'draft' }, ...extra },
+		}).success;
+	expect(
+		draft({ text: '', media: { images: ['https://example.com/photo.jpg'] } }),
+	).toBe(true);
+	expect(draft({ text: '' })).toBe(false);
+	const own = { content: { text: 'Hi', media: { media_ids: ['m1'] } } };
+	const names = [
+		'facebook',
+		'instagram',
+		'twitter',
+		'linkedin',
+		'pinterest',
+		'youtube',
+		'tiktok',
+		'gmb',
+		'tumblr',
+		'threads',
+		'bluesky',
+		'telegram',
+	];
+	expect(
+		draft(
+			{ text: 'Hi' },
+			{ platform_overrides: Object.fromEntries(names.map((n) => [n, own])) },
+		),
+	).toBe(true);
+	expect(draft({ text: 'Hi' }, { platform_overrides: { myspace: own } })).toBe(
+		false,
+	);
 });
 it('names an unknown field without sending it', async () => {
 	const spy = mock();
@@ -294,6 +406,24 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'inbox.sendMessage',
+		{
+			workspace_id: 'w1',
+			conversation_id: 'c1',
+			idempotency_key: 'a\nb',
+			body: { platform_type: 'facebook', platform_id: '1', message: 'a' },
+		},
+		'idempotency_key',
+	],
+	[
+		'posts.createDraft',
+		{
+			workspace_id: 'w1',
+			body: { content: { text: ' ' }, scheduling: { publish_type: 'draft' } },
+		},
+		'body.content.text',
+	],
 	[
 		'posts.createDraft',
 		{

@@ -41,6 +41,11 @@ const undocumented = z.looseObject({
 	status: z.boolean().nullish(),
 	message: z.string().nullish(),
 });
+// It goes out as a header, so only plain characters.
+const retryKey = z
+	.string()
+	.regex(/^[\w.:-]{1,200}$/)
+	.optional();
 const inBrandColor = z.strictObject({
 	hex: z
 		.string()
@@ -542,7 +547,7 @@ const postsCreateInput = z.strictObject({
 	body: z
 		.strictObject({
 			content: z.strictObject({
-				text: z.string().min(1).max(5000),
+				text: z.string().max(5000),
 				media: z
 					.strictObject({
 						images: z
@@ -722,6 +727,27 @@ const postsCreateInput = z.strictObject({
 												.max(20)
 												.optional(),
 											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
 										})
 										.optional(),
 								})
@@ -761,6 +787,504 @@ const postsCreateInput = z.strictObject({
 												.max(10)
 												.optional(),
 											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					twitter: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					linkedin: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					pinterest: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					youtube: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					gmb: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					tumblr: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					threads: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					bluesky: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					telegram: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
 										})
 										.optional(),
 								})
@@ -1253,6 +1777,16 @@ const postsCreateInput = z.strictObject({
 		})
 		.refine(
 			(v) =>
+				v.content.text.trim() !== '' ||
+				[
+					v.content.media?.images?.length,
+					v.content.media?.video,
+					v.content.media?.media_ids?.length,
+				].some(Boolean),
+			{ path: ['content', 'text'], message: 'Send a text or media' },
+		)
+		.refine(
+			(v) =>
 				(v.scheduling.publish_type === 'scheduled') ===
 				(v.scheduling.scheduled_at !== undefined),
 			{
@@ -1303,631 +1837,1161 @@ const postsCreateInput = z.strictObject({
 });
 const postsCreateDraftInput = z.strictObject({
 	workspace_id: segment.describe('Workspace ID'),
-	body: z.strictObject({
-		content: z.strictObject({
-			text: z.string().min(1).max(5000),
-			media: z
-				.strictObject({
-					images: z
-						.array(
-							z.union([
-								z.strictObject({
-									url: z.url(),
-									alt_text: z
-										.string()
-										.max(1000)
-										.nullable()
-										.optional()
-										.describe(
-											'Empty or null clears it on update; leave the key out to keep the current text.',
-										),
-								}),
-								z.url(),
-							]),
-						)
-						.optional()
-						.describe(
-							"Images as `{url, alt_text}` objects (`alt_text` is optional; at most 1000 characters; published to Facebook, Instagram, X, LinkedIn, Pinterest, Threads and Bluesky). A plain URL string is still accepted. On update, a plain string keeps the image's current alt text, and `alt_text` empty or null clears it.",
-						),
-					video: z.url().optional(),
-					video_thumbnail: z
-						.url()
-						.nullable()
-						.optional()
-						.describe(
-							'Optional custom video thumbnail image URL, uploaded to the media library the same way as content images. Used by YouTube regular videos, Facebook videos and Reels, Instagram Reels, LinkedIn videos and Pinterest video Pins. Other platforms keep their automatic thumbnail.',
-						),
-					media_ids: z
-						.array(
-							z.union([
-								z.strictObject({
-									id: identifier,
-									alt_text: z
-										.string()
-										.max(1000)
-										.nullable()
-										.optional()
-										.describe(
-											'Images only: alt text on a video is ignored with a `warning`.',
-										),
-								}),
-								identifier,
-							]),
-						)
-						.optional()
-						.describe(
-							'Content library items (IDs from media.list) as `{id, alt_text}` objects; `alt_text` is optional and applies to images (on a video it is ignored with a `warning`). A plain ID string is still accepted. Media already in the library will be used directly without re-uploading. Can be combined with images/video URLs.',
-						),
-				})
-				.optional()
-				.describe(
-					"Media content for the post. Every image and video is saved to the workspace media library during validation (URLs and media IDs already in the library are reused) and checked against each selected platform's limits: file size, dimensions, aspect ratio, duration and GIF support, for that platform's post type. Media that breaks a limit rejects the post with 400 and an error on the exact field (for example `content.media.images.2`), and anything the request saved is removed again.",
-				),
-		}),
-		platform_overrides: z
-			.strictObject({
-				facebook: z
+	body: z
+		.strictObject({
+			content: z.strictObject({
+				text: z.string().max(5000),
+				media: z
 					.strictObject({
-						content: z
-							.strictObject({
-								text: z.string().max(5000).optional(),
-								post_type: z
-									.enum([
-										'feed',
-										'feed+reel',
-										'reel',
-										'carousel',
-										'story',
-										'feed+story',
-										'feed+reel+story',
-										'reel+story',
-										'carousel+story',
-										'video',
-										'shorts',
-										'poll',
-									])
-									.optional()
-									.describe(
-										'Overrides the top-level post_type for Facebook only.',
-									),
-								media: z
-									.strictObject({
-										images: z
-											.array(
-												z.union([
-													z.strictObject({
-														url: z.url(),
-														alt_text: z
-															.string()
-															.max(1000)
-															.nullable()
-															.optional()
-															.describe(
-																'Empty or null clears it on update; leave the key out to keep the current text.',
-															),
-													}),
-													z.url(),
-												]),
-											)
-											.max(10)
-											.optional(),
-										video: z.url().optional(),
-										media_ids: z
-											.array(
-												z.union([
-													z.strictObject({
-														id: identifier,
-														alt_text: z
-															.string()
-															.max(1000)
-															.nullable()
-															.optional()
-															.describe(
-																'Images only: alt text on a video is ignored with a `warning`.',
-															),
-													}),
-													identifier,
-												]),
-											)
+						images: z
+							.array(
+								z.union([
+									z.strictObject({
+										url: z.url(),
+										alt_text: z
+											.string()
+											.max(1000)
+											.nullable()
 											.optional()
 											.describe(
-												"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												'Empty or null clears it on update; leave the key out to keep the current text.',
 											),
-									})
-									.optional(),
-							})
-							.optional(),
-					})
-					.optional(),
-				instagram: z
-					.strictObject({
-						content: z
-							.strictObject({
-								text: z.string().max(5000).optional(),
-								post_type: z
-									.enum([
-										'feed',
-										'feed+reel',
-										'reel',
-										'carousel',
-										'story',
-										'feed+story',
-										'feed+reel+story',
-										'reel+story',
-										'carousel+story',
-										'video',
-										'shorts',
-										'poll',
-									])
-									.optional()
-									.describe(
-										'Overrides the top-level post_type for Instagram only.',
-									),
-								media: z
-									.strictObject({
-										images: z
-											.array(
-												z.union([
-													z.strictObject({
-														url: z.url(),
-														alt_text: z
-															.string()
-															.max(1000)
-															.nullable()
-															.optional()
-															.describe(
-																'Empty or null clears it on update; leave the key out to keep the current text.',
-															),
-													}),
-													z.url(),
-												]),
-											)
-											.max(20)
-											.optional(),
-										video: z.url().optional(),
-									})
-									.optional(),
-							})
-							.optional(),
-					})
-					.optional(),
-				tiktok: z
-					.strictObject({
-						content: z
-							.strictObject({
-								text: z.string().max(5000).optional(),
-								post_type: z
-									.enum(['video', 'carousel'])
-									.optional()
-									.describe(
-										'Overrides the top-level post_type for TikTok only.',
-									),
-								media: z
-									.strictObject({
-										images: z
-											.array(
-												z.union([
-													z.strictObject({
-														url: z.url(),
-														alt_text: z
-															.string()
-															.max(1000)
-															.nullable()
-															.optional()
-															.describe(
-																'Empty or null clears it on update; leave the key out to keep the current text.',
-															),
-													}),
-													z.url(),
-												]),
-											)
-											.max(10)
-											.optional(),
-										video: z.url().optional(),
-									})
-									.optional(),
-							})
-							.optional(),
-					})
-					.optional(),
-			})
-			.optional()
-			.describe(
-				'Optional per-platform content overrides, keyed by platform name (facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, gmb, tumblr, threads, bluesky, telegram). `content.text` merges independently with the top-level `content.text` — an override with only `media`/`post_type` still keeps the common text.',
-			),
-		accounts: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'Array of account IDs to post to (platform will be automatically detected). Required for scheduled and queued posts. Optional for a draft (it can be saved with no accounts) and when content_category_id is provided.',
-			),
-		content_category_id: identifier
-			.optional()
-			.describe(
-				'Optional content category ID. When provided, accounts from the category will be used. Can be combined with accounts array for merged unique accounts.',
-			),
-		post_type: z
-			.enum([
-				'feed',
-				'feed+reel',
-				'reel',
-				'carousel',
-				'story',
-				'feed+story',
-				'feed+reel+story',
-				'reel+story',
-				'carousel+story',
-				'video',
-				'shorts',
-				'poll',
-			])
-			.optional()
-			.describe(
-				"Optional post type. See docs for platform-specific supported values. Defaults to 'feed' when omitted. For Facebook carousel posts you may set post_type='carousel', but you MUST also provide facebook_options.carousel.is_carousel_post=true with at least 2 cards — otherwise it is rejected with 400.",
-			),
-		post_video_title: z
-			.string()
-			.optional()
-			.describe(
-				"Optional title of the post's video, set for every network, with or without platform_overrides. Facebook and LinkedIn publish it with the video; YouTube and Pinterest use it when their own options have no title.",
-			),
-		hide_client: z
-			.boolean()
-			.optional()
-			.describe(
-				'When true, hides draft posts from client users. Ignored and stored as false for non-draft posts.',
-			),
-		scheduling: z.strictObject({ publish_type: z.literal('draft') }),
-		first_comment: z
-			.strictObject({
-				message: z.string().min(1).max(2000),
-				accounts: z
-					.array(z.string())
-					.describe(
-						'Account IDs for first comment (must be subset of main accounts)',
-					),
-			})
-			.optional()
-			.describe('Optional first comment for the post'),
-		gmb_options: z
-			.strictObject({
-				topic_type: z.enum(['STANDARD', 'EVENT', 'OFFER']).optional(),
-				start_date: day.optional(),
-				end_date: day.optional(),
-				title: z.string().max(100).optional(),
-				action_type: z.enum(['BOOK', 'ORDER', 'LEARN_MORE']).optional(),
-				cta_link: z.url().optional(),
-			})
-			.optional()
-			.describe('Optional Google Business Profile specific options'),
-		youtube_options: z
-			.strictObject({
-				title: z.string().max(100).optional(),
-				privacy_status: z.enum(['public', 'private']).optional(),
-				category: z
-					.enum([
-						'CARS_VEHICLES',
-						'COMEDY',
-						'EDUCATION',
-						'ENTERTAINMENT',
-						'FILM_ANIMATION',
-						'GAMING',
-						'HOW_TO_STYLE',
-						'MUSIC',
-						'NEWS_POLITICS',
-						'NON_PROFITS_ACTIVISM',
-						'PEOPLE_BLOGS',
-						'PETS_ANIMALS',
-						'SCIENCE_TECHNOLOGY',
-						'SPORT',
-						'TRAVEL_EVENTS',
-					])
-					.optional(),
-				tags: z.array(z.string().max(30)).optional(),
-				license: z.enum(['youtube', 'creativeCommon']).optional(),
-				made_for_kids: z.boolean().optional(),
-				is_ai_generated: z
-					.boolean()
-					.optional()
-					.describe(
-						"Disclose the video as realistic altered or synthetic content. YouTube shows it under 'How this was made'. Not saved to the channel's defaults.",
-					),
-			})
-			.optional()
-			.describe('Optional YouTube specific options'),
-		tiktok_options: z
-			.strictObject({
-				privacy_level: z
-					.enum(['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'SELF_ONLY'])
-					.optional(),
-				disable_comment: z.boolean().optional(),
-				disable_duet: z.boolean().optional(),
-				disable_stitch: z.boolean().optional(),
-				auto_add_music: z.boolean().optional(),
-				brand_content_toggle: z.boolean().optional(),
-				brand_organic_toggle: z.boolean().optional(),
-				disclose_commercial_content: z.boolean().optional(),
-				is_aigc: z.boolean().optional(),
-				video_cover_timestamp_ms: z
-					.number()
-					.int()
-					.min(0)
-					.nullable()
-					.optional()
-					.describe(
-						'TikTok cover frame, in milliseconds from the start of the video. TikTok does not accept a custom image. Defaults to 0 when left out; on update, a kept custom thumbnail keeps its current frame.',
-					),
-			})
-			.optional()
-			.describe('Optional TikTok specific options'),
-		twitter_options: z
-			.strictObject({
-				has_threaded_tweets: z.boolean().optional(),
-				threaded_tweets: z
-					.array(
-						z.strictObject({
-							message: z.string().optional(),
-							media: z
-								.array(z.string())
-								.max(10)
-								.optional()
-								.describe(
-									'Media URLs or content library IDs. Twitter/X allows multiple images or one video only.',
-								),
-						}),
-					)
-					.max(10)
-					.optional(),
-			})
-			.optional()
-			.describe('Optional Twitter/X thread options'),
-		threads_options: z
-			.strictObject({
-				is_ai_generated: z
-					.boolean()
-					.optional()
-					.describe(
-						'Label the post as made with AI. Applies to every post type, text and links included. Replies in multi_threads carry the label too.',
-					),
-				has_multi_threads: z.boolean().optional(),
-				multi_threads: z
-					.array(
-						z.strictObject({
-							message: z.string().optional(),
-							media: z
-								.array(z.string())
-								.max(10)
-								.optional()
-								.describe(
-									'Media URLs or content library IDs. Threads allows mixed images and videos in the same item.',
-								),
-						}),
-					)
-					.max(10)
-					.optional(),
-			})
-			.optional()
-			.describe('Optional Threads options'),
-		pinterest_options: z
-			.strictObject({
-				title: z.string().max(100).optional(),
-				link: z.url().optional(),
-			})
-			.optional()
-			.describe(
-				'Optional Pinterest specific options (saved to sharing details)',
-			),
-		facebook_options: z
-			.strictObject({
-				is_ai_generated: z
-					.boolean()
-					.optional()
-					.describe(
-						'Label the post as AI-generated. Facebook applies it to videos, reels and video stories, and ignores it on photos, image stories, text and links.',
-					),
-				facebook_background_id: identifier
-					.nullable()
-					.optional()
-					.describe(
-						'Facebook text-format preset ID for colored-background text posts. Only applies to plain text posts — the request is rejected if media (images, video, or media_ids) is also provided. Use posts.listFacebookBackgrounds to list valid preset IDs.',
-					),
-				collaborators: z
-					.array(z.string())
-					.max(10)
-					.optional()
-					.describe(
-						'Facebook Reel collaborators to invite. Each item is a Facebook Page identifier — a numeric Page ID (recommended), an @username, or a Page URL (resolved to a Page ID at publish time). Applies only to Reels published to Facebook Pages; personal profiles are not valid collaborators. Facebook allows up to 10 invites per Page per 24 hours.',
-					),
-				carousel: z
-					.strictObject({
-						is_carousel_post: z
-							.boolean()
-							.optional()
-							.describe('Set true to publish as carousel.'),
-						cards: z
-							.array(
-								z.strictObject({
-									image: z
-										.url()
-										.optional()
-										.describe(
-											'Card image URL. External URLs are uploaded to the content library; library URLs are used as-is. Required unless `media_id` is sent.',
-										),
-									media_id: identifier
-										.optional()
-										.describe(
-											'Content library ID of an image to use as the card image, instead of `image`. Send one or the other.',
-										),
-									title: z.string().max(255).optional(),
-									description: z.string().max(1000).optional(),
-									link: z
-										.url()
-										.describe('Destination URL when the card is tapped.'),
-								}),
+									}),
+									z.url(),
+								]),
 							)
-							.min(2)
-							.max(10)
 							.optional()
 							.describe(
-								'Between 2 and 10 carousel cards. Required when is_carousel_post is true.',
+								"Images as `{url, alt_text}` objects (`alt_text` is optional; at most 1000 characters; published to Facebook, Instagram, X, LinkedIn, Pinterest, Threads and Bluesky). A plain URL string is still accepted. On update, a plain string keeps the image's current alt text, and `alt_text` empty or null clears it.",
 							),
-						accounts: z
-							.array(z.string())
-							.optional()
-							.describe(
-								'Optional subset of `accounts[]` to publish as carousel, using the same ids as `accounts[]` (the `id` from accounts.list, i.e. the platform identifier). Only Facebook accounts in this subset will use carousel mode; other Facebook accounts in `accounts[]` will publish normally. Omit to apply carousel to ALL Facebook accounts in the post.',
-							),
-						call_to_action: z
-							.enum([
-								'NO_BUTTON',
-								'ADD_TO_CART',
-								'APPLY_NOW',
-								'BET_NOW',
-								'BOOK_TRAVEL',
-								'BUY_NOW',
-								'BUY_TICKETS',
-								'CALL_NOW',
-								'CONTACT_US',
-								'DOWNLOAD',
-								'GET_DIRECTIONS',
-								'GET_OFFER',
-								'GET_QUOTE',
-								'GO_LIVE',
-								'INSTALL_MOBILE_APP',
-								'LEARN_MORE',
-								'LIKE_PAGE',
-								'LISTEN_MUSIC',
-								'OPEN_LINK',
-								'ORDER_NOW',
-								'PLAY_GAME',
-								'REGISTER_NOW',
-								'REQUEST_TIME',
-								'SAVE',
-								'MESSAGE_PAGE',
-								'WHATSAPP_MESSAGE',
-								'SHOP_NOW',
-								'SIGN_UP',
-								'SUBSCRIBE',
-								'USE_APP',
-								'WATCH_MORE',
-								'WATCH_VIDEO',
-							])
-							.optional()
-							.describe(
-								'CTA button shown on every card. Maps to Facebook Graph `child_attachments.call_to_action.type`. The default is NO_BUTTON.',
-							),
-						end_card: z
-							.boolean()
-							.optional()
-							.describe(
-								'Include a Facebook end card after the last card. The default is false.',
-							),
-						end_card_url: z
+						video: z.url().optional(),
+						video_thumbnail: z
 							.url()
 							.nullable()
 							.optional()
 							.describe(
-								"Destination URL for the end card. Falls back to the first card's link when omitted.",
+								'Optional custom video thumbnail image URL, uploaded to the media library the same way as content images. Used by YouTube regular videos, Facebook videos and Reels, Instagram Reels, LinkedIn videos and Pinterest video Pins. Other platforms keep their automatic thumbnail.',
+							),
+						media_ids: z
+							.array(
+								z.union([
+									z.strictObject({
+										id: identifier,
+										alt_text: z
+											.string()
+											.max(1000)
+											.nullable()
+											.optional()
+											.describe(
+												'Images only: alt text on a video is ignored with a `warning`.',
+											),
+									}),
+									identifier,
+								]),
+							)
+							.optional()
+							.describe(
+								'Content library items (IDs from media.list) as `{id, alt_text}` objects; `alt_text` is optional and applies to images (on a video it is ignored with a `warning`). A plain ID string is still accepted. Media already in the library will be used directly without re-uploading. Can be combined with images/video URLs.',
 							),
 					})
 					.optional()
 					.describe(
-						'Optional Facebook carousel post. When enabled, the post is published as a multi-card carousel on the selected Facebook Pages instead of a regular feed post. Carousel is image-only — video is not allowed. If `content.media.images` is empty, card images are auto-mirrored so non-Facebook accounts in the same post still receive images.',
+						"Media content for the post. Every image and video is saved to the workspace media library during validation (URLs and media IDs already in the library are reused) and checked against each selected platform's limits: file size, dimensions, aspect ratio, duration and GIF support, for that platform's post type. Media that breaks a limit rejects the post with 400 and an error on the exact field (for example `content.media.images.2`), and anything the request saved is removed again.",
 					),
-			})
-			.optional()
-			.describe('Optional Facebook specific options.'),
-		instagram_options: z
-			.strictObject({
-				is_ai_generated: z
-					.boolean()
-					.optional()
-					.describe(
-						"Add Instagram's AI info label to the post (feed, carousel, reel or story).",
-					),
-				collaborators: z
-					.array(z.string())
-					.max(3)
-					.optional()
-					.describe(
-						'Instagram collaborators (co-authors) to invite by username. Up to 3. Only public Instagram profiles connected via Facebook can be added; not applicable to Story posts. Cannot be combined with trial_reel.',
-					),
-				trial_reel: z
-					.strictObject({
-						enabled: z
-							.boolean()
-							.optional()
-							.describe(
-								'Publish this reel as a trial reel. The default is false.',
-							),
-						graduation_strategy: z
-							.enum(['MANUAL', 'SS_PERFORMANCE'])
-							.optional()
-							.describe(
-								'How the trial reel is shared with followers. SS_PERFORMANCE lets Instagram graduate it automatically if it performs well; MANUAL requires graduating it by hand in the Instagram app — there is no API for graduating a trial reel. The default is SS_PERFORMANCE.',
-							),
-					})
-					.optional()
-					.describe(
-						"Publish as a trial reel — shown to non-followers first, so it does not appear on the profile grid or in follower feeds. Requires post_type=reel exactly (not feed+reel, which shares to the feed) and a video. Collaborators and share-to-story are not supported alongside it and are dropped. Only available to public professional Instagram accounts that meet Instagram's own trial reel requirements; publishing fails for accounts that do not, and the Instagram error is reported per account.",
-					),
-			})
-			.optional()
-			.describe('Optional Instagram specific options.'),
-		linkedin_options: z
-			.strictObject({
-				title: z
-					.string()
-					.max(255)
-					.nullable()
-					.optional()
-					.describe(
-						'Title for the LinkedIn document/carousel post (shown on the generated PDF).',
-					),
-				accounts: z
-					.array(z.string())
-					.optional()
-					.describe(
-						'Optional subset of accounts[] the carousel targets, using the same ids as accounts[] (the `id` from accounts.list, i.e. the platform identifier). Only LinkedIn accounts in this subset publish as a carousel; omit to apply the carousel to ALL LinkedIn accounts in the post. Must be LinkedIn accounts present in accounts[].',
-					),
-				poll: z
-					.strictObject({
-						question: z.string().min(1).max(140),
-						options: z
-							.array(z.string().max(30))
-							.min(2)
-							.max(4)
-							.describe(
-								'Between 2 and 4 poll options, each up to 30 characters.',
-							),
-						duration: z
-							.enum(['ONE_DAY', 'THREE_DAYS', 'SEVEN_DAYS', 'FOURTEEN_DAYS'])
-							.optional()
-							.describe('The default is ONE_DAY.'),
-					})
-					.optional()
-					.describe(
-						"LinkedIn poll. Only used when post_type='poll' (ignored otherwise). Poll posts are text-only — the request is rejected if images or a video are also provided. Applies to every LinkedIn account in accounts[].",
-					),
-			})
-			.optional()
-			.describe(
-				'Optional LinkedIn specific options. A LinkedIn carousel is created automatically when 2+ images are attached (rendered as a PDF document) and applies to every LinkedIn account in accounts[] — no extra flags needed; use title to name that document. Provide poll to publish a text-only poll instead.',
-			),
-		labels: z
-			.array(z.string())
-			.max(20)
-			.optional()
-			.describe(
-				'Optional array of label IDs to attach to the post. Maximum 20 labels. Must be valid label IDs for the workspace.',
-			),
-		campaign_id: identifier
-			.nullable()
-			.optional()
-			.describe(
-				'Optional campaign (folder) ID to assign the post to. Must be a valid campaign ID for the workspace.',
-			),
-	}),
+			}),
+			platform_overrides: z
+				.strictObject({
+					facebook: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									post_type: z
+										.enum([
+											'feed',
+											'feed+reel',
+											'reel',
+											'carousel',
+											'story',
+											'feed+story',
+											'feed+reel+story',
+											'reel+story',
+											'carousel+story',
+											'video',
+											'shorts',
+											'poll',
+										])
+										.optional()
+										.describe(
+											'Overrides the top-level post_type for Facebook only.',
+										),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.max(10)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					instagram: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									post_type: z
+										.enum([
+											'feed',
+											'feed+reel',
+											'reel',
+											'carousel',
+											'story',
+											'feed+story',
+											'feed+reel+story',
+											'reel+story',
+											'carousel+story',
+											'video',
+											'shorts',
+											'poll',
+										])
+										.optional()
+										.describe(
+											'Overrides the top-level post_type for Instagram only.',
+										),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.max(20)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					tiktok: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									post_type: z
+										.enum(['video', 'carousel'])
+										.optional()
+										.describe(
+											'Overrides the top-level post_type for TikTok only.',
+										),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.max(10)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					twitter: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					linkedin: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					pinterest: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					youtube: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					gmb: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					tumblr: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					threads: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					bluesky: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					telegram: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+				})
+				.optional()
+				.describe(
+					'Optional per-platform content overrides, keyed by platform name (facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, gmb, tumblr, threads, bluesky, telegram). `content.text` merges independently with the top-level `content.text` — an override with only `media`/`post_type` still keeps the common text.',
+				),
+			accounts: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'Array of account IDs to post to (platform will be automatically detected). Required for scheduled and queued posts. Optional for a draft (it can be saved with no accounts) and when content_category_id is provided.',
+				),
+			content_category_id: identifier
+				.optional()
+				.describe(
+					'Optional content category ID. When provided, accounts from the category will be used. Can be combined with accounts array for merged unique accounts.',
+				),
+			post_type: z
+				.enum([
+					'feed',
+					'feed+reel',
+					'reel',
+					'carousel',
+					'story',
+					'feed+story',
+					'feed+reel+story',
+					'reel+story',
+					'carousel+story',
+					'video',
+					'shorts',
+					'poll',
+				])
+				.optional()
+				.describe(
+					"Optional post type. See docs for platform-specific supported values. Defaults to 'feed' when omitted. For Facebook carousel posts you may set post_type='carousel', but you MUST also provide facebook_options.carousel.is_carousel_post=true with at least 2 cards — otherwise it is rejected with 400.",
+				),
+			post_video_title: z
+				.string()
+				.optional()
+				.describe(
+					"Optional title of the post's video, set for every network, with or without platform_overrides. Facebook and LinkedIn publish it with the video; YouTube and Pinterest use it when their own options have no title.",
+				),
+			hide_client: z
+				.boolean()
+				.optional()
+				.describe(
+					'When true, hides draft posts from client users. Ignored and stored as false for non-draft posts.',
+				),
+			scheduling: z.strictObject({ publish_type: z.literal('draft') }),
+			first_comment: z
+				.strictObject({
+					message: z.string().min(1).max(2000),
+					accounts: z
+						.array(z.string())
+						.describe(
+							'Account IDs for first comment (must be subset of main accounts)',
+						),
+				})
+				.optional()
+				.describe('Optional first comment for the post'),
+			gmb_options: z
+				.strictObject({
+					topic_type: z.enum(['STANDARD', 'EVENT', 'OFFER']).optional(),
+					start_date: day.optional(),
+					end_date: day.optional(),
+					title: z.string().max(100).optional(),
+					action_type: z.enum(['BOOK', 'ORDER', 'LEARN_MORE']).optional(),
+					cta_link: z.url().optional(),
+				})
+				.optional()
+				.describe('Optional Google Business Profile specific options'),
+			youtube_options: z
+				.strictObject({
+					title: z.string().max(100).optional(),
+					privacy_status: z.enum(['public', 'private']).optional(),
+					category: z
+						.enum([
+							'CARS_VEHICLES',
+							'COMEDY',
+							'EDUCATION',
+							'ENTERTAINMENT',
+							'FILM_ANIMATION',
+							'GAMING',
+							'HOW_TO_STYLE',
+							'MUSIC',
+							'NEWS_POLITICS',
+							'NON_PROFITS_ACTIVISM',
+							'PEOPLE_BLOGS',
+							'PETS_ANIMALS',
+							'SCIENCE_TECHNOLOGY',
+							'SPORT',
+							'TRAVEL_EVENTS',
+						])
+						.optional(),
+					tags: z.array(z.string().max(30)).optional(),
+					license: z.enum(['youtube', 'creativeCommon']).optional(),
+					made_for_kids: z.boolean().optional(),
+					is_ai_generated: z
+						.boolean()
+						.optional()
+						.describe(
+							"Disclose the video as realistic altered or synthetic content. YouTube shows it under 'How this was made'. Not saved to the channel's defaults.",
+						),
+				})
+				.optional()
+				.describe('Optional YouTube specific options'),
+			tiktok_options: z
+				.strictObject({
+					privacy_level: z
+						.enum(['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'SELF_ONLY'])
+						.optional(),
+					disable_comment: z.boolean().optional(),
+					disable_duet: z.boolean().optional(),
+					disable_stitch: z.boolean().optional(),
+					auto_add_music: z.boolean().optional(),
+					brand_content_toggle: z.boolean().optional(),
+					brand_organic_toggle: z.boolean().optional(),
+					disclose_commercial_content: z.boolean().optional(),
+					is_aigc: z.boolean().optional(),
+					video_cover_timestamp_ms: z
+						.number()
+						.int()
+						.min(0)
+						.nullable()
+						.optional()
+						.describe(
+							'TikTok cover frame, in milliseconds from the start of the video. TikTok does not accept a custom image. Defaults to 0 when left out; on update, a kept custom thumbnail keeps its current frame.',
+						),
+				})
+				.optional()
+				.describe('Optional TikTok specific options'),
+			twitter_options: z
+				.strictObject({
+					has_threaded_tweets: z.boolean().optional(),
+					threaded_tweets: z
+						.array(
+							z.strictObject({
+								message: z.string().optional(),
+								media: z
+									.array(z.string())
+									.max(10)
+									.optional()
+									.describe(
+										'Media URLs or content library IDs. Twitter/X allows multiple images or one video only.',
+									),
+							}),
+						)
+						.max(10)
+						.optional(),
+				})
+				.optional()
+				.describe('Optional Twitter/X thread options'),
+			threads_options: z
+				.strictObject({
+					is_ai_generated: z
+						.boolean()
+						.optional()
+						.describe(
+							'Label the post as made with AI. Applies to every post type, text and links included. Replies in multi_threads carry the label too.',
+						),
+					has_multi_threads: z.boolean().optional(),
+					multi_threads: z
+						.array(
+							z.strictObject({
+								message: z.string().optional(),
+								media: z
+									.array(z.string())
+									.max(10)
+									.optional()
+									.describe(
+										'Media URLs or content library IDs. Threads allows mixed images and videos in the same item.',
+									),
+							}),
+						)
+						.max(10)
+						.optional(),
+				})
+				.optional()
+				.describe('Optional Threads options'),
+			pinterest_options: z
+				.strictObject({
+					title: z.string().max(100).optional(),
+					link: z.url().optional(),
+				})
+				.optional()
+				.describe(
+					'Optional Pinterest specific options (saved to sharing details)',
+				),
+			facebook_options: z
+				.strictObject({
+					is_ai_generated: z
+						.boolean()
+						.optional()
+						.describe(
+							'Label the post as AI-generated. Facebook applies it to videos, reels and video stories, and ignores it on photos, image stories, text and links.',
+						),
+					facebook_background_id: identifier
+						.nullable()
+						.optional()
+						.describe(
+							'Facebook text-format preset ID for colored-background text posts. Only applies to plain text posts — the request is rejected if media (images, video, or media_ids) is also provided. Use posts.listFacebookBackgrounds to list valid preset IDs.',
+						),
+					collaborators: z
+						.array(z.string())
+						.max(10)
+						.optional()
+						.describe(
+							'Facebook Reel collaborators to invite. Each item is a Facebook Page identifier — a numeric Page ID (recommended), an @username, or a Page URL (resolved to a Page ID at publish time). Applies only to Reels published to Facebook Pages; personal profiles are not valid collaborators. Facebook allows up to 10 invites per Page per 24 hours.',
+						),
+					carousel: z
+						.strictObject({
+							is_carousel_post: z
+								.boolean()
+								.optional()
+								.describe('Set true to publish as carousel.'),
+							cards: z
+								.array(
+									z.strictObject({
+										image: z
+											.url()
+											.optional()
+											.describe(
+												'Card image URL. External URLs are uploaded to the content library; library URLs are used as-is. Required unless `media_id` is sent.',
+											),
+										media_id: identifier
+											.optional()
+											.describe(
+												'Content library ID of an image to use as the card image, instead of `image`. Send one or the other.',
+											),
+										title: z.string().max(255).optional(),
+										description: z.string().max(1000).optional(),
+										link: z
+											.url()
+											.describe('Destination URL when the card is tapped.'),
+									}),
+								)
+								.min(2)
+								.max(10)
+								.optional()
+								.describe(
+									'Between 2 and 10 carousel cards. Required when is_carousel_post is true.',
+								),
+							accounts: z
+								.array(z.string())
+								.optional()
+								.describe(
+									'Optional subset of `accounts[]` to publish as carousel, using the same ids as `accounts[]` (the `id` from accounts.list, i.e. the platform identifier). Only Facebook accounts in this subset will use carousel mode; other Facebook accounts in `accounts[]` will publish normally. Omit to apply carousel to ALL Facebook accounts in the post.',
+								),
+							call_to_action: z
+								.enum([
+									'NO_BUTTON',
+									'ADD_TO_CART',
+									'APPLY_NOW',
+									'BET_NOW',
+									'BOOK_TRAVEL',
+									'BUY_NOW',
+									'BUY_TICKETS',
+									'CALL_NOW',
+									'CONTACT_US',
+									'DOWNLOAD',
+									'GET_DIRECTIONS',
+									'GET_OFFER',
+									'GET_QUOTE',
+									'GO_LIVE',
+									'INSTALL_MOBILE_APP',
+									'LEARN_MORE',
+									'LIKE_PAGE',
+									'LISTEN_MUSIC',
+									'OPEN_LINK',
+									'ORDER_NOW',
+									'PLAY_GAME',
+									'REGISTER_NOW',
+									'REQUEST_TIME',
+									'SAVE',
+									'MESSAGE_PAGE',
+									'WHATSAPP_MESSAGE',
+									'SHOP_NOW',
+									'SIGN_UP',
+									'SUBSCRIBE',
+									'USE_APP',
+									'WATCH_MORE',
+									'WATCH_VIDEO',
+								])
+								.optional()
+								.describe(
+									'CTA button shown on every card. Maps to Facebook Graph `child_attachments.call_to_action.type`. The default is NO_BUTTON.',
+								),
+							end_card: z
+								.boolean()
+								.optional()
+								.describe(
+									'Include a Facebook end card after the last card. The default is false.',
+								),
+							end_card_url: z
+								.url()
+								.nullable()
+								.optional()
+								.describe(
+									"Destination URL for the end card. Falls back to the first card's link when omitted.",
+								),
+						})
+						.optional()
+						.describe(
+							'Optional Facebook carousel post. When enabled, the post is published as a multi-card carousel on the selected Facebook Pages instead of a regular feed post. Carousel is image-only — video is not allowed. If `content.media.images` is empty, card images are auto-mirrored so non-Facebook accounts in the same post still receive images.',
+						),
+				})
+				.optional()
+				.describe('Optional Facebook specific options.'),
+			instagram_options: z
+				.strictObject({
+					is_ai_generated: z
+						.boolean()
+						.optional()
+						.describe(
+							"Add Instagram's AI info label to the post (feed, carousel, reel or story).",
+						),
+					collaborators: z
+						.array(z.string())
+						.max(3)
+						.optional()
+						.describe(
+							'Instagram collaborators (co-authors) to invite by username. Up to 3. Only public Instagram profiles connected via Facebook can be added; not applicable to Story posts. Cannot be combined with trial_reel.',
+						),
+					trial_reel: z
+						.strictObject({
+							enabled: z
+								.boolean()
+								.optional()
+								.describe(
+									'Publish this reel as a trial reel. The default is false.',
+								),
+							graduation_strategy: z
+								.enum(['MANUAL', 'SS_PERFORMANCE'])
+								.optional()
+								.describe(
+									'How the trial reel is shared with followers. SS_PERFORMANCE lets Instagram graduate it automatically if it performs well; MANUAL requires graduating it by hand in the Instagram app — there is no API for graduating a trial reel. The default is SS_PERFORMANCE.',
+								),
+						})
+						.optional()
+						.describe(
+							"Publish as a trial reel — shown to non-followers first, so it does not appear on the profile grid or in follower feeds. Requires post_type=reel exactly (not feed+reel, which shares to the feed) and a video. Collaborators and share-to-story are not supported alongside it and are dropped. Only available to public professional Instagram accounts that meet Instagram's own trial reel requirements; publishing fails for accounts that do not, and the Instagram error is reported per account.",
+						),
+				})
+				.optional()
+				.describe('Optional Instagram specific options.'),
+			linkedin_options: z
+				.strictObject({
+					title: z
+						.string()
+						.max(255)
+						.nullable()
+						.optional()
+						.describe(
+							'Title for the LinkedIn document/carousel post (shown on the generated PDF).',
+						),
+					accounts: z
+						.array(z.string())
+						.optional()
+						.describe(
+							'Optional subset of accounts[] the carousel targets, using the same ids as accounts[] (the `id` from accounts.list, i.e. the platform identifier). Only LinkedIn accounts in this subset publish as a carousel; omit to apply the carousel to ALL LinkedIn accounts in the post. Must be LinkedIn accounts present in accounts[].',
+						),
+					poll: z
+						.strictObject({
+							question: z.string().min(1).max(140),
+							options: z
+								.array(z.string().max(30))
+								.min(2)
+								.max(4)
+								.describe(
+									'Between 2 and 4 poll options, each up to 30 characters.',
+								),
+							duration: z
+								.enum(['ONE_DAY', 'THREE_DAYS', 'SEVEN_DAYS', 'FOURTEEN_DAYS'])
+								.optional()
+								.describe('The default is ONE_DAY.'),
+						})
+						.optional()
+						.describe(
+							"LinkedIn poll. Only used when post_type='poll' (ignored otherwise). Poll posts are text-only — the request is rejected if images or a video are also provided. Applies to every LinkedIn account in accounts[].",
+						),
+				})
+				.optional()
+				.describe(
+					'Optional LinkedIn specific options. A LinkedIn carousel is created automatically when 2+ images are attached (rendered as a PDF document) and applies to every LinkedIn account in accounts[] — no extra flags needed; use title to name that document. Provide poll to publish a text-only poll instead.',
+				),
+			labels: z
+				.array(z.string())
+				.max(20)
+				.optional()
+				.describe(
+					'Optional array of label IDs to attach to the post. Maximum 20 labels. Must be valid label IDs for the workspace.',
+				),
+			campaign_id: identifier
+				.nullable()
+				.optional()
+				.describe(
+					'Optional campaign (folder) ID to assign the post to. Must be a valid campaign ID for the workspace.',
+				),
+		})
+		.refine(
+			(v) =>
+				v.content.text.trim() !== '' ||
+				[
+					v.content.media?.images?.length,
+					v.content.media?.video,
+					v.content.media?.media_ids?.length,
+				].some(Boolean),
+			{ path: ['content', 'text'], message: 'Send a text or media' },
+		),
 });
 const postsUpdateInput = z.strictObject({
 	workspace_id: segment.describe('Workspace ID'),
@@ -1935,7 +2999,7 @@ const postsUpdateInput = z.strictObject({
 	body: z
 		.strictObject({
 			content: z.strictObject({
-				text: z.string().min(1).max(5000),
+				text: z.string().max(5000),
 				media: z
 					.strictObject({
 						images: z
@@ -2206,6 +3270,27 @@ const postsUpdateInput = z.strictObject({
 												.max(20)
 												.optional(),
 											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
 										})
 										.optional(),
 								})
@@ -2245,6 +3330,504 @@ const postsUpdateInput = z.strictObject({
 												.max(10)
 												.optional(),
 											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					twitter: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					linkedin: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					pinterest: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					youtube: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					gmb: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					tumblr: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					threads: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					bluesky: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
+										})
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					telegram: z
+						.strictObject({
+							content: z
+								.strictObject({
+									text: z.string().max(5000).optional(),
+									media: z
+										.strictObject({
+											images: z
+												.array(
+													z.union([
+														z.strictObject({
+															url: z.url(),
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Empty or null clears it on update; leave the key out to keep the current text.',
+																),
+														}),
+														z.url(),
+													]),
+												)
+												.optional(),
+											video: z.url().optional(),
+											media_ids: z
+												.array(
+													z.union([
+														z.strictObject({
+															id: identifier,
+															alt_text: z
+																.string()
+																.max(1000)
+																.nullable()
+																.optional()
+																.describe(
+																	'Images only: alt text on a video is ignored with a `warning`.',
+																),
+														}),
+														identifier,
+													]),
+												)
+												.optional()
+												.describe(
+													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
+												),
 										})
 										.optional(),
 								})
@@ -2636,6 +4219,16 @@ const postsUpdateInput = z.strictObject({
 					'Optional campaign (folder) ID to assign the post to. Must be a valid campaign ID for the workspace.',
 				),
 		})
+		.refine(
+			(v) =>
+				v.content.text.trim() !== '' ||
+				[
+					v.content.media?.images?.length,
+					v.content.media?.video,
+					v.content.media?.media_ids?.length,
+				].some(Boolean),
+			{ path: ['content', 'text'], message: 'Send a text or media' },
+		)
 		.refine(
 			(v) =>
 				(v.scheduling.publish_type === 'scheduled') ===
@@ -3135,9 +4728,6 @@ const mediaAddFromUrlInput = z.strictObject({
 			.url({ protocol: /^https?$/ })
 			.describe(
 				'A direct link to an image or video file, up to 2 GB. Not a web page.',
-			)
-			.describe(
-				'A public, direct link to an image or video file, up to 2 GB (mutually exclusive with file); not a web page. A link not stored answers 400 with `error_code` and `reason`.',
 			),
 		folder_id: identifier
 			.nullable()
@@ -3902,14 +5492,9 @@ const inboxSendMessageInput = z.strictObject({
 		platform_id: identifier,
 		message: z.string(),
 	}),
-	idempotency_key: z
-		.string()
-		.min(1)
-		.max(200)
-		.optional()
-		.describe(
-			'Your own text for this message. The same one again does not send it twice.',
-		),
+	idempotency_key: retryKey.describe(
+		'Your own text for this message. The same one again does not send it twice.',
+	),
 });
 const inboxListNotesInput = z.strictObject({
 	workspace_id: segment,
@@ -3945,14 +5530,9 @@ const inboxAddCommentInput = z.strictObject({
 			.optional()
 			.describe('Set to reply to a specific comment'),
 	}),
-	idempotency_key: z
-		.string()
-		.min(1)
-		.max(200)
-		.optional()
-		.describe(
-			'Your own text for this comment. Use the same one if you try again.',
-		),
+	idempotency_key: retryKey.describe(
+		'Your own text for this comment. Use the same one if you try again.',
+	),
 });
 const inboxSendPrivateReplyInput = z.strictObject({
 	workspace_id: segment,
@@ -3966,14 +5546,9 @@ const inboxSendPrivateReplyInput = z.strictObject({
 			.literal(true)
 			.describe('Facebook: creates a MESSAGE, not a comment'),
 	}),
-	idempotency_key: z
-		.string()
-		.min(1)
-		.max(200)
-		.optional()
-		.describe(
-			'Your own text for this message. Use the same one if you try again.',
-		),
+	idempotency_key: retryKey.describe(
+		'Your own text for this message. Use the same one if you try again.',
+	),
 });
 const inboxHideCommentInput = z.strictObject({
 	workspace_id: segment,
@@ -5256,9 +6831,6 @@ const analyticsLinksCreateInput = z.strictObject({
 				.nullable()
 				.describe(
 					'The last day or time the link works, in the future. null means that it never ends.',
-				)
-				.describe(
-					'Optional deadline (date or datetime, must be in the future). After it passes the link stops opening and the viewer is told it expired. Omit for a link that lives until disabled or deleted.',
 				),
 		})
 		.refine((v) => !v.is_password_protected || v.password !== undefined, {

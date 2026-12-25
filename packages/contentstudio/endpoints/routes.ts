@@ -218,7 +218,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Publish a post, or schedule or queue one, on the social accounts you name. now publishes at once, for everyone to see. repeat creates more posts by itself. With approval or approval_workflow it goes to reviewers first. posts.createDraft saves one without publishing. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so set youtube_options.privacy_status and tiktok_options.privacy_level.',
+			'Publish a post, or schedule or queue one, on the social accounts you name. now publishes at once, for everyone to see. repeat creates more posts by itself. With approval or approval_workflow it goes to reviewers first. posts.createDraft saves one without publishing. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.',
 	},
 	'posts.createDraft': {
 		method: 'POST',
@@ -234,7 +234,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace a post that is not published yet: its text, accounts, schedule and options. Send the whole post, because what you leave out is removed. posts.get names some of it differently (common.content for content, campaign for campaign_id) and does not show the TikTok and Instagram overrides, collaborators on Facebook, trial reels, or the TikTok cover, organic and commercial settings: ask the person before you replace a post that may have them. now publishes it at once. A repeat that is enabled adds more posts, also if the post repeats already. approval_workflow can also restart or remove a review. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so set youtube_options.privacy_status and tiktok_options.privacy_level.',
+			'Replace a post that is not published yet: its text, accounts, schedule and options. Send the whole post, because what you leave out is removed. posts.get names some of it differently (common.content for content, campaign for campaign_id) and does not show the TikTok and Instagram overrides, collaborators on Facebook, trial reels, or the TikTok cover, organic and commercial settings: ask the person before you replace a post that may have them. now publishes it at once. A repeat that is enabled adds more posts, also if the post repeats already. approval_workflow can also restart or remove a review. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.',
 	},
 	'posts.delete': {
 		method: 'DELETE',
@@ -1419,7 +1419,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Make a public link to the analytics of an account. Anyone who has it can read them without an account, unless you set a password. Without expires_at it never ends.',
+			'Make a public link to the analytics of an account. Anyone who has it can read them without an account, unless you set a password. With expires_at null it never ends.',
 	},
 	'analyticsLinks.delete': {
 		method: 'DELETE',

@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
 
@@ -336,5 +337,76 @@ export async function send(
 	return value;
 }
 
-export const sendAuthorized = (ctx: { key: string }, id: Id, args: Fields) =>
-	send(ctx.key, id, args, routes[id]);
+type Caller = { key: string };
+const accountPage = z.looseObject({
+	data: z.array(z.looseObject({ id: z.string(), platform: z.string() })),
+	last_page: z.number().nullish(),
+});
+const categoryReply = z.looseObject({
+	data: z.looseObject({ accounts: z.array(z.json()).nullish() }),
+});
+const videoPost = z.looseObject({
+	accounts: z.array(z.union([z.string(), z.number()])).nullish(),
+	content_category_id: z.union([z.string(), z.number()]).nullish(),
+	scheduling: z.looseObject({ publish_type: z.string() }),
+	youtube_options: z.json().optional(),
+	tiktok_options: z.json().optional(),
+});
+// ContentStudio does not say who sees a video when nobody chose. Accounts are only
+// numbers here, so this looks up which of them are on YouTube or TikTok.
+async function checkVideos(ctx: Caller, id: Id, args: Fields) {
+	const post = videoPost.parse(args.body);
+	const open = (['youtube', 'tiktok'] as const).filter(
+		(name) => post[(name + '_options') as 'youtube_options'] === undefined,
+	);
+	if (post.scheduling.publish_type === 'draft' || !open.length) return;
+	const { workspace_id } = args;
+	const chosen = new Set((post.accounts ?? []).map(String));
+	if (post.content_category_id != null) {
+		const found = categoryReply.parse(
+			await sendAuthorized(ctx, 'categories.get', {
+				workspace_id,
+				category_id: post.content_category_id,
+			}),
+		);
+		// The list holds IDs, or records with an ID.
+		for (const account of found.data.accounts ?? [])
+			chosen.add(
+				account && typeof account === 'object' && 'id' in account
+					? String(account.id)
+					: String(account),
+			);
+	}
+	for (let page = 1, last = 1; page <= last; page++) {
+		const list = accountPage.parse(
+			await sendAuthorized(ctx, 'accounts.list', {
+				workspace_id,
+				platform: open,
+				page,
+				per_page: 100,
+			}),
+		);
+		last = list.last_page ?? 1;
+		const video = list.data.find((a) => chosen.has(a.id));
+		if (video)
+			throw new Error(
+				'Invalid ContentStudio ' +
+					id +
+					' input at body.' +
+					(video.platform === 'tiktok'
+						? 'tiktok_options.privacy_level'
+						: 'youtube_options.privacy_status') +
+					'. Say who can see the video. Nothing was posted.',
+			);
+	}
+}
+export async function sendAuthorized(
+	ctx: Caller,
+	id: Id,
+	args: Fields,
+	// The reply depends on the operation, which checks it.
+): Promise<Unchecked> {
+	if (id === 'posts.create' || id === 'posts.update')
+		await checkVideos(ctx, id, args);
+	return send(ctx.key, id, args, routes[id]);
+}

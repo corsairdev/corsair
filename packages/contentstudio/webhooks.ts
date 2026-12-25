@@ -5,6 +5,7 @@ import type {
 	RawWebhookRequest,
 } from 'corsair/core';
 import { WebhookSubscribeError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { Unchecked } from './client';
 import { send, sendAuthorized } from './client';
@@ -202,7 +203,6 @@ function verify({ headers, rawBody }: Delivery, secret: string) {
 }
 
 type Account = Parameters<typeof sendAuthorized>[0];
-const LIMIT = 5;
 const markOf = (target: string) =>
 	createHash('sha256').update(target).digest('hex').slice(0, 16);
 const hookRow = z.looseObject({ id: z.string(), url: z.string() });
@@ -235,7 +235,20 @@ async function hooksOf(ctx: Account, workspace_id: string) {
 	return data;
 }
 const remove = (ctx: Account, workspace_id: string, webhook_id: string) =>
-	sendAuthorized(ctx, 'webhookEndpoints.delete', { workspace_id, webhook_id });
+	sendAuthorized(ctx, 'webhookEndpoints.delete', {
+		workspace_id,
+		webhook_id,
+	}).catch((error) => {
+		// Someone else removed it already.
+		if (!(error instanceof ApiError && error.status === 404)) throw error;
+	});
+const ROTATE: Route = {
+	method: 'POST',
+	path: '/api/v1/workspaces/{workspace_id}/webhooks/{webhook_id}/rotate-secret',
+	query: [],
+	riskLevel: 'write',
+	description: 'Give our own webhook a new signing secret.',
+};
 
 type Event = keyof typeof events;
 type Data = z.infer<typeof response>;
@@ -257,12 +270,12 @@ export const webhookContract = {
 			return null;
 		return { status: verify(request, secret) ? 200 : 401 };
 	},
-	// The address belongs to this connection, so every webhook on it is ours. The
-	// secret of an old one can't be changed, so a new one takes its place.
+	// The address belongs to this connection, so every webhook on it is ours. One that is
+	// there stays: it gets the events and a new secret, and never stops working for that.
 	async subscribe(ctx: Account, { target, secret }) {
 		const workspace_id = await anyWorkspace(ctx);
 		const all = await hooksOf(ctx, workspace_id);
-		const old = all.filter((h) => h.url === target);
+		const [own, ...others] = all.filter((h) => h.url === target);
 		const { data: known } = z
 			.looseObject({ data: z.array(z.looseObject({ value: z.string() })) })
 			.parse(
@@ -273,18 +286,35 @@ export const webhookContract = {
 		const event_types = Object.values<string>(events).filter((type) =>
 			known.some(({ value }) => value === type),
 		);
-		// A person can have 5. One of our own has to go first if there is no room.
-		if (all.length >= LIMIT) {
-			const last = old.pop();
-			if (!last)
-				throw new WebhookSubscribeError(
-					'limit',
-					undefined,
-					'ContentStudio allows 5 webhooks for each person, and all are used.',
+		if (own) {
+			await sendAuthorized(ctx, 'webhookEndpoints.update', {
+				workspace_id,
+				webhook_id: own.id,
+				body: { event_types, status: 'enabled' },
+			});
+			const { data } = z
+				.looseObject({ data: z.looseObject({ secret: z.string().min(1) }) })
+				.parse(
+					await send(
+						ctx.key,
+						'webhookEndpoints.rotateSecret',
+						{ workspace_id, webhook_id: own.id },
+						ROTATE,
+					),
 				);
-			await remove(ctx, workspace_id, last.id);
+			// This one works by now. A second one that stays does not undo that.
+			await Promise.allSettled(
+				others.map(({ id }) => remove(ctx, workspace_id, id)),
+			);
+			return { vendorId: own.id + '@' + markOf(target), secret: data.secret };
 		}
-		const made = z
+		if (all.length >= 5)
+			throw new WebhookSubscribeError(
+				'limit',
+				undefined,
+				'ContentStudio allows 5 webhooks for each person, and all are used.',
+			);
+		const { data } = z
 			.looseObject({ data: z.looseObject({ id: z.string() }) })
 			.parse(
 				await sendAuthorized(ctx, 'webhookEndpoints.create', {
@@ -297,11 +327,7 @@ export const webhookContract = {
 					},
 				}),
 			);
-		// The new one works by now. An old one that stays does not undo that.
-		await Promise.allSettled(
-			old.map(({ id }) => remove(ctx, workspace_id, id)),
-		);
-		return { vendorId: made.data.id + '@' + markOf(target) };
+		return { vendorId: data.id + '@' + markOf(target) };
 	},
 	async unsubscribe(ctx: Account, { vendorId }) {
 		const mark = vendorId.split('@')[1];
