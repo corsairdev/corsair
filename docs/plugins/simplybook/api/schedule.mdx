@@ -1,0 +1,272 @@
+---
+title: "SimplyBook.me API: Schedule"
+sidebarTitle: "Schedule"
+description: "SimplyBook.me API reference for Schedule: 6 `simplybook.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SimplyBook.me API reference](/plugins/simplybook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEndTime
+
+`schedule.getEndTime`
+
+Work out when a booking would end, with its add-ons.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.schedule.getEndTime({ service_id: 3, provider_id: 5, start_datetime: '2027-01-15 14:30:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | Selected service id |
+| `provider_id` | `string \| number` | Yes | Selected provider id |
+| `start_datetime` | `string` | Yes | Selected start date and time |
+| `products` | `(string \| number)[]` | No | Ids of the chosen products and add-ons |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `date` | `string \| number \| null` | No | — |
+| `time` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getFirstAvailableSlot
+
+`schedule.getFirstAvailableSlot`
+
+Get the first free start time on or after a day. The answer is null when nothing is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.schedule.getFirstAvailableSlot({
+	service_id: 3,
+	provider_id: 5,
+	date: '2027-01-15',
+	count: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | Selected service id |
+| `provider_id` | `string \| number` | Yes | Selected provider id |
+| `date` | `string` | Yes | Selected date (YYYY-MM-DD format) |
+| `count` | `number` | Yes | Group booking count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `time` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listAvailableSlots
+
+`schedule.listAvailableSlots`
+
+List the free start times on one day. The id of a slot is the start_datetime for bookings.create. An empty list means there is nothing free.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.schedule.listAvailableSlots({
+	service_id: 3,
+	provider_id: 5,
+	date: '2027-01-15',
+	count: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | Selected service id |
+| `provider_id` | `string \| number` | Yes | Selected provider id |
+| `date` | `string` | Yes | Selected date (YYYY-MM-DD format) |
+| `count` | `number` | Yes | Group booking count |
+| `products` | `(string \| number)[]` | No | Ids of the chosen products and add-ons |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | number | null,
+  time?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDays
+
+`schedule.listDays`
+
+List the working hours and days off of a provider for a service, day by day.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.schedule.listDays({
+	service_id: 3,
+	provider_id: 5,
+	date_from: '2027-01-15',
+	date_to: '2027-01-15',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | Selected service id |
+| `provider_id` | `string \| number` | Yes | Selected provider id |
+| `date_from` | `string` | Yes | Date from (YYYY-MM-DD format) |
+| `date_to` | `string` | Yes | Date to (YYYY-MM-DD format) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | number | null,
+  time_from?: string | number | null,
+  time_to?: string | number | null,
+  is_day_off?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSlots
+
+`schedule.listSlots`
+
+List the schedule of one day divided into start times. For the times that are free use schedule.listAvailableSlots.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.schedule.listSlots({ service_id: 3, provider_id: 5, date: '2027-01-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | Selected service id |
+| `provider_id` | `string \| number` | Yes | Selected provider id |
+| `date` | `string` | Yes | Selected date (YYYY-MM-DD format) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | number | null,
+  time?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimeline
+
+`schedule.listTimeline`
+
+List the free start times for up to 45 days at once. Leave provider_id out for any provider. The times are the ones clients see on the booking page, unless skip_min_max_restriction is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.schedule.listTimeline({ service_id: 3, date_from: '2027-01-15', date_to: '2027-01-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | Selected service id |
+| `date_from` | `string` | Yes | Date from (YYYY-MM-DD format) |
+| `date_to` | `string` | Yes | Date to (YYYY-MM-DD format), max 45 days after date_from |
+| `provider_id` | `string \| number` | No | Selected provider id |
+| `count` | `number` | No | Group bookings count, default 1 |
+| `with_available_slots` | `boolean` | No | To calculate available slots count (Display Remaining Spaces custom feature required) |
+| `booking_id` | `string \| number` | No | Booking id to exclude from busy slots (edit booking case) |
+| `product_ids` | `(string \| number)[]` | No | Array of selected products/service addons ids |
+| `skip_min_max_restriction` | `boolean` | No | Ignore the company's minimum time before booking and maximum booking period. Without it the same booking window as on the booking page applies |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | number | null,
+  slots?: {
+    id?: string | number | null,
+    time?: string | number | null,
+    available_count?: number | string | null,
+    total_count?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

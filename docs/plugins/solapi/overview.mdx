@@ -1,0 +1,173 @@
+---
+title: "SOLAPI plugin"
+sidebarTitle: "Overview"
+description: "Send KakaoTalk AlimTalk, brand and text messages in Korea, and follow delivery, templates and costs in SOLAPI."
+---
+
+Use **SOLAPI** through Corsair: one client, typed API calls, and incoming webhooks.
+
+SOLAPI's terms don't let you give your ID and password to others, so this plugin signs in with OAuth and takes no API key. Create an app in the SOLAPI console, save the redirect URL under **OAuth2 client**, and give it these permissions:
+
+| Permission | What it is for |
+| --- | --- |
+| `users:read` | the signed-in member |
+| `message:read`, `message:write` | reading and sending messages and groups |
+| `kakao:read`, `kakao:write` | channels, AlimTalk and brand templates |
+| `senderid:read`, `senderid:write` | sender numbers and their names |
+| `cash:read`, `pricing:read` | balance, history and prices |
+| `storage:read`, `storage:write` | pictures and documents |
+
+An app takes one redirect URL.
+
+**Sending from outside Korea.** From 15 March 2027 SOLAPI refuses SMS, LMS, MMS and RCS messages from servers outside Korea, and apps can't get an exception ([notice](https://solapi.com/notices/post-a5fh2t)). AlimTalk, brand messages, NAVER, voice and fax still work, but set `disableSms` to `true` so that no text message is sent in their place. If you run Corsair on a server in Korea, nothing changes.
+
+To send an AlimTalk, get the `pfId` from channels.list and a template from templates.listSendable, then call messages.send with the values of its variables. Write phone numbers with digits only.
+
+**Webhooks.** In the SOLAPI console, add a webhook with the address from Corsair and a secret of your own, and store the same secret as the webhook secret. SOLAPI signs each delivery with it. One delivery can hold many reports, so an event has a list.
+
+**What you get:**
+
+- 56 typed API operations
+- 3 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/solapi better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/solapi better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/solapi better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/solapi better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { solapi } from '@corsair-dev/solapi';
+
+export const corsair = createCorsair({
+	plugins: [
+		solapi(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+In the SOLAPI console, create an app and save the redirect URL shown here under OAuth2 client. Give the app the permissions listed on this page, then copy its Client ID and Client Secret.
+
+```ts
+solapi()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for solapi. Until both are enabled, use your own OAuth app.
+
+```ts
+solapi({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'solapi',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the SOLAPI member who signed in**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.solapi.api.account.get({});
+```
+
+
+**Create an empty group for up to a million messages**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.solapi.api.groups.create({
+	body: {
+		customFields: { campaign: 'spring' },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/solapi/api) page.
+
+## Webhooks
+
+This plugin registers **3** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/solapi/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/solapi/api">
+    Every `solapi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/solapi/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
