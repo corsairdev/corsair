@@ -203,7 +203,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of ['', ' \n', '{}', '{"id":1}', '[]', 'true', '"done"']) {
+		for (const body of ['', ' \n', '{}', '{"id":1}', '[]', 'true']) {
 			mock.mockResolvedValueOnce(new Response(body));
 			await expect(call(c.id, c.args)).resolves.toBeDefined();
 		}
@@ -211,6 +211,9 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['<html></html>', 'its reply could not be read'],
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
+			['false', 'a shape this operation does not know'],
+			['0', 'a shape this operation does not know'],
+			['"Failed"', 'a shape this operation does not know'],
 		] as const) {
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(
@@ -315,6 +318,7 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'calendar.get': ['property_id'],
 	'contacts.get': ['id'],
 	'contacts.update': ['id'],
+	'contacts.setAddresses': ['id'],
 	'contacts.setConsent': ['id'],
 	'contacts.delete': ['id'],
 	'contacts.deleteEmail': ['id', 'email_address_id'],

@@ -121,3 +121,84 @@ test('refuses what belongs to another operation, before anything is sent', async
 	).rejects.toThrow('stands for a value');
 	expect(mock).not.toHaveBeenCalled();
 });
+
+test('keeps the charges of a quote unless told to replace them', async () => {
+	for (let i = 0; i < 3; i++) reply({ id: 5 });
+	await api.quotes.setHold({ id: 5, hold_dates: true });
+	await api.quotes.update({ id: 5, notes: 'Late arrival' });
+	await api.quotes.update({ id: 5, generate_charges: true });
+	expect(
+		mock.mock.calls.map(([, init]) => JSON.parse(String(init?.body))),
+	).toEqual([
+		{ hold_dates: true, generate_charges: false },
+		{ notes: 'Late arrival', generate_charges: false },
+		{ generate_charges: true },
+	]);
+});
+
+test('leaves the signed addresses of files out of messages', async () => {
+	const message = { id: 1, body: 'attachment_urls', attachments: [{ id: 5 }] };
+	const signed = {
+		...message,
+		attachment_urls: ['https://files.example.org/a?signature=private'],
+	};
+	reply(signed);
+	reply({ items: [signed] });
+	expect(await api.messages.get({ id: 1 })).toEqual(message);
+	expect(await api.messages.list({ thread_id: 1 })).toEqual({
+		items: [message],
+	});
+});
+
+test('says which houses a fee is for, or refuses it', async () => {
+	const fee = { type: 'cleaning_fee', amount: 80 } as const;
+	for (const mixed of [
+		{ property_ids: [1] },
+		{ property_ids: [1], property_scope: 'all' },
+		{ property_ids: [], property_scope: 'include' },
+		{ season_scope: 'exclude' },
+	] as const)
+		await expect(
+			api.surcharges.create({ ...fee, ...mixed } as never),
+		).rejects.toThrow('property_scope include or exclude');
+	expect(mock).not.toHaveBeenCalled();
+	reply({ id: 1 });
+	await api.surcharges.create({
+		...fee,
+		property_ids: [1],
+		property_scope: 'include',
+	});
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+test('takes only the kinds of booking and addresses that OwnerRez allows', async () => {
+	const stay = {
+		property_id: 1,
+		arrival: '2027-03-01',
+		departure: '2027-03-02',
+	};
+	for (const type of [null, 'quote_hold', 'linked_availability'])
+		await expect(
+			api.bookings.create({ ...stay, type } as never),
+		).rejects.toThrow('type');
+	await expect(
+		api.webhookSubscriptions.create({
+			type: 'booking',
+			action: 'entity_update',
+			webhook_url: 'http://example.org/hook',
+		}),
+	).rejects.toThrow('https');
+	const phones = { id: 1, phones: [{ number: '1' }] };
+	await expect(api.contacts.update(phones as never)).rejects.toThrow(
+		'no field phones',
+	);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('clears a caption with null', async () => {
+	reply({ id: 1 });
+	await api.attachments.update({ id: 1, caption: null });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		caption: null,
+	});
+});

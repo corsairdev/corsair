@@ -85,7 +85,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Cancel a booking or block and open its dates. The guest, the owner and others get the cancellation messages that the account has switched on. Charges stay as they are and no money is moved. Bookings from a channel, or with payments, refunds, deposits or insurance, are refused: cancel those in OwnerRez.',
+			'Cancel a booking or block and open its dates. The guest, the owner and others get the cancellation messages that the account has switched on. Charges stay as they are and no money is moved, while scheduled emails and pending scheduled payments are removed. Bookings from a channel, or with payments, refunds, deposits or insurance, are refused: cancel those in OwnerRez.',
 	},
 	'bookings.get': {
 		method: 'GET',
@@ -117,7 +117,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Delete a booking or block with its charges, agreements, reviews and expenses, and open its dates. Owners and others can get an alert, and the account's triggers may send messages. Bookings from a channel or with payments are refused. To keep a record, use bookings.cancel.",
+			"Delete a booking or block with its charges, agreements, reviews and expenses, and open its dates. Owners and others can get an alert, and the account's triggers may send messages. Bookings from a channel or with payments are refused. A booking from a calendar feed comes back with the next import, so use bookings.cancel for it, and also to keep a record.",
 	},
 	'calendar.list': {
 		method: 'GET',
@@ -156,7 +156,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change a contact. Only what you send changes. OwnerRez does not say whether a list of emails, phones or addresses replaces the stored one or adds to it, so compare with contacts.get afterwards. To take one away, use contacts.deleteEmail, contacts.deletePhone or contacts.deleteAddress.',
+			'Change the name, company, notes or language of a contact, or whether they are a vendor. Only what you send changes. For emails, phones and addresses use contacts.setAddresses.',
+	},
+	'contacts.setAddresses': {
+		method: 'PATCH',
+		path: '/v2/contacts/{id}',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Set the emails, phones or addresses of a contact. OwnerRez does not say whether a list replaces the stored one or adds to it, so give every entry that must stay and compare with contacts.get afterwards. To take one away, use contacts.deleteEmail, contacts.deletePhone or contacts.deleteAddress.',
 	},
 	'contacts.setConsent': {
 		method: 'PATCH',
@@ -572,7 +580,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List the messages of one conversation. Not available with a personal access token.',
+			'List the messages of one conversation. For a file, take its file id from attachments and use files.download. Not available with a personal access token.',
 	},
 	'messages.send': {
 		method: 'POST',
@@ -746,7 +754,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a quote, also one the guest already has. Only what you send changes. generate_charges true replaces all its charges. If the quote holds its dates, the hold moves with it.',
+			'Change a quote, also one the guest already has. Only what you send changes. The charges stay as they are unless generate_charges is true, which replaces all of them, also prices set by hand. If the quote holds its dates, the hold moves with it.',
 	},
 	'quotes.setHold': {
 		method: 'PATCH',
@@ -754,7 +762,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Hold the dates of an open quote on the calendar, or let them go. A hold closes the dates until the quote is booked, declined or expired.',
+			'Hold the dates of an open quote on the calendar, or let them go. A hold closes the dates until the quote is booked, declined or expired. The charges of the quote stay as they are.',
 	},
 	'quotes.delete': {
 		method: 'DELETE',

@@ -9,7 +9,9 @@ const segment = z
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
-const id = z.union([z.string().min(1), z.number()]);
+const id = z
+	.union([z.string().min(1), z.number()])
+	.refine((value) => Number(value) !== 0, 'There is no id 0');
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
 const text = z.union([z.string(), z.number()]);
 const count = z.union([z.number(), z.string()]);
@@ -17,6 +19,12 @@ const flag = z.union([z.boolean(), z.number(), z.string()]);
 // Values the API reference leaves open.
 const open = z.json();
 
+const address = z
+	.string()
+	.refine(
+		(value) => URL.parse(value)?.protocol === 'https:',
+		'Use an https address',
+	);
 const clock = z
 	.string()
 	.regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use 24 hours, such as 16:00');
@@ -42,6 +50,67 @@ const phoneModelInput = z.strictObject({
 	is_default: z.boolean().nullable().optional(),
 	number: z.string().optional(),
 	type: z.enum(['home', 'work', 'mobile', 'other']).nullable().optional(),
+});
+const surchargeAmountModelInput = z.strictObject({
+	amount: z
+		.number()
+		.optional()
+		.describe(
+			'The amount at this threshold. Always a positive value, with at most 2 decimal places and less than 10000000000000.',
+		),
+	threshold: z
+		.number()
+		.int()
+		.optional()
+		.describe(
+			'The threshold value: nights for a LengthOfStayDiscount, days before arrival for a LastMinuteDiscount or an EarlyBirdDiscount. An EarlyBirdDiscount threshold is a whole number of 28-day months, at most 36 months (1008 days); a multiple of 30 and not of 28 is read as 30-day months and stored as the same number of 28-day months, so 90 is stored and returned as 84. Two tiers that convert to one value, such as 28 and 30, are refused.',
+		),
+});
+const surchargeCommissionModelInput = z.strictObject({
+	calculation: z
+		.enum(['owner', 'none', 'all'])
+		.optional()
+		.describe('How the commission is calculated (Owner, None, All).'),
+	owner_percent: z
+		.number()
+		.nullable()
+		.optional()
+		.describe(
+			'The owner commission percentage (0–100), with at most 2 decimal places. Only applies when Calculation is Owner.',
+		),
+});
+const surchargeIncrementModelInput = z.strictObject({
+	cap: z
+		.number()
+		.int()
+		.nullable()
+		.optional()
+		.describe(
+			'The maximum number of increments that will be charged (null = no cap). For example, 10 means at most 10 units are charged even if the booking has more.',
+		),
+	group_size: z
+		.number()
+		.int()
+		.nullable()
+		.optional()
+		.describe(
+			'The multiplier group number (minimum 1). When multiple surcharges share the same group number, they share a combined free allowance rather than each getting their own.',
+		),
+	included: z
+		.number()
+		.int()
+		.nullable()
+		.optional()
+		.describe(
+			'The number of free increments before the surcharge kicks in (minimum 0). For example, 2 means the first 2 guests/pets/etc. are free.',
+		),
+	type: z
+		.enum(['guest', 'adult', 'child', 'pet'])
+		.nullable()
+		.optional()
+		.describe(
+			'The type of increment unit (Guest, Adult, Child, Pet). Determines which booking count drives the per-unit charge.',
+		),
 });
 const entityCriteriaViewModelInput = z.strictObject({
 	field: z
@@ -104,7 +173,9 @@ const entityCriteriaViewModelInput = z.strictObject({
 			'stay_date',
 		])
 		.optional()
-		.describe('The booking attribute the condition tests.'),
+		.describe(
+			'The booking attribute the condition tests. Fields each surcharge type accepts: - complex: nights, guests, adults, children, pets, booked_date, arrival_date, departure_date, arrival_day_of_week, arrival_day_of_month, arrival_month_of_year, departure_day_of_week, departure_day_of_month, departure_month_of_year, booked_day_of_week, booked_day_of_month, booked_month_of_year, has_holiday, booked_to_arrival_days, booked_to_departure_days, booking_type. - rate_adjustment: arrival_date, arrival_month_of_year, booked_to_arrival_days, booking_type. - guest_fee, pet_fee, cleaning_fee, linen_fee, other_fee: booking_type. - length_of_stay_discount, last_minute_discount, early_bird_discount: arrival_date, arrival_month_of_year, booking_type. - audience_promotion: arrival_date, arrival_month_of_year, booked_to_arrival_days, booking_type, stay_date; with listing_site_ids [15] (Airbnb): stay_date.',
+		),
 	friendly_summary: z
 		.string()
 		.optional()
@@ -153,68 +224,7 @@ const entityCriteriaViewModelInput = z.strictObject({
 		.array(z.string())
 		.optional()
 		.describe(
-			"The condition's list of values, such as property IDs or status names like paid_in_full. A Stay Date entry carries its excluded nights here as yyyy-MM-dd dates. Creates and updates read this list for Stay Date and Booking Type. Booking Type takes guest or owner; a single selection can also be sent in value.",
-		),
-});
-const surchargeAmountModelInput = z.strictObject({
-	amount: z
-		.number()
-		.optional()
-		.describe(
-			'The amount at this threshold. Always a positive value, with at most 2 decimal places and less than 10000000000000.',
-		),
-	threshold: z
-		.number()
-		.int()
-		.optional()
-		.describe(
-			'The threshold value: nights for a LengthOfStayDiscount, days before arrival for a LastMinuteDiscount or an EarlyBirdDiscount. An EarlyBirdDiscount threshold is a whole number of 28-day months, at most 36 months (1008 days); a multiple of 30 and not of 28 is read as 30-day months and stored as the same number of 28-day months, so 90 is stored and returned as 84.',
-		),
-});
-const surchargeCommissionModelInput = z.strictObject({
-	calculation: z
-		.enum(['owner', 'none', 'all'])
-		.optional()
-		.describe('How the commission is calculated (Owner, None, All).'),
-	owner_percent: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'The owner commission percentage (0–100), with at most 2 decimal places. Only applies when Calculation is Owner.',
-		),
-});
-const surchargeIncrementModelInput = z.strictObject({
-	cap: z
-		.number()
-		.int()
-		.nullable()
-		.optional()
-		.describe(
-			'The maximum number of increments that will be charged (null = no cap). For example, 10 means at most 10 units are charged even if the booking has more.',
-		),
-	group_size: z
-		.number()
-		.int()
-		.nullable()
-		.optional()
-		.describe(
-			'The multiplier group number (minimum 1). When multiple surcharges share the same group number, they share a combined free allowance rather than each getting their own.',
-		),
-	included: z
-		.number()
-		.int()
-		.nullable()
-		.optional()
-		.describe(
-			'The number of free increments before the surcharge kicks in (minimum 0). For example, 2 means the first 2 guests/pets/etc. are free.',
-		),
-	type: z
-		.enum(['guest', 'adult', 'child', 'pet'])
-		.nullable()
-		.optional()
-		.describe(
-			'The type of increment unit (Guest, Adult, Child, Pet). Determines which booking count drives the per-unit charge.',
+			"The condition's list of values, such as property IDs or status names like paid_in_full. A Stay Date entry carries its excluded nights here as yyyy-MM-dd dates. Creates and updates read this list for Stay Date and Booking Type. Booking Type takes guest or owner; a single selection can also be sent in value. Saved nights before today stay on the condition whether or not they are sent, and sent nights before today that it doesn't hold are dropped; the response lists the nights saved. A Stay Date entry needs at least one night. To remove the condition and all its nights, leave its entry out of criteria.",
 		),
 });
 const attachmentEditModelInput = z.strictObject({
@@ -498,14 +508,6 @@ const pageableEnumerableOfDepositViewModelReply = z.looseObject({
 	next_page_url: text.nullish(),
 	offset: count.nullish(),
 });
-const entityCriteriaViewModelReply = z.looseObject({
-	field: text.nullish(),
-	friendly_summary: text.nullish(),
-	operator: text.nullish(),
-	value: text.nullish(),
-	value_to: text.nullish(),
-	values: z.array(text).nullish(),
-});
 const surchargeAmountModelReply = z.looseObject({
 	amount: count.nullish(),
 	threshold: count.nullish(),
@@ -522,7 +524,18 @@ const surchargeIncrementModelReply = z.looseObject({
 });
 const discountViewModelReply = z.looseObject({
 	id: text.nullish(),
-	criteria: z.array(entityCriteriaViewModelReply).nullish(),
+	criteria: z
+		.array(
+			z.looseObject({
+				field: text.nullish(),
+				friendly_summary: text.nullish(),
+				operator: text.nullish(),
+				value: text.nullish(),
+				value_to: text.nullish(),
+				values: z.array(text).nullish(),
+			}),
+		)
+		.nullish(),
 	active: flag.nullish(),
 	amount: count.nullish(),
 	amount_multiplier: text.nullish(),
@@ -804,7 +817,6 @@ const threadPartialModelReply = z.looseObject({
 });
 const threadMessageViewModelReply = z.looseObject({
 	id: text.nullish(),
-	attachment_urls: z.array(text).nullish(),
 	attachments: z.array(fileViewModelReply).nullish(),
 	body: text.nullish(),
 	date_utc: text.nullish(),
@@ -1121,7 +1133,18 @@ const pageableEnumerableOfSpotRateModelReply = z.looseObject({
 });
 const surchargeViewModelReply = z.looseObject({
 	id: text.nullish(),
-	criteria: z.array(entityCriteriaViewModelReply).nullish(),
+	criteria: z
+		.array(
+			z.looseObject({
+				field: text.nullish(),
+				friendly_summary: text.nullish(),
+				operator: text.nullish(),
+				value: text.nullish(),
+				value_to: text.nullish(),
+				values: z.array(text).nullish(),
+			}),
+		)
+		.nullish(),
 	active: flag.nullish(),
 	amount: count.nullish(),
 	amount_multiplier: text.nullish(),
@@ -1504,16 +1527,9 @@ export const ownerrezEndpointInputSchemas = {
 					'Title or label for this booking. Typically used for blocked-off times.',
 				),
 			type: z
-				.enum([
-					'booking',
-					'block',
-					'quote_hold',
-					'linked_availability',
-					'owner',
-				])
-				.nullable()
+				.enum(['booking', 'block', 'owner'])
 				.describe(
-					'The type of booking to create: booking (standard guest booking), block (blocked-off time), or owner (the property owner staying in their own property).',
+					"The type of booking to create: booking (standard guest booking), block (blocked-off time), or owner (the property owner staying in their own property). An owner booking's contact is the owner assigned to the property for the arrival date or, when no owner is assigned for that date, the property's Owner Booking Contact, which is set on the property's General Info page in OwnerRez; when neither applies, the request returns a validation error. Send type alone; is_block is deprecated. Sending is_block true with a type other than block returns a validation error. quote_hold and linked_availability are system-managed and can't be created or changed via API.",
 				),
 		})
 		.refine(
@@ -1580,7 +1596,9 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'bookings.changeStay': z
@@ -1640,7 +1658,9 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
 		)
 		.refine(
@@ -1731,13 +1751,11 @@ export const ownerrezEndpointInputSchemas = {
 	'contacts.update': z
 		.strictObject({
 			id: segment,
-			addresses: z.array(addressModelInput).optional(),
 			company_name: z
 				.string()
 				.nullable()
 				.optional()
 				.describe("The contact's company name."),
-			email_addresses: z.array(emailAddressModelInput).optional(),
 			first_name: z.string().optional(),
 			is_vendor: z
 				.boolean()
@@ -1747,7 +1765,6 @@ export const ownerrezEndpointInputSchemas = {
 				),
 			last_name: z.string().optional(),
 			notes: z.string().optional(),
-			phones: z.array(phoneModelInput).optional(),
 			preferred_language: z
 				.string()
 				.optional()
@@ -1757,7 +1774,23 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
+			'Give at least one value to change',
+		),
+	'contacts.setAddresses': z
+		.strictObject({
+			id: segment,
+			addresses: z.array(addressModelInput).optional(),
+			email_addresses: z.array(emailAddressModelInput).optional(),
+			phones: z.array(phoneModelInput).optional(),
+		})
+		.refine(
+			(value) =>
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'contacts.setConsent': z
@@ -1770,7 +1803,9 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'contacts.delete': z.strictObject({
@@ -1996,293 +2031,429 @@ export const ownerrezEndpointInputSchemas = {
 			.optional()
 			.describe('The cursor value inside next_page_url of the reply before'),
 	}),
-	'discounts.create': z.strictObject({
-		criteria: z
-			.array(entityCriteriaViewModelInput)
-			.optional()
-			.describe(
-				'Conditions that limit when the surcharge applies. The field and operator values each type accepts are listed on field. Property, listing site and season conditions use property_ids, listing_site_ids and season_ids instead.',
-			),
-		active: z
-			.boolean()
-			.optional()
-			.describe('Indicates whether this surcharge is active.'),
-		amount: z
-			.number()
-			.optional()
-			.describe(
-				'The base amount of the surcharge. Always a positive value, with at most 4 decimal places and less than 10000000000000. A write that sends amounts without amount sets it to the largest tier amount, or for a discount the smallest.',
-			),
-		amount_multiplier: z
-			.enum([
-				'per_night',
-				'per_stay',
-				'per_increment',
-				'per_night_and_increment',
-			])
-			.optional()
-			.describe(
-				'The multiplier type for the surcharge amount (PerStay, PerNight, PerPerson, PerIncrement, etc.).',
-			),
-		amounts: z
-			.array(surchargeAmountModelInput)
-			.optional()
-			.describe(
-				'Tiered amount rules. In an update, replaces all existing tiers.',
-			),
-		auto_generate_description: z
-			.boolean()
-			.optional()
-			.describe(
-				'When true, a booking\'s charge line adds after the description, where they apply, the count it charges for, "based on" and the amount, and the nights it covers. It does not replace the description.',
-			),
-		category: z
-			.enum([
-				'additional_bed',
-				'administrative',
-				'air_conditioning',
-				'arrival_early',
-				'arrival_late',
-				'association_property',
-				'baby_bed',
-				'booking',
-				'booking_early',
-				'booking_late',
-				'city_tax',
-				'class',
-				'cleaning',
-				'club',
-				'concierge',
-				'consumption',
-				'daily_cleaning',
-				'departure_early',
-				'departure_late',
-				'deposit_damage',
-				'electricity',
-				'energy',
-				'equipment',
-				'final_cleaning',
-				'food',
-				'gardening',
-				'gas',
-				'guest',
-				'heating',
-				'high_chair',
-				'hot_tub',
-				'internet',
-				'labor',
-				'laundry',
-				'linens',
-				'linens_bath',
-				'linens_bed',
-				'management',
-				'oil',
-				'on_site_payment_method',
-				'parking',
-				'pet',
-				'phone',
-				'pool',
-				'pool_heating',
-				'property_fee',
-				'rent',
-				'reservation',
-				'resort',
-				'service',
-				'spa',
-				'tax',
-				'toiletries',
-				'tour',
-				'tourist_tax',
-				'transportation',
-				'utensils_cleaning',
-				'utensils_food',
-				'vehicle',
-				'waiver_damage',
-				'water',
-				'water_craft',
-				'water_craft_mooring',
-				'water_drinking',
-				'wood',
-				'discount',
-				'cancellation_fee',
-				'other',
-			])
-			.optional()
-			.describe(
-				'The category of the surcharge (e.g., Cleaning, Pet, Administrative, etc.). Obsolete categories are refused on create and when a PATCH sends them, except rent on a discount or rate adjustment; standard discounts are saved as rent.',
-			),
-		commission: surchargeCommissionModelInput
-			.optional()
-			.describe(
-				'Commission settings controlling how this surcharge is split between owner and property manager.',
-			),
-		description: z
-			.string()
-			.optional()
-			.describe(
-				'The description of the surcharge (maximum 256 characters). HTML content, such as a tag or the sequence &#, is rejected with a validation error. Required on create when type is complex, and never blank. A create of any other type that leaves it out takes the type\'s name, such as "Length of Stay".',
-			),
-		expense_amount: z
-			.number()
-			.optional()
-			.describe(
-				'The expense amount (minimum 0), with at most 2 decimal places and less than 10000000000000.',
-			),
-		expense_calculation: z
-			.enum(['none', 'split', 'all'])
-			.optional()
-			.describe(
-				'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. In an update, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
-			),
-		expense_category_id: id
-			.nullable()
-			.optional()
-			.describe('The ID of the expense category.'),
-		expense_date_type: z
-			.enum([
-				'arrival_date',
-				'departure_date',
-				'booked_date',
-				'canceled_date',
-				'transaction_date',
-			])
-			.nullable()
-			.optional()
-			.describe('The booking date type for the expense.'),
-		expense_description: z
-			.string()
-			.optional()
-			.describe('The description of the expense.'),
-		expense_vendor_contact_id: id
-			.nullable()
-			.optional()
-			.describe('The ID of the expense vendor contact.'),
-		explanation: z
-			.string()
-			.optional()
-			.describe(
-				'Additional explanation text displayed to guests, as HTML. A save keeps formatting tags such as bold, italic, lists, tables, images and links, removes any other tag with its content, and removes event attributes such as onclick and javascript: or vbscript: links; the response returns the saved text.',
-			),
-		increment: surchargeIncrementModelInput
-			.optional()
-			.describe(
-				'Increment settings for multiplier-based surcharges (PerIncrement or PerNightAndIncrement).',
-			),
-		is_applicable_to_rent_only: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether this surcharge is applicable to rent only (when IsPercent is true).',
-			),
-		is_expense_pre_deduct_pm: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether the expense should be pre-deducted from the property manager.',
-			),
-		is_percent: z
-			.boolean()
-			.optional()
-			.describe('Indicates whether the amount is a percentage of rent.'),
-		is_taxable: z
-			.boolean()
-			.optional()
-			.describe('Indicates whether this surcharge is taxable.'),
-		listing_site_ids: z
-			.array(id)
-			.optional()
-			.describe(
-				'Listing site IDs this surcharge applies to. Used with listing_site_scope.',
-			),
-		listing_site_scope: z
-			.enum(['exclude', 'include', 'all'])
-			.nullable()
-			.optional()
-			.describe(
-				'Whether the listing site list is an inclusion or exclusion list, or all.',
-			),
-		mode: z
-			.enum(['automatic', 'optional', 'manual', 'code', 'offline'])
-			.optional()
-			.describe(
-				'The mode of the surcharge (Automatic, Optional, Manual, Code, or Offline).',
-			),
-		place_under_tax: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether this surcharge should be placed under tax line items. Cannot be true if IsTaxable is true.',
-			),
-		position: z
-			.number()
-			.int()
-			.nullable()
-			.optional()
-			.describe('The display position/order of the surcharge (minimum 0).'),
-		property_ids: z
-			.array(id)
-			.optional()
-			.describe(
-				'Property IDs this surcharge applies to. Used with property_scope.',
-			),
-		property_scope: z
-			.enum(['exclude', 'include', 'all'])
-			.nullable()
-			.optional()
-			.describe(
-				'Whether the property list is an inclusion or exclusion list, or all.',
-			),
-		season_ids: z
-			.array(id)
-			.optional()
-			.describe(
-				'Season IDs this surcharge applies to. Used with season_scope.',
-			),
-		season_scope: z
-			.enum(['exclude', 'include', 'all'])
-			.nullable()
-			.optional()
-			.describe(
-				'Whether the season list is an inclusion or exclusion list, or all.',
-			),
-		show_as_rent: z
-			.boolean()
-			.optional()
-			.describe('Indicates whether this surcharge should be shown as rent.'),
-		type: z
-			.enum([
-				'complex',
-				'rate_adjustment',
-				'guest_fee',
-				'pet_fee',
-				'cleaning_fee',
-				'linen_fee',
-				'other_fee',
-				'length_of_stay_discount',
-				'last_minute_discount',
-				'early_bird_discount',
-				'audience_promotion',
-				'member_promotion',
-				'new_listing_discount',
-				'high_rated_guest_discount',
-			])
-			.optional()
-			.describe(
-				'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. An update accepts the stored type and refuses any other.',
-			),
-		discount_code: z
-			.string()
-			.optional()
-			.describe(
-				'The discount code for code-based discounts (maximum 64 characters). Required when Mode is Code.',
-			),
-		is_discount_code_exclusive: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether this discount code should remove all other discounts when applied.',
-			),
-	}),
+	'discounts.create': z
+		.strictObject({
+			criteria: z
+				.array(
+					z.strictObject({
+						field: z
+							.enum([
+								'arrival_days_from_now',
+								'departure_days_from_now',
+								'nights',
+								'guests',
+								'adults',
+								'children',
+								'pets',
+								'booked_date',
+								'arrival_date',
+								'departure_date',
+								'arrival_day_of_week',
+								'arrival_day_of_month',
+								'arrival_month_of_year',
+								'departure_day_of_week',
+								'departure_day_of_month',
+								'departure_month_of_year',
+								'booked_day_of_week',
+								'booked_day_of_month',
+								'booked_month_of_year',
+								'has_holiday',
+								'season',
+								'property',
+								'listing_site',
+								'tag',
+								'arrival_gap',
+								'departure_gap',
+								'arrival_or_departure_gap',
+								'email_address_status',
+								'payment_status',
+								'deposit_status',
+								'security_deposit_status',
+								'card_on_file_status',
+								'payment_method_status',
+								'renter_agreement_status',
+								'travel_insurance_status',
+								'pending_status',
+								'inquiry_status',
+								'has_comment',
+								'inquiry_source',
+								'has_phone_number',
+								'received_time',
+								'quote_status',
+								'dates_held',
+								'created_on_channel',
+								'guest_review_status',
+								'door_code_status',
+								'is_early_check_in',
+								'is_late_checkout',
+								'surcharge',
+								'discount',
+								'is_repeat_guest',
+								'booked_to_arrival_days',
+								'booked_to_departure_days',
+								'sentiment_status',
+								'booking_type',
+								'stay_date',
+							])
+							.optional()
+							.describe(
+								'The booking attribute the condition tests. Fields each surcharge type accepts: - complex: nights, guests, adults, children, pets, booked_date, arrival_date, departure_date, arrival_day_of_week, arrival_day_of_month, arrival_month_of_year, departure_day_of_week, departure_day_of_month, departure_month_of_year, booked_day_of_week, booked_day_of_month, booked_month_of_year, has_holiday, booked_to_arrival_days, booked_to_departure_days, booking_type. - rate_adjustment: arrival_date, arrival_month_of_year, booked_to_arrival_days, booking_type. - guest_fee, pet_fee, cleaning_fee, linen_fee, other_fee: booking_type. - length_of_stay_discount, last_minute_discount, early_bird_discount: arrival_date, arrival_month_of_year, booking_type. - audience_promotion: arrival_date, arrival_month_of_year, booked_to_arrival_days, booking_type, stay_date; with listing_site_ids [15] (Airbnb): stay_date.',
+							),
+						friendly_summary: z
+							.string()
+							.optional()
+							.describe(
+								'A readable summary of the condition. Ignored in changes.',
+							),
+						operator: z
+							.enum([
+								'equal_to',
+								'greater_than',
+								'greater_than_or_equal_to',
+								'less_than',
+								'less_than_or_equal_to',
+								'not_equal_to',
+								'on',
+								'after',
+								'on_or_after',
+								'before',
+								'on_or_before',
+								'not_on',
+								'yes',
+								'no',
+								'between',
+								'in_list',
+								'in_entity_list',
+								'not_in_entity_list',
+								'intersect_entity_list',
+								'not_intersect_entity_list',
+								'standard',
+								'early',
+								'late',
+								'new_guest',
+								'repeat_guest',
+							])
+							.optional()
+							.describe(
+								'How the field is compared, such as on_or_after, between or not_in_entity_list. Each field accepts its own operators, listed on field.',
+							),
+						value: z
+							.string()
+							.optional()
+							.describe(
+								'The value compared against, for fields that take one value.',
+							),
+						value_to: z
+							.string()
+							.optional()
+							.describe('The upper bound when Operator is Between.'),
+						values: z
+							.array(z.string())
+							.optional()
+							.describe(
+								"The condition's list of values, such as property IDs or status names like paid_in_full. A Stay Date entry carries its excluded nights here as yyyy-MM-dd dates. Creates and updates read this list for Stay Date and Booking Type. Booking Type takes guest or owner; a single selection can also be sent in value. Saved nights before today stay on the condition whether or not they are sent, and sent nights before today that it doesn't hold are dropped; the response lists the nights saved. A Stay Date entry needs at least one night. To remove the condition and all its nights, leave its entry out of criteria.",
+							),
+					}),
+				)
+				.optional()
+				.describe(
+					'Conditions that limit when the surcharge applies. The field and operator values each type accepts are listed on field. Property, listing site and season conditions use property_ids, listing_site_ids and season_ids instead.',
+				),
+			active: z
+				.boolean()
+				.optional()
+				.describe('Indicates whether this surcharge is active.'),
+			amount: z
+				.number()
+				.optional()
+				.describe(
+					'The base amount of the surcharge. Always a positive value, with at most 4 decimal places and less than 10000000000000. A write that sends amounts without amount sets it to the largest tier amount, or for a discount the smallest.',
+				),
+			amount_multiplier: z
+				.enum([
+					'per_night',
+					'per_stay',
+					'per_increment',
+					'per_night_and_increment',
+				])
+				.optional()
+				.describe(
+					'The multiplier type for the surcharge amount (PerStay, PerNight, PerPerson, PerIncrement, etc.).',
+				),
+			amounts: z
+				.array(surchargeAmountModelInput)
+				.optional()
+				.describe(
+					'Tiered amount rules. In an update, replaces all existing tiers.',
+				),
+			auto_generate_description: z
+				.boolean()
+				.optional()
+				.describe(
+					'When true, a booking\'s charge line adds after the description, where they apply, the count it charges for, "based on" and the amount, and the nights it covers. It does not replace the description.',
+				),
+			category: z
+				.enum([
+					'additional_bed',
+					'administrative',
+					'air_conditioning',
+					'arrival_early',
+					'arrival_late',
+					'association_property',
+					'baby_bed',
+					'booking',
+					'booking_early',
+					'booking_late',
+					'city_tax',
+					'class',
+					'cleaning',
+					'club',
+					'concierge',
+					'consumption',
+					'daily_cleaning',
+					'departure_early',
+					'departure_late',
+					'deposit_damage',
+					'electricity',
+					'energy',
+					'equipment',
+					'final_cleaning',
+					'food',
+					'gardening',
+					'gas',
+					'guest',
+					'heating',
+					'high_chair',
+					'hot_tub',
+					'internet',
+					'labor',
+					'laundry',
+					'linens',
+					'linens_bath',
+					'linens_bed',
+					'management',
+					'oil',
+					'on_site_payment_method',
+					'parking',
+					'pet',
+					'phone',
+					'pool',
+					'pool_heating',
+					'property_fee',
+					'rent',
+					'reservation',
+					'resort',
+					'service',
+					'spa',
+					'tax',
+					'toiletries',
+					'tour',
+					'tourist_tax',
+					'transportation',
+					'utensils_cleaning',
+					'utensils_food',
+					'vehicle',
+					'waiver_damage',
+					'water',
+					'water_craft',
+					'water_craft_mooring',
+					'water_drinking',
+					'wood',
+					'discount',
+					'cancellation_fee',
+					'other',
+				])
+				.optional()
+				.describe(
+					'The category of the surcharge (e.g., Cleaning, Pet, Administrative, etc.). Obsolete categories are refused on create and when an update sends them, except rent on a discount or rate adjustment; standard discounts are saved as rent.',
+				),
+			commission: surchargeCommissionModelInput
+				.optional()
+				.describe(
+					'Commission settings controlling how this surcharge is split between owner and property manager.',
+				),
+			description: z
+				.string()
+				.optional()
+				.describe(
+					'The description of the surcharge (maximum 256 characters). HTML content, such as a tag or the sequence &#, is rejected with a validation error. Required on create when type is complex, and never blank. A create of any other type that leaves it out takes the type\'s name, such as "Length of Stay".',
+				),
+			expense_amount: z
+				.number()
+				.optional()
+				.describe(
+					'The expense amount (minimum 0), with at most 2 decimal places and less than 10000000000000.',
+				),
+			expense_calculation: z
+				.enum(['none', 'split', 'all'])
+				.optional()
+				.describe(
+					'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. In an update, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
+				),
+			expense_category_id: id
+				.nullable()
+				.optional()
+				.describe('The ID of the expense category.'),
+			expense_date_type: z
+				.enum([
+					'arrival_date',
+					'departure_date',
+					'booked_date',
+					'canceled_date',
+					'transaction_date',
+				])
+				.nullable()
+				.optional()
+				.describe('The booking date type for the expense.'),
+			expense_description: z
+				.string()
+				.optional()
+				.describe('The description of the expense.'),
+			expense_vendor_contact_id: id
+				.nullable()
+				.optional()
+				.describe('The ID of the expense vendor contact.'),
+			explanation: z
+				.string()
+				.optional()
+				.describe(
+					'Additional explanation text displayed to guests, as HTML. A save keeps formatting tags such as bold, italic, lists, tables, images and links, removes any other tag with its content, and removes event attributes such as onclick and javascript: or vbscript: links; the response returns the saved text.',
+				),
+			increment: surchargeIncrementModelInput
+				.optional()
+				.describe(
+					'Increment settings for multiplier-based surcharges (PerIncrement or PerNightAndIncrement).',
+				),
+			is_applicable_to_rent_only: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicates whether this surcharge is applicable to rent only (when IsPercent is true).',
+				),
+			is_expense_pre_deduct_pm: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicates whether the expense should be pre-deducted from the property manager.',
+				),
+			is_percent: z
+				.boolean()
+				.optional()
+				.describe('Indicates whether the amount is a percentage of rent.'),
+			is_taxable: z
+				.boolean()
+				.optional()
+				.describe('Indicates whether this surcharge is taxable.'),
+			listing_site_ids: z
+				.array(id)
+				.optional()
+				.describe(
+					'Listing site IDs this surcharge applies to. Used with listing_site_scope.',
+				),
+			listing_site_scope: z
+				.enum(['exclude', 'include', 'all'])
+				.nullable()
+				.optional()
+				.describe(
+					'Whether the listing site list is an inclusion or exclusion list, or all.',
+				),
+			mode: z
+				.enum(['automatic', 'optional', 'manual', 'code', 'offline'])
+				.optional()
+				.describe(
+					'The mode of the surcharge (Automatic, Optional, Manual, Code, or Offline).',
+				),
+			place_under_tax: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicates whether this surcharge should be placed under tax line items. Cannot be true if IsTaxable is true.',
+				),
+			position: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe('The display position/order of the surcharge (minimum 0).'),
+			property_ids: z
+				.array(id)
+				.optional()
+				.describe(
+					'Property IDs this surcharge applies to. Used with property_scope.',
+				),
+			property_scope: z
+				.enum(['exclude', 'include', 'all'])
+				.nullable()
+				.optional()
+				.describe(
+					'Whether the property list is an inclusion or exclusion list, or all.',
+				),
+			season_ids: z
+				.array(id)
+				.optional()
+				.describe(
+					'Season IDs this surcharge applies to. Used with season_scope.',
+				),
+			season_scope: z
+				.enum(['exclude', 'include', 'all'])
+				.nullable()
+				.optional()
+				.describe(
+					'Whether the season list is an inclusion or exclusion list, or all.',
+				),
+			show_as_rent: z
+				.boolean()
+				.optional()
+				.describe('Indicates whether this surcharge should be shown as rent.'),
+			type: z
+				.enum([
+					'complex',
+					'rate_adjustment',
+					'guest_fee',
+					'pet_fee',
+					'cleaning_fee',
+					'linen_fee',
+					'other_fee',
+					'length_of_stay_discount',
+					'last_minute_discount',
+					'early_bird_discount',
+					'audience_promotion',
+					'member_promotion',
+					'new_listing_discount',
+					'high_rated_guest_discount',
+				])
+				.optional()
+				.describe(
+					'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. An update accepts the stored type and refuses any other.',
+				),
+			discount_code: z
+				.string()
+				.optional()
+				.describe(
+					'The discount code for code-based discounts (maximum 64 characters). Required when Mode is Code.',
+				),
+			is_discount_code_exclusive: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicates whether this discount code should remove all other discounts when applied.',
+				),
+		})
+		.refine(
+			(value) =>
+				(
+					[
+						['property_ids', 'property_scope'],
+						['listing_site_ids', 'listing_site_scope'],
+						['season_ids', 'season_scope'],
+					] as const
+				).every(([ids, scope]) =>
+					value[scope] === 'include' || value[scope] === 'exclude'
+						? Boolean(value[ids]?.length)
+						: value[ids] === undefined,
+				),
+			'Give property_ids together with property_scope include or exclude, and the same for listing sites and seasons',
+		),
 	'discounts.get': z.strictObject({ id: segment }),
 	'discounts.update': z
 		.strictObject({
@@ -2393,7 +2564,7 @@ export const ownerrezEndpointInputSchemas = {
 				])
 				.optional()
 				.describe(
-					'The category of the surcharge (e.g., Cleaning, Pet, Administrative, etc.). Obsolete categories are refused on create and when a PATCH sends them, except rent on a discount or rate adjustment; standard discounts are saved as rent.',
+					'The category of the surcharge (e.g., Cleaning, Pet, Administrative, etc.). Obsolete categories are refused on create and when an update sends them, except rent on a discount or rate adjustment; standard discounts are saved as rent.',
 				),
 			commission: surchargeCommissionModelInput
 				.optional()
@@ -2571,8 +2742,25 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				(
+					[
+						['property_ids', 'property_scope'],
+						['listing_site_ids', 'listing_site_scope'],
+						['season_ids', 'season_scope'],
+					] as const
+				).every(([ids, scope]) =>
+					value[scope] === 'include' || value[scope] === 'exclude'
+						? Boolean(value[ids]?.length)
+						: value[ids] === undefined,
+				),
+			'Give property_ids together with property_scope include or exclude, and the same for listing sites and seasons',
 		),
 	'discounts.delete': z.strictObject({
 		id: segment.describe('The Id of the discount to remove.'),
@@ -2784,7 +2972,9 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'expenses.delete': z.strictObject({
@@ -2856,7 +3046,9 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'fieldDefinitions.delete': z.strictObject({
@@ -3142,7 +3334,9 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'notes.delete': z.strictObject({
@@ -3570,7 +3764,7 @@ export const ownerrezEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Whether to generate charges on the quote. Default is true. In an update, when true, charges will be regenerated (reset).',
+					'true calculates the charges anew and replaces all of them, also prices set by hand. They stay as they are when it is left out',
 				),
 			guest_id: id
 				.optional()
@@ -3611,7 +3805,9 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
 		)
 		.refine(
@@ -3736,18 +3932,83 @@ export const ownerrezEndpointInputSchemas = {
 			rates: z
 				.array(
 					z.strictObject({
-						amount: z.number().nullable().optional(),
-						currency: z.string().optional(),
-						date: z.iso.date(),
-						is_arrival_disallowed: z.boolean().nullable().optional(),
-						is_departure_disallowed: z.boolean().nullable().optional(),
-						is_gap_required: z.boolean().nullable().optional(),
-						max_nights: z.number().int().nullable().optional(),
-						min_nights: z.number().int().nullable().optional(),
-						overrides_gap_arrival: z.boolean().nullable().optional(),
-						overrides_gap_departure: z.boolean().nullable().optional(),
-						overrides_gap_min_nights: z.boolean().nullable().optional(),
-						property_id: id,
+						amount: z
+							.number()
+							.nullable()
+							.optional()
+							.describe(
+								'The nightly rate, from 1 to 9999999999999.99 with at most 2 decimal places. (NULL use seasonal default)',
+							),
+						currency: z
+							.string()
+							.optional()
+							.describe(
+								'The 3-character currency in which the amount is specified. This field is used only In an update. The currency supplied must match the currency configured for the property in OwnerRez. It is not included in responses.',
+							),
+						date: z.iso
+							.date()
+							.describe(
+								'The date on which this spot rate is effective. Forms a unique key along with PropertyId.',
+							),
+						is_arrival_disallowed: z
+							.boolean()
+							.nullable()
+							.optional()
+							.describe('Disallow arrival. (NULL use season or property rule)'),
+						is_departure_disallowed: z
+							.boolean()
+							.nullable()
+							.optional()
+							.describe(
+								'Disallow departure. (NULL use season or property rule)',
+							),
+						is_gap_required: z
+							.boolean()
+							.nullable()
+							.optional()
+							.describe(
+								'Only allow either arrival or departure on this day, not both. If this property is set to true, arrival and departure values will be ignored.',
+							),
+						max_nights: z
+							.number()
+							.int()
+							.nullable()
+							.optional()
+							.describe(
+								'The maximum number of nights. (NULL use season or property rule)',
+							),
+						min_nights: z
+							.number()
+							.int()
+							.nullable()
+							.optional()
+							.describe(
+								'The minimum number of nights. (NULL use season or property rule)',
+							),
+						overrides_gap_arrival: z
+							.boolean()
+							.nullable()
+							.optional()
+							.describe(
+								'Should the arrival rule apply even if there are gap rules.',
+							),
+						overrides_gap_departure: z
+							.boolean()
+							.nullable()
+							.optional()
+							.describe(
+								'Should the departure rule apply even if there are gap rules.',
+							),
+						overrides_gap_min_nights: z
+							.boolean()
+							.nullable()
+							.optional()
+							.describe(
+								'Should the minimum number of nights apply even if there are gap rules.',
+							),
+						property_id: id.describe(
+							'The ID of the property to which this spot rate applies. Forms a unique key along with Date.',
+						),
 					}),
 				)
 				.min(1)
@@ -3877,7 +4138,7 @@ export const ownerrezEndpointInputSchemas = {
 				])
 				.optional()
 				.describe(
-					'The category of the surcharge (e.g., Cleaning, Pet, Administrative, etc.). Obsolete categories are refused on create and when a PATCH sends them, except rent on a discount or rate adjustment; standard discounts are saved as rent.',
+					'The category of the surcharge (e.g., Cleaning, Pet, Administrative, etc.). Obsolete categories are refused on create and when an update sends them, except rent on a discount or rate adjustment; standard discounts are saved as rent.',
 				),
 			commission: surchargeCommissionModelInput
 				.optional()
@@ -4043,8 +4304,25 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				(
+					[
+						['property_ids', 'property_scope'],
+						['listing_site_ids', 'listing_site_scope'],
+						['season_ids', 'season_scope'],
+					] as const
+				).every(([ids, scope]) =>
+					value[scope] === 'include' || value[scope] === 'exclude'
+						? Boolean(value[ids]?.length)
+						: value[ids] === undefined,
+				),
+			'Give property_ids together with property_scope include or exclude, and the same for listing sites and seasons',
 		),
 	'surcharges.delete': z.strictObject({
 		id: segment.describe('The Id of the surcharge to remove.'),
@@ -4172,281 +4450,417 @@ export const ownerrezEndpointInputSchemas = {
 			.optional()
 			.describe('The cursor value inside next_page_url of the reply before'),
 	}),
-	'surcharges.create': z.strictObject({
-		criteria: z
-			.array(entityCriteriaViewModelInput)
-			.optional()
-			.describe(
-				'Conditions that limit when the surcharge applies. The field and operator values each type accepts are listed on field. Property, listing site and season conditions use property_ids, listing_site_ids and season_ids instead.',
-			),
-		active: z
-			.boolean()
-			.optional()
-			.describe('Indicates whether this surcharge is active.'),
-		amount: z
-			.number()
-			.optional()
-			.describe(
-				'The base amount of the surcharge. Always a positive value, with at most 4 decimal places and less than 10000000000000. A write that sends amounts without amount sets it to the largest tier amount, or for a discount the smallest.',
-			),
-		amount_multiplier: z
-			.enum([
-				'per_night',
-				'per_stay',
-				'per_increment',
-				'per_night_and_increment',
-			])
-			.optional()
-			.describe(
-				'The multiplier type for the surcharge amount (PerStay, PerNight, PerPerson, PerIncrement, etc.).',
-			),
-		amounts: z
-			.array(surchargeAmountModelInput)
-			.optional()
-			.describe(
-				'Tiered amount rules. In an update, replaces all existing tiers.',
-			),
-		auto_generate_description: z
-			.boolean()
-			.optional()
-			.describe(
-				'When true, a booking\'s charge line adds after the description, where they apply, the count it charges for, "based on" and the amount, and the nights it covers. It does not replace the description.',
-			),
-		category: z
-			.enum([
-				'additional_bed',
-				'administrative',
-				'air_conditioning',
-				'arrival_early',
-				'arrival_late',
-				'association_property',
-				'baby_bed',
-				'booking',
-				'booking_early',
-				'booking_late',
-				'city_tax',
-				'class',
-				'cleaning',
-				'club',
-				'concierge',
-				'consumption',
-				'daily_cleaning',
-				'departure_early',
-				'departure_late',
-				'deposit_damage',
-				'electricity',
-				'energy',
-				'equipment',
-				'final_cleaning',
-				'food',
-				'gardening',
-				'gas',
-				'guest',
-				'heating',
-				'high_chair',
-				'hot_tub',
-				'internet',
-				'labor',
-				'laundry',
-				'linens',
-				'linens_bath',
-				'linens_bed',
-				'management',
-				'oil',
-				'on_site_payment_method',
-				'parking',
-				'pet',
-				'phone',
-				'pool',
-				'pool_heating',
-				'property_fee',
-				'rent',
-				'reservation',
-				'resort',
-				'service',
-				'spa',
-				'tax',
-				'toiletries',
-				'tour',
-				'tourist_tax',
-				'transportation',
-				'utensils_cleaning',
-				'utensils_food',
-				'vehicle',
-				'waiver_damage',
-				'water',
-				'water_craft',
-				'water_craft_mooring',
-				'water_drinking',
-				'wood',
-				'discount',
-				'cancellation_fee',
-				'other',
-			])
-			.optional()
-			.describe(
-				'The category of the surcharge (e.g., Cleaning, Pet, Administrative, etc.). Obsolete categories are refused on create and when a PATCH sends them, except rent on a discount or rate adjustment; standard discounts are saved as rent.',
-			),
-		commission: surchargeCommissionModelInput
-			.optional()
-			.describe(
-				'Commission settings controlling how this surcharge is split between owner and property manager.',
-			),
-		description: z
-			.string()
-			.optional()
-			.describe(
-				'The description of the surcharge (maximum 256 characters). HTML content, such as a tag or the sequence &#, is rejected with a validation error. Required on create when type is complex, and never blank. A create of any other type that leaves it out takes the type\'s name, such as "Length of Stay".',
-			),
-		expense_amount: z
-			.number()
-			.optional()
-			.describe(
-				'The expense amount (minimum 0), with at most 2 decimal places and less than 10000000000000.',
-			),
-		expense_calculation: z
-			.enum(['none', 'split', 'all'])
-			.optional()
-			.describe(
-				'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. In an update, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
-			),
-		expense_category_id: id
-			.nullable()
-			.optional()
-			.describe('The ID of the expense category.'),
-		expense_date_type: z
-			.enum([
-				'arrival_date',
-				'departure_date',
-				'booked_date',
-				'canceled_date',
-				'transaction_date',
-			])
-			.nullable()
-			.optional()
-			.describe('The booking date type for the expense.'),
-		expense_description: z
-			.string()
-			.optional()
-			.describe('The description of the expense.'),
-		expense_vendor_contact_id: id
-			.nullable()
-			.optional()
-			.describe('The ID of the expense vendor contact.'),
-		explanation: z
-			.string()
-			.optional()
-			.describe(
-				'Additional explanation text displayed to guests, as HTML. A save keeps formatting tags such as bold, italic, lists, tables, images and links, removes any other tag with its content, and removes event attributes such as onclick and javascript: or vbscript: links; the response returns the saved text.',
-			),
-		increment: surchargeIncrementModelInput
-			.optional()
-			.describe(
-				'Increment settings for multiplier-based surcharges (PerIncrement or PerNightAndIncrement).',
-			),
-		is_applicable_to_rent_only: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether this surcharge is applicable to rent only (when IsPercent is true).',
-			),
-		is_expense_pre_deduct_pm: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether the expense should be pre-deducted from the property manager.',
-			),
-		is_percent: z
-			.boolean()
-			.optional()
-			.describe('Indicates whether the amount is a percentage of rent.'),
-		is_taxable: z
-			.boolean()
-			.optional()
-			.describe('Indicates whether this surcharge is taxable.'),
-		listing_site_ids: z
-			.array(id)
-			.optional()
-			.describe(
-				'Listing site IDs this surcharge applies to. Used with listing_site_scope.',
-			),
-		listing_site_scope: z
-			.enum(['exclude', 'include', 'all'])
-			.nullable()
-			.optional()
-			.describe(
-				'Whether the listing site list is an inclusion or exclusion list, or all.',
-			),
-		mode: z
-			.enum(['automatic', 'optional', 'manual', 'code', 'offline'])
-			.optional()
-			.describe(
-				'The mode of the surcharge (Automatic, Optional, Manual, Code, or Offline).',
-			),
-		place_under_tax: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether this surcharge should be placed under tax line items. Cannot be true if IsTaxable is true.',
-			),
-		position: z
-			.number()
-			.int()
-			.nullable()
-			.optional()
-			.describe('The display position/order of the surcharge (minimum 0).'),
-		property_ids: z
-			.array(id)
-			.optional()
-			.describe(
-				'Property IDs this surcharge applies to. Used with property_scope.',
-			),
-		property_scope: z
-			.enum(['exclude', 'include', 'all'])
-			.nullable()
-			.optional()
-			.describe(
-				'Whether the property list is an inclusion or exclusion list, or all.',
-			),
-		season_ids: z
-			.array(id)
-			.optional()
-			.describe(
-				'Season IDs this surcharge applies to. Used with season_scope.',
-			),
-		season_scope: z
-			.enum(['exclude', 'include', 'all'])
-			.nullable()
-			.optional()
-			.describe(
-				'Whether the season list is an inclusion or exclusion list, or all.',
-			),
-		show_as_rent: z
-			.boolean()
-			.optional()
-			.describe('Indicates whether this surcharge should be shown as rent.'),
-		type: z
-			.enum([
-				'complex',
-				'rate_adjustment',
-				'guest_fee',
-				'pet_fee',
-				'cleaning_fee',
-				'linen_fee',
-				'other_fee',
-				'length_of_stay_discount',
-				'last_minute_discount',
-				'early_bird_discount',
-				'audience_promotion',
-				'member_promotion',
-				'new_listing_discount',
-				'high_rated_guest_discount',
-			])
-			.optional()
-			.describe(
-				'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. An update accepts the stored type and refuses any other.',
-			),
-	}),
+	'surcharges.create': z
+		.strictObject({
+			criteria: z
+				.array(
+					z.strictObject({
+						field: z
+							.enum([
+								'arrival_days_from_now',
+								'departure_days_from_now',
+								'nights',
+								'guests',
+								'adults',
+								'children',
+								'pets',
+								'booked_date',
+								'arrival_date',
+								'departure_date',
+								'arrival_day_of_week',
+								'arrival_day_of_month',
+								'arrival_month_of_year',
+								'departure_day_of_week',
+								'departure_day_of_month',
+								'departure_month_of_year',
+								'booked_day_of_week',
+								'booked_day_of_month',
+								'booked_month_of_year',
+								'has_holiday',
+								'season',
+								'property',
+								'listing_site',
+								'tag',
+								'arrival_gap',
+								'departure_gap',
+								'arrival_or_departure_gap',
+								'email_address_status',
+								'payment_status',
+								'deposit_status',
+								'security_deposit_status',
+								'card_on_file_status',
+								'payment_method_status',
+								'renter_agreement_status',
+								'travel_insurance_status',
+								'pending_status',
+								'inquiry_status',
+								'has_comment',
+								'inquiry_source',
+								'has_phone_number',
+								'received_time',
+								'quote_status',
+								'dates_held',
+								'created_on_channel',
+								'guest_review_status',
+								'door_code_status',
+								'is_early_check_in',
+								'is_late_checkout',
+								'surcharge',
+								'discount',
+								'is_repeat_guest',
+								'booked_to_arrival_days',
+								'booked_to_departure_days',
+								'sentiment_status',
+								'booking_type',
+								'stay_date',
+							])
+							.optional()
+							.describe(
+								'The booking attribute the condition tests. Fields each surcharge type accepts: - complex: nights, guests, adults, children, pets, booked_date, arrival_date, departure_date, arrival_day_of_week, arrival_day_of_month, arrival_month_of_year, departure_day_of_week, departure_day_of_month, departure_month_of_year, booked_day_of_week, booked_day_of_month, booked_month_of_year, has_holiday, booked_to_arrival_days, booked_to_departure_days, booking_type. - rate_adjustment: arrival_date, arrival_month_of_year, booked_to_arrival_days, booking_type. - guest_fee, pet_fee, cleaning_fee, linen_fee, other_fee: booking_type. - length_of_stay_discount, last_minute_discount, early_bird_discount: arrival_date, arrival_month_of_year, booking_type. - audience_promotion: arrival_date, arrival_month_of_year, booked_to_arrival_days, booking_type, stay_date; with listing_site_ids [15] (Airbnb): stay_date.',
+							),
+						friendly_summary: z
+							.string()
+							.optional()
+							.describe(
+								'A readable summary of the condition. Ignored in changes.',
+							),
+						operator: z
+							.enum([
+								'equal_to',
+								'greater_than',
+								'greater_than_or_equal_to',
+								'less_than',
+								'less_than_or_equal_to',
+								'not_equal_to',
+								'on',
+								'after',
+								'on_or_after',
+								'before',
+								'on_or_before',
+								'not_on',
+								'yes',
+								'no',
+								'between',
+								'in_list',
+								'in_entity_list',
+								'not_in_entity_list',
+								'intersect_entity_list',
+								'not_intersect_entity_list',
+								'standard',
+								'early',
+								'late',
+								'new_guest',
+								'repeat_guest',
+							])
+							.optional()
+							.describe(
+								'How the field is compared, such as on_or_after, between or not_in_entity_list. Each field accepts its own operators, listed on field.',
+							),
+						value: z
+							.string()
+							.optional()
+							.describe(
+								'The value compared against, for fields that take one value.',
+							),
+						value_to: z
+							.string()
+							.optional()
+							.describe('The upper bound when Operator is Between.'),
+						values: z
+							.array(z.string())
+							.optional()
+							.describe(
+								"The condition's list of values, such as property IDs or status names like paid_in_full. A Stay Date entry carries its excluded nights here as yyyy-MM-dd dates. Creates and updates read this list for Stay Date and Booking Type. Booking Type takes guest or owner; a single selection can also be sent in value. Saved nights before today stay on the condition whether or not they are sent, and sent nights before today that it doesn't hold are dropped; the response lists the nights saved. A Stay Date entry needs at least one night. To remove the condition and all its nights, leave its entry out of criteria.",
+							),
+					}),
+				)
+				.optional()
+				.describe(
+					'Conditions that limit when the surcharge applies. The field and operator values each type accepts are listed on field. Property, listing site and season conditions use property_ids, listing_site_ids and season_ids instead.',
+				),
+			active: z
+				.boolean()
+				.optional()
+				.describe('Indicates whether this surcharge is active.'),
+			amount: z
+				.number()
+				.optional()
+				.describe(
+					'The base amount of the surcharge. Always a positive value, with at most 4 decimal places and less than 10000000000000. A write that sends amounts without amount sets it to the largest tier amount, or for a discount the smallest.',
+				),
+			amount_multiplier: z
+				.enum([
+					'per_night',
+					'per_stay',
+					'per_increment',
+					'per_night_and_increment',
+				])
+				.optional()
+				.describe(
+					'The multiplier type for the surcharge amount (PerStay, PerNight, PerPerson, PerIncrement, etc.).',
+				),
+			amounts: z
+				.array(surchargeAmountModelInput)
+				.optional()
+				.describe(
+					'Tiered amount rules. In an update, replaces all existing tiers.',
+				),
+			auto_generate_description: z
+				.boolean()
+				.optional()
+				.describe(
+					'When true, a booking\'s charge line adds after the description, where they apply, the count it charges for, "based on" and the amount, and the nights it covers. It does not replace the description.',
+				),
+			category: z
+				.enum([
+					'additional_bed',
+					'administrative',
+					'air_conditioning',
+					'arrival_early',
+					'arrival_late',
+					'association_property',
+					'baby_bed',
+					'booking',
+					'booking_early',
+					'booking_late',
+					'city_tax',
+					'class',
+					'cleaning',
+					'club',
+					'concierge',
+					'consumption',
+					'daily_cleaning',
+					'departure_early',
+					'departure_late',
+					'deposit_damage',
+					'electricity',
+					'energy',
+					'equipment',
+					'final_cleaning',
+					'food',
+					'gardening',
+					'gas',
+					'guest',
+					'heating',
+					'high_chair',
+					'hot_tub',
+					'internet',
+					'labor',
+					'laundry',
+					'linens',
+					'linens_bath',
+					'linens_bed',
+					'management',
+					'oil',
+					'on_site_payment_method',
+					'parking',
+					'pet',
+					'phone',
+					'pool',
+					'pool_heating',
+					'property_fee',
+					'rent',
+					'reservation',
+					'resort',
+					'service',
+					'spa',
+					'tax',
+					'toiletries',
+					'tour',
+					'tourist_tax',
+					'transportation',
+					'utensils_cleaning',
+					'utensils_food',
+					'vehicle',
+					'waiver_damage',
+					'water',
+					'water_craft',
+					'water_craft_mooring',
+					'water_drinking',
+					'wood',
+					'discount',
+					'cancellation_fee',
+					'other',
+				])
+				.optional()
+				.describe(
+					'The category of the surcharge (e.g., Cleaning, Pet, Administrative, etc.). Obsolete categories are refused on create and when an update sends them, except rent on a discount or rate adjustment; standard discounts are saved as rent.',
+				),
+			commission: surchargeCommissionModelInput
+				.optional()
+				.describe(
+					'Commission settings controlling how this surcharge is split between owner and property manager.',
+				),
+			description: z
+				.string()
+				.optional()
+				.describe(
+					'The description of the surcharge (maximum 256 characters). HTML content, such as a tag or the sequence &#, is rejected with a validation error. Required on create when type is complex, and never blank. A create of any other type that leaves it out takes the type\'s name, such as "Length of Stay".',
+				),
+			expense_amount: z
+				.number()
+				.optional()
+				.describe(
+					'The expense amount (minimum 0), with at most 2 decimal places and less than 10000000000000.',
+				),
+			expense_calculation: z
+				.enum(['none', 'split', 'all'])
+				.optional()
+				.describe(
+					'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. In an update, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
+				),
+			expense_category_id: id
+				.nullable()
+				.optional()
+				.describe('The ID of the expense category.'),
+			expense_date_type: z
+				.enum([
+					'arrival_date',
+					'departure_date',
+					'booked_date',
+					'canceled_date',
+					'transaction_date',
+				])
+				.nullable()
+				.optional()
+				.describe('The booking date type for the expense.'),
+			expense_description: z
+				.string()
+				.optional()
+				.describe('The description of the expense.'),
+			expense_vendor_contact_id: id
+				.nullable()
+				.optional()
+				.describe('The ID of the expense vendor contact.'),
+			explanation: z
+				.string()
+				.optional()
+				.describe(
+					'Additional explanation text displayed to guests, as HTML. A save keeps formatting tags such as bold, italic, lists, tables, images and links, removes any other tag with its content, and removes event attributes such as onclick and javascript: or vbscript: links; the response returns the saved text.',
+				),
+			increment: surchargeIncrementModelInput
+				.optional()
+				.describe(
+					'Increment settings for multiplier-based surcharges (PerIncrement or PerNightAndIncrement).',
+				),
+			is_applicable_to_rent_only: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicates whether this surcharge is applicable to rent only (when IsPercent is true).',
+				),
+			is_expense_pre_deduct_pm: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicates whether the expense should be pre-deducted from the property manager.',
+				),
+			is_percent: z
+				.boolean()
+				.optional()
+				.describe('Indicates whether the amount is a percentage of rent.'),
+			is_taxable: z
+				.boolean()
+				.optional()
+				.describe('Indicates whether this surcharge is taxable.'),
+			listing_site_ids: z
+				.array(id)
+				.optional()
+				.describe(
+					'Listing site IDs this surcharge applies to. Used with listing_site_scope.',
+				),
+			listing_site_scope: z
+				.enum(['exclude', 'include', 'all'])
+				.nullable()
+				.optional()
+				.describe(
+					'Whether the listing site list is an inclusion or exclusion list, or all.',
+				),
+			mode: z
+				.enum(['automatic', 'optional', 'manual', 'code', 'offline'])
+				.optional()
+				.describe(
+					'The mode of the surcharge (Automatic, Optional, Manual, Code, or Offline).',
+				),
+			place_under_tax: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicates whether this surcharge should be placed under tax line items. Cannot be true if IsTaxable is true.',
+				),
+			position: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe('The display position/order of the surcharge (minimum 0).'),
+			property_ids: z
+				.array(id)
+				.optional()
+				.describe(
+					'Property IDs this surcharge applies to. Used with property_scope.',
+				),
+			property_scope: z
+				.enum(['exclude', 'include', 'all'])
+				.nullable()
+				.optional()
+				.describe(
+					'Whether the property list is an inclusion or exclusion list, or all.',
+				),
+			season_ids: z
+				.array(id)
+				.optional()
+				.describe(
+					'Season IDs this surcharge applies to. Used with season_scope.',
+				),
+			season_scope: z
+				.enum(['exclude', 'include', 'all'])
+				.nullable()
+				.optional()
+				.describe(
+					'Whether the season list is an inclusion or exclusion list, or all.',
+				),
+			show_as_rent: z
+				.boolean()
+				.optional()
+				.describe('Indicates whether this surcharge should be shown as rent.'),
+			type: z
+				.enum([
+					'complex',
+					'rate_adjustment',
+					'guest_fee',
+					'pet_fee',
+					'cleaning_fee',
+					'linen_fee',
+					'other_fee',
+					'length_of_stay_discount',
+					'last_minute_discount',
+					'early_bird_discount',
+					'audience_promotion',
+					'member_promotion',
+					'new_listing_discount',
+					'high_rated_guest_discount',
+				])
+				.optional()
+				.describe(
+					'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. An update accepts the stored type and refuses any other.',
+				),
+		})
+		.refine(
+			(value) =>
+				(
+					[
+						['property_ids', 'property_scope'],
+						['listing_site_ids', 'listing_site_scope'],
+						['season_ids', 'season_scope'],
+					] as const
+				).every(([ids, scope]) =>
+					value[scope] === 'include' || value[scope] === 'exclude'
+						? Boolean(value[ids]?.length)
+						: value[ids] === undefined,
+				),
+			'Give property_ids together with property_scope include or exclude, and the same for listing sites and seasons',
+		),
 	'tagDefinitions.list': z.strictObject({
 		active: z.boolean().optional().describe('Filter by active status.'),
 		limit: z
@@ -4479,7 +4893,9 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'tagDefinitions.delete': z.strictObject({
@@ -4821,7 +5237,9 @@ export const ownerrezEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['id'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'tasks.delete': z.strictObject({
@@ -4961,7 +5379,7 @@ export const ownerrezEndpointInputSchemas = {
 				'webhook_test',
 			])
 			.describe(
-				"The action that sends a webhook to this URL: entity_create, entity_update or entity_delete for records of Type, or application_authorization_revoked when the account disconnects the application or closes, or the application revokes the connection's last token. Thread hooks are sent for entity_create and entity_update. Deleting the application sends no revoke.",
+				"The action that sends a webhook to this URL: entity_create, entity_update or entity_delete for records of Type, or application_authorization_revoked when the account disconnects the application or closes, or the application revokes the connection's last token. Thread hooks are sent for entity_create and entity_update. Deleting the application sends no revoke. A revoke goes to the application's webhook URL and to each of the connection's application_authorization_revoked subscriptions, once per URL compared case-insensitively. Any other action is rejected.",
 			),
 		category: z
 			.string()
@@ -4989,11 +5407,9 @@ export const ownerrezEndpointInputSchemas = {
 			.describe(
 				'Kind of record to send, one for each subscription. none goes with application_authorization_revoked',
 			),
-		webhook_url: z
-			.string()
-			.describe(
-				'The URL to which webhooks should be sent for this subscription.',
-			),
+		webhook_url: address.describe(
+			'The URL to which webhooks should be sent for this subscription.',
+		),
 	}),
 	'webhookSubscriptions.get': z.strictObject({
 		id: segment.describe('The webhook subscription unique Id.'),
@@ -5349,6 +5765,28 @@ export const ownerrezEndpointOutputSchemas = {
 		preferred_language: text.nullish(),
 		updated_utc: text.nullish(),
 	}),
+	'contacts.setAddresses': z.looseObject({
+		id: text,
+		fields: z.array(fieldValueModelReply).nullish(),
+		tags: z.array(text).nullish(),
+		addresses: z.array(addressModelReply).nullish(),
+		company_name: text.nullish(),
+		created_utc: text.nullish(),
+		email_addresses: z.array(emailAddressModelReply).nullish(),
+		first_name: text.nullish(),
+		is_banned: flag.nullish(),
+		is_channel_identity: flag.nullish(),
+		is_owner: flag.nullish(),
+		is_vendor: flag.nullish(),
+		last_name: text.nullish(),
+		notes: text.nullish(),
+		opt_out_marketing_email: flag.nullish(),
+		opt_out_marketing_sms: flag.nullish(),
+		opt_out_transactional_sms: flag.nullish(),
+		phones: z.array(phoneModelReply).nullish(),
+		preferred_language: text.nullish(),
+		updated_utc: text.nullish(),
+	}),
 	'contacts.setConsent': z.looseObject({
 		id: text,
 		fields: z.array(fieldValueModelReply).nullish(),
@@ -5417,7 +5855,18 @@ export const ownerrezEndpointOutputSchemas = {
 	'discounts.list': pageableEnumerableOfDiscountViewModelReply,
 	'discounts.create': z.looseObject({
 		id: text,
-		criteria: z.array(entityCriteriaViewModelReply).nullish(),
+		criteria: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					friendly_summary: text.nullish(),
+					operator: text.nullish(),
+					value: text.nullish(),
+					value_to: text.nullish(),
+					values: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
 		active: flag.nullish(),
 		amount: count.nullish(),
 		amount_multiplier: text.nullish(),
@@ -5456,7 +5905,18 @@ export const ownerrezEndpointOutputSchemas = {
 	}),
 	'discounts.get': z.looseObject({
 		id: text,
-		criteria: z.array(entityCriteriaViewModelReply).nullish(),
+		criteria: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					friendly_summary: text.nullish(),
+					operator: text.nullish(),
+					value: text.nullish(),
+					value_to: text.nullish(),
+					values: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
 		active: flag.nullish(),
 		amount: count.nullish(),
 		amount_multiplier: text.nullish(),
@@ -5495,7 +5955,18 @@ export const ownerrezEndpointOutputSchemas = {
 	}),
 	'discounts.update': z.looseObject({
 		id: text,
-		criteria: z.array(entityCriteriaViewModelReply).nullish(),
+		criteria: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					friendly_summary: text.nullish(),
+					operator: text.nullish(),
+					value: text.nullish(),
+					value_to: text.nullish(),
+					values: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
 		active: flag.nullish(),
 		amount: count.nullish(),
 		amount_multiplier: text.nullish(),
@@ -5777,7 +6248,6 @@ export const ownerrezEndpointOutputSchemas = {
 	'listings.get': listingViewModelReply,
 	'messages.get': z.looseObject({
 		id: text,
-		attachment_urls: z.array(text).nullish(),
 		attachments: z.array(fileViewModelReply).nullish(),
 		body: text.nullish(),
 		date_utc: text.nullish(),
@@ -5791,7 +6261,6 @@ export const ownerrezEndpointOutputSchemas = {
 	'messages.list': threadPagedMessageModelReply,
 	'messages.send': z.looseObject({
 		id: text,
-		attachment_urls: z.array(text).nullish(),
 		attachments: z.array(fileViewModelReply).nullish(),
 		body: text.nullish(),
 		date_utc: text.nullish(),
@@ -6074,7 +6543,18 @@ export const ownerrezEndpointOutputSchemas = {
 	'spotRates.update': z.array(spotRateModelReply),
 	'surcharges.get': z.looseObject({
 		id: text,
-		criteria: z.array(entityCriteriaViewModelReply).nullish(),
+		criteria: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					friendly_summary: text.nullish(),
+					operator: text.nullish(),
+					value: text.nullish(),
+					value_to: text.nullish(),
+					values: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
 		active: flag.nullish(),
 		amount: count.nullish(),
 		amount_multiplier: text.nullish(),
@@ -6111,7 +6591,18 @@ export const ownerrezEndpointOutputSchemas = {
 	}),
 	'surcharges.update': z.looseObject({
 		id: text,
-		criteria: z.array(entityCriteriaViewModelReply).nullish(),
+		criteria: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					friendly_summary: text.nullish(),
+					operator: text.nullish(),
+					value: text.nullish(),
+					value_to: text.nullish(),
+					values: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
 		active: flag.nullish(),
 		amount: count.nullish(),
 		amount_multiplier: text.nullish(),
@@ -6150,7 +6641,18 @@ export const ownerrezEndpointOutputSchemas = {
 	'surcharges.list': pageableEnumerableOfSurchargeViewModelReply,
 	'surcharges.create': z.looseObject({
 		id: text,
-		criteria: z.array(entityCriteriaViewModelReply).nullish(),
+		criteria: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					friendly_summary: text.nullish(),
+					operator: text.nullish(),
+					value: text.nullish(),
+					value_to: text.nullish(),
+					values: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
 		active: flag.nullish(),
 		amount: count.nullish(),
 		amount_multiplier: text.nullish(),

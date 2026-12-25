@@ -74,6 +74,8 @@ it('renews a refused token once and saves the new refresh token', async () => {
 		await app.ownerrez.keys.set_refresh_token('first');
 		const mock = jest
 			.spyOn(globalThis, 'fetch')
+			// Nothing else may reach the network.
+			.mockRejectedValue(new Error('offline'))
 			.mockResolvedValueOnce(new Response(null, { status: 401 }))
 			.mockResolvedValueOnce(
 				Response.json({

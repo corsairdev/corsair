@@ -19,10 +19,10 @@ pnpm add @corsair-dev/ownerrez
 | `attachments.get` | `ownerrez.api.attachments.get` | `read` | Get one attachment. |
 | `attachments.list` | `ownerrez.api.attachments.list` | `read` | List the files on a task, note or expense, newest first. |
 | `attachments.update` | `ownerrez.api.attachments.update` | `write` | Change the caption of an attachment. |
-| `bookings.cancel` | `ownerrez.api.bookings.cancel` | `destructive` | Cancel a booking or block and open its dates. The guest, the owner and others get the cancellation messages that the account has switched on. Charges stay as they are and no money is moved. Bookings from a channel, or with payments, refunds, deposits or insurance, are refused: cancel those in OwnerRez. |
+| `bookings.cancel` | `ownerrez.api.bookings.cancel` | `destructive` | Cancel a booking or block and open its dates. The guest, the owner and others get the cancellation messages that the account has switched on. Charges stay as they are and no money is moved, while scheduled emails and pending scheduled payments are removed. Bookings from a channel, or with payments, refunds, deposits or insurance, are refused: cancel those in OwnerRez. |
 | `bookings.changeStay` | `ownerrez.api.bookings.changeStay` | `destructive` | Change the dates, property, guest or number of guests of a booking. Only what you send changes, and the charges stay unless generate_charges is true, which replaces all of them. The account's triggers may message the guest. Dates and property of a canceled booking, or of one linked to a channel, cannot be changed. |
 | `bookings.create` | `ownerrez.api.bookings.create` | `destructive` | Create a guest booking, an owner stay or a block, and close the dates on the connected channels. A guest booking has no charges unless generate_charges is true, and takes no payment. For a stay the guest pays online, use quotes.create. The account's triggers may message the guest. After an unclear answer, look with bookings.list before you try again. |
-| `bookings.delete` | `ownerrez.api.bookings.delete` | `destructive` | Delete a booking or block with its charges, agreements, reviews and expenses, and open its dates. Owners and others can get an alert, and the account's triggers may send messages. Bookings from a channel or with payments are refused. To keep a record, use bookings.cancel. |
+| `bookings.delete` | `ownerrez.api.bookings.delete` | `destructive` | Delete a booking or block with its charges, agreements, reviews and expenses, and open its dates. Owners and others can get an alert, and the account's triggers may send messages. Bookings from a channel or with payments are refused. A booking from a calendar feed comes back with the next import, so use bookings.cancel for it, and also to keep a record. |
 | `bookings.get` | `ownerrez.api.bookings.get` | `read` | Get one booking with its charges, guest, door codes, tags and custom fields. |
 | `bookings.list` | `ownerrez.api.bookings.list` | `read` | List bookings, blocks and holds, newest first. type tells them apart. Charges, tags, custom fields, guest names, agreements and door codes come only with their include option. from and to go by the days of the stay, since_utc by the last change. |
 | `bookings.update` | `ownerrez.api.bookings.update` | `write` | Change the title, notes, check-in and check-out times, cleaning date or listing site of a booking. Only what you send changes. For dates, property, guest, number of guests or charges use bookings.changeStay. The account's triggers may message the guest. |
@@ -35,8 +35,9 @@ pnpm add @corsair-dev/ownerrez
 | `contacts.deletePhone` | `ownerrez.api.contacts.deletePhone` | `destructive` | Delete a phone number of a contact. |
 | `contacts.get` | `ownerrez.api.contacts.get` | `read` | Get one contact with emails, phones, addresses, tags and custom fields. |
 | `contacts.list` | `ownerrez.api.contacts.list` | `read` | List contacts, newest first: guests, owners and vendors. q finds every contact whose details hold each of its words, so compare the email yourself. |
+| `contacts.setAddresses` | `ownerrez.api.contacts.setAddresses` | `destructive` | Set the emails, phones or addresses of a contact. OwnerRez does not say whether a list replaces the stored one or adds to it, so give every entry that must stay and compare with contacts.get afterwards. To take one away, use contacts.deleteEmail, contacts.deletePhone or contacts.deleteAddress. |
 | `contacts.setConsent` | `ownerrez.api.contacts.setConsent` | `destructive` | Set whether a contact gets marketing emails, marketing texts and booking texts, or ban them. Change it only when the person asked for it. |
-| `contacts.update` | `ownerrez.api.contacts.update` | `write` | Change a contact. Only what you send changes. OwnerRez does not say whether a list of emails, phones or addresses replaces the stored one or adds to it, so compare with contacts.get afterwards. To take one away, use contacts.deleteEmail, contacts.deletePhone or contacts.deleteAddress. |
+| `contacts.update` | `ownerrez.api.contacts.update` | `write` | Change the name, company, notes or language of a contact, or whether they are a vendor. Only what you send changes. For emails, phones and addresses use contacts.setAddresses. |
 | `deposits.get` | `ownerrez.api.deposits.get` | `read` | Get one security deposit. |
 | `deposits.list` | `ownerrez.api.deposits.list` | `read` | List security deposits, newest first. |
 | `discounts.create` | `ownerrez.api.discounts.create` | `destructive` | Create a discount. Unless active is false, it can lower the price of new quotes and bookings at once. |
@@ -78,7 +79,7 @@ pnpm add @corsair-dev/ownerrez
 | `listingSites.get` | `ownerrez.api.listingSites.get` | `read` | Get one listing site. |
 | `listingSites.list` | `ownerrez.api.listingSites.list` | `read` | List the sites a booking can come from. The id is the listing_site_id of a booking or quote. |
 | `messages.get` | `ownerrez.api.messages.get` | `read` | Get one message. Not available with a personal access token. |
-| `messages.list` | `ownerrez.api.messages.list` | `read` | List the messages of one conversation. Not available with a personal access token. |
+| `messages.list` | `ownerrez.api.messages.list` | `read` | List the messages of one conversation. For a file, take its file id from attachments and use files.download. Not available with a personal access token. |
 | `messages.send` | `ownerrez.api.messages.send` | `destructive` | Send a message in a conversation with a guest. Not available with a personal access token. |
 | `notes.create` | `ownerrez.api.notes.create` | `write` | Add a note to a task. |
 | `notes.delete` | `ownerrez.api.notes.delete` | `destructive` | Delete a note. |
@@ -97,8 +98,8 @@ pnpm add @corsair-dev/ownerrez
 | `quotes.get` | `ownerrez.api.quotes.get` | `read` | Get one quote. |
 | `quotes.list` | `ownerrez.api.quotes.list` | `read` | List quotes, newest first. |
 | `quotes.preview` | `ownerrez.api.quotes.preview` | `read` | Price a stay and check it against the rules of the property, without saving anything. |
-| `quotes.setHold` | `ownerrez.api.quotes.setHold` | `destructive` | Hold the dates of an open quote on the calendar, or let them go. A hold closes the dates until the quote is booked, declined or expired. |
-| `quotes.update` | `ownerrez.api.quotes.update` | `destructive` | Change a quote, also one the guest already has. Only what you send changes. generate_charges true replaces all its charges. If the quote holds its dates, the hold moves with it. |
+| `quotes.setHold` | `ownerrez.api.quotes.setHold` | `destructive` | Hold the dates of an open quote on the calendar, or let them go. A hold closes the dates until the quote is booked, declined or expired. The charges of the quote stay as they are. |
+| `quotes.update` | `ownerrez.api.quotes.update` | `destructive` | Change a quote, also one the guest already has. Only what you send changes. The charges stay as they are unless generate_charges is true, which replaces all of them, also prices set by hand. If the quote holds its dates, the hold moves with it. |
 | `refunds.get` | `ownerrez.api.refunds.get` | `read` | Get one refund. |
 | `refunds.list` | `ownerrez.api.refunds.list` | `read` | List refunds, newest first. |
 | `reviews.get` | `ownerrez.api.reviews.get` | `read` | Get one review. With a personal access token it needs the WordPress Plugin + Integrated Websites premium. |

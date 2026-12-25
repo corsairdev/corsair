@@ -13,7 +13,7 @@ Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every o
 
 `bookings.cancel`
 
-Cancel a booking or block and open its dates. The guest, the owner and others get the cancellation messages that the account has switched on. Charges stay as they are and no money is moved. Bookings from a channel, or with payments, refunds, deposits or insurance, are refused: cancel those in OwnerRez.
+Cancel a booking or block and open its dates. The guest, the owner and others get the cancellation messages that the account has switched on. Charges stay as they are and no money is moved, while scheduled emails and pending scheduled payments are removed. Bookings from a channel, or with payments, refunds, deposits or insurance, are refused: cancel those in OwnerRez.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -429,7 +429,7 @@ await corsair.ownerrez.api.bookings.create({
 | `pets` | `number` | No | The number of pets on this booking. |
 | `property_id` | `string \| number` | Yes | The Id of the property for this booking. A quote_hold takes its property from its quote, so change the quote's property instead. |
 | `title` | `string \| null` | No | Title or label for this booking. Typically used for blocked-off times. |
-| `type` | `booking \| block \| quote_hold \| linked_availability \| owner \| null` | Yes | The type of booking to create: booking (standard guest booking), block (blocked-off time), or owner (the property owner staying in their own property). |
+| `type` | `booking \| block \| owner` | Yes | The type of booking to create: booking (standard guest booking), block (blocked-off time), or owner (the property owner staying in their own property). An owner booking's contact is the owner assigned to the property for the arrival date or, when no owner is assigned for that date, the property's Owner Booking Contact, which is set on the property's General Info page in OwnerRez; when neither applies, the request returns a validation error. Send type alone; is_block is deprecated. Sending is_block true with a type other than block returns a validation error. quote_hold and linked_availability are system-managed and can't be created or changed via API. |
 
 
 
@@ -603,7 +603,7 @@ await corsair.ownerrez.api.bookings.create({
 
 `bookings.delete`
 
-Delete a booking or block with its charges, agreements, reviews and expenses, and open its dates. Owners and others can get an alert, and the account's triggers may send messages. Bookings from a channel or with payments are refused. To keep a record, use bookings.cancel.
+Delete a booking or block with its charges, agreements, reviews and expenses, and open its dates. Owners and others can get an alert, and the account's triggers may send messages. Bookings from a channel or with payments are refused. A booking from a calendar feed comes back with the next import, so use bookings.cancel for it, and also to keep a record.
 
 **Risk:** `destructive` · **Irreversible**
 

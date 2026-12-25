@@ -65,7 +65,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			? { body: args.rates }
 			: id === 'quotes.preview'
 				? { ...args, test: true }
-				: args;
+				: id === 'quotes.setHold' || id === 'quotes.update'
+					? // By default, OwnerRez calculates the charges of a changed quote anew.
+						{ ...args, generate_charges: args.generate_charges ?? false }
+					: args;
 	const basic = (email: string, key: string) =>
 		`Basic ${Buffer.from(`${email}:${key}`).toString('base64')}`;
 	const reply = await run(
@@ -86,6 +89,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		input,
 		problem,
 	);
+	if (id.startsWith('messages.'))
+		// These addresses open a file for an hour without any sign-in.
+		return JSON.parse(JSON.stringify(reply), (name, value) =>
+			name === 'attachment_urls' ? undefined : value,
+		);
 	return hooks
 		? JSON.parse(JSON.stringify(reply), (name, value) =>
 				name === 'webhook_url' ? origin(value) : value,
