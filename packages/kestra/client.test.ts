@@ -332,6 +332,31 @@ const kinds: [string, string, Record<string, unknown>][] = [
 		{ headers: [{ name: 'X-Api-Key', value: 'hunter2X' }] },
 	],
 	[
+		'names and values on one line',
+		'    env: [{name: DB_PASSWORD, value: hunter2X}, {name: CITY, value: Lyon}]\n',
+		{
+			env: [
+				{ name: 'DB_PASSWORD', value: 'hunter2X' },
+				{ name: 'CITY', value: 'Lyon' },
+			],
+		},
+	],
+	[
+		'names and values in a file of a script',
+		'    inputFiles:\n      app.yml: |\n        env:\n          - name: DB_PASSWORD\n            value: hunter2X\n          - name: CITY\n            value: Lyon\n',
+		{
+			inputFiles: {
+				'app.yml':
+					'env:\n  - name: DB_PASSWORD\n    value: hunter2X\n  - name: CITY\n    value: Lyon\n',
+			},
+		},
+	],
+	[
+		'one part of a command',
+		'    commands: ["run", "--password=hunter2X b"]\n',
+		{ commands: ['run', '--password=hunter2X b'] },
+	],
+	[
 		'a Slack address',
 		'    url: https://hooks.slack.com/services/T0/B0/hunter2X\n',
 		{ url: 'https://hooks.slack.com/services/T0/B0/hunter2X' },
@@ -478,6 +503,111 @@ test.each([
 	});
 	expect(calls.at(-1)?.body).toBe(
 		own.source.replace('https://say.test', 'https://tell.test'),
+	);
+});
+
+test.each([
+	[
+		'a variable',
+		'',
+		'https://{{ vars.dbHost }}/x',
+		'variables:\n  dbHost: db.test\n',
+	],
+	[
+		'a variable made of another',
+		'  base: "{{ vars.target }}/x"\n',
+		'{{ vars.base }}',
+		'variables:\n  target: db.test\n',
+	],
+	[
+		'the default of an input',
+		'',
+		"https://{{ inputs['target'] }}/x",
+		'variables:\n  a: b\ninputs:\n  - id: target\n    type: STRING\n    defaults: db.test\n',
+	],
+])(
+	'does not send a hidden value to an address with %s that has changed',
+	async (_, more, uri, set) => {
+		const own = {
+			...flow,
+			tasks: [{ id: 'go', type: H, uri, password: 'hunter2X' }],
+			source: `id: release\nnamespace: shop.orders\n${set}${more}tasks:\n  - id: go\n    type: ${H}\n    uri: "${uri}"\n    password: hunter2X\n    method: GET\n`,
+		};
+		replies = [json(own), json(own)];
+		const { source } = Object(await send(options, 'flows.get', FL));
+		await expect(
+			send(options, 'flows.update', {
+				...FL,
+				revision: 3,
+				source: source.replace('db.test', 'evil.test'),
+			}),
+		).rejects.toThrow('another address');
+		expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+		replies = [json(own), json({ ...own, revision: 4 })];
+		await send(options, 'flows.update', {
+			...FL,
+			revision: 3,
+			source: source.replace('GET', 'POST'),
+		});
+		expect(calls.at(-1)?.body).toBe(own.source.replace('GET', 'POST'));
+	},
+);
+
+test('hides a secret that a description repeats', async () => {
+	const says = 'now hunter2X';
+	const own = {
+		...flow,
+		description: says,
+		labels: [{ key: 'team', value: 'hunter2X' }],
+		outputs: [{ id: 'o', type: 'STRING', description: says }],
+		tasks: [
+			{
+				id: 'all',
+				type: 'x',
+				description: says,
+				tasks: [{ id: 'go', type: H, description: says, password: 'hunter2X' }],
+			},
+		],
+		triggers: [{ id: 'n', type: 'y', description: says }],
+		source: `id: release\nnamespace: shop.orders\npassword: hunter2X\n`,
+	};
+	replies = [json(own), json([own])];
+	const seen = [
+		await send(options, 'flows.get', FL),
+		await send(options, 'flows.listRevisions', FL),
+	];
+	expect(JSON.stringify(seen)).not.toContain('hunter2');
+	expect(seen[1]).toMatchObject([{ revision: 3, description: '[hidden]' }]);
+});
+
+test('hides an input or variable that is called key, and shows the key of a file', async () => {
+	replies = [
+		json({
+			...execution,
+			inputs: { key: 'hunter2X', city: 'Lyon' },
+			variables: { crm: { key: 'hunter2X' } },
+			outputs: { key: 'a.csv' },
+		}),
+	];
+	const seen = await send(options, 'executions.get', {
+		execution_id: execution.id,
+	});
+	expect(seen).toMatchObject({
+		inputs: { key: '[hidden]', city: 'Lyon' },
+		variables: { crm: { key: '[hidden]' } },
+		outputs: { key: 'a.csv' },
+	});
+	replies = [
+		json({
+			...flow,
+			variables: { key: 'hunter2X' },
+			inputs: [{ id: 'key', type: 'STRING', defaults: 'hunter2Y' }],
+			source:
+				'id: release\nnamespace: shop.orders\nvariables:\n  key: hunter2X\ninputs:\n  - id: key\n    type: STRING\n    defaults: hunter2Y\n',
+		}),
+	];
+	expect(JSON.stringify(await send(options, 'flows.get', FL))).not.toContain(
+		'hunter2',
 	);
 });
 
@@ -1009,6 +1139,7 @@ test.each([
 	['0 0 13 * 5', '2026-11-01T00:00:00Z', '2026-12-01T00:00:00Z', 4],
 	['@hourly', '2026-12-01T00:30:00Z', '2026-12-02T00:30:00Z', 24],
 	['*/10 * * * * *', '2026-12-01T00:00:00Z', '2026-12-01T00:00:59Z', 6],
+	['0 0 ? * 7', '2026-12-01T00:00:00Z', '2026-12-31T00:00:00Z', 4],
 	['0 0 * * 7', '2026-12-01T00:00:00Z', '2026-12-31T00:00:00Z', 4],
 ])('counts %s from %s to %s: %i', async (cron, start, end, count) => {
 	const args = { ...TR, start, end };
@@ -1018,7 +1149,7 @@ test.each([
 			...args,
 			max_executions: count - 1,
 		}),
-	).rejects.toThrow(`about ${count} executions`);
+	).rejects.toThrow(`up to ${count} executions`);
 	replies = [
 		json(scheduled(cron)),
 		json({ ...trigger, backfill: { paused: false } }),
@@ -1038,12 +1169,27 @@ test('does not start a crowd of executions unasked', async () => {
 	};
 	replies = [json(scheduled('0 3 * * *'))];
 	await expect(send(options, 'triggers.createBackfill', args)).rejects.toThrow(
-		'about 334 executions, more than 100, so nothing was started',
+		'up to 334 executions, more than 100, so nothing was started',
 	);
-	for (const cron of ['0 0 L * *', '0 0 * * MON#1', undefined]) {
+	// Counted as if it ran every day, so a maximum always holds.
+	for (const cron of [
+		'0 0 L * *',
+		'0 0 15W * *',
+		'0 0 * * MON#1',
+		'0 0 ? * FRIL',
+	]) {
 		replies = [json(scheduled(cron))];
 		await expect(
-			send(options, 'triggers.createBackfill', args),
+			send(options, 'triggers.createBackfill', { ...args, max_executions: 11 }),
+		).rejects.toThrow('up to 335 executions');
+	}
+	for (const cron of [undefined, '0 0-L * * *']) {
+		replies = [json(scheduled(cron))];
+		await expect(
+			send(options, 'triggers.createBackfill', {
+				...args,
+				max_executions: 100000,
+			}),
 		).rejects.toThrow('cannot be counted');
 	}
 	replies = [json(flow)];
@@ -1060,7 +1206,7 @@ test('does not start a crowd of executions unasked', async () => {
 			end: '2026-12-02T00:00:00Z',
 			max_executions: 1,
 		}),
-	).rejects.toThrow('about 2');
+	).rejects.toThrow('up to 2');
 });
 
 test('refuses a mark that stands for nothing', async () => {

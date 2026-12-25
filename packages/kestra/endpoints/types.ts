@@ -951,7 +951,7 @@ export const kestraEndpointInputSchemas = {
 				.max(100000)
 				.optional()
 				.describe(
-					'The most executions this may start. When the schedule would start more, nothing is started. Left out, 100',
+					'The most executions this may start. When the schedule could start more, nothing is started. A schedule for the last day, the nearest weekday or the second Monday of a month is counted as if it ran every day. Left out, 100',
 				),
 		})
 		.refine(

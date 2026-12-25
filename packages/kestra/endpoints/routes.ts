@@ -315,7 +315,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away, unless it is saved as a draft. A flow that is off stays off: a source without disabled: true is refused then.',
+			'Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away, unless it is saved as a draft. A flow that is off stays off: a source without disabled: true is refused then, unless it is saved as a draft.',
 	},
 	'flows.restoreRevision': {
 		method: 'PUT',
@@ -323,7 +323,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Saves the source of an older revision again as the newest one. Triggers use it right away, unless it is saved as a draft. For a flow that is off, a revision in which it was on is refused.',
+			'Saves the source of an older revision again as the newest one. Triggers use it right away, unless it is saved as a draft. For a flow that is off, a revision in which it was on is refused, unless it is saved as a draft.',
 	},
 	'flows.delete': {
 		method: 'DELETE',

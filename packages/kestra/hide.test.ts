@@ -14,6 +14,7 @@ const S = 'hunter2X';
 it.each([
 	`password: ${S}`,
 	`DB_PASSWORD=${S}`,
+	`password${' '.repeat(40)}= ${S} ok`,
 	`db-password = "${S}"`,
 	`{"tokens":["${S}"]}`,
 	`x {"password":{"value":"${S}"}} y`,
@@ -25,6 +26,11 @@ it.each([
 	`password: >-\n  ${S}\nuser: bob`,
 	`- password:\n    value: ${S}\n  user: bob`,
 	`password: """a "quoted"\n${S}"""`,
+	`env:\n  - name: DB_PASSWORD\n    value: ${S}\n  - name: CITY\n    value: Lyon`,
+	`env: [{name: API_KEY, value: ${S}}]`,
+	`{ name: "api_key", value: "${S}" }`,
+	`x \\"key\\":\\"Authorization\\",\\"value\\":\\"${S}\\"`,
+	`- id: api_key\n  type: STRING\n  defaults: ${S}`,
 	`password = 'one\ntwo ${S}'`,
 	`password = "a\\"b ${S}"`,
 	`cmd: "run --token=\\"a ${S}\\""`,
@@ -59,6 +65,8 @@ it.each([
 	`https://hooks.slack.com/services/T0/B0/${S}`,
 	`https://api.telegram.org/bot123:${S}/sendMessage`,
 	`https://shop.test/run?code=${S}`,
+	`https://shop.test/run?%74oken=${S}`,
+	`https://shop.test/run?a%=${S}`,
 	`https://shop.test/hook/${S}`,
 	`-----BEGIN PRIVATE KEY-----\n${S}\n-----END PRIVATE KEY-----`,
 	`AccountKey=${S};EndpointSuffix=core.test`,
@@ -72,6 +80,7 @@ it.each([
 
 it.each([
 	'max_tokens=4096',
+	'- name: CITY\n  value: Lyon\n- name: token\n- name: x\n  value: y',
 	'prompt_tokens: 12, completion_tokens: 30',
 	'tokens: 512',
 	'pass: 12 tests',
@@ -109,6 +118,11 @@ it.each([
 	],
 	[`tokens:\n  - ${S}\n  - b\ncity: Lyon`, `tokens:\n  ${HIDDEN}\ncity: Lyon`],
 	[`password: ab: ${S}\ncity: Lyon`, `password: ${HIDDEN}\ncity: Lyon`],
+	[
+		'server --password "none" --port 80',
+		`server --password "${HIDDEN}" --port 80`,
+	],
+	['server --password=true', `server --password=${HIDDEN}`],
 	[
 		`curl -H "X-Api-Key: ${S}" https://shop.test`,
 		`curl -H "X-Api-Key: ${HIDDEN}" https://shop.test`,
@@ -149,6 +163,8 @@ it.each([
 	['log', `start\n{"level":"info","token":"${S}"}\nend`],
 	['command', ['curl', '-u', `bob:${S}`, 'https://shop.test']],
 	['Test', ['CMD', 'redis-cli', '-a', S, 'ping']],
+	['args', ['run', `--api-key=made up ${S}`, '-v']],
+	['args', [`DB_PASSWORD=made up ${S}`]],
 	['Cmd', ['mysql', `-p${S}`]],
 	['previewLabels', [`traefik.http.middlewares.a.basicauth.users=bob:${S}`]],
 	['labels', { 'traefik.http.middlewares.a.basicauth.users': `bob:${S}` }],
@@ -229,12 +245,73 @@ it('refuses the mark for a hidden value', () => {
 	expect(() => refuseMarks({ a: 'hidden' })).not.toThrow();
 });
 
+it('hides what is written out in code, and leaves its names and calls', () => {
+	const code = [
+		"import { getToken } from './token';",
+		'type Login = { token: string; password?: string };',
+		'export async function main(token: string, apiKey = process.env.API_KEY) {',
+		"\tconst password = await wmill.getVariable('f/shop/key');",
+		"\tconst secret = 'made-up-1';",
+		'\tlet api_key = "made-up-2";',
+		'\t// password: made-up-3',
+		"\tif (token === 'made-up-4') return login(token, { token: token });",
+		'\tawait fetch(`https://shop.test/a?token=${token}`, { headers: { Authorization: `Bearer ${token}` } });',
+		"\tawait fetch('https://bob:made-up-5@shop.test', { headers: { Authorization: 'Bearer made-up-6' } });",
+		"\tconst tokens = ['made-up-7'];",
+		'\tconst pin_code = 1234567;',
+		"\tconst login = { password: { value: 'made-up-9' }, list: [{ name: 'api_key', value: 'made-up-10' }] };",
+		"\tconst form = { password: { type: 'string', default: 'made-up-11' }, token: { value: token } };",
+		"\tconst found = sql`ALTER USER bob PASSWORD 'made-up-8'`;",
+		'}',
+	].join('\n');
+	const shown = hideText(code, undefined, true);
+	expect(shown).not.toMatch(/made-up|1234567/);
+	const lines = shown.split('\n');
+	for (const n of [0, 1, 2, 3, 8, 15])
+		expect(lines[n]).toBe(code.split('\n')[n]);
+	expect(lines[7]).toContain('return login(token, { token: token });');
+	expect(lines[13]).toContain(
+		"{ type: 'string', default: '[hidden]' }, token: { value: token } }",
+	);
+});
+
+it('leaves the form of a secret readable, without its values', () => {
+	expect(
+		hide({
+			password: {
+				type: 'string',
+				minLength: 8,
+				pattern: '^a',
+				default: 'made-up',
+				enum: ['made-up'],
+			},
+		}),
+	).toEqual({
+		password: {
+			type: 'string',
+			minLength: 8,
+			pattern: '^a',
+			default: HIDDEN,
+			enum: [HIDDEN],
+		},
+	});
+	expect(
+		hide({ login: 1, password: { type: 'basic', word: 'made-up' } }),
+	).toEqual({
+		login: 1,
+		password: { type: 'basic', word: HIDDEN },
+	});
+});
+
 it('names the servers of a record and of a text', () => {
 	expect(
 		servers({ url: 'jdbc:postgresql://bob:pw@db.test:5432/shop', user: 'bob' }),
 	).toEqual(['jdbc:postgresql://db.test:5432']);
 	expect(servers('uri: https://shop.test/a?b=1\nuser: bob')).toEqual([
 		'https://shop.test',
+	]);
+	expect(servers('uri: https://{{ vars.Host }}:80/{{ vars.path }}')).toEqual([
+		'https://{{ vars.host }}:80',
 	]);
 	expect(servers({ host: 'db.test', port: 5432 })).toEqual([
 		'host=db.test',
@@ -262,6 +339,9 @@ it('takes no longer than the length of a text', () => {
 		'password: """a'.repeat(30_000),
 		"password='".repeat(40_000),
 		'key: [{('.repeat(50_000),
+		'name: a, value: b, '.repeat(20_000),
+		'- name: token\n'.repeat(30_000),
+		'name=token,a=b,'.repeat(30_000),
 		'password:\n'.repeat(40_000),
 		' '.repeat(400_000),
 	])

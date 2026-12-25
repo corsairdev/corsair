@@ -179,6 +179,23 @@ function sealed(value: unknown): unknown {
 }
 const masked = (value: unknown) => hide(sealed(value));
 
+/** In inputs and variables, key can be the name of a password. Elsewhere it is mostly the name of a file or record. */
+// What inputs and variables hold is up to the customer.
+function keyed(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(keyed);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([name, item]) => [
+			name,
+			name === 'key' &&
+			!('value' in value) &&
+			['string', 'number'].includes(typeof item)
+				? HIDDEN
+				: keyed(item),
+		]),
+	);
+}
+
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
 function pick(value: unknown, fields: readonly string[]): Loose {
@@ -196,7 +213,9 @@ const list = (value: unknown, what: string): Loose[] => {
 
 /** An input that is called a password or token is one, whatever its type says. */
 const secretInput = (item: Loose) =>
-	item.type === 'SECRET' || secretName(String(item.id ?? ''));
+	item.type === 'SECRET' ||
+	/^key$/i.test(String(item.id)) ||
+	secretName(String(item.id ?? ''));
 
 /** In these, a key is the name of a value. */
 const NAMED_KEY =
@@ -258,6 +277,8 @@ function secretsOf(flow: unknown) {
 	};
 	const { source: _, ...parts } = Object(flow);
 	walk(parts);
+	if (Object(parts.variables).key !== undefined)
+		addAll('key', parts.variables.key);
 	return found;
 }
 
@@ -398,6 +419,35 @@ function above(lines: readonly string[], n: number) {
 	return found;
 }
 
+/** Addresses, and what the variables and inputs in them are set to. */
+function withParts(lines: readonly string[], addresses: readonly string[]) {
+	const found = [...addresses];
+	const seen = new Set<string>();
+	// A variable can be made of others, so what is found is looked through as well.
+	for (const text of found)
+		for (const [, filled] of text.matchAll(/\{\{([^{}]*)\}\}/g))
+			for (const [, name] of filled!.matchAll(
+				/\b(?:vars|inputs)\s*(?:\.\s*|\[\s*["'])([\w-]+)/g,
+			)) {
+				if (seen.has(name!)) continue;
+				seen.add(name!);
+				const set = new RegExp(
+					`(?:^|[\\s{,])(?:["']?${escaped(name!)}["']?\\s*:|["']?id["']?\\s*:\\s*["']?${escaped(name!)}["']?(?=[\\s,}]|$))`,
+					'i',
+				);
+				lines.forEach((line, i) => {
+					if (set.test(line))
+						found.push(
+							lines
+								.slice(i, blockEnd(lines, i))
+								.map((one) => one.trim())
+								.join('\n'),
+						);
+				});
+			}
+	return found;
+}
+
 /** The addresses that can get what stands on this line: those of its task and of the variables, or all of them. */
 function reach(lines: readonly string[], n: number) {
 	const item = [n, ...above(lines, n)].find((i) => {
@@ -414,14 +464,17 @@ function reach(lines: readonly string[], n: number) {
 				)
 		);
 	});
-	if (item === undefined) return servers(lines.join('\n'));
+	if (item === undefined) return withParts(lines, servers(lines.join('\n')));
 	const shared = lines.flatMap((line, i) =>
 		/^["']?(?:variables|inputs|pluginDefaults)["']?\s*:/.test(line)
 			? lines.slice(i, blockEnd(lines, i))
 			: [],
 	);
-	return servers(
-		[...lines.slice(item, blockEnd(lines, item)), ...shared].join('\n'),
+	return withParts(
+		shared,
+		servers(
+			[...lines.slice(item, blockEnd(lines, item)), ...shared].join('\n'),
+		),
 	);
 }
 /** The first line that no longer belongs to this one. */
@@ -484,43 +537,60 @@ const step = (value: unknown): Loose => ({
 	}),
 });
 
-function flowOf(value: unknown): Loose {
-	const { inputs, outputs, tasks, triggers, variables } = Object(value);
-	const { source } = Object(value);
+/** Hides the secrets of a flow in what else is shown of it. A description can repeat one without its name. */
+function veil(flow: unknown) {
 	const secrets = [
-		...secretsOf(value),
-		...(source ? (hideSource(Object(value))?.values ?? []) : []).map((one) => ({
-			name: '',
-			value: one.trim(),
-			times: 1,
-		})),
+		...secretsOf(flow),
+		...(Object(flow).source
+			? (hideSource(Object(flow))?.values ?? [])
+			: []
+		).map((one) => ({ name: '', value: one.trim(), times: 1 })),
 	];
 	const veiled = (item: unknown) => without(secrets, masked(item));
+	const told = (item: unknown): unknown => {
+		if (Array.isArray(item)) return item.map(told);
+		if (!item || typeof item !== 'object') return item;
+		return Object.fromEntries(
+			Object.entries(item).map(([name, one]) => [
+				name,
+				/^(?:description|displayName|title|value)$/.test(name) && one
+					? veiled(one)
+					: told(one),
+			]),
+		);
+	};
+	return { veiled, told };
+}
+
+function flowOf(value: unknown): Loose {
+	const { inputs, outputs, tasks, triggers, variables } = Object(value);
+	const { veiled, told } = veil(value);
 	return {
-		...pick(value, [
-			'id',
-			'namespace',
-			'revision',
-			'updated',
-			'description',
-			'disabled',
-			'draft',
-			'deleted',
-			'labels',
-			'concurrency',
-		]),
-		...(Object(value).description && {
-			description: veiled(Object(value).description),
-		}),
-		...(Array.isArray(inputs) && {
-			inputs: without(secrets, inputs.map(input)),
-		}),
+		...Object(
+			told(
+				pick(value, [
+					'id',
+					'namespace',
+					'revision',
+					'updated',
+					'description',
+					'disabled',
+					'draft',
+					'deleted',
+					'labels',
+					'concurrency',
+				]),
+			),
+		),
+		...(Array.isArray(inputs) && { inputs: veiled(inputs.map(input)) }),
 		...(Array.isArray(outputs) && {
-			outputs: outputs.map((item) => pick(item, ['id', 'type', 'description'])),
+			outputs: told(
+				outputs.map((item) => pick(item, ['id', 'type', 'description'])),
+			),
 		}),
-		...(variables && { variables: veiled(variables) }),
-		tasks: list(tasks ?? [], 'tasks').map(step),
-		...(Array.isArray(triggers) && { triggers: triggers.map(triggerOf) }),
+		...(variables && { variables: keyed(veiled(variables)) }),
+		tasks: told(list(tasks ?? [], 'tasks').map(step)),
+		...(Array.isArray(triggers) && { triggers: told(triggers.map(triggerOf)) }),
 	};
 }
 
@@ -560,9 +630,9 @@ function executionOf(value: unknown): Loose {
 			'url',
 		]),
 		state: stateOf(state),
-		...(inputs && { inputs: masked(inputs) }),
+		...(inputs && { inputs: keyed(masked(inputs)) }),
 		...(outputs && { outputs: masked(outputs) }),
-		...(variables && { variables: masked(variables) }),
+		...(variables && { variables: keyed(masked(variables)) }),
 		// What came in with a webhook can hold the sign-in of the caller.
 		...(trigger && { trigger: pick(trigger, ['id', 'type']) }),
 		...(Array.isArray(taskRunList) && {
@@ -819,14 +889,16 @@ function show(id: Id, reply: unknown): unknown {
 		}
 		case 'flows.listRevisions':
 			return list(reply, 'revisions').map((item) =>
-				pick(item, [
-					'revision',
-					'updated',
-					'description',
-					'draft',
-					'disabled',
-					'deleted',
-				]),
+				veil(item).told(
+					pick(item, [
+						'revision',
+						'updated',
+						'description',
+						'draft',
+						'disabled',
+						'deleted',
+					]),
+				),
 			);
 		case 'flows.validate':
 			return list(reply, 'outcome').map(({ constraints: _, ...item }) => ({
@@ -838,7 +910,7 @@ function show(id: Id, reply: unknown): unknown {
 		case 'triggers.search':
 			return rows(reply, 'triggers', ({ trigger, state }) => ({
 				trigger: triggerOf(trigger),
-				state: masked(pick(state, Object.keys(Object(state)))),
+				state: keyed(masked(pick(state, Object.keys(Object(state))))),
 			}));
 		case 'plugins.list':
 			return rows(reply, 'plugins', (item) => ({
@@ -986,10 +1058,13 @@ function numbers(
 	}
 	return found;
 }
-/** How often a schedule runs between two times, or nothing when that cannot be counted. */
+/** How often a schedule runs between two times at most, or nothing when that cannot be counted. */
 function runsOf(trigger: Loose, start: string, end: string) {
 	const cron = SHORT[String(trigger.cron)] ?? String(trigger.cron ?? '');
-	const fields = cron.trim().split(/\s+/);
+	const fields = cron
+		.trim()
+		.split(/\s+/)
+		.map((one) => (one === '?' ? '*' : one));
 	if (fields.length === 5) fields.unshift('0');
 	if (fields.length !== 6) return undefined;
 	const [seconds, minutes, hours, days, months, weekdays] = [
@@ -1000,8 +1075,9 @@ function runsOf(trigger: Loose, start: string, end: string) {
 		numbers(fields[4]!, 1, 12, MONTHS),
 		numbers(fields[5]!, 0, 7, DAYS),
 	];
-	if (!seconds || !minutes || !hours || !days || !months || !weekdays)
-		return undefined;
+	if (!seconds || !minutes || !hours || !months) return undefined;
+	// The last day, the nearest weekday or the second Monday: never more often than every day.
+	const everyDay = !days || !weekdays;
 	// The clock of the schedule, written as if it were UTC.
 	const clock = (time: string) =>
 		Date.parse(
@@ -1012,8 +1088,9 @@ function runsOf(trigger: Loose, start: string, end: string) {
 	let count = 0;
 	for (let day = Math.floor(from / DAY) * DAY; day <= to; day += DAY) {
 		const date = new Date(day);
-		const inMonth = days.has(date.getUTCDate());
+		const inMonth = everyDay || days.has(date.getUTCDate());
 		const inWeek =
+			everyDay ||
 			weekdays.has(date.getUTCDay()) ||
 			(date.getUTCDay() === 0 && weekdays.has(7));
 		const both = fields[3]!.startsWith('*') || fields[5]!.startsWith('*');
@@ -1769,11 +1846,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				);
 			const runs = runsOf(schedule, String(args.start), String(args.end));
 			const most = Number(args.max_executions ?? 100);
-			if (runs === undefined ? args.max_executions === undefined : runs > most)
+			if (runs === undefined || runs > most)
 				throw new Error(
 					runs === undefined
-						? 'It cannot be counted how many executions this starts, so nothing was started. Give max_executions to start them all the same.'
-						: `This would start about ${runs} executions, more than ${most}, so nothing was started. Take a shorter time, or give max_executions.`,
+						? 'It cannot be counted how many executions this starts, so nothing was started.'
+						: `This would start up to ${runs} executions, more than ${most}, so nothing was started. Take a shorter time, or give max_executions.`,
 				);
 			return finish(
 				{},
