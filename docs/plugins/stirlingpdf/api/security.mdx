@@ -508,7 +508,7 @@ string | {
 
 `security.redactAreas`
 
-Blacks out areas, whole pages or the images on pages, and removes what was there from the file.
+Blacks out areas, whole pages or the images on pages. With areas or imagesOnPages every page of the file becomes an image, because Stirling PDF only paints over them and the text below could be copied. wipePages alone empties these pages and leaves the others as they are; bookmarks and attached files can still tell what was there. Pages with comments, form fields or links are refused, because those would stay on top.
 
 **Risk:** `read`
 
@@ -516,6 +516,7 @@ Blacks out areas, whole pages or the images on pages, and removes what was there
 await corsair.stirlingpdf.api.security.redactAreas({
 	file: { url: 'https://example.org/lease.pdf' },
 	wipePages: [2],
+	convertToImage: true,
 });
 ```
 
@@ -528,7 +529,7 @@ await corsair.stirlingpdf.api.security.redactAreas({
 | `wipePages` | `number[]` | No | Pages to empty completely, counted from 1 |
 | `imagesOnPages` | `number[]` | No | Pages whose images to black out, counted from 1 |
 | `color` | `string` | No | Color of the bars. Left out, black |
-| `convertToImage` | `boolean` | No | true also turns every page into an image |
+| `convertToImage` | `boolean` | No | For wipePages alone: true also turns every page into an image, without bookmarks and attached files. With areas or imagesOnPages this always happens |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -584,7 +585,7 @@ string | {
 
 `security.redactText`
 
-Blacks out words and removes them from the file. Fails when nothing is found. When only some of the words are found, it does not say which; check with pdfs.containsText. Words in scans and images are not found.
+Blacks out words and removes them from the text on the pages. Bookmarks, form fields, comments and attached files can still hold them: look with pdfs.getBookmarks, forms.list, pdfs.getDetails and attachments.list, or set convertPDFToImage. Fails when nothing is found. When only some of the words are found, it does not say which; check with pdfs.containsText. Words in scans and images are not found.
 
 **Risk:** `read`
 
@@ -606,7 +607,7 @@ await corsair.stirlingpdf.api.security.redactText({
 | `caseSensitive` | `boolean` | No | true tells capital letters apart |
 | `redactColor` | `string` | No | Color of the bars. Left out, black |
 | `customPadding` | `number` | No | Extra space around each bar in points. Left out, 0 |
-| `convertPDFToImage` | `boolean` | No | true also turns every page into an image |
+| `convertPDFToImage` | `boolean` | No | true also turns every page into an image. Bookmarks, attached files and form fields are gone then, but what a field or comment shows stays as a picture |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -766,14 +767,16 @@ string | {
 
 `security.sign`
 
-Signs a PDF digitally with a certificate, in the name of whoever it belongs to. Do this last: any later change makes the signature invalid.
+Signs a PDF digitally with a certificate, in the name of whoever it belongs to. SERVER signs with the certificate of the server, so in the name of its organization and not of a person, and other programs may warn about it, because the server usually made it itself. Do this last: any later change makes the signature invalid.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.stirlingpdf.api.security.sign({
 	file: { url: 'https://example.org/lease.pdf' },
-	certType: 'SERVER',
+	certType: 'PKCS12',
+	p12File: { base64: 'SGVsbG8=', filename: 'certificate.p12', contentType: 'application/x-pkcs12' },
+	password: 'made-up-1',
 });
 ```
 

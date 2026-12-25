@@ -197,7 +197,7 @@ await corsair.stirlingpdf.api.pdfs.addStamp({
 | `customMargin` | `small \| medium \| large \| x-large` | No | Distance to the edge of the page. Left out, medium |
 | `fontSize` | `number` | No | Height of the text or image in points. Left out, 40 |
 | `opacity` | `number` | No | From 0, which cannot be seen, to 1. Left out, 0.5 |
-| `rotation` | `number` | No | Turns it, in degrees |
+| `rotation` | `number` | No | Turns it, in degrees. Left out, 0 |
 | `customColor` | `string` | No | Color of the text. Left out, light gray |
 | `alphabet` | `roman \| arabic \| japanese \| korean \| chinese \| thai` | No | Writing system of the text. Left out, roman, which is for Latin letters |
 
@@ -277,7 +277,7 @@ await corsair.stirlingpdf.api.pdfs.addWatermark({
 | `image` | `string \| object` | No | Image to use in place of a text |
 | `alphabet` | `roman \| arabic \| japanese \| korean \| chinese \| thai` | No | Writing system of the text. Left out, roman, which is for Latin letters |
 | `fontSize` | `number` | No | Height of the text or image in points. Left out, 12 |
-| `rotation` | `number` | No | Turns it, in degrees |
+| `rotation` | `number` | No | Turns it, in degrees. Left out, 0 |
 | `opacity` | `number` | No | From 0, which cannot be seen, to 1. Left out, 0.5 |
 | `customColor` | `string` | No | Color of the text. Left out, light gray |
 | `widthSpacer` | `number` | No | Space between them from side to side, in points. Left out, 50 |
@@ -1482,7 +1482,7 @@ string | {
 
 `pdfs.sanitize`
 
-Removes parts that can be unsafe or give something away. JavaScript and attached files go unless you say false; the rest goes only with true.
+Removes some parts that can be unsafe or give something away. The scripts of the document, its pages and its own fields go, and so do attached files, unless you say false; the rest goes only with true. Scripts on links and in grouped fields can stay, which pdfs.getJavascript may show, and comments, hidden text and form values are not touched. For a file nobody trusts, use pdfs.flattenToImages.
 
 **Risk:** `read`
 
@@ -1502,7 +1502,7 @@ await corsair.stirlingpdf.api.pdfs.sanitize({
 | `removeXMPMetadata` | `boolean` | No | true removes the XMP metadata |
 | `removeMetadata` | `boolean` | No | true removes the title, author and other document information |
 | `removeLinks` | `boolean` | No | true removes links |
-| `removeFonts` | `boolean` | No | true removes the fonts inside, which can change how the pages look |
+| `removeFonts` | `boolean` | No | true takes the fonts out of the pages. Text may not show at all then |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -1545,7 +1545,7 @@ string | {
 
 `pdfs.setBookmarks`
 
-Puts these bookmarks in place of all the ones a PDF has. To keep those, read them with pdfs.getBookmarks and send them too. Deeper than five levels is refused.
+Puts these bookmarks in place of all the ones a PDF has. To keep those, read them with pdfs.getBookmarks and send them too. An empty list takes all of them out. Deeper than five levels is refused.
 
 **Risk:** `read`
 

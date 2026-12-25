@@ -1,6 +1,11 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
+/** The server counts its records from 1. A number is taken as text too, so an id from a reply works as it is. */
+const whole = z.union([
+	z.number().int().min(1),
+	z.string().regex(/^[1-9]\d{0,14}$/),
+]);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -56,7 +61,7 @@ export const stirlingpdfEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'true removes the fonts inside, which can change how the pages look',
+				'true takes the fonts out of the pages. Text may not show at all then',
 			),
 	}),
 	'security.removePassword': z.strictObject({
@@ -112,7 +117,9 @@ export const stirlingpdfEndpointInputSchemas = {
 			convertToImage: z
 				.boolean()
 				.optional()
-				.describe('true also turns every page into an image'),
+				.describe(
+					'For wipePages alone: true also turns every page into an image, without bookmarks and attached files. With areas or imagesOnPages this always happens',
+				),
 		})
 		.refine(
 			(value) =>
@@ -120,6 +127,19 @@ export const stirlingpdfEndpointInputSchemas = {
 				value.wipePages !== undefined ||
 				value.imagesOnPages !== undefined,
 			'Give areas, wipePages or imagesOnPages',
+		)
+		.refine(
+			(value) =>
+				value.convertToImage !== false ||
+				(value.areas === undefined && value.imagesOnPages === undefined),
+			'With areas or imagesOnPages the pages always become images',
+		)
+		.refine(
+			(value) =>
+				(value.areas ?? []).every(
+					(area) => area.x1 < area.x2 && area.y1 < area.y2,
+				),
+			'An area needs x1 below x2 and y1 below y2',
 		),
 	'pdfs.getDetails': z.strictObject({
 		file: FileInputSchema.describe('The PDF'),
@@ -220,6 +240,21 @@ export const stirlingpdfEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
+				[value.certFile, value.privateKeyFile].every(
+					(item) => item === undefined,
+				) || value.certType === 'PEM',
+			'certFile and privateKeyFile go with PEM',
+		)
+		.refine(
+			(value) => value.p12File === undefined || value.certType === 'PKCS12',
+			'p12File goes with PKCS12',
+		)
+		.refine(
+			(value) => value.jksFile === undefined || value.certType === 'JKS',
+			'jksFile goes with JKS',
+		)
+		.refine(
+			(value) =>
 				value.certType !== 'PEM' ||
 				(value.certFile !== undefined && value.privateKeyFile !== undefined),
 			'PEM needs certFile and privateKeyFile',
@@ -287,6 +322,18 @@ export const stirlingpdfEndpointInputSchemas = {
 				.describe('Password of the key or keystore, if it has one'),
 		})
 		.refine(
+			(value) => value.certFile === undefined || value.certType === 'PEM',
+			'certFile goes with PEM',
+		)
+		.refine(
+			(value) => value.p12File === undefined || value.certType === 'PKCS12',
+			'p12File goes with PKCS12',
+		)
+		.refine(
+			(value) => value.jksFile === undefined || value.certType === 'JKS',
+			'jksFile goes with JKS',
+		)
+		.refine(
 			(value) => value.certType !== 'PEM' || value.certFile !== undefined,
 			'PEM needs certFile',
 		)
@@ -332,7 +379,9 @@ export const stirlingpdfEndpointInputSchemas = {
 		convertPDFToImage: z
 			.boolean()
 			.optional()
-			.describe('true also turns every page into an image'),
+			.describe(
+				'true also turns every page into an image. Bookmarks, attached files and form fields are gone then, but what a field or comment shows stays as a picture',
+			),
 	}),
 	'pdfs.addWatermark': z
 		.strictObject({
@@ -362,7 +411,7 @@ export const stirlingpdfEndpointInputSchemas = {
 				.min(-360)
 				.max(360)
 				.optional()
-				.describe('Turns it, in degrees'),
+				.describe('Turns it, in degrees. Left out, 0'),
 			opacity: z
 				.number()
 				.min(0)
@@ -933,7 +982,7 @@ export const stirlingpdfEndpointInputSchemas = {
 				.min(-360)
 				.max(360)
 				.optional()
-				.describe('Turns it, in degrees'),
+				.describe('Turns it, in degrees. Left out, 0'),
 			customColor: z
 				.string()
 				.regex(/^#[0-9a-f]{6}$/i)
@@ -1492,7 +1541,6 @@ export const stirlingpdfEndpointInputSchemas = {
 						.describe('Bookmarks under this one'),
 				}),
 			)
-			.min(1)
 			.describe('All bookmarks, in order, up to five levels deep'),
 	}),
 	'pages.crop': z
@@ -1532,7 +1580,7 @@ export const stirlingpdfEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'false only hides what is outside. Left out, its text is removed',
+					'Left out, a server with Ghostscript writes the pages anew, which does not reliably take away what is outside. false never does that',
 				),
 		})
 		.refine(
@@ -1932,7 +1980,9 @@ export const stirlingpdfEndpointInputSchemas = {
 		detectChapters: z
 			.boolean()
 			.optional()
-			.describe('false does not start a page at each chapter'),
+			.describe(
+				'false does not start a page at each chapter. Left out, it does',
+			),
 	}),
 	'convert.tablesToCsv': z.strictObject({
 		file: FileInputSchema.describe('The PDF'),

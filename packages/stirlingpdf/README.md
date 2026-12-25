@@ -26,6 +26,6 @@ const result = await corsair.stirlingpdf.api.convert.toMarkdown({"file": {"url":
 
 ## Good to know
 
-Made for Stirling PDF 3.6 and later. A tool that changes or converts a file gives a new one; others tell something about a file, the server or the account. The file you give stays as it is, and nothing is kept in Stirling PDF. When a tool makes several files, they come as one zip file. Some tools need a program on the server, such as Tesseract for OCR, and an administrator can turn tools off; the answer says so then. The hosted API counts credits for each call. Pages are counted from 1, but pageIndex counts from 0. Positions are in points, 72 to an inch, and y is counted from the bottom of the page unless it says otherwise.
+Made for Stirling PDF 3.6 and later. A tool that changes or converts a file gives a new one; others tell something about a file, the server or the account. The file you give stays as it is, and neither file is kept in Stirling PDF. Its audit log, where it is on, can keep the name of the file. When a tool makes several files, they come as one zip file. Some tools need a program on the server, such as Tesseract for OCR, and an administrator can turn tools off; the answer says so then. The hosted API counts credits for each call. Pages are counted from 1, but pageIndex counts from 0. Positions are in points, 72 to an inch, and y is counted from the bottom of the page unless it says otherwise.
 
 [Stirling PDF API reference](https://docs.stirlingpdf.com/API/)

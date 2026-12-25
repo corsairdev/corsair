@@ -169,6 +169,14 @@ function settle(id: string, response: Response) {
 	return undefined;
 }
 
+// These look at the file before they change it.
+const LOOKS = [
+	'forms.fill',
+	'pdfs.addComments',
+	'forms.addFields',
+	'security.redactAreas',
+];
+
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
@@ -184,7 +192,7 @@ export async function send(
 		const route: Route = routes[name];
 		return run(id, route, target, prepare(name, sent), problem, settle);
 	};
-	if (['forms.fill', 'pdfs.addComments', 'forms.addFields'].includes(id))
+	if (LOOKS.includes(id))
 		// Loaded once, so that the file that is looked at is the one that is changed.
 		args = {
 			...args,
@@ -198,6 +206,8 @@ export async function send(
 		};
 	if (id === 'forms.fill')
 		fits(id, args.values, await call('forms.list', { file: args.file }));
+	if (id === 'security.redactAreas')
+		bare(id, args, await call('pdfs.getDetails', { file: args.file }));
 	if (id === 'pdfs.addComments' || id === 'forms.addFields') {
 		// The server drops a note for a page that is not there, and moves a field to the last page.
 		const { pageCount } = Object(
@@ -223,6 +233,41 @@ export async function send(
 			);
 	}
 	return call(id, args);
+}
+
+/**
+ * The server leaves out an area on a page that is not there. Comments, form fields and links
+ * lie on top of a page, so they would stay readable over the black.
+ */
+// The input schema holds lists of pages and areas; the details have passed no schema.
+function bare(id: string, args: Loose, details: unknown) {
+	const pages = Object(Object(details).PerPageInfo);
+	const count = Object(Object(details).BasicInfo)['Number of pages'];
+	const { areas = [], wipePages = [], imagesOnPages = [] } = args;
+	const touched = [
+		...[areas].flat().map((area) => Object(area).pageIndex + 1),
+		...[wipePages, imagesOnPages].flat(),
+	];
+	if (!touched.every((page) => page <= count))
+		throw nothing(
+			id,
+			'the PDF does not have all of these pages, so nothing was blacked out. pageIndex counts from 0',
+		);
+	for (const page of touched) {
+		const on = Object(
+			Object(pages[`Page ${page}`]).Annotations,
+		).AnnotationsCount;
+		if (typeof on !== 'number')
+			throw nothing(
+				id,
+				`page ${page} could not be read, so nothing was blacked out`,
+			);
+		if (on > 0)
+			throw nothing(
+				id,
+				`page ${page} has comments, form fields or links, which would stay readable, so nothing was blacked out. Make images of the pages with pdfs.flattenToImages first and use that file, or take whole pages out with pages.remove`,
+			);
+	}
 }
 
 /** The server skips a field or choice it does not know and still gives a file. */
@@ -464,7 +509,14 @@ function named(id: string, args: Loose): Loose {
 				...rest,
 				imageBoxes: json(areas),
 				redactImagePages: imagesOnPages,
-				style: json({ color: bars, convertToImage }),
+				// The server only paints over areas and images, and leaves the text below in the file.
+				style: json({
+					color: bars,
+					convertToImage:
+						convertToImage === true ||
+						areas !== undefined ||
+						imagesOnPages !== undefined,
+				}),
 			};
 		}
 		case 'security.sign':

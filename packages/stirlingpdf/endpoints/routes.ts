@@ -40,7 +40,7 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'read',
 		description:
-			'Removes parts that can be unsafe or give something away. JavaScript and attached files go unless you say false; the rest goes only with true.',
+			'Removes some parts that can be unsafe or give something away. The scripts of the document, its pages and its own fields go, and so do attached files, unless you say false; the rest goes only with true. Scripts on links and in grouped fields can stay, which pdfs.getJavascript may show, and comments, hidden text and form values are not touched. For a file nobody trusts, use pdfs.flattenToImages.',
 	},
 	'security.removePassword': {
 		method: 'POST',
@@ -72,7 +72,7 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'read',
 		description:
-			'Blacks out areas, whole pages or the images on pages, and removes what was there from the file.',
+			'Blacks out areas, whole pages or the images on pages. With areas or imagesOnPages every page of the file becomes an image, because Stirling PDF only paints over them and the text below could be copied. wipePages alone empties these pages and leaves the others as they are; bookmarks and attached files can still tell what was there. Pages with comments, form fields or links are refused, because those would stay on top.',
 	},
 	'pdfs.getDetails': {
 		method: 'POST',
@@ -99,7 +99,7 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'destructive',
 		description:
-			'Signs a PDF digitally with a certificate, in the name of whoever it belongs to. Do this last: any later change makes the signature invalid.',
+			'Signs a PDF digitally with a certificate, in the name of whoever it belongs to. SERVER signs with the certificate of the server, so in the name of its organization and not of a person, and other programs may warn about it, because the server usually made it itself. Do this last: any later change makes the signature invalid.',
 	},
 	'security.describeCertificate': {
 		method: 'POST',
@@ -119,7 +119,7 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'read',
 		description:
-			'Blacks out words and removes them from the file. Fails when nothing is found. When only some of the words are found, it does not say which; check with pdfs.containsText. Words in scans and images are not found.',
+			'Blacks out words and removes them from the text on the pages. Bookmarks, form fields, comments and attached files can still hold them: look with pdfs.getBookmarks, forms.list, pdfs.getDetails and attachments.list, or set convertPDFToImage. Fails when nothing is found. When only some of the words are found, it does not say which; check with pdfs.containsText. Words in scans and images are not found.',
 	},
 	'pdfs.addWatermark': {
 		method: 'POST',
@@ -688,7 +688,7 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'read',
 		description:
-			'Puts these bookmarks in place of all the ones a PDF has. To keep those, read them with pdfs.getBookmarks and send them too. Deeper than five levels is refused.',
+			'Puts these bookmarks in place of all the ones a PDF has. To keep those, read them with pdfs.getBookmarks and send them too. An empty list takes all of them out. Deeper than five levels is refused.',
 	},
 	'pages.crop': {
 		method: 'POST',
@@ -699,7 +699,7 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'read',
 		description:
-			'Cuts pages down to an area, or takes away their empty edges with autoCrop. Text outside goes; with removeDataOutsideCrop false it is hidden but still in the file.',
+			'Cuts pages down to an area, or takes away their empty edges with autoCrop. What is outside is out of sight, but it can still be read in the file, also when removeDataOutsideCrop is left out. To be rid of it, run pdfs.flattenToImages on the result, and check with pdfs.containsText.',
 	},
 	'pages.makeBooklet': {
 		method: 'POST',
@@ -969,7 +969,7 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'read',
 		description:
-			'Makes a PDF of a Markdown file, or of a zip file with Markdown and images.',
+			'Makes a PDF of a Markdown file, or of a zip file with Markdown and images. Pictures from the web are left out.',
 	},
 	'convert.imagesToPdf': {
 		method: 'POST',
@@ -990,7 +990,7 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'read',
 		description:
-			'Makes a PDF of an HTML file, or of a zip file with HTML, CSS and images.',
+			'Makes a PDF of an HTML file, or of a zip file with HTML, CSS and images. Pictures from the web are left out.',
 	},
 	'convert.officeToPdf': {
 		method: 'POST',
@@ -1011,7 +1011,8 @@ export const routes = {
 		reply: 'file',
 		accept: '*/*',
 		riskLevel: 'read',
-		description: 'Makes a PDF of an email saved as .eml or .msg.',
+		description:
+			'Makes a PDF of an email saved as .eml or .msg. Pictures from the web are left out, so the sender does not learn that it was opened.',
 	},
 	'convert.ebookToPdf': {
 		method: 'POST',

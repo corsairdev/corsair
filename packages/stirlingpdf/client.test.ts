@@ -251,10 +251,21 @@ test.each([
 	expect(calls).toHaveLength(2);
 });
 
+const area = { pageIndex: 0, x1: 0, y1: 700, x2: 595, y2: 842 };
+const details = (...counts: unknown[]) => ({
+	BasicInfo: { 'Number of pages': counts.length },
+	PerPageInfo: Object.fromEntries(
+		counts.map((AnnotationsCount, i) => [
+			`Page ${i + 1}`,
+			{ Annotations: { AnnotationsCount } },
+		]),
+	),
+});
 test.each([
 	['forms.fill', { values: { tenant: 'Sam' } }, form],
 	['pdfs.addComments', { comments: [comment] }, { pageCount: 3 }],
 	['forms.addFields', { fields: [field] }, { pageCount: 3 }],
+	['security.redactAreas', { areas: [area] }, details(0)],
 ] as const)('%s changes the file it looked at', async (id, args, reply) => {
 	replies = [json(reply)];
 	let read = 0;
@@ -270,6 +281,88 @@ test.each([
 			.map((part) => part instanceof File && part.text()),
 	);
 	expect(texts).toEqual(['copy 1', 'copy 1']);
+});
+
+test.each([
+	[{ areas: [area] }, true],
+	[{ imagesOnPages: [1] }, true],
+	[{ areas: [area], wipePages: [2] }, true],
+	[{ wipePages: [2] }, false],
+	[{ wipePages: [2], convertToImage: true }, true],
+])('blacks out %j with pages as images: %s', async (args, convertToImage) => {
+	replies = [json(details(0, 0, 4))];
+	const { style } = await sent('security.redactAreas', args);
+	expect(JSON.parse(String(style))).toEqual({ convertToImage });
+	expect(calls.map(({ url }) => url)).toEqual([
+		'security/get-info-on-pdf',
+		'security/redact-execute',
+	]);
+});
+
+test.each([
+	[
+		{ areas: [{ ...area, pageIndex: 3 }] },
+		details(0, 0, 0),
+		'does not have all',
+	],
+	[{ wipePages: [4] }, details(0, 0, 0), 'does not have all'],
+	[{ wipePages: [1] }, {}, 'does not have all'],
+	[{ areas: [area] }, details(1, 0), 'page 1 has comments'],
+	[{ wipePages: [2] }, details(0, 2), 'page 2 has comments'],
+	[{ imagesOnPages: [2] }, details(0, 'x'), 'could not be read'],
+	[
+		{ areas: [area] },
+		{ BasicInfo: { 'Number of pages': 2 } },
+		'could not be read',
+	],
+])('blacks out nothing for %j', async (args, reply, words) => {
+	replies = [json(reply)];
+	const error = await failure(
+		send(options, 'security.redactAreas', { file, ...args }),
+	);
+	expect(error.message).toContain(words);
+	expect(error.message).toContain('nothing was blacked out');
+	expect(calls).toHaveLength(1);
+});
+
+test('an area has a size, and does not stay text', () => {
+	expect(accepts('security.redactAreas', { areas: [area] })).toBe(true);
+	expect(accepts('security.redactAreas', { areas: [{ ...area, x2: 0 }] })).toBe(
+		false,
+	);
+	expect(accepts('security.redactAreas', { areas: [{ ...area, y2: 1 }] })).toBe(
+		false,
+	);
+	expect(
+		accepts('security.redactAreas', { areas: [area], convertToImage: false }),
+	).toBe(false);
+	expect(
+		accepts('security.redactAreas', { wipePages: [1], convertToImage: false }),
+	).toBe(true);
+});
+
+test('a key goes only with its own kind of certificate', () => {
+	const sign = (args: object) => accepts('security.sign', args);
+	expect(sign({ certType: 'SERVER' })).toBe(true);
+	expect(sign({ certType: 'SERVER', privateKeyFile: file })).toBe(false);
+	expect(sign({ certType: 'PKCS12', p12File: file })).toBe(true);
+	expect(sign({ certType: 'PKCS12', p12File: file, jksFile: file })).toBe(
+		false,
+	);
+	expect(
+		sign({
+			certType: 'PEM',
+			certFile: file,
+			privateKeyFile: file,
+			p12File: file,
+		}),
+	).toBe(false);
+});
+
+test('JSON is not a file', async () => {
+	replies = [json({ status: 'rejected' })];
+	replies[0]?.headers.set('Content-Type', 'application/json');
+	await failure(send(options, 'pages.rotate', { file, angle: 90 }));
 });
 
 test('files over the limit together are not sent', async () => {
