@@ -1,0 +1,549 @@
+---
+title: "Mitti (SafetyCulture) API: Schedules"
+sidebarTitle: "Schedules"
+description: "Mitti (SafetyCulture) API reference for Schedules: 9 `safetyculture.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`schedules.create`
+
+Plan inspections for people, again and again. Mitti reminds the people it is assigned to. Without an end in the rule (UNTIL or COUNT) it never stops.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.schedules.create({
+	body: {
+		title: 'Weekly fire check',
+		work_type: {
+			inspection: { template_id: 'template_5ac67d8738af471f9ad861232d8e1234' },
+		},
+		recurrence: { dtstart_rrule: 'DTSTART;TZID=America/New_York:20270104T090000\nRRULE:FREQ=WEEKLY;BYDAY=MO', duration: 'PT8H' },
+		completion_rule: 'COMPLETION_RULE_ANY',
+		assignment: {
+			users: {
+				user_ids: ['b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  work_type: {
+    inspection: {
+      template_id: string
+    }
+  },
+  recurrence: {
+    dtstart_rrule: string,
+    duration: string,
+    use_site_timezone?: boolean
+  },
+  completion_rule: COMPLETION_RULE_ANY | COMPLETION_RULE_ALL,
+  assignment: {
+    users: {
+      user_ids: string[]
+    }
+  } | {
+    groups: {
+      group_ids: string[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`schedules.delete`
+
+Delete a schedule for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.schedules.delete({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique identifier of the schedule to delete. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## end
+
+`schedules.end`
+
+End a schedule for good. It cannot start again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.schedules.end({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique ID of the schedule. |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`schedules.get`
+
+Read one inspection schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.schedules.get({ schedule_id: 'd2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `number \| string` | Yes | The schedule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `work_type` | `object \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `completion_rule` | `string \| null` | No | — |
+| `assignment` | `object \| null` | No | — |
+| `target_summary` | `object \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `last_modified_by` | `object \| null` | No | — |
+| `last_modified_at` | `string \| null` | No | — |
+| `next_occurrence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="work_type full type">
+
+```text
+{
+  inspection?: {
+    template_id?: number | string | null,
+    template_name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  dtstart_rrule?: string | null,
+  duration?: string | null,
+  use_site_timezone?: boolean | null,
+  late_submission_rule?: {
+    until_next_occurrence?: Record<string, JsonValue> | null,
+    late_submission_duration?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignment full type">
+
+```text
+{
+  users?: {
+    users?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  groups?: {
+    groups?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  site_members?: {
+    site_assignment_type?: string | null
+  } | null,
+  site_members_in_group?: {
+    groups?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    site_assignment_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="target_summary full type">
+
+```text
+{
+  target_type?: string | null,
+  total_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_modified_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next_occurrence full type">
+
+```text
+{
+  start_time?: string | null,
+  end_time?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOccurrences
+
+`schedules.listOccurrences`
+
+List the inspections that are planned, done or missed.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.schedules.listOccurrences({ limit: 50, start_date: '2027-01-01T00:00:00Z', end_date: '2027-01-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of schedule occurrence records to scan (1-1000). • Default: 50 records • Maximum: 1000 records The limit counts scanned occurrences, not returned records or bytes. The number of records returned might be higher than the limit because a schedule occurrence might have multiple assignees. |
+| `template` | `string[]` | No | Filter occurrences by template IDs used to create the schedules. • Provide template IDs to only return occurrences from schedules using those templates. Omit to return occurrences from all templates. For example, ["template_xxx", "template_yyy"]. |
+| `start_date` | `string` | No | Return occurrences due on or after this timestamp. • Use ISO 8601 format with timezone. For example, `2024-01-28T23:14:23.000Z`. • Default: now - 5 months |
+| `end_date` | `string` | No | Return occurrences due on or before this timestamp. • Use ISO 8601 format with timezone For example, `2024-12-31T23:59:59.000Z`. • Default: now + 1 month |
+| `next_page_token` | `string` | No | Page token to retrieve next page. This token is returned in the metadata of previous responses when more data is available. PAGINATION USAGE: - For the first page, omit `next_page_token` or provide an empty string. - For subsequent pages, use `next_page_token` from previous response metadata. |
+| `include_entity_names` | `boolean` | No | Return the names of the users, sites, groups and assets of each record: `assignee_name`, `assignee_from_names`, `completed_by_user_name` and `target_name`. • Default: `false`. The name fields are empty, and the feed responds faster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  next_page?: string | null,
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  schedule_id?: number | string | null,
+  scheduleitem_id?: number | string | null,
+  occurrence_id?: number | string | null,
+  template_id?: number | string | null,
+  start_time?: string | null,
+  due_time?: string | null,
+  miss_time?: string | null,
+  occurrence_status?: string | null,
+  audit_id?: number | string | null,
+  inspection_id?: number | string | null,
+  completed_at?: string | null,
+  completion_rule?: string | null,
+  organisation_id?: number | string | null,
+  wont_do_note?: string | null,
+  assignee_id?: number | string | null,
+  assignee_from?: string | null,
+  target_id?: number | string | null,
+  target_type?: string | null,
+  completed_by_user_id?: number | string | null,
+  assignee_status?: string | null,
+  assignee_name?: string | null,
+  assignee_from_names?: string[] | null,
+  completed_by_user_name?: string | null,
+  target_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`schedules.pause`
+
+Pause a schedule for every site and asset it covers. It makes no new inspections. The ones that exist stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.schedules.pause({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique ID of the schedule to pause. |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## resume
+
+`schedules.resume`
+
+Let a paused schedule make inspections again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.schedules.resume({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique identifier of the customer schedule to resume or resume sub-schedules for. |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setAssignees
+
+`schedules.setAssignees`
+
+Replace the people a schedule is assigned to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.schedules.setAssignees({
+	schedule_id: 'd2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33',
+	body: {
+		users: {
+			user_ids: ['b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `number \| string` | Yes | ID of the schedule to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: {
+    user_ids: string[]
+  }
+} | {
+  groups: {
+    group_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setRecurrence
+
+`schedules.setRecurrence`
+
+Replace when a schedule repeats. Every part of the old rule is gone, the rule for late work too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.schedules.setRecurrence({
+	schedule_id: 'd2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33',
+	body: {
+		recurrence: { dtstart_rrule: 'DTSTART;TZID=America/New_York:20270104T090000\nRRULE:FREQ=WEEKLY;BYDAY=MO', duration: 'PT8H' },
+		effective_from: 'UPDATE_EFFECTIVE_FROM_NEXT_OCCURRENCE',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `number \| string` | Yes | Unique identifier of the schedule to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recurrence: {
+    dtstart_rrule: string,
+    duration: string,
+    use_site_timezone?: boolean
+  },
+  effective_from: UPDATE_EFFECTIVE_FROM_CURRENT_OCCURRENCE | UPDATE_EFFECTIVE_FROM_NEXT_OCCURRENCE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

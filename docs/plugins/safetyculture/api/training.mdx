@@ -1,0 +1,260 @@
+---
+title: "Mitti (SafetyCulture) API: Training"
+sidebarTitle: "Training"
+description: "Mitti (SafetyCulture) API reference for Training: 4 `safetyculture.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listCourses
+
+`training.listCourses`
+
+List the training courses.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.training.listCourses({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | [Optional] The number of items to return. Defaults to 25. You can specify a value between 1 to 1000. |
+| `page` | `number` | No | [Optional] The current page number. Default to 1. Must be at least 1. |
+| `modifiedSince` | `string` | No | [Optional] The The minimum modified date of the course. |
+| `publicationStatus` | `PUBLICATION_STATUS_PUBLISHED` | No | [Optional] The publication status of the course. - PUBLICATION_STATUS_UNKNOWN: Unknown publication status - PUBLICATION_STATUS_PUBLISHED: course is published |
+| `courseIds` | `string[]` | No | [Optional] Filter by specific course IDs. If empty, all courses matching other filters will be returned. |
+| `locale` | `string` | No | [Optional] The preferred locale of the course. |
+| `searchTerm` | `string` | No | [Optional] The search term to filter out courses |
+| `groupIds` | `string[]` | No | [Optional] Filter by group IDs assigned the course directly or through a path. If empty, all courses matching other filters will be returned. |
+| `siteIds` | `string[]` | No | [Optional] Filter by site IDs assigned the course directly or through a path. If empty, all courses matching other filters will be returned. |
+| `userId` | `number \| string` | No | [Optional] Filter by a users enrolled Courses. If empty, all courses matching other filters will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  externalId?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  locale?: string | null,
+  isMandatory?: boolean | null,
+  dueBy?: string | null,
+  duration?: number | string | null,
+  thumbnailUrl?: string | null,
+  createdDatetime?: string | null,
+  modifiedDatetime?: string | null,
+  translationOriginalCourse?: {
+    id?: number | string | null,
+    externalId?: number | string | null
+  } | null,
+  logoUrl?: string | null,
+  brandingImageUrl?: string | null,
+  isPublished?: boolean | null,
+  lessonCount?: number | string | null,
+  publishedDatetime?: string | null,
+  publishedVersionNumber?: number | string | null,
+  isRecurring?: boolean | null,
+  assignmentSource?: {
+    isDirectlyAssigned?: boolean | null,
+    isPathAssigned?: boolean | null
+  } | null,
+  universalAccess?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEnrollments
+
+`training.listEnrollments`
+
+List who is on which course, with due dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.training.listEnrollments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | [Optional] The number of items to return. Defaults to 25. You can specify a value between 1 to 1000. |
+| `page_token` | `string` | No | [Optional] If present, retrieves the next batch of results from the preceding call to this method. Must be the value of `next_page_token` from the previous response, with all other parameters identical to that call. |
+| `user_id` | `number \| string` | No | [Optional] User ID to filter by. Accepts either a UUID or the `user_` prefixed form. |
+| `course_id` | `number \| string` | No | [Optional] Course ID to filter by. When set with `course_external_id`, an enrollment must match both. |
+| `course_external_id` | `number \| string` | No | [Optional] Course external ID to filter by. Matches every course with this external ID. When set with `course_id`, an enrollment must match both. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  course_id?: number | string | null,
+  user_id?: number | string | null,
+  start_at?: string | null,
+  due_at?: string | null,
+  completion_expiry_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProgress
+
+`training.listProgress`
+
+List how far each person is with each course.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.training.listProgress({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `course_id` | `number \| string` | No | (optional) Specifies a filter by a specific course id. |
+| `course_external_id` | `number \| string` | No | (optional) Specifies a filter by a specific external course id. |
+| `user_id` | `number \| string` | No | (optional) Specifies a filter by a specific user id. Accepts either a UUID or the `user_` prefixed form. |
+| `modified_after` | `string` | No | (optional) Specifies a filter by a specific timestamp in the Internet Date-Time format. For example, `2014-01-28T23:14:23.000Z`. When provided, returns only entries that were modified after the timestamp. |
+| `limit` | `number` | No | (optional) Maximum number of entries to return. |
+| `next_page_token` | `string` | No | (optional) The page cursor. Must be the value of `next_page_token` from the previous response, with all other parameters identical to that call. |
+| `completion_status` | `COMPLETION_STATUS_ALL \| COMPLETION_STATUS_COMPLETED \| COMPLETION_STATUS_NON_COMPLETED` | No | (optional) Specifies a filter by a specific completion status. For example, return only completed entries. - COMPLETION_STATUS_UNSPECIFIED: An unspecified status. Treated as COMPLETION_STATUS_ALL. - COMPLETION_STATUS_ALL: Return entries in any completion state. - COMPLETION_STATUS_COMPLETED: Return only completed entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  next_page?: string | null,
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  opened_at?: string | null,
+  completed_at?: string | null,
+  total_lessons?: number | string | null,
+  completed_lessons?: number | string | null,
+  course_id?: number | string | null,
+  user_id?: number | string | null,
+  progress_percent?: number | string | null,
+  score?: number | string | null,
+  time_spent_seconds?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAssignments
+
+`training.setAssignments`
+
+Assign a course to users, groups or sites, or take it away with isAssigned false. People on it can be asked to do the training.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.training.setAssignments({
+	courseId: '6850de8c8a2a0a3f31e53dac',
+	body: {
+		assignments: [{ id: 'b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234', type: 'ASSIGNMENT_TYPE_USER', isAssigned: true }],
+		keepDescendantAssignments: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number \| string` | Yes | Id of the course that the assignments belongs to |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assignments: {
+    id: string,
+    type: ASSIGNMENT_TYPE_USER | ASSIGNMENT_TYPE_GROUP | ASSIGNMENT_TYPE_SITE,
+    isAssigned: boolean
+  }[],
+  keepDescendantAssignments: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usersUpdated` | `number \| string \| null` | No | — |
+| `groupsUpdated` | `number \| string \| null` | No | — |
+| `sitesUpdated` | `number \| string \| null` | No | — |
+
+
+
+---
+

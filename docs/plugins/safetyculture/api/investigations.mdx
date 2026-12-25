@@ -1,0 +1,1363 @@
+---
+title: "Mitti (SafetyCulture) API: Investigations"
+sidebarTitle: "Investigations"
+description: "Mitti (SafetyCulture) API reference for Investigations: 7 `safetyculture.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`investigations.create`
+
+Start an investigation, from issues if you name them.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.investigations.create({
+	body: {
+		title: 'Slip in aisle 4',
+		category_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+		originated_from: [{ issue_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  category_id: string,
+  originated_from?: {
+    issue_id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  investigation_id?: number | string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  title?: string | null,
+  description?: string | null,
+  status?: {
+    status_id?: number | string | null,
+    title?: string | null,
+    badge_color?: string | null,
+    title_localised?: {
+      value?: string | null,
+      lang?: string | null,
+      alternatives?: {
+        strings?: Record<string, JsonValue> | null,
+        order?: JsonValue[] | null
+      } | null
+    } | null
+  } | null,
+  identifier?: {
+    prefix?: string | null,
+    sequence?: number | string | null,
+    for_display?: string | null
+  } | null,
+  creator?: {
+    user_id?: number | string | null,
+    display_name?: string | null,
+    profile_image?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    email?: string | null,
+    seat_type?: string | null,
+    status?: string | null,
+    timezone?: string | null
+  } | null,
+  owner?: {
+    user_id?: number | string | null,
+    display_name?: string | null,
+    profile_image?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    email?: string | null,
+    seat_type?: string | null,
+    status?: string | null,
+    timezone?: string | null
+  } | null,
+  fields?: {
+    field_id?: number | string | null,
+    title?: string | null,
+    text?: {
+      text?: string | null
+    } | null
+  }[] | null,
+  link_counts?: {
+    total_actions?: number | string | null,
+    open_actions?: number | string | null,
+    closed_actions?: number | string | null
+  } | null,
+  category?: {
+    category_id?: number | string | null,
+    title?: string | null,
+    description?: string | null
+  } | null,
+  detail_fields?: {
+    field_id?: number | string | null,
+    title?: string | null,
+    data_type?: string | null,
+    single_select?: {
+      selected?: string | null,
+      options?: string[] | null
+    } | null,
+    multi_select?: {
+      selected?: string[] | null,
+      options?: string[] | null
+    } | null,
+    date_time?: {
+      datetime?: string | null
+    } | null,
+    site?: {
+      uuid?: number | string | null,
+      name?: string | null
+    } | null,
+    multi_site?: {
+      uuid?: (number | string)[] | null,
+      names?: Record<string, string> | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`investigations.delete`
+
+Delete an investigation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.investigations.delete({ investigation_id: 'c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `number \| string` | Yes | required. the ID of the investigation to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`investigations.get`
+
+Read one investigation.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.investigations.get({ investigation_id: 'c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `number \| string` | Yes | optional (if sequence_id is set). Investigation UUID to get |
+| `sequence_id` | `number \| string` | No | optional (if investigation_id is set). Investigation sequence ID to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation` | `object \| null` | No | — |
+| `actions` | `object \| null` | No | — |
+| `flags` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: number | string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  title?: string | null,
+  description?: string | null,
+  status?: {
+    status_id?: number | string | null,
+    title?: string | null,
+    badge_color?: string | null,
+    title_localised?: {
+      value?: string | null,
+      lang?: string | null,
+      alternatives?: {
+        strings?: Record<string, JsonValue> | null,
+        order?: JsonValue[] | null
+      } | null
+    } | null
+  } | null,
+  identifier?: {
+    prefix?: string | null,
+    sequence?: number | string | null,
+    for_display?: string | null
+  } | null,
+  creator?: {
+    user_id?: number | string | null,
+    display_name?: string | null,
+    profile_image?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    email?: string | null,
+    seat_type?: string | null,
+    status?: string | null,
+    timezone?: string | null
+  } | null,
+  owner?: {
+    user_id?: number | string | null,
+    display_name?: string | null,
+    profile_image?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    email?: string | null,
+    seat_type?: string | null,
+    status?: string | null,
+    timezone?: string | null
+  } | null,
+  fields?: {
+    field_id?: number | string | null,
+    title?: string | null,
+    text?: {
+      text?: string | null
+    } | null
+  }[] | null,
+  link_counts?: {
+    total_actions?: number | string | null,
+    open_actions?: number | string | null,
+    closed_actions?: number | string | null
+  } | null,
+  category?: {
+    category_id?: number | string | null,
+    title?: string | null,
+    description?: string | null
+  } | null,
+  detail_fields?: {
+    field_id?: number | string | null,
+    title?: string | null,
+    data_type?: string | null,
+    single_select?: {
+      selected?: string | null,
+      options?: string[] | null
+    } | null,
+    multi_select?: {
+      selected?: string[] | null,
+      options?: string[] | null
+    } | null,
+    date_time?: {
+      datetime?: string | null
+    } | null,
+    site?: {
+      uuid?: number | string | null,
+      name?: string | null
+    } | null,
+    multi_site?: {
+      uuid?: (number | string)[] | null,
+      names?: Record<string, string> | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  set_title?: boolean | null,
+  set_description?: boolean | null,
+  set_status?: boolean | null,
+  list_access?: boolean | null,
+  update_access?: boolean | null,
+  change_owner?: boolean | null,
+  list_actions?: boolean | null,
+  count_actions?: boolean | null,
+  link_action?: boolean | null,
+  unlink_action?: boolean | null,
+  list_issues?: boolean | null,
+  count_issues?: boolean | null,
+  link_issue?: boolean | null,
+  unlink_issue?: boolean | null,
+  list_media?: boolean | null,
+  count_media?: boolean | null,
+  add_media?: boolean | null,
+  remove_media?: boolean | null,
+  list_inspections?: boolean | null,
+  count_inspections?: boolean | null,
+  link_inspection?: boolean | null,
+  unlink_inspection?: boolean | null,
+  generate_pdf_report?: boolean | null,
+  can_delete?: boolean | null,
+  edit_field?: boolean | null,
+  delete_field?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flags full type">
+
+```text
+{
+  read_only?: boolean | null,
+  is_owner?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`investigations.list`
+
+List the investigations.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.investigations.list({ page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | optional. a string to match results against |
+| `filters_investigation_ids_values` | `string[]` | No | list of values that should match |
+| `filters_status_ids_values` | `string[]` | No | list of values that should match |
+| `filters_site_ids_values` | `string[]` | No | list of values that should match |
+| `filters_title_term` | `string` | No | The term to search for |
+| `filters_title_match_behaviour` | `MatchBehaviourPartial \| MatchBehaviourExact` | No | Optional. The matching behaviour of this term - MatchBehaviourPartial: Partially match the term - MatchBehaviourExact: Exactly match the term. The default is MatchBehaviourUnknown. |
+| `filters_description_term` | `string` | No | The term to search for |
+| `filters_description_match_behaviour` | `MatchBehaviourPartial \| MatchBehaviourExact` | No | Optional. The matching behaviour of this term - MatchBehaviourPartial: Partially match the term - MatchBehaviourExact: Exactly match the term. The default is MatchBehaviourUnknown. |
+| `filters_created_at_from` | `string` | No | Optional. The start point for the filter. if not specified, the from component of the range will not apply |
+| `filters_created_at_to` | `string` | No | Optional. The end point for the filter. if not specified, the to component of the range will not apply |
+| `filters_modified_at_from` | `string` | No | Optional. The start point for the filter. if not specified, the from component of the range will not apply |
+| `filters_modified_at_to` | `string` | No | Optional. The end point for the filter. if not specified, the to component of the range will not apply |
+| `filters_created_by_values` | `string[]` | No | list of values that should match |
+| `filters_owned_by_values` | `string[]` | No | list of values that should match |
+| `filters_linked_issue_ids_values` | `string[]` | No | list of values that should match |
+| `filters_linked_action_ids_values` | `string[]` | No | list of values that should match |
+| `filters_linked_inspection_ids_values` | `string[]` | No | list of values that should match |
+| `filters_category_ids_values` | `string[]` | No | list of values that should match |
+| `sort_field` | `InvestigationsSortFieldCreatedAt \| InvestigationsSortFieldModifiedAt \| InvestigationsSortFieldTitle \| InvestigationsSortFieldStatus \| InvestigationsSortFieldUniqueID \| InvestigationsSortFieldCategoryName` | No | optional. The default is InvestigationsSortFieldUnknown. |
+| `sort_order` | `InvestigationsSortOrderAsc \| InvestigationsSortOrderDesc` | No | optional. the order to sort results - InvestigationsSortOrderAsc: ascending sort order - InvestigationsSortOrderDesc: descending sort order. The default is InvestigationsSortOrderUnknown. |
+| `page_size` | `number` | Yes | required. The number of results to return |
+| `page_token` | `string` | No | optional. next page token from a previous response to continue fetching further results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  investigation_id?: number | string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  title?: string | null,
+  description?: string | null,
+  status?: {
+    status_id?: number | string | null,
+    title?: string | null,
+    badge_color?: string | null,
+    title_localised?: {
+      value?: string | null,
+      lang?: string | null,
+      alternatives?: {
+        strings?: Record<string, JsonValue> | null,
+        order?: JsonValue[] | null
+      } | null
+    } | null
+  } | null,
+  identifier?: {
+    prefix?: string | null,
+    sequence?: number | string | null,
+    for_display?: string | null
+  } | null,
+  creator?: {
+    user_id?: number | string | null,
+    display_name?: string | null,
+    profile_image?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    email?: string | null,
+    seat_type?: string | null,
+    status?: string | null,
+    timezone?: string | null
+  } | null,
+  owner?: {
+    user_id?: number | string | null,
+    display_name?: string | null,
+    profile_image?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    email?: string | null,
+    seat_type?: string | null,
+    status?: string | null,
+    timezone?: string | null
+  } | null,
+  link_counts?: {
+    total_actions?: number | string | null,
+    open_actions?: number | string | null,
+    closed_actions?: number | string | null
+  } | null,
+  user_actions?: {
+    set_title?: boolean | null,
+    set_description?: boolean | null,
+    set_status?: boolean | null,
+    list_access?: boolean | null,
+    update_access?: boolean | null,
+    change_owner?: boolean | null,
+    list_actions?: boolean | null,
+    count_actions?: boolean | null,
+    link_action?: boolean | null,
+    unlink_action?: boolean | null,
+    list_issues?: boolean | null,
+    count_issues?: boolean | null,
+    link_issue?: boolean | null,
+    unlink_issue?: boolean | null,
+    list_media?: boolean | null,
+    count_media?: boolean | null,
+    add_media?: boolean | null,
+    remove_media?: boolean | null,
+    list_inspections?: boolean | null,
+    count_inspections?: boolean | null,
+    link_inspection?: boolean | null,
+    unlink_inspection?: boolean | null,
+    generate_pdf_report?: boolean | null,
+    can_delete?: boolean | null,
+    edit_field?: boolean | null,
+    delete_field?: boolean | null
+  } | null,
+  modified_by?: {
+    user_id?: number | string | null,
+    display_name?: string | null,
+    profile_image?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    email?: string | null,
+    seat_type?: string | null,
+    status?: string | null,
+    timezone?: string | null
+  } | null,
+  user_flags?: {
+    read_only?: boolean | null,
+    is_owner?: boolean | null
+  } | null,
+  category?: {
+    category_id?: number | string | null,
+    title?: string | null,
+    description?: string | null
+  } | null,
+  detail_fields?: {
+    field_id?: number | string | null,
+    title?: string | null,
+    data_type?: string | null,
+    single_select?: {
+      selected?: string | null,
+      options?: string[] | null
+    } | null,
+    multi_select?: {
+      selected?: string[] | null,
+      options?: string[] | null
+    } | null,
+    date_time?: {
+      datetime?: string | null
+    } | null,
+    site?: {
+      uuid?: number | string | null,
+      name?: string | null
+    } | null,
+    multi_site?: {
+      uuid?: (number | string)[] | null,
+      names?: Record<string, string> | null
+    } | null
+  }[] | null,
+  category_title_at_creation?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActions
+
+`investigations.listActions`
+
+List the actions of an investigation.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.investigations.listActions({ investigation_id: 'c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `number \| string` | Yes | optional (if sequence_id is set). Investigation UUID to get |
+| `sequence_id` | `number \| string` | No | optional (if investigation_id is set). Investigation sequence ID to fetch |
+| `page_size` | `number` | Yes | required. The number of results to return |
+| `page_token` | `string` | No | optional. next page token from a previous response to continue fetching further results |
+| `list_mode` | `InvestigationLinkListModeAll \| InvestigationLinkListModeDirectOnly` | No | optional. the mode to use for linked actions listing. - InvestigationLinkListModeAll: all links mode. default. - InvestigationLinkListModeDirectOnly: direct links only mode. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  linked_at?: string | null,
+  action?: {
+    task?: {
+      task_id?: number | string | null,
+      creator?: {
+        user_id?: JsonValue | null,
+        firstname?: JsonValue | null,
+        lastname?: JsonValue | null
+      } | null,
+      title?: string | null,
+      description?: string | null,
+      created_at?: string | null,
+      due_at?: string | null,
+      priority_id?: number | string | null,
+      status_id?: number | string | null,
+      collaborators?: {
+        collaborator_id?: JsonValue | null,
+        collaborator_type?: JsonValue | null,
+        assigned_role?: JsonValue | null,
+        user?: JsonValue | null,
+        group?: JsonValue | null,
+        external_user?: JsonValue | null,
+        contributor?: JsonValue | null
+      }[] | null,
+      template_id?: number | string | null,
+      inspection?: {
+        inspection_id?: JsonValue | null,
+        inspection_name?: JsonValue | null
+      } | null,
+      inspection_item?: {
+        inspection_item_id?: JsonValue | null,
+        inspection_item_name?: JsonValue | null,
+        inspection_item_type?: JsonValue | null,
+        inspection_item_response_values?: JsonValue[] | null
+      } | null,
+      site?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        region?: JsonValue | null,
+        area?: JsonValue | null
+      } | null,
+      modified_at?: string | null,
+      references?: {
+        type?: JsonValue | null,
+        id?: JsonValue | null,
+        inspection_context?: {
+          inspection_id?: JsonValue | null,
+          inspection_name?: JsonValue | null,
+          inspection_item_id?: JsonValue | null,
+          inspection_item_name?: JsonValue | null,
+          inspection_item_type?: JsonValue | null,
+          inspection_item_path?: JsonValue | null,
+          inspection_item_attachments?: JsonValue | null,
+          list_answer?: JsonValue | null,
+          text_answer?: JsonValue | null,
+          checkbox_answer?: JsonValue | null,
+          media_answer?: JsonValue | null,
+          signature_answer?: JsonValue | null,
+          drawing_answer?: JsonValue | null,
+          slider_answer?: JsonValue | null,
+          datetime_answer?: JsonValue | null,
+          address_answer?: JsonValue | null,
+          switch_answer?: JsonValue | null,
+          temperature_answer?: JsonValue | null,
+          inspection_deleted?: JsonValue | null,
+          is_complete?: JsonValue | null,
+          is_access_denied?: JsonValue | null,
+          completed_at?: JsonValue | null
+        } | null,
+        sensor_alert_context?: {
+          sensor_alert_id?: JsonValue | null,
+          level?: JsonValue | null,
+          created_at?: JsonValue | null,
+          detected_at?: JsonValue | null,
+          sensor_id?: JsonValue | null,
+          site_name?: JsonValue | null,
+          metric_type?: JsonValue | null,
+          sensor_name?: JsonValue | null,
+          reading_type?: JsonValue | null,
+          reading_name?: JsonValue | null
+        } | null,
+        sensor_context?: JsonValue | null,
+        incident_context?: {
+          title?: JsonValue | null,
+          description?: JsonValue | null,
+          creator?: JsonValue | null,
+          status_id?: JsonValue | null,
+          category_id?: JsonValue | null,
+          due_at?: JsonValue | null,
+          priority_id?: JsonValue | null,
+          unique_id?: JsonValue | null,
+          collaborators?: JsonValue | null
+        } | null,
+        action_context?: {
+          title?: JsonValue | null,
+          description?: JsonValue | null,
+          creator?: JsonValue | null,
+          status?: JsonValue | null,
+          due_at?: JsonValue | null,
+          priority_id?: JsonValue | null,
+          unique_id?: JsonValue | null,
+          collaborators?: JsonValue | null,
+          inspection?: JsonValue | null,
+          type?: JsonValue | null
+        } | null,
+        linked_inspection_context?: {
+          inspection_id?: JsonValue | null,
+          template_id?: JsonValue | null,
+          inspection_name?: JsonValue | null,
+          is_complete?: JsonValue | null,
+          is_access_denied?: JsonValue | null,
+          is_deleted?: JsonValue | null,
+          created_at?: JsonValue | null,
+          completed_at?: JsonValue | null,
+          template_name?: JsonValue | null
+        } | null,
+        asset_maintenance_plan_context?: {
+          maintenance_plan?: JsonValue | null,
+          maintenance_program?: JsonValue | null
+        } | null
+      }[] | null,
+      completed_at?: string | null,
+      template_name?: string | null,
+      status?: {
+        status_id?: JsonValue | null,
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        display_order?: JsonValue | null
+      } | null,
+      asset_id?: number | string | null,
+      asset?: {
+        id?: JsonValue | null,
+        code?: JsonValue | null,
+        type_id?: JsonValue | null
+      } | null,
+      action_label?: {
+        label_id?: JsonValue | null,
+        label_name?: JsonValue | null
+      }[] | null,
+      unique_id?: number | string | null,
+      type?: string | null,
+      occurred_at?: string | null,
+      task_templates?: {
+        template_id?: JsonValue | null,
+        name?: JsonValue | null,
+        is_deleted?: JsonValue | null,
+        is_archived?: JsonValue | null,
+        is_access_denied?: JsonValue | null,
+        owner_id?: JsonValue | null
+      }[] | null
+    } | null,
+    custom_field_and_values?: {
+      field?: {
+        id?: number | string | null,
+        name?: string | null,
+        description?: string | null,
+        field_category?: JsonValue | null,
+        value_type?: JsonValue | null,
+        domain?: JsonValue | null,
+        field_state?: JsonValue | null,
+        select_options?: {
+          id?: JsonValue | null,
+          label?: JsonValue | null,
+          order?: JsonValue | null
+        }[] | null,
+        created_by?: string | null
+      } | null,
+      field_value?: {
+        field_id?: number | string | null,
+        string_value?: string | null,
+        money_value?: {
+          currency_code?: JsonValue | null,
+          units?: JsonValue | null,
+          nanos?: JsonValue | null
+        } | null,
+        timestamp_value?: string | null,
+        integer_value?: string | null,
+        address_location_value?: {
+          name?: JsonValue | null,
+          thoroughfare?: JsonValue | null,
+          sub_thoroughfare?: JsonValue | null,
+          locality?: JsonValue | null,
+          sub_locality?: JsonValue | null,
+          administrative_area?: JsonValue | null,
+          sub_administrative_area?: JsonValue | null,
+          postal_code?: JsonValue | null,
+          country?: JsonValue | null,
+          iso_country_code?: JsonValue | null,
+          geo_position?: JsonValue | null
+        } | null,
+        contact_details_value?: {
+          name?: JsonValue | null,
+          phone?: JsonValue | null,
+          email?: JsonValue | null
+        } | null,
+        multi_select_value?: {
+          option_ids?: JsonValue | null,
+          has_value?: JsonValue | null
+        } | null
+      } | null
+    }[] | null,
+    type?: {
+      type?: string | null,
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  is_access_denied?: boolean | null,
+  is_deleted?: boolean | null,
+  originates_from?: {
+    linked_at?: string | null,
+    action?: {
+      linked_at?: string | null,
+      action?: {
+        task?: JsonValue | null,
+        custom_field_and_values?: JsonValue[] | null,
+        type?: JsonValue | null
+      } | null,
+      is_access_denied?: boolean | null,
+      is_deleted?: boolean | null,
+      originates_from?: {
+        linked_at?: JsonValue | null,
+        action?: JsonValue | null,
+        issue?: JsonValue | null,
+        inspection?: JsonValue | null,
+        media?: JsonValue | null
+      } | null
+    } | null,
+    issue?: {
+      linked_at?: string | null,
+      issue?: {
+        task?: JsonValue | null,
+        category_id?: JsonValue | null,
+        category?: JsonValue | null,
+        media?: JsonValue[] | null,
+        location?: JsonValue | null,
+        inspections?: JsonValue[] | null,
+        items?: JsonValue[] | null,
+        question_answers?: JsonValue[] | null,
+        ai_generated?: JsonValue | null,
+        ai_marking?: JsonValue | null
+      } | null,
+      is_access_denied?: boolean | null,
+      is_deleted?: boolean | null,
+      originates_from?: {
+        linked_at?: JsonValue | null,
+        action?: JsonValue | null,
+        issue?: JsonValue | null,
+        inspection?: JsonValue | null,
+        media?: JsonValue | null
+      } | null
+    } | null,
+    inspection?: {
+      linked_at?: string | null,
+      inspection?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        completed?: JsonValue | null,
+        archived?: JsonValue | null,
+        score_percentage?: JsonValue | null,
+        score?: JsonValue | null,
+        total_score?: JsonValue | null,
+        duration?: JsonValue | null,
+        document_number?: JsonValue | null,
+        date_started?: JsonValue | null,
+        date_modified?: JsonValue | null,
+        date_completed?: JsonValue | null,
+        date_conducted?: JsonValue | null,
+        revision_key?: JsonValue | null,
+        metadata_image?: JsonValue | null,
+        template?: JsonValue | null,
+        location?: JsonValue | null,
+        author?: JsonValue | null,
+        owner?: JsonValue | null,
+        access_level?: JsonValue | null,
+        inspection_approval_state?: JsonValue | null,
+        date_approved?: JsonValue | null,
+        last_approver?: JsonValue | null
+      } | null,
+      is_access_denied?: boolean | null,
+      is_deleted?: boolean | null,
+      originates_from?: {
+        linked_at?: JsonValue | null,
+        action?: JsonValue | null,
+        issue?: JsonValue | null,
+        inspection?: JsonValue | null,
+        media?: JsonValue | null
+      } | null
+    } | null,
+    media?: {
+      uploaded_by?: {
+        user_id?: JsonValue | null,
+        display_name?: JsonValue | null,
+        profile_image?: JsonValue | null,
+        email?: JsonValue | null,
+        seat_type?: JsonValue | null,
+        status?: JsonValue | null,
+        timezone?: JsonValue | null
+      } | null,
+      uploaded_at?: string | null,
+      originates_from?: {
+        linked_at?: JsonValue | null,
+        action?: JsonValue | null,
+        issue?: JsonValue | null,
+        inspection?: JsonValue | null,
+        media?: JsonValue | null
+      } | null,
+      file?: {
+        id?: JsonValue | null,
+        token?: JsonValue | null,
+        filename?: JsonValue | null,
+        media_type?: JsonValue | null
+      } | null,
+      is_access_denied?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`investigations.listCategories`
+
+List the categories of investigations.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.investigations.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  category_id?: number | string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  title?: string | null,
+  description?: string | null,
+  total_investigation_count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIssues
+
+`investigations.listIssues`
+
+List the issues of an investigation.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.investigations.listIssues({ investigation_id: 'c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `number \| string` | Yes | optional (if sequence_id is set). Investigation UUID to get |
+| `sequence_id` | `number \| string` | No | optional (if investigation_id is set). Investigation sequence ID to fetch |
+| `page_size` | `number` | Yes | required. The number of results to return |
+| `page_token` | `string` | No | optional. next page token from a previous response to continue fetching further results |
+| `list_mode` | `InvestigationLinkListModeAll \| InvestigationLinkListModeDirectOnly` | No | optional. the mode to use for linked actions listing. - InvestigationLinkListModeAll: all links mode. default. - InvestigationLinkListModeDirectOnly: direct links only mode. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issues` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  linked_at?: string | null,
+  issue?: {
+    task?: {
+      task_id?: number | string | null,
+      creator?: {
+        user_id?: JsonValue | null,
+        firstname?: JsonValue | null,
+        lastname?: JsonValue | null
+      } | null,
+      title?: string | null,
+      description?: string | null,
+      created_at?: string | null,
+      due_at?: string | null,
+      priority_id?: number | string | null,
+      status_id?: number | string | null,
+      collaborators?: {
+        collaborator_id?: JsonValue | null,
+        collaborator_type?: JsonValue | null,
+        assigned_role?: JsonValue | null,
+        user?: JsonValue | null,
+        group?: JsonValue | null,
+        external_user?: JsonValue | null,
+        contributor?: JsonValue | null
+      }[] | null,
+      template_id?: number | string | null,
+      inspection?: {
+        inspection_id?: JsonValue | null,
+        inspection_name?: JsonValue | null
+      } | null,
+      inspection_item?: {
+        inspection_item_id?: JsonValue | null,
+        inspection_item_name?: JsonValue | null,
+        inspection_item_type?: JsonValue | null,
+        inspection_item_response_values?: JsonValue[] | null
+      } | null,
+      site?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        region?: JsonValue | null,
+        area?: JsonValue | null
+      } | null,
+      modified_at?: string | null,
+      references?: {
+        type?: JsonValue | null,
+        id?: JsonValue | null,
+        inspection_context?: {
+          inspection_id?: JsonValue | null,
+          inspection_name?: JsonValue | null,
+          inspection_item_id?: JsonValue | null,
+          inspection_item_name?: JsonValue | null,
+          inspection_item_type?: JsonValue | null,
+          inspection_item_path?: JsonValue | null,
+          inspection_item_attachments?: JsonValue | null,
+          list_answer?: JsonValue | null,
+          text_answer?: JsonValue | null,
+          checkbox_answer?: JsonValue | null,
+          media_answer?: JsonValue | null,
+          signature_answer?: JsonValue | null,
+          drawing_answer?: JsonValue | null,
+          slider_answer?: JsonValue | null,
+          datetime_answer?: JsonValue | null,
+          address_answer?: JsonValue | null,
+          switch_answer?: JsonValue | null,
+          temperature_answer?: JsonValue | null,
+          inspection_deleted?: JsonValue | null,
+          is_complete?: JsonValue | null,
+          is_access_denied?: JsonValue | null,
+          completed_at?: JsonValue | null
+        } | null,
+        sensor_alert_context?: {
+          sensor_alert_id?: JsonValue | null,
+          level?: JsonValue | null,
+          created_at?: JsonValue | null,
+          detected_at?: JsonValue | null,
+          sensor_id?: JsonValue | null,
+          site_name?: JsonValue | null,
+          metric_type?: JsonValue | null,
+          sensor_name?: JsonValue | null,
+          reading_type?: JsonValue | null,
+          reading_name?: JsonValue | null
+        } | null,
+        sensor_context?: JsonValue | null,
+        incident_context?: {
+          title?: JsonValue | null,
+          description?: JsonValue | null,
+          creator?: JsonValue | null,
+          status_id?: JsonValue | null,
+          category_id?: JsonValue | null,
+          due_at?: JsonValue | null,
+          priority_id?: JsonValue | null,
+          unique_id?: JsonValue | null,
+          collaborators?: JsonValue | null
+        } | null,
+        action_context?: {
+          title?: JsonValue | null,
+          description?: JsonValue | null,
+          creator?: JsonValue | null,
+          status?: JsonValue | null,
+          due_at?: JsonValue | null,
+          priority_id?: JsonValue | null,
+          unique_id?: JsonValue | null,
+          collaborators?: JsonValue | null,
+          inspection?: JsonValue | null,
+          type?: JsonValue | null
+        } | null,
+        linked_inspection_context?: {
+          inspection_id?: JsonValue | null,
+          template_id?: JsonValue | null,
+          inspection_name?: JsonValue | null,
+          is_complete?: JsonValue | null,
+          is_access_denied?: JsonValue | null,
+          is_deleted?: JsonValue | null,
+          created_at?: JsonValue | null,
+          completed_at?: JsonValue | null,
+          template_name?: JsonValue | null
+        } | null,
+        asset_maintenance_plan_context?: {
+          maintenance_plan?: JsonValue | null,
+          maintenance_program?: JsonValue | null
+        } | null
+      }[] | null,
+      completed_at?: string | null,
+      template_name?: string | null,
+      status?: {
+        status_id?: JsonValue | null,
+        key?: JsonValue | null,
+        label?: JsonValue | null,
+        display_order?: JsonValue | null
+      } | null,
+      asset_id?: number | string | null,
+      asset?: {
+        id?: JsonValue | null,
+        code?: JsonValue | null,
+        type_id?: JsonValue | null
+      } | null,
+      action_label?: {
+        label_id?: JsonValue | null,
+        label_name?: JsonValue | null
+      }[] | null,
+      unique_id?: number | string | null,
+      type?: string | null,
+      occurred_at?: string | null,
+      task_templates?: {
+        template_id?: JsonValue | null,
+        name?: JsonValue | null,
+        is_deleted?: JsonValue | null,
+        is_archived?: JsonValue | null,
+        is_access_denied?: JsonValue | null,
+        owner_id?: JsonValue | null
+      }[] | null
+    } | null,
+    category_id?: number | string | null,
+    category?: {
+      id?: number | string | null,
+      key?: string | null,
+      label?: string | null,
+      description?: string | null,
+      display_order?: number | string | null,
+      is_visible?: boolean | null,
+      use_category_access_whitelist?: boolean | null,
+      items?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        is_mandatory?: JsonValue | null,
+        type?: JsonValue | null,
+        question_data?: {
+          id?: JsonValue | null,
+          text?: JsonValue | null,
+          type?: JsonValue | null,
+          is_mandatory?: JsonValue | null,
+          multiple_choice_options?: JsonValue | null
+        } | null,
+        is_disabled?: JsonValue | null
+      }[] | null,
+      notification_detail?: string | null,
+      linked_template_ids?: (number | string)[] | null,
+      visibility_summary?: {
+        users?: JsonValue | null,
+        groups?: JsonValue | null,
+        sites?: JsonValue | null
+      } | null,
+      user_access_as_reporter?: string | null,
+      allow_anonymous_creator?: boolean | null
+    } | null,
+    media?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    }[] | null,
+    location?: {
+      name?: string | null,
+      thoroughfare?: string | null,
+      sub_thoroughfare?: string | null,
+      locality?: string | null,
+      sub_locality?: string | null,
+      administrative_area?: string | null,
+      sub_administrative_area?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      iso_country_code?: string | null,
+      geo_position?: {
+        longitude?: JsonValue | null,
+        latitude?: JsonValue | null,
+        accuracy?: JsonValue | null
+      } | null
+    } | null,
+    inspections?: {
+      id?: number | string | null,
+      created_at?: string | null,
+      status?: string | null,
+      title?: string | null,
+      template_title?: string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null,
+      name?: string | null,
+      is_mandatory?: boolean | null,
+      type?: string | null,
+      question_data?: {
+        id?: number | string | null,
+        text?: string | null,
+        type?: JsonValue | null,
+        is_mandatory?: boolean | null,
+        multiple_choice_options?: {
+          options?: JsonValue[] | null
+        } | null
+      } | null,
+      is_disabled?: boolean | null
+    }[] | null,
+    question_answers?: {
+      question_id?: number | string | null,
+      answer_set?: {
+        answer_text?: JsonValue | null,
+        answer_multiple_choice_option?: JsonValue | null,
+        answer_id?: JsonValue | null,
+        answered_at?: JsonValue | null
+      }[] | null
+    }[] | null,
+    ai_generated?: boolean | null,
+    ai_marking?: {
+      ai_edited?: boolean | null,
+      human_edited?: boolean | null
+    } | null
+  } | null,
+  is_access_denied?: boolean | null,
+  is_deleted?: boolean | null,
+  originates_from?: {
+    linked_at?: string | null,
+    action?: {
+      linked_at?: string | null,
+      action?: {
+        task?: JsonValue | null,
+        custom_field_and_values?: JsonValue[] | null,
+        type?: JsonValue | null
+      } | null,
+      is_access_denied?: boolean | null,
+      is_deleted?: boolean | null,
+      originates_from?: {
+        linked_at?: JsonValue | null,
+        action?: JsonValue | null,
+        issue?: JsonValue | null,
+        inspection?: JsonValue | null,
+        media?: JsonValue | null
+      } | null
+    } | null,
+    issue?: {
+      linked_at?: string | null,
+      issue?: {
+        task?: JsonValue | null,
+        category_id?: JsonValue | null,
+        category?: JsonValue | null,
+        media?: JsonValue[] | null,
+        location?: JsonValue | null,
+        inspections?: JsonValue[] | null,
+        items?: JsonValue[] | null,
+        question_answers?: JsonValue[] | null,
+        ai_generated?: JsonValue | null,
+        ai_marking?: JsonValue | null
+      } | null,
+      is_access_denied?: boolean | null,
+      is_deleted?: boolean | null,
+      originates_from?: {
+        linked_at?: JsonValue | null,
+        action?: JsonValue | null,
+        issue?: JsonValue | null,
+        inspection?: JsonValue | null,
+        media?: JsonValue | null
+      } | null
+    } | null,
+    inspection?: {
+      linked_at?: string | null,
+      inspection?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        completed?: JsonValue | null,
+        archived?: JsonValue | null,
+        score_percentage?: JsonValue | null,
+        score?: JsonValue | null,
+        total_score?: JsonValue | null,
+        duration?: JsonValue | null,
+        document_number?: JsonValue | null,
+        date_started?: JsonValue | null,
+        date_modified?: JsonValue | null,
+        date_completed?: JsonValue | null,
+        date_conducted?: JsonValue | null,
+        revision_key?: JsonValue | null,
+        metadata_image?: JsonValue | null,
+        template?: JsonValue | null,
+        location?: JsonValue | null,
+        author?: JsonValue | null,
+        owner?: JsonValue | null,
+        access_level?: JsonValue | null,
+        inspection_approval_state?: JsonValue | null,
+        date_approved?: JsonValue | null,
+        last_approver?: JsonValue | null
+      } | null,
+      is_access_denied?: boolean | null,
+      is_deleted?: boolean | null,
+      originates_from?: {
+        linked_at?: JsonValue | null,
+        action?: JsonValue | null,
+        issue?: JsonValue | null,
+        inspection?: JsonValue | null,
+        media?: JsonValue | null
+      } | null
+    } | null,
+    media?: {
+      uploaded_by?: {
+        user_id?: JsonValue | null,
+        display_name?: JsonValue | null,
+        profile_image?: JsonValue | null,
+        email?: JsonValue | null,
+        seat_type?: JsonValue | null,
+        status?: JsonValue | null,
+        timezone?: JsonValue | null
+      } | null,
+      uploaded_at?: string | null,
+      originates_from?: {
+        linked_at?: JsonValue | null,
+        action?: JsonValue | null,
+        issue?: JsonValue | null,
+        inspection?: JsonValue | null,
+        media?: JsonValue | null
+      } | null,
+      file?: {
+        id?: JsonValue | null,
+        token?: JsonValue | null,
+        filename?: JsonValue | null,
+        media_type?: JsonValue | null
+      } | null,
+      is_access_denied?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

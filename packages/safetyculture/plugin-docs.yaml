@@ -1,0 +1,673 @@
+displayName: Mitti (SafetyCulture)
+domain: mitti.com
+description: Run inspections, actions, issues, assets and training in Mitti, formerly SafetyCulture.
+category: projects
+docsUrl: https://developer.mitti.com/reference/introduction
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API token
+  check:
+    op: templates.search
+overviewNote: 'SafetyCulture is called Mitti now. This plugin works with api.mitti.com, for accounts from before the new name too.
+
+
+  Make a token in Mitti under Settings, then API tokens. A service user token suits a shared connection best. It needs a Premium or Enterprise plan, and it sees only what its
+  user may see. Events need the permission to manage all data for a service user, or Administrator for a person.
+
+
+  Mitti has a few names that are easy to mix up. An action is a task for someone. An issue is something people report, which the API calls an incident. A site is a folder of
+  the directory. Inspections have an ID that starts with `audit_`.
+
+
+  Find inspections with `inspections.search`, then read one with `inspections.getDetails`. `actions.create` tells nobody, `actions.createAndNotify` tells the assignees.
+
+
+  Public links to reports, actions and issues open without an account for anyone who has them. Everything that makes or shows one asks for approval.
+
+
+  One secret signs all webhooks of an organization. The plugin reads it and never makes a new one, because that would break the webhooks of other tools.'
+examples:
+  read:
+    path: templates.search
+    title: Find templates that changed in a period
+    args:
+      limit: 50
+      field:
+      - template_id
+      - name
+      - modified_at
+      modified_after: '2026-12-01T00:00:00Z'
+  write:
+    path: inspections.start
+    title: Start an inspection from a template, with answers if you send them
+    args:
+      body:
+        template_id: template_5ac67d8738af471f9ad861232d8e1234
+        header_items:
+        - item_id: f3245d40-ea77-11e1-aff1-0800200c9a66
+          type: textsingle
+          responses:
+            text: Store 12
+apiExamples:
+  templates.search:
+    args:
+      limit: 50
+      field:
+      - template_id
+      - name
+      - modified_at
+      modified_after: '2026-12-01T00:00:00Z'
+  inspections.search:
+    args:
+      field:
+      - audit_id
+      - modified_at
+      order: asc
+      modified_after: '2026-12-01T00:00:00Z'
+      completed: both
+      limit: 100
+  inspections.getDetails:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  inspections.getAnswers:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  inspections.getLegacy:
+    args:
+      audit_id: audit_047ef3d184014ce7a04bc65701b51234
+  inspections.start:
+    args:
+      body:
+        template_id: template_5ac67d8738af471f9ad861232d8e1234
+        header_items:
+        - item_id: f3245d40-ea77-11e1-aff1-0800200c9a66
+          type: textsingle
+          responses:
+            text: Store 12
+  inspections.setAnswers:
+    args:
+      audit_id: audit_047ef3d184014ce7a04bc65701b51234
+      body:
+        archived: false
+        items:
+        - item_id: f3245d43-ea77-11e1-aff1-0800200c9a66
+          type: question
+          responses:
+            selected:
+            - id: 8bcfbf00-e11b-11e1-9b23-0800200c9a66
+  inspections.clone:
+    args:
+      inspection_id: 047ef3d1-8401-4ce7-a04b-c65701b51234
+      body: {}
+  inspections.complete:
+    args:
+      inspection_id: 047ef3d1-8401-4ce7-a04b-c65701b51234
+      body: {}
+  inspections.setSite:
+    args:
+      inspection_id: 047ef3d1-8401-4ce7-a04b-c65701b51234
+      body:
+        site_id: 51546f60-dd71-4223-9312-4efede68a497
+  inspections.setOwner:
+    args:
+      inspection_id: 047ef3d1-8401-4ce7-a04b-c65701b51234
+      body:
+        owner_id: b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+  inspections.archive:
+    args:
+      inspection_id: 047ef3d1-8401-4ce7-a04b-c65701b51234
+      body: {}
+  inspections.restore:
+    args:
+      inspection_id: 047ef3d1-8401-4ce7-a04b-c65701b51234
+  inspections.delete:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  inspections.getAccess:
+    args:
+      inspection_id: 047ef3d1-8401-4ce7-a04b-c65701b51234
+  inspections.setAccess:
+    args:
+      inspection_id: 047ef3d1-8401-4ce7-a04b-c65701b51234
+      body:
+        owner_id: user_b0bc1fcbef1a4ecf9f9b3d2dbddb1234
+        permissions:
+        - actor:
+            user:
+              user_id: user_supervisor
+          access_level: ACCESS_LEVEL_VIEW
+  inspections.share:
+    args:
+      audit_id: audit_047ef3d184014ce7a04bc65701b51234
+      body:
+        shares:
+        - id: user_b0bc1fcbef1a4ecf9f9b3d2dbddb1234
+          permission: view
+  inspections.removeAccess:
+    args:
+      inspection_id: 047ef3d1-8401-4ce7-a04b-c65701b51234
+      removed_user_id: b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+  inspections.getAppLink:
+    args:
+      audit_id: audit_047ef3d184014ce7a04bc65701b51234
+      body: {}
+  inspections.revealReportLink:
+    args:
+      audit_id: audit_047ef3d184014ce7a04bc65701b51234
+  inspections.deleteReportLink:
+    args:
+      audit_id: audit_047ef3d184014ce7a04bc65701b51234
+  inspections.export:
+    args:
+      body:
+        export_data:
+        - inspection_id: audit_047ef3d184014ce7a04bc65701b51234
+        type: DOCUMENT_TYPE_PDF
+        timezone: Europe/London
+  media.getDownload:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      token: Token
+  templates.get:
+    args:
+      template_id: template_5ac67d8738af471f9ad861232d8e1234
+  templates.archive:
+    args:
+      template_id: template_5ac67d8738af471f9ad861232d8e1234
+      body: {}
+  templates.restore:
+    args:
+      template_id: template_5ac67d8738af471f9ad861232d8e1234
+  templates.delete:
+    args:
+      template_id: template_5ac67d8738af471f9ad861232d8e1234
+  actions.list:
+    args:
+      body:
+        page_size: 50
+        sort_field: DATE_DUE
+        sort_direction: ASC
+        task_filters:
+        - status_id:
+            operator: FILTER_OPERATOR_IN
+            value:
+            - 17e793a1-26a3-4ecd-99ca-f38ecc6eaa2e
+  actions.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  actions.create:
+    args:
+      body:
+        title: Replace the fire extinguisher
+        description: Aisle 4
+        due_at: '2027-01-15T17:00:00Z'
+        site_id: 51546f60-dd71-4223-9312-4efede68a497
+        collaborators:
+        - collaborator_id: b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+          collaborator_type: USER
+          assigned_role: ASSIGNEE
+        suppress_create_notifications: true
+  actions.createAndNotify:
+    args:
+      body:
+        title: Replace the fire extinguisher
+        description: Aisle 4
+        due_at: '2027-01-15T17:00:00Z'
+        site_id: 51546f60-dd71-4223-9312-4efede68a497
+        collaborators:
+        - collaborator_id: b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+          collaborator_type: USER
+          assigned_role: ASSIGNEE
+        suppress_create_notifications: false
+  actions.setTitle:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        title: Replace two extinguishers
+  actions.setDescription:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        description: Aisles 4 and 5
+  actions.setStatus:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        status_id: 7223d809-553e-4714-a038-62dc98f3fbf3
+  actions.setPriority:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        priority_id: 58941717-817f-4c7c-a6f6-5cd05e2bbfde
+  actions.setDueDate:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        due_at: '2027-01-20T17:00:00Z'
+  actions.setAssignees:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        assignees:
+        - collaborator_id: b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+          collaborator_type: USER
+          assigned_role: ASSIGNEE
+  actions.setSite:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        site_id:
+          value: 51546f60-dd71-4223-9312-4efede68a497
+  actions.setAsset:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        asset_id:
+          value: 3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44
+  actions.setLabels:
+    args:
+      action_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        label_ids:
+        - 0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10
+  actions.createLink:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body: {}
+  actions.deleteLink:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  actions.deleteMany:
+    args:
+      body:
+        ids:
+        - 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  issues.list:
+    args:
+      body:
+        page_size: 50
+        sort_field: CREATED_AT
+        sort_direction: DESC
+  issues.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  issues.getAnswers:
+    args:
+      incident_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  issues.create:
+    args:
+      body:
+        title: Water on the floor
+        category_id: e5a8b061-2c4d-4e6f-8a1b-3c5d7e9f1a2b
+        site_id: 51546f60-dd71-4223-9312-4efede68a497
+        occurred_at: '2027-01-04T09:30:00Z'
+  issues.setTitle:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        title: Water in aisle 4
+  issues.setDescription:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        description: A pipe leaks
+  issues.setStatus:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        status_id: 450484b1-56cd-4784-9b49-a3cf97d0c0ad
+  issues.setPriority:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        priority_id: 58941717-817f-4c7c-a6f6-5cd05e2bbfde
+  issues.setDueDate:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        due_at: '2027-01-20T17:00:00Z'
+  issues.setCategory:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        category_id: e5a8b061-2c4d-4e6f-8a1b-3c5d7e9f1a2b
+  issues.setSite:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        site_id:
+          value: 51546f60-dd71-4223-9312-4efede68a497
+  issues.addAssignee:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        collaborators:
+        - collaborator_id: b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+          collaborator_type: USER
+          assigned_role: ASSIGNEE
+  issues.removeAssignee:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        collaborators:
+        - collaborator_id: b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+          collaborator_type: USER
+          assigned_role: ASSIGNEE
+  issues.createReportLink:
+    args:
+      task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body: {}
+  issues.deleteMany:
+    args:
+      body:
+        ids:
+        - 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  timeline.list:
+    args:
+      body:
+        task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  timeline.addComment:
+    args:
+      body:
+        task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+        comment: The new one arrives on Monday
+  assets.list:
+    args:
+      body:
+        page_size: 50
+        search: forklift
+  assets.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  assets.getByCode:
+    args:
+      code: FORKLIFT-07
+  assets.create:
+    args:
+      body:
+        code: FORKLIFT-07
+        type_id: 0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10
+        site: 51546f60-dd71-4223-9312-4efede68a497
+  assets.setFields:
+    args:
+      asset_id: 3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44
+      body:
+        fields:
+        - field_id: a1b2c3d4-0000-4000-8000-000000000001
+          string_value: Toyota
+  assets.move:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        new_parent_id: 7c0a9f3e-1f5d-4f0b-8a55-0c5f3c1a7e21
+  assets.detach:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body: {}
+  assets.archive:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body: {}
+  assets.restore:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  assets.delete:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  assets.listTypes:
+    args:
+      body: {}
+  assets.listFields:
+    args:
+      body: {}
+  maintenance.list:
+    args:
+      body:
+        page_size: 50
+        filter:
+          service_statuses:
+          - ASSET_SERVICE_STATUS_OVERDUE
+  maintenance.listPrograms:
+    args:
+      body:
+        page_size: 50
+  maintenance.listHistory:
+    args:
+      asset_id: 3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44
+      body:
+        page_size: 50
+  schedules.get:
+    args:
+      schedule_id: d2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33
+  schedules.listOccurrences:
+    args:
+      limit: 50
+      start_date: '2027-01-01T00:00:00Z'
+      end_date: '2027-01-31T00:00:00Z'
+  schedules.create:
+    args:
+      body:
+        title: Weekly fire check
+        work_type:
+          inspection:
+            template_id: template_5ac67d8738af471f9ad861232d8e1234
+        recurrence:
+          dtstart_rrule: 'DTSTART;TZID=America/New_York:20270104T090000
+
+            RRULE:FREQ=WEEKLY;BYDAY=MO'
+          duration: PT8H
+        completion_rule: COMPLETION_RULE_ANY
+        assignment:
+          users:
+            user_ids:
+            - b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+  schedules.setAssignees:
+    args:
+      schedule_id: d2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33
+      body:
+        users:
+          user_ids:
+          - b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+  schedules.setRecurrence:
+    args:
+      schedule_id: d2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33
+      body:
+        recurrence:
+          dtstart_rrule: 'DTSTART;TZID=America/New_York:20270104T090000
+
+            RRULE:FREQ=WEEKLY;BYDAY=MO'
+          duration: PT8H
+        effective_from: UPDATE_EFFECTIVE_FROM_NEXT_OCCURRENCE
+  schedules.pause:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body: {}
+  schedules.resume:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body: {}
+  schedules.end:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body: {}
+  schedules.delete:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  users.list:
+    args:
+      body: {}
+  users.getAttributes:
+    args:
+      user_id: user_b0bc1fcbef1a4ecf9f9b3d2dbddb1234
+  users.save:
+    args:
+      body:
+        users:
+        - user:
+            username: sam@example.org
+            first_name: Sam
+            last_name: Rivera
+        validate_only: true
+        email_settings:
+          send_email: false
+  permissionSets.list:
+    args:
+      body:
+        limit: 50
+  permissionSets.assign:
+    args:
+      body:
+        id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+        user_ids:
+        - b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+  groups.create:
+    args:
+      body:
+        name: Night shift
+  groups.listUsers:
+    args:
+      group_id: role_1f3a5c7e9b2d4f6a8c0e1b3d5f7a9c1e
+      limit: 50
+  groups.addUser:
+    args:
+      group_id: role_1f3a5c7e9b2d4f6a8c0e1b3d5f7a9c1e
+      body:
+        user_id: user_b0bc1fcbef1a4ecf9f9b3d2dbddb1234
+  groups.removeUser:
+    args:
+      group_id: role_1f3a5c7e9b2d4f6a8c0e1b3d5f7a9c1e
+      user_id: user_b0bc1fcbef1a4ecf9f9b3d2dbddb1234
+  sites.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  sites.listUsers:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  sites.create:
+    args:
+      body:
+        name: Leeds store
+        meta_label: location
+  sites.rename:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        name:
+          val: Leeds city store
+  sites.move:
+    args:
+      body:
+        ids:
+        - 51546f60-dd71-4223-9312-4efede68a497
+        parent_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  sites.search:
+    args:
+      body:
+        query: Sturt St
+        limit: 100
+  sites.addUsers:
+    args:
+      body:
+        assignments:
+          51546f60-dd71-4223-9312-4efede68a497:
+            user_ids:
+            - b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+  sites.removeUsers:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      user_ids:
+      - b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+  sites.delete:
+    args:
+      folder_ids:
+      - 51546f60-dd71-4223-9312-4efede68a497
+  investigations.list:
+    args:
+      page_size: 50
+  investigations.get:
+    args:
+      investigation_id: c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77
+  investigations.listActions:
+    args:
+      investigation_id: c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77
+      page_size: 50
+  investigations.listIssues:
+    args:
+      investigation_id: c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77
+      page_size: 50
+  investigations.create:
+    args:
+      body:
+        title: Slip in aisle 4
+        category_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+        originated_from:
+        - issue_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  investigations.delete:
+    args:
+      investigation_id: c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77
+  companies.list:
+    args:
+      body:
+        page_size: 50
+        filter:
+          search: electric
+  companies.get:
+    args:
+      company_id: 9e88cdac-4e57-46ca-afa8-580a50931cd8
+  documents.search:
+    args:
+      body:
+        search_term: fire plan
+        page_size: 25
+  headsUps.list:
+    args:
+      body:
+        page_size: 50
+  headsUps.listUsers:
+    args:
+      body:
+        heads_up_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+        page_size: 50
+  training.listCourses:
+    args:
+      page: 1
+  training.listProgress:
+    args:
+      limit: 50
+  training.setAssignments:
+    args:
+      courseId: 6850de8c8a2a0a3f31e53dac
+      body:
+        assignments:
+        - id: b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234
+          type: ASSIGNMENT_TYPE_USER
+          isAssigned: true
+        keepDescendantAssignments: true
+  responseSets.list:
+    args:
+      limit: 50
+  responseSets.get:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  responseSets.addResponse:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      body:
+        label: Leeds
+        short_label: Leeds
+  responseSets.deleteResponse:
+    args:
+      id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+      response_id: e5a8b061-2c4d-4e6f-8a1b-3c5d7e9f1a2b
+  webhookEndpoints.create:
+    args:
+      body:
+        url: https://example.org/mitti
+        trigger_events:
+        - TRIGGER_EVENT_ACTION_CREATED
+  webhookEndpoints.delete:
+    args:
+      webhook_id: 5378baaa-a470-48cc-8f11-ae2893551234

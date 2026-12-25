@@ -1,0 +1,2478 @@
+---
+title: "Mitti (SafetyCulture) API: Inspections"
+sidebarTitle: "Inspections"
+description: "Mitti (SafetyCulture) API reference for Inspections: 21 `safetyculture.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`inspections.archive`
+
+Move an inspection to the archive. inspections.restore brings it back.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.inspections.archive({
+	inspection_id: '047ef3d1-8401-4ce7-a04b-c65701b51234',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string` | Yes | The unique identifier for the inspection |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## clone
+
+`inspections.clone`
+
+Copy an inspection.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.inspections.clone({
+	inspection_id: '047ef3d1-8401-4ce7-a04b-c65701b51234',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string` | Yes | Required. Inspection ID to copy from |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## complete
+
+`inspections.complete`
+
+Mark an inspection as complete. Notifications and automations that wait for it start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.inspections.complete({
+	inspection_id: '047ef3d1-8401-4ce7-a04b-c65701b51234',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string` | Yes | The unique identifier for the inspection to complete. |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_identity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inspection_identity full type">
+
+```text
+{
+  inspection_id?: number | string | null,
+  organisation_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`inspections.delete`
+
+Delete an inspection. inspections.archive only hides it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.inspections.delete({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The unique identifier for the inspection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## deleteReportLink
+
+`inspections.deleteReportLink`
+
+Delete the public report link of an inspection. It stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.inspections.deleteReportLink({ audit_id: 'audit_047ef3d184014ce7a04bc65701b51234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number \| string` | Yes | The id of the inspection to delete a web report link for. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## export
+
+`inspections.export`
+
+Make a PDF or Word report of an inspection. The reply has its status and, when it is ready, an address to download it. Call it again until it is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.inspections.export({
+	body: {
+		export_data: [{ inspection_id: 'audit_047ef3d184014ce7a04bc65701b51234' }],
+		type: 'DOCUMENT_TYPE_PDF',
+		timezone: 'Europe/London',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  export_data: {
+    inspection_id: string,
+    lang?: string,
+    preference_id?: string
+  }[],
+  type: DOCUMENT_TYPE_PDF | DOCUMENT_TYPE_WORD,
+  timezone?: string,
+  regenerate?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `info` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  subject?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccess
+
+`inspections.getAccess`
+
+Read who can open an inspection.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.inspections.getAccess({ inspection_id: '047ef3d1-8401-4ce7-a04b-c65701b51234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string` | Yes | The unique identifier for the inspection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_identity` | `object \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `permissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inspection_identity full type">
+
+```text
+{
+  inspection_id?: number | string | null,
+  organisation_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  actor?: {
+    user?: {
+      user_id?: number | string | null
+    } | null,
+    group?: {
+      group_id?: number | string | null
+    } | null,
+    organisation?: {
+      organisation_id?: number | string | null
+    } | null,
+    everyone?: Record<string, JsonValue> | null,
+    selected_site?: Record<string, JsonValue> | null,
+    site_intersection?: {
+      group_id?: number | string | null
+    } | null,
+    cross_org?: boolean | null,
+    organisation_id?: number | string | null
+  } | null,
+  access_level?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnswers
+
+`inspections.getAnswers`
+
+Read the answers of an inspection.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.inspections.getAnswers({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The unique identifier for the inspection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  question_id?: number | string | null,
+  modified_at?: string | null,
+  text_answer?: {
+    answer?: string | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  datetime_answer?: {
+    answer?: string | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  address_answer?: {
+    location_text?: string | null,
+    location?: {
+      name?: string | null,
+      thoroughfare?: string | null,
+      sub_thoroughfare?: string | null,
+      locality?: string | null,
+      sub_locality?: string | null,
+      administrative_area?: string | null,
+      sub_administrative_area?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      iso_country_code?: string | null,
+      geo_position?: {
+        longitude?: number | string | null,
+        latitude?: number | string | null,
+        accuracy?: number | string | null
+      } | null
+    } | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  checkbox_answer?: {
+    answer?: boolean | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  dynamicfield_answer?: {
+    items?: {
+      id?: number | string | null,
+      children?: {
+        answer_id?: number | string | null,
+        question_id?: number | string | null
+      }[] | null
+    }[] | null
+  } | null,
+  list_answer?: {
+    responses?: string[] | null,
+    note?: string | null,
+    media?: {
+      media?: {
+        id?: number | string | null,
+        token?: string | null,
+        filename?: string | null,
+        media_type?: string | null
+      } | null,
+      filename?: string | null,
+      created_at?: string | null
+    }[] | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  question_answer?: {
+    responses?: string[] | null,
+    note?: string | null,
+    media?: {
+      media?: {
+        id?: number | string | null,
+        token?: string | null,
+        filename?: string | null,
+        media_type?: string | null
+      } | null,
+      filename?: string | null,
+      created_at?: string | null
+    }[] | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  media_answer?: {
+    media?: {
+      media?: {
+        id?: number | string | null,
+        token?: string | null,
+        filename?: string | null,
+        media_type?: string | null
+      } | null,
+      filename?: string | null,
+      created_at?: string | null
+    }[] | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: JsonValue | null,
+          token?: JsonValue | null,
+          filename?: JsonValue | null,
+          media_type?: JsonValue | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  drawing_answer?: {
+    media?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  signature_answer?: {
+    media?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    name?: string | null,
+    signed_at?: string | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  temperature_answer?: {
+    answer?: number | string | null,
+    recorded_at?: string | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  slider_answer?: {
+    answer?: number | string | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  site_answer?: {
+    id?: number | string | null,
+    name?: string | null,
+    region?: string | null,
+    area?: string | null
+  } | null,
+  switch_answer?: {
+    answer?: boolean | null
+  } | null,
+  asset_answer?: {
+    asset_id?: number | string | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  calculation_answer?: {
+    answer?: {
+      status?: string | null,
+      error_parameters?: string[] | null,
+      single_value?: {
+        value?: string | null
+      } | null,
+      multiple_value?: {
+        values?: string[] | null
+      } | null
+    } | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null
+  } | null,
+  company_answer?: {
+    company_id?: number | string | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null
+    } | null,
+    company_name?: string | null
+  } | null,
+  table_answer?: {
+    lines?: {
+      line_id?: number | string | null,
+      cells?: {
+        repeated_section_question_id?: number | string | null,
+        repeated_section_answer_id?: number | string | null,
+        text_answer?: {
+          answer?: string | null,
+          attachments?: {
+            note?: JsonValue | null,
+            media?: JsonValue[] | null
+          } | null
+        } | null,
+        calculation_answer?: {
+          answer?: {
+            status?: JsonValue | null,
+            error_parameters?: JsonValue[] | null,
+            single_value?: {
+              value?: JsonValue | null
+            } | null,
+            multiple_value?: {
+              values?: JsonValue | null
+            } | null
+          } | null,
+          attachments?: {
+            note?: JsonValue | null,
+            media?: JsonValue[] | null
+          } | null
+        } | null,
+        temperature_answer?: {
+          answer?: number | string | null,
+          recorded_at?: string | null,
+          attachments?: {
+            note?: JsonValue | null,
+            media?: JsonValue[] | null
+          } | null
+        } | null,
+        checkbox_answer?: {
+          answer?: boolean | null,
+          attachments?: {
+            note?: JsonValue | null,
+            media?: JsonValue[] | null
+          } | null
+        } | null,
+        datetime_answer?: {
+          answer?: string | null,
+          attachments?: {
+            note?: JsonValue | null,
+            media?: JsonValue[] | null
+          } | null
+        } | null,
+        switch_answer?: {
+          answer?: boolean | null
+        } | null,
+        media_answer?: {
+          media?: {
+            media?: JsonValue | null,
+            filename?: JsonValue | null,
+            created_at?: JsonValue | null
+          }[] | null,
+          attachments?: {
+            note?: JsonValue | null,
+            media?: JsonValue | null
+          } | null
+        } | null,
+        list_answer?: {
+          responses?: JsonValue[] | null,
+          note?: string | null,
+          media?: {
+            media?: JsonValue | null,
+            filename?: JsonValue | null,
+            created_at?: JsonValue | null
+          }[] | null,
+          attachments?: {
+            note?: JsonValue | null,
+            media?: JsonValue[] | null
+          } | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  location?: {
+    longitude?: number | string | null,
+    latitude?: number | string | null,
+    accuracy?: number | string | null
+  } | null,
+  inactive_state?: {
+    inactive?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null,
+  details?: {
+    @type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppLink
+
+`inspections.getAppLink`
+
+Get the link that opens an inspection in the Mitti app. It needs a login.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.inspections.getAppLink({
+	audit_id: 'audit_047ef3d184014ce7a04bc65701b51234',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number \| string` | Yes | The id of the inspection to retrieve a deep link for. |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `web_url` | `string \| null` | No | — |
+
+
+
+---
+
+## getDetails
+
+`inspections.getDetails`
+
+Read an inspection with its questions, answers and score.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.inspections.getDetails({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID for the inspection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inspection full type">
+
+```text
+{
+  metadata?: {
+    inspection_id?: number | string | null,
+    inspection_name?: string | null,
+    created_time?: string | null,
+    last_modified_time?: string | null,
+    last_modified_by?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    completed_time?: string | null,
+    is_marked_as_complete?: boolean | null,
+    is_archived?: boolean | null,
+    start_trigger?: string | null,
+    score?: {
+      combined_score_percentage?: number | string | null,
+      combined_total_score?: number | string | null,
+      combined_score?: number | string | null
+    } | null,
+    site?: {
+      site_id?: number | string | null,
+      site_name?: string | null
+    } | null,
+    owner?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  template?: {
+    template_id?: number | string | null,
+    template_name?: string | null,
+    template_revision_id?: number | string | null
+  } | null,
+  items?: {
+    item_id?: number | string | null,
+    type?: string | null,
+    label?: string | null,
+    parent_id?: number | string | null,
+    flagged?: boolean | null,
+    last_modified_time?: string | null,
+    item_score?: {
+      score_percentage?: number | string | null,
+      max_score?: number | string | null,
+      score?: number | string | null
+    } | null,
+    combined_item_score?: {
+      combined_score_percentage?: number | string | null,
+      combined_max_score?: number | string | null,
+      combined_score?: number | string | null
+    } | null,
+    text_item?: {
+      text?: string | null
+    } | null,
+    datetime_item?: {
+      datetime?: string | null
+    } | null,
+    address_item?: {
+      location_text?: string | null,
+      location?: {
+        name?: string | null,
+        thoroughfare?: string | null,
+        sub_thoroughfare?: string | null,
+        locality?: string | null,
+        sub_locality?: string | null,
+        administrative_area?: string | null,
+        sub_administrative_area?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        iso_country_code?: string | null,
+        geo_position?: {
+          longitude?: JsonValue | null,
+          latitude?: JsonValue | null,
+          accuracy?: JsonValue | null
+        } | null
+      } | null
+    } | null,
+    checkbox_item?: {
+      checked?: boolean | null
+    } | null,
+    list_items?: {
+      responses?: {
+        id?: number | string | null,
+        value?: string | null
+      }[] | null,
+      responseset_id?: number | string | null
+    } | null,
+    question_item?: {
+      responses?: {
+        id?: number | string | null,
+        value?: string | null
+      }[] | null,
+      responseset_id?: number | string | null
+    } | null,
+    media_item?: {
+      media?: {
+        id?: number | string | null,
+        url?: string | null,
+        media_type?: string | null,
+        filename?: string | null
+      }[] | null
+    } | null,
+    drawing_item?: {
+      image?: {
+        id?: number | string | null,
+        url?: string | null,
+        media_type?: string | null,
+        filename?: string | null
+      } | null
+    } | null,
+    signature_item?: {
+      image?: {
+        id?: number | string | null,
+        url?: string | null,
+        media_type?: string | null,
+        filename?: string | null
+      } | null,
+      name?: string | null,
+      signed_at_time?: string | null
+    } | null,
+    temperature_item?: {
+      temperature?: number | string | null,
+      scale?: string | null
+    } | null,
+    slider_item?: {
+      answer?: number | string | null
+    } | null,
+    asset_item?: {
+      asset_id?: number | string | null
+    } | null,
+    site_item?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    page_item?: {
+      approval?: {
+        approval_state?: string | null,
+        requested_at_time?: string | null,
+        requested_by?: {
+          id?: JsonValue | null,
+          name?: JsonValue | null
+        } | null,
+        approved_at_time?: string | null,
+        approved_by?: {
+          id?: JsonValue | null,
+          name?: JsonValue | null
+        } | null
+      } | null
+    } | null,
+    section_item?: Record<string, JsonValue> | null,
+    repeated_section?: Record<string, JsonValue> | null,
+    repeated_section_prototype_item?: Record<string, JsonValue> | null,
+    repeated_section_instance_item?: Record<string, JsonValue> | null,
+    logic_item?: Record<string, JsonValue> | null,
+    company_item?: {
+      company_id?: number | string | null
+    } | null,
+    table_page_item?: Record<string, JsonValue> | null,
+    table_item?: {
+      max_lines?: number | string | null
+    } | null,
+    table_line_item?: Record<string, JsonValue> | null,
+    attachments?: {
+      note?: string | null,
+      media?: {
+        id?: number | string | null,
+        url?: string | null,
+        media_type?: JsonValue | null,
+        filename?: string | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLegacy
+
+`inspections.getLegacy`
+
+Read an inspection in the older format, with the item IDs that inspections.setAnswers takes. Mitti marks this route as legacy.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.inspections.getLegacy({ audit_id: 'audit_047ef3d184014ce7a04bc65701b51234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number \| string` | Yes | The ID of the inspection to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number \| string \| null` | No | — |
+| `audit_id` | `number \| string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `audit_data` | `object \| null` | No | — |
+| `template_data` | `object \| null` | No | — |
+| `header_items` | `object[] \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit_data full type">
+
+```text
+{
+  score?: number | string | null,
+  total_score?: number | string | null,
+  percentage?: number | string | null,
+  name?: string | null,
+  duration?: string | null,
+  authorship?: {
+    device_id?: number | string | null,
+    owner?: string | null,
+    owner_id?: number | string | null,
+    author?: string | null,
+    author_id?: number | string | null
+  } | null,
+  date_completed?: string | null,
+  date_modified?: string | null,
+  date_started?: string | null,
+  site?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template_data full type">
+
+```text
+{
+  authorship?: {
+    device_id?: number | string | null,
+    owner?: string | null,
+    owner_id?: number | string | null,
+    author?: string | null,
+    author_id?: number | string | null
+  } | null,
+  metadata?: {
+    name?: string | null,
+    description?: string | null
+  } | null,
+  response_sets?: Record<string, {
+    id?: number | string | null,
+    type?: string | null,
+    responses?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="header_items full type">
+
+```text
+{
+  item_id?: number | string | null,
+  label?: string | null,
+  type?: string | null,
+  children?: string[] | null,
+  parent_id?: number | string | null,
+  responses?: {
+    text?: string | null,
+    value?: string | null,
+    name?: string | null,
+    time?: string | null,
+    location_text?: string | null,
+    location?: {
+      administrative_area?: string | null,
+      country?: string | null,
+      formatted_address?: string[] | null,
+      geometry?: {
+        type?: JsonValue | null,
+        coordinates?: JsonValue[] | null
+      } | null,
+      iso_country_code?: string | null,
+      locality?: string | null,
+      name?: string | null,
+      postal_code?: string | null,
+      sub_administrative_area?: string | null,
+      sub_locality?: string | null,
+      sub_thoroughfare?: string | null,
+      thoroughfare?: string | null
+    } | null,
+    selected?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null,
+    failed?: boolean | null,
+    media?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    }[] | null,
+    image?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    } | null,
+    scoring?: {
+      combined_score?: number | string | null,
+      combined_max_score?: number | string | null,
+      combined_score_percentage?: number | string | null,
+      score?: number | string | null,
+      max_score?: number | string | null,
+      score_percentage?: number | string | null
+    } | null,
+    notes?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  item_id?: number | string | null,
+  label?: string | null,
+  type?: string | null,
+  children?: string[] | null,
+  parent_id?: number | string | null,
+  responses?: {
+    text?: string | null,
+    value?: string | null,
+    name?: string | null,
+    time?: string | null,
+    location_text?: string | null,
+    location?: {
+      administrative_area?: string | null,
+      country?: string | null,
+      formatted_address?: string[] | null,
+      geometry?: {
+        type?: JsonValue | null,
+        coordinates?: JsonValue[] | null
+      } | null,
+      iso_country_code?: string | null,
+      locality?: string | null,
+      name?: string | null,
+      postal_code?: string | null,
+      sub_administrative_area?: string | null,
+      sub_locality?: string | null,
+      sub_thoroughfare?: string | null,
+      thoroughfare?: string | null
+    } | null,
+    selected?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null,
+    failed?: boolean | null,
+    media?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    }[] | null,
+    image?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    } | null,
+    scoring?: {
+      combined_score?: number | string | null,
+      combined_max_score?: number | string | null,
+      combined_score_percentage?: number | string | null,
+      score?: number | string | null,
+      max_score?: number | string | null,
+      score_percentage?: number | string | null
+    } | null,
+    notes?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAccess
+
+`inspections.removeAccess`
+
+Take away the access of a person to an inspection. If they own it, name a new owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.inspections.removeAccess({ inspection_id: '047ef3d1-8401-4ce7-a04b-c65701b51234', removed_user_id: 'b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string` | Yes | The unique identifier for the inspection |
+| `removed_user_id` | `number \| string` | Yes | The unique identifier of the user to remove access from |
+| `new_owner_id` | `number \| string` | No | The unique identifier for a new owner of this inspection. Required when removing the current owner (when the inspection is owned by `removed_user_id`). If the inspection is not owned by `removed_user_id`, this field is optional and ownership will not be changed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## restore
+
+`inspections.restore`
+
+Bring an inspection back from the archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.inspections.restore({ inspection_id: '047ef3d1-8401-4ce7-a04b-c65701b51234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string` | Yes | The unique identifier for the inspection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## revealReportLink
+
+`inspections.revealReportLink`
+
+Get the public web report link of an inspection. If there is none, this makes one. Anyone who has it can read the report, and it works until it is deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.inspections.revealReportLink({ audit_id: 'audit_047ef3d184014ce7a04bc65701b51234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number \| string` | Yes | The id of the inspection to retrieve a web report link for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## search
+
+`inspections.search`
+
+Find inspections that changed in a period. The reply has IDs, starting with audit_. To read on, search again with modified_after set to the last modified_at.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.inspections.search({
+	field: ['audit_id', 'modified_at'],
+	order: 'asc',
+	modified_after: '2026-12-01T00:00:00Z',
+	completed: 'both',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `(audit_id \| modified_at \| template_id)[]` | No | The fields to return. Defaults to just `audit_id`. - audit_id: Include `audit_id` in the response. - modified_at: Include `modified_at` in the response. - template_id: Include `template_id` in the response. |
+| `order` | `asc \| desc` | No | The order to return results in. - asc: Ascending order. - desc: Descending order. The default is asc. |
+| `modified_after` | `string` | No | Filter inspections modified after this date time. |
+| `modified_before` | `string` | No | Filter inspections modified before this date time. |
+| `template` | `string[]` | No | Filter to inspections conducted from these templates. |
+| `archived` | `false \| true \| both` | No | Filter results by archived status. Default is `false`. - false: Only unarchived inspections. - true: Only archived inspections. - both: Both unarchived and archived inspections. |
+| `completed` | `both \| false \| true` | No | Filter results by completed status. Default is `both`. - both: Both complete and incomplete inspections. - false: Only incomplete inspections. - true: Only complete inspections. |
+| `owner` | `all \| me \| other` | No | Filter results by owner. Default is `all`. - all: Owned by anyone. - me: Only owned by the requesting user - other: Only owned by other users. |
+| `limit` | `number` | No | Limit the number of results returned. Default is `100`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `audits` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audits full type">
+
+```text
+{
+  audit_id?: number | string | null,
+  template_id?: number | string | null,
+  modified_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAccess
+
+`inspections.setAccess`
+
+Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first. Mitti calls this route a beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.inspections.setAccess({
+	inspection_id: '047ef3d1-8401-4ce7-a04b-c65701b51234',
+	body: {
+		owner_id: 'user_b0bc1fcbef1a4ecf9f9b3d2dbddb1234',
+		permissions: [{
+			actor: {
+				user: { user_id: 'user_supervisor' },
+			},
+			access_level: 'ACCESS_LEVEL_VIEW',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string` | Yes | The unique identifier for the inspection |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  owner_id: string,
+  permissions: {
+    actor: Record<string, Record<string, JsonValue>>,
+    access_level: ACCESS_LEVEL_NONE | ACCESS_LEVEL_VIEW | ACCESS_LEVEL_VIEW_EDIT | ACCESS_LEVEL_VIEW_EDIT_DELETE
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_identity` | `object \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `permissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inspection_identity full type">
+
+```text
+{
+  inspection_id?: number | string | null,
+  organisation_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  actor?: {
+    user?: {
+      user_id?: number | string | null
+    } | null,
+    group?: {
+      group_id?: number | string | null
+    } | null,
+    organisation?: {
+      organisation_id?: number | string | null
+    } | null,
+    everyone?: Record<string, JsonValue> | null,
+    selected_site?: Record<string, JsonValue> | null,
+    site_intersection?: {
+      group_id?: number | string | null
+    } | null,
+    cross_org?: boolean | null,
+    organisation_id?: number | string | null
+  } | null,
+  access_level?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAnswers
+
+`inspections.setAnswers`
+
+Change answers of an inspection. Answers you leave out stay. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.inspections.setAnswers({
+	audit_id: 'audit_047ef3d184014ce7a04bc65701b51234',
+	body: {
+		archived: false,
+		items: [{
+			item_id: 'f3245d43-ea77-11e1-aff1-0800200c9a66',
+			type: 'question',
+			responses: {
+				selected: [{ id: '8bcfbf00-e11b-11e1-9b23-0800200c9a66' }],
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number \| string` | Yes | The ID of the inspection to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  archived: boolean,
+  header_items?: {
+    item_id: string,
+    label?: string,
+    type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
+    responses: {
+      text?: string,
+      value?: string,
+      datetime?: string,
+      location_text?: string,
+      selected?: {
+        id: string
+      }[],
+      note?: string
+    }
+  }[],
+  items?: {
+    item_id: string,
+    label?: string,
+    type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
+    responses: {
+      text?: string,
+      value?: string,
+      datetime?: string,
+      location_text?: string,
+      selected?: {
+        id: string
+      }[],
+      note?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number \| string \| null` | No | — |
+| `audit_id` | `number \| string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `audit_data` | `object \| null` | No | — |
+| `template_data` | `object \| null` | No | — |
+| `header_items` | `object[] \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit_data full type">
+
+```text
+{
+  score?: number | string | null,
+  total_score?: number | string | null,
+  percentage?: number | string | null,
+  name?: string | null,
+  duration?: string | null,
+  authorship?: {
+    device_id?: number | string | null,
+    owner?: string | null,
+    owner_id?: number | string | null,
+    author?: string | null,
+    author_id?: number | string | null
+  } | null,
+  date_completed?: string | null,
+  date_modified?: string | null,
+  date_started?: string | null,
+  site?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template_data full type">
+
+```text
+{
+  authorship?: {
+    device_id?: number | string | null,
+    owner?: string | null,
+    owner_id?: number | string | null,
+    author?: string | null,
+    author_id?: number | string | null
+  } | null,
+  metadata?: {
+    name?: string | null,
+    description?: string | null
+  } | null,
+  response_sets?: Record<string, {
+    id?: number | string | null,
+    type?: string | null,
+    responses?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="header_items full type">
+
+```text
+{
+  item_id?: number | string | null,
+  label?: string | null,
+  type?: string | null,
+  children?: string[] | null,
+  parent_id?: number | string | null,
+  responses?: {
+    text?: string | null,
+    value?: string | null,
+    name?: string | null,
+    time?: string | null,
+    location_text?: string | null,
+    location?: {
+      administrative_area?: string | null,
+      country?: string | null,
+      formatted_address?: string[] | null,
+      geometry?: {
+        type?: JsonValue | null,
+        coordinates?: JsonValue[] | null
+      } | null,
+      iso_country_code?: string | null,
+      locality?: string | null,
+      name?: string | null,
+      postal_code?: string | null,
+      sub_administrative_area?: string | null,
+      sub_locality?: string | null,
+      sub_thoroughfare?: string | null,
+      thoroughfare?: string | null
+    } | null,
+    selected?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null,
+    failed?: boolean | null,
+    media?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    }[] | null,
+    image?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    } | null,
+    scoring?: {
+      combined_score?: number | string | null,
+      combined_max_score?: number | string | null,
+      combined_score_percentage?: number | string | null,
+      score?: number | string | null,
+      max_score?: number | string | null,
+      score_percentage?: number | string | null
+    } | null,
+    notes?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  item_id?: number | string | null,
+  label?: string | null,
+  type?: string | null,
+  children?: string[] | null,
+  parent_id?: number | string | null,
+  responses?: {
+    text?: string | null,
+    value?: string | null,
+    name?: string | null,
+    time?: string | null,
+    location_text?: string | null,
+    location?: {
+      administrative_area?: string | null,
+      country?: string | null,
+      formatted_address?: string[] | null,
+      geometry?: {
+        type?: JsonValue | null,
+        coordinates?: JsonValue[] | null
+      } | null,
+      iso_country_code?: string | null,
+      locality?: string | null,
+      name?: string | null,
+      postal_code?: string | null,
+      sub_administrative_area?: string | null,
+      sub_locality?: string | null,
+      sub_thoroughfare?: string | null,
+      thoroughfare?: string | null
+    } | null,
+    selected?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null,
+    failed?: boolean | null,
+    media?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    }[] | null,
+    image?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    } | null,
+    scoring?: {
+      combined_score?: number | string | null,
+      combined_max_score?: number | string | null,
+      combined_score_percentage?: number | string | null,
+      score?: number | string | null,
+      max_score?: number | string | null,
+      score_percentage?: number | string | null
+    } | null,
+    notes?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setOwner
+
+`inspections.setOwner`
+
+Give an inspection another owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.inspections.setOwner({
+	inspection_id: '047ef3d1-8401-4ce7-a04b-c65701b51234',
+	body: { owner_id: 'b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string` | Yes | The unique identifier for the inspection |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  owner_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## setSite
+
+`inspections.setSite`
+
+Set the site of an inspection.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.inspections.setSite({
+	inspection_id: '047ef3d1-8401-4ce7-a04b-c65701b51234',
+	body: { site_id: '51546f60-dd71-4223-9312-4efede68a497' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string` | Yes | The ID of the inspection |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  site_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inspection_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## share
+
+`inspections.share`
+
+Give people or groups access to an inspection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.inspections.share({
+	audit_id: 'audit_047ef3d184014ce7a04bc65701b51234',
+	body: {
+		shares: [{ id: 'user_b0bc1fcbef1a4ecf9f9b3d2dbddb1234', permission: 'view' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number \| string` | Yes | The id of the inspection to share. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  shares: {
+    id: number | string,
+    permission: view | edit | delete
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number \| string \| null` | No | — |
+| `audit_id` | `number \| string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `audit_data` | `object \| null` | No | — |
+| `template_data` | `object \| null` | No | — |
+| `header_items` | `object[] \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit_data full type">
+
+```text
+{
+  score?: number | string | null,
+  total_score?: number | string | null,
+  percentage?: number | string | null,
+  name?: string | null,
+  duration?: string | null,
+  authorship?: {
+    device_id?: number | string | null,
+    owner?: string | null,
+    owner_id?: number | string | null,
+    author?: string | null,
+    author_id?: number | string | null
+  } | null,
+  date_completed?: string | null,
+  date_modified?: string | null,
+  date_started?: string | null,
+  site?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template_data full type">
+
+```text
+{
+  authorship?: {
+    device_id?: number | string | null,
+    owner?: string | null,
+    owner_id?: number | string | null,
+    author?: string | null,
+    author_id?: number | string | null
+  } | null,
+  metadata?: {
+    name?: string | null,
+    description?: string | null
+  } | null,
+  response_sets?: Record<string, {
+    id?: number | string | null,
+    type?: string | null,
+    responses?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="header_items full type">
+
+```text
+{
+  item_id?: number | string | null,
+  label?: string | null,
+  type?: string | null,
+  children?: string[] | null,
+  parent_id?: number | string | null,
+  responses?: {
+    text?: string | null,
+    value?: string | null,
+    name?: string | null,
+    time?: string | null,
+    location_text?: string | null,
+    location?: {
+      administrative_area?: string | null,
+      country?: string | null,
+      formatted_address?: string[] | null,
+      geometry?: {
+        type?: JsonValue | null,
+        coordinates?: JsonValue[] | null
+      } | null,
+      iso_country_code?: string | null,
+      locality?: string | null,
+      name?: string | null,
+      postal_code?: string | null,
+      sub_administrative_area?: string | null,
+      sub_locality?: string | null,
+      sub_thoroughfare?: string | null,
+      thoroughfare?: string | null
+    } | null,
+    selected?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null,
+    failed?: boolean | null,
+    media?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    }[] | null,
+    image?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    } | null,
+    scoring?: {
+      combined_score?: number | string | null,
+      combined_max_score?: number | string | null,
+      combined_score_percentage?: number | string | null,
+      score?: number | string | null,
+      max_score?: number | string | null,
+      score_percentage?: number | string | null
+    } | null,
+    notes?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  item_id?: number | string | null,
+  label?: string | null,
+  type?: string | null,
+  children?: string[] | null,
+  parent_id?: number | string | null,
+  responses?: {
+    text?: string | null,
+    value?: string | null,
+    name?: string | null,
+    time?: string | null,
+    location_text?: string | null,
+    location?: {
+      administrative_area?: string | null,
+      country?: string | null,
+      formatted_address?: string[] | null,
+      geometry?: {
+        type?: JsonValue | null,
+        coordinates?: JsonValue[] | null
+      } | null,
+      iso_country_code?: string | null,
+      locality?: string | null,
+      name?: string | null,
+      postal_code?: string | null,
+      sub_administrative_area?: string | null,
+      sub_locality?: string | null,
+      sub_thoroughfare?: string | null,
+      thoroughfare?: string | null
+    } | null,
+    selected?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null,
+    failed?: boolean | null,
+    media?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    }[] | null,
+    image?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    } | null,
+    scoring?: {
+      combined_score?: number | string | null,
+      combined_max_score?: number | string | null,
+      combined_score_percentage?: number | string | null,
+      score?: number | string | null,
+      max_score?: number | string | null,
+      score_percentage?: number | string | null
+    } | null,
+    notes?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`inspections.start`
+
+Start an inspection from a template, with answers if you send them. Its access rules are the ones of the template.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.inspections.start({
+	body: {
+		template_id: 'template_5ac67d8738af471f9ad861232d8e1234',
+		header_items: [{
+			item_id: 'f3245d40-ea77-11e1-aff1-0800200c9a66',
+			type: 'textsingle',
+			responses: { text: 'Store 12' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  template_id: string,
+  header_items?: {
+    item_id: string,
+    label?: string,
+    type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
+    responses: {
+      text?: string,
+      value?: string,
+      datetime?: string,
+      location_text?: string,
+      selected?: {
+        id: string
+      }[],
+      note?: string
+    }
+  }[],
+  items?: {
+    item_id: string,
+    label?: string,
+    type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
+    responses: {
+      text?: string,
+      value?: string,
+      datetime?: string,
+      location_text?: string,
+      selected?: {
+        id: string
+      }[],
+      note?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number \| string \| null` | No | — |
+| `audit_id` | `number \| string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `audit_data` | `object \| null` | No | — |
+| `template_data` | `object \| null` | No | — |
+| `header_items` | `object[] \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit_data full type">
+
+```text
+{
+  score?: number | string | null,
+  total_score?: number | string | null,
+  percentage?: number | string | null,
+  name?: string | null,
+  duration?: string | null,
+  authorship?: {
+    device_id?: number | string | null,
+    owner?: string | null,
+    owner_id?: number | string | null,
+    author?: string | null,
+    author_id?: number | string | null
+  } | null,
+  date_completed?: string | null,
+  date_modified?: string | null,
+  date_started?: string | null,
+  site?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template_data full type">
+
+```text
+{
+  authorship?: {
+    device_id?: number | string | null,
+    owner?: string | null,
+    owner_id?: number | string | null,
+    author?: string | null,
+    author_id?: number | string | null
+  } | null,
+  metadata?: {
+    name?: string | null,
+    description?: string | null
+  } | null,
+  response_sets?: Record<string, {
+    id?: number | string | null,
+    type?: string | null,
+    responses?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="header_items full type">
+
+```text
+{
+  item_id?: number | string | null,
+  label?: string | null,
+  type?: string | null,
+  children?: string[] | null,
+  parent_id?: number | string | null,
+  responses?: {
+    text?: string | null,
+    value?: string | null,
+    name?: string | null,
+    time?: string | null,
+    location_text?: string | null,
+    location?: {
+      administrative_area?: string | null,
+      country?: string | null,
+      formatted_address?: string[] | null,
+      geometry?: {
+        type?: JsonValue | null,
+        coordinates?: JsonValue[] | null
+      } | null,
+      iso_country_code?: string | null,
+      locality?: string | null,
+      name?: string | null,
+      postal_code?: string | null,
+      sub_administrative_area?: string | null,
+      sub_locality?: string | null,
+      sub_thoroughfare?: string | null,
+      thoroughfare?: string | null
+    } | null,
+    selected?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null,
+    failed?: boolean | null,
+    media?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    }[] | null,
+    image?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    } | null,
+    scoring?: {
+      combined_score?: number | string | null,
+      combined_max_score?: number | string | null,
+      combined_score_percentage?: number | string | null,
+      score?: number | string | null,
+      max_score?: number | string | null,
+      score_percentage?: number | string | null
+    } | null,
+    notes?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  item_id?: number | string | null,
+  label?: string | null,
+  type?: string | null,
+  children?: string[] | null,
+  parent_id?: number | string | null,
+  responses?: {
+    text?: string | null,
+    value?: string | null,
+    name?: string | null,
+    time?: string | null,
+    location_text?: string | null,
+    location?: {
+      administrative_area?: string | null,
+      country?: string | null,
+      formatted_address?: string[] | null,
+      geometry?: {
+        type?: JsonValue | null,
+        coordinates?: JsonValue[] | null
+      } | null,
+      iso_country_code?: string | null,
+      locality?: string | null,
+      name?: string | null,
+      postal_code?: string | null,
+      sub_administrative_area?: string | null,
+      sub_locality?: string | null,
+      sub_thoroughfare?: string | null,
+      thoroughfare?: string | null
+    } | null,
+    selected?: {
+      id?: number | string | null,
+      colour?: string | null,
+      enable_score?: boolean | null,
+      label?: string | null,
+      score?: number | string | null,
+      short_label?: string | null,
+      type?: string | null
+    }[] | null,
+    failed?: boolean | null,
+    media?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    }[] | null,
+    image?: {
+      date_created?: string | null,
+      file_ext?: string | null,
+      media_id?: number | string | null,
+      label?: string | null,
+      href?: string | null
+    } | null,
+    scoring?: {
+      combined_score?: number | string | null,
+      combined_max_score?: number | string | null,
+      combined_score_percentage?: number | string | null,
+      score?: number | string | null,
+      max_score?: number | string | null,
+      score_percentage?: number | string | null
+    } | null,
+    notes?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

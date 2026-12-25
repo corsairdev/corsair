@@ -1,0 +1,220 @@
+---
+title: "Mitti (SafetyCulture) API: Groups"
+sidebarTitle: "Groups"
+description: "Mitti (SafetyCulture) API reference for Groups: 5 `safetyculture.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUser
+
+`groups.addUser`
+
+Add a user to a group. They get the access of the group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.groups.addUser({
+	group_id: 'role_1f3a5c7e9b2d4f6a8c0e1b3d5f7a9c1e',
+	body: { user_id: 'user_b0bc1fcbef1a4ecf9f9b3d2dbddb1234' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | The ID of the group to add the user to. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `string[] \| null` | No | — |
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a group.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.groups.create({
+	body: { name: 'Night shift' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List the groups of users.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.groups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`groups.listUsers`
+
+List the users of a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.groups.listUsers({ group_id: 'role_1f3a5c7e9b2d4f6a8c0e1b3d5f7a9c1e', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | The ID of the group or organization to list users for. |
+| `limit` | `number` | No | The maximum number of users to return. optional |
+| `offset` | `number` | No | The offset to start listing users from. optional |
+| `status` | `(active \| inactive)[]` | No | The status to filter users by. optional - active: Active user. - inactive: Inactive user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: number | string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  email?: string | null,
+  status?: string | null,
+  seat_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeUser
+
+`groups.removeUser`
+
+Remove a user from a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.groups.removeUser({ group_id: 'role_1f3a5c7e9b2d4f6a8c0e1b3d5f7a9c1e', user_id: 'user_b0bc1fcbef1a4ecf9f9b3d2dbddb1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the group or organization to remove the user from. |
+| `user_id` | `number \| string` | Yes | The ID of the user to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

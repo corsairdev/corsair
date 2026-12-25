@@ -1,0 +1,348 @@
+---
+title: "Mitti (SafetyCulture) API: Users"
+sidebarTitle: "Users"
+description: "Mitti (SafetyCulture) API reference for Users: 3 `safetyculture.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAttributes
+
+`users.getAttributes`
+
+Read the custom fields of a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.users.getAttributes({ user_id: 'user_b0bc1fcbef1a4ecf9f9b3d2dbddb1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | Required. The user UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  field_id?: number | string | null,
+  attribute_values?: {
+    string_value?: string | null,
+    timestamp_value?: string | null,
+    uuid_value?: string | null
+  }[] | null,
+  field_name?: string | null,
+  value_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List the users of the organization with their status and seat.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.users.list({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    user_ids?: (number | string)[],
+    usernames?: string[],
+    field_attributes?: {
+      field_id?: number | string,
+      field_name?: string,
+      values?: string[],
+      timestamp_range?: {
+        from?: string,
+        to?: string
+      }
+    }[],
+    seat_types?: (SUBSCRIPTION_SEAT_TYPE_PREMIUM | SUBSCRIPTION_SEAT_TYPE_COLLABORATOR | SUBSCRIPTION_SEAT_TYPE_LITE | SUBSCRIPTION_SEAT_TYPE_SERVICE_USER | SUBSCRIPTION_SEAT_TYPE_SUPPORT)[],
+    statuses?: (USER_ACTIVE_STATUS_ACTIVE | USER_ACTIVE_STATUS_DEACTIVATED)[],
+    mobile_phone_statuses?: (MOBILE_PHONE_STATUS_NONE | MOBILE_PHONE_STATUS_UNVERIFIED | MOBILE_PHONE_STATUS_VERIFIED)[]
+  },
+  list_all?: boolean,
+  page_size?: number,
+  page_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: number | string | null,
+  org_id?: number | string | null,
+  status?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  seat_type?: string | null,
+  timezone?: string | null,
+  mobile_phone?: string | null,
+  locale?: string | null,
+  username?: string | null,
+  created_at?: string | null,
+  mobile_phone_verified?: boolean | null,
+  mobile_phone_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`users.save`
+
+Add up to 20 users, or change the ones that exist. A new user takes a seat, which can cost money. send_email decides whether new users get a welcome email. With validate_only nothing is saved.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.users.save({
+	body: {
+		users: [{
+			user: { username: 'sam@example.org', first_name: 'Sam', last_name: 'Rivera' },
+		}],
+		validate_only: true,
+		email_settings: { send_email: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: {
+    user: {
+      username: string,
+      first_name?: string,
+      last_name?: string,
+      seat_type?: SUBSCRIPTION_SEAT_TYPE_PREMIUM | SUBSCRIPTION_SEAT_TYPE_COLLABORATOR | SUBSCRIPTION_SEAT_TYPE_LITE,
+      timezone?: string,
+      status?: USER_ACTIVE_STATUS_ACTIVE | USER_ACTIVE_STATUS_DEACTIVATED
+    }
+  }[],
+  validate_only: boolean,
+  email_settings: {
+    send_email: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `seat_usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  operation?: {
+    action?: string | null,
+    status?: string | null,
+    fields?: string[] | null
+  } | null,
+  user?: {
+    id?: number | string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    password?: string | null,
+    seat_type?: string | null,
+    timezone?: string | null,
+    status?: string | null,
+    language?: string | null,
+    permission_set?: {
+      id?: number | string | null,
+      name?: string | null,
+      valid?: boolean | null,
+      hierarchy?: string[] | null
+    } | null,
+    groups?: {
+      remove?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        valid?: JsonValue | null,
+        hierarchy?: JsonValue[] | null
+      }[] | null,
+      add?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        valid?: JsonValue | null,
+        hierarchy?: JsonValue[] | null
+      }[] | null
+    } | null,
+    sites?: {
+      remove?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        valid?: JsonValue | null,
+        hierarchy?: JsonValue[] | null
+      }[] | null,
+      add?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        valid?: JsonValue | null,
+        hierarchy?: JsonValue[] | null
+      }[] | null
+    } | null,
+    companies?: {
+      remove?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        valid?: JsonValue | null,
+        hierarchy?: JsonValue[] | null
+      }[] | null,
+      add?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        valid?: JsonValue | null,
+        hierarchy?: JsonValue[] | null
+      }[] | null
+    } | null,
+    attributes?: {
+      reference?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        valid?: JsonValue | null,
+        hierarchy?: JsonValue[] | null
+      } | null,
+      values?: {
+        valid?: JsonValue | null,
+        string_value?: JsonValue | null,
+        timestamp_value?: JsonValue | null,
+        uuid_value?: JsonValue | null
+      }[] | null
+    }[] | null,
+    email_settings?: {
+      send_email?: boolean | null
+    } | null,
+    password_settings?: {
+      require_password_reset?: boolean | null
+    } | null,
+    mobile_phone?: string | null
+  } | null,
+  errors?: {
+    reason?: string | null,
+    field_hint?: string | null,
+    sub_field_reference?: {
+      id?: number | string | null,
+      name?: string | null,
+      valid?: boolean | null,
+      hierarchy?: string[] | null
+    } | null,
+    value_hint?: string | null,
+    value_reference?: {
+      id?: number | string | null,
+      name?: string | null,
+      valid?: boolean | null,
+      hierarchy?: string[] | null
+    } | null,
+    message?: string | null,
+    level?: string | null,
+    details?: {
+      ambiguous_reference?: {
+        possible_references?: {
+          id?: JsonValue | null,
+          name?: JsonValue | null,
+          valid?: JsonValue | null,
+          hierarchy?: JsonValue | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="seat_usage full type">
+
+```text
+{
+  used?: {
+    key?: string | null,
+    value?: number | string | null
+  }[] | null,
+  required?: {
+    key?: string | null,
+    value?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

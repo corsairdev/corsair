@@ -1,0 +1,803 @@
+---
+title: "Mitti (SafetyCulture) API: Assets"
+sidebarTitle: "Assets"
+description: "Mitti (SafetyCulture) API reference for Assets: 12 `safetyculture.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`assets.archive`
+
+Move an asset to the archive. assets.restore brings it back.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.assets.archive({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Identifier of asset to be archived. |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `operation_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`assets.create`
+
+Create an asset. Its code is unique.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.assets.create({
+	body: { code: 'FORKLIFT-07', type_id: '0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10', site: '51546f60-dd71-4223-9312-4efede68a497' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string,
+  fields?: {
+    name?: string,
+    field_id?: string,
+    string_value?: string,
+    timestamp_value?: string,
+    money_value?: Record<string, JsonValue>
+  }[],
+  site?: string,
+  type_id: number | string,
+  parent_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`assets.delete`
+
+Delete an asset. assets.archive only hides it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.assets.delete({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Identifier of an asset to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## detach
+
+`assets.detach`
+
+Take an asset, with everything under it, out from below its parent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.assets.detach({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Identifier of the asset to move. |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`assets.get`
+
+Read one asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.assets.get({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Identifier of asset to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object \| null` | No | — |
+| `sourced_from_external_system` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id?: number | string | null,
+  code?: string | null,
+  type?: {
+    name?: string | null,
+    type_id?: number | string | null,
+    type?: string | null
+  } | null,
+  fields?: {
+    name?: string | null,
+    string_value?: string | null,
+    money_value?: {
+      currency_code?: string | null,
+      units?: string | null,
+      nanos?: number | string | null
+    } | null,
+    timestamp_value?: string | null,
+    field_id?: number | string | null
+  }[] | null,
+  media?: {
+    id?: number | string | null,
+    token?: string | null,
+    filename?: string | null,
+    media_type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  site?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  profile_image?: {
+    id?: number | string | null,
+    token?: string | null,
+    filename?: string | null,
+    media_type?: string | null
+  } | null,
+  state?: string | null,
+  inspected_at?: string | null,
+  sourced_from_external_system?: boolean | null,
+  statuses?: {
+    status_option_id?: number | string | null,
+    name?: string | null,
+    status_group_id?: number | string | null,
+    color?: string | null,
+    status_group_name?: string | null
+  }[] | null,
+  hierarchy_metadata?: {
+    ancestors?: {
+      id?: number | string | null,
+      code?: string | null
+    }[] | null,
+    depth?: number | string | null,
+    descendant_count?: number | string | null,
+    active_descendant_count?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByCode
+
+`assets.getByCode`
+
+Read an asset by its own code, such as the one on its label.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.assets.getByCode({ code: 'FORKLIFT-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The user-defined unique ID of the asset to retrieve. This ID is user-generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id?: number | string | null,
+  code?: string | null,
+  type?: {
+    name?: string | null,
+    type_id?: number | string | null,
+    type?: string | null
+  } | null,
+  fields?: {
+    name?: string | null,
+    string_value?: string | null,
+    money_value?: {
+      currency_code?: string | null,
+      units?: string | null,
+      nanos?: number | string | null
+    } | null,
+    timestamp_value?: string | null,
+    field_id?: number | string | null
+  }[] | null,
+  media?: {
+    id?: number | string | null,
+    token?: string | null,
+    filename?: string | null,
+    media_type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  site?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  profile_image?: {
+    id?: number | string | null,
+    token?: string | null,
+    filename?: string | null,
+    media_type?: string | null
+  } | null,
+  state?: string | null,
+  inspected_at?: string | null,
+  sourced_from_external_system?: boolean | null,
+  statuses?: {
+    status_option_id?: number | string | null,
+    name?: string | null,
+    status_group_id?: number | string | null,
+    color?: string | null,
+    status_group_name?: string | null
+  }[] | null,
+  hierarchy_metadata?: {
+    ancestors?: {
+      id?: number | string | null,
+      code?: string | null
+    }[] | null,
+    depth?: number | string | null,
+    descendant_count?: number | string | null,
+    active_descendant_count?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List assets such as machines and vehicles.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.assets.list({
+	body: { page_size: 50, search: 'forklift' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  page_token?: string,
+  page_size?: number,
+  search?: string,
+  asset_filters?: {
+    site_id?: string,
+    type_id?: string,
+    state?: ASSET_STATE_ACTIVE | ASSET_STATE_ARCHIVED,
+    parent_id?: string
+  }[],
+  order_by?: {
+    sort_field: SORT_FIELD_CREATED_AT | SORT_FIELD_MODIFIED_AT | SORT_FIELD_CODE,
+    sort_direction: SORT_DIRECTION_ASC | SORT_DIRECTION_DESC
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  id?: number | string | null,
+  code?: string | null,
+  type?: {
+    name?: string | null,
+    type_id?: number | string | null,
+    type?: string | null
+  } | null,
+  fields?: {
+    name?: string | null,
+    string_value?: string | null,
+    money_value?: {
+      currency_code?: string | null,
+      units?: string | null,
+      nanos?: number | string | null
+    } | null,
+    timestamp_value?: string | null,
+    field_id?: number | string | null
+  }[] | null,
+  media?: {
+    id?: number | string | null,
+    token?: string | null,
+    filename?: string | null,
+    media_type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  site?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  profile_image?: {
+    id?: number | string | null,
+    token?: string | null,
+    filename?: string | null,
+    media_type?: string | null
+  } | null,
+  state?: string | null,
+  inspected_at?: string | null,
+  sourced_from_external_system?: boolean | null,
+  statuses?: {
+    status_option_id?: number | string | null,
+    name?: string | null,
+    status_group_id?: number | string | null,
+    color?: string | null,
+    status_group_name?: string | null
+  }[] | null,
+  hierarchy_metadata?: {
+    ancestors?: {
+      id?: number | string | null,
+      code?: string | null
+    }[] | null,
+    depth?: number | string | null,
+    descendant_count?: number | string | null,
+    active_descendant_count?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`assets.listFields`
+
+List the fields assets can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.assets.listFields({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  field_type?: string | null,
+  value_type?: string | null,
+  select_options?: {
+    id?: number | string | null,
+    label?: string | null,
+    order?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`assets.listTypes`
+
+List the types of assets.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.assets.listTypes({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  page_token?: string,
+  page_size?: number,
+  search?: string,
+  type_filters?: {
+    not?: boolean,
+    type_id?: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | — |
+| `type_list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="type_list full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`assets.move`
+
+Put an asset, with everything under it, below another asset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.assets.move({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: { new_parent_id: '7c0a9f3e-1f5d-4f0b-8a55-0c5f3c1a7e21' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Identifier of the asset to move. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_parent_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## restore
+
+`assets.restore`
+
+Bring an asset back from the archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.assets.restore({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Identifier of an archived asset to be restored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## setFields
+
+`assets.setFields`
+
+Change field values of an asset. Fields you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.assets.setFields({
+	asset_id: '3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44',
+	body: {
+		fields: [{ field_id: 'a1b2c3d4-0000-4000-8000-000000000001', string_value: 'Toyota' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `number \| string` | Yes | Unique identifier of the asset. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fields: {
+    name?: string,
+    field_id?: string,
+    string_value?: string,
+    timestamp_value?: string,
+    money_value?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id?: number | string | null,
+  code?: string | null,
+  type?: {
+    name?: string | null,
+    type_id?: number | string | null,
+    type?: string | null
+  } | null,
+  fields?: {
+    name?: string | null,
+    string_value?: string | null,
+    money_value?: {
+      currency_code?: string | null,
+      units?: string | null,
+      nanos?: number | string | null
+    } | null,
+    timestamp_value?: string | null,
+    field_id?: number | string | null
+  }[] | null,
+  media?: {
+    id?: number | string | null,
+    token?: string | null,
+    filename?: string | null,
+    media_type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  site?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  profile_image?: {
+    id?: number | string | null,
+    token?: string | null,
+    filename?: string | null,
+    media_type?: string | null
+  } | null,
+  state?: string | null,
+  inspected_at?: string | null,
+  sourced_from_external_system?: boolean | null,
+  statuses?: {
+    status_option_id?: number | string | null,
+    name?: string | null,
+    status_group_id?: number | string | null,
+    color?: string | null,
+    status_group_name?: string | null
+  }[] | null,
+  hierarchy_metadata?: {
+    ancestors?: {
+      id?: number | string | null,
+      code?: string | null
+    }[] | null,
+    depth?: number | string | null,
+    descendant_count?: number | string | null,
+    active_descendant_count?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,80 @@
+---
+title: "Mitti (SafetyCulture) API: Media"
+sidebarTitle: "Media"
+description: "Mitti (SafetyCulture) API reference for Media: 1 `safetyculture.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDownload
+
+`media.getDownload`
+
+Get a short-lived address to download a photo or file. id and token come from the record the media belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.media.getDownload({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', token: 'Token' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The unique identifier for the media item. |
+| `token` | `string` | Yes | The given token, unique for each media item, to grant access. |
+| `download_as_attachment_name` | `string` | No | Indicates the object should be downloaded as an attachment and saved with the given name. At the least, the file name should contain a name plus a 3-letter file extension e.g. test.png, conditions.pdf, a.jpg. |
+| `media_type` | `MEDIA_TYPE_IMAGE \| MEDIA_TYPE_VIDEO \| MEDIA_TYPE_PDF \| MEDIA_TYPE_DOCX \| MEDIA_TYPE_XLSX \| MEDIA_TYPE_PPTX \| MEDIA_TYPE_CSV \| MEDIA_TYPE_MODEL_3D` | No | The media type associated with the download request. - MEDIA_TYPE_IMAGE: An image file (GIF, JPG, PNG, WEBP). - MEDIA_TYPE_VIDEO: A video file (MP4, MOV). - MEDIA_TYPE_PDF: A PDF document. - MEDIA_TYPE_DOCX: A Microsoft Word document (DOCX, DOC). - MEDIA_TYPE_XLSX: A Microsoft Excel spreadsheet (XLSX, XLS). - MEDIA_TYPE_CSV: A CSV file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `upload_info` | `object \| null` | No | — |
+| `download_info` | `object \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="upload_info full type">
+
+```text
+{
+  multipart_upload?: {
+    upload_id?: number | string | null,
+    upload_bodies?: {
+      url?: string | null,
+      part_number?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="download_info full type">
+
+```text
+{
+  stream_info?: {
+    stream_url?: string | null,
+    cookies?: string[] | null
+  } | null,
+  mp4_info?: {
+    url?: string | null,
+    captions_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

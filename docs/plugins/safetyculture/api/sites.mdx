@@ -1,0 +1,597 @@
+---
+title: "Mitti (SafetyCulture) API: Sites"
+sidebarTitle: "Sites"
+description: "Mitti (SafetyCulture) API reference for Sites: 10 `safetyculture.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUsers
+
+`sites.addUsers`
+
+Make users members of sites. They get the access that members of each site have.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.sites.addUsers({
+	body: {
+		assignments: {
+			'51546f60-dd71-4223-9312-4efede68a497': {
+				user_ids: ['b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assignments: Record<string, {
+    user_ids: string[]
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignments full type">
+
+```text
+Record<string, {
+  users?: Record<string, string> | null,
+  manager_status?: Record<string, string> | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`sites.create`
+
+Create a site or an area.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.sites.create({
+	body: { name: 'Leeds store', meta_label: 'location' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  parent_id?: number | string,
+  meta_label: location | area | region | state | country
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  org_id?: number | string | null,
+  creator_id?: number | string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  meta_label?: string | null,
+  members_count?: number | string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sites.delete`
+
+Delete sites or areas with everything below them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.sites.delete({
+	folder_ids: ['51546f60-dd71-4223-9312-4efede68a497'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_ids` | `string[]` | Yes | Required. Folder ids of the folders to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_ids` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`sites.get`
+
+Read one site or area.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.sites.get({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Required. The folder identifier to retrieve info for |
+| `with_ancestors` | `boolean` | No | When true, an array of the folders ancestors will also be returned. |
+| `with_all_children_count` | `boolean` | No | When true, the total count of all children underneath the folder will be returned. This is a recursive count and will include children of children |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object \| null` | No | — |
+| `ancestors` | `object[] \| null` | No | — |
+| `all_children_count` | `number \| string \| null` | No | — |
+| `member_count` | `number \| string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  org_id?: number | string | null,
+  creator_id?: number | string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  meta_label?: string | null,
+  members_count?: number | string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ancestors full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  org_id?: number | string | null,
+  creator_id?: number | string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  meta_label?: string | null,
+  members_count?: number | string | null,
+  deleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sites.list`
+
+List sites and the areas above them.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.sites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Required. This determines the max number of folders returned in the response. |
+| `page_token` | `string` | No | Optional. base64 encoded. If this field is present, the list of folders returned will start from the row after this token. |
+| `only_leaf_nodes` | `boolean` | No | Optional. When true, GetFolders will only return leaf node folders. leaf nodes are folders that do not have children Defaults to false. |
+| `with_ancestors` | `boolean` | No | Optional. When true, folders will be returned with a list of their ancestors as well. Defaults to false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+| `folders_with_ancestors` | `object[] \| null` | No | — |
+| `folders_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  org_id?: number | string | null,
+  creator_id?: number | string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  meta_label?: string | null,
+  members_count?: number | string | null,
+  deleted?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="folders_with_ancestors full type">
+
+```text
+{
+  folder?: {
+    id?: number | string | null,
+    name?: string | null,
+    org_id?: number | string | null,
+    creator_id?: number | string | null,
+    created_at?: string | null,
+    modified_at?: string | null,
+    meta_label?: string | null,
+    members_count?: number | string | null,
+    deleted?: boolean | null
+  } | null,
+  ancestors?: {
+    id?: number | string | null,
+    name?: string | null,
+    org_id?: number | string | null,
+    creator_id?: number | string | null,
+    created_at?: string | null,
+    modified_at?: string | null,
+    meta_label?: string | null,
+    members_count?: number | string | null,
+    deleted?: boolean | null
+  }[] | null,
+  members_count?: number | string | null,
+  has_children?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`sites.listUsers`
+
+List the members of a site.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.sites.listUsers({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Required. The folder identifier we want to get the users for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## move
+
+`sites.move`
+
+Move sites or areas, with everything in them, below another area. Who can see them can change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.sites.move({
+	body: {
+		ids: ['51546f60-dd71-4223-9312-4efede68a497'],
+		parent_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: string[],
+  parent_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_parent_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## removeUsers
+
+`sites.removeUsers`
+
+Remove members from a site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.sites.removeUsers({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	user_ids: ['b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Required. The folder identifier we want to remove users from |
+| `user_ids` | `string[]` | Yes | List of UserIDs for users with an association type of "MEMBER" to be disassociated with the given folder |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_status` | `Record<string, string> \| null` | No | — |
+| `manager_status` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`sites.rename`
+
+Rename a site or an area.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.sites.rename({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {
+		name: { val: 'Leeds city store' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Required. The folder identifier of the folder to be updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: {
+    val: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  org_id?: number | string | null,
+  creator_id?: number | string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  meta_label?: string | null,
+  members_count?: number | string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`sites.search`
+
+Find sites and areas by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.sites.search({
+	body: { query: 'Sturt St', limit: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: string,
+  filters?: {
+    not?: boolean,
+    meta_label?: string,
+    folder_id?: string
+  }[],
+  only_leaf_nodes?: boolean,
+  limit?: number,
+  page_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[] \| null` | No | — |
+| `folder_count` | `number \| string \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+| `folders_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  folder?: {
+    id?: number | string | null,
+    name?: string | null,
+    org_id?: number | string | null,
+    creator_id?: number | string | null,
+    created_at?: string | null,
+    modified_at?: string | null,
+    meta_label?: string | null,
+    members_count?: number | string | null,
+    deleted?: boolean | null
+  } | null,
+  ancestors?: {
+    id?: number | string | null,
+    name?: string | null,
+    org_id?: number | string | null,
+    creator_id?: number | string | null,
+    created_at?: string | null,
+    modified_at?: string | null,
+    meta_label?: string | null,
+    members_count?: number | string | null,
+    deleted?: boolean | null
+  }[] | null,
+  members_count?: number | string | null,
+  has_children?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

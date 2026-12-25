@@ -1,0 +1,1968 @@
+---
+title: "Mitti (SafetyCulture) webhooks"
+sidebarTitle: "Webhooks"
+description: "Mitti (SafetyCulture) incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Mitti (SafetyCulture) plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/safetyculture/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `actions`
+  - `assigneesChanged` (`actions.assigneesChanged`)
+  - `created` (`actions.created`)
+  - `deleted` (`actions.deleted`)
+  - `dueDateChanged` (`actions.dueDateChanged`)
+  - `priorityChanged` (`actions.priorityChanged`)
+  - `statusChanged` (`actions.statusChanged`)
+- `inspections`
+  - `approvalRequested` (`inspections.approvalRequested`)
+  - `approved` (`inspections.approved`)
+  - `archiveChanged` (`inspections.archiveChanged`)
+  - `completionChanged` (`inspections.completionChanged`)
+  - `deleted` (`inspections.deleted`)
+  - `ownerChanged` (`inspections.ownerChanged`)
+  - `started` (`inspections.started`)
+- `issues`
+  - `assigneesChanged` (`issues.assigneesChanged`)
+  - `categoryChanged` (`issues.categoryChanged`)
+  - `created` (`issues.created`)
+  - `deleted` (`issues.deleted`)
+  - `priorityChanged` (`issues.priorityChanged`)
+  - `statusChanged` (`issues.statusChanged`)
+- `training`
+  - `courseCompleted` (`training.courseCompleted`)
+  - `courseEnrolled` (`training.courseEnrolled`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Actions
+
+### Assignees Changed
+
+`actions.assigneesChanged`
+
+An action was assigned to someone else.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        actions: {
+            assigneesChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`actions.created`
+
+Someone created an action.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        actions: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`actions.deleted`
+
+An action was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        actions: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Due Date Changed
+
+`actions.dueDateChanged`
+
+An action got another due date.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        actions: {
+            dueDateChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Priority Changed
+
+`actions.priorityChanged`
+
+The priority of an action changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        actions: {
+            priorityChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`actions.statusChanged`
+
+The status of an action changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        actions: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Inspections
+
+### Approval Requested
+
+`inspections.approvalRequested`
+
+Someone asked for the approval of an inspection.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        inspections: {
+            approvalRequested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approved
+
+`inspections.approved`
+
+An inspection was approved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        inspections: {
+            approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Archive Changed
+
+`inspections.archiveChanged`
+
+An inspection was archived or brought back.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        inspections: {
+            archiveChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completion Changed
+
+`inspections.completionChanged`
+
+An inspection was marked as complete, or as incomplete again. Read it with inspections.getDetails.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        inspections: {
+            completionChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`inspections.deleted`
+
+An inspection was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        inspections: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Owner Changed
+
+`inspections.ownerChanged`
+
+An inspection got an owner.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        inspections: {
+            ownerChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`inspections.started`
+
+Someone started an inspection.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        inspections: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Issues
+
+### Assignees Changed
+
+`issues.assigneesChanged`
+
+An issue was assigned to someone else.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        issues: {
+            assigneesChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Category Changed
+
+`issues.categoryChanged`
+
+An issue moved to another category.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        issues: {
+            categoryChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`issues.created`
+
+Someone reported an issue.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        issues: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`issues.deleted`
+
+An issue was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        issues: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Priority Changed
+
+`issues.priorityChanged`
+
+The priority of an issue changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        issues: {
+            priorityChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`issues.statusChanged`
+
+An issue was resolved or opened again.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        issues: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Training
+
+### Course Completed
+
+`training.courseCompleted`
+
+Someone finished a course.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        training: {
+            courseCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Course Enrolled
+
+`training.courseEnrolled`
+
+Someone was put on a course.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+| `resource` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  date_triggered?: string | null,
+  event_types: string[],
+  triggered_by?: {
+    user?: string | null,
+    organization?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  id?: string,
+  kind?: string,
+  triggeredBy?: string,
+  userId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+safetyculture({
+    webhookHooks: {
+        training: {
+            courseEnrolled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

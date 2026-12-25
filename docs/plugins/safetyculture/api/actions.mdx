@@ -1,0 +1,1502 @@
+---
+title: "Mitti (SafetyCulture) API: Actions"
+sidebarTitle: "Actions"
+description: "Mitti (SafetyCulture) API reference for Actions: 18 `safetyculture.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`actions.create`
+
+Create an action without telling the assignees. actions.createAndNotify tells them.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.actions.create({
+	body: {
+		title: 'Replace the fire extinguisher',
+		description: 'Aisle 4',
+		due_at: '2027-01-15T17:00:00Z',
+		site_id: '51546f60-dd71-4223-9312-4efede68a497',
+		collaborators: [{ collaborator_id: 'b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234', collaborator_type: 'USER', assigned_role: 'ASSIGNEE' }],
+		suppress_create_notifications: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  collaborators?: {
+    collaborator_id: string,
+    collaborator_type: USER | GROUP,
+    assigned_role: ASSIGNEE
+  }[],
+  priority_id?: number | string,
+  status_id?: string,
+  due_at?: string,
+  inspection_id?: number | string,
+  inspection_item_id?: number | string,
+  template_id?: number | string,
+  site_id?: number | string,
+  asset_id?: number | string,
+  label_ids?: (number | string)[],
+  suppress_create_notifications: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## createAndNotify
+
+`actions.createAndNotify`
+
+Create an action and notify the people it is assigned to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.actions.createAndNotify({
+	body: {
+		title: 'Replace the fire extinguisher',
+		description: 'Aisle 4',
+		due_at: '2027-01-15T17:00:00Z',
+		site_id: '51546f60-dd71-4223-9312-4efede68a497',
+		collaborators: [{ collaborator_id: 'b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234', collaborator_type: 'USER', assigned_role: 'ASSIGNEE' }],
+		suppress_create_notifications: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  collaborators?: {
+    collaborator_id: string,
+    collaborator_type: USER | GROUP,
+    assigned_role: ASSIGNEE
+  }[],
+  priority_id?: number | string,
+  status_id?: string,
+  due_at?: string,
+  inspection_id?: number | string,
+  inspection_item_id?: number | string,
+  template_id?: number | string,
+  site_id?: number | string,
+  asset_id?: number | string,
+  label_ids?: (number | string)[],
+  suppress_create_notifications: false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## createLink
+
+`actions.createLink`
+
+Make a link that lets people without an account open an action. Anyone who has it can use it, until actions.deleteLink.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.actions.createLink({
+	task_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | Required. The unique identifier for the action |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="link full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLink
+
+`actions.deleteLink`
+
+Delete the link to an action. It stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.actions.deleteLink({ task_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | Required. The unique identifier for the action |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMany
+
+`actions.deleteMany`
+
+Delete up to 100 actions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.actions.deleteMany({
+	body: {
+		ids: ['8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`actions.get`
+
+Read one action.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.actions.get({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID to query data for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `object \| null` | No | — |
+| `read_only` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  task?: {
+    task_id?: number | string | null,
+    creator?: {
+      user_id?: number | string | null,
+      firstname?: string | null,
+      lastname?: string | null
+    } | null,
+    title?: string | null,
+    description?: string | null,
+    created_at?: string | null,
+    due_at?: string | null,
+    priority_id?: number | string | null,
+    status_id?: number | string | null,
+    collaborators?: {
+      collaborator_id?: number | string | null,
+      collaborator_type?: string | null,
+      assigned_role?: string | null,
+      user?: {
+        user_id?: JsonValue | null,
+        firstname?: JsonValue | null,
+        lastname?: JsonValue | null
+      } | null,
+      group?: {
+        group_id?: JsonValue | null,
+        name?: JsonValue | null
+      } | null,
+      external_user?: {
+        id?: JsonValue | null,
+        email?: JsonValue | null
+      } | null,
+      contributor?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        email?: JsonValue | null,
+        contact?: JsonValue | null
+      } | null
+    }[] | null,
+    template_id?: number | string | null,
+    inspection?: {
+      inspection_id?: number | string | null,
+      inspection_name?: string | null
+    } | null,
+    inspection_item?: {
+      inspection_item_id?: number | string | null,
+      inspection_item_name?: string | null,
+      inspection_item_type?: string | null,
+      inspection_item_response_values?: string[] | null
+    } | null,
+    site?: {
+      id?: number | string | null,
+      name?: string | null,
+      region?: string | null,
+      area?: string | null
+    } | null,
+    modified_at?: string | null,
+    references?: {
+      type?: string | null,
+      id?: number | string | null,
+      inspection_context?: {
+        inspection_id?: number | string | null,
+        inspection_name?: string | null,
+        inspection_item_id?: number | string | null,
+        inspection_item_name?: string | null,
+        inspection_item_type?: string | null,
+        inspection_item_path?: JsonValue[] | null,
+        inspection_item_attachments?: {
+          note?: JsonValue | null,
+          media?: JsonValue | null
+        } | null,
+        list_answer?: {
+          responses?: JsonValue[] | null
+        } | null,
+        text_answer?: {
+          answer?: JsonValue | null,
+          unit_symbol?: JsonValue | null,
+          format?: JsonValue | null
+        } | null,
+        checkbox_answer?: {
+          answer?: JsonValue | null
+        } | null,
+        media_answer?: {
+          media?: JsonValue[] | null
+        } | null,
+        signature_answer?: {
+          media?: JsonValue | null,
+          name?: JsonValue | null,
+          signed_at?: JsonValue | null
+        } | null,
+        drawing_answer?: {
+          media?: JsonValue | null
+        } | null,
+        slider_answer?: {
+          answer?: JsonValue | null,
+          max?: JsonValue | null,
+          min?: JsonValue | null
+        } | null,
+        datetime_answer?: {
+          answer?: JsonValue | null,
+          enable_date?: JsonValue | null,
+          enable_time?: JsonValue | null
+        } | null,
+        address_answer?: {
+          location_text?: JsonValue | null,
+          location?: JsonValue | null
+        } | null,
+        switch_answer?: {
+          answer?: JsonValue | null
+        } | null,
+        temperature_answer?: {
+          temperature?: JsonValue | null,
+          display_unit?: JsonValue | null,
+          between?: {
+            lower?: JsonValue | null,
+            upper?: JsonValue | null
+          } | null,
+          above?: {
+            value?: JsonValue | null
+          } | null,
+          below?: {
+            value?: JsonValue | null
+          } | null,
+          answer?: JsonValue | null
+        } | null,
+        inspection_deleted?: boolean | null,
+        is_complete?: boolean | null,
+        is_access_denied?: boolean | null,
+        completed_at?: string | null
+      } | null,
+      sensor_alert_context?: {
+        sensor_alert_id?: number | string | null,
+        level?: JsonValue | null,
+        created_at?: string | null,
+        detected_at?: string | null,
+        sensor_id?: number | string | null,
+        site_name?: string | null,
+        metric_type?: JsonValue | null,
+        sensor_name?: string | null,
+        reading_type?: string | null,
+        reading_name?: string | null
+      } | null,
+      sensor_context?: Record<string, JsonValue> | null,
+      incident_context?: {
+        title?: string | null,
+        description?: string | null,
+        creator?: {
+          user_id?: JsonValue | null,
+          firstname?: JsonValue | null,
+          lastname?: JsonValue | null
+        } | null,
+        status_id?: number | string | null,
+        category_id?: number | string | null,
+        due_at?: string | null,
+        priority_id?: number | string | null,
+        unique_id?: number | string | null,
+        collaborators?: {
+          collaborator_id?: JsonValue | null,
+          collaborator_type?: JsonValue | null,
+          assigned_role?: JsonValue | null,
+          user?: JsonValue | null,
+          group?: JsonValue | null,
+          external_user?: JsonValue | null,
+          contributor?: JsonValue | null
+        }[] | null
+      } | null,
+      action_context?: {
+        title?: string | null,
+        description?: string | null,
+        creator?: {
+          user_id?: JsonValue | null,
+          firstname?: JsonValue | null,
+          lastname?: JsonValue | null
+        } | null,
+        status?: {
+          status_id?: JsonValue | null,
+          key?: JsonValue | null,
+          label?: JsonValue | null,
+          display_order?: JsonValue | null
+        } | null,
+        due_at?: string | null,
+        priority_id?: number | string | null,
+        unique_id?: number | string | null,
+        collaborators?: {
+          collaborator_id?: JsonValue | null,
+          collaborator_type?: JsonValue | null,
+          assigned_role?: JsonValue | null,
+          user?: JsonValue | null,
+          group?: JsonValue | null,
+          external_user?: JsonValue | null,
+          contributor?: JsonValue | null
+        }[] | null,
+        inspection?: {
+          inspection_id?: JsonValue | null,
+          inspection_name?: JsonValue | null
+        } | null,
+        type?: {
+          type?: JsonValue | null,
+          id?: JsonValue | null,
+          name?: JsonValue | null
+        } | null
+      } | null,
+      linked_inspection_context?: {
+        inspection_id?: number | string | null,
+        template_id?: number | string | null,
+        inspection_name?: string | null,
+        is_complete?: boolean | null,
+        is_access_denied?: boolean | null,
+        is_deleted?: boolean | null,
+        created_at?: string | null,
+        completed_at?: string | null,
+        template_name?: string | null
+      } | null,
+      asset_maintenance_plan_context?: {
+        maintenance_plan?: {
+          id?: JsonValue | null,
+          name?: JsonValue | null,
+          state?: JsonValue | null
+        } | null,
+        maintenance_program?: {
+          id?: JsonValue | null,
+          name?: JsonValue | null,
+          state?: JsonValue | null
+        } | null
+      } | null
+    }[] | null,
+    completed_at?: string | null,
+    template_name?: string | null,
+    status?: {
+      status_id?: number | string | null,
+      key?: string | null,
+      label?: string | null,
+      display_order?: number | string | null
+    } | null,
+    asset_id?: number | string | null,
+    asset?: {
+      id?: number | string | null,
+      code?: string | null,
+      type_id?: number | string | null
+    } | null,
+    action_label?: {
+      label_id?: number | string | null,
+      label_name?: string | null
+    }[] | null,
+    unique_id?: number | string | null,
+    type?: string | null,
+    occurred_at?: string | null,
+    task_templates?: {
+      template_id?: number | string | null,
+      name?: string | null,
+      is_deleted?: boolean | null,
+      is_archived?: boolean | null,
+      is_access_denied?: boolean | null,
+      owner_id?: number | string | null
+    }[] | null
+  } | null,
+  custom_field_and_values?: {
+    field?: {
+      id?: number | string | null,
+      name?: string | null,
+      description?: string | null,
+      field_category?: string | null,
+      value_type?: string | null,
+      domain?: string | null,
+      field_state?: string | null,
+      select_options?: {
+        id?: number | string | null,
+        label?: string | null,
+        order?: number | string | null
+      }[] | null,
+      created_by?: string | null
+    } | null,
+    field_value?: {
+      field_id?: number | string | null,
+      string_value?: string | null,
+      money_value?: {
+        currency_code?: string | null,
+        units?: string | null,
+        nanos?: number | string | null
+      } | null,
+      timestamp_value?: string | null,
+      integer_value?: string | null,
+      address_location_value?: {
+        name?: string | null,
+        thoroughfare?: string | null,
+        sub_thoroughfare?: string | null,
+        locality?: string | null,
+        sub_locality?: string | null,
+        administrative_area?: string | null,
+        sub_administrative_area?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        iso_country_code?: string | null,
+        geo_position?: {
+          longitude?: JsonValue | null,
+          latitude?: JsonValue | null,
+          accuracy?: JsonValue | null
+        } | null
+      } | null,
+      contact_details_value?: {
+        name?: string | null,
+        phone?: string | null,
+        email?: string | null
+      } | null,
+      multi_select_value?: {
+        option_ids?: JsonValue[] | null,
+        has_value?: boolean | null
+      } | null
+    } | null
+  }[] | null,
+  type?: {
+    type?: string | null,
+    id?: number | string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`actions.list`
+
+List actions, the tasks people get. Filters narrow the list together.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.actions.list({
+	body: {
+		page_size: 50,
+		sort_field: 'DATE_DUE',
+		sort_direction: 'ASC',
+		task_filters: [{
+			status_id: {
+				operator: 'FILTER_OPERATOR_IN',
+				value: ['17e793a1-26a3-4ecd-99ca-f38ecc6eaa2e'],
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  page_size?: number,
+  page_token?: string,
+  sort_field?: PRIORITY | DATE_DUE | CREATED_AT | MODIFIED_AT,
+  sort_direction?: ASC | DESC,
+  task_filters?: {
+    status_id?: {
+      operator: FILTER_OPERATOR_IN,
+      value: string[]
+    },
+    priority_id?: {
+      operator: FILTER_OPERATOR_IN,
+      value: string[]
+    },
+    site_id?: {
+      operator: FILTER_OPERATOR_IN,
+      value: string[]
+    },
+    template_id?: {
+      operator: FILTER_OPERATOR_IN,
+      value: string[]
+    },
+    inspection_id?: {
+      operator: FILTER_OPERATOR_IN,
+      value: string[]
+    },
+    creator_id?: {
+      operator: FILTER_OPERATOR_IN,
+      value: string[]
+    },
+    asset_id?: {
+      operator: FILTER_OPERATOR_IN,
+      value: string[]
+    },
+    label_id?: {
+      operator: FILTER_OPERATOR_IN,
+      value: string[]
+    },
+    task_id?: {
+      operator: FILTER_OPERATOR_IN,
+      value: string[]
+    }
+  }[],
+  include_custom_field_values?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  task?: {
+    task_id?: number | string | null,
+    creator?: {
+      user_id?: number | string | null,
+      firstname?: string | null,
+      lastname?: string | null
+    } | null,
+    title?: string | null,
+    description?: string | null,
+    created_at?: string | null,
+    due_at?: string | null,
+    priority_id?: number | string | null,
+    status_id?: number | string | null,
+    collaborators?: {
+      collaborator_id?: number | string | null,
+      collaborator_type?: string | null,
+      assigned_role?: string | null,
+      user?: {
+        user_id?: JsonValue | null,
+        firstname?: JsonValue | null,
+        lastname?: JsonValue | null
+      } | null,
+      group?: {
+        group_id?: JsonValue | null,
+        name?: JsonValue | null
+      } | null,
+      external_user?: {
+        id?: JsonValue | null,
+        email?: JsonValue | null
+      } | null,
+      contributor?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        email?: JsonValue | null,
+        contact?: JsonValue | null
+      } | null
+    }[] | null,
+    template_id?: number | string | null,
+    inspection?: {
+      inspection_id?: number | string | null,
+      inspection_name?: string | null
+    } | null,
+    inspection_item?: {
+      inspection_item_id?: number | string | null,
+      inspection_item_name?: string | null,
+      inspection_item_type?: string | null,
+      inspection_item_response_values?: string[] | null
+    } | null,
+    site?: {
+      id?: number | string | null,
+      name?: string | null,
+      region?: string | null,
+      area?: string | null
+    } | null,
+    modified_at?: string | null,
+    references?: {
+      type?: string | null,
+      id?: number | string | null,
+      inspection_context?: {
+        inspection_id?: number | string | null,
+        inspection_name?: string | null,
+        inspection_item_id?: number | string | null,
+        inspection_item_name?: string | null,
+        inspection_item_type?: string | null,
+        inspection_item_path?: JsonValue[] | null,
+        inspection_item_attachments?: {
+          note?: JsonValue | null,
+          media?: JsonValue | null
+        } | null,
+        list_answer?: {
+          responses?: JsonValue[] | null
+        } | null,
+        text_answer?: {
+          answer?: JsonValue | null,
+          unit_symbol?: JsonValue | null,
+          format?: JsonValue | null
+        } | null,
+        checkbox_answer?: {
+          answer?: JsonValue | null
+        } | null,
+        media_answer?: {
+          media?: JsonValue[] | null
+        } | null,
+        signature_answer?: {
+          media?: JsonValue | null,
+          name?: JsonValue | null,
+          signed_at?: JsonValue | null
+        } | null,
+        drawing_answer?: {
+          media?: JsonValue | null
+        } | null,
+        slider_answer?: {
+          answer?: JsonValue | null,
+          max?: JsonValue | null,
+          min?: JsonValue | null
+        } | null,
+        datetime_answer?: {
+          answer?: JsonValue | null,
+          enable_date?: JsonValue | null,
+          enable_time?: JsonValue | null
+        } | null,
+        address_answer?: {
+          location_text?: JsonValue | null,
+          location?: JsonValue | null
+        } | null,
+        switch_answer?: {
+          answer?: JsonValue | null
+        } | null,
+        temperature_answer?: {
+          temperature?: JsonValue | null,
+          display_unit?: JsonValue | null,
+          between?: {
+            lower?: JsonValue | null,
+            upper?: JsonValue | null
+          } | null,
+          above?: {
+            value?: JsonValue | null
+          } | null,
+          below?: {
+            value?: JsonValue | null
+          } | null,
+          answer?: JsonValue | null
+        } | null,
+        inspection_deleted?: boolean | null,
+        is_complete?: boolean | null,
+        is_access_denied?: boolean | null,
+        completed_at?: string | null
+      } | null,
+      sensor_alert_context?: {
+        sensor_alert_id?: number | string | null,
+        level?: JsonValue | null,
+        created_at?: string | null,
+        detected_at?: string | null,
+        sensor_id?: number | string | null,
+        site_name?: string | null,
+        metric_type?: JsonValue | null,
+        sensor_name?: string | null,
+        reading_type?: string | null,
+        reading_name?: string | null
+      } | null,
+      sensor_context?: Record<string, JsonValue> | null,
+      incident_context?: {
+        title?: string | null,
+        description?: string | null,
+        creator?: {
+          user_id?: JsonValue | null,
+          firstname?: JsonValue | null,
+          lastname?: JsonValue | null
+        } | null,
+        status_id?: number | string | null,
+        category_id?: number | string | null,
+        due_at?: string | null,
+        priority_id?: number | string | null,
+        unique_id?: number | string | null,
+        collaborators?: {
+          collaborator_id?: JsonValue | null,
+          collaborator_type?: JsonValue | null,
+          assigned_role?: JsonValue | null,
+          user?: JsonValue | null,
+          group?: JsonValue | null,
+          external_user?: JsonValue | null,
+          contributor?: JsonValue | null
+        }[] | null
+      } | null,
+      action_context?: {
+        title?: string | null,
+        description?: string | null,
+        creator?: {
+          user_id?: JsonValue | null,
+          firstname?: JsonValue | null,
+          lastname?: JsonValue | null
+        } | null,
+        status?: {
+          status_id?: JsonValue | null,
+          key?: JsonValue | null,
+          label?: JsonValue | null,
+          display_order?: JsonValue | null
+        } | null,
+        due_at?: string | null,
+        priority_id?: number | string | null,
+        unique_id?: number | string | null,
+        collaborators?: {
+          collaborator_id?: JsonValue | null,
+          collaborator_type?: JsonValue | null,
+          assigned_role?: JsonValue | null,
+          user?: JsonValue | null,
+          group?: JsonValue | null,
+          external_user?: JsonValue | null,
+          contributor?: JsonValue | null
+        }[] | null,
+        inspection?: {
+          inspection_id?: JsonValue | null,
+          inspection_name?: JsonValue | null
+        } | null,
+        type?: {
+          type?: JsonValue | null,
+          id?: JsonValue | null,
+          name?: JsonValue | null
+        } | null
+      } | null,
+      linked_inspection_context?: {
+        inspection_id?: number | string | null,
+        template_id?: number | string | null,
+        inspection_name?: string | null,
+        is_complete?: boolean | null,
+        is_access_denied?: boolean | null,
+        is_deleted?: boolean | null,
+        created_at?: string | null,
+        completed_at?: string | null,
+        template_name?: string | null
+      } | null,
+      asset_maintenance_plan_context?: {
+        maintenance_plan?: {
+          id?: JsonValue | null,
+          name?: JsonValue | null,
+          state?: JsonValue | null
+        } | null,
+        maintenance_program?: {
+          id?: JsonValue | null,
+          name?: JsonValue | null,
+          state?: JsonValue | null
+        } | null
+      } | null
+    }[] | null,
+    completed_at?: string | null,
+    template_name?: string | null,
+    status?: {
+      status_id?: number | string | null,
+      key?: string | null,
+      label?: string | null,
+      display_order?: number | string | null
+    } | null,
+    asset_id?: number | string | null,
+    asset?: {
+      id?: number | string | null,
+      code?: string | null,
+      type_id?: number | string | null
+    } | null,
+    action_label?: {
+      label_id?: number | string | null,
+      label_name?: string | null
+    }[] | null,
+    unique_id?: number | string | null,
+    type?: string | null,
+    occurred_at?: string | null,
+    task_templates?: {
+      template_id?: number | string | null,
+      name?: string | null,
+      is_deleted?: boolean | null,
+      is_archived?: boolean | null,
+      is_access_denied?: boolean | null,
+      owner_id?: number | string | null
+    }[] | null
+  } | null,
+  custom_field_and_values?: {
+    field?: {
+      id?: number | string | null,
+      name?: string | null,
+      description?: string | null,
+      field_category?: string | null,
+      value_type?: string | null,
+      domain?: string | null,
+      field_state?: string | null,
+      select_options?: {
+        id?: number | string | null,
+        label?: string | null,
+        order?: number | string | null
+      }[] | null,
+      created_by?: string | null
+    } | null,
+    field_value?: {
+      field_id?: number | string | null,
+      string_value?: string | null,
+      money_value?: {
+        currency_code?: string | null,
+        units?: string | null,
+        nanos?: number | string | null
+      } | null,
+      timestamp_value?: string | null,
+      integer_value?: string | null,
+      address_location_value?: {
+        name?: string | null,
+        thoroughfare?: string | null,
+        sub_thoroughfare?: string | null,
+        locality?: string | null,
+        sub_locality?: string | null,
+        administrative_area?: string | null,
+        sub_administrative_area?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        iso_country_code?: string | null,
+        geo_position?: {
+          longitude?: JsonValue | null,
+          latitude?: JsonValue | null,
+          accuracy?: JsonValue | null
+        } | null
+      } | null,
+      contact_details_value?: {
+        name?: string | null,
+        phone?: string | null,
+        email?: string | null
+      } | null,
+      multi_select_value?: {
+        option_ids?: JsonValue[] | null,
+        has_value?: boolean | null
+      } | null
+    } | null
+  }[] | null,
+  type?: {
+    type?: string | null,
+    id?: number | string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLabels
+
+`actions.listLabels`
+
+List the labels for actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.actions.listLabels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  label_id?: number | string | null,
+  label_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`actions.listTypes`
+
+List the types of actions with their statuses and fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.actions.listTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_stats` | `boolean` | No | When true, the response includes active task and schedule counts for each action type. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `types` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="types full type">
+
+```text
+{
+  type?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type_category?: string | null,
+    domain?: string | null,
+    stats?: {
+      mapping_count?: number | string | null
+    } | null
+  } | null,
+  active_task_count?: number | string | null,
+  active_schedule_count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAsset
+
+`actions.setAsset`
+
+Link an action to another asset.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.actions.setAsset({
+	task_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {
+		asset_id: { value: '3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | Required. The UUID of the task being updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asset_id: {
+    value: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setAssignees
+
+`actions.setAssignees`
+
+Replace the people an action is assigned to. Anyone you leave out is taken off it, and an empty list takes everyone off. Mitti can notify the people on it, as each one has set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.actions.setAssignees({
+	task_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {
+		assignees: [{ collaborator_id: 'b0bc1fcb-ef1a-4ecf-9f9b-3d2dbddb1234', collaborator_type: 'USER', assigned_role: 'ASSIGNEE' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | Required. The unique identifier for the task to be updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assignees: {
+    collaborator_id: string,
+    collaborator_type: USER | GROUP,
+    assigned_role: ASSIGNEE
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setDescription
+
+`actions.setDescription`
+
+Replace the description of an action. An empty text clears it.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.actions.setDescription({
+	task_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: { description: 'Aisles 4 and 5' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | Required. The UUID of the task being updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setDueDate
+
+`actions.setDueDate`
+
+Change when an action is due.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.actions.setDueDate({
+	task_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: { due_at: '2027-01-20T17:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | Required. The UUID of the task being updated |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  due_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setLabels
+
+`actions.setLabels`
+
+Replace the labels of an action. An empty list removes all of them.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.actions.setLabels({
+	action_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {
+		label_ids: ['0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `number \| string` | Yes | action_id is the ID of the action to be updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label_ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setPriority
+
+`actions.setPriority`
+
+Change the priority of an action. Actions you read show the IDs of priorities.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.actions.setPriority({
+	task_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: { priority_id: '58941717-817f-4c7c-a6f6-5cd05e2bbfde' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | Required. The UUID of the task being updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  priority_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setSite
+
+`actions.setSite`
+
+Move an action to another site.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.actions.setSite({
+	task_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: {
+		site_id: { value: '51546f60-dd71-4223-9312-4efede68a497' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | Required. The UUID of the task being updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  site_id: {
+    value: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setStatus
+
+`actions.setStatus`
+
+Change the status of an action. Mitti can notify the people on it, as each one has set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.safetyculture.api.actions.setStatus({
+	task_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: { status_id: '7223d809-553e-4714-a038-62dc98f3fbf3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | Required. The ID of the action or issue you're updating. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setTitle
+
+`actions.setTitle`
+
+Change the title of an action.
+
+**Risk:** `write`
+
+```ts
+await corsair.safetyculture.api.actions.setTitle({
+	task_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+	body: { title: 'Replace two extinguishers' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | Required. The UUID of the task being updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

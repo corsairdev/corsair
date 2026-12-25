@@ -1,0 +1,352 @@
+---
+title: "Mitti (SafetyCulture) API: Companies"
+sidebarTitle: "Companies"
+description: "Mitti (SafetyCulture) API reference for Companies: 2 `safetyculture.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`companies.get`
+
+Read one contractor company.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.companies.get({ company_id: '9e88cdac-4e57-46ca-afa8-580a50931cd8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Required. The ID of the contractor company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractor_company` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contractor_company full type">
+
+```text
+{
+  company_id?: number | string | null,
+  attributes?: {
+    name?: string | null,
+    contact_details?: {
+      email?: string | null,
+      phone_number?: string | null,
+      address?: {
+        sub_premise?: JsonValue | null,
+        street_number?: JsonValue | null,
+        street?: JsonValue | null,
+        city?: JsonValue | null,
+        administrative_area_level_2?: JsonValue | null,
+        administrative_area_level_1?: JsonValue | null,
+        postal_code?: JsonValue | null,
+        country_code?: JsonValue | null
+      } | null
+    } | null,
+    image?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    external_reference_id?: number | string | null,
+    status?: string | null,
+    compliance_statistics?: {
+      expired_document_count?: number | string | null,
+      expiring_soon_document_count?: number | string | null,
+      pending_approval_document_count?: number | string | null
+    } | null,
+    user_credential_compliance_statistics?: {
+      expired_user_credential_count?: number | string | null,
+      expiring_soon_user_credential_count?: number | string | null,
+      pending_approval_user_credential_count?: number | string | null,
+      total_user_credential_count?: number | string | null
+    } | null,
+    notes?: string | null,
+    site_ids?: (number | string)[] | null,
+    linked_sites?: {
+      site_id?: number | string | null,
+      site_name?: string | null
+    }[] | null,
+    outstanding_document_request_count?: number | string | null
+  } | null,
+  metadata?: {
+    created_by_user?: {
+      id?: number | string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    created_at?: string | null,
+    last_modified_by_user?: {
+      id?: number | string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    last_modified?: string | null,
+    created_by_user_doc?: {
+      id?: number | string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      timezone?: string | null,
+      profile_picture?: string | null,
+      status?: string | null,
+      external_mappings?: {
+        edapp_id?: JsonValue | null
+      } | null,
+      seat_type?: string | null,
+      profile_image?: {
+        id?: JsonValue | null,
+        token?: JsonValue | null,
+        filename?: JsonValue | null,
+        media_type?: JsonValue | null
+      } | null,
+      last_seen?: string | null,
+      email_confirmed?: boolean | null,
+      created_at?: string | null,
+      language?: string | null,
+      phone_number?: string | null
+    } | null,
+    last_modified_by_user_doc?: {
+      id?: number | string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      timezone?: string | null,
+      profile_picture?: string | null,
+      status?: string | null,
+      external_mappings?: {
+        edapp_id?: JsonValue | null
+      } | null,
+      seat_type?: string | null,
+      profile_image?: {
+        id?: JsonValue | null,
+        token?: JsonValue | null,
+        filename?: JsonValue | null,
+        media_type?: JsonValue | null
+      } | null,
+      last_seen?: string | null,
+      email_confirmed?: boolean | null,
+      created_at?: string | null,
+      language?: string | null,
+      phone_number?: string | null
+    } | null,
+    notes_updated_by?: string | null,
+    notes_updated_at?: string | null
+  } | null,
+  company_type?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type_category?: string | null,
+    domain?: string | null,
+    stats?: {
+      mapping_count?: number | string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companies.list`
+
+List the contractor companies with their compliance.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.companies.list({
+	body: {
+		page_size: 50,
+		filter: { search: 'electric' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter?: {
+    search?: string,
+    site_ids?: string[],
+    contractor_company_statuses?: (CONTRACTOR_COMPANY_STATUS_ACTIVE | CONTRACTOR_COMPANY_STATUS_PENDING | CONTRACTOR_COMPANY_STATUS_DEACTIVATED)[]
+  },
+  page_size?: number,
+  page_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractor_company_list` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `total_count_needs_attention` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contractor_company_list full type">
+
+```text
+{
+  company_id?: number | string | null,
+  attributes?: {
+    name?: string | null,
+    contact_details?: {
+      email?: string | null,
+      phone_number?: string | null,
+      address?: {
+        sub_premise?: JsonValue | null,
+        street_number?: JsonValue | null,
+        street?: JsonValue | null,
+        city?: JsonValue | null,
+        administrative_area_level_2?: JsonValue | null,
+        administrative_area_level_1?: JsonValue | null,
+        postal_code?: JsonValue | null,
+        country_code?: JsonValue | null
+      } | null
+    } | null,
+    image?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    external_reference_id?: number | string | null,
+    status?: string | null,
+    compliance_statistics?: {
+      expired_document_count?: number | string | null,
+      expiring_soon_document_count?: number | string | null,
+      pending_approval_document_count?: number | string | null
+    } | null,
+    user_credential_compliance_statistics?: {
+      expired_user_credential_count?: number | string | null,
+      expiring_soon_user_credential_count?: number | string | null,
+      pending_approval_user_credential_count?: number | string | null,
+      total_user_credential_count?: number | string | null
+    } | null,
+    notes?: string | null,
+    site_ids?: (number | string)[] | null,
+    linked_sites?: {
+      site_id?: number | string | null,
+      site_name?: string | null
+    }[] | null,
+    outstanding_document_request_count?: number | string | null
+  } | null,
+  metadata?: {
+    created_by_user?: {
+      id?: number | string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    created_at?: string | null,
+    last_modified_by_user?: {
+      id?: number | string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    last_modified?: string | null,
+    created_by_user_doc?: {
+      id?: number | string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      timezone?: string | null,
+      profile_picture?: string | null,
+      status?: string | null,
+      external_mappings?: {
+        edapp_id?: JsonValue | null
+      } | null,
+      seat_type?: string | null,
+      profile_image?: {
+        id?: JsonValue | null,
+        token?: JsonValue | null,
+        filename?: JsonValue | null,
+        media_type?: JsonValue | null
+      } | null,
+      last_seen?: string | null,
+      email_confirmed?: boolean | null,
+      created_at?: string | null,
+      language?: string | null,
+      phone_number?: string | null
+    } | null,
+    last_modified_by_user_doc?: {
+      id?: number | string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      timezone?: string | null,
+      profile_picture?: string | null,
+      status?: string | null,
+      external_mappings?: {
+        edapp_id?: JsonValue | null
+      } | null,
+      seat_type?: string | null,
+      profile_image?: {
+        id?: JsonValue | null,
+        token?: JsonValue | null,
+        filename?: JsonValue | null,
+        media_type?: JsonValue | null
+      } | null,
+      last_seen?: string | null,
+      email_confirmed?: boolean | null,
+      created_at?: string | null,
+      language?: string | null,
+      phone_number?: string | null
+    } | null,
+    notes_updated_by?: string | null,
+    notes_updated_at?: string | null
+  } | null,
+  company_type?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type_category?: string | null,
+    domain?: string | null,
+    stats?: {
+      mapping_count?: number | string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
