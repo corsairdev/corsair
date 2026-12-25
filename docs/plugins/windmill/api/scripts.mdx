@@ -1,0 +1,520 @@
+---
+title: "Windmill API: Scripts"
+sidebarTitle: "Scripts"
+description: "Windmill API reference for Scripts: 13 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`scripts.archive`
+
+Archives a script. An archived script is only out of the lists: schedules, flows, routes and calls still run it. Create it again at the same path to bring it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.scripts.archive({ path: 'f/shop/send_invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Script, from scripts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## archiveVersion
+
+`scripts.archiveVersion`
+
+Archives one version of a script. When it is the current one, the script itself is archived.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.scripts.archiveVersion({ hash: 'b35be182dd19cbcc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string` | Yes | Version, from scripts.listVersions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## countTriggers
+
+`scripts.countTriggers`
+
+Counts the schedules, routes and other triggers that run a script.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.scripts.countTriggers({ path: 'f/shop/send_invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Script, from scripts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_count` | `number \| string \| null` | No | — |
+| `http_routes_count` | `number \| string \| null` | No | — |
+| `webhook_count` | `number \| string \| null` | No | — |
+| `email_count` | `number \| string \| null` | No | — |
+| `default_email_count` | `number \| string \| null` | No | — |
+| `websocket_count` | `number \| string \| null` | No | — |
+| `kafka_count` | `number \| string \| null` | No | — |
+| `nats_count` | `number \| string \| null` | No | — |
+| `postgres_count` | `number \| string \| null` | No | — |
+| `mqtt_count` | `number \| string \| null` | No | — |
+| `amqp_count` | `number \| string \| null` | No | — |
+| `sqs_count` | `number \| string \| null` | No | — |
+| `gcp_count` | `number \| string \| null` | No | — |
+| `azure_count` | `number \| string \| null` | No | — |
+| `nextcloud_count` | `number \| string \| null` | No | — |
+| `google_count` | `number \| string \| null` | No | — |
+| `github_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`scripts.create`
+
+Adds a script at a free path. A worker installs its packages at once; the script runs only when someone or something starts it. Refused when the path is taken.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.scripts.create({
+	path: 'f/shop/send_invoice',
+	summary: 'Send an invoice',
+	language: 'bun',
+	content: 'export async function main(order: number) {\n	return { order };\n}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Path to save it at |
+| `summary` | `string` | Yes | Short title |
+| `language` | `bun \| python3 \| bunnative \| nativets \| deno \| go \| bash \| powershell \| postgresql \| mysql \| bigquery \| snowflake \| mssql \| oracledb \| duckdb \| graphql \| php \| rust \| csharp \| java \| ruby \| rlang \| nu \| ansible \| dbt` | Yes | Language. bun is TypeScript |
+| `content` | `string` | Yes | The code. It needs a function called main in most languages |
+| `description` | `string` | No | Longer description, in Markdown |
+| `schema` | `Record<string, JsonValue>` | No | JSON Schema of the arguments. Left out, Windmill reads it from the code |
+| `kind` | `script \| approval \| trigger \| failure \| preprocessor` | No | What it is for. Left out, script |
+| `tag` | `string` | No | Worker tag that decides which workers run it |
+| `timeout` | `number` | No | Longest run time in seconds |
+| `labels` | `JsonValue[]` | No | Labels. They replace the ones it had |
+| `deployment_message` | `string` | No | Note about this version, shown in its history |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`scripts.delete`
+
+Moves a script with all its versions to the trash, for admins. Schedules, flows and routes that use it stay and fail, up to about a minute later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.scripts.delete({ path: 'f/shop/send_invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Script, from scripts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## exists
+
+`scripts.exists`
+
+Tells whether there is a script at a path.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.scripts.exists({ path: 'f/shop/send_invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Script, from scripts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`scripts.get`
+
+Gives a script with its code, arguments and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.scripts.get({ path: 'f/shop/send_invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Script, from scripts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `hash` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `parent_hashes` | `(string \| number)[] \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `schema` | `JsonValue \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `is_template` | `boolean \| number \| string \| null` | No | — |
+| `extra_perms` | `JsonValue \| null` | No | — |
+| `lock` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `ws_error_handler_muted` | `boolean \| number \| string \| null` | No | — |
+| `assets` | `JsonValue[] \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+| `is_draft` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getDeploymentStatus
+
+`scripts.getDeploymentStatus`
+
+Tells whether the packages of a version were installed, with the errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.scripts.getDeploymentStatus({ hash: 'b35be182dd19cbcc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string` | Yes | Version, from scripts.listVersions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lock` | `string \| number \| null` | No | — |
+| `job_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getVersion
+
+`scripts.getVersion`
+
+Gives one version of a script with its code.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.scripts.getVersion({ hash: 'b35be182dd19cbcc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string` | Yes | Version, from scripts.listVersions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `hash` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `schema` | `JsonValue \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `is_template` | `boolean \| number \| string \| null` | No | — |
+| `extra_perms` | `JsonValue \| null` | No | — |
+| `lock` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `ws_error_handler_muted` | `boolean \| number \| string \| null` | No | — |
+| `timeout` | `number \| string \| null` | No | — |
+| `assets` | `JsonValue[] \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`scripts.list`
+
+Lists scripts, without their code.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.scripts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+| `order_desc` | `boolean` | No | Newest or last first. Left out, true |
+| `created_by` | `string` | No | Username of the person who made or started it |
+| `path_start` | `string` | No | Only paths that start with this, such as f/shop/ |
+| `show_archived` | `boolean` | No | true gives only the archived ones |
+| `kinds` | `string` | No | Kinds to give, with commas between them |
+| `languages` | `string` | No | Languages, with commas between them, such as python3,bun |
+| `label` | `string` | No | Only items with this label |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hash?: string | number | null,
+  path?: string | number | null,
+  summary?: string | number | null,
+  created_at?: string | number | null,
+  archived?: boolean | number | string | null,
+  extra_perms?: JsonValue | null,
+  language?: string | number | null,
+  starred?: boolean | number | string | null,
+  description?: string | number | null,
+  has_deploy_errors?: boolean | number | string | null,
+  ws_error_handler_muted?: boolean | number | string | null,
+  kind?: string | number | null,
+  labels?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVersions
+
+`scripts.listVersions`
+
+Lists the versions of a script, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.scripts.listVersions({ path: 'f/shop/send_invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Script, from scripts.list |
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  script_hash?: string | number | null,
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  deployment_msg?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setVersionNote
+
+`scripts.setVersionNote`
+
+Changes the note of one version of a script.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.scripts.setVersionNote({ hash: 'b35be182dd19cbcc', path: 'f/shop/send_invoice', deployment_msg: 'Round the total to cents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string` | Yes | Version, from scripts.listVersions |
+| `path` | `string` | Yes | Script, from scripts.list |
+| `deployment_msg` | `string` | Yes | Note about this version, shown in its history |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`scripts.update`
+
+Deploys a new version of a script. What you leave out stays as it is. Schedules, flows, apps and routes that use the script run the new version from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.scripts.update({ path: 'f/shop/send_invoice', summary: 'Send an invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Script to change, from scripts.list |
+| `summary` | `string` | No | Short title |
+| `language` | `bun \| python3 \| bunnative \| nativets \| deno \| go \| bash \| powershell \| postgresql \| mysql \| bigquery \| snowflake \| mssql \| oracledb \| duckdb \| graphql \| php \| rust \| csharp \| java \| ruby \| rlang \| nu \| ansible \| dbt` | No | Language. bun is TypeScript |
+| `content` | `string` | No | The whole new code |
+| `description` | `string` | No | Longer description, in Markdown |
+| `schema` | `Record<string, JsonValue>` | No | JSON Schema of the arguments. Left out, Windmill reads it from the code |
+| `tag` | `string \| null` | No | Worker tag. null goes back to the default |
+| `timeout` | `number \| null` | No | Longest run time in seconds. null removes the limit |
+| `labels` | `JsonValue[]` | No | Labels. They replace the ones it had |
+| `deployment_message` | `string` | No | Note about this version, shown in its history |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string \| number` | Yes | — |
+
+
+
+---
+

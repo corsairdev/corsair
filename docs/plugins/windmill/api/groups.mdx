@@ -1,0 +1,239 @@
+---
+title: "Windmill API: Groups"
+sidebarTitle: "Groups"
+description: "Windmill API reference for Groups: 7 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUser
+
+`groups.addUser`
+
+Puts a person in a group, with all the access it has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.groups.addUser({ name: 'finance', username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Group, from groups.list |
+| `username` | `string` | Yes | Username, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Adds a group with you in it. It has no access to anything yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.groups.create({ name: 'finance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `summary` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Deletes a group. Its members lose the access they had through it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.windmill.api.groups.delete({ name: 'finance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Group, from groups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Gives one group with its members.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.groups.get({ name: 'finance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Group, from groups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `members` | `(string \| number)[] \| null` | No | — |
+| `extra_perms` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Lists the groups of the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  name?: string | number | null,
+  summary?: string | number | null,
+  extra_perms?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeUser
+
+`groups.removeUser`
+
+Takes a person out of a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.groups.removeUser({ name: 'finance', username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Group, from groups.list |
+| `username` | `string` | Yes | Username, from groups.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Changes the summary of a group.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.groups.update({ name: 'finance', summary: 'Everyone who sees invoices' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Group, from groups.list |
+| `summary` | `string` | Yes | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

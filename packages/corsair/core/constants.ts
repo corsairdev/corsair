@@ -1825,6 +1825,7 @@ export const BaseProviders = [
 	'whop',
 	'wikidata',
 	'wikipedia',
+	'windmill',
 	'winstonai',
 	'wise',
 	'wisprflow',
@@ -3723,6 +3724,7 @@ export const ProviderDisplayNames = {
 	whop: 'Whop',
 	wikidata: 'Wikidata',
 	wikipedia: 'Wikipedia',
+	windmill: 'Windmill',
 	winstonai: 'Winston AI',
 	wise: 'Wise',
 	wisprflow: 'Wispr Flow',
@@ -5628,6 +5630,7 @@ export type AllProviders =
 	| 'whop'
 	| 'wikidata'
 	| 'wikipedia'
+	| 'windmill'
 	| 'winstonai'
 	| 'wise'
 	| 'wisprflow'

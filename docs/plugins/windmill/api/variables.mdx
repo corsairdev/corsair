@@ -1,0 +1,264 @@
+---
+title: "Windmill API: Variables"
+sidebarTitle: "Variables"
+description: "Windmill API reference for Variables: 7 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variables.create`
+
+Saves a variable at a free path. Refused when the path is taken.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.variables.create({ path: 'f/shop/mail_key', value: 'sk-example', is_secret: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Path to save it at |
+| `value` | `string` | Yes | The value |
+| `is_secret` | `boolean` | Yes | true stores it encrypted and hides it. false lets everyone who can see the variable read it |
+| `description` | `string` | No | Longer description, in Markdown |
+| `labels` | `JsonValue[]` | No | Labels. They replace the ones it had |
+| `value_valid_until` | `string` | No | When the value stops working, for a warning |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`variables.delete`
+
+Moves a variable to the trash, and with it a resource at the same path that uses it. What still refers to it fails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.variables.delete({ path: 'f/shop/mail_key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Variable, from variables.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## exists
+
+`variables.exists`
+
+Tells whether there is a variable at a path.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.variables.exists({ path: 'f/shop/mail_key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Variable, from variables.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`variables.get`
+
+Gives one variable. A secret one comes without its value.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.variables.get({ path: 'f/shop/mail_key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Variable, from variables.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `is_secret` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `extra_perms` | `JsonValue \| null` | No | — |
+| `is_oauth` | `boolean \| number \| string \| null` | No | — |
+| `is_linked` | `boolean \| number \| string \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+| `ws_specific` | `boolean \| number \| string \| null` | No | — |
+| `edited_at` | `string \| number \| null` | No | — |
+| `edited_by` | `string \| number \| null` | No | — |
+| `is_draft` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getSecret
+
+`variables.getSecret`
+
+Shows the value of a variable, also of a secret one. Windmill writes this in its audit log.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.variables.getSecret({ path: 'f/shop/mail_key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Variable, from variables.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`variables.list`
+
+Lists variables. Secret ones come without their value.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.variables.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path_start` | `string` | No | Only paths that start with this, such as f/shop/ |
+| `broad_filter` | `string` | No | Text to find in any field |
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+| `label` | `string` | No | Only items with this label |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  path?: string | number | null,
+  is_secret?: boolean | number | string | null,
+  description?: string | number | null,
+  extra_perms?: JsonValue | null,
+  is_oauth?: boolean | number | string | null,
+  is_linked?: boolean | number | string | null,
+  labels?: (string | number)[] | null,
+  ws_specific?: boolean | number | string | null,
+  edited_at?: string | number | null,
+  edited_by?: string | number | null,
+  is_draft?: boolean | number | string | null,
+  value?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`variables.update`
+
+Changes a variable. Scripts and resources that use it get the new value at once, and the old one cannot be read back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.variables.update({ path: 'f/shop/mail_key', value: 'sk-example-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Variable, from variables.list |
+| `value` | `string` | No | The new value. The old one is gone |
+| `is_secret` | `boolean` | No | Change whether it is secret. Needs value as well |
+| `description` | `string` | No | Longer description, in Markdown |
+| `labels` | `JsonValue[]` | No | Labels. They replace the ones it had |
+| `value_valid_until` | `string \| null` | No | When the value stops working, for a warning. null removes it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

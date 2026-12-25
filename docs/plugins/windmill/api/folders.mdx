@@ -1,0 +1,286 @@
+---
+title: "Windmill API: Folders"
+sidebarTitle: "Folders"
+description: "Windmill API reference for Folders: 8 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addOwner
+
+`folders.addOwner`
+
+Makes a person or group an owner of a folder: they can change everything in it and who can see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.folders.addOwner({ name: 'shop', owner: 'g/finance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Folder, from folders.list |
+| `owner` | `string` | Yes | Person or group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## create
+
+`folders.create`
+
+Adds a folder that you own. Nobody else can see it yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.folders.create({ name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, used in paths as f/ / |
+| `display_name` | `string` | No | Name to show |
+| `summary` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Deletes a folder with its access rights. What is in it stays, but only admins can reach it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.windmill.api.folders.delete({ name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Folder, from folders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`folders.get`
+
+Gives one folder with its owners and who can see it.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.folders.get({ name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Folder, from folders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `display_name` | `string \| number \| null` | No | — |
+| `owners` | `(string \| number)[] \| null` | No | — |
+| `extra_perms` | `JsonValue \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `edited_at` | `string \| number \| null` | No | — |
+| `default_permissioned_as` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## getUsage
+
+`folders.getUsage`
+
+Counts what is in a folder. Folders whose name starts the same are counted too.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.folders.getUsage({ name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Folder, from folders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scripts` | `number \| string \| null` | No | — |
+| `schedules` | `number \| string \| null` | No | — |
+| `flows` | `number \| string \| null` | No | — |
+| `apps` | `number \| string \| null` | No | — |
+| `resources` | `number \| string \| null` | No | — |
+| `agents` | `number \| string \| null` | No | — |
+| `variables` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`folders.list`
+
+Lists folders with their owners and who can see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.folders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  name?: string | number | null,
+  display_name?: string | number | null,
+  owners?: (string | number)[] | null,
+  extra_perms?: JsonValue | null,
+  summary?: string | number | null,
+  created_by?: string | number | null,
+  edited_at?: string | number | null,
+  default_permissioned_as?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeOwner
+
+`folders.removeOwner`
+
+Takes a person or group off the owners of a folder. They can still change what is in it until sharing.remove takes that away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.folders.removeOwner({ name: 'shop', owner: 'g/finance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Folder, from folders.list |
+| `owner` | `string` | Yes | Person or group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`folders.update`
+
+Changes the shown name or summary of a folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.folders.update({ name: 'shop', display_name: 'Web shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Folder, from folders.list |
+| `display_name` | `string` | No | Name to show |
+| `summary` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,475 @@
+---
+title: "Windmill API: Flows"
+sidebarTitle: "Flows"
+description: "Windmill API reference for Flows: 12 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countTriggers
+
+`flows.countTriggers`
+
+Counts the schedules, routes and other triggers that run a flow.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.flows.countTriggers({ path: 'f/shop/new_order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Flow, from flows.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_count` | `number \| string \| null` | No | — |
+| `http_routes_count` | `number \| string \| null` | No | — |
+| `webhook_count` | `number \| string \| null` | No | — |
+| `email_count` | `number \| string \| null` | No | — |
+| `default_email_count` | `number \| string \| null` | No | — |
+| `websocket_count` | `number \| string \| null` | No | — |
+| `kafka_count` | `number \| string \| null` | No | — |
+| `nats_count` | `number \| string \| null` | No | — |
+| `postgres_count` | `number \| string \| null` | No | — |
+| `mqtt_count` | `number \| string \| null` | No | — |
+| `amqp_count` | `number \| string \| null` | No | — |
+| `sqs_count` | `number \| string \| null` | No | — |
+| `gcp_count` | `number \| string \| null` | No | — |
+| `azure_count` | `number \| string \| null` | No | — |
+| `nextcloud_count` | `number \| string \| null` | No | — |
+| `google_count` | `number \| string \| null` | No | — |
+| `github_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`flows.create`
+
+Adds a flow at a free path. A worker installs the packages of its steps at once; the flow runs only when someone or something starts it. Refused when the path is taken.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.flows.create({
+	path: 'f/shop/new_order',
+	summary: 'New order',
+	value: {
+		modules: [{
+			id: 'a',
+			summary: 'Send it',
+			value: {
+				type: 'script',
+				path: 'f/shop/send_invoice',
+				input_transforms: {
+					order: { type: 'javascript', expr: 'flow_input.order' },
+				},
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Path to save it at |
+| `summary` | `string` | Yes | Short title |
+| `value` | `Record<string, JsonValue>` | Yes | The steps, as modules, and settings of the flow |
+| `description` | `string` | No | Longer description, in Markdown |
+| `schema` | `Record<string, JsonValue>` | No | JSON Schema of the arguments of the flow |
+| `tag` | `string` | No | Worker tag that decides which workers run it |
+| `labels` | `JsonValue[]` | No | Labels. They replace the ones it had |
+| `deployment_message` | `string` | No | Note about this version, shown in its history |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`flows.delete`
+
+Moves a flow with all its versions to the trash. Schedules and routes that use it stay and fail, up to about a minute later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.flows.delete({ path: 'f/shop/new_order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Flow, from flows.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## exists
+
+`flows.exists`
+
+Tells whether there is a flow at a path.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.flows.exists({ path: 'f/shop/new_order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Flow, from flows.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`flows.get`
+
+Gives a flow with its steps, arguments and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.flows.get({ path: 'f/shop/new_order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Flow, from flows.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `value` | `JsonValue \| null` | No | — |
+| `edited_by` | `string \| number \| null` | No | — |
+| `edited_at` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `schema` | `JsonValue \| null` | No | — |
+| `extra_perms` | `JsonValue \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+| `version_id` | `number \| string \| null` | No | — |
+| `is_draft` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getDeploymentStatus
+
+`flows.getDeploymentStatus`
+
+Tells whether the packages of the steps of a flow were installed, with the errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.flows.getDeploymentStatus({ path: 'f/shop/new_order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Flow, from flows.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## getVersion
+
+`flows.getVersion`
+
+Gives one version of a flow with its steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.flows.getVersion({ version: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| number` | Yes | Version, from flows.listVersions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `value` | `JsonValue \| null` | No | — |
+| `edited_by` | `string \| number \| null` | No | — |
+| `edited_at` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `schema` | `JsonValue \| null` | No | — |
+| `extra_perms` | `JsonValue \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`flows.list`
+
+Lists flows, without their steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.flows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+| `order_desc` | `boolean` | No | Newest or last first. Left out, true |
+| `created_by` | `string` | No | Username of the person who made or started it |
+| `path_start` | `string` | No | Only paths that start with this, such as f/shop/ |
+| `show_archived` | `boolean` | No | true gives only the archived ones |
+| `label` | `string` | No | Only items with this label |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  path?: string | number | null,
+  summary?: string | number | null,
+  description?: string | number | null,
+  edited_by?: string | number | null,
+  edited_at?: string | number | null,
+  archived?: boolean | number | string | null,
+  extra_perms?: JsonValue | null,
+  starred?: boolean | number | string | null,
+  ws_error_handler_muted?: boolean | number | string | null,
+  labels?: (string | number)[] | null,
+  is_draft?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVersions
+
+`flows.listVersions`
+
+Lists the versions of a flow, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.flows.listVersions({ path: 'f/shop/new_order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Flow, from flows.list |
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  deployment_msg?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setArchived
+
+`flows.setArchived`
+
+Archives a flow, or brings it back. An archived flow is only out of the lists: schedules, routes and calls still run it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.flows.setArchived({ path: 'f/shop/new_order', archived: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Flow, from flows.list |
+| `archived` | `boolean` | Yes | true archives the flow, false brings it back |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## setVersionNote
+
+`flows.setVersionNote`
+
+Changes the note of one version of a flow.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.flows.setVersionNote({ version: 12, deployment_msg: 'Round the total to cents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| number` | Yes | Version, from flows.listVersions |
+| `deployment_msg` | `string` | Yes | Note about this version, shown in its history |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`flows.update`
+
+Deploys a new version of a flow. What you leave out stays as it is. Everything that uses the flow runs the new version from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.flows.update({ path: 'f/shop/new_order', summary: 'New order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Flow, from flows.list |
+| `summary` | `string` | No | Short title |
+| `value` | `Record<string, JsonValue>` | No | Parts of the flow to replace. modules replaces all the steps, a part left out stays |
+| `description` | `string` | No | Longer description, in Markdown |
+| `schema` | `Record<string, JsonValue>` | No | JSON Schema of the arguments of the flow |
+| `tag` | `string \| null` | No | Worker tag. null goes back to the default |
+| `labels` | `JsonValue[]` | No | Labels. They replace the ones it had |
+| `deployment_message` | `string` | No | Note about this version, shown in its history |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

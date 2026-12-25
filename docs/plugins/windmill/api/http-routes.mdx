@@ -1,0 +1,343 @@
+---
+title: "Windmill API: Http Routes"
+sidebarTitle: "Http Routes"
+description: "Windmill API reference for Http Routes: 8 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkAddress
+
+`httpRoutes.checkAddress`
+
+Tells whether an address is taken by another route.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.httpRoutes.checkAddress({ route_path: 'orders/new', http_method: 'post' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `route_path` | `string` | Yes | Address of the route after /api/r/, without a leading slash. A part such as :id is an argument |
+| `http_method` | `post \| get \| put \| patch \| delete` | Yes | Method it answers to |
+| `trigger_path` | `string` | No | Route to leave out of the check, when you change one |
+| `workspaced_route` | `boolean` | No | Put the workspace id before the route in the address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taken` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`httpRoutes.create`
+
+Opens an address on the server that runs a script or flow, for admins. Every call runs it with your rights.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.httpRoutes.create({
+	path: 'f/shop/new_order_route',
+	mode: 'enabled',
+	route_path: 'orders/new',
+	script_path: 'f/shop/send_invoice',
+	is_flow: false,
+	http_method: 'post',
+	authentication_method: 'windmill',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Path to save it at |
+| `mode` | `enabled \| disabled` | Yes | Whether it answers at once |
+| `route_path` | `string` | Yes | Address of the route after /api/r/, without a leading slash. A part such as :id is an argument |
+| `script_path` | `string` | Yes | Script or flow it runs |
+| `is_flow` | `boolean` | Yes | Whether script_path is a flow |
+| `http_method` | `post \| get \| put \| patch \| delete` | Yes | Method it answers to |
+| `authentication_method` | `windmill \| none \| api_key \| basic_http \| custom_script \| signature` | Yes | Who can call it. none lets anyone on the internet run it, windmill asks for a Windmill token, the others use authentication_resource_path |
+| `authentication_resource_path` | `string` | No | Resource with the login, for api_key, basic_http, custom_script and signature |
+| `workspaced_route` | `boolean` | No | Put the workspace id before the route in the address |
+| `summary` | `string` | No | Short title |
+| `description` | `string` | No | Longer description, in Markdown |
+| `request_type` | `sync \| async \| sync_sse` | No | sync answers with the result, async with the id of the run, sync_sse streams it |
+| `wrap_body` | `boolean` | No | Give the whole request body as one argument called body |
+| `raw_string` | `boolean` | No | Also give the request body as text, as raw_string |
+| `labels` | `JsonValue[]` | No | Labels. They replace the ones it had |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`httpRoutes.delete`
+
+Moves an HTTP route to the trash. Its address stops working at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.httpRoutes.delete({ path: 'f/shop/new_order_route' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | HTTP route, from httpRoutes.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## exists
+
+`httpRoutes.exists`
+
+Tells whether there is an HTTP route at a path.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.httpRoutes.exists({ path: 'f/shop/new_order_route' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | HTTP route, from httpRoutes.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`httpRoutes.get`
+
+Gives one HTTP route.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.httpRoutes.get({ path: 'f/shop/new_order_route' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | HTTP route, from httpRoutes.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `script_path` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `is_flow` | `boolean \| number \| string \| null` | No | — |
+| `edited_by` | `string \| number \| null` | No | — |
+| `permissioned_as` | `string \| number \| null` | No | — |
+| `edited_at` | `string \| number \| null` | No | — |
+| `extra_perms` | `JsonValue \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+| `route_path` | `string \| number \| null` | No | — |
+| `route_path_key` | `string \| number \| null` | No | — |
+| `request_type` | `string \| number \| null` | No | — |
+| `authentication_method` | `string \| number \| null` | No | — |
+| `http_method` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `is_static_website` | `boolean \| number \| string \| null` | No | — |
+| `workspaced_route` | `boolean \| number \| string \| null` | No | — |
+| `wrap_body` | `boolean \| number \| string \| null` | No | — |
+| `raw_string` | `boolean \| number \| string \| null` | No | — |
+| `is_draft` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`httpRoutes.list`
+
+Lists HTTP routes: addresses on the server that run a script or flow.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.httpRoutes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+| `path` | `string` | No | Only routes of this script or flow |
+| `is_flow` | `boolean` | No | true for those that run a flow, false for those that run a script |
+| `path_start` | `string` | No | Only paths that start with this, such as f/shop/ |
+| `label` | `string` | No | Only items with this label |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  path?: string | number | null,
+  script_path?: string | number | null,
+  mode?: string | number | null,
+  is_flow?: boolean | number | string | null,
+  edited_by?: string | number | null,
+  permissioned_as?: string | number | null,
+  edited_at?: string | number | null,
+  extra_perms?: JsonValue | null,
+  labels?: (string | number)[] | null,
+  is_draft?: boolean | number | string | null,
+  route_path?: string | number | null,
+  route_path_key?: string | number | null,
+  request_type?: string | number | null,
+  authentication_method?: string | number | null,
+  http_method?: string | number | null,
+  summary?: string | number | null,
+  description?: string | number | null,
+  is_static_website?: boolean | number | string | null,
+  workspaced_route?: boolean | number | string | null,
+  wrap_body?: boolean | number | string | null,
+  raw_string?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setMode
+
+`httpRoutes.setMode`
+
+Switches an HTTP route on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.httpRoutes.setMode({ path: 'f/shop/new_order_route', mode: 'disabled' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | HTTP route, from httpRoutes.list |
+| `mode` | `disabled \| enabled \| suspended` | Yes | enabled answers calls, disabled refuses them, suspended keeps them until it is enabled again |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`httpRoutes.update`
+
+Changes an HTTP route. What you leave out stays as it is. Callers get the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.httpRoutes.update({ path: 'f/shop/new_order_route', route_path: 'orders/new' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | HTTP route, from httpRoutes.list |
+| `route_path` | `string` | No | Address of the route after /api/r/, without a leading slash. A part such as :id is an argument |
+| `script_path` | `string` | No | Script or flow it runs |
+| `is_flow` | `boolean` | No | Whether script_path is a flow |
+| `http_method` | `post \| get \| put \| patch \| delete` | No | Method it answers to |
+| `authentication_method` | `windmill \| none \| api_key \| basic_http \| custom_script \| signature` | No | Who can call it. none lets anyone on the internet run it, windmill asks for a Windmill token, the others use authentication_resource_path |
+| `authentication_resource_path` | `string` | No | Resource with the login, for api_key, basic_http, custom_script and signature |
+| `workspaced_route` | `boolean` | No | Put the workspace id before the route in the address |
+| `summary` | `string` | No | Short title |
+| `description` | `string` | No | Longer description, in Markdown |
+| `request_type` | `sync \| async \| sync_sse` | No | sync answers with the result, async with the id of the run, sync_sse streams it |
+| `wrap_body` | `boolean` | No | Give the whole request body as one argument called body |
+| `raw_string` | `boolean` | No | Also give the request body as text, as raw_string |
+| `labels` | `JsonValue[]` | No | Labels. They replace the ones it had |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

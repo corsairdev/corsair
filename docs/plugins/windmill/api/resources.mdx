@@ -1,0 +1,509 @@
+---
+title: "Windmill API: Resources"
+sidebarTitle: "Resources"
+description: "Windmill API reference for Resources: 14 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`resources.create`
+
+Saves a resource at a free path. Refused when the path is taken.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.resources.create({
+	path: 'f/shop/database',
+	resource_type: 'postgresql',
+	value: { host: 'db.example.org', user: 'shop', password: '$var:f/shop/database_password' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Path to save it at |
+| `resource_type` | `string` | Yes | Resource type, from resources.listTypes |
+| `value` | `Record<string, JsonValue>` | Yes | Fields of that type, see resources.getType. For a secret, save a variable and write $var: |
+| `description` | `string` | No | Longer description, in Markdown |
+| `labels` | `JsonValue[]` | No | Labels. They replace the ones it had |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createType
+
+`resources.createType`
+
+Adds a resource type.
+
+**Risk:** `write`
+
+```ts
+await corsair.windmill.api.resources.createType({
+	name: 'c_shop_api',
+	schema: {
+		type: 'object',
+		properties: {
+			url: { type: 'string' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name. Your own types start with c_ |
+| `schema` | `Record<string, JsonValue>` | Yes | JSON Schema of the fields |
+| `description` | `string` | No | Longer description, in Markdown |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`resources.delete`
+
+Moves a resource to the trash, with the variables that only it uses. Scripts that use it fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.resources.delete({ path: 'f/shop/database' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Resource, from resources.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## deleteType
+
+`resources.deleteType`
+
+Deletes a resource type for good. Resources of that type stay, without a form for their fields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.windmill.api.resources.deleteType({ name: 'c_shop_api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Resource type, from resources.listTypes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## exists
+
+`resources.exists`
+
+Tells whether there is a resource at a path.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.resources.exists({ path: 'f/shop/database' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Resource, from resources.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`resources.get`
+
+Gives one resource. Fields that look secret are hidden, references to variables are shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.resources.get({ path: 'f/shop/database' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Resource, from resources.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `value` | `JsonValue \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `extra_perms` | `JsonValue \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `edited_at` | `string \| number \| null` | No | — |
+| `is_linked` | `boolean \| number \| string \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+| `ws_specific` | `boolean \| number \| string \| null` | No | — |
+| `is_draft` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getType
+
+`resources.getType`
+
+Gives one resource type with its fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.resources.getType({ name: 'c_shop_api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Resource type, from resources.listTypes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `schema` | `JsonValue \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `edited_at` | `string \| number \| null` | No | — |
+| `is_fileset` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getWithSecrets
+
+`resources.getWithSecrets`
+
+Shows a resource with every secret filled in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.resources.getWithSecrets({ path: 'f/shop/database' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Resource, from resources.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## list
+
+`resources.list`
+
+Lists resources, the logins and settings scripts use for other systems. Fields that look secret are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.resources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+| `resource_type` | `string` | No | Resource types, with commas between them |
+| `path_start` | `string` | No | Only paths that start with this, such as f/shop/ |
+| `broad_filter` | `string` | No | Text to find in any field |
+| `label` | `string` | No | Only items with this label |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  path?: string | number | null,
+  description?: string | number | null,
+  resource_type?: string | number | null,
+  extra_perms?: JsonValue | null,
+  created_by?: string | number | null,
+  edited_at?: string | number | null,
+  is_linked?: boolean | number | string | null,
+  labels?: (string | number)[] | null,
+  ws_specific?: boolean | number | string | null,
+  is_draft?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTypes
+
+`resources.listTypes`
+
+Lists the names of the resource types.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.resources.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## listVersions
+
+`resources.listVersions`
+
+Lists the versions of a resource with who saved them, newest first and without their values.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.resources.listVersions({ path: 'f/shop/database' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Resource, from resources.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[]` | Yes | — |
+| `versioned` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  id?: number | string | null,
+  version?: number | string | null,
+  created_at?: string | number | null,
+  created_by?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreVersion
+
+`resources.restoreVersion`
+
+Puts a resource back to an earlier value. Scripts that use it get it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.resources.restoreVersion({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Version, from resources.listVersions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`resources.update`
+
+Changes single fields of a resource and keeps the others. Scripts that use it get the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.resources.update({
+	path: 'f/shop/database',
+	set: { host: 'db2.example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Resource, from resources.list |
+| `set` | `Record<string, JsonValue>` | No | Fields to add or change. The others stay |
+| `remove` | `string[]` | No | Fields to take out |
+| `description` | `string` | No | Longer description, in Markdown |
+| `labels` | `JsonValue[]` | No | Labels. They replace the ones it had |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## updateType
+
+`resources.updateType`
+
+Changes the fields or description of a resource type. Resources of that type keep their values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.resources.updateType({
+	name: 'c_shop_api',
+	schema: {
+		type: 'object',
+		properties: {
+			url: { type: 'string' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Resource type, from resources.listTypes |
+| `schema` | `Record<string, JsonValue>` | No | The whole new JSON Schema of the fields |
+| `description` | `string` | No | Longer description, in Markdown |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

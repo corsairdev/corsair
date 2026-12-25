@@ -1,0 +1,115 @@
+---
+title: "Windmill API: Audit Log"
+sidebarTitle: "Audit Log"
+description: "Windmill API reference for Audit Log: 2 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`auditLog.get`
+
+Gives one entry of the audit log, for admins.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.auditLog.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Entry, from auditLog.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `timestamp` | `string \| number \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+| `operation` | `string \| number \| null` | No | — |
+| `action_kind` | `string \| number \| null` | No | — |
+| `resource` | `string \| number \| null` | No | — |
+| `parameters` | `object \| null` | No | — |
+| `span` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  redacted?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`auditLog.list`
+
+Lists who did what, newest first, for admins. The Community Edition leaves most details out.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.auditLog.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `per_page` | `number` | No | Most to give, up to 1000. Left out, 100 |
+| `before` | `string` | No | Only entries before this time |
+| `after` | `string` | No | Only entries after this time |
+| `username` | `string` | No | Username of the person |
+| `operation` | `string` | No | Name of the operation, or its start, such as variables. |
+| `resource` | `string` | No | Path of the item, or its start |
+| `action_kind` | `Create \| Update \| Delete \| Execute` | No | Kind of change |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  id?: number | string | null,
+  timestamp?: string | number | null,
+  username?: string | number | null,
+  operation?: string | number | null,
+  action_kind?: string | number | null,
+  resource?: string | number | null,
+  parameters?: {
+    redacted?: string | number | null
+  } | null,
+  span?: string | number | null,
+  token_label?: string | number | null,
+  token_owner?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
