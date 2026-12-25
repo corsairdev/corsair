@@ -24,13 +24,31 @@ function problem(status: number, body: unknown): Problem {
 	};
 }
 
-/** Crelate does not sign its events, so the path of an address can be the secret that protects it. */
+/** Numbers that nothing here needs. Custom fields belong to the customer and stay as they are. */
+const SECRET = /^(social_?security|pay_?card\w*|deposit_?account\w*)_?number$/i;
 // Replies have passed no schema yet, so anything can come in.
-function origin(raw: unknown) {
-	const address = hidden(raw);
-	return typeof address === 'string'
-		? address.replace(/^([a-z]+:\/\/[^/?]*)[/?].+$/i, '$1/[set]')
-		: address;
+function strip(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(strip);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([name]) => !SECRET.test(name))
+			.map(([name, part]) => [
+				name,
+				name === 'CustomFields' ? part : strip(part),
+			]),
+	);
+}
+
+/** Crelate shows a masked field as ***** or ***1234. Saving that would lose the real value. */
+// Arguments differ per operation.
+function refuseMasked(value: unknown) {
+	if (typeof value === 'string' && /^\*{3,}.{0,4}$/.test(value))
+		throw new Error(
+			`${value.replace(/[^*]/g, '')} is a value that Crelate masks. Give the whole value, or leave the field out.`,
+		);
+	if (value && typeof value === 'object')
+		for (const part of Object.values(value)) refuseMasked(part);
 }
 
 /** Sends one operation with the API key. */
@@ -38,6 +56,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const { key }: { key: string } = JSON.parse(resolved);
 	const hooks = id.startsWith('webhooks.');
 	if (hooks) refuseHidden(args.url);
+	if (routes[id].riskLevel !== 'read') refuseMasked(args);
 	const { applicationId } = args;
 	const decision = /^applications\.(approve|reject|block)$/.test(id);
 	const reply = await run(
@@ -56,14 +75,15 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			: args,
 		problem,
 	);
-	if (!hooks) return reply;
+	// A file is handed on as it came.
+	if (!hooks) return id === 'artifacts.download' ? reply : strip(reply);
 	const { Data, ...rest } = Object(reply);
 	// A reply without its data stays that way, so the schema refuses it.
 	if (Data === undefined) return reply;
 	return {
 		...rest,
 		Data: JSON.parse(JSON.stringify(Data), (name, value) =>
-			name === 'Url' ? origin(value) : value,
+			name === 'Url' ? hidden(value) : value,
 		),
 	};
 }

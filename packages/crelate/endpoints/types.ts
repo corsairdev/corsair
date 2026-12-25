@@ -344,7 +344,9 @@ const createCompaniesInput = z.strictObject({
 		.array(ownerInput)
 		.nullable()
 		.optional()
-		.describe('The Crelate user, or users, who owns a record.'),
+		.describe(
+			'The Crelate user, or users, who owns a record. This decides who owns the record.',
+		),
 	ParentAccountId: lookupInput
 		.nullable()
 		.optional()
@@ -557,7 +559,9 @@ const updateCompaniesInput = z.strictObject({
 		.array(ownerInput)
 		.nullable()
 		.optional()
-		.describe('The Crelate user, or users, who owns a record.'),
+		.describe(
+			'The Crelate user, or users, who owns a record. This decides who owns the record.',
+		),
 	ParentAccountId: lookupInput
 		.nullable()
 		.optional()
@@ -1045,7 +1049,7 @@ const createContactsInput = z.strictObject({
 		.nullable()
 		.optional()
 		.describe(
-			'Tracks the Crelate user (or users) who owns this Contact record.',
+			'Tracks the Crelate user (or users) who owns this Contact record. This decides who owns the record.',
 		),
 	PhoneNumbers_Fax: createPhoneNumbersInput
 		.nullable()
@@ -1466,7 +1470,7 @@ const updateContactsInput = z.strictObject({
 		.nullable()
 		.optional()
 		.describe(
-			'Tracks the Crelate user (or users) who owns this Contact record.',
+			'Tracks the Crelate user (or users) who owns this Contact record. This decides who owns the record.',
 		),
 	PhoneNumbers_Fax: updatePhoneNumbersInput
 		.nullable()
@@ -1960,7 +1964,9 @@ const createJobsInput = z.strictObject({
 		.array(ownerInput)
 		.nullable()
 		.optional()
-		.describe('The owners of this Job record'),
+		.describe(
+			'The owners of this Job record. This decides who owns the record.',
+		),
 	ParentJobId: lookupInput
 		.nullable()
 		.optional()
@@ -2325,7 +2331,9 @@ const updateJobsInput = z.strictObject({
 		.array(ownerInput)
 		.nullable()
 		.optional()
-		.describe('The owners of this Job record'),
+		.describe(
+			'The owners of this Job record. This decides who owns the record.',
+		),
 	ParentJobId: lookupInput
 		.nullable()
 		.optional()
@@ -3283,8 +3291,6 @@ const retrieveArtifactsReplySchema = z.looseObject({
 	CreatedOn: text.nullish(),
 	CredentialId: lookupReply.nullish(),
 	DateOfBirth: text.nullish(),
-	DepositAccountIdNumber: text.nullish(),
-	DepositAccountRoutingNumber: text.nullish(),
 	DepositAccountType: count.nullish(),
 	DepositType: count.nullish(),
 	Details: text.nullish(),
@@ -3317,8 +3323,6 @@ const retrieveArtifactsReplySchema = z.looseObject({
 	NationalityId: lookupReply.nullish(),
 	Owners: z.array(ownerReply).nullish(),
 	ParentAttachmentId: lookupReply.nullish(),
-	PayCardIdNumber: text.nullish(),
-	PayCardRoutingNumber: text.nullish(),
 	PhoneNumbers_Home: retrievePhoneNumbersReply.nullish(),
 	PhoneNumbers_Mobile: retrievePhoneNumbersReply.nullish(),
 	PhoneNumbers_Other: retrievePhoneNumbersReply.nullish(),
@@ -4052,7 +4056,6 @@ const contactReplySchema = z.looseObject({
 	SalaryDetails: text.nullish(),
 	Salutation: salutationTypesLookupReply.nullish(),
 	SkillText: text.nullish(),
-	SocialSecurityNumber: text.nullish(),
 	SourceId: sourcesLookupReply.nullish(),
 	SpokenTo: flag.nullish(),
 	StatusReason: text.nullish(),
@@ -4219,7 +4222,7 @@ export const crelateEndpointInputSchemas = {
 			.optional()
 			.describe('The announcement status to filter on.'),
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Activities to filter on.'),
@@ -4393,7 +4396,9 @@ export const crelateEndpointInputSchemas = {
 			.array(ownerInput)
 			.nullable()
 			.optional()
-			.describe('The Crelate user, or users, who owns a record.'),
+			.describe(
+				'The people who own the record, one as the primary owner. This decides who owns the record.',
+			),
 		ParentId: lookupAnyInput
 			.nullable()
 			.optional()
@@ -4489,7 +4494,9 @@ export const crelateEndpointInputSchemas = {
 				.array(ownerInput)
 				.nullable()
 				.optional()
-				.describe('The Crelate user, or users, who owns a record.'),
+				.describe(
+					'The people who own the record, one as the primary owner. This decides who owns the record.',
+				),
 			RegardingId: lookupInput
 				.nullable()
 				.optional()
@@ -4584,7 +4591,7 @@ export const crelateEndpointInputSchemas = {
 			.optional()
 			.describe('Filters to Email activities created by a user.'),
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Emails to filter on.'),
@@ -4764,7 +4771,7 @@ export const crelateEndpointInputSchemas = {
 			.optional()
 			.describe('Filters to Notes created by a user.'),
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Notes to filter on.'),
@@ -4945,7 +4952,7 @@ export const crelateEndpointInputSchemas = {
 				'Whether only incomplete or only complete Task should be retrieved.',
 			),
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Tasks to filter on.'),
@@ -5049,7 +5056,9 @@ export const crelateEndpointInputSchemas = {
 			.array(ownerInput)
 			.nullable()
 			.optional()
-			.describe('The Crelate user, or users, who owns a record.'),
+			.describe(
+				'The people who own the record, one as the primary owner. This decides who owns the record.',
+			),
 		ParentId: lookupAnyInput.describe(
 			'The parent record a task is associated with.',
 		),
@@ -5100,7 +5109,9 @@ export const crelateEndpointInputSchemas = {
 				.array(ownerInput)
 				.nullable()
 				.optional()
-				.describe('The Crelate user, or users, who owns a record.'),
+				.describe(
+					'The people who own the record, one as the primary owner. This decides who owns the record.',
+				),
 			RegardingId: lookupInput
 				.nullable()
 				.optional()
@@ -5503,7 +5514,7 @@ export const crelateEndpointInputSchemas = {
 			.optional()
 			.describe('List of comma-separated email addresses to filter on.'),
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Companies to filter on.'),
@@ -5737,7 +5748,9 @@ export const crelateEndpointInputSchemas = {
 			.array(ownerInput)
 			.nullable()
 			.optional()
-			.describe('The Crelate user, or users, who owns a record.'),
+			.describe(
+				'The people who own the record, one as the primary owner. This decides who owns the record.',
+			),
 		ParentAccountId: lookupInput
 			.nullable()
 			.optional()
@@ -6051,7 +6064,9 @@ export const crelateEndpointInputSchemas = {
 				.array(ownerInput)
 				.nullable()
 				.optional()
-				.describe('The Crelate user, or users, who owns a record.'),
+				.describe(
+					'The people who own the record, one as the primary owner. This decides who owns the record.',
+				),
 			ParentAccountId: lookupInput
 				.nullable()
 				.optional()
@@ -6209,7 +6224,11 @@ export const crelateEndpointInputSchemas = {
 		),
 	'companies.setStatusMany': z
 		.strictObject({
-			ids: z.array(id).min(1).describe('The Id(s) of the record(s) to update.'),
+			ids: z
+				.array(id)
+				.min(1)
+				.max(50)
+				.describe('The Id(s) of the record(s) to update.'),
 			newStatus: z
 				.number()
 				.int()
@@ -6345,7 +6364,7 @@ export const crelateEndpointInputSchemas = {
 	}),
 	'contactSources.list': z.strictObject({
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Contact Sources to filter on.'),
@@ -6490,7 +6509,7 @@ export const crelateEndpointInputSchemas = {
 			.optional()
 			.describe('List of comma-separated email addresses to filter on.'),
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Contacts to filter on.'),
@@ -6882,7 +6901,7 @@ export const crelateEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Tracks the Crelate user (or users) who owns this Contact record.',
+				'The people who own the record, one as the primary owner. This decides who owns the record.',
 			),
 		PhoneNumbers_Fax: createPhoneNumbersInput
 			.nullable()
@@ -7335,7 +7354,7 @@ export const crelateEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Tracks the Crelate user (or users) who owns this Contact record.',
+					'The people who own the record, one as the primary owner. This decides who owns the record.',
 				),
 			PhoneNumbers_Fax: updatePhoneNumbersInput
 				.nullable()
@@ -7572,7 +7591,11 @@ export const crelateEndpointInputSchemas = {
 		),
 	'contacts.setStatusMany': z
 		.strictObject({
-			ids: z.array(id).min(1).describe('The Id(s) of the record(s) to update.'),
+			ids: z
+				.array(id)
+				.min(1)
+				.max(50)
+				.describe('The Id(s) of the record(s) to update.'),
 			newStatus: z
 				.number()
 				.int()
@@ -7787,7 +7810,7 @@ export const crelateEndpointInputSchemas = {
 			.optional()
 			.describe('The custom picklist set to get picklist items for.'),
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Custom Picklist Items to filter on.'),
@@ -7897,7 +7920,7 @@ export const crelateEndpointInputSchemas = {
 	}),
 	'picklists.list': z.strictObject({
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Custom Picklist Sets to filter on.'),
@@ -8109,7 +8132,7 @@ export const crelateEndpointInputSchemas = {
 			.optional()
 			.describe('List of comma-separated Company Ids to filter on.'),
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Jobs to filter on.'),
@@ -8571,7 +8594,9 @@ export const crelateEndpointInputSchemas = {
 			.array(ownerInput)
 			.nullable()
 			.optional()
-			.describe('The owners of this Job record'),
+			.describe(
+				'The people who own the record, one as the primary owner. This decides who owns the record.',
+			),
 		ParentJobId: lookupInput
 			.nullable()
 			.optional()
@@ -8964,7 +8989,9 @@ export const crelateEndpointInputSchemas = {
 				.array(ownerInput)
 				.nullable()
 				.optional()
-				.describe('The owners of this Job record'),
+				.describe(
+					'The people who own the record, one as the primary owner. This decides who owns the record.',
+				),
 			ParentJobId: lookupInput
 				.nullable()
 				.optional()
@@ -9040,6 +9067,7 @@ export const crelateEndpointInputSchemas = {
 			contact_ids: z
 				.array(id)
 				.min(1)
+				.max(50)
 				.describe('List of comma-separated Contact ids to add to the Job.'),
 			statusId: id
 				.optional()
@@ -9585,7 +9613,7 @@ export const crelateEndpointInputSchemas = {
 			.optional()
 			.describe('List of comma-separated Contact Ids to filter on'),
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Placements to filter on.'),
@@ -9729,7 +9757,11 @@ export const crelateEndpointInputSchemas = {
 		),
 	'placements.setStatusMany': z
 		.strictObject({
-			ids: z.array(id).min(1).describe('The Id(s) of the record(s) to update.'),
+			ids: z
+				.array(id)
+				.min(1)
+				.max(50)
+				.describe('The Id(s) of the record(s) to update.'),
 			newStatus: z
 				.number()
 				.int()
@@ -10583,38 +10615,61 @@ export const crelateEndpointInputSchemas = {
 			.optional()
 			.describe('Value used to identify the payment like check id'),
 		InvoicePaymentOptions: z
-			.array(invoicePaymentOptionsInput)
-			.describe(
-				'List of all the invoice payment options. Need at least one for the payment',
-			),
+			.array(
+				z.strictObject({
+					Amount: z
+						.number()
+						.positive()
+						.describe('Amount applied to the invoice, more than 0.'),
+					ExternalPaymentId: id
+						.nullable()
+						.optional()
+						.describe(
+							'Provide the External Payment Id if the payment came from an external accounting system',
+						),
+					InvoiceId: id.describe('Invoice that this payment is applied to'),
+					Note: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Free text note that a user can add about a payment'),
+				}),
+			)
+			.min(1)
+			.describe('The invoices this payment is for, each with its amount.'),
 		PaymentMethodOption: z
-			.literal([0, 1, 2, 3, 4, 50, 51])
-			.describe(
-				'Payment method used 0 = Unknown 1 = ACH 2 = Cash 3 = Check 4 = CreditCard 50 = ZeroAmount 51 = Other',
-			),
+			.literal([0, 1, 2, 3, 4, 51])
+			.describe('0 unknown, 1 ACH, 2 cash, 3 check, 4 credit card, 51 other.'),
 		ReceivedOn: instant.describe(
 			'Time that the payment was recognized. It must be after the invoice was sent Earliest possible date would be the earliest send date of the all invoices in the payment',
 		),
 	}),
-	'payments.recognizeZeroAmount': z.strictObject({
-		ExternalId: id
-			.nullable()
-			.optional()
-			.describe('Value used to identify the payment like check id'),
-		InvoicePaymentOptions: z
-			.array(invoicePaymentOptionsInput)
-			.describe(
-				'List of all the invoice payment options. Need at least one for the payment',
+	'payments.recognizeZeroAmount': z
+		.strictObject({
+			ExternalId: id
+				.nullable()
+				.optional()
+				.describe('Value used to identify the payment like check id'),
+			InvoicePaymentOptions: z
+				.array(invoicePaymentOptionsInput)
+				.describe(
+					'List of all the invoice payment options. Need at least one for the payment',
+				),
+			PaymentMethodOption: z
+				.literal([0, 1, 2, 3, 4, 50, 51])
+				.describe(
+					'Payment method used 0 = Unknown 1 = ACH 2 = Cash 3 = Check 4 = CreditCard 50 = ZeroAmount 51 = Other',
+				),
+			ReceivedOn: instant.describe(
+				'Time that the payment was recognized. It must be after the invoice was sent Earliest possible date would be the earliest send date of the all invoices in the payment',
 			),
-		PaymentMethodOption: z
-			.literal([0, 1, 2, 3, 4, 50, 51])
-			.describe(
-				'Payment method used 0 = Unknown 1 = ACH 2 = Cash 3 = Check 4 = CreditCard 50 = ZeroAmount 51 = Other',
-			),
-		ReceivedOn: instant.describe(
-			'Time that the payment was recognized. It must be after the invoice was sent Earliest possible date would be the earliest send date of the all invoices in the payment',
+		})
+		.refine(
+			({ InvoicePaymentOptions: rows }) =>
+				rows.length === 2 &&
+				Math.abs(rows[0]!.Amount + rows[1]!.Amount) < 0.005,
+			'Give exactly two invoices whose amounts add up to 0',
 		),
-	}),
 	'timeTypes.list': z.strictObject({
 		ids: z
 			.array(id)
@@ -10852,7 +10907,7 @@ export const crelateEndpointInputSchemas = {
 	'worksites.list': z.strictObject({
 		account_id: id.optional().describe('Work sites for the specified account.'),
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Work sites to filter on.'),
@@ -11275,74 +11330,89 @@ export const crelateEndpointInputSchemas = {
 				'The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified.',
 			),
 	}),
-	'applications.approve': z.strictObject({
-		applicationId: segment.describe('The Id of the application to approve.'),
-		IgnorePossibleMatches: z
-			.boolean()
-			.optional()
-			.describe(
-				'If true, any matching contact found is ignored and a new, duplicate contact is created. If false (this is default), duplicate detection rules apply and MatchedContactId is required if a match is found.',
-			),
-		MatchedContactId: id
-			.nullable()
-			.optional()
-			.describe(
-				"The Id of an existing contact that an application corresponds to. Providing this value will merge the applicant's information with the linked contact.",
-			),
-		Note: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'A note to be added to the contact when they are approved. This may be required depending on your account settings.',
-			),
-	}),
-	'applications.block': z.strictObject({
-		applicationId: segment.describe('The Id of the application to block.'),
-		IgnorePossibleMatches: z
-			.boolean()
-			.optional()
-			.describe(
-				'If true, any matching contact found is ignored and a new, duplicate contact is created. If false (this is default), duplicate detection rules apply and MatchedContactId is required if a match is found.',
-			),
-		MatchedContactId: id
-			.nullable()
-			.optional()
-			.describe(
-				"The Id of an existing contact that an application corresponds to. Providing this value will merge the applicant's information with the linked contact.",
-			),
-	}),
+	'applications.approve': z
+		.strictObject({
+			applicationId: segment.describe('The Id of the application to approve.'),
+			IgnorePossibleMatches: z
+				.boolean()
+				.optional()
+				.describe(
+					'If true, any matching contact found is ignored and a new, duplicate contact is created. If false (this is default), duplicate detection rules apply and MatchedContactId is required if a match is found.',
+				),
+			MatchedContactId: id
+				.nullable()
+				.optional()
+				.describe(
+					"The Id of an existing contact that an application corresponds to. Providing this value will merge the applicant's information with the linked contact.",
+				),
+			Note: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'A note to be added to the contact when they are approved. This may be required depending on your account settings.',
+				),
+		})
+		.refine(
+			(value) => !(value.MatchedContactId && value.IgnorePossibleMatches),
+			'Give MatchedContactId to merge, or IgnorePossibleMatches for a new contact, not both',
+		),
+	'applications.block': z
+		.strictObject({
+			applicationId: segment.describe('The Id of the application to block.'),
+			IgnorePossibleMatches: z
+				.boolean()
+				.optional()
+				.describe(
+					'If true, any matching contact found is ignored and a new, duplicate contact is created. If false (this is default), duplicate detection rules apply and MatchedContactId is required if a match is found.',
+				),
+			MatchedContactId: id
+				.nullable()
+				.optional()
+				.describe(
+					"The Id of an existing contact that an application corresponds to. Providing this value will merge the applicant's information with the linked contact.",
+				),
+		})
+		.refine(
+			(value) => !(value.MatchedContactId && value.IgnorePossibleMatches),
+			'Give MatchedContactId to merge, or IgnorePossibleMatches for a new contact, not both',
+		),
 	'applications.findMatches': z.strictObject({
 		applicationId: segment.describe(
 			'The Id of the application to find matches for.',
 		),
 	}),
-	'applications.reject': z.strictObject({
-		applicationId: segment.describe('The Id of the application to reject.'),
-		IgnorePossibleMatches: z
-			.boolean()
-			.optional()
-			.describe(
-				'If true, any matching contact found is ignored and a new, duplicate contact is created. If false (this is default), duplicate detection rules apply and MatchedContactId is required if a match is found.',
-			),
-		MatchedContactId: id
-			.nullable()
-			.optional()
-			.describe(
-				"The Id of an existing contact that an application corresponds to. Providing this value will merge the applicant's information with the linked contact.",
-			),
-		PassReasonId: id
-			.nullable()
-			.optional()
-			.describe(
-				'The Id of the pass reason to associate with the rejection. This is required when the org requires pass reasons.',
-			),
-		PassReasonNote: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('A note to accommodate the pass reason.'),
-	}),
+	'applications.reject': z
+		.strictObject({
+			applicationId: segment.describe('The Id of the application to reject.'),
+			IgnorePossibleMatches: z
+				.boolean()
+				.optional()
+				.describe(
+					'If true, any matching contact found is ignored and a new, duplicate contact is created. If false (this is default), duplicate detection rules apply and MatchedContactId is required if a match is found.',
+				),
+			MatchedContactId: id
+				.nullable()
+				.optional()
+				.describe(
+					"The Id of an existing contact that an application corresponds to. Providing this value will merge the applicant's information with the linked contact.",
+				),
+			PassReasonId: id
+				.nullable()
+				.optional()
+				.describe(
+					'The Id of the pass reason to associate with the rejection. This is required when the org requires pass reasons.',
+				),
+			PassReasonNote: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('A note to accommodate the pass reason.'),
+		})
+		.refine(
+			(value) => !(value.MatchedContactId && value.IgnorePossibleMatches),
+			'Give MatchedContactId to merge, or IgnorePossibleMatches for a new contact, not both',
+		),
 	'applications.get': z.strictObject({
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
@@ -11694,7 +11764,7 @@ export const crelateEndpointInputSchemas = {
 	}),
 	'workflowStatuses.list': z.strictObject({
 		external_primary_keys: z
-			.array(z.string())
+			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe('External Primary Keys of Workflow Statuses to filter on.'),

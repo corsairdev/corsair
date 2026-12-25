@@ -177,3 +177,86 @@ test('shows webhook addresses only as far as their host', async () => {
 		}),
 	).rejects.toThrow('[set]');
 });
+
+test('asks for approval where a stage can send an email', async () => {
+	for (const name of [
+		'jobs.addCandidate',
+		'jobs.addCandidates',
+		'jobs.moveCandidate',
+		'applications.approve',
+		'applications.reject',
+	] as const) {
+		expect(endpointMeta[name].riskLevel).toBe('destructive');
+		expect(endpointMeta[name].description).toContain('automatic email');
+	}
+	await expect(
+		api.jobs.addCandidates({
+			jobId: id,
+			contact_ids: Array(51).fill(id),
+			statusName: 'Pass',
+		}),
+	).rejects.toThrow('contact_ids');
+	await expect(
+		api.applications.approve({
+			applicationId: application,
+			MatchedContactId: id,
+			IgnorePossibleMatches: true,
+		}),
+	).rejects.toThrow('not both');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('leaves out social security and pay card numbers, and keeps custom fields', async () => {
+	const CustomFields = { SocialSecurityNumber: '***1234' };
+	const match = { Id: id, FirstName: 'Ana', CustomFields };
+	reply([{ ...match, SocialSecurityNumber: 'private' }]);
+	expect(
+		await api.applications.findMatches({ applicationId: application }),
+	).toMatchObject({ Data: [match] });
+	reply([
+		{
+			Id: id,
+			PayCardIdNumber: 'private',
+			PayCardRoutingNumber: 'private',
+			DepositAccountRoutingNumber: 'private',
+			More: { SocialSecurityNumber: 'private' },
+		},
+	]);
+	const files = JSON.stringify(await api.artifacts.list({}));
+	expect(files).toContain(id);
+	expect(files).not.toContain('private');
+});
+
+test('refuses to save a masked value', async () => {
+	for (const SSN of ['***1234', '*****'])
+		await expect(
+			api.contacts.update({ id, CustomFields: { SSN } }),
+		).rejects.toThrow('Crelate masks');
+	expect(mock).not.toHaveBeenCalled();
+	reply(id);
+	await api.contacts.update({ id, CustomFields: { Rating: '**' } });
+	expect(sent()).toEqual({ entity: { CustomFields: { Rating: '**' } } });
+});
+
+test('takes payments that add up', async () => {
+	const pay = (Amount: number, PaymentMethodOption: 3 | 50 = 3) => ({
+		InvoicePaymentOptions: [{ InvoiceId: id, Amount }],
+		PaymentMethodOption,
+		ReceivedOn: '2027-06-01T12:00:00Z',
+	});
+	for (const wrong of [pay(0), pay(-5), pay(5, 50)])
+		await expect(api.payments.recognize(wrong as never)).rejects.toThrow(
+			'Invalid Crelate payments.recognize input',
+		);
+	for (const amounts of [[25], [25, -20], [25, -25, 0]])
+		await expect(
+			api.payments.recognizeZeroAmount({
+				...pay(1, 50),
+				InvoicePaymentOptions: amounts.map((Amount) => ({
+					InvoiceId: id,
+					Amount,
+				})),
+			}),
+		).rejects.toThrow('exactly two invoices');
+	expect(mock).not.toHaveBeenCalled();
+});

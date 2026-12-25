@@ -27,13 +27,13 @@ pnpm add @corsair-dev/crelate
 | `activities.list` | `crelate.api.activities.list` | `read` | List activities, such as calls, meetings and emails. |
 | `activities.update` | `crelate.api.activities.update` | `write` | Change an activity. Only what you send changes. |
 | `activityTypes.list` | `crelate.api.activityTypes.list` | `read` | List activity types. |
-| `applications.approve` | `crelate.api.applications.approve` | `destructive` | Approve an application. The applicant becomes a contact. With MatchedContactId the application is merged into that contact. The account's automations may message people. |
-| `applications.block` | `crelate.api.applications.block` | `destructive` | Block an applicant. With MatchedContactId the application is merged into that contact. |
+| `applications.approve` | `crelate.api.applications.approve` | `destructive` | Approve an application. The applicant becomes a contact and moves to the next stage. With MatchedContactId the application is merged into that contact. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The account's automations may message people. |
+| `applications.block` | `crelate.api.applications.block` | `destructive` | Block an applicant. They are no longer shown, and Crelate discards any future application from them. With MatchedContactId the application is merged into that contact. |
 | `applications.findMatches` | `crelate.api.applications.findMatches` | `read` | Find contacts that may be the same person as an applicant. |
 | `applications.get` | `crelate.api.applications.get` | `read` | Get one application. |
 | `applications.getFields` | `crelate.api.applications.getFields` | `read` | Get the fields of job applications: which ones are required in this account, custom fields, statuses and picklist values. |
 | `applications.list` | `crelate.api.applications.list` | `read` | List job applications. |
-| `applications.reject` | `crelate.api.applications.reject` | `destructive` | Reject an application. With MatchedContactId the application is merged into that contact. Some accounts require a reason, from passReasons.list. The account's automations may message people. |
+| `applications.reject` | `crelate.api.applications.reject` | `destructive` | Reject an application. With MatchedContactId the application is merged into that contact. Some accounts require a reason, from passReasons.list. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The account's automations may message people. |
 | `artifacts.delete` | `crelate.api.artifacts.delete` | `destructive` | Delete a file or document for good. |
 | `artifacts.download` | `crelate.api.artifacts.download` | `read` | Download a file. |
 | `artifacts.get` | `crelate.api.artifacts.get` | `read` | Get one file or document. |
@@ -94,8 +94,8 @@ pnpm add @corsair-dev/crelate
 | `forms.listTemplates` | `crelate.api.forms.listTemplates` | `read` | List the forms and documents that can be requested from a contact. |
 | `invoices.get` | `crelate.api.invoices.get` | `read` | Get one invoice. |
 | `invoices.list` | `crelate.api.invoices.list` | `read` | List invoices. |
-| `jobs.addCandidate` | `crelate.api.jobs.addCandidate` | `write` | Add a contact to the pipeline of a job. Give statusId or statusName, from workflowStatuses.list. The account's automations may message people. |
-| `jobs.addCandidates` | `crelate.api.jobs.addCandidates` | `write` | Add several contacts to the pipeline of a job. Give statusId or statusName, from workflowStatuses.list. The account's automations may message people. |
+| `jobs.addCandidate` | `crelate.api.jobs.addCandidate` | `destructive` | Add a contact to the pipeline of a job. Give statusId or statusName, from workflowStatuses.list. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The account's automations may message people. |
+| `jobs.addCandidates` | `crelate.api.jobs.addCandidates` | `destructive` | Add up to 50 contacts to the pipeline of a job. Give statusId or statusName, from workflowStatuses.list. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. Every one of them gets it. The account's automations may message people. |
 | `jobs.create` | `crelate.api.jobs.create` | `write` | Create a job. Read jobs.getFields first for the fields this account requires. A duplicate can be refused. The account's automations may message people. |
 | `jobs.createApplyLink` | `crelate.api.jobs.createApplyLink` | `destructive` | Create an apply link for one contact. Whoever opens it sees the name, email and phone of the contact filled in. The job has to be on the portal. |
 | `jobs.createMany` | `crelate.api.jobs.createMany` | `write` | Create up to 50 jobs. All are created or none. The account's automations may message people. |
@@ -107,7 +107,7 @@ pnpm add @corsair-dev/crelate
 | `jobs.listCandidateHistory` | `crelate.api.jobs.listCandidateHistory` | `read` | List when the candidates of a job moved from stage to stage. |
 | `jobs.listInList` | `crelate.api.jobs.listInList` | `read` | List the jobs of a static list. Get its id from lists.list. |
 | `jobs.listStageHistory` | `crelate.api.jobs.listStageHistory` | `read` | List when jobs moved from stage to stage. |
-| `jobs.moveCandidate` | `crelate.api.jobs.moveCandidate` | `write` | Move a contact to another stage of a job. Give statusId or statusName, from workflowStatuses.list. The rules of a stage are not checked here. The account's automations may message people. |
+| `jobs.moveCandidate` | `crelate.api.jobs.moveCandidate` | `destructive` | Move a contact to another stage of a job. Give statusId or statusName, from workflowStatuses.list. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The rules of a stage are not checked here. The account's automations may message people. |
 | `jobs.removeCandidate` | `crelate.api.jobs.removeCandidate` | `destructive` | Take a contact out of the pipeline of a job. |
 | `jobs.removePosting` | `crelate.api.jobs.removePosting` | `destructive` | Take a job off the public job portal and the free job boards it is on. The job itself stays. |
 | `jobs.replaceTags` | `crelate.api.jobs.replaceTags` | `destructive` | Set all tags of a job. Every tag you leave out is removed, those in other categories too. Read the job with fields Tags first. |
@@ -133,7 +133,7 @@ pnpm add @corsair-dev/crelate
 | `passReasons.list` | `crelate.api.passReasons.list` | `read` | List reasons for passing on a candidate. |
 | `payments.list` | `crelate.api.payments.list` | `read` | List payments. |
 | `payments.recognize` | `crelate.api.payments.recognize` | `destructive` | Record a payment for one or more invoices. It changes their balance and status. |
-| `payments.recognizeZeroAmount` | `crelate.api.payments.recognizeZeroAmount` | `destructive` | Balance two invoices that add up to zero. |
+| `payments.recognizeZeroAmount` | `crelate.api.payments.recognizeZeroAmount` | `destructive` | Balance exactly two invoices whose amounts add up to zero, such as 25 and -25. |
 | `picklistItems.create` | `crelate.api.picklistItems.create` | `write` | Create a picklist item. |
 | `picklistItems.delete` | `crelate.api.picklistItems.delete` | `destructive` | Delete a picklist item for good. |
 | `picklistItems.list` | `crelate.api.picklistItems.list` | `read` | List the items of custom picklists. |

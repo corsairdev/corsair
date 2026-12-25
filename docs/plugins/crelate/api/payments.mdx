@@ -144,14 +144,9 @@ Record a payment for one or more invoices. It changes their balance and status.
 
 ```ts
 await corsair.crelate.api.payments.recognize({
-	InvoicePaymentOptions: [{
-		Amount: 25,
-		ExternalPaymentId: 'abc123',
-		InvoiceId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
-		Note: 'example',
-	}],
-	PaymentMethodOption: 0,
-	ReceivedOn: '2026-12-01T10:00:00Z',
+	InvoicePaymentOptions: [{ InvoiceId: '62bae789-24c8-4407-3f13-deab8172db08', Amount: 25 }],
+	PaymentMethodOption: 3,
+	ReceivedOn: '2027-06-01T12:00:00Z',
 });
 ```
 
@@ -160,8 +155,8 @@ await corsair.crelate.api.payments.recognize({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ExternalId` | `string \| number \| null` | No | Value used to identify the payment like check id |
-| `InvoicePaymentOptions` | `object[]` | Yes | List of all the invoice payment options. Need at least one for the payment |
-| `PaymentMethodOption` | `0 \| 1 \| 2 \| 3 \| 4 \| 50 \| 51` | Yes | Payment method used 0 = Unknown 1 = ACH 2 = Cash 3 = Check 4 = CreditCard 50 = ZeroAmount 51 = Other |
+| `InvoicePaymentOptions` | `object[]` | Yes | The invoices this payment is for, each with its amount. |
+| `PaymentMethodOption` | `0 \| 1 \| 2 \| 3 \| 4 \| 51` | Yes | 0 unknown, 1 ACH, 2 cash, 3 check, 4 credit card, 51 other. |
 | `ReceivedOn` | `string \| string` | Yes | Time that the payment was recognized. It must be after the invoice was sent Earliest possible date would be the earliest send date of the all invoices in the payment |
 
 <AccordionGroup>
@@ -243,7 +238,7 @@ await corsair.crelate.api.payments.recognize({
 
 `payments.recognizeZeroAmount`
 
-Balance two invoices that add up to zero.
+Balance exactly two invoices whose amounts add up to zero, such as 25 and -25.
 
 **Risk:** `destructive` · **Irreversible**
 

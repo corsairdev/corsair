@@ -1099,9 +1099,9 @@ export const routes = {
 		method: 'POST',
 		path: '/jobs/{jobId}/contact/{contactId}',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Add a contact to the pipeline of a job. Give statusId or statusName, from workflowStatuses.list. The account's automations may message people.",
+			"Add a contact to the pipeline of a job. Give statusId or statusName, from workflowStatuses.list. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The account's automations may message people.",
 	},
 	'jobs.addCandidates': {
 		method: 'POST',
@@ -1109,17 +1109,17 @@ export const routes = {
 		query: ['contact_ids'],
 		comma: ['contact_ids'],
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Add several contacts to the pipeline of a job. Give statusId or statusName, from workflowStatuses.list. The account's automations may message people.",
+			"Add up to 50 contacts to the pipeline of a job. Give statusId or statusName, from workflowStatuses.list. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. Every one of them gets it. The account's automations may message people.",
 	},
 	'jobs.moveCandidate': {
 		method: 'PATCH',
 		path: '/jobs/{jobId}/contacts/{contactId}',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Move a contact to another stage of a job. Give statusId or statusName, from workflowStatuses.list. The rules of a stage are not checked here. The account's automations may message people.",
+			"Move a contact to another stage of a job. Give statusId or statusName, from workflowStatuses.list. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The rules of a stage are not checked here. The account's automations may message people.",
 	},
 	'jobs.removeCandidate': {
 		method: 'DELETE',
@@ -1726,7 +1726,8 @@ export const routes = {
 		wrap: 'options',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Balance two invoices that add up to zero.',
+		description:
+			'Balance exactly two invoices whose amounts add up to zero, such as 25 and -25.',
 	},
 	'timeTypes.list': {
 		method: 'GET',
@@ -1980,7 +1981,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Approve an application. The applicant becomes a contact. With MatchedContactId the application is merged into that contact. The account's automations may message people.",
+			"Approve an application. The applicant becomes a contact and moves to the next stage. With MatchedContactId the application is merged into that contact. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The account's automations may message people.",
 	},
 	'applications.block': {
 		method: 'POST',
@@ -1988,7 +1989,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Block an applicant. With MatchedContactId the application is merged into that contact.',
+			'Block an applicant. They are no longer shown, and Crelate discards any future application from them. With MatchedContactId the application is merged into that contact.',
 	},
 	'applications.findMatches': {
 		method: 'GET',
@@ -2002,7 +2003,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Reject an application. With MatchedContactId the application is merged into that contact. Some accounts require a reason, from passReasons.list. The account's automations may message people.",
+			"Reject an application. With MatchedContactId the application is merged into that contact. Some accounts require a reason, from passReasons.list. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The account's automations may message people.",
 	},
 	'applications.get': {
 		method: 'GET',

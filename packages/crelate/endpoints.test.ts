@@ -193,6 +193,23 @@ it('refuses a list reply without its list', async () => {
 	expect(mock).toHaveBeenCalledTimes(lists.length);
 });
 
+it('does not take a bare false, 0 or word for a finished change', async () => {
+	const changes = wire.filter(
+		(c) =>
+			c.risk !== 'read' &&
+			c.accept === 'application/json' &&
+			!SCALAR.includes(c.id),
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes)
+		for (const body of ['false', '0', '"Failed"']) {
+			mock.mockResolvedValueOnce(new Response(body));
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				'Check the outcome before retrying.',
+			);
+		}
+});
+
 it('says what went wrong without repeating the reply', async () => {
 	const c = wire.find((v) => v.risk !== 'read') ?? wire[0]!;
 	for (const [status, words] of [
@@ -396,5 +413,7 @@ const LISTS: readonly Id[] = [
 	'tags.list',
 	'workflowStatuses.list',
 ];
+// Changes whose documented reply is a word or a number.
+const SCALAR: readonly string[] = [];
 // Checked in their own test file.
 const UNSENT: readonly string[] = [];
