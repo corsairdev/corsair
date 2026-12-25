@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { endpointMeta } from './endpoints';
 import { tawkto } from './index';
 
 const app = createCorsair({
@@ -152,4 +153,33 @@ it('passes a cursor from one page to the next unchanged', async () => {
 	});
 	expect(sent(1).next).toBe('cur+/=1');
 	expect(second.data.people).toEqual([]);
+});
+
+it('changes the link to an own user only in its own operation', async () => {
+	const person = { jobTitle: 'Buyer', userId: 'user-7' };
+	await expect(
+		api.people.update({ propertyId, personId: 'p1', person }),
+	).rejects.toThrow('userId');
+	expect(mock).not.toHaveBeenCalled();
+	expect(endpointMeta['people.changeExternalUser'].riskLevel).toBe(
+		'destructive',
+	);
+	mock.mockResolvedValueOnce(
+		Response.json({ ok: true, data: { person: { id: 'p1' } } }),
+	);
+	await api.people.changeExternalUser({
+		propertyId,
+		personId: 'p1',
+		person: { userId: null },
+	});
+	expect(String(mock.mock.calls[0]![0])).toContain('/contact.person.update');
+	expect(sent(0).person).toEqual({ userId: null });
+});
+
+it('never shows a hidden tab again because a value was left out', async () => {
+	const renamed = { propertyId, tabId: 't1', label: 'Orders' } as Parameters<
+		typeof api.tabs.update
+	>[0];
+	await expect(api.tabs.update(renamed)).rejects.toThrow('enabled');
+	expect(mock).not.toHaveBeenCalled();
 });

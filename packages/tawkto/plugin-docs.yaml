@@ -7,14 +7,14 @@ authInstructions:
   managed: |
     Managed sign-in requires a Corsair app registration and a Hub provider for tawkto. Until both are enabled, use your own OAuth app.
   oauth_2: |
-    Use your own tawk.to OAuth client. Ask tawk.to support for one, with the redirect address `https://auth.corsair.dev/oauth/callback`. Choose the scopes your operations need; `offline_access` lets Corsair renew the sign-in.
+    Use your own tawk.to OAuth client. Ask for one in the [request form](https://help.tawk.to/article/rest-api), with the redirect address `https://auth.corsair.dev/oauth/callback`. Choose the scopes your operations need; `offline_access` lets Corsair renew the sign-in.
 connect:
   fields:
     api_key: { label: "REST API key", required: true, placeholder: "ak006107553640b511e7a919" }
   check:
     op: agents.me
 overviewNote: |
-  tawk.to gives API access on request. Ask its support to turn on API keys for your account, then open your profile picture, **Edit Profile**, **REST API Keys** and choose **Create Key**. The API is an alpha release, so tawk.to can still change it.
+  tawk.to gives API access on request. Fill in its [request form](https://help.tawk.to/article/rest-api); the answer usually takes a business day. Then open your profile picture, **Edit Profile**, **REST API Keys** and choose **Create Key**. The API is an alpha release, so tawk.to can still change it.
 
   Start with `properties.list`: almost every other operation takes a `propertyId`. `chats.list` and `tickets.list` return up to 1,000 items at once; move `startDate` or `endDate` to read further back. Contact lists return `next` and `previous` cursors. Pass one of them back unchanged, never both.
 
@@ -26,7 +26,7 @@ overviewNote: |
 
   Four signed webhooks are supported: chat started, chat ended, transcript ready and ticket created. With one property, Corsair Cloud adds the webhook itself. With several, or in your own code, add the address under **Administration > Webhooks** in tawk.to and store the secret key as `webhook_signature`. tawk.to retries a delivery with the same ID, so skip a `deliveryId` you have handled.
 
-  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. Approvals are kept in the `database` of `createCorsair`. Without one, a call that needs approval is refused.
+  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
 
   [API reference](https://docs.tawk.to/)
 examples:
@@ -97,6 +97,8 @@ apiExamples:
     args: {"propertyId": "59071d1915a96b0c8ab35b74", "search": {"query": "sam"}, "limit": 20}
   people.update:
     args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "person": {"jobTitle": "Head of buying", "customAttributes": {"plan": null}}}
+  people.changeExternalUser:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "person": {"userId": "user-42"}}
   people.setExternalUser:
     args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "person": {"userId": "user-42"}}
   people.addEmail:

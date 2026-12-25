@@ -108,6 +108,7 @@ export const endpoints = {
 		list: operation('people.list'),
 		search: operation('people.search'),
 		update: operation('people.update'),
+		changeExternalUser: operation('people.changeExternalUser'),
 		setExternalUser: operation('people.setExternalUser'),
 		addEmail: operation('people.addEmail'),
 		updateEmail: operation('people.updateEmail'),

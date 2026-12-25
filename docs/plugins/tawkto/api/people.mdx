@@ -1,7 +1,7 @@
 ---
 title: "tawk.to API: People"
 sidebarTitle: "People"
-description: "tawk.to API reference for People: 18 `tawkto.api.*` operations with input and output types."
+description: "tawk.to API reference for People: 19 `tawkto.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -112,6 +112,138 @@ await corsair.tawkto.api.people.addTag({ propertyId: '59071d1915a96b0c8ab35b74',
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## changeExternalUser
+
+`people.changeExternalUser`
+
+Replace or remove the user ID from your own system that a person is linked to. The old link is lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.people.changeExternalUser({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	personId: '5d107206aeb61c7d520a0f53',
+	person: { userId: 'user-42' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of person |
+| `propertyId` | `string` | Yes | ID of property |
+| `person` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  userId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  person: {
+    id?: string | null,
+    name?: {
+      first?: string | null,
+      last?: string | null
+    } | null,
+    jobTitle?: string | null,
+    primaryEmail?: string | null,
+    emails?: string[] | null,
+    primaryPhone?: string | null,
+    phones?: string[] | null,
+    avatar?: {
+      type?: string | null,
+      link?: string | null
+    } | null,
+    socialProfiles?: {
+      facebook?: string | null,
+      twitter?: string | null,
+      instagram?: string | null,
+      linkedin?: string | null
+    } | null,
+    tags?: (string | {
+      id?: string | null,
+      name?: string | null
+    })[] | null,
+    organizationId?: string | null,
+    organization?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    relevance?: number | null,
+    userId?: string | null,
+    device?: {
+      ip?: string | null,
+      browser?: string | null,
+      os?: string | null
+    } | null,
+    location?: {
+      continent?: string | null,
+      country?: string | null,
+      cityId?: string | null,
+      cityName?: string | null,
+      regionId?: string | null,
+      regionName?: string | null,
+      point?: string | null
+    } | null,
+    webSession?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null,
+      pageViews?: number | null,
+      timeSpent?: number | null
+    } | null,
+    liveChat?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null,
+    ticket?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null,
+    firstSeenOn?: string | null,
+    lastSeenOn?: string | null,
+    customAttributes?: Record<string, JsonValue> | null,
+    customEvents?: Record<string, {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null> | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -775,9 +907,9 @@ await corsair.tawkto.api.people.search({
 
 `people.setExternalUser`
 
-Link a person to a user ID from your own system. Works only while the person has none.
+Link a person to a user ID from your own system. Works only while the person has none. Use people.changeExternalUser to replace it.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.tawkto.api.people.setExternalUser({
@@ -934,7 +1066,7 @@ await corsair.tawkto.api.people.unlinkOrganization({ propertyId: '59071d1915a96b
 
 `people.update`
 
-Change a person. Only the fields given change, and person needs at least one. A null custom attribute is cleared.
+Change a person. Only the fields given change, and person needs at least one. A null custom attribute is cleared. To change the user ID from your own system use people.changeExternalUser.
 
 **Risk:** `write`
 
@@ -977,7 +1109,6 @@ await corsair.tawkto.api.people.update({
     instagram?: string,
     linkedin?: string
   },
-  userId?: string | null,
   customAttributes?: Record<string, JsonValue>
 }
 ```

@@ -233,11 +233,15 @@ it('hides keys in saved addresses and never saves a hidden one', async () => {
 	expect(reply).toContain('https://***@example.com/hook?token=***&***#part');
 	expect(reply).not.toMatch(/private|pass|other/);
 	mock.mockReset();
-	const kept = {
+	const kept = JSON.stringify({
 		...wire.find((c) => c.id === 'webhooks.create')!.args,
 		url: 'https://example.com/a?token=***',
-	};
-	await expect(call('webhooks.create', kept)).rejects.toThrow('whole address');
+	});
+	// Also when a client wrote the stars in their encoded form.
+	for (const hidden of ['***', '%2A%2A%2A', '%2a**'])
+		await expect(
+			call('webhooks.create', JSON.parse(kept.replaceAll('***', hidden))),
+		).rejects.toThrow('whole address');
 	expect(mock).not.toHaveBeenCalled();
 });
 

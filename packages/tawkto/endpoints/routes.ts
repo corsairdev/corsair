@@ -221,16 +221,24 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/contact.person.update',
 		description:
-			'Change a person. Only the fields given change, and person needs at least one. A null custom attribute is cleared.',
+			'Change a person. Only the fields given change, and person needs at least one. A null custom attribute is cleared. To change the user ID from your own system use people.changeExternalUser.',
 		riskLevel: 'write',
+		type: 'application/json',
+	},
+	'people.changeExternalUser': {
+		method: 'POST',
+		path: '/v1/contact.person.update',
+		description:
+			'Replace or remove the user ID from your own system that a person is linked to. The old link is lost.',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'people.setExternalUser': {
 		method: 'POST',
 		path: '/v1/contact.person.set-external-user',
 		description:
-			'Link a person to a user ID from your own system. Works only while the person has none.',
-		riskLevel: 'write',
+			'Link a person to a user ID from your own system. Works only while the person has none. Use people.changeExternalUser to replace it.',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'people.addEmail': {
@@ -623,7 +631,8 @@ export const routes = {
 	'tabs.update': {
 		method: 'POST',
 		path: '/v1/tabs.update',
-		description: 'Change a tab by ID.',
+		description:
+			'Change a tab by ID. Give enabled every time, because tawk.to turns the tab on when it is left out.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},

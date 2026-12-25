@@ -1717,12 +1717,6 @@ export const tawktoEndpointInputSchemas = {
 				socialProfiles: socialProfilesInput
 					.optional()
 					.describe('Social media profiles'),
-				userId: z
-					.string()
-					.min(1)
-					.nullable()
-					.optional()
-					.describe('External user ID to associate. Provide null to remove.'),
 				customAttributes: map
 					.optional()
 					.describe(
@@ -1732,6 +1726,17 @@ export const tawktoEndpointInputSchemas = {
 			.describe(
 				'Person object containing the updates (at least one property required)',
 			),
+	}),
+	'people.changeExternalUser': z.strictObject({
+		personId: z.string().min(1).describe('ID of person'),
+		propertyId: z.string().min(1).describe('ID of property'),
+		person: z.strictObject({
+			userId: z
+				.string()
+				.min(1)
+				.nullable()
+				.describe('New user ID. Null removes the link.'),
+		}),
 	}),
 	'people.setExternalUser': z.strictObject({
 		propertyId: z.string().min(1).describe('ID of property'),
@@ -2415,10 +2420,7 @@ export const tawktoEndpointInputSchemas = {
 		tabId: z.string().min(1).describe('ID of tab to update'),
 		enabled: z
 			.boolean()
-			.optional()
-			.describe(
-				'Specifies enabled status If this property is not specified, it defaults to true',
-			),
+			.describe('Whether agents see the tab. tabs.get shows it.'),
 		label: z
 			.string()
 			.optional()
@@ -3704,6 +3706,10 @@ export const tawktoEndpointOutputSchemas = {
 		}),
 	}),
 	'people.update': z.looseObject({
+		ok: z.boolean().nullish(),
+		data: z.looseObject({ person: personRecord }),
+	}),
+	'people.changeExternalUser': z.looseObject({
 		ok: z.boolean().nullish(),
 		data: z.looseObject({ person: personRecord }),
 	}),
