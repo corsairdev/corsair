@@ -1,0 +1,378 @@
+---
+title: "Mautic API: Stages"
+sidebarTitle: "Stages"
+description: "Mautic API reference for Stages: 7 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`stages.addContact`
+
+Move a contact to a stage. It can start campaigns. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.stages.addContact({ id: 1, contactId: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`stages.create`
+
+Create a stage.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.stages.create({ name: 'Lead', weight: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Stage name |
+| `weight` | `number` | No | Stage weight. Each Stage must have a unique weight. The request fails with 400 Bad Request when the weight matches another Stage. |
+| `description` | `string` | No | Description of the Stage |
+| `isPublished` | `boolean` | No | Stage publication status - set to false to turn it off. When not set, it defaults to active. |
+| `category` | `string \| number` | No | Category ID |
+| `publishUp` | `string` | No | Activation date and time for the Stage |
+| `publishDown` | `string` | No | Deactivation date and time for the Stage |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stage` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="stage full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: any | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  category?: any | null,
+  weight?: number | string | null,
+  description?: string | number | boolean | null,
+  publishUp?: string | number | boolean | null,
+  publishDown?: string | number | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`stages.delete`
+
+Delete a stage for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.stages.delete({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stage` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="stage full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: any | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  category?: any | null,
+  weight?: number | string | null,
+  description?: string | number | boolean | null,
+  publishUp?: string | number | boolean | null,
+  publishDown?: string | number | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`stages.get`
+
+Get one stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.stages.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stage` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="stage full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: any | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  category?: any | null,
+  weight?: number | string | null,
+  description?: string | number | boolean | null,
+  publishUp?: string | number | boolean | null,
+  publishDown?: string | number | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stages.list`
+
+List stages.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.stages.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text or a Mautic search command, such as name:Sales |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `orderBy` | `string` | No | Column to sort by, such as date_added |
+| `orderByDir` | `asc \| desc` | No | — |
+| `published` | `boolean` | No | Only published items |
+| `minimal` | `boolean` | No | Leave out nested lists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `stages` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+Record<string, {
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: any | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  category?: any | null,
+  weight?: number | string | null,
+  description?: string | number | boolean | null,
+  publishUp?: string | number | boolean | null,
+  publishDown?: string | number | boolean | null
+}> | {
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: any | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  category?: any | null,
+  weight?: number | string | null,
+  description?: string | number | boolean | null,
+  publishUp?: string | number | boolean | null,
+  publishDown?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeContact
+
+`stages.removeContact`
+
+Clear a contact's stage, whichever stage it is in. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.stages.removeContact({ id: 1, contactId: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`stages.update`
+
+Change a stage. Fields you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.stages.update({ id: 7, description: 'New people' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | Stage name |
+| `weight` | `number` | No | Stage weight. Each Stage must have a unique weight. The request fails with 400 Bad Request when the weight matches another Stage. |
+| `description` | `string` | No | Description of the Stage |
+| `isPublished` | `boolean` | No | Stage publication status - set to false to turn it off |
+| `category` | `string \| number` | No | Category ID |
+| `publishUp` | `string` | No | Activation date and time for the Stage |
+| `publishDown` | `string` | No | Deactivation date and time for the Stage |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stage` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="stage full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: any | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  category?: any | null,
+  weight?: number | string | null,
+  description?: string | number | boolean | null,
+  publishUp?: string | number | boolean | null,
+  publishDown?: string | number | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

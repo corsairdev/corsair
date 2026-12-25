@@ -1,0 +1,353 @@
+---
+title: "Chatbase API: Procedures"
+sidebarTitle: "Procedures"
+description: "Chatbase API reference for Procedures: 5 `chatbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`procedures.create`
+
+Create a procedure. It starts turned off. Turn it on with procedures.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.chatbase.api.procedures.create({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	name: 'Refund a recent order',
+	trigger: 'The customer asks for a refund',
+	steps: [{ kind: 'instruction', text: 'Ask for the order number, then call @get_order' }, {
+		kind: 'branch',
+		branches: [{
+			condition: 'The order is older than 30 days',
+			steps: [{ kind: 'instruction', text: 'Explain the return policy' }],
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `name` | `string` | Yes | Name: 1 to 100 characters, no line breaks, unique within the agent |
+| `trigger` | `string` | Yes | When the agent should start the procedure, up to 500 characters |
+| `steps` | `object[]` | Yes | The steps in order. An instruction step is one line; in it @ plus an action name in lowercase, with - written as _, mentions that action (Order-Issue becomes @order_issue), and &#123;&#123;variable&#125;&#125; inserts one of the agent's variables. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    kind: instruction,
+    text: string
+  } | {
+    kind: branch,
+    branches: {
+      condition: string,
+      steps: {
+        kind: instruction,
+        text: string
+      }[]
+    }[],
+    otherwise?: {
+      steps: {
+        kind: instruction,
+        text: string
+      }[]
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `trigger` | `string \| null` | No | — |
+| `unavailableActions` | `string[] \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    kind?: string | null,
+    text?: string | null
+  } | {
+    kind?: string | null,
+    branches?: {
+      condition?: string | null,
+      steps?: Record<string, JsonValue>[] | null
+    }[] | null,
+    otherwise?: {
+      steps?: Record<string, JsonValue>[] | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`procedures.get`
+
+Read one procedure with its steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.procedures.get({ agentId: '5QHA6VB-DIAbBhxwqxfdi', procedureId: 'b1d47c2e-5a3f-4e8b-9c1d-2f6a7b8c9d0e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `procedureId` | `string` | Yes | Procedure ID, from procedures.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `trigger` | `string \| null` | No | — |
+| `unavailableActions` | `string[] \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    kind?: string | null,
+    text?: string | null
+  } | {
+    kind?: string | null,
+    branches?: {
+      condition?: string | null,
+      steps?: Record<string, JsonValue>[] | null
+    }[] | null,
+    otherwise?: {
+      steps?: Record<string, JsonValue>[] | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`procedures.list`
+
+List an agent's procedures, the steps it follows for a kind of request.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.procedures.list({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 100, default 20) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  trigger?: string | null,
+  unavailableActions?: string[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`procedures.remove`
+
+Delete a procedure with its run history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.procedures.remove({ agentId: '5QHA6VB-DIAbBhxwqxfdi', procedureId: 'b1d47c2e-5a3f-4e8b-9c1d-2f6a7b8c9d0e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `procedureId` | `string` | Yes | Procedure ID, from procedures.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`procedures.update`
+
+Change a procedure of the live agent, or turn it on or off. steps replaces all steps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.procedures.update({ agentId: '5QHA6VB-DIAbBhxwqxfdi', procedureId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301', status: 'enabled' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `procedureId` | `string` | Yes | Procedure ID, from procedures.list |
+| `name` | `string` | No | New name: 1 to 100 characters, no line breaks, unique within the agent |
+| `trigger` | `string` | No | When the agent should start the procedure, up to 500 characters |
+| `steps` | `object[]` | No | Replaces all steps, so send the full list in order, including unchanged steps. An instruction step is one line; |
+| `status` | `enabled \| disabled` | No | Turns the procedure on or off |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    kind: instruction,
+    text: string
+  } | {
+    kind: branch,
+    branches: {
+      condition: string,
+      steps: {
+        kind: instruction,
+        text: string
+      }[]
+    }[],
+    otherwise?: {
+      steps: {
+        kind: instruction,
+        text: string
+      }[]
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `trigger` | `string \| null` | No | — |
+| `unavailableActions` | `string[] \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    kind?: string | null,
+    text?: string | null
+  } | {
+    kind?: string | null,
+    branches?: {
+      condition?: string | null,
+      steps?: Record<string, JsonValue>[] | null
+    }[] | null,
+    otherwise?: {
+      steps?: Record<string, JsonValue>[] | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

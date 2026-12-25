@@ -1,6 +1,6 @@
 # @corsair-dev/word
 
-Word plugin for Corsair: read, write and edit Word documents in OneDrive through Microsoft Graph.
+Word plugin for Corsair: read, write and edit Word documents in OneDrive through Microsoft Graph, or .docx files you hand over, with no sign-in.
 
 ## Install
 
@@ -25,6 +25,9 @@ pnpm add @corsair-dev/word
 | `documents.replaceText` | `word.api.documents.replaceText` | `write` | Find and replace text everywhere in a document, keeping its formatting |
 | `documents.updateParagraph` | `word.api.documents.updateParagraph` | `write` | Rewrite one paragraph's text, keeping its style |
 | `documents.upload` | `word.api.documents.upload` | `write` | Save a .docx file (a fileId or link) to the drive |
+| `files.create` | `word.api.files.create` | `write` | Make a new .docx file from Markdown and return it, with no Microsoft sign-in |
+| `files.edit` | `word.api.files.edit` | `write` | Edit a .docx file given as a fileId or link and return a new file, with no Microsoft sign-in |
+| `files.read` | `word.api.files.read` | `read` | Read a .docx file given as a fileId or link, with no Microsoft sign-in |
 | `tables.addRows` | `word.api.tables.addRows` | `write` | Add rows to a table, copying a row's formatting |
 | `tables.deleteRows` | `word.api.tables.deleteRows` | `write` | Delete rows from a table |
 | `tables.updateCell` | `word.api.tables.updateCell` | `write` | Set one table cell's text |

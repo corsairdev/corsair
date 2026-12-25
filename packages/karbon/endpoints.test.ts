@@ -253,10 +253,11 @@ it('follows a download to the file with both keys, and to Karbon only', async ()
 	expect(mock).toHaveBeenCalledTimes(1);
 	mock.mockRestore();
 	mock = reply(pdf());
+	// Karbon's own examples write the path as /V3/Files
 	await app.karbon.api.files.downloadByUrl({
-		DownloadUrl: '/v3/Files?token=eyJ0',
+		DownloadUrl: '/V3/Files?token=eyJ0',
 	});
-	expect(String(mock.mock.calls[0]![0])).toBe(link);
+	expect(String(mock.mock.calls[0]![0])).toBe(link.replace('/v3/', '/V3/'));
 	for (const DownloadUrl of [
 		'https://example.org/v3/Files?token=a',
 		'//example.org/v3/Files?token=a',
@@ -600,7 +601,6 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 	// Readable, but not what the reference describes.
 	for (const t of writes.filter(
 		(t) =>
-			!schemas[t.id].output.safeParse([[]]).success &&
 			!t.id.startsWith('estimates.') &&
 			![
 				'contacts.replace',

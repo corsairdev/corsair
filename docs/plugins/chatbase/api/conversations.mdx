@@ -1,0 +1,803 @@
+---
+title: "Chatbase API: Conversations"
+sidebarTitle: "Conversations"
+description: "Chatbase API reference for Conversations: 12 `chatbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`conversations.export`
+
+Read whole conversations from every channel, or a single one with conversationId.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.conversations.export({ agentId: '5QHA6VB-DIAbBhxwqxfdi', conversationId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1–20, default 20) |
+| `startDate` | `string \| string` | No | Only return conversations created at or after this point. Accepts a calendar date (YYYY-MM-DD, interpreted as the start of that day in UTC) or an ISO 8601 date-time. |
+| `endDate` | `string \| string` | No | Only return conversations created at or before this point. Accepts a calendar date (YYYY-MM-DD, interpreted as the end of that day in UTC, so the day itself is included) or an ISO 8601 date-time. |
+| `conversationId` | `string` | No | Return only the conversation with this ID. Use this to fetch a single conversation from any source (widget, API, WhatsApp, etc.). |
+| `include` | `summary \| messages` | No | Whether to include message bodies. summary omits them and skips reading them from the database — use it to triage a page cheaply, then re-request a specific conversation with conversationId. Defaults to messages. |
+| `source` | `string` | No | Comma-separated conversation sources to include, e.g. API,WhatsApp. Omit for all sources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  userId?: string | null,
+  source?: string | null,
+  embedOrigin?: string | null,
+  status?: string | null,
+  parentConversationId?: string | null,
+  parentSummary?: string | null,
+  sentiment?: string | null,
+  country?: string | null,
+  topics?: string[] | null,
+  messages?: {
+    id?: string | null,
+    role?: string | null,
+    parts?: (
+      {
+        type?: string | null,
+        text?: string | null
+      } | {
+        type?: string | null,
+        toolCallId?: string | null,
+        toolName?: string | null
+      } | {
+        type?: string | null,
+        toolCallId?: string | null,
+        toolName?: string | null,
+        output?: JsonValue | null
+      }
+    )[] | null,
+    createdAt?: number | null,
+    feedback?: string | null,
+    metadata?: {
+      score?: number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Read a conversation made through the API with its latest messages. For older ones, give the cursor of the reply to conversations.listMessages.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.conversations.get({ agentId: '5QHA6VB-DIAbBhxwqxfdi', conversationId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `conversationId` | `string` | Yes | Conversation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  userId?: string | null,
+  status?: string | null,
+  parentConversationId?: string | null,
+  parentSummary?: string | null,
+  messages?: {
+    id?: string | null,
+    role?: string | null,
+    parts?: (
+      {
+        type?: string | null,
+        text?: string | null
+      } | {
+        type?: string | null,
+        toolCallId?: string | null,
+        toolName?: string | null,
+        input?: JsonValue | null
+      } | {
+        type?: string | null,
+        toolCallId?: string | null,
+        toolName?: string | null,
+        output?: JsonValue | null
+      }
+    )[] | null,
+    createdAt?: number | null,
+    feedback?: string | null,
+    metadata?: {
+      score?: number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+List conversations made through the API. For other channels use conversations.search or conversations.export.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.conversations.list({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 100, default 20) |
+| `startDate` | `string \| string` | No | Only return conversations created at or after this point. Accepts a calendar date (YYYY-MM-DD, interpreted as the start of that day in UTC) or an ISO 8601 date-time. |
+| `endDate` | `string \| string` | No | Only return conversations created at or before this point. Accepts a calendar date (YYYY-MM-DD, interpreted as the end of that day in UTC, so the day itself is included) or an ISO 8601 date-time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  userId?: string | null,
+  status?: string | null,
+  parentConversationId?: string | null,
+  parentSummary?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForUser
+
+`conversations.listForUser`
+
+List one user's conversations made through the API.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.conversations.listForUser({ agentId: '5QHA6VB-DIAbBhxwqxfdi', userId: 'user_42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `userId` | `string` | Yes | Your ID for the user |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 100, default 20) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  userId?: string | null,
+  status?: string | null,
+  parentConversationId?: string | null,
+  parentSummary?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`conversations.listMessages`
+
+List the messages of a conversation made through the API, newest page first.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.conversations.listMessages({ agentId: '5QHA6VB-DIAbBhxwqxfdi', conversationId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `conversationId` | `string` | Yes | Conversation ID |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 100, default 20) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  parts?: (
+    {
+      type?: string | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      toolCallId?: string | null,
+      toolName?: string | null,
+      input?: JsonValue | null
+    } | {
+      type?: string | null,
+      toolCallId?: string | null,
+      toolName?: string | null,
+      output?: JsonValue | null
+    }
+  )[] | null,
+  createdAt?: number | null,
+  feedback?: string | null,
+  metadata?: {
+    score?: number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`conversations.remove`
+
+Delete a conversation from any channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.conversations.remove({ agentId: '5QHA6VB-DIAbBhxwqxfdi', conversationId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `conversationId` | `string` | Yes | Conversation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## removeForUser
+
+`conversations.removeForUser`
+
+Delete every conversation of one user, from any channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.conversations.removeForUser({ agentId: '5QHA6VB-DIAbBhxwqxfdi', userId: 'user_42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `userId` | `string` | Yes | Your ID for the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deletedCount?: number | null,
+  skippedCount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`conversations.retry`
+
+Ask again for an answer. The messages after that point are dropped, and it uses message credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.conversations.retry({ agentId: '5QHA6VB-DIAbBhxwqxfdi', conversationId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d', messageId: 'msg_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `conversationId` | `string` | Yes | Conversation ID |
+| `messageId` | `string` | Yes | The ID of the message to retry from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  parts?: (
+    {
+      type?: string | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      toolCallId?: string | null,
+      toolName?: string | null,
+      input?: JsonValue | null
+    } | {
+      type?: string | null,
+      toolCallId?: string | null,
+      toolName?: string | null,
+      output?: JsonValue | null
+    }
+  )[] | null,
+  metadata?: {
+    userMessageId?: string | null,
+    conversationId?: string | null,
+    userId?: string | null,
+    finishReason?: string | null,
+    usage?: {
+      credits?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`conversations.search`
+
+Search the conversations of every channel by text and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.conversations.search({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	query: 'refund',
+	source: 'WhatsApp,Slack',
+	hasVoice: false,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `startDate` | `string \| string` | No | Created at or after this point (YYYY-MM-DD or ISO 8601). Must be inside the searchable window. |
+| `endDate` | `string \| string` | No | Created at or before this point (YYYY-MM-DD, inclusive, or ISO 8601). |
+| `query` | `string` | No | Free-text search over messages and titles. |
+| `source` | `string` | No | Comma-separated sources, e.g. API,WhatsApp. |
+| `sentiment` | `string` | No | Comma-separated: positive, neutral, negative, or unspecified for none. |
+| `topic` | `string` | No | Comma-separated topic names, or unspecified for none. |
+| `userId` | `string` | No | Comma-separated user IDs. |
+| `activityState` | `string` | No | Comma-separated: ongoing, ended, taken_over, paused. |
+| `feedback` | `string` | No | Comma-separated message ratings: positive, negative. |
+| `escalated` | `true` | No | true: only conversations escalated to a human (ticket or live-chat handoff). |
+| `actionType` | `string` | No | Comma-separated action types that ran, e.g. collect-leads. |
+| `tool` | `string` | No | Comma-separated tool names that were called. |
+| `toolOutcome` | `string` | No | Comma-separated tool result statuses, e.g. error. Scoped to tool when set. |
+| `procedure` | `string` | No | Comma-separated procedure names that ran. |
+| `procedureOutcome` | `string` | No | Comma-separated procedure run statuses. Scoped to procedure when set. |
+| `hasVoice` | `boolean` | No | Whether a voice session took place. |
+| `updatedAfter` | `string \| string` | No | Last active at or after this point (YYYY-MM-DD or ISO 8601). |
+| `updatedBefore` | `string \| string` | No | Last active at or before this point (YYYY-MM-DD, inclusive, or ISO 8601). |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Items per page (1 to 25, default 25) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  userId?: string | null,
+  source?: string | null,
+  embedOrigin?: string | null,
+  status?: string | null,
+  parentConversationId?: string | null,
+  parentSummary?: string | null,
+  sentiment?: string | null,
+  country?: string | null,
+  topics?: string[] | null,
+  snippet?: {
+    speaker?: string | null,
+    highlights?: {
+      value?: string | null,
+      isHit?: boolean | null
+    }[] | null
+  } | JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setFeedback
+
+`conversations.setFeedback`
+
+Rate an agent's answer, or clear the rating with null.
+
+**Risk:** `write`
+
+```ts
+await corsair.chatbase.api.conversations.setFeedback({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	conversationId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d',
+	messageId: 'msg_abc123',
+	feedback: null,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `conversationId` | `string` | Yes | Conversation ID |
+| `messageId` | `string` | Yes | Message ID |
+| `feedback` | `positive \| negative \| null` | Yes | Set feedback: "positive", "negative", or null to clear |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  parts?: (
+    {
+      type?: string | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      toolCallId?: string | null,
+      toolName?: string | null,
+      input?: JsonValue | null
+    } | {
+      type?: string | null,
+      toolCallId?: string | null,
+      toolName?: string | null,
+      output?: JsonValue | null
+    }
+  )[] | null,
+  createdAt?: number | null,
+  feedback?: string | null,
+  metadata?: {
+    score?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`conversations.setStatus`
+
+Pause, end or resume a conversation. The agent stops answering the person while it is paused or ended. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.conversations.setStatus({ agentId: '5QHA6VB-DIAbBhxwqxfdi', conversationId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d', status: 'paused' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `conversationId` | `string` | Yes | Conversation ID |
+| `status` | `ongoing \| paused \| ended` | Yes | Target activity state for the conversation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitToolResult
+
+`conversations.submitToolResult`
+
+Give an agent the result of a tool call from agents.chat. Then call agents.chat without a message to go on.
+
+**Risk:** `write`
+
+```ts
+await corsair.chatbase.api.conversations.submitToolResult({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	conversationId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d',
+	toolCallId: 'call_1',
+	output: { status: 'shipped' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `conversationId` | `string` | Yes | Conversation ID |
+| `toolCallId` | `string` | Yes | The toolCallId from the tool-call part in the chat response |
+| `output` | `JsonValue` | No | The result of executing the tool action |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

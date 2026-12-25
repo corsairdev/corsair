@@ -1,0 +1,918 @@
+---
+title: "Invoice Ninja API: Payments"
+sidebarTitle: "Payments"
+description: "Invoice Ninja API reference for Payments: 10 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`payments.apply`
+
+Puts the part of a payment that is not used yet on invoices of the same client. Only for a completed payment, because Invoice Ninja would mark any other one as completed. One that came through a payment provider counts as entered by hand from then on, so later news from the provider, such as a failed debit, does not reach it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.payments.apply({
+	id: 'VolejRejNm',
+	invoices: [{ invoice_id: 'VolejRejNm', amount: 100 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `invoices` | `object[]` | Yes | Invoices this pays, and how much of each |
+| `credits` | `object[]` | No | Credit notes used up by this payment |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoice_id: string | number,
+  amount: number
+}[]
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  credit_id: string | number,
+  amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  client_contact_id?: string | number | null,
+  vendor_id?: string | number | null,
+  project_id?: string | number | null,
+  invitation_id?: string | number | null,
+  amount?: number | string | null,
+  refunded?: number | string | null,
+  applied?: number | string | null,
+  number?: string | number | null,
+  date?: string | number | null,
+  type_id?: string | number | null,
+  status_id?: string | number | null,
+  transaction_reference?: string | number | null,
+  transaction_id?: string | number | null,
+  private_notes?: string | number | null,
+  is_manual?: boolean | number | string | null,
+  company_gateway_id?: string | number | null,
+  gateway_type_id?: string | number | null,
+  currency_id?: string | number | null,
+  exchange_rate?: number | string | null,
+  exchange_currency_id?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  paymentables?: {
+    id?: string | number | null,
+    invoice_id?: string | number | null,
+    credit_id?: string | number | null,
+    amount?: number | string | null,
+    refunded?: number | string | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  client?: JsonValue | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive
+
+`payments.archive`
+
+Archives payments. They leave the lists and keep their data.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.payments.archive({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`payments.create`
+
+Records a payment you received, and pays invoices with it. A draft invoice becomes sent. It does not charge the client. The amount cannot be changed later. A second call records a second payment, unless both have the same idempotency_key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.payments.create({
+	client_id: 'abc123',
+	amount: 300,
+	invoices: [{ invoice_id: 'VolejRejNm', amount: 300 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string \| number` | Yes | Who paid |
+| `amount` | `number` | No | What was paid. The sum of the invoices less the credits without it |
+| `invoices` | `object[]` | No | Invoices this pays, and how much of each |
+| `credits` | `object[]` | No | Credit notes used up by this payment |
+| `date` | `string` | No | Today without it. As 2026-12-31 |
+| `type_id` | `string \| number` | No | Payment type id from statics.get, such as 1 bank transfer, 2 cash, 15 check |
+| `transaction_reference` | `string` | No | — |
+| `private_notes` | `string` | No | — |
+| `number` | `string` | No | — |
+| `assigned_user_id` | `string \| number` | No | — |
+| `tags` | `string[]` | No | Tag ids from tags.list. Replaces the tags it has |
+| `custom_value1` | `string` | No | — |
+| `custom_value2` | `string` | No | — |
+| `custom_value3` | `string` | No | — |
+| `custom_value4` | `string` | No | — |
+| `exchange_rate` | `number` | No | Without it, or with 1, the rate of that day is used when the client pays in another currency |
+| `exchange_currency_id` | `string \| number` | No | — |
+| `idempotency_key` | `string` | No | Your own key. A second payment with the same key is refused |
+| `email_receipt` | `boolean` | No | Email the client a receipt. No email without it |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoice_id: string | number,
+  amount: number
+}[]
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  credit_id: string | number,
+  amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  client_contact_id?: string | number | null,
+  vendor_id?: string | number | null,
+  project_id?: string | number | null,
+  invitation_id?: string | number | null,
+  amount?: number | string | null,
+  refunded?: number | string | null,
+  applied?: number | string | null,
+  number?: string | number | null,
+  date?: string | number | null,
+  type_id?: string | number | null,
+  status_id?: string | number | null,
+  transaction_reference?: string | number | null,
+  transaction_id?: string | number | null,
+  private_notes?: string | number | null,
+  is_manual?: boolean | number | string | null,
+  company_gateway_id?: string | number | null,
+  gateway_type_id?: string | number | null,
+  currency_id?: string | number | null,
+  exchange_rate?: number | string | null,
+  exchange_currency_id?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  paymentables?: {
+    id?: string | number | null,
+    invoice_id?: string | number | null,
+    credit_id?: string | number | null,
+    amount?: number | string | null,
+    refunded?: number | string | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  client?: JsonValue | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`payments.delete`
+
+Deletes payments. The invoices are open again. A deleted payment cannot be brought back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.payments.delete({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## email
+
+`payments.email`
+
+Emails the client a receipt of each payment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.invoiceninja.api.payments.email({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payments.get`
+
+Gets one payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.payments.get({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `include` | `(client \| invoices \| credits \| activities)[]` | No | Records to send along |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  client_contact_id?: string | number | null,
+  vendor_id?: string | number | null,
+  project_id?: string | number | null,
+  invitation_id?: string | number | null,
+  amount?: number | string | null,
+  refunded?: number | string | null,
+  applied?: number | string | null,
+  number?: string | number | null,
+  date?: string | number | null,
+  type_id?: string | number | null,
+  status_id?: string | number | null,
+  transaction_reference?: string | number | null,
+  transaction_id?: string | number | null,
+  private_notes?: string | number | null,
+  is_manual?: boolean | number | string | null,
+  company_gateway_id?: string | number | null,
+  gateway_type_id?: string | number | null,
+  currency_id?: string | number | null,
+  exchange_rate?: number | string | null,
+  exchange_currency_id?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  paymentables?: {
+    id?: string | number | null,
+    invoice_id?: string | number | null,
+    credit_id?: string | number | null,
+    amount?: number | string | null,
+    refunded?: number | string | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  client?: JsonValue | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+Lists payments, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.payments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 20 without it |
+| `filter` | `string` | No | Text to look for in its main fields |
+| `status` | `(active \| archived \| deleted)[]` | No | Only active ones without it |
+| `sort` | `string` | No | Column and direction, such as number\|desc |
+| `client_status` | `(pending \| completed \| failed \| cancelled \| partially_refunded \| refunded \| partially_unapplied)[]` | No | By state |
+| `client_id` | `string \| number` | No | Only of this client |
+| `number` | `string` | No | Exact number |
+| `date_range` | `string` | No | By its date, or by another date column: due_date,2026-01-01,2026-01-31 |
+| `tag_ids` | `(string \| number)[]` | No | With one of these tags |
+| `updated_at` | `number` | No | Changed since this Unix time in seconds |
+| `created_between` | `string` | No | Two days, such as 2026-01-01,2026-01-31 |
+| `include` | `(client \| invoices \| credits \| activities)[]` | No | Records to send along |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  client_contact_id?: string | number | null,
+  vendor_id?: string | number | null,
+  project_id?: string | number | null,
+  invitation_id?: string | number | null,
+  amount?: number | string | null,
+  refunded?: number | string | null,
+  applied?: number | string | null,
+  number?: string | number | null,
+  date?: string | number | null,
+  type_id?: string | number | null,
+  status_id?: string | number | null,
+  transaction_reference?: string | number | null,
+  transaction_id?: string | number | null,
+  private_notes?: string | number | null,
+  is_manual?: boolean | number | string | null,
+  company_gateway_id?: string | number | null,
+  gateway_type_id?: string | number | null,
+  currency_id?: string | number | null,
+  exchange_rate?: number | string | null,
+  exchange_currency_id?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  paymentables?: {
+    id?: string | number | null,
+    invoice_id?: string | number | null,
+    credit_id?: string | number | null,
+    amount?: number | string | null,
+    refunded?: number | string | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  client?: JsonValue | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`payments.refund`
+
+Refunds a payment, in full or in part. The money only goes back when gateway_refund is true. Without it, the refund is just recorded. What was paid with a credit note goes back to the credit note first. When the provider refuses, Invoice Ninja has recorded the refund all the same, and the error says so.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.invoiceninja.api.payments.refund({
+	id: 'abc123',
+	amount: 100,
+	date: '2026-12-31',
+	invoices: [{ invoice_id: 'VolejRejNm', amount: 100 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Payment id |
+| `amount` | `number` | Yes | How much in all |
+| `date` | `string` | Yes | Day of the refund. As 2026-12-31 |
+| `invoices` | `object[]` | No | How much of it on each invoice, adding up to amount. Needed when the payment is on invoices |
+| `gateway_refund` | `boolean` | No | Send the money back through the payment provider. Refused for a payment that did not come through one |
+| `email_receipt` | `boolean` | No | Email the client about the refund |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoice_id: string | number,
+  amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  client_contact_id?: string | number | null,
+  vendor_id?: string | number | null,
+  project_id?: string | number | null,
+  invitation_id?: string | number | null,
+  amount?: number | string | null,
+  refunded?: number | string | null,
+  applied?: number | string | null,
+  number?: string | number | null,
+  date?: string | number | null,
+  type_id?: string | number | null,
+  status_id?: string | number | null,
+  transaction_reference?: string | number | null,
+  transaction_id?: string | number | null,
+  private_notes?: string | number | null,
+  is_manual?: boolean | number | string | null,
+  company_gateway_id?: string | number | null,
+  gateway_type_id?: string | number | null,
+  currency_id?: string | number | null,
+  exchange_rate?: number | string | null,
+  exchange_currency_id?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  paymentables?: {
+    id?: string | number | null,
+    invoice_id?: string | number | null,
+    credit_id?: string | number | null,
+    amount?: number | string | null,
+    refunded?: number | string | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  client?: JsonValue | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`payments.restore`
+
+Brings back archived payments. A deleted payment cannot be brought back.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.payments.restore({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payments.update`
+
+Changes a payment. Fields you leave out keep their value. The amount and the client stay. payments.apply puts the rest on invoices. Only for a completed payment that was entered by hand: Invoice Ninja would mark any other one as completed, and stop listening to its payment provider. activities.addNote works on all.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.payments.update({ id: 'VolejRejNm', transaction_reference: '2026-0042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `date` | `string` | No | Day of the payment. As 2026-12-31 |
+| `type_id` | `string \| number` | No | Payment type id from statics.get, such as 1 bank transfer, 2 cash, 15 check |
+| `transaction_reference` | `string` | No | — |
+| `private_notes` | `string` | No | — |
+| `number` | `string` | No | — |
+| `assigned_user_id` | `string \| number` | No | — |
+| `tags` | `string[]` | No | Tag ids from tags.list. Replaces the tags it has |
+| `custom_value1` | `string` | No | — |
+| `custom_value2` | `string` | No | — |
+| `custom_value3` | `string` | No | — |
+| `custom_value4` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  client_contact_id?: string | number | null,
+  vendor_id?: string | number | null,
+  project_id?: string | number | null,
+  invitation_id?: string | number | null,
+  amount?: number | string | null,
+  refunded?: number | string | null,
+  applied?: number | string | null,
+  number?: string | number | null,
+  date?: string | number | null,
+  type_id?: string | number | null,
+  status_id?: string | number | null,
+  transaction_reference?: string | number | null,
+  transaction_id?: string | number | null,
+  private_notes?: string | number | null,
+  is_manual?: boolean | number | string | null,
+  company_gateway_id?: string | number | null,
+  gateway_type_id?: string | number | null,
+  currency_id?: string | number | null,
+  exchange_rate?: number | string | null,
+  exchange_currency_id?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  paymentables?: {
+    id?: string | number | null,
+    invoice_id?: string | number | null,
+    credit_id?: string | number | null,
+    amount?: number | string | null,
+    refunded?: number | string | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  client?: JsonValue | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

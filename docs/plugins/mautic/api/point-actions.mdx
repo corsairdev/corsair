@@ -1,0 +1,306 @@
+---
+title: "Mautic API: Point Actions"
+sidebarTitle: "Point Actions"
+description: "Mautic API reference for Point Actions: 6 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pointActions.create`
+
+Create a point action. It starts unpublished. Publish it with the matching update.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.pointActions.create({ name: 'Opened an email', type: 'email.open', delta: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | A type from pointActions.listTypes |
+| `delta` | `number` | Yes | Points to add or take off |
+| `description` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `repeatable` | `boolean` | No | — |
+| `category` | `string \| number` | No | Category ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `point` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="point full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  type?: string | number | boolean | null,
+  isPublished?: boolean | number | string | null,
+  delta?: number | string | null,
+  properties?: any[] | Record<string, any> | null,
+  repeatable?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pointActions.delete`
+
+Delete a point action for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.pointActions.delete({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `point` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="point full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  type?: string | number | boolean | null,
+  isPublished?: boolean | number | string | null,
+  delta?: number | string | null,
+  properties?: any[] | Record<string, any> | null,
+  repeatable?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`pointActions.get`
+
+Get one point action.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.pointActions.get({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `point` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="point full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  type?: string | number | boolean | null,
+  isPublished?: boolean | number | string | null,
+  delta?: number | string | null,
+  properties?: any[] | Record<string, any> | null,
+  repeatable?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pointActions.list`
+
+List point actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.pointActions.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text or a Mautic search command, such as name:Sales |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `orderBy` | `string` | No | Column to sort by, such as date_added |
+| `orderByDir` | `asc \| desc` | No | — |
+| `published` | `boolean` | No | Only published items |
+| `minimal` | `boolean` | No | Leave out nested lists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `points` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="points full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  type?: string | number | boolean | null,
+  isPublished?: boolean | number | string | null,
+  delta?: number | string | null,
+  properties?: any[] | Record<string, any> | null,
+  repeatable?: boolean | number | string | null
+}> | {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  type?: string | number | boolean | null,
+  isPublished?: boolean | number | string | null,
+  delta?: number | string | null,
+  properties?: any[] | Record<string, any> | null,
+  repeatable?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`pointActions.listTypes`
+
+List the things that can earn points.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.pointActions.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pointActionTypes` | `Record<string, any> \| any[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`pointActions.update`
+
+Change a point action. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.pointActions.update({ id: 2, delta: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `type` | `string` | No | A type from pointActions.listTypes |
+| `delta` | `number` | No | Points to add or take off |
+| `description` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `repeatable` | `boolean` | No | — |
+| `category` | `string \| number` | No | Category ID |
+| `isPublished` | `boolean` | No | true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `point` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="point full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  type?: string | number | boolean | null,
+  isPublished?: boolean | number | string | null,
+  delta?: number | string | null,
+  properties?: any[] | Record<string, any> | null,
+  repeatable?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -271,6 +271,7 @@ export const BaseProviders = [
 	'chargebee',
 	'chartmogul',
 	'chaser',
+	'chatbase',
 	'chatbotkit',
 	'chatfai',
 	'chatwoot',
@@ -471,6 +472,7 @@ export const BaseProviders = [
 	'donately',
 	'doppler',
 	'dopplermarketingautomation',
+	'dotdigital',
 	'dovetail',
 	'draftable',
 	'drata',
@@ -542,6 +544,7 @@ export const BaseProviders = [
 	'expensify',
 	'expo',
 	'extractaai',
+	'eztexting',
 	'facebook',
 	'facebookleadads',
 	'faceup',
@@ -749,15 +752,36 @@ export const BaseProviders = [
 	'aiven',
 	'bitrise',
 	'confluent',
+	'hotmart',
+	'immich',
+	'invoiceninja',
+	'jobtread',
 	'karbon',
 	'krisp',
+	'learndash',
+	'lessannoyingcrm',
+	'lofty',
+	'matrix',
+	'mautic',
+	'memberful',
+	'memberpress',
 	'meraki',
+	'metricool',
+	'onepagecrm',
+	'onfleet',
 	'ontraport',
 	'ovhcloud',
+	'pipefy',
+	'plugandpay',
+	'rocketchat',
 	'samcart',
+	'sendblue',
+	'sierrainteractive',
 	'signoz',
 	'strapi',
 	'systemeio',
+	'tawkto',
+	'tidio',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -1624,6 +1648,7 @@ export const BaseProviders = [
 	'toggl',
 	'tokenmetrics',
 	'toneden',
+	'toodledo',
 	'tpscheck',
 	'trackingmore',
 	'trakt',
@@ -1723,6 +1748,7 @@ export const BaseProviders = [
 	'webcrawlerapi',
 	'webex',
 	'webflow',
+	'webinargeek',
 	'webscraperio',
 	'webscrapingai',
 	'webvizio',
@@ -1750,6 +1776,7 @@ export const BaseProviders = [
 	'workday',
 	'workdayadaptiveplanning',
 	'workiom',
+	'workiz',
 	'workos',
 	'worksnaps',
 	'worldbank',
@@ -2074,6 +2101,7 @@ export const ProviderDisplayNames = {
 	chargebee: 'Chargebee',
 	chartmogul: 'ChartMogul',
 	chaser: 'Chaser',
+	chatbase: 'Chatbase',
 	chatbotkit: 'ChatBotKit',
 	chatfai: 'ChatFAI',
 	chatwoot: 'Chatwoot',
@@ -2274,6 +2302,7 @@ export const ProviderDisplayNames = {
 	donately: 'Donately',
 	doppler: 'Doppler',
 	dopplermarketingautomation: 'Doppler Marketing Automation',
+	dotdigital: 'Dotdigital',
 	dovetail: 'Dovetail',
 	draftable: 'Draftable',
 	drata: 'Drata',
@@ -2345,6 +2374,7 @@ export const ProviderDisplayNames = {
 	expensify: 'Expensify',
 	expo: 'Expo',
 	extractaai: 'Extracta.ai',
+	eztexting: 'EZ Texting',
 	facebook: 'Facebook',
 	facebookleadads: 'Facebook Lead Ads',
 	faceup: 'Faceup',
@@ -2552,15 +2582,36 @@ export const ProviderDisplayNames = {
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
+	hotmart: 'Hotmart',
+	immich: 'Immich',
+	invoiceninja: 'Invoice Ninja',
+	jobtread: 'JobTread',
 	karbon: 'Karbon',
 	krisp: 'Krisp',
+	learndash: 'LearnDash',
+	lessannoyingcrm: 'Less Annoying CRM',
+	lofty: 'Lofty',
+	matrix: 'Matrix',
+	mautic: 'Mautic',
+	memberful: 'Memberful',
+	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
+	metricool: 'Metricool',
+	onepagecrm: 'OnePageCRM',
+	onfleet: 'Onfleet',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
+	pipefy: 'Pipefy',
+	plugandpay: 'Plug&Pay',
+	rocketchat: 'Rocket.Chat',
 	samcart: 'SamCart',
+	sendblue: 'Sendblue',
+	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
+	tawkto: 'tawk.to',
+	tidio: 'Tidio',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -3427,6 +3478,7 @@ export const ProviderDisplayNames = {
 	toggl: 'Toggl',
 	tokenmetrics: 'Token Metrics',
 	toneden: 'ToneDen',
+	toodledo: 'Toodledo',
 	tpscheck: 'TPSCheck',
 	trackingmore: 'TrackingMore',
 	trakt: 'Trakt',
@@ -3526,6 +3578,7 @@ export const ProviderDisplayNames = {
 	webcrawlerapi: 'WebCrawlerAPI',
 	webex: 'Webex',
 	webflow: 'Webflow',
+	webinargeek: 'WebinarGeek',
 	webscraperio: 'WebScraper.io',
 	webscrapingai: 'WebScraping.AI',
 	webvizio: 'Webvizio',
@@ -3553,6 +3606,7 @@ export const ProviderDisplayNames = {
 	workday: 'Workday',
 	workdayadaptiveplanning: 'Workday Adaptive Planning',
 	workiom: 'Workiom',
+	workiz: 'Workiz',
 	workos: 'WorkOS',
 	worksnaps: 'Worksnaps',
 	worldbank: 'World Bank',
@@ -3884,6 +3938,7 @@ export type AllProviders =
 	| 'chargebee'
 	| 'chartmogul'
 	| 'chaser'
+	| 'chatbase'
 	| 'chatbotkit'
 	| 'chatfai'
 	| 'chatwoot'
@@ -4084,6 +4139,7 @@ export type AllProviders =
 	| 'donately'
 	| 'doppler'
 	| 'dopplermarketingautomation'
+	| 'dotdigital'
 	| 'dovetail'
 	| 'draftable'
 	| 'drata'
@@ -4155,6 +4211,7 @@ export type AllProviders =
 	| 'expensify'
 	| 'expo'
 	| 'extractaai'
+	| 'eztexting'
 	| 'facebook'
 	| 'facebookleadads'
 	| 'faceup'
@@ -4362,15 +4419,36 @@ export type AllProviders =
 	| 'aiven'
 	| 'bitrise'
 	| 'confluent'
+	| 'hotmart'
+	| 'immich'
+	| 'invoiceninja'
+	| 'jobtread'
 	| 'karbon'
 	| 'krisp'
+	| 'learndash'
+	| 'lessannoyingcrm'
+	| 'lofty'
+	| 'matrix'
+	| 'mautic'
+	| 'memberful'
+	| 'memberpress'
 	| 'meraki'
+	| 'metricool'
+	| 'onepagecrm'
+	| 'onfleet'
 	| 'ontraport'
 	| 'ovhcloud'
+	| 'pipefy'
+	| 'plugandpay'
+	| 'rocketchat'
 	| 'samcart'
+	| 'sendblue'
+	| 'sierrainteractive'
 	| 'signoz'
 	| 'strapi'
 	| 'systemeio'
+	| 'tawkto'
+	| 'tidio'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'
@@ -5237,6 +5315,7 @@ export type AllProviders =
 	| 'toggl'
 	| 'tokenmetrics'
 	| 'toneden'
+	| 'toodledo'
 	| 'tpscheck'
 	| 'trackingmore'
 	| 'trakt'
@@ -5336,6 +5415,7 @@ export type AllProviders =
 	| 'webcrawlerapi'
 	| 'webex'
 	| 'webflow'
+	| 'webinargeek'
 	| 'webscraperio'
 	| 'webscrapingai'
 	| 'webvizio'
@@ -5363,6 +5443,7 @@ export type AllProviders =
 	| 'workday'
 	| 'workdayadaptiveplanning'
 	| 'workiom'
+	| 'workiz'
 	| 'workos'
 	| 'worksnaps'
 	| 'worldbank'

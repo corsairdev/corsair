@@ -1,0 +1,75 @@
+---
+title: "Mautic API: Stats"
+sidebarTitle: "Stats"
+description: "Mautic API reference for Stats: 2 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`stats.get`
+
+Read rows of a raw data table, such as email_stats or page_hits, with filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.stats.get({
+	table: 'asset_downloads',
+	where: [{ col: 'lead_id', expr: 'eq', val: 31 }],
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string \| number` | Yes | A name from stats.listTables |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `order` | `Record<string, any>[]` | No | Such as [&#123;"col":"id","dir":"desc"&#125;] |
+| `where` | `Record<string, any>[]` | No | Such as [&#123;"col":"lead_id","expr":"eq","val":47&#125;] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `stats` | `Record<string, Record<string, any>> \| Record<string, any>[]` | Yes | — |
+
+
+
+---
+
+## listTables
+
+`stats.listTables`
+
+List the raw data tables you can read.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.stats.listTables({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availableTables` | `Record<string, string> \| string[]` | Yes | — |
+
+
+
+---
+

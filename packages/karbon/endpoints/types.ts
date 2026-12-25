@@ -8,6 +8,8 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// An ID in a reply can be empty.
+const replyId = z.union([z.string(), z.number()]);
 // Karbon takes a day or a full time stamp. Days that do not exist are refused here.
 const date = z
 	.string()
@@ -115,7 +117,7 @@ export const karbonEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position.',
+				'The @odata.nextLink from the page before. Send only ContactKey with it: it carries the filter, the order and the position.',
 			),
 	}),
 	'organizations.list': z.strictObject({
@@ -212,7 +214,7 @@ export const karbonEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position.',
+				'The @odata.nextLink from the page before. Send only OrganizationKey with it: it carries the filter, the order and the position.',
 			),
 	}),
 	'clientGroups.list': z.strictObject({
@@ -304,7 +306,7 @@ export const karbonEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position.',
+				'The @odata.nextLink from the page before. Send only ClientGroupKey with it: it carries the filter, the order and the position.',
 			),
 	}),
 	'contacts.create': z.strictObject({
@@ -4797,7 +4799,7 @@ export const karbonEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position.',
+				'The @odata.nextLink from the page before. Send only WorkItemKey with it: it carries the filter, the order and the position.',
 			),
 	}),
 	'workItems.listFolders': z.strictObject({
@@ -5618,7 +5620,7 @@ export const karbonEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position.',
+				'The @odata.nextLink from the page before. Send only SegmentKey with it: it carries the filter, the order and the position.',
 			),
 	}),
 	'files.list': z.strictObject({
@@ -8221,7 +8223,7 @@ export const karbonEndpointOutputSchemas = {
 	}),
 	'notes.get': z.looseObject({
 		'@odata.context': z.string().nullish(),
-		Id: identifier,
+		Id: replyId,
 		Subject: z.string().nullish(),
 		Body: z.string().nullish(),
 		AuthorEmailAddress: z.string().nullish(),
@@ -8249,7 +8251,7 @@ export const karbonEndpointOutputSchemas = {
 	}),
 	'notes.create': z.looseObject({
 		'@odata.context': z.string().nullish(),
-		Id: identifier.nullish(),
+		Id: replyId.nullish(),
 		Subject: z.string().nullish(),
 		Body: z.string().nullish(),
 		AuthorEmailAddress: z.string().nullish(),
@@ -8288,7 +8290,7 @@ export const karbonEndpointOutputSchemas = {
 		'@odata.count': z.union([z.number(), z.string()]).nullish(),
 		value: z.array(
 			z.looseObject({
-				Id: identifier.nullish(),
+				Id: replyId.nullish(),
 				Name: z.string().nullish(),
 				EmailAddress: z.string().nullish(),
 			}),
@@ -8298,7 +8300,7 @@ export const karbonEndpointOutputSchemas = {
 	'users.get': z.looseObject({
 		'@odata.context': z.string().nullish(),
 		'@odata.type': z.string().nullish(),
-		Id: identifier,
+		Id: replyId,
 		Name: z.string().nullish(),
 		EmailAddress: z.string().nullish(),
 		Title: z.string().nullish(),
@@ -8324,7 +8326,7 @@ export const karbonEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'users.create': z.looseObject({
-		Id: identifier.nullish(),
+		Id: replyId.nullish(),
 		Name: z.string().nullish(),
 		EmailAddress: z.string().nullish(),
 		'@odata.context': z.string().nullish(),
@@ -8444,23 +8446,23 @@ export const karbonEndpointOutputSchemas = {
 			EntityType: z.string().nullish(),
 			EntityKey: z.string().nullish(),
 			HasDecoratedName: z.boolean().nullish(),
-			LibraryId: identifier.nullish(),
-			FolderId: identifier.nullish(),
+			LibraryId: replyId.nullish(),
+			FolderId: replyId.nullish(),
 		}),
 		z.looseObject({
 			'@odata.type': z.string().nullish(),
 			EntityType: z.string().nullish(),
 			EntityKey: z.string().nullish(),
 			HasDecoratedName: z.boolean().nullish(),
-			DriveId: identifier.nullish(),
-			FolderId: identifier.nullish(),
+			DriveId: replyId.nullish(),
+			FolderId: replyId.nullish(),
 		}),
 		z.looseObject({
 			'@odata.type': z.string().nullish(),
 			EntityType: z.string().nullish(),
 			EntityKey: z.string().nullish(),
 			HasDecoratedName: z.boolean().nullish(),
-			FolderId: identifier.nullish(),
+			FolderId: replyId.nullish(),
 		}),
 	]),
 	'connectedFolders.connect': z.union([
@@ -8469,23 +8471,23 @@ export const karbonEndpointOutputSchemas = {
 			EntityType: z.string().nullish(),
 			EntityKey: z.string().nullish(),
 			HasDecoratedName: z.boolean().nullish(),
-			LibraryId: identifier.nullish(),
-			FolderId: identifier.nullish(),
+			LibraryId: replyId.nullish(),
+			FolderId: replyId.nullish(),
 		}),
 		z.looseObject({
 			'@odata.type': z.string().nullish(),
 			EntityType: z.string().nullish(),
 			EntityKey: z.string().nullish(),
 			HasDecoratedName: z.boolean().nullish(),
-			DriveId: identifier.nullish(),
-			FolderId: identifier.nullish(),
+			DriveId: replyId.nullish(),
+			FolderId: replyId.nullish(),
 		}),
 		z.looseObject({
 			'@odata.type': z.string().nullish(),
 			EntityType: z.string().nullish(),
 			EntityKey: z.string().nullish(),
 			HasDecoratedName: z.boolean().nullish(),
-			FolderId: identifier.nullish(),
+			FolderId: replyId.nullish(),
 		}),
 	]),
 	'connectedFolders.disconnect': z.null(),

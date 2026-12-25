@@ -305,7 +305,7 @@ function fileAddress(value: string) {
 	}
 	if (
 		url.origin !== base ||
-		url.pathname !== '/v3/Files' ||
+		!/^\/v3\/files$/i.test(url.pathname) ||
 		!url.searchParams.get('token')
 	)
 		throw new Error('That is not a Karbon file link.');

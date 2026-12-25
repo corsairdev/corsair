@@ -1,0 +1,97 @@
+---
+title: "MemberPress API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "MemberPress API reference for Webhooks: 2 `memberpress.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MemberPress API reference](/plugins/memberpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send an event, or all of them, to an address of yours. Payloads hold member details. Keep the ID, because MemberPress has no call that lists webhooks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.webhooks.create({
+	body: { url: 'https://example.org/hook', event: 'transaction-completed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  event: all | member-added | member-signup-completed | member-account-updated | member-deleted | login | subscription-created | subscription-paused | subscription-resumed | subscription-stopped | subscription-upgraded-to-one-time | subscription-upgraded-to-recurring | subscription-downgraded-to-one-time | subscription-downgraded-to-recurring | subscription-expired | transaction-completed | transaction-refunded | transaction-failed | transaction-expired | offline-payment-pending | offline-payment-complete | offline-payment-refunded | recurring-transaction-completed | renewal-transaction-completed | recurring-transaction-failed | recurring-transaction-expired | non-recurring-transaction-completed | non-recurring-transaction-expired | after-member-signup-reminder | after-signup-abandoned-reminder | before-sub-expires-reminder | after-sub-expires-reminder | before-sub-renews-reminder | after-cc-expires-reminder | before-cc-expires-reminder | before-sub-trial-ends | sub-account-added | sub-account-removed | mpca-course-started | mpca-course-completed | mpca-lesson-started | mpca-lesson-completed | mpca-quiz-attempt-completed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`webhooks.remove`
+
+Stop sending events to an address, by the ID webhooks.create returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.webhooks.remove({ id: 48213 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
