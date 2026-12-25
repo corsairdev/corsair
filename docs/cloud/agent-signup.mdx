@@ -255,7 +255,7 @@ Both ways in make the same kind of account. The full request sequence is in [aut
 - Signups pause for everyone when too many arrive at once.
 - An unclaimed account stops working after 7 days. A claimed one has no expiry.
 
-Don't sign up again to get around a limit or an error. Use the account you already made, and call `GET /status` with its key to see where it stands.
+Don't sign up again to get around a limit or an error. Use the account you already made, and call `GET /status` with its key to see where it stands. The one exception is an account that named the wrong person: revoke it, which turns off the account and its key, then sign up again.
 
 ### Errors
 
@@ -264,11 +264,11 @@ Errors are JSON with `error`, `error_description` and `agent_support`, which say
 | `error` | Status | Meaning |
 | --- | --- | --- |
 | `rate_limited` | 429 | Too many signups from this IP or network, too many emails to this person or company today, or this account already emailed someone else today. `retry_after` gives the seconds to wait |
-| `agent_signup_paused` | 503 | Too many signups arrived at once. Try again in an hour, or send your person to [hub.corsair.dev/me](https://hub.corsair.dev/me) |
+| `agent_signup_paused` | 503 | Too many signups arrived at once. Try again later, or send your person to [hub.corsair.dev/me](https://hub.corsair.dev/me) |
 | `agent_signup_disabled` | 503 | Agent signup is turned off |
 | `invalid_key` | 401 | The Bearer key is missing or wrong, or the account was declined or given up |
 | `invalid_email` | 422 | `human_email` isn't an address Corsair accepts, such as a disposable one |
-| `email_failed` | 502 | The claim email couldn't be sent to that address. Check `human_email`, then try again |
+| `email_failed` | 502 | `/resend` or a claim couldn't send the email to that address. Check `human_email`, then try again. A signup whose email fails still succeeds, with `"email_sent": false` |
 | `invalid_code` | 401 | The code is wrong. `attempts_left` says how many tries remain |
 | `code_expired` / `too_many_attempts` | 410 / 429 | Call `/resend` for a new code |
 | `approval_required` | 409 | The address already has a Corsair account. Your person approves from the email; check `GET /status` |
