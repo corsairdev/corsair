@@ -1,0 +1,418 @@
+---
+title: "ContentStudio API: Competitors"
+sidebarTitle: "Competitors"
+description: "ContentStudio API reference for Competitors: 9 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compare
+
+`competitors.compare`
+
+Compare the numbers of the competitors in a report. competitor_report_id comes from competitors.listReports.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.competitors.compare({
+	workspace_id: '610a1e660cb41530ca40d372',
+	network: 'facebook',
+	competitor_report_id: '66e1f2a3b4c5d61234567890',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `network` | `facebook \| instagram \| youtube` | Yes | — |
+| `competitor_report_id` | `number \| string` | Yes | The saved competitor report to read. Returned by the competitor report endpoints. |
+| `start_date` | `string` | Yes | Start of the date range (YYYY-MM-DD) |
+| `end_date` | `string` | Yes | End of the date range (YYYY-MM-DD) |
+| `timezone` | `string` | No | IANA timezone name. The default is UTC. |
+| `sort_order` | `string` | No | The name of a result column to sort the competitor rows by, e.g. `followersCount`, `totalEngagement`, `avgEngagementRate`, `totalPosts`. Rows are always sorted descending; this is not a direction, and `asc`/`desc` are rejected. Omit it for the endpoint's default order. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## createReport
+
+`competitors.createReport`
+
+Save a report with up to 5 competitors. Take them from competitors.search.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.competitors.createReport({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		name: 'Key rivals',
+		platform_type: 'instagram',
+		competitors: [{
+			competitor_id: '17841400000000001',
+			name: 'Our Brand',
+			slug: 'ourbrand',
+			image: 'https://scontent.cdninstagram.com/v/ourbrand.jpg',
+		}, {
+			competitor_id: '17841400000000002',
+			name: 'Nike',
+			slug: 'nike',
+			image: 'https://scontent.cdninstagram.com/v/nike.jpg',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  platform_type: facebook | instagram | youtube,
+  competitors: {
+    competitor_id: number | string,
+    name: string,
+    slug?: string | null,
+    image?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteReport
+
+`competitors.deleteReport`
+
+Delete a competitor report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.competitors.deleteReport({ workspace_id: '610a1e660cb41530ca40d372', report_id: '66f0a1e660cb41530ca40d37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `report_id` | `number \| string` | Yes | From list_competitor_reports. This is the same id passed as competitor_report_id to the comparison endpoints. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## getFollowerGrowth
+
+`competitors.getFollowerGrowth`
+
+Compare how the followers of the competitors changed. competitor_report_id comes from competitors.listReports.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.competitors.getFollowerGrowth({
+	workspace_id: '610a1e660cb41530ca40d372',
+	network: 'facebook',
+	competitor_report_id: '66e1f2a3b4c5d61234567890',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `network` | `facebook \| instagram \| youtube` | Yes | — |
+| `competitor_report_id` | `number \| string` | Yes | The saved competitor report to read. Returned by the competitor report endpoints. |
+| `start_date` | `string` | Yes | Start of the date range (YYYY-MM-DD) |
+| `end_date` | `string` | Yes | End of the date range (YYYY-MM-DD) |
+| `timezone` | `string` | No | IANA timezone name. The default is UTC. |
+| `sort_order` | `string` | No | The name of a result column to sort the competitor rows by, e.g. `followersCount`, `totalEngagement`, `avgEngagementRate`, `totalPosts`. Rows are always sorted descending; this is not a direction, and `asc`/`desc` are rejected. Omit it for the endpoint's default order. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getReport
+
+`competitors.getReport`
+
+Read which competitors are in a report.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.competitors.getReport({ workspace_id: '610a1e660cb41530ca40d372', report_id: '66f0a1e660cb41530ca40d37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `report_id` | `number \| string` | Yes | From list_competitor_reports. This is the same id passed as competitor_report_id to the comparison endpoints. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `competitor_report` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listReports
+
+`competitors.listReports`
+
+List the saved competitor reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.competitors.listReports({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `platforms` | `string` | No | Comma-separated platform filter. OMIT IT to get every report in the workspace; an empty value is not a filter matching nothing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `competitor_reports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="competitor_reports full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  platform_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  competitors?: {
+    id?: number | string | null,
+    competitor_id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    image?: string | null,
+    state?: string | null,
+    is_active?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopPosts
+
+`competitors.listTopPosts`
+
+List the best and the weakest posts of the competitors. competitor_report_id comes from competitors.listReports.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.competitors.listTopPosts({
+	workspace_id: '610a1e660cb41530ca40d372',
+	network: 'facebook',
+	competitor_report_id: '66e1f2a3b4c5d61234567890',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `network` | `facebook \| instagram \| youtube` | Yes | — |
+| `competitor_report_id` | `number \| string` | Yes | The saved competitor report to read. Returned by the competitor report endpoints. |
+| `start_date` | `string` | Yes | Start of the date range (YYYY-MM-DD) |
+| `end_date` | `string` | Yes | End of the date range (YYYY-MM-DD) |
+| `timezone` | `string` | No | IANA timezone name. The default is UTC. |
+| `sort_order` | `string` | No | Ignored by this endpoint: the top list is always ordered by engagement, highest first, and the least list lowest first. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## search
+
+`competitors.search`
+
+Find a competitor on a network, to add it to a report.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.competitors.search({ workspace_id: '610a1e660cb41530ca40d372', platform_type: 'instagram', search: 'nike' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `platform_type` | `facebook \| instagram \| youtube` | Yes | — |
+| `search` | `string` | Yes | A handle, page name, or profile URL. For YouTube also a channel URL, an @handle or a UC channel id; channels with no public videos are left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `not_trackable` | `boolean \| null` | No | — |
+| `search_unavailable` | `boolean \| null` | No | — |
+| `retryable` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  competitor_id?: number | string | null,
+  name?: string | null,
+  image?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateReport
+
+`competitors.updateReport`
+
+Replace a competitor report. A competitor you leave out is removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.competitors.updateReport({
+	workspace_id: '610a1e660cb41530ca40d372',
+	report_id: '66f0a1e660cb41530ca40d37',
+	body: {
+		name: 'Key rivals (Q3)',
+		platform_type: 'instagram',
+		competitors: [{ competitor_id: '17841400000000001', name: 'Our Brand', slug: 'ourbrand' }, { competitor_id: '17841400000000003', name: 'Adidas', slug: 'adidas' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `report_id` | `number \| string` | Yes | From list_competitor_reports. This is the same id passed as competitor_report_id to the comparison endpoints. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  platform_type: facebook | instagram | youtube,
+  competitors: {
+    competitor_id: number | string,
+    name: string,
+    slug?: string | null,
+    image?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1167 @@
+displayName: ContentStudio
+domain: contentstudio.io
+description: Plan, schedule, approve and measure social media posts in ContentStudio.
+category: marketing
+docsUrl: https://api.contentstudio.io/guide
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: cs_...
+  check:
+    op: account.get
+overviewNote: 'Generate the key in ContentStudio under Settings, then API Keys. It works with the rights of the person who made it, in every workspace they belong to. The plan
+  sets how many API requests you have each month: `workspaces.getLimits` shows what is left. Events that reach a webhook count too.
+
+
+  Start with `workspaces.list`, then `accounts.list` for the IDs of the social accounts. Every post, queue and report takes those account IDs.
+
+
+  What this plugin publishes is public. `posts.create` publishes, schedules or queues a post, and `posts.createDraft` saves one that nobody outside ContentStudio sees. To change
+  a scheduled post, send the whole post to `posts.update`: what you leave out is removed. `posts.get` shows most of a post, and the text of `posts.update` names what it leaves
+  out. Every reply in the inbox, except notes, goes to a person or to the public.
+
+
+  RSS and evergreen automations publish by themselves once they are on. `workspaces.pausePosting` stops everything in a workspace, and automations stay locked after you resume.
+
+
+  Addresses of public links are left out of the lists, because anyone who has one can open it. Files are added to the library from a public link. Uploading a file from your
+  computer, bulk upload of a CSV file and connecting Bluesky with an app password stay in the ContentStudio app.'
+examples:
+  read:
+    path: account.get
+    title: Read the ContentStudio user behind this API key
+    args: {}
+  write:
+    path: workspaces.create
+    title: Create a workspace
+    args:
+      body:
+        name: Acme Marketing
+        timezone: Asia/Karachi
+apiExamples:
+  workspaces.list:
+    args:
+      page: 1
+      per_page: 10
+  workspaces.create:
+    args:
+      body:
+        name: Acme Marketing
+        timezone: Asia/Karachi
+  workspaces.update:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        name: Acme Marketing
+        logo: https://logo.clearbit.com/contentstudio.io
+        timezone: Asia/Karachi
+        note: Updated note
+        instagram_posting_method: api
+        first_day:
+          day: Monday
+          key: 1
+        company_name: Acme Inc
+        company_logo: https://storage.googleapis.com/lumotive-web-storage/analytics/companies/610a1d92b11ba161ce1cd372/company.jpg
+  workspaces.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  workspaces.getSettings:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  workspaces.getLimits:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  workspaces.pausePosting:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  workspaces.resumePosting:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        time_type: resume
+  accounts.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      platform:
+      - facebook
+      - instagram
+      page: 1
+      per_page: 50
+  accounts.createConnectLink:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      platform: linkedin
+      process: connect
+  accounts.disconnect:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      account_id: '1329910333529595'
+  queue.get:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      account_id: '1329910333529595'
+  queue.replace:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      account_id: '1329910333529595'
+      body:
+        days:
+          monday:
+            enabled: true
+            times:
+            - 09:00
+            - '17:30'
+          friday:
+            times:
+            - '12:00'
+  queue.addSlot:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      account_id: '1329910333529595'
+      body:
+        day: monday
+        time: 09:30
+  queue.removeSlot:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      account_id: '1329910333529595'
+      day: monday
+      time: 09:30
+  queue.getOptimalTimes:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        global_slots: 5
+        per_account_slots: 3
+  posts.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      status:
+      - scheduled
+      - under_review
+      date_from: '2027-01-01'
+      date_to: '2027-01-31'
+      page: 1
+      per_page: 10
+      platform:
+      - facebook
+  posts.get:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      post_id: 66a1f2e4c8b9a1234567890a
+  posts.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        content:
+          text: Our winter roast is here
+          media:
+            images:
+            - url: https://example.com/roast.jpg
+              alt_text: A bag of coffee
+        accounts:
+        - '1329910333529595'
+        scheduling:
+          publish_type: scheduled
+          scheduled_at: '2027-01-10 15:30:00'
+  posts.createDraft:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        content:
+          text: Our winter roast is here
+        scheduling:
+          publish_type: draft
+  posts.update:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      post_id: 66a1f2e4c8b9a1234567890a
+      body:
+        content:
+          text: Our winter roast is here
+          media:
+            images:
+            - url: https://example.com/roast.jpg
+              alt_text: A bag of coffee
+        accounts:
+        - '1329910333529595'
+        scheduling:
+          publish_type: scheduled
+          scheduled_at: '2027-01-10 15:30:00'
+  posts.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      post_id: 66a1f2e4c8b9a1234567890a
+      body:
+        delete_from_social: false
+  posts.review:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      post_id: 66a1f2e4c8b9a1234567890a
+      body:
+        action: approve
+        comment: Looks good
+  posts.listComments:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      post_id: 66a1f2e4c8b9a1234567890a
+      page: 1
+      per_page: 20
+  posts.addComment:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      post_id: 66a1f2e4c8b9a1234567890a
+      body:
+        comment: Can we swap the image?
+        is_note: true
+  labels.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      page: 1
+      per_page: 10
+  labels.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        name: Urgent
+        color: color_2
+  labels.update:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      label_id: 625d06734ceb636c2f5e7743
+      body:
+        name: High priority
+        color: color_4
+  labels.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      label_id: 625d06734ceb636c2f5e7743
+  campaigns.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      page: 1
+      per_page: 10
+  campaigns.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        name: Q1 Marketing
+        color: color_2
+  campaigns.update:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      campaign_id: 625d06734ceb636c2f5e7743
+      body:
+        name: Q2 Marketing
+        color: color_4
+  campaigns.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      campaign_id: 625d06734ceb636c2f5e7743
+  categories.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      page: 1
+      per_page: 10
+  categories.get:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      category_id: 625d06734ceb636c2f5e7743
+  categories.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        name: Product Launch
+        color: color_3
+  categories.update:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      category_id: 625d06734ceb636c2f5e7743
+      body:
+        name: Product Launch 2026
+        color: color_5
+        allowed_member_ids:
+        - 66a1f2e4c8b9a1234567890b
+        accounts:
+        - '106939092115395'
+  categories.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      category_id: 625d06734ceb636c2f5e7743
+  categories.listSlots:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      category_id: 625d06734ceb636c2f5e7743
+  categories.addSlot:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      category_id: 625d06734ceb636c2f5e7743
+      body:
+        day: monday
+        hour: 9
+        minute: 30
+        period: AM
+  categories.updateSlot:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      category_id: 625d06734ceb636c2f5e7743
+      slot_id: 66c3d1a2b4e5f6789012345a
+      body:
+        day: friday
+        hour: 5
+        minute: 45
+        period: PM
+  categories.deleteSlot:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      category_id: 625d06734ceb636c2f5e7743
+      slot_id: 66c3d1a2b4e5f6789012345a
+  media.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      page: 1
+      per_page: 20
+      type: images
+      search: roast
+  media.addFromUrl:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        url: https://example.com/image.jpg
+        folder_id: 625d06734ceb636c2f5e7743
+  media.setArchived:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        media_ids:
+        - 625d06734ceb636c2f5e7743
+        archived: true
+  media.move:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        media_ids:
+        - 625d06734ceb636c2f5e7743
+        folder_id: 625d06734ceb636c2f5e7799
+  media.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      media_id: 625d06734ceb636c2f5e7743
+      confirmed: false
+  media.listFolders:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  media.createFolder:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        folder_name: Campaign assets
+  media.renameFolder:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      folder_id: 625d06734ceb636c2f5e7743
+      body:
+        folder_name: Q4 campaign assets
+  media.deleteFolder:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      folder_id: 625d06734ceb636c2f5e7743
+      confirmed: false
+  approvalWorkflows.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  approvalWorkflows.get:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      workflow_id: 66a1f2e4c8b9a1234567890d
+  approvalWorkflows.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        name: Marketing Approval
+        levels:
+        - level_number: 1
+          rule: anyone
+          members:
+          - {}
+  approvalWorkflows.update:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      workflow_id: 66a1f2e4c8b9a1234567890d
+      body:
+        confirmed: false
+  approvalWorkflows.setDefault:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      workflow_id: 66a1f2e4c8b9a1234567890d
+  approvalWorkflows.removeDefault:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      workflow_id: 66a1f2e4c8b9a1234567890d
+  approvalWorkflows.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      workflow_id: 66a1f2e4c8b9a1234567890d
+      force: false
+  approvalWorkflows.getJob:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      cascade_job_id: 66b0c1d2e3f4a5b6c7d8e9f0
+  shareLinks.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      page: 1
+      per_page: 10
+  shareLinks.get:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      link_id: 66c1d2e3f4a5b61234567890
+  shareLinks.reveal:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      link_id: 66c1d2e3f4a5b61234567890
+  shareLinks.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        name: Q1 Client Recap
+        plans:
+        - 66a1f2e4c8b9a1234567890a
+        is_password_protected: true
+        password: sunflower
+        allow_external_comments: true
+        allow_external_approval_actions: false
+  shareLinks.update:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      link_id: 66c1d2e3f4a5b61234567890
+      body:
+        name: Q1 Client Recap Final
+        is_disabled: true
+        scope: selection
+        view: list
+        calendar_date: 2026-01-01 - 2026-03-31
+        notes:
+        - Notes
+        show_notes: true
+        is_password_protected: true
+        password: Password
+        allow_external_comments: true
+        allow_external_approval_actions: true
+        approval_flow: true
+        approval_option: anyone
+  shareLinks.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      link_id: 66c1d2e3f4a5b61234567890
+  shareLinks.sendInvitations:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      link_id: 66c1d2e3f4a5b61234567890
+      body:
+        approval_emails:
+        - client@example.com
+        approval_option: anyone
+  team.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      page: 1
+      per_page: 10
+  team.invite:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        role: collaborator
+        membership: team
+        email: member@example.com
+        permissions:
+          addSocial: false
+          postsReview: true
+  team.update:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      member_id: 66d1e2f3a4b5c61234567890
+      body:
+        role: approver
+  team.getAccounts:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      member_id: 66d1e2f3a4b5c61234567890
+  team.setAccounts:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      member_id: 66d1e2f3a4b5c61234567890
+      body:
+        accounts:
+          facebook:
+          - '298745546665028'
+          - '104782918283746'
+          instagram:
+          - '17841400000000000'
+          linkedin: []
+  team.remove:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      member_id: 66d1e2f3a4b5c61234567890
+      confirmed: false
+  rssAutomations.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      page: 1
+      limit: 20
+  rssAutomations.get:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      automation_id: 66b7c0d2e4f6a81234567890
+  rssAutomations.checkFeed:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        feed_url: https://example.com/feed.xml
+  rssAutomations.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        name: Company blog
+        account_selection:
+          facebook:
+          - '1329910333529595'
+          instagram:
+          - '17841453340834745'
+        feed_url: https://example.com/feed.xml
+        posting_type: Queue
+        max_post: 5
+        review_content: true
+  rssAutomations.update:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      automation_id: 66b7c0d2e4f6a81234567890
+      body:
+        account_selection:
+          facebook:
+          - '1329910333529595'
+        max_post: 5
+  rssAutomations.setActive:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      automation_id: 66b7c0d2e4f6a81234567890
+      body:
+        status: false
+  rssAutomations.pullNow:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      automation_id: 66b7c0d2e4f6a81234567890
+  rssAutomations.listPosts:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      automation_id: 66b7c0d2e4f6a81234567890
+      status: queued
+      page: 1
+      limit: 20
+  rssAutomations.listHistory:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      automation_id: 66b7c0d2e4f6a81234567890
+      page: 1
+      limit: 20
+  rssAutomations.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      automation_id: 66b7c0d2e4f6a81234567890
+  evergreenAutomations.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      page: 1
+      limit: 20
+  evergreenAutomations.get:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      automation_id: 66b7c0d2e4f6a81234567890
+  evergreenAutomations.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        name: Blog evergreen
+        account_selection:
+          facebook:
+          - '1329910333529595'
+        schedule_options:
+          time_type: Recurring
+          recurring:
+            type: Hour
+            value: 1
+        posts:
+        - title: How we cut build times in half
+          url: https://example.com/blog/build-times
+        cycleGapStatus: true
+        cycleGap: 1
+  evergreenAutomations.addPosts:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      automation_id: 66b7c0d2e4f6a81234567890
+      body:
+        posts:
+        - title: How we cut build times in half
+          url: https://example.com/blog/build-times
+  evergreenAutomations.setActive:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      automation_id: 66b7c0d2e4f6a81234567890
+      body:
+        status: false
+  evergreenAutomations.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      automation_id: 66b7c0d2e4f6a81234567890
+  inbox.search:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        inbox_types:
+        - conversation
+        action: all
+        page: 1
+        limit: 20
+  inbox.getSummary:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        inbox_types:
+        - conversation
+        - post
+        - review
+  inbox.updateItems:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        element_refs:
+        - 66f1a2b3c4d5e61234567890
+        status: done
+  inbox.markRead:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      element_ref: 66f1a2b3c4d5e61234567890
+  inbox.listMessages:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      conversation_id: a1b2c3
+      page: 1
+      limit: 50
+  inbox.sendMessage:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      conversation_id: a1b2c3
+      body:
+        platform_type: instagram
+        platform_id: '17841453340834745'
+        message: Yes, we ship to Canada.
+      idempotency_key: reply-1042
+  inbox.listNotes:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      conversation_id: a1b2c3
+  inbox.addNote:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      conversation_id: a1b2c3
+      body:
+        message: Asked the warehouse
+        platform_type: instagram
+        platform_id: '17841453340834745'
+  inbox.listComments:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      post_id: 66a1f2e4c8b9a1234567890a
+      page: 1
+      limit: 50
+  inbox.addComment:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      post_id: 66a1f2e4c8b9a1234567890a
+      body:
+        platform_type: facebook
+        platform_id: '1329910333529595'
+        message: Thank you!
+        comment_id: '122100_998'
+      idempotency_key: comment-77
+  inbox.sendPrivateReply:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      post_id: 66a1f2e4c8b9a1234567890a
+      body:
+        platform_type: facebook
+        platform_id: '1329910333529595'
+        message: We sent you the details.
+        comment_id: '122100_998'
+        is_private_reply: true
+      idempotency_key: private-77
+  inbox.hideComment:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      comment_id: a1b2c3
+      body:
+        platform_type: facebook
+        platform_id: a1b2c3
+  inbox.showComment:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      comment_id: a1b2c3
+      platform_type: facebook
+      platform_id: '1329910333529595'
+  inbox.deleteComment:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      comment_id: a1b2c3
+      platform_type: facebook
+      platform_id: '1329910333529595'
+  inbox.setReviewReply:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      review_id: a1b2c3
+      body:
+        platform_id: a1b2c3
+        review_reply: Review reply
+  inbox.deleteReviewReply:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      review_id: a1b2c3
+      platform_id: '1329910333529595'
+  inbox.getContact:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      element_ref: 66f1a2b3c4d5e61234567890
+  inbox.listTags:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  inbox.createTag:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        tag_name: Shipping
+        tag_color: '#FF0000'
+  inbox.addTags:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      element_ref: 66f1a2b3c4d5e61234567890
+      body:
+        tags:
+        - 66f1a2b3c4d5e61234567891
+        platform_id: '1329910333529595'
+        inbox_type: conversation
+  inbox.removeTag:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      element_ref: 66f1a2b3c4d5e61234567890
+      tag_id: a1b2c3
+      platform_id: '1329910333529595'
+      inbox_type: conversation
+  ai.listImageModels:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  ai.generateImage:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        prompt: A flat-lay of autumn coffee beans on linen
+        dimensions: square_hd
+  ai.listVideoModels:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  ai.estimateVideo:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  ai.generateVideo:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        prompt: A drone shot flying over autumn coffee fields
+  ai.listCarouselTemplates:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  ai.estimateCarousel:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        prompt: 5 tips for better LinkedIn headlines
+        slide_count: 6
+  ai.generateCarousel:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        prompt: 5 tips for better LinkedIn headlines
+        slide_count: 6
+  ai.listJobs:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      page: 1
+      per_page: 15
+  ai.getJob:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      job_id: wjob_abc123
+  ai.cancelJob:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      job_id: wjob_abc123
+  brand.get:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  brand.update:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        brand_voice:
+          tone:
+          - Professional
+          - Warm
+  analytics.getSummary:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.getAudienceGrowth:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.getEngagement:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.getImpressions:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.getPublishingBehaviour:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.getDemographics:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: instagram
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.getAudienceLocation:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.getHashtags:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: instagram
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.listTopPosts:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+      limit: 10
+  analytics.getPost:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      platform_id: '1329910333529595'
+      post_id: 66a1f2e4c8b9a1234567890a
+  analytics.getReels:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.getInstagramStories:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.listTopTweets:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+      limit: 15
+  analytics.getTweet:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      platform_id: '1329910333529595'
+      post_id: 66a1f2e4c8b9a1234567890a
+  analytics.getPin:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      platform_id: '1329910333529595'
+      post_id: 66a1f2e4c8b9a1234567890a
+  analytics.listTopPins:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+      limit: 15
+  analytics.getYouTubeVideo:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      platform_id: '1329910333529595'
+      post_id: 66a1f2e4c8b9a1234567890a
+  analytics.getYouTubeWatchTime:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.getBusinessReviews:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      platform_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analytics.getCampaignSummary:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        start_date: '2026-01-01'
+        end_date: '2026-01-31'
+  analytics.listCampaignPosts:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        start_date: '2026-01-01'
+        end_date: '2026-01-31'
+  ads.listAccounts:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      channel: google-ads
+      limit: 15
+  ads.getSummary:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      channel: google-ads
+      account_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  ads.listCampaigns:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      channel: google-ads
+      account_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+      limit: 25
+  ads.listAds:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      channel: google-ads
+      account_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+      limit: 25
+  ads.getPerformanceOverTime:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      channel: google-ads
+      account_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  ads.listKeywords:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      account_id: '1329910333529595'
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+      limit: 15
+  competitors.search:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      platform_type: instagram
+      search: nike
+  competitors.listReports:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  competitors.getReport:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      report_id: 66f0a1e660cb41530ca40d37
+  competitors.createReport:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        name: Key rivals
+        platform_type: instagram
+        competitors:
+        - competitor_id: '17841400000000001'
+          name: Our Brand
+          slug: ourbrand
+          image: https://scontent.cdninstagram.com/v/ourbrand.jpg
+        - competitor_id: '17841400000000002'
+          name: Nike
+          slug: nike
+          image: https://scontent.cdninstagram.com/v/nike.jpg
+  competitors.updateReport:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      report_id: 66f0a1e660cb41530ca40d37
+      body:
+        name: Key rivals (Q3)
+        platform_type: instagram
+        competitors:
+        - competitor_id: '17841400000000001'
+          name: Our Brand
+          slug: ourbrand
+        - competitor_id: '17841400000000003'
+          name: Adidas
+          slug: adidas
+  competitors.deleteReport:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      report_id: 66f0a1e660cb41530ca40d37
+  competitors.compare:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      competitor_report_id: 66e1f2a3b4c5d61234567890
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  competitors.getFollowerGrowth:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      competitor_report_id: 66e1f2a3b4c5d61234567890
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  competitors.listTopPosts:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      network: facebook
+      competitor_report_id: 66e1f2a3b4c5d61234567890
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  analyticsLinks.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  analyticsLinks.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        title: Q1 Facebook Snapshot
+        platform: facebook
+        account_id: '1234567890'
+        is_password_protected: true
+        password: sunflower
+        expires_at: '2027-03-31'
+  analyticsLinks.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      id: 66f0a1e660cb41530ca40d37
+  reports.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  reports.listOptions:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  reports.get:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      report_id: 66f0a1e660cb41530ca40d37
+  reports.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        name: March client report
+        platform_type: facebook
+        accounts:
+        - '1234567890'
+        date: 2026-03-01 - 2026-03-31
+        timezone: UTC
+  reports.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      report_id: 66f0a1e660cb41530ca40d37
+  reportSchedules.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  reportSchedules.get:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      schedule_id: 66f0a1e660cb41530ca40d37
+  reportSchedules.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        name: Monthly client report
+        platform_type: facebook
+        frequency: monthly
+        day_of_month: 1
+        time: 09:00
+        timezone: Europe/London
+        accounts:
+        - '1234567890'
+        email_list:
+        - client@example.com
+  reportSchedules.setActive:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      schedule_id: 66f0a1e660cb41530ca40d37
+      body:
+        active: false
+  reportSchedules.runNow:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      schedule_id: 66f0a1e660cb41530ca40d37
+  reportSchedules.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      schedule_id: 66f0a1e660cb41530ca40d37
+  webhookEndpoints.listEventTypes:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  webhookEndpoints.list:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+  webhookEndpoints.create:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        url: https://hooks.example.com/contentstudio
+        event_types:
+        - post.published
+        - post.failed
+  webhookEndpoints.update:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      webhook_id: 66f1c2a9e4b0a1b2c3d4e5f6
+      body:
+        url: https://hooks.example.com/contentstudio-v2
+        event_types:
+        - post.published
+        name: Order sync
+        status: disabled
+  webhookEndpoints.delete:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      webhook_id: 66f1c2a9e4b0a1b2c3d4e5f6

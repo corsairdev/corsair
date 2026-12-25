@@ -1,0 +1,1575 @@
+---
+title: "ContentStudio API: Posts"
+sidebarTitle: "Posts"
+description: "ContentStudio API reference for Posts: 10 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`posts.addComment`
+
+Leave a comment or an internal note on a post in ContentStudio, not on the social network. Clients and people with a share link may see a comment, and the people you mention may be told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.posts.addComment({
+	workspace_id: '610a1e660cb41530ca40d372',
+	post_id: '66a1f2e4c8b9a1234567890a',
+	body: { comment: 'Can we swap the image?', is_note: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `post_id` | `number \| string` | Yes | Post/Plan ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment: string,
+  is_note: boolean,
+  mentioned_users?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  comment?: string | null,
+  is_note?: boolean | null,
+  mentioned_users?: {
+    id?: number | string | null,
+    _id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  author?: {
+    id?: number | string | null,
+    _id?: number | string | null,
+    name?: string | null,
+    profile_picture?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`posts.create`
+
+Publish a post, or schedule or queue one, on the social accounts you name. now publishes at once, for everyone to see. repeat creates more posts by itself. With approval or approval_workflow it goes to reviewers first. posts.createDraft saves one without publishing. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so set youtube_options.privacy_status and tiktok_options.privacy_level.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.posts.create({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		content: {
+			text: 'Our winter roast is here',
+			media: {
+				images: [{ url: 'https://example.com/roast.jpg', alt_text: 'A bag of coffee' }],
+			},
+		},
+		accounts: ['1329910333529595'],
+		scheduling: { publish_type: 'scheduled', scheduled_at: '2027-01-10 15:30:00' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: {
+    text: string,
+    media?: {
+      images?: (
+        {
+          url: string,
+          alt_text?: string | null
+        } | string
+      )[],
+      video?: string,
+      video_thumbnail?: string | null,
+      media_ids?: (
+        {
+          id: number | string,
+          alt_text?: string | null
+        } | number | string
+      )[]
+    }
+  },
+  platform_overrides?: {
+    facebook?: {
+      content?: {
+        text?: string,
+        post_type?: feed | feed+reel | reel | carousel | story | feed+story | feed+reel+story | reel+story | carousel+story | video | shorts | poll,
+        media?: {
+          images?: (
+            {
+              url: string,
+              alt_text?: string | null
+            } | string
+          )[],
+          video?: string,
+          media_ids?: (
+            {
+              id: number | string,
+              alt_text?: string | null
+            } | number | string
+          )[]
+        }
+      }
+    },
+    instagram?: {
+      content?: {
+        text?: string,
+        post_type?: feed | feed+reel | reel | carousel | story | feed+story | feed+reel+story | reel+story | carousel+story | video | shorts | poll,
+        media?: {
+          images?: (
+            {
+              url: string,
+              alt_text?: string | null
+            } | string
+          )[],
+          video?: string
+        }
+      }
+    },
+    tiktok?: {
+      content?: {
+        text?: string,
+        post_type?: video | carousel,
+        media?: {
+          images?: (
+            {
+              url: string,
+              alt_text?: string | null
+            } | string
+          )[],
+          video?: string
+        }
+      }
+    }
+  },
+  accounts?: string[],
+  content_category_id?: number | string,
+  post_type?: feed | feed+reel | reel | carousel | story | feed+story | feed+reel+story | reel+story | carousel+story | video | shorts | poll,
+  post_video_title?: string,
+  scheduling: {
+    publish_type: now | scheduled | queued | content_category,
+    scheduled_at?: string,
+    repeat?: {
+      enabled: boolean,
+      type?: Day | Week | Month,
+      times?: number,
+      gap?: number
+    }
+  },
+  first_comment?: {
+    message: string,
+    accounts: string[]
+  },
+  gmb_options?: {
+    topic_type?: STANDARD | EVENT | OFFER,
+    start_date?: string,
+    end_date?: string,
+    title?: string,
+    action_type?: BOOK | ORDER | LEARN_MORE,
+    cta_link?: string
+  },
+  youtube_options?: {
+    title?: string,
+    privacy_status?: public | private,
+    category?: CARS_VEHICLES | COMEDY | EDUCATION | ENTERTAINMENT | FILM_ANIMATION | GAMING | HOW_TO_STYLE | MUSIC | NEWS_POLITICS | NON_PROFITS_ACTIVISM | PEOPLE_BLOGS | PETS_ANIMALS | SCIENCE_TECHNOLOGY | SPORT | TRAVEL_EVENTS,
+    tags?: string[],
+    license?: youtube | creativeCommon,
+    made_for_kids?: boolean,
+    is_ai_generated?: boolean
+  },
+  tiktok_options?: {
+    privacy_level?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY,
+    disable_comment?: boolean,
+    disable_duet?: boolean,
+    disable_stitch?: boolean,
+    auto_add_music?: boolean,
+    brand_content_toggle?: boolean,
+    brand_organic_toggle?: boolean,
+    disclose_commercial_content?: boolean,
+    is_aigc?: boolean,
+    video_cover_timestamp_ms?: number | null
+  },
+  twitter_options?: {
+    has_threaded_tweets?: boolean,
+    threaded_tweets?: {
+      message?: string,
+      media?: string[]
+    }[]
+  },
+  threads_options?: {
+    is_ai_generated?: boolean,
+    has_multi_threads?: boolean,
+    multi_threads?: {
+      message?: string,
+      media?: string[]
+    }[]
+  },
+  pinterest_options?: {
+    title?: string,
+    link?: string
+  },
+  facebook_options?: {
+    is_ai_generated?: boolean,
+    facebook_background_id?: number | string | null,
+    collaborators?: string[],
+    carousel?: {
+      is_carousel_post?: boolean,
+      cards?: {
+        image?: string,
+        media_id?: number | string,
+        title?: string,
+        description?: string,
+        link: string
+      }[],
+      accounts?: string[],
+      call_to_action?: NO_BUTTON | ADD_TO_CART | APPLY_NOW | BET_NOW | BOOK_TRAVEL | BUY_NOW | BUY_TICKETS | CALL_NOW | CONTACT_US | DOWNLOAD | GET_DIRECTIONS | GET_OFFER | GET_QUOTE | GO_LIVE | INSTALL_MOBILE_APP | LEARN_MORE | LIKE_PAGE | LISTEN_MUSIC | OPEN_LINK | ORDER_NOW | PLAY_GAME | REGISTER_NOW | REQUEST_TIME | SAVE | MESSAGE_PAGE | WHATSAPP_MESSAGE | SHOP_NOW | SIGN_UP | SUBSCRIBE | USE_APP | WATCH_MORE | WATCH_VIDEO,
+      end_card?: boolean,
+      end_card_url?: string | null
+    }
+  },
+  instagram_options?: {
+    is_ai_generated?: boolean,
+    collaborators?: string[],
+    trial_reel?: {
+      enabled?: boolean,
+      graduation_strategy?: MANUAL | SS_PERFORMANCE
+    }
+  },
+  linkedin_options?: {
+    title?: string | null,
+    accounts?: string[],
+    poll?: {
+      question: string,
+      options: string[],
+      duration?: ONE_DAY | THREE_DAYS | SEVEN_DAYS | FOURTEEN_DAYS
+    }
+  },
+  labels?: string[],
+  campaign_id?: number | string | null,
+  approval?: {
+    approvers?: string[],
+    approve_option?: anyone | everyone,
+    notes?: string | null
+  },
+  approval_workflow?: {
+    workflow_id?: number | string,
+    notes?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  post_url?: string | null,
+  warning?: string | null,
+  plan_ids?: (number | string)[] | null,
+  accounts_without_slot?: {
+    id?: number | string | null,
+    platform?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`posts.createDraft`
+
+Save a post as a draft. Nothing is published until someone schedules it.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.posts.createDraft({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		content: { text: 'Our winter roast is here' },
+		scheduling: { publish_type: 'draft' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: {
+    text: string,
+    media?: {
+      images?: (
+        {
+          url: string,
+          alt_text?: string | null
+        } | string
+      )[],
+      video?: string,
+      video_thumbnail?: string | null,
+      media_ids?: (
+        {
+          id: number | string,
+          alt_text?: string | null
+        } | number | string
+      )[]
+    }
+  },
+  platform_overrides?: {
+    facebook?: {
+      content?: {
+        text?: string,
+        post_type?: feed | feed+reel | reel | carousel | story | feed+story | feed+reel+story | reel+story | carousel+story | video | shorts | poll,
+        media?: {
+          images?: (
+            {
+              url: string,
+              alt_text?: string | null
+            } | string
+          )[],
+          video?: string,
+          media_ids?: (
+            {
+              id: number | string,
+              alt_text?: string | null
+            } | number | string
+          )[]
+        }
+      }
+    },
+    instagram?: {
+      content?: {
+        text?: string,
+        post_type?: feed | feed+reel | reel | carousel | story | feed+story | feed+reel+story | reel+story | carousel+story | video | shorts | poll,
+        media?: {
+          images?: (
+            {
+              url: string,
+              alt_text?: string | null
+            } | string
+          )[],
+          video?: string
+        }
+      }
+    },
+    tiktok?: {
+      content?: {
+        text?: string,
+        post_type?: video | carousel,
+        media?: {
+          images?: (
+            {
+              url: string,
+              alt_text?: string | null
+            } | string
+          )[],
+          video?: string
+        }
+      }
+    }
+  },
+  accounts?: string[],
+  content_category_id?: number | string,
+  post_type?: feed | feed+reel | reel | carousel | story | feed+story | feed+reel+story | reel+story | carousel+story | video | shorts | poll,
+  post_video_title?: string,
+  hide_client?: boolean,
+  scheduling: {
+    publish_type: draft
+  },
+  first_comment?: {
+    message: string,
+    accounts: string[]
+  },
+  gmb_options?: {
+    topic_type?: STANDARD | EVENT | OFFER,
+    start_date?: string,
+    end_date?: string,
+    title?: string,
+    action_type?: BOOK | ORDER | LEARN_MORE,
+    cta_link?: string
+  },
+  youtube_options?: {
+    title?: string,
+    privacy_status?: public | private,
+    category?: CARS_VEHICLES | COMEDY | EDUCATION | ENTERTAINMENT | FILM_ANIMATION | GAMING | HOW_TO_STYLE | MUSIC | NEWS_POLITICS | NON_PROFITS_ACTIVISM | PEOPLE_BLOGS | PETS_ANIMALS | SCIENCE_TECHNOLOGY | SPORT | TRAVEL_EVENTS,
+    tags?: string[],
+    license?: youtube | creativeCommon,
+    made_for_kids?: boolean,
+    is_ai_generated?: boolean
+  },
+  tiktok_options?: {
+    privacy_level?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY,
+    disable_comment?: boolean,
+    disable_duet?: boolean,
+    disable_stitch?: boolean,
+    auto_add_music?: boolean,
+    brand_content_toggle?: boolean,
+    brand_organic_toggle?: boolean,
+    disclose_commercial_content?: boolean,
+    is_aigc?: boolean,
+    video_cover_timestamp_ms?: number | null
+  },
+  twitter_options?: {
+    has_threaded_tweets?: boolean,
+    threaded_tweets?: {
+      message?: string,
+      media?: string[]
+    }[]
+  },
+  threads_options?: {
+    is_ai_generated?: boolean,
+    has_multi_threads?: boolean,
+    multi_threads?: {
+      message?: string,
+      media?: string[]
+    }[]
+  },
+  pinterest_options?: {
+    title?: string,
+    link?: string
+  },
+  facebook_options?: {
+    is_ai_generated?: boolean,
+    facebook_background_id?: number | string | null,
+    collaborators?: string[],
+    carousel?: {
+      is_carousel_post?: boolean,
+      cards?: {
+        image?: string,
+        media_id?: number | string,
+        title?: string,
+        description?: string,
+        link: string
+      }[],
+      accounts?: string[],
+      call_to_action?: NO_BUTTON | ADD_TO_CART | APPLY_NOW | BET_NOW | BOOK_TRAVEL | BUY_NOW | BUY_TICKETS | CALL_NOW | CONTACT_US | DOWNLOAD | GET_DIRECTIONS | GET_OFFER | GET_QUOTE | GO_LIVE | INSTALL_MOBILE_APP | LEARN_MORE | LIKE_PAGE | LISTEN_MUSIC | OPEN_LINK | ORDER_NOW | PLAY_GAME | REGISTER_NOW | REQUEST_TIME | SAVE | MESSAGE_PAGE | WHATSAPP_MESSAGE | SHOP_NOW | SIGN_UP | SUBSCRIBE | USE_APP | WATCH_MORE | WATCH_VIDEO,
+      end_card?: boolean,
+      end_card_url?: string | null
+    }
+  },
+  instagram_options?: {
+    is_ai_generated?: boolean,
+    collaborators?: string[],
+    trial_reel?: {
+      enabled?: boolean,
+      graduation_strategy?: MANUAL | SS_PERFORMANCE
+    }
+  },
+  linkedin_options?: {
+    title?: string | null,
+    accounts?: string[],
+    poll?: {
+      question: string,
+      options: string[],
+      duration?: ONE_DAY | THREE_DAYS | SEVEN_DAYS | FOURTEEN_DAYS
+    }
+  },
+  labels?: string[],
+  campaign_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  post_url?: string | null,
+  warning?: string | null,
+  plan_ids?: (number | string)[] | null,
+  accounts_without_slot?: {
+    id?: number | string | null,
+    platform?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`posts.delete`
+
+Delete a post from ContentStudio. With delete_from_social it also tries to delete it from the social networks. The reply can say that some accounts failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.posts.delete({
+	workspace_id: '610a1e660cb41530ca40d372',
+	post_id: '66a1f2e4c8b9a1234567890a',
+	body: { delete_from_social: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | The workspace ID |
+| `post_id` | `number \| string` | Yes | The post ID to delete |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  delete_from_social: boolean,
+  account_ids?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`posts.get`
+
+Read one post with its content, accounts, schedule and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.posts.get({ workspace_id: '610a1e660cb41530ca40d372', post_id: '66a1f2e4c8b9a1234567890a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `post_id` | `number \| string` | Yes | Post ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  workspace_id?: number | string | null,
+  status?: string | null,
+  post_url?: string | null,
+  post_type?: string | null,
+  post_video_title?: string | null,
+  instagram_options?: {
+    collaborators?: string[] | null,
+    is_ai_generated?: boolean | null
+  } | null,
+  common?: {
+    content?: {
+      text?: string | null,
+      media?: {
+        images?: {
+          url?: string | null,
+          alt_text?: string | null
+        }[] | null,
+        video?: {
+          url?: string | null,
+          thumbnail?: string | null,
+          duration?: string | null
+        } | null,
+        videos?: {
+          url?: string | null,
+          thumbnail?: string | null,
+          duration?: string | null
+        }[] | null,
+        items?: {
+          type?: string | null,
+          url?: string | null,
+          alt_text?: string | null,
+          thumbnail?: string | null,
+          duration?: string | null
+        }[] | null
+      } | null
+    } | null
+  } | null,
+  platform_overrides?: JsonValue | null,
+  accounts?: {
+    id?: number | string | null,
+    platform?: string | null,
+    name?: string | null,
+    username?: string | null,
+    posting_status?: string | null,
+    post_link?: string | null,
+    error_message?: string | null,
+    deleted?: boolean | null,
+    deleted_message?: string | null,
+    posted_id?: number | string | null
+  }[] | null,
+  scheduling?: {
+    publish_type?: string | null,
+    execute_time?: string | null,
+    repeat?: {
+      is_parent?: boolean | null,
+      is_child?: boolean | null,
+      parent_id?: number | string | null,
+      type?: string | null,
+      times?: number | string | null,
+      gap?: number | string | null
+    } | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by?: string | null,
+  content_category_id?: number | string | null,
+  hide_client?: boolean | null,
+  labels?: {
+    id?: number | string | null,
+    name?: string | null,
+    color?: string | null
+  }[] | null,
+  campaign?: {
+    id?: number | string | null,
+    name?: string | null,
+    color?: string | null
+  } | null,
+  first_comment?: {
+    message?: string | null,
+    accounts?: string[] | null
+  } | null,
+  gmb_options?: {
+    topic_type?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    title?: string | null,
+    action_type?: string | null,
+    cta_link?: string | null
+  } | null,
+  youtube_options?: {
+    title?: string | null,
+    privacy_status?: string | null,
+    category?: string | null,
+    tags?: string[] | null,
+    license?: string | null,
+    made_for_kids?: boolean | null,
+    is_ai_generated?: boolean | null
+  } | null,
+  tiktok_options?: {
+    privacy_level?: string | null,
+    disable_comment?: boolean | null,
+    disable_duet?: boolean | null,
+    disable_stitch?: boolean | null,
+    auto_add_music?: boolean | null,
+    brand_content_toggle?: boolean | null,
+    is_aigc?: boolean | null
+  } | null,
+  pinterest_options?: {
+    title?: string | null,
+    link?: string | null
+  } | null,
+  twitter_options?: {
+    has_threaded_tweets?: boolean | null,
+    threaded_tweets?: {
+      message?: string | null,
+      media?: string[] | null
+    }[] | null
+  } | null,
+  threads_options?: {
+    has_multi_threads?: boolean | null,
+    is_ai_generated?: boolean | null,
+    multi_threads?: {
+      message?: string | null,
+      media?: string[] | null
+    }[] | null
+  } | null,
+  facebook_options?: {
+    facebook_background_id?: number | string | null,
+    is_ai_generated?: boolean | null,
+    carousel?: {
+      is_carousel_post?: boolean | null,
+      cards?: {
+        image?: string | null,
+        title?: string | null,
+        description?: string | null,
+        link?: string | null
+      }[] | null,
+      accounts?: string[] | null,
+      call_to_action?: string | null,
+      end_card?: boolean | null,
+      end_card_url?: string | null
+    } | null
+  } | null,
+  linkedin_options?: {
+    title?: string | null,
+    is_carousel?: boolean | null,
+    accounts?: string[] | null,
+    post_type?: string | null,
+    poll?: {
+      question?: string | null,
+      options?: string[] | null,
+      duration?: string | null
+    } | null
+  } | null,
+  approval?: {
+    status?: string | null,
+    approve_option?: string | null,
+    notes?: string | null,
+    approvers?: {
+      user_id?: number | string | null,
+      name?: string | null,
+      email?: string | null,
+      is_external?: boolean | null,
+      status?: string | null,
+      last_action_time?: string | null,
+      last_action_note?: string | null
+    }[] | null
+  } | null,
+  approval_workflow?: {
+    workflow_id?: number | string | null,
+    workflow_name?: string | null,
+    status?: string | null,
+    current_level?: number | string | null,
+    total_levels?: number | string | null,
+    notes?: string | null,
+    submitted_at?: string | null,
+    levels?: {
+      level_number?: number | string | null,
+      title?: string | null,
+      rule?: string | null,
+      members?: {
+        user_id?: number | string | null,
+        status?: string | null,
+        actioned_at?: string | null,
+        comment?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  external_actions?: {
+    name?: string | null,
+    email?: string | null,
+    action?: string | null
+  }[] | null,
+  external_comments?: {
+    name?: string | null,
+    email?: string | null,
+    comment?: string | null,
+    reaction?: Record<string, JsonValue>[] | null,
+    is_resolved?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`posts.list`
+
+List posts, filtered by status, date, network, account, label or campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.posts.list({
+	workspace_id: '610a1e660cb41530ca40d372',
+	status: ['scheduled', 'under_review'],
+	date_from: '2027-01-01',
+	date_to: '2027-01-31',
+	page: 1,
+	per_page: 10,
+	platform: ['facebook'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `status` | `(draft \| scheduled \| published \| failed \| rejected \| under_review \| missed_review \| partially_failed \| in_progress \| processing \| notification_sent \| notification_declined)[]` | No | Filter by post status using array notation. Example: status[]=draft&status[]=scheduled&status[]=published. Use `notification_sent` / `notification_declined` for mobile push-notification publishing flow, and `processing` for posts currently being published. |
+| `date_from` | `string` | No | Filter posts from this date (YYYY-MM-DD) |
+| `date_to` | `string` | No | Filter posts to this date (YYYY-MM-DD) |
+| `page` | `number` | No | Page number for pagination. The default is 1. |
+| `per_page` | `number` | No | Number of items per page. The default is 10. |
+| `approval_assigned_to` | `string[]` | No | Filter by approver user IDs. Returns posts where these users are assigned as approvers. |
+| `approval_requested_by` | `string[]` | No | Filter by users who requested approval. Returns posts submitted for review by these users. |
+| `labels` | `string[]` | No | Filter posts by label IDs. |
+| `campaigns` | `string[]` | No | Filter posts by campaign (folder) IDs. |
+| `content_category` | `string[]` | No | Filter posts by content category IDs. |
+| `created_by` | `string[]` | No | Filter posts by the user IDs who created them. |
+| `comment_status` | `resolved \| unresolved \| all` | No | Filter posts by comment resolution status. `all` (default) returns all posts regardless of comment state. |
+| `platform` | `(facebook \| twitter \| linkedin \| pinterest \| instagram \| gmb \| youtube \| tiktok \| tumblr \| threads \| bluesky \| telegram)[]` | No | Only posts on these platforms: one value, comma-separated values (`platform=facebook,bluesky`) or `platform[]=…`. Counts the accounts the caller can see on those platforms; with none, the list is empty. |
+| `accounts` | `string[]` | No | Only posts for these accounts: the `id` values from accounts.list (the platform identifiers), comma-separated or `accounts[]=…`. An id the caller cannot see is refused with 400. With `platform` too, only the accounts on those platforms count. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  workspace_id?: number | string | null,
+  status?: string | null,
+  post_url?: string | null,
+  post_type?: string | null,
+  post_video_title?: string | null,
+  instagram_options?: {
+    collaborators?: string[] | null,
+    is_ai_generated?: boolean | null
+  } | null,
+  common?: {
+    content?: {
+      text?: string | null,
+      media?: {
+        images?: {
+          url?: string | null,
+          alt_text?: string | null
+        }[] | null,
+        video?: {
+          url?: string | null,
+          thumbnail?: string | null,
+          duration?: string | null
+        } | null,
+        videos?: {
+          url?: string | null,
+          thumbnail?: string | null,
+          duration?: string | null
+        }[] | null,
+        items?: {
+          type?: string | null,
+          url?: string | null,
+          alt_text?: string | null,
+          thumbnail?: string | null,
+          duration?: string | null
+        }[] | null
+      } | null
+    } | null
+  } | null,
+  platform_overrides?: JsonValue | null,
+  accounts?: {
+    id?: number | string | null,
+    platform?: string | null,
+    name?: string | null,
+    username?: string | null,
+    posting_status?: string | null,
+    post_link?: string | null,
+    error_message?: string | null,
+    deleted?: boolean | null,
+    deleted_message?: string | null,
+    posted_id?: number | string | null
+  }[] | null,
+  scheduling?: {
+    publish_type?: string | null,
+    execute_time?: string | null,
+    repeat?: {
+      is_parent?: boolean | null,
+      is_child?: boolean | null,
+      parent_id?: number | string | null,
+      type?: string | null,
+      times?: number | string | null,
+      gap?: number | string | null
+    } | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by?: string | null,
+  content_category_id?: number | string | null,
+  hide_client?: boolean | null,
+  labels?: {
+    id?: number | string | null,
+    name?: string | null,
+    color?: string | null
+  }[] | null,
+  campaign?: {
+    id?: number | string | null,
+    name?: string | null,
+    color?: string | null
+  } | null,
+  first_comment?: {
+    message?: string | null,
+    accounts?: string[] | null
+  } | null,
+  gmb_options?: {
+    topic_type?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    title?: string | null,
+    action_type?: string | null,
+    cta_link?: string | null
+  } | null,
+  youtube_options?: {
+    title?: string | null,
+    privacy_status?: string | null,
+    category?: string | null,
+    tags?: string[] | null,
+    license?: string | null,
+    made_for_kids?: boolean | null,
+    is_ai_generated?: boolean | null
+  } | null,
+  tiktok_options?: {
+    privacy_level?: string | null,
+    disable_comment?: boolean | null,
+    disable_duet?: boolean | null,
+    disable_stitch?: boolean | null,
+    auto_add_music?: boolean | null,
+    brand_content_toggle?: boolean | null,
+    is_aigc?: boolean | null
+  } | null,
+  pinterest_options?: {
+    title?: string | null,
+    link?: string | null
+  } | null,
+  twitter_options?: {
+    has_threaded_tweets?: boolean | null,
+    threaded_tweets?: {
+      message?: string | null,
+      media?: string[] | null
+    }[] | null
+  } | null,
+  threads_options?: {
+    has_multi_threads?: boolean | null,
+    is_ai_generated?: boolean | null,
+    multi_threads?: {
+      message?: string | null,
+      media?: string[] | null
+    }[] | null
+  } | null,
+  facebook_options?: {
+    facebook_background_id?: number | string | null,
+    is_ai_generated?: boolean | null,
+    carousel?: {
+      is_carousel_post?: boolean | null,
+      cards?: {
+        image?: string | null,
+        title?: string | null,
+        description?: string | null,
+        link?: string | null
+      }[] | null,
+      accounts?: string[] | null,
+      call_to_action?: string | null,
+      end_card?: boolean | null,
+      end_card_url?: string | null
+    } | null
+  } | null,
+  linkedin_options?: {
+    title?: string | null,
+    is_carousel?: boolean | null,
+    accounts?: string[] | null,
+    post_type?: string | null,
+    poll?: {
+      question?: string | null,
+      options?: string[] | null,
+      duration?: string | null
+    } | null
+  } | null,
+  approval?: {
+    status?: string | null,
+    approve_option?: string | null,
+    notes?: string | null,
+    approvers?: {
+      user_id?: number | string | null,
+      name?: string | null,
+      email?: string | null,
+      is_external?: boolean | null,
+      status?: string | null,
+      last_action_time?: string | null,
+      last_action_note?: string | null
+    }[] | null
+  } | null,
+  approval_workflow?: {
+    workflow_id?: number | string | null,
+    workflow_name?: string | null,
+    status?: string | null,
+    current_level?: number | string | null,
+    total_levels?: number | string | null,
+    notes?: string | null,
+    submitted_at?: string | null,
+    levels?: {
+      level_number?: number | string | null,
+      title?: string | null,
+      rule?: string | null,
+      members?: {
+        user_id?: number | string | null,
+        status?: string | null,
+        actioned_at?: string | null,
+        comment?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  external_actions?: {
+    name?: string | null,
+    email?: string | null,
+    action?: string | null
+  }[] | null,
+  external_comments?: {
+    name?: string | null,
+    email?: string | null,
+    comment?: string | null,
+    reaction?: Record<string, JsonValue>[] | null,
+    is_resolved?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`posts.listComments`
+
+List the comments and internal notes that the team left on a post in ContentStudio.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.posts.listComments({
+	workspace_id: '610a1e660cb41530ca40d372',
+	post_id: '66a1f2e4c8b9a1234567890a',
+	page: 1,
+	per_page: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `post_id` | `number \| string` | Yes | Post/Plan ID |
+| `page` | `number` | No | Page number for pagination. The default is 1. |
+| `per_page` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  comment?: string | null,
+  is_note?: boolean | null,
+  mentioned_users?: {
+    id?: number | string | null,
+    _id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  author?: {
+    id?: number | string | null,
+    _id?: number | string | null,
+    name?: string | null,
+    profile_picture?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFacebookBackgrounds
+
+`posts.listFacebookBackgrounds`
+
+List the colored backgrounds for text posts on Facebook.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.posts.listFacebookBackgrounds({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  background_color?: string | null,
+  color?: string | null,
+  description?: string | null,
+  category?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## review
+
+`posts.review`
+
+Approve or reject a post that waits for review. An approved post can go out on its accounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.posts.review({
+	workspace_id: '610a1e660cb41530ca40d372',
+	post_id: '66a1f2e4c8b9a1234567890a',
+	body: { action: 'approve', comment: 'Looks good' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | The workspace ID |
+| `post_id` | `number \| string` | Yes | The post ID to approve or reject |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: approve | reject,
+  comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`posts.update`
+
+Replace a post that is not published yet: its text, accounts, schedule and options. Send the whole post, because what you leave out is removed. posts.get names some of it differently (common.content for content, campaign for campaign_id) and does not show the TikTok and Instagram overrides, collaborators on Facebook, trial reels, or the TikTok cover, organic and commercial settings: ask the person before you replace a post that may have them. now publishes it at once. A repeat that is enabled adds more posts, also if the post repeats already. approval_workflow can also restart or remove a review. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so set youtube_options.privacy_status and tiktok_options.privacy_level.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.posts.update({
+	workspace_id: '610a1e660cb41530ca40d372',
+	post_id: '66a1f2e4c8b9a1234567890a',
+	body: {
+		content: {
+			text: 'Our winter roast is here',
+			media: {
+				images: [{ url: 'https://example.com/roast.jpg', alt_text: 'A bag of coffee' }],
+			},
+		},
+		accounts: ['1329910333529595'],
+		scheduling: { publish_type: 'scheduled', scheduled_at: '2027-01-10 15:30:00' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `post_id` | `number \| string` | Yes | ID of the post to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: {
+    text: string,
+    media?: {
+      images?: (
+        {
+          url: string,
+          alt_text?: string | null
+        } | string
+      )[],
+      video?: string,
+      video_thumbnail?: string | null,
+      media_ids?: (
+        {
+          id: number | string,
+          alt_text?: string | null
+        } | number | string
+      )[]
+    }
+  },
+  accounts?: string[],
+  post_video_title?: string,
+  scheduling: {
+    publish_type: now | scheduled | draft | queued | content_category,
+    scheduled_at?: string,
+    repeat?: {
+      enabled: boolean,
+      type?: Day | Week | Month,
+      times?: number,
+      gap?: number
+    }
+  },
+  approval?: {
+    approvers?: string[],
+    approve_option?: anyone | everyone,
+    notes?: string | null
+  },
+  approval_workflow?: {
+    workflow_id?: number | string,
+    workflow_action?: restart | resume | renotify_current | keep | remove,
+    notes?: string | null
+  },
+  platform_overrides?: {
+    facebook?: {
+      content?: {
+        text?: string,
+        post_type?: feed | feed+reel | reel | carousel | story | feed+story | feed+reel+story | reel+story | carousel+story | video | shorts | poll,
+        media?: {
+          images?: (
+            {
+              url: string,
+              alt_text?: string | null
+            } | string
+          )[],
+          video?: string,
+          media_ids?: (
+            {
+              id: number | string,
+              alt_text?: string | null
+            } | number | string
+          )[]
+        }
+      }
+    },
+    instagram?: {
+      content?: {
+        text?: string,
+        post_type?: feed | feed+reel | reel | carousel | story | feed+story | feed+reel+story | reel+story | carousel+story | video | shorts | poll,
+        media?: {
+          images?: (
+            {
+              url: string,
+              alt_text?: string | null
+            } | string
+          )[],
+          video?: string
+        }
+      }
+    },
+    tiktok?: {
+      content?: {
+        text?: string,
+        post_type?: video | carousel,
+        media?: {
+          images?: (
+            {
+              url: string,
+              alt_text?: string | null
+            } | string
+          )[],
+          video?: string
+        }
+      }
+    }
+  },
+  content_category_id?: number | string,
+  post_type?: feed | feed+reel | reel | carousel | story | feed+story | feed+reel+story | reel+story | carousel+story | video | shorts | poll,
+  hide_client?: boolean,
+  first_comment?: {
+    message: string,
+    accounts: string[]
+  },
+  gmb_options?: {
+    topic_type?: STANDARD | EVENT | OFFER,
+    start_date?: string,
+    end_date?: string,
+    title?: string,
+    action_type?: BOOK | ORDER | LEARN_MORE,
+    cta_link?: string
+  },
+  youtube_options?: {
+    title?: string,
+    privacy_status?: public | private,
+    category?: CARS_VEHICLES | COMEDY | EDUCATION | ENTERTAINMENT | FILM_ANIMATION | GAMING | HOW_TO_STYLE | MUSIC | NEWS_POLITICS | NON_PROFITS_ACTIVISM | PEOPLE_BLOGS | PETS_ANIMALS | SCIENCE_TECHNOLOGY | SPORT | TRAVEL_EVENTS,
+    tags?: string[],
+    license?: youtube | creativeCommon,
+    made_for_kids?: boolean,
+    is_ai_generated?: boolean
+  },
+  tiktok_options?: {
+    privacy_level?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY,
+    disable_comment?: boolean,
+    disable_duet?: boolean,
+    disable_stitch?: boolean,
+    auto_add_music?: boolean,
+    brand_content_toggle?: boolean,
+    brand_organic_toggle?: boolean,
+    disclose_commercial_content?: boolean,
+    is_aigc?: boolean,
+    video_cover_timestamp_ms?: number | null
+  },
+  twitter_options?: {
+    has_threaded_tweets?: boolean,
+    threaded_tweets?: {
+      message?: string,
+      media?: string[]
+    }[]
+  },
+  threads_options?: {
+    is_ai_generated?: boolean,
+    has_multi_threads?: boolean,
+    multi_threads?: {
+      message?: string,
+      media?: string[]
+    }[]
+  },
+  pinterest_options?: {
+    title?: string,
+    link?: string
+  },
+  facebook_options?: {
+    is_ai_generated?: boolean,
+    facebook_background_id?: number | string | null,
+    collaborators?: string[],
+    carousel?: {
+      is_carousel_post?: boolean,
+      cards?: {
+        image?: string,
+        media_id?: number | string,
+        title?: string,
+        description?: string,
+        link: string
+      }[],
+      accounts?: string[],
+      call_to_action?: NO_BUTTON | ADD_TO_CART | APPLY_NOW | BET_NOW | BOOK_TRAVEL | BUY_NOW | BUY_TICKETS | CALL_NOW | CONTACT_US | DOWNLOAD | GET_DIRECTIONS | GET_OFFER | GET_QUOTE | GO_LIVE | INSTALL_MOBILE_APP | LEARN_MORE | LIKE_PAGE | LISTEN_MUSIC | OPEN_LINK | ORDER_NOW | PLAY_GAME | REGISTER_NOW | REQUEST_TIME | SAVE | MESSAGE_PAGE | WHATSAPP_MESSAGE | SHOP_NOW | SIGN_UP | SUBSCRIBE | USE_APP | WATCH_MORE | WATCH_VIDEO,
+      end_card?: boolean,
+      end_card_url?: string | null
+    }
+  },
+  instagram_options?: {
+    is_ai_generated?: boolean,
+    collaborators?: string[],
+    trial_reel?: {
+      enabled?: boolean,
+      graduation_strategy?: MANUAL | SS_PERFORMANCE
+    }
+  },
+  linkedin_options?: {
+    title?: string | null,
+    accounts?: string[],
+    poll?: {
+      question: string,
+      options: string[],
+      duration?: ONE_DAY | THREE_DAYS | SEVEN_DAYS | FOURTEEN_DAYS
+    }
+  },
+  labels?: string[],
+  campaign_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  post_url?: string | null,
+  warning?: string | null,
+  plan_ids?: (number | string)[] | null,
+  accounts_without_slot?: {
+    id?: number | string | null,
+    platform?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

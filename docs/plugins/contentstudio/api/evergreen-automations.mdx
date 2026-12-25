@@ -1,0 +1,300 @@
+---
+title: "ContentStudio API: Evergreen Automations"
+sidebarTitle: "Evergreen Automations"
+description: "ContentStudio API reference for Evergreen Automations: 6 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPosts
+
+`evergreenAutomations.addPosts`
+
+Add posts to an evergreen automation. It publishes them again and again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.evergreenAutomations.addPosts({
+	workspace_id: '610a1e660cb41530ca40d372',
+	automation_id: '66b7c0d2e4f6a81234567890',
+	body: {
+		posts: [{ title: 'How we cut build times in half', url: 'https://example.com/blog/build-times' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `automation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  posts: {
+    title: string,
+    url: string,
+    message?: string | null,
+    description?: string | null,
+    image?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added?: number | string | null,
+  posts_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`evergreenAutomations.create`
+
+Create an automation that publishes a set of posts again and again on a schedule, by itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.evergreenAutomations.create({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		name: 'Blog evergreen',
+		account_selection: {
+			facebook: ['1329910333529595'],
+		},
+		schedule_options: {
+			time_type: 'Recurring',
+			recurring: { type: 'Hour', value: 1 },
+		},
+		posts: [{ title: 'How we cut build times in half', url: 'https://example.com/blog/build-times' }],
+		cycleGapStatus: true,
+		cycleGap: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  account_selection: Record<string, string[]>,
+  schedule_options: Record<string, JsonValue>,
+  posts: {
+    title: string,
+    url: string,
+    message?: string | null,
+    description?: string | null,
+    image?: string[]
+  }[],
+  cycleGapStatus: boolean,
+  cycleGap?: number | null,
+  replanType?: Now | Later | null,
+  content_category_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`evergreenAutomations.delete`
+
+Delete an evergreen automation and the posts it has scheduled, for good. evergreenAutomations.setActive only pauses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.evergreenAutomations.delete({ workspace_id: '610a1e660cb41530ca40d372', automation_id: '66b7c0d2e4f6a81234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `automation_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`evergreenAutomations.get`
+
+Read one evergreen automation with its posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.evergreenAutomations.get({ workspace_id: '610a1e660cb41530ca40d372', automation_id: '66b7c0d2e4f6a81234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `automation_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`evergreenAutomations.list`
+
+List the automations that publish a set of posts again and again.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.evergreenAutomations.list({ workspace_id: '610a1e660cb41530ca40d372', page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | The default is 1. |
+| `limit` | `number` | No | Items per page (max 100). The default is 20. |
+| `search` | `string` | No | Filter by automation name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `automations` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## setActive
+
+`evergreenAutomations.setActive`
+
+Turn an evergreen automation on or off. When it is on, it publishes by itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.evergreenAutomations.setActive({
+	workspace_id: '610a1e660cb41530ca40d372',
+	automation_id: '66b7c0d2e4f6a81234567890',
+	body: { status: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `automation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

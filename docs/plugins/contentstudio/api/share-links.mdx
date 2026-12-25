@@ -1,0 +1,516 @@
+---
+title: "ContentStudio API: Share Links"
+sidebarTitle: "Share Links"
+description: "ContentStudio API reference for Share Links: 7 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shareLinks.create`
+
+Make a public link to posts or to a calendar. Anyone who has it can see them without an account, unless you set a password. Say whether visitors may comment and approve: with allow_external_approval_actions they can.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.shareLinks.create({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		name: 'Q1 Client Recap',
+		plans: ['66a1f2e4c8b9a1234567890a'],
+		is_password_protected: true,
+		password: 'sunflower',
+		allow_external_comments: true,
+		allow_external_approval_actions: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  scope?: selection | future | all,
+  view?: list | calendar | compact_list,
+  calendar_date?: string,
+  plans?: string[],
+  notes?: string[],
+  show_notes?: boolean,
+  is_password_protected: boolean,
+  password?: string,
+  is_single_post?: boolean,
+  allow_external_comments: boolean,
+  allow_external_approval_actions: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  link_id?: number | string | null,
+  url?: string | null,
+  scope?: string | null,
+  view?: string | null,
+  is_password_protected?: boolean | null,
+  is_disabled?: boolean | null,
+  show_notes?: boolean | null,
+  is_single_post?: boolean | null,
+  allow_external_comments?: boolean | null,
+  allow_external_approval_actions?: boolean | null,
+  approval_flow?: boolean | null,
+  approval_emails?: string[] | null,
+  approval_option?: string | null,
+  approval_status?: string | null,
+  outstanding_invitations_count?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shareLinks.delete`
+
+Delete a public link. It stops working at once, also for people who still have to approve something.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.shareLinks.delete({ workspace_id: '610a1e660cb41530ca40d372', link_id: '66c1d2e3f4a5b61234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `link_id` | `number \| string` | Yes | The share link record id (the `id` field on the resource) — not the public `link_id` slug from the share URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  outstanding_invitations_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`shareLinks.get`
+
+Read the settings of a public link, without its address.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.shareLinks.get({ workspace_id: '610a1e660cb41530ca40d372', link_id: '66c1d2e3f4a5b61234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `link_id` | `number \| string` | Yes | The share link record id (the `id` field on the resource) — not the public `link_id` slug from the share URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  link_id?: number | string | null,
+  url?: string | null,
+  scope?: string | null,
+  view?: string | null,
+  is_password_protected?: boolean | null,
+  is_disabled?: boolean | null,
+  show_notes?: boolean | null,
+  is_single_post?: boolean | null,
+  allow_external_comments?: boolean | null,
+  allow_external_approval_actions?: boolean | null,
+  approval_flow?: boolean | null,
+  approval_emails?: string[] | null,
+  approval_option?: string | null,
+  approval_status?: string | null,
+  outstanding_invitations_count?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shareLinks.list`
+
+List the public links to posts and calendars. The addresses are left out, because anyone who has one can open it: shareLinks.reveal reads one.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.shareLinks.list({ workspace_id: '610a1e660cb41530ca40d372', page: 1, per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Max 100. |
+| `search` | `string` | No | Case-insensitive match on the link name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  link_id?: number | string | null,
+  url?: string | null,
+  scope?: string | null,
+  view?: string | null,
+  is_password_protected?: boolean | null,
+  is_disabled?: boolean | null,
+  show_notes?: boolean | null,
+  is_single_post?: boolean | null,
+  allow_external_comments?: boolean | null,
+  allow_external_approval_actions?: boolean | null,
+  approval_flow?: boolean | null,
+  approval_emails?: string[] | null,
+  approval_option?: string | null,
+  approval_status?: string | null,
+  outstanding_invitations_count?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reveal
+
+`shareLinks.reveal`
+
+Read a public link with its address. Anyone who has the address can see the posts behind it, unless the link has a password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.shareLinks.reveal({ workspace_id: '610a1e660cb41530ca40d372', link_id: '66c1d2e3f4a5b61234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `link_id` | `number \| string` | Yes | The share link record id (the `id` field on the resource) — not the public `link_id` slug from the share URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  link_id?: number | string | null,
+  url?: string | null,
+  scope?: string | null,
+  view?: string | null,
+  is_password_protected?: boolean | null,
+  is_disabled?: boolean | null,
+  show_notes?: boolean | null,
+  is_single_post?: boolean | null,
+  allow_external_comments?: boolean | null,
+  allow_external_approval_actions?: boolean | null,
+  approval_flow?: boolean | null,
+  approval_emails?: string[] | null,
+  approval_option?: string | null,
+  approval_status?: string | null,
+  outstanding_invitations_count?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendInvitations
+
+`shareLinks.sendInvitations`
+
+Email people a link with which they can approve the posts, without an account. If you send it to someone again, their earlier link stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.shareLinks.sendInvitations({
+	workspace_id: '610a1e660cb41530ca40d372',
+	link_id: '66c1d2e3f4a5b61234567890',
+	body: {
+		approval_emails: ['client@example.com'],
+		approval_option: 'anyone',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `link_id` | `number \| string` | Yes | The share link record id (the `id` field on the resource) — not the public `link_id` slug from the share URL. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  approval_emails: string[],
+  approval_option: anyone | everyone
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recipients?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shareLinks.update`
+
+Change a public link, or turn it off with is_disabled. Fields you leave out stay. Turning the password off opens the link to anyone who has it. Turning approval_flow off ends the invitations that are out. The posts of a link cannot change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.shareLinks.update({
+	workspace_id: '610a1e660cb41530ca40d372',
+	link_id: '66c1d2e3f4a5b61234567890',
+	body: {
+		name: 'Q1 Client Recap Final',
+		is_disabled: true,
+		scope: 'selection',
+		view: 'list',
+		calendar_date: '2026-01-01 - 2026-03-31',
+		notes: ['Notes'],
+		show_notes: true,
+		is_password_protected: true,
+		password: 'Password',
+		allow_external_comments: true,
+		allow_external_approval_actions: true,
+		approval_flow: true,
+		approval_option: 'anyone',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `link_id` | `number \| string` | Yes | The share link record id (the `id` field on the resource) — not the public `link_id` slug from the share URL. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  is_disabled?: boolean,
+  scope?: selection | future | all,
+  view?: list | calendar | compact_list,
+  calendar_date?: string,
+  notes?: string[],
+  show_notes?: boolean,
+  is_password_protected?: boolean,
+  password?: string,
+  allow_external_comments?: boolean,
+  allow_external_approval_actions?: boolean,
+  approval_flow?: boolean,
+  approval_option?: anyone | everyone
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  link_id?: number | string | null,
+  url?: string | null,
+  scope?: string | null,
+  view?: string | null,
+  is_password_protected?: boolean | null,
+  is_disabled?: boolean | null,
+  show_notes?: boolean | null,
+  is_single_post?: boolean | null,
+  allow_external_comments?: boolean | null,
+  allow_external_approval_actions?: boolean | null,
+  approval_flow?: boolean | null,
+  approval_emails?: string[] | null,
+  approval_option?: string | null,
+  approval_status?: string | null,
+  outstanding_invitations_count?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,339 @@
+---
+title: "ContentStudio API: Team"
+sidebarTitle: "Team"
+description: "ContentStudio API reference for Team: 6 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAccounts
+
+`team.getAccounts`
+
+List the social accounts a member may use.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.team.getAccounts({ workspace_id: '610a1e660cb41530ca40d372', member_id: '66d1e2f3a4b5c61234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `member_id` | `number \| string` | Yes | Membership id (member_id from the list endpoint) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  member_id?: number | string | null,
+  user_id?: number | string | null,
+  role?: string | null,
+  has_access_to_all_accounts?: boolean | null,
+  accounts?: {
+    id?: number | string | null,
+    platform?: string | null,
+    name?: string | null,
+    profile_picture?: string | null,
+    type?: string | null,
+    permission_key?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`team.invite`
+
+Invite a person to the workspace by email. They get the role and rights you send.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.team.invite({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		role: 'collaborator',
+		membership: 'team',
+		email: 'member@example.com',
+		permissions: { addSocial: false, postsReview: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role: admin | approver | collaborator,
+  membership?: team | client,
+  email: string,
+  permissions: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`team.list`
+
+List the members of a workspace with their role and rights.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.team.list({ workspace_id: '610a1e660cb41530ca40d372', page: 1, per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `search` | `string` | No | Search term to filter members by name or email |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Number of items per page (max: 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  member_id?: number | string | null,
+  name?: string | null,
+  email?: string | null,
+  profile_picture?: string | null,
+  role?: string | null,
+  membership?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`team.remove`
+
+Remove a member from the workspace. If they are part of approvals or posts in progress, ContentStudio refuses unless confirmed is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.team.remove({ workspace_id: '610a1e660cb41530ca40d372', member_id: '66d1e2f3a4b5c61234567890', confirmed: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `member_id` | `number \| string` | Yes | Membership id (member_id from the list endpoint) |
+| `confirmed` | `boolean` | No | Set true to confirm removal when the member is in approval workflows / in-flight posts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setAccounts
+
+`team.setAccounts`
+
+Set which social accounts a member may use. Each network you name is replaced by your list, an empty list removes all of it, and networks you leave out stay. Posts the member scheduled still go out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.team.setAccounts({
+	workspace_id: '610a1e660cb41530ca40d372',
+	member_id: '66d1e2f3a4b5c61234567890',
+	body: {
+		accounts: {
+			facebook: ['298745546665028', '104782918283746'],
+			instagram: ['17841400000000000'],
+			linkedin: [],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `member_id` | `number \| string` | Yes | Membership id (member_id from the list endpoint) |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accounts: Record<string, string[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  member_id?: number | string | null,
+  user_id?: number | string | null,
+  role?: string | null,
+  has_access_to_all_accounts?: boolean | null,
+  accounts?: {
+    id?: number | string | null,
+    platform?: string | null,
+    name?: string | null,
+    profile_picture?: string | null,
+    type?: string | null,
+    permission_key?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`team.update`
+
+Change the role and rights of a member. member_id is the member_id of team.list, not the user ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.team.update({
+	workspace_id: '610a1e660cb41530ca40d372',
+	member_id: '66d1e2f3a4b5c61234567890',
+	body: { role: 'approver' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `member_id` | `number \| string` | Yes | Membership id (member_id from the list endpoint) |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role: admin | approver | collaborator,
+  membership?: team | client,
+  permissions?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

@@ -363,6 +363,7 @@ export const BaseProviders = [
 	'contentful',
 	'contentfulgraphql',
 	'contentstack',
+	'contentstudio',
 	'contextdev',
 	'contextsevenmcp',
 	'controld',
@@ -2238,6 +2239,7 @@ export const ProviderDisplayNames = {
 	contentful: 'Contentful',
 	contentfulgraphql: 'Contentful GraphQL',
 	contentstack: 'Contentstack',
+	contentstudio: 'ContentStudio',
 	contextdev: 'Context.dev',
 	contextsevenmcp: 'Context7',
 	controld: 'Control D',
@@ -4120,6 +4122,7 @@ export type AllProviders =
 	| 'contentful'
 	| 'contentfulgraphql'
 	| 'contentstack'
+	| 'contentstudio'
 	| 'contextdev'
 	| 'contextsevenmcp'
 	| 'controld'

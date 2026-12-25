@@ -1,0 +1,687 @@
+---
+title: "ContentStudio API: Ai"
+sidebarTitle: "Ai"
+description: "ContentStudio API reference for Ai: 11 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelJob
+
+`ai.cancelJob`
+
+Cancel an AI job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.ai.cancelJob({ workspace_id: '610a1e660cb41530ca40d372', job_id: 'wjob_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `job_id` | `number \| string` | Yes | Job ID returned by ai.generateVideo or POST .../ai/videos/tools/&#123;tool_key&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job_id?: number | string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimateCarousel
+
+`ai.estimateCarousel`
+
+Calculate how many credits a carousel would use. Nothing is made or charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ai.estimateCarousel({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: { prompt: '5 tips for better LinkedIn headlines', slide_count: 6 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  slide_count?: number | null,
+  size?: portrait | square,
+  language?: string | null,
+  use_brand?: boolean | null,
+  style?: {
+    mode?: auto | template | custom,
+    template_id?: number | string | null,
+    description?: string | null,
+    references?: string[] | null,
+    brand_colours?: boolean
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  credits?: {
+    min?: number | string | null,
+    max?: number | string | null
+  } | null,
+  route_known?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimateVideo
+
+`ai.estimateVideo`
+
+Calculate how many credits a video would use.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ai.estimateVideo({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `duration_seconds` | `number` | No | — |
+| `model` | `string \| null` | No | Must be one of the models returned by the models endpoint |
+| `resolution` | `string \| null` | No | — |
+| `generation_mode` | `text-to-video \| image-to-video \| reference-to-video` | No | — |
+| `enable_audio` | `boolean \| null` | No | — |
+| `aspect_ratio` | `string \| null` | No | — |
+| `enhance_prompt` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  credits?: number | string | null,
+  estimated_seconds?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateCarousel
+
+`ai.generateCarousel`
+
+Make a carousel with AI and save its slides in the content library. It can take 3 minutes: if the reply does not come in time, look in media.list before you try again. It uses AI credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.ai.generateCarousel({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: { prompt: '5 tips for better LinkedIn headlines', slide_count: 6 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  slide_count?: number | null,
+  size?: portrait | square,
+  language?: string | null,
+  use_brand?: boolean | null,
+  style?: {
+    mode?: auto | template | custom,
+    template_id?: number | string | null,
+    description?: string | null,
+    references?: string[] | null,
+    brand_colours?: boolean
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  carousel_id?: number | string | null,
+  slides?: {
+    position?: number | string | null,
+    slot?: number | string | null,
+    media_id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null
+  }[] | null,
+  caption?: string | null,
+  style?: Record<string, JsonValue> | null,
+  slide_count?: number | string | null,
+  aspect_ratio?: string | null,
+  failed_slots?: (number | string)[] | null,
+  notes?: string | null,
+  credits?: number | string | null,
+  brand_applied?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateImage
+
+`ai.generateImage`
+
+Make or change an image with AI and save it in the content library. It uses AI credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.ai.generateImage({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: { prompt: 'A flat-lay of autumn coffee beans on linen', dimensions: 'square_hd' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  image_url?: string | null,
+  image_urls?: string[] | null,
+  model?: string | null,
+  use_brand?: boolean | null,
+  dimensions?: square | square_hd | portrait | portrait_4_5 | landscape | landscape_16_9 | story | wide | null,
+  enhance_prompt?: boolean | null,
+  image_background?: auto | opaque | transparent | null,
+  resolution?: string | null,
+  aspect_ratio?: string | null,
+  quality?: string | null,
+  output_format?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  media_id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  mime_type?: string | null,
+  model_used?: string | null,
+  resolution_used?: string | null,
+  aspect_ratio_used?: string | null,
+  brand_applied?: boolean | null,
+  credits?: {
+    consumed?: number | string | null,
+    available?: number | string | null
+  } | null,
+  persist_error?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateVideo
+
+`ai.generateVideo`
+
+Start making a video with AI. The reply has a job_id for ai.getJob. It uses AI credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.ai.generateVideo({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: { prompt: 'A drone shot flying over autumn coffee fields' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  image_url?: string | null,
+  reference_image_urls?: string[] | null,
+  model?: string | null,
+  duration_seconds?: number | null,
+  resolution?: string | null,
+  aspect_ratio?: string | null,
+  enable_audio?: boolean | null,
+  enhance_prompt?: boolean | null,
+  style?: string | null,
+  use_brand?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job_id?: number | string | null,
+  status_url?: string | null,
+  status?: string | null,
+  estimated_credits?: number | string | null,
+  estimated_seconds?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`ai.getJob`
+
+Read how far an AI job is, and its result.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ai.getJob({ workspace_id: '610a1e660cb41530ca40d372', job_id: 'wjob_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `job_id` | `number \| string` | Yes | Job ID returned by ai.generateVideo or POST .../ai/videos/tools/&#123;tool_key&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job_id?: number | string | null,
+  status?: string | null,
+  stage?: string | null,
+  message?: string | null,
+  result?: Record<string, JsonValue> | null,
+  estimated_credits?: number | string | null,
+  credits?: number | string | null,
+  brand_applied?: boolean | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  error_details?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCarouselTemplates
+
+`ai.listCarouselTemplates`
+
+List the templates for carousels.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ai.listCarouselTemplates({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  templates?: {
+    id?: number | string | null,
+    name?: string | null,
+    best_for?: string | null,
+    sizes?: string[] | null,
+    preview_url?: string | null,
+    preview_html_url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImageModels
+
+`ai.listImageModels`
+
+List the models for images with their options and cost in credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ai.listImageModels({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  models?: {
+    key?: string | null,
+    supported_dimensions?: string[] | null,
+    supported_resolutions?: string[] | null,
+    supported_qualities?: string[] | null,
+    default_dimension?: string | null,
+    supported_backgrounds?: string[] | null,
+    credits_per_image?: number | string | null,
+    max_input_images?: number | string | null,
+    max_prompt_chars?: number | string | null,
+    supported_output_formats?: string[] | null,
+    accepts_auto_aspect_ratio?: boolean | null,
+    credits_by_resolution?: Record<string, number | string> | null,
+    credits_by_quality?: Record<string, number | string> | null,
+    credits_by_output_format?: Record<string, number | string> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobs
+
+`ai.listJobs`
+
+List the AI jobs of the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ai.listJobs({ workspace_id: '610a1e660cb41530ca40d372', page: 1, per_page: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `status` | `queued \| processing \| completed \| failed \| cancelled` | No | — |
+| `page` | `number` | No | The default is 1. |
+| `per_page` | `number` | No | The default is 15. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `Record<string, JsonValue>[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null,
+  last_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVideoModels
+
+`ai.listVideoModels`
+
+List the models for videos with their options and cost in credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ai.listVideoModels({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `models` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```text
+{
+  key?: string | null,
+  modes?: string[] | null,
+  supported_resolutions?: string[] | null,
+  duration?: {
+    min_seconds?: number | string | null,
+    max_seconds?: number | string | null
+  } | null,
+  supported_durations?: (number | string)[] | null,
+  supported_ratios?: string[] | null,
+  supports_audio?: boolean | null,
+  default_duration?: number | string | null,
+  default_resolution?: string | null,
+  default_aspect_ratio?: string | null,
+  max_prompt_chars?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

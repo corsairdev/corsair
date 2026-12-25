@@ -1,0 +1,214 @@
+---
+title: "ContentStudio API: Reports"
+sidebarTitle: "Reports"
+description: "ContentStudio API reference for Reports: 5 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Make a report as a file. It is not ready at once: read it with reports.get until its status is completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.reports.create({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		name: 'March client report',
+		platform_type: 'facebook',
+		accounts: ['1234567890'],
+		date: '2026-03-01 - 2026-03-31',
+		timezone: 'UTC',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  platform_type: string,
+  accounts?: string[],
+  sections?: string[],
+  date?: string,
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `report` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`reports.delete`
+
+Delete a report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.reports.delete({ workspace_id: '610a1e660cb41530ca40d372', report_id: '66f0a1e660cb41530ca40d37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `report_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Read one report. export_url is there when its status is completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.reports.get({ workspace_id: '610a1e660cb41530ca40d372', report_id: '66f0a1e660cb41530ca40d37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `report_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List the reports that were made.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.reports.list({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `reports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  platform_type?: string | null,
+  status?: string | null,
+  progress?: number | string | null,
+  export_url?: string | null,
+  source?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOptions
+
+`reports.listOptions`
+
+List the kinds of report and the sections each can have. ContentStudio leaves out a section it does not know, without an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.reports.listOptions({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `platform_type` | `string` | No | Narrow the sections to one report type. Omit to get the catalogue for every type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `report_types` | `string[] \| null` | No | — |
+| `sections` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

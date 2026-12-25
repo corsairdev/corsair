@@ -1,0 +1,510 @@
+---
+title: "ContentStudio API: Approval Workflows"
+sidebarTitle: "Approval Workflows"
+description: "ContentStudio API reference for Approval Workflows: 8 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`approvalWorkflows.create`
+
+Create an approval workflow with up to 5 levels. It is used when a post names it or when it becomes the default.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.approvalWorkflows.create({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		name: 'Marketing Approval',
+		levels: [{
+			level_number: 1,
+			rule: 'anyone',
+			members: [{}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  is_draft?: boolean,
+  levels: {
+    level_number: number,
+    title?: string | null,
+    rule: anyone | everyone,
+    members: {
+      user_id?: number | string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  is_draft?: boolean | null,
+  is_default?: boolean | null,
+  levels?: {
+    level_number?: number | string | null,
+    title?: string | null,
+    rule?: string | null,
+    members?: {
+      user_id?: number | string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`approvalWorkflows.delete`
+
+Delete an approval workflow. If posts are in review with it, ContentStudio refuses unless force is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.approvalWorkflows.delete({ workspace_id: '610a1e660cb41530ca40d372', workflow_id: '66a1f2e4c8b9a1234567890d', force: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `workflow_id` | `number \| string` | Yes | Approval workflow id |
+| `force` | `boolean` | No | Delete even when posts are in review against this workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  was_default?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`approvalWorkflows.get`
+
+Read one approval workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.approvalWorkflows.get({ workspace_id: '610a1e660cb41530ca40d372', workflow_id: '66a1f2e4c8b9a1234567890d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `workflow_id` | `number \| string` | Yes | Approval workflow id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  is_draft?: boolean | null,
+  is_default?: boolean | null,
+  levels?: {
+    level_number?: number | string | null,
+    title?: string | null,
+    rule?: string | null,
+    members?: {
+      user_id?: number | string | null
+    }[] | null
+  }[] | null,
+  in_flight_posts_count?: number | string | null,
+  in_flight_level_breakdown?: {
+    level_number?: number | string | null,
+    count?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`approvalWorkflows.getJob`
+
+Read how far a change to posts in review is, after approvalWorkflows.update or delete gave a cascade_job_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.approvalWorkflows.getJob({ workspace_id: '610a1e660cb41530ca40d372', cascade_job_id: '66b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `cascade_job_id` | `number \| string` | Yes | Cascade job id returned by a 202 response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  type?: string | null,
+  status?: string | null,
+  total_count?: number | string | null,
+  processed_count?: number | string | null,
+  failed_count?: number | string | null,
+  failures?: Record<string, JsonValue>[] | null,
+  started_at?: string | null,
+  completed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`approvalWorkflows.list`
+
+List the approval workflows: who has to approve a post, level by level.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.approvalWorkflows.list({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  is_draft?: boolean | null,
+  is_default?: boolean | null,
+  levels?: {
+    level_number?: number | string | null,
+    title?: string | null,
+    rule?: string | null,
+    members?: {
+      user_id?: number | string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDefault
+
+`approvalWorkflows.removeDefault`
+
+Stop using this workflow by default. The workspace then has no default, so new posts can go out without a review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.approvalWorkflows.removeDefault({ workspace_id: '610a1e660cb41530ca40d372', workflow_id: '66a1f2e4c8b9a1234567890d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `workflow_id` | `number \| string` | Yes | Approval workflow id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  is_draft?: boolean | null,
+  is_default?: boolean | null,
+  levels?: {
+    level_number?: number | string | null,
+    title?: string | null,
+    rule?: string | null,
+    members?: {
+      user_id?: number | string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefault
+
+`approvalWorkflows.setDefault`
+
+Use this workflow for the workspace by default. The present default stops being it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.approvalWorkflows.setDefault({ workspace_id: '610a1e660cb41530ca40d372', workflow_id: '66a1f2e4c8b9a1234567890d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `workflow_id` | `number \| string` | Yes | Approval workflow id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  is_draft?: boolean | null,
+  is_default?: boolean | null,
+  levels?: {
+    level_number?: number | string | null,
+    title?: string | null,
+    rule?: string | null,
+    members?: {
+      user_id?: number | string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`approvalWorkflows.update`
+
+Change an approval workflow, so other people may decide what is published. levels replaces all levels. With confirmed, posts that are in review move to the new levels too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.approvalWorkflows.update({
+	workspace_id: '610a1e660cb41530ca40d372',
+	workflow_id: '66a1f2e4c8b9a1234567890d',
+	body: { confirmed: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `workflow_id` | `number \| string` | Yes | Approval workflow id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  is_draft?: boolean,
+  confirmed: boolean,
+  levels?: {
+    level_number: number,
+    title?: string | null,
+    rule: anyone | everyone,
+    members: {
+      user_id?: number | string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  is_draft?: boolean | null,
+  is_default?: boolean | null,
+  levels?: {
+    level_number?: number | string | null,
+    title?: string | null,
+    rule?: string | null,
+    members?: {
+      user_id?: number | string | null
+    }[] | null
+  }[] | null,
+  in_flight_posts_count?: number | string | null,
+  in_flight_level_breakdown?: {
+    level_number?: number | string | null,
+    count?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

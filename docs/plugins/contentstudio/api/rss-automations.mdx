@@ -1,0 +1,467 @@
+---
+title: "ContentStudio API: Rss Automations"
+sidebarTitle: "Rss Automations"
+description: "ContentStudio API reference for Rss Automations: 10 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkFeed
+
+`rssAutomations.checkFeed`
+
+Check whether an RSS feed can be read, before you use it.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.rssAutomations.checkFeed({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: { feed_url: 'https://example.com/feed.xml' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  feed_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`rssAutomations.create`
+
+Create an automation that posts new items of an RSS feed to the accounts by itself, from now on. With review_content the posts wait for a review first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.rssAutomations.create({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		name: 'Company blog',
+		account_selection: {
+			facebook: ['1329910333529595'],
+			instagram: ['17841453340834745'],
+		},
+		feed_url: 'https://example.com/feed.xml',
+		posting_type: 'Queue',
+		max_post: 5,
+		review_content: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  account_selection: Record<string, string[]>,
+  feed_url: string,
+  posting_type: Immediately | Queue | content_category,
+  max_post: number,
+  review_content: boolean,
+  content_category_id?: number | string | null,
+  add_link_first_comment?: boolean | null,
+  add_source_in_description?: boolean | null,
+  post_variations?: body_content | post_title | meta_description | null,
+  queue_slot_option?: top | bottom | null,
+  pull_frequency?: 5m | 15m | 30m | 1h | 3h | 6h | 12h | 24h,
+  replug?: {
+    status?: boolean,
+    brand?: string,
+    campaign?: string
+  } | null,
+  hashtag?: {
+    status?: boolean,
+    id?: number | string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`rssAutomations.delete`
+
+Delete an RSS automation and the posts it has scheduled, for good. rssAutomations.setActive only pauses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.rssAutomations.delete({ workspace_id: '610a1e660cb41530ca40d372', automation_id: '66b7c0d2e4f6a81234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `automation_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `queued_posts_removed` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`rssAutomations.get`
+
+Read one RSS automation.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.rssAutomations.get({ workspace_id: '610a1e660cb41530ca40d372', automation_id: '66b7c0d2e4f6a81234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `automation_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`rssAutomations.list`
+
+List the automations that turn new items of an RSS feed into posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.rssAutomations.list({ workspace_id: '610a1e660cb41530ca40d372', page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | Page number. The default is 1. |
+| `limit` | `number` | No | Items per page (max 100). The default is 20. |
+| `search` | `string` | No | Filter by automation name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `automations` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listHistory
+
+`rssAutomations.listHistory`
+
+List what each reading of the feed found.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.rssAutomations.listHistory({
+	workspace_id: '610a1e660cb41530ca40d372',
+	automation_id: '66b7c0d2e4f6a81234567890',
+	page: 1,
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `automation_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | The default is 1. |
+| `limit` | `number` | No | Items per page (max 100). The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `Record<string, JsonValue>[] \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listPosts
+
+`rssAutomations.listPosts`
+
+List the posts an RSS automation made, or the ones it publishes next.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.rssAutomations.listPosts({
+	workspace_id: '610a1e660cb41530ca40d372',
+	automation_id: '66b7c0d2e4f6a81234567890',
+	status: 'queued',
+	page: 1,
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `automation_id` | `number \| string` | Yes | — |
+| `status` | `published \| queued` | No | Which side of the automation's timeline to read. The default is queued. |
+| `page` | `number` | No | The default is 1. |
+| `limit` | `number` | No | Items per page (max 100). The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `Record<string, JsonValue>[] \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## pullNow
+
+`rssAutomations.pullNow`
+
+Read the feed of an automation now. It can publish new posts at once. Items that were published before are skipped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.rssAutomations.pullNow({ workspace_id: '610a1e660cb41530ca40d372', automation_id: '66b7c0d2e4f6a81234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `automation_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setActive
+
+`rssAutomations.setActive`
+
+Turn an RSS automation on or off. When it is on, it publishes by itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.rssAutomations.setActive({
+	workspace_id: '610a1e660cb41530ca40d372',
+	automation_id: '66b7c0d2e4f6a81234567890',
+	body: { status: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `automation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `queued_posts_retained` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`rssAutomations.update`
+
+Change an RSS automation. account_selection is always needed and replaces the accounts. Other fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.rssAutomations.update({
+	workspace_id: '610a1e660cb41530ca40d372',
+	automation_id: '66b7c0d2e4f6a81234567890',
+	body: {
+		account_selection: {
+			facebook: ['1329910333529595'],
+		},
+		max_post: 5,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `automation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  account_selection: Record<string, string[]>,
+  feed_url?: string,
+  posting_type?: Immediately | Queue | content_category,
+  max_post?: number,
+  review_content?: boolean,
+  pull_frequency?: 5m | 15m | 30m | 1h | 3h | 6h | 12h | 24h,
+  content_category_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

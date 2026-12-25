@@ -1,0 +1,156 @@
+---
+title: "ContentStudio API: Analytics Links"
+sidebarTitle: "Analytics Links"
+description: "ContentStudio API reference for Analytics Links: 3 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`analyticsLinks.create`
+
+Make a public link to the analytics of an account. Anyone who has it can read them without an account, unless you set a password. Without expires_at it never ends.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.analyticsLinks.create({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		title: 'Q1 Facebook Snapshot',
+		platform: 'facebook',
+		account_id: '1234567890',
+		is_password_protected: true,
+		password: 'sunflower',
+		expires_at: '2027-03-31',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  platform: overview | facebook | instagram | linkedin | tiktok | youtube | pinterest | twitter | gmb | meta_ads | google_ads,
+  account_id?: number | string | null,
+  overview_accounts?: string[] | null,
+  is_date_range_fixed?: boolean,
+  date_range?: string | null,
+  is_account_switching_enabled?: boolean,
+  is_password_protected: boolean,
+  password?: string,
+  expires_at: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`analyticsLinks.delete`
+
+Delete a public link to analytics. It stops working at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.analyticsLinks.delete({ workspace_id: '610a1e660cb41530ca40d372', id: '66f0a1e660cb41530ca40d37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`analyticsLinks.list`
+
+List the public links to analytics. The addresses are left out, because anyone who has one can open it.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.analyticsLinks.list({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `share_links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="share_links full type">
+
+```text
+{
+  id?: number | string | null,
+  link_id?: number | string | null,
+  share_url?: string | null,
+  title?: string | null,
+  platform?: string | null,
+  account_id?: number | string | null,
+  is_password_protected?: boolean | null,
+  is_disabled?: boolean | null,
+  is_date_range_fixed?: boolean | null,
+  is_account_switching_enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,149 @@
+---
+title: "ContentStudio plugin"
+sidebarTitle: "Overview"
+description: "Plan, schedule, approve and measure social media posts in ContentStudio."
+---
+
+Use **ContentStudio** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Generate the key in ContentStudio under Settings, then API Keys. It works with the rights of the person who made it, in every workspace they belong to. The plan sets how many API requests you have each month: `workspaces.getLimits` shows what is left. Events that reach a webhook count too.
+
+Start with `workspaces.list`, then `accounts.list` for the IDs of the social accounts. Every post, queue and report takes those account IDs.
+
+What this plugin publishes is public. `posts.create` publishes, schedules or queues a post, and `posts.createDraft` saves one that nobody outside ContentStudio sees. To change a scheduled post, send the whole post to `posts.update`: what you leave out is removed. `posts.get` shows most of a post, and the text of `posts.update` names what it leaves out. Every reply in the inbox, except notes, goes to a person or to the public.
+
+RSS and evergreen automations publish by themselves once they are on. `workspaces.pausePosting` stops everything in a workspace, and automations stay locked after you resume.
+
+Addresses of public links are left out of the lists, because anyone who has one can open it. Files are added to the library from a public link. Uploading a file from your computer, bulk upload of a CSV file and connecting Bluesky with an app password stay in the ContentStudio app.
+
+**What you get:**
+
+- 179 typed API operations
+- 17 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/contentstudio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/contentstudio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/contentstudio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/contentstudio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { contentstudio } from '@corsair-dev/contentstudio';
+
+export const corsair = createCorsair({
+	plugins: [
+		contentstudio(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the ContentStudio credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+contentstudio()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'contentstudio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the ContentStudio user behind this API key**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.contentstudio.api.account.get({});
+```
+
+
+**Create a workspace**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.contentstudio.api.workspaces.create({
+	body: { name: 'Acme Marketing', timezone: 'Asia/Karachi' },
+});
+```
+
+
+See the full list on the [API](/plugins/contentstudio/api) page.
+
+## Webhooks
+
+This plugin registers **17** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/contentstudio/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/contentstudio/api">
+    Every `contentstudio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/contentstudio/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

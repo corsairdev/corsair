@@ -1,0 +1,681 @@
+import { readFileSync } from 'node:fs';
+import type { ApiError } from 'corsair/http';
+import type { z } from 'zod';
+import {
+	endpointMeta,
+	endpointSchemas,
+	endpoints as endpointTree,
+} from './endpoints';
+import type { Route } from './endpoints/routes';
+import { routes } from './endpoints/routes';
+import { errorHandlers } from './error-handlers';
+
+// Requests and replies differ by operation. Each one goes through its own schema.
+type Value = z.infer<ReturnType<typeof z.json>>;
+type Json = Record<string, Value>;
+type Case = {
+	id: string;
+	method: string;
+	url: string;
+	args: Json;
+	response: Value;
+	/** Set when the plugin leaves a credential out of the reply. */
+	result?: Value;
+	status?: number;
+	headers?: Record<string, string>;
+	body?: Value;
+};
+const load = (file: string) =>
+	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
+const cases: Case[] = load('wire.json');
+const examples: { requests: [string, Json][]; replies: [string, Value][] } =
+	load('examples.json');
+const key = 'mock-access';
+const reply = (body: Value, init?: ResponseInit) =>
+	body === null
+		? new Response(null, { status: 204, ...init })
+		: Response.json(body, init);
+
+function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
+	const [group, action] = id.split('.') as [string, string];
+	// The fixture names the operation, so its input type is only known at run time.
+	const tree = endpointTree as unknown as Record<
+		string,
+		Record<string, (ctx: object, args: Json) => Promise<Value>>
+	>;
+	return tree[group]![action]!(ctx, args);
+}
+const mock = () => jest.spyOn(globalThis, 'fetch');
+const byId: Record<string, Route> = routes;
+const byRisk = (risk: string) =>
+	cases.find((c) => byId[c.id]!.riskLevel === risk)!;
+// Resolves with the refusal, so its fields can be checked.
+const refusal = (c: Case): Promise<ApiError> =>
+	call(c.id, c.args).then(
+		() => {
+			throw new Error(c.id + ' was not refused');
+		},
+		(error: ApiError) => error,
+	);
+
+it('has a request fixture for every route', () => {
+	expect(cases.map((c) => c.id).sort()).toEqual(Object.keys(routes).sort());
+	expect(Object.keys(endpointMeta).sort()).toEqual(
+		Object.keys(endpointSchemas).sort(),
+	);
+});
+
+it.each(cases)('$id sends $method and reads the reply', async (c) => {
+	const spy = mock().mockResolvedValueOnce(
+		reply(c.response, c.status ? { status: c.status } : undefined),
+	);
+	expect(await call(c.id, c.args)).toEqual(
+		byId[c.id]!.empty ? null : (c.result ?? c.response),
+	);
+	expect(spy).toHaveBeenCalledTimes(1);
+	const [url, init] = spy.mock.calls[0]!;
+	expect(String(url)).toBe(c.url);
+	expect(init?.method).toBe(c.method);
+	expect(init?.redirect).toBe('manual');
+	const headers = new Headers(init?.headers);
+	expect(headers.get('X-API-Key')).toBe(key);
+	expect(headers.get('Accept')).toBe('application/json');
+	expect(headers.get('Content-Type')).toBe(
+		c.method === 'GET' || byId[c.id]!.form ? null : 'application/json',
+	);
+	for (const [name, value] of Object.entries(c.headers ?? {}))
+		expect(headers.get(name)).toBe(value);
+	const sent =
+		init?.body instanceof FormData
+			? Object.fromEntries(init.body)
+			: init?.body && JSON.parse(String(init.body));
+	expect(sent ?? undefined).toEqual(c.body);
+});
+
+it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
+	for (const [id, args] of examples.requests) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
+	}
+});
+it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
+	for (const [id, body] of examples.replies) {
+		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
+	}
+});
+
+it('refuses a malformed token before a request and never repeats it', async () => {
+	const spy = mock();
+	const c = byRisk('read');
+	for (const bad of ['bad key', 'bad\nkey', 'clé', '']) {
+		const error = await call(c.id, c.args, { key: bad }).catch((e) => e);
+		expect(error).toBeInstanceOf(Error);
+		if (bad) expect(String(error)).not.toContain(bad);
+	}
+	expect(spy).not.toHaveBeenCalled();
+});
+it('keeps path values inside their segment', async () => {
+	const spy = mock();
+	const bad = [
+		...['', '.', '..', '%2e%2e', '%252e%252e', '%2E.', 'a/b', '../a', 'a\\b'],
+		...['a%2Fb', 'a%252Fb', 'a%5Cb', 'a?b=1', 'a#b', ' ', 'a\tb', 'a\nb', ' a'],
+	];
+	const paths: [string, Json, string][] = [
+		...cases.map((c): [string, Json, string] => [
+			c.id,
+			c.args,
+			byId[c.id]!.path,
+		]),
+	];
+	let checked = 0;
+	for (const [id, args, path] of paths)
+		for (const [, field] of path.matchAll(/\{(\w+)\}/g))
+			for (const value of bad) {
+				checked++;
+				await expect(call(id, { ...args, [field!]: value })).rejects.toThrow(
+					'input at ' + field,
+				);
+			}
+	expect(checked).toBeGreaterThan(0);
+	expect(spy).not.toHaveBeenCalled();
+});
+it('names an unknown field without sending it', async () => {
+	const spy = mock();
+	const c = byRisk('read');
+	await expect(call(c.id, { ...c.args, unknownField: 1 })).rejects.toThrow(
+		'Invalid ContentStudio',
+	);
+	expect(spy).not.toHaveBeenCalled();
+});
+it('reports the status, code and wait of a throttled read', async () => {
+	const c = byRisk('read');
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{
+				status: false,
+				message: 'private',
+				error_code: 'RATE_LIMIT_EXCEEDED',
+				retry_after: 4,
+			},
+			{
+				status: 429,
+				headers: { 'Retry-After': '4' },
+			},
+		),
+	);
+	const error = await refusal(c);
+	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	expect(error.message).toContain('RATE_LIMIT_EXCEEDED');
+	expect(error.message).not.toContain('private');
+	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
+		maxRetries: 3,
+		headersRetryAfterMs: 4000,
+	});
+});
+it('keeps the status and the wait of an error whose text breaks off', async () => {
+	const broken = new ReadableStream({
+		start: (stream) => stream.error(new Error('private')),
+	});
+	mock().mockResolvedValueOnce(
+		new Response(broken, { status: 429, headers: { 'Retry-After': '4' } }),
+	);
+	const error = await refusal(byRisk('read'));
+	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	expect(error.message).not.toContain('private');
+});
+it('names the refused fields and keeps their messages out', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ error: { fields: { 'items.4.name': ['private'], 'a b': [] } } },
+			{ status: 422 },
+		),
+	);
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain('Fields: items.4.name.');
+	expect(message).not.toContain('private');
+});
+it('does not take an empty answer or a refused token for a working sign-in', async () => {
+	const check = cases.find((c) => c.id === 'account.get')!;
+	mock()
+		.mockResolvedValueOnce(new Response(''))
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(
+			Response.json(
+				{ status: false, message: 'API key is required' },
+				{ status: 401 },
+			),
+		);
+	for (let i = 0; i < 2; i++)
+		await expect(call(check.id, check.args)).rejects.toThrow(
+			'Invalid or empty',
+		);
+	expect(await refusal(check)).toMatchObject({ status: 401 });
+});
+it('never reports a finished change as failed', async () => {
+	const change = cases.find(
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty,
+	)!;
+	// One reply is not what the reference shows, the others can't be read at all.
+	const replies: [string, string][] = [
+		['"text"', 'but its reply was unexpected'],
+		['{"id":', "but its reply couldn't be read"],
+		['<html>', "but its reply couldn't be read"],
+	];
+	for (const [body, text] of replies) {
+		mock().mockResolvedValueOnce(new Response(body));
+		const { message } = await refusal(change);
+		expect(message).toContain('ContentStudio accepted ' + change.id);
+		expect(message).toContain(text);
+		expect(message).toContain('Check the outcome before retrying');
+	}
+});
+it('does not return a refusal inside a 200 as a record', async () => {
+	const some = cases.filter((c) => !byId[c.id]!.accept && !byId[c.id]!.binary);
+	const write = some.find(
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty,
+	)!;
+	const read = some.find((c) => byId[c.id]!.riskLevel === 'read')!;
+	for (const c of [write, read])
+		for (const [body, status] of [
+			[{ status: 422, success: false, message: 'private' }, 422],
+			[{ success: false }, 400],
+			[{ status: false, message: 'private' }, 400],
+			[{ error: { code: 'no_stock', message: 'private' } }, 400],
+		] as const) {
+			mock().mockResolvedValueOnce(Response.json(body));
+			const error = await refusal(c);
+			expect(error).toMatchObject({ status });
+			expect(error.message).toContain(c.id + ' failed with ' + status);
+			expect(error.message).not.toContain('private');
+		}
+});
+// Each of these publishes, shares, or replaces or removes something saved.
+it.each([
+	'posts.create',
+	'posts.update',
+	'posts.review',
+	'posts.delete',
+	'accounts.createConnectLink',
+	'accounts.disconnect',
+	'queue.replace',
+	'queue.addSlot',
+	'workspaces.pausePosting',
+	'workspaces.resumePosting',
+	'rssAutomations.create',
+	'rssAutomations.setActive',
+	'rssAutomations.pullNow',
+	'evergreenAutomations.create',
+	'evergreenAutomations.addPosts',
+	'inbox.sendMessage',
+	'inbox.addComment',
+	'inbox.sendPrivateReply',
+	'inbox.setReviewReply',
+	'shareLinks.create',
+	'shareLinks.reveal',
+	'shareLinks.sendInvitations',
+	'analyticsLinks.create',
+	'team.invite',
+	'team.update',
+	'team.setAccounts',
+	'reportSchedules.create',
+	'reportSchedules.runNow',
+	'ai.generateImage',
+	'ai.generateVideo',
+	'ai.generateCarousel',
+	'webhookEndpoints.create',
+	'approvalWorkflows.update',
+	'approvalWorkflows.setDefault',
+] as const)('%s needs approval', (id) => {
+	expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
+it.each<[string, Json, string]>([
+	[
+		'posts.createDraft',
+		{
+			workspace_id: 'w1',
+			body: { content: { text: 'Hi' }, scheduling: { publish_type: 'now' } },
+		},
+		'body.scheduling.publish_type',
+	],
+	[
+		'posts.createDraft',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				scheduling: { publish_type: 'draft' },
+				approval: { approvers: ['u1'] },
+			},
+		},
+		'body',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: { publish_type: 'draft' },
+			},
+		},
+		'body.scheduling.publish_type',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: { publish_type: 'scheduled' },
+			},
+		},
+		'body.scheduling.scheduled_at',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: {
+					publish_type: 'now',
+					scheduled_at: '2027-01-10 15:30:00',
+				},
+			},
+		},
+		'body.scheduling.scheduled_at',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: {
+					publish_type: 'scheduled',
+					scheduled_at: '2027-02-30 15:30:00',
+				},
+			},
+		},
+		'body.scheduling.scheduled_at',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: [],
+				scheduling: {
+					publish_type: 'scheduled',
+					scheduled_at: '2027-01-10 15:30:00',
+				},
+			},
+		},
+		'body.accounts',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: {
+					publish_type: 'scheduled',
+					scheduled_at: '2027-01-10 15:30:00',
+				},
+				youtube_options: { title: 'a' },
+			},
+		},
+		'body.youtube_options.privacy_status',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: {
+					publish_type: 'scheduled',
+					scheduled_at: '2027-01-10 15:30:00',
+				},
+				tiktok_options: {},
+			},
+		},
+		'body.tiktok_options.privacy_level',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: { publish_type: 'content_category' },
+			},
+		},
+		'body.content_category_id',
+	],
+	[
+		'posts.delete',
+		{ workspace_id: 'w1', post_id: 'p1', body: {} },
+		'body.delete_from_social',
+	],
+	[
+		'posts.delete',
+		{
+			workspace_id: 'w1',
+			post_id: 'p1',
+			body: { delete_from_social: true, account_ids: [] },
+		},
+		'body.account_ids',
+	],
+	['posts.list', { workspace_id: 'w1', date_from: '2027-02-30' }, 'date_from'],
+	['posts.list', { workspace_id: 'w1', accounts: [] }, 'accounts'],
+	[
+		'queue.replace',
+		{ workspace_id: 'w1', account_id: '1', body: { days: {} } },
+		'body.days',
+	],
+	[
+		'queue.replace',
+		{
+			workspace_id: 'w1',
+			account_id: '1',
+			body: { days: { monday: { times: ['25:00'] } } },
+		},
+		'body.days.*.times.0',
+	],
+	[
+		'workspaces.resumePosting',
+		{ workspace_id: 'w1', body: { time_type: 'recurring' } },
+		'body.recurring',
+	],
+	[
+		'workspaces.resumePosting',
+		{ workspace_id: 'w1', body: {} },
+		'body.time_type',
+	],
+	['workspaces.update', { workspace_id: 'w1', body: {} }, 'body'],
+	[
+		'media.addFromUrl',
+		{ workspace_id: 'w1', body: { url: 'file:///etc/passwd' } },
+		'body.url',
+	],
+	[
+		'shareLinks.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'Recap',
+				plans: ['p1'],
+				is_password_protected: true,
+				allow_external_comments: false,
+				allow_external_approval_actions: false,
+			},
+		},
+		'body.password',
+	],
+	[
+		'shareLinks.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'Recap',
+				is_password_protected: false,
+				allow_external_comments: false,
+				allow_external_approval_actions: false,
+			},
+		},
+		'body.scope',
+	],
+	[
+		'shareLinks.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'Recap',
+				plans: ['p1'],
+				is_password_protected: false,
+				allow_external_comments: false,
+			},
+		},
+		'body.allow_external_approval_actions',
+	],
+	[
+		'analyticsLinks.create',
+		{
+			workspace_id: 'w1',
+			body: { title: 'a', platform: 'facebook', is_password_protected: false },
+		},
+		'body.expires_at',
+	],
+	[
+		'inbox.updateItems',
+		{
+			workspace_id: 'w1',
+			body: { element_refs: ['e1'], status: 'done', assigned: true },
+		},
+		'body',
+	],
+	[
+		'inbox.updateItems',
+		{ workspace_id: 'w1', body: { element_refs: [], status: 'done' } },
+		'body.element_refs',
+	],
+	[
+		'inbox.addComment',
+		{
+			workspace_id: 'w1',
+			post_id: 'p1',
+			body: {
+				platform_type: 'facebook',
+				platform_id: '1',
+				message: 'a',
+				is_private_reply: true,
+			},
+		},
+		'body',
+	],
+	[
+		'inbox.addNote',
+		{
+			workspace_id: 'w1',
+			conversation_id: 'c1',
+			body: {
+				message: 'a',
+				platform_type: 'facebook',
+				platform_id: '1',
+				mentioned_users: ['u1'],
+			},
+		},
+		'body',
+	],
+	[
+		'team.setAccounts',
+		{ workspace_id: 'w1', member_id: 'm1', body: { accounts: {} } },
+		'body.accounts',
+	],
+	[
+		'team.invite',
+		{
+			workspace_id: 'w1',
+			body: { role: 'admin', email: 'a***@example.org', permissions: {} },
+		},
+		'body.email',
+	],
+	[
+		'webhookEndpoints.create',
+		{
+			workspace_id: 'w1',
+			body: { url: 'http://example.org', event_types: ['post.published'] },
+		},
+		'body.url',
+	],
+	[
+		'webhookEndpoints.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				url: 'https://example.org',
+				event_types: ['post.published'],
+				custom_headers: { a: 'b' },
+			},
+		},
+		'body',
+	],
+	[
+		'approvalWorkflows.update',
+		{ workspace_id: 'w1', workflow_id: 'a1', body: { name: 'a' } },
+		'body.confirmed',
+	],
+	[
+		'reportSchedules.create',
+		{
+			workspace_id: 'w1',
+			body: { name: 'a', platform_type: 'facebook', frequency: 'weekly' },
+		},
+		'body.frequency',
+	],
+	[
+		'reports.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'a',
+				platform_type: 'facebook',
+				callback_url: 'https://example.org',
+			},
+		},
+		'body',
+	],
+	[
+		'evergreenAutomations.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'a',
+				account_selection: {},
+				schedule_options: {},
+				posts: [],
+				cycleGapStatus: false,
+			},
+		},
+		'body.account_selection',
+	],
+])('%s refuses %j', async (id, args, place) => {
+	const spy = mock();
+	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
+	expect(spy).not.toHaveBeenCalled();
+});
+
+it.each([
+	[
+		{ status: false, error_code: 'API_CREDIT_LIMIT_EXCEEDED' },
+		'The API requests of this month are used up',
+	],
+	[
+		{ status: false, error_code: 'API_ACCESS_NOT_ALLOWED' },
+		'The plan does not include the API',
+	],
+	[
+		{ status: false, error_code: 'WORKSPACE_ACCESS_DENIED' },
+		'This key cannot use the workspace',
+	],
+	[
+		{ status: false, error_code: 'REQUIRES_DELETE_CONFIRMATION' },
+		'Something still uses this. Look at what would be lost, then confirm it in the request',
+	],
+	[
+		{ status: false, error_code: 'AUTOMATION_LOCKED' },
+		'The automation is running now. Try again when it has finished',
+	],
+])('explains %j', async (body, text) => {
+	mock().mockResolvedValueOnce(Response.json(body, { status: 403 }));
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain(text);
+});
+it('never retries a throttled write and warns after an uncertain one', async () => {
+	const c = byRisk('destructive');
+	mock()
+		.mockResolvedValueOnce(Response.json({}, { status: 429 }))
+		.mockRejectedValueOnce(new Error('private'))
+		.mockResolvedValueOnce(Response.json({}, { status: 502 }));
+	const error = await refusal(c);
+	expect(await errorHandlers.RATE_LIMIT.handler(error)).toEqual({
+		maxRetries: 0,
+	});
+	for (let i = 0; i < 2; i++)
+		await expect(call(c.id, c.args)).rejects.toThrow(
+			'Check the outcome before retrying',
+		);
+});

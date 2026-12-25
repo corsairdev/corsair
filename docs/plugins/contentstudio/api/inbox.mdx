@@ -1,0 +1,970 @@
+---
+title: "ContentStudio API: Inbox"
+sidebarTitle: "Inbox"
+description: "ContentStudio API reference for Inbox: 21 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`inbox.addComment`
+
+Comment on a published post as the account, or answer a comment with comment_id. Everyone who sees the post can see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.inbox.addComment({
+	workspace_id: '610a1e660cb41530ca40d372',
+	post_id: '66a1f2e4c8b9a1234567890a',
+	body: {
+		platform_type: 'facebook',
+		platform_id: '1329910333529595',
+		message: 'Thank you!',
+		comment_id: '122100_998',
+	},
+	idempotency_key: 'comment-77',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `post_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | No | Your own text for this comment. Use the same one if you try again. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  platform_type: string,
+  platform_id: number | string,
+  message: string,
+  comment_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `sent_comment` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## addNote
+
+`inbox.addNote`
+
+Add an internal note to a conversation. Only the team sees it.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.inbox.addNote({
+	workspace_id: '610a1e660cb41530ca40d372',
+	conversation_id: 'a1b2c3',
+	body: { message: 'Asked the warehouse', platform_type: 'instagram', platform_id: '17841453340834745' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | The conversation element's element_id from /elements/search (provider thread id, e.g. t_2254239152032015). Its element_ref is also accepted. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message: string,
+  platform_type: string,
+  platform_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## addTags
+
+`inbox.addTags`
+
+Put tags on an inbox item.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.inbox.addTags({
+	workspace_id: '610a1e660cb41530ca40d372',
+	element_ref: '66f1a2b3c4d5e61234567890',
+	body: {
+		tags: ['66f1a2b3c4d5e61234567891'],
+		platform_id: '1329910333529595',
+		inbox_type: 'conversation',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `element_ref` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: string[],
+  platform_id: number | string,
+  inbox_type: conversation | post | review
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createTag
+
+`inbox.createTag`
+
+Create a tag for inbox items.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.inbox.createTag({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: { tag_name: 'Shipping', tag_color: '#FF0000' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag_name: string,
+  tag_color: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteComment
+
+`inbox.deleteComment`
+
+Delete a comment from the social network.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.inbox.deleteComment({
+	workspace_id: '610a1e660cb41530ca40d372',
+	comment_id: 'a1b2c3',
+	platform_type: 'facebook',
+	platform_id: '1329910333529595',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `comment_id` | `number \| string` | Yes | — |
+| `platform_type` | `string` | Yes | — |
+| `platform_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteReviewReply
+
+`inbox.deleteReviewReply`
+
+Delete the public answer to a review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.inbox.deleteReviewReply({ workspace_id: '610a1e660cb41530ca40d372', review_id: 'a1b2c3', platform_id: '1329910333529595' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `review_id` | `number \| string` | Yes | — |
+| `platform_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## getContact
+
+`inbox.getContact`
+
+Read the contact details saved for the person behind an inbox item.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.inbox.getContact({ workspace_id: '610a1e660cb41530ca40d372', element_ref: '66f1a2b3c4d5e61234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `element_ref` | `number \| string` | Yes | Canonical element ref, or the provider element id |
+| `platform_id` | `number \| string` | No | Narrows resolution when a provider element id exists under two accounts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `contact` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getSummary
+
+`inbox.getSummary`
+
+Count the items in the inbox, by state.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.inbox.getSummary({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		inbox_types: ['conversation', 'post', 'review'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  inbox_types?: string[],
+  all_channels?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `element_counts` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## hideComment
+
+`inbox.hideComment`
+
+Hide a comment on Facebook or Instagram from other people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.inbox.hideComment({
+	workspace_id: '610a1e660cb41530ca40d372',
+	comment_id: 'a1b2c3',
+	body: { platform_type: 'facebook', platform_id: 'a1b2c3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `comment_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  platform_type: facebook | instagram,
+  platform_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## listComments
+
+`inbox.listComments`
+
+List the comments people left on a published post.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.inbox.listComments({
+	workspace_id: '610a1e660cb41530ca40d372',
+	post_id: '66a1f2e4c8b9a1234567890a',
+	page: 1,
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `post_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | The default is 1. |
+| `limit` | `number` | No | The default is 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `comments` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_comment_count` | `number \| string \| null` | No | — |
+| `total_threads` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listMessages
+
+`inbox.listMessages`
+
+List the messages of a conversation. conversation_id is the element_id of inbox.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.inbox.listMessages({
+	workspace_id: '610a1e660cb41530ca40d372',
+	conversation_id: 'a1b2c3',
+	page: 1,
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | The conversation element's element_id from /elements/search (provider thread id, e.g. t_2254239152032015). Its element_ref is also accepted. |
+| `page` | `number` | No | The default is 1. |
+| `limit` | `number` | No | The default is 10. |
+| `sort_order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `messages` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_messages` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listNotes
+
+`inbox.listNotes`
+
+List the internal notes on a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.inbox.listNotes({ workspace_id: '610a1e660cb41530ca40d372', conversation_id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | The conversation element's element_id from /elements/search (provider thread id, e.g. t_2254239152032015). Its element_ref is also accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## listTags
+
+`inbox.listTags`
+
+List the tags for inbox items.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.inbox.listTags({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## markRead
+
+`inbox.markRead`
+
+Mark an inbox item as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.inbox.markRead({ workspace_id: '610a1e660cb41530ca40d372', element_ref: '66f1a2b3c4d5e61234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `element_ref` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## removeTag
+
+`inbox.removeTag`
+
+Take a tag off an inbox item.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.inbox.removeTag({
+	workspace_id: '610a1e660cb41530ca40d372',
+	element_ref: '66f1a2b3c4d5e61234567890',
+	tag_id: 'a1b2c3',
+	platform_id: '1329910333529595',
+	inbox_type: 'conversation',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `element_ref` | `number \| string` | Yes | — |
+| `tag_id` | `number \| string` | Yes | — |
+| `platform_id` | `number \| string` | Yes | — |
+| `inbox_type` | `conversation \| post \| review` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## search
+
+`inbox.search`
+
+Search the social inbox: conversations, posts with comments, and reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.inbox.search({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		inbox_types: ['conversation'],
+		action: 'all',
+		page: 1,
+		limit: 20,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  inbox_types?: string[],
+  action?: string,
+  page?: number,
+  limit?: number,
+  search_term?: string,
+  tags?: string[],
+  all_channels?: Record<string, JsonValue>,
+  targeted_element?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `elements` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## sendMessage
+
+`inbox.sendMessage`
+
+Send a direct message to a person on Facebook or Instagram. Use the same idempotency_key if you try again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.inbox.sendMessage({
+	workspace_id: '610a1e660cb41530ca40d372',
+	conversation_id: 'a1b2c3',
+	body: { platform_type: 'instagram', platform_id: '17841453340834745', message: 'Yes, we ship to Canada.' },
+	idempotency_key: 'reply-1042',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | The conversation element's element_id from /elements/search (provider thread id, e.g. t_2254239152032015). Its element_ref is also accepted. |
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | No | Your own text for this message. The same one again does not send it twice. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  platform_type: facebook | instagram,
+  platform_id: number | string,
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `sent_message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sent_message full type">
+
+```text
+{
+  resource_type?: string | null,
+  external_id?: number | string | null,
+  id_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendPrivateReply
+
+`inbox.sendPrivateReply`
+
+Answer a Facebook comment with a private message to the person who wrote it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.inbox.sendPrivateReply({
+	workspace_id: '610a1e660cb41530ca40d372',
+	post_id: '66a1f2e4c8b9a1234567890a',
+	body: {
+		platform_type: 'facebook',
+		platform_id: '1329910333529595',
+		message: 'We sent you the details.',
+		comment_id: '122100_998',
+		is_private_reply: true,
+	},
+	idempotency_key: 'private-77',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `post_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | No | Your own text for this message. Use the same one if you try again. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  platform_type: facebook,
+  platform_id: number | string,
+  message: string,
+  comment_id: number | string,
+  is_private_reply: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `sent_comment` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## setReviewReply
+
+`inbox.setReviewReply`
+
+Answer a review in public, or replace the answer that is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.inbox.setReviewReply({
+	workspace_id: '610a1e660cb41530ca40d372',
+	review_id: 'a1b2c3',
+	body: { platform_id: 'a1b2c3', review_reply: 'Review reply' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `review_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  platform_id: number | string,
+  review_reply: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## showComment
+
+`inbox.showComment`
+
+Show a hidden comment again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.inbox.showComment({
+	workspace_id: '610a1e660cb41530ca40d372',
+	comment_id: 'a1b2c3',
+	platform_type: 'facebook',
+	platform_id: '1329910333529595',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `comment_id` | `number \| string` | Yes | — |
+| `platform_type` | `facebook \| instagram` | Yes | — |
+| `platform_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## updateItems
+
+`inbox.updateItems`
+
+Mark up to 100 inbox items as done or pending, archive them, or bring them back.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.inbox.updateItems({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		element_refs: ['66f1a2b3c4d5e61234567890'],
+		status: 'done',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  element_refs: string[],
+  status?: done | pending,
+  archived?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
