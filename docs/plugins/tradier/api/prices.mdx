@@ -1,0 +1,118 @@
+---
+title: "Tradier API: Prices"
+sidebarTitle: "Prices"
+description: "Tradier API reference for Prices: 2 `tradier.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tradier API reference](/plugins/tradier/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listHistory
+
+`prices.listHistory`
+
+List daily, weekly or monthly prices of a symbol. They are adjusted for splits, not for dividends.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.prices.listHistory({ symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Symbol of a stock, index or option |
+| `interval` | `daily \| weekly \| monthly` | No | One row for each |
+| `start` | `string` | No | First day |
+| `end` | `string` | No | Last day |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  day?: {
+    date?: string | number | null,
+    open?: number | string | null,
+    high?: number | string | null,
+    low?: number | string | null,
+    close?: number | string | null,
+    volume?: number | string | null
+  }[] | null,
+  symbol?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeSales
+
+`prices.listTimeSales`
+
+List the prices of a symbol through the day. tick gives every trade and can be very long, so interval is needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.prices.listTimeSales({ symbol: 'AAPL', interval: '15min' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Symbol of a stock, index or option |
+| `interval` | `1min \| 5min \| 15min \| tick` | Yes | One row for each |
+| `start` | `string` | No | From, such as 2026-12-01 09:30 |
+| `end` | `string` | No | Until, such as 2026-12-01 16:00 |
+| `session_filter` | `open \| all` | No | open leaves out the sessions before and after the market |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  data?: {
+    time?: string | number | null,
+    timestamp?: number | string | null,
+    price?: number | string | null,
+    open?: number | string | null,
+    high?: number | string | null,
+    low?: number | string | null,
+    close?: number | string | null,
+    volume?: number | string | null,
+    vwap?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

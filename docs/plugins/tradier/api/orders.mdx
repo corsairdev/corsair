@@ -1,0 +1,1769 @@
+---
+title: "Tradier API: Orders"
+sidebarTitle: "Orders"
+description: "Tradier API reference for Orders: 18 `tradier.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tradier API reference](/plugins/tradier/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`orders.cancel`
+
+Cancel an open order. What is filled already stays. Check orders.get: the order can still be filled before the cancel goes through.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tradier.api.orders.cancel({ account_id: 'VA000001', order_id: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `order_id` | `number` | Yes | Order ID, from orders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## change
+
+`orders.change`
+
+Change the type, price or duration of an open order. It can then be filled at the new price at once, with real money. For another quantity, side or symbol cancel it and place a new one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tradier.api.orders.change({
+	account_id: 'VA000001',
+	order_id: 123456,
+	price: 128,
+	type: 'limit',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `order_id` | `number` | Yes | Order ID, from orders.list |
+| `type` | `market \| limit \| stop \| stop_limit \| debit \| credit` | No | New type |
+| `duration` | `day \| gtc \| pre \| post` | No | How long the order stays: day ends today, gtc stays until canceled, pre and post are for the sessions before and after the market and take only a limit order |
+| `price` | `number` | No | New limit price in dollars |
+| `stop` | `number` | No | New stop price in dollars |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | number | null,
+  symbol?: string | number | null,
+  side?: string | number | null,
+  quantity?: number | string | null,
+  status?: string | number | null,
+  duration?: string | number | null,
+  avg_fill_price?: number | string | null,
+  exec_quantity?: number | string | null,
+  create_date?: string | number | null,
+  transaction_date?: string | number | null,
+  class?: string | number | null,
+  last_fill_price?: number | string | null,
+  last_fill_quantity?: number | string | null,
+  remaining_quantity?: number | string | null,
+  option_symbol?: string | number | null,
+  price?: number | string | null,
+  num_legs?: number | string | null,
+  strategy?: string | number | null,
+  leg?: {
+    id?: number | string | null,
+    type?: string | number | null,
+    symbol?: string | number | null,
+    side?: string | number | null,
+    quantity?: number | string | null,
+    status?: string | number | null,
+    duration?: string | number | null,
+    price?: number | string | null,
+    avg_fill_price?: number | string | null,
+    exec_quantity?: number | string | null,
+    last_fill_price?: number | string | null,
+    last_fill_quantity?: number | string | null,
+    remaining_quantity?: number | string | null,
+    create_date?: string | number | null,
+    transaction_date?: string | number | null,
+    class?: string | number | null,
+    option_symbol?: string | number | null
+  }[] | null,
+  tag?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Get one order with its status and fills. Look here after placing an order: it can still be rejected.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.orders.get({ account_id: 'VA000001', order_id: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `order_id` | `number` | Yes | Order ID, from orders.list |
+| `includeTags` | `boolean` | No | Also the tag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | number | null,
+  symbol?: string | number | null,
+  side?: string | number | null,
+  quantity?: number | string | null,
+  status?: string | number | null,
+  duration?: string | number | null,
+  avg_fill_price?: number | string | null,
+  exec_quantity?: number | string | null,
+  create_date?: string | number | null,
+  transaction_date?: string | number | null,
+  class?: string | number | null,
+  last_fill_price?: number | string | null,
+  last_fill_quantity?: number | string | null,
+  remaining_quantity?: number | string | null,
+  option_symbol?: string | number | null,
+  price?: number | string | null,
+  num_legs?: number | string | null,
+  strategy?: string | number | null,
+  leg?: {
+    id?: number | string | null,
+    type?: string | number | null,
+    symbol?: string | number | null,
+    side?: string | number | null,
+    quantity?: number | string | null,
+    status?: string | number | null,
+    duration?: string | number | null,
+    price?: number | string | null,
+    avg_fill_price?: number | string | null,
+    exec_quantity?: number | string | null,
+    last_fill_price?: number | string | null,
+    last_fill_quantity?: number | string | null,
+    remaining_quantity?: number | string | null,
+    create_date?: string | number | null,
+    transaction_date?: string | number | null,
+    class?: string | number | null,
+    option_symbol?: string | number | null
+  }[] | null,
+  tag?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List today's orders of an account with their status. Older trades are in account.listHistory.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.orders.list({ account_id: 'VA000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `status` | `(pending \| open \| partially_filled \| filled \| rejected \| expired \| cancelled)[]` | No | Only these. The filter is spelled cancelled, the status in the answer canceled |
+| `limit` | `number` | No | Orders on a page, 25 if left out |
+| `page` | `number` | No | Page, from 1 |
+| `includeTags` | `boolean` | No | Also the tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  order?: {
+    id?: number | string | null,
+    type?: string | number | null,
+    symbol?: string | number | null,
+    side?: string | number | null,
+    quantity?: number | string | null,
+    status?: string | number | null,
+    duration?: string | number | null,
+    avg_fill_price?: number | string | null,
+    exec_quantity?: number | string | null,
+    create_date?: string | number | null,
+    transaction_date?: string | number | null,
+    class?: string | number | null,
+    last_fill_price?: number | string | null,
+    last_fill_quantity?: number | string | null,
+    remaining_quantity?: number | string | null,
+    option_symbol?: string | number | null,
+    price?: number | string | null,
+    num_legs?: number | string | null,
+    strategy?: string | number | null,
+    leg?: {
+      id?: number | string | null,
+      type?: string | number | null,
+      symbol?: string | number | null,
+      side?: string | number | null,
+      quantity?: number | string | null,
+      status?: string | number | null,
+      duration?: string | number | null,
+      price?: number | string | null,
+      avg_fill_price?: number | string | null,
+      exec_quantity?: number | string | null,
+      last_fill_price?: number | string | null,
+      last_fill_quantity?: number | string | null,
+      remaining_quantity?: number | string | null,
+      create_date?: string | number | null,
+      transaction_date?: string | number | null,
+      class?: string | number | null,
+      option_symbol?: string | number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## placeCombo
+
+`orders.placeCombo`
+
+Place one order for a stock and one or two options. It is real and uses real money. Show the order from orders.previewCombo to the person first. An answer with an ID means received, not filled: check orders.get.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tradier.api.orders.placeCombo({
+	account_id: 'VA000001',
+	symbol: 'AAPL',
+	type: 'debit',
+	duration: 'day',
+	equity: { side: 'buy', quantity: 100 },
+	options: [{ side: 'sell_to_open', quantity: 1, option_symbol: 'AAPL261218C00125000' }],
+	price: 1.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `symbol` | `string` | Yes | Symbol of the stock and under the options |
+| `type` | `market \| debit \| credit \| even` | Yes | debit pays the net price, credit receives it, even has none |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `price` | `number` | No | Net price in dollars of one set of all legs together, not of a leg. Needed for debit, credit and even; 0 for even |
+| `equity` | `object` | Yes | The shares |
+| `options` | `object[]` | Yes | The options |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+<AccordionGroup>
+<Accordion title="equity full type">
+
+```text
+{
+  side: buy | buy_to_cover | sell | sell_short,
+  quantity: number
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  option_symbol: string,
+  side: buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | number | null,
+  symbol?: string | number | null,
+  side?: string | number | null,
+  quantity?: number | string | null,
+  status?: string | number | null,
+  duration?: string | number | null,
+  avg_fill_price?: number | string | null,
+  exec_quantity?: number | string | null,
+  create_date?: string | number | null,
+  transaction_date?: string | number | null,
+  class?: string | number | null,
+  last_fill_price?: number | string | null,
+  last_fill_quantity?: number | string | null,
+  remaining_quantity?: number | string | null,
+  option_symbol?: string | number | null,
+  price?: number | string | null,
+  num_legs?: number | string | null,
+  strategy?: string | number | null,
+  leg?: {
+    id?: number | string | null,
+    type?: string | number | null,
+    symbol?: string | number | null,
+    side?: string | number | null,
+    quantity?: number | string | null,
+    status?: string | number | null,
+    duration?: string | number | null,
+    price?: number | string | null,
+    avg_fill_price?: number | string | null,
+    exec_quantity?: number | string | null,
+    last_fill_price?: number | string | null,
+    last_fill_quantity?: number | string | null,
+    remaining_quantity?: number | string | null,
+    create_date?: string | number | null,
+    transaction_date?: string | number | null,
+    class?: string | number | null,
+    option_symbol?: string | number | null
+  }[] | null,
+  tag?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## placeEquity
+
+`orders.placeEquity`
+
+Place an order for a stock or ETF. It is real and uses real money. Show the order from orders.previewEquity to the person first. An answer with an ID means received, not filled: check orders.get.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tradier.api.orders.placeEquity({
+	account_id: 'VA000001',
+	symbol: 'AAPL',
+	side: 'buy',
+	quantity: 1,
+	type: 'limit',
+	duration: 'day',
+	price: 129.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `symbol` | `string` | Yes | Symbol, such as AAPL |
+| `side` | `buy \| buy_to_cover \| sell \| sell_short` | Yes | buy and sell are for a long position, sell_short opens and buy_to_cover closes a short one |
+| `quantity` | `number` | Yes | Number of shares, whole ones |
+| `type` | `market \| limit \| stop \| stop_limit` | Yes | Type of order |
+| `duration` | `day \| gtc \| pre \| post` | Yes | How long the order stays: day ends today, gtc stays until canceled, pre and post are for the sessions before and after the market and take only a limit order |
+| `price` | `number` | No | Limit price in dollars. Needed for limit and stop_limit |
+| `stop` | `number` | No | Stop price in dollars. Needed for stop and stop_limit |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | number | null,
+  symbol?: string | number | null,
+  side?: string | number | null,
+  quantity?: number | string | null,
+  status?: string | number | null,
+  duration?: string | number | null,
+  avg_fill_price?: number | string | null,
+  exec_quantity?: number | string | null,
+  create_date?: string | number | null,
+  transaction_date?: string | number | null,
+  class?: string | number | null,
+  last_fill_price?: number | string | null,
+  last_fill_quantity?: number | string | null,
+  remaining_quantity?: number | string | null,
+  option_symbol?: string | number | null,
+  price?: number | string | null,
+  num_legs?: number | string | null,
+  strategy?: string | number | null,
+  leg?: {
+    id?: number | string | null,
+    type?: string | number | null,
+    symbol?: string | number | null,
+    side?: string | number | null,
+    quantity?: number | string | null,
+    status?: string | number | null,
+    duration?: string | number | null,
+    price?: number | string | null,
+    avg_fill_price?: number | string | null,
+    exec_quantity?: number | string | null,
+    last_fill_price?: number | string | null,
+    last_fill_quantity?: number | string | null,
+    remaining_quantity?: number | string | null,
+    create_date?: string | number | null,
+    transaction_date?: string | number | null,
+    class?: string | number | null,
+    option_symbol?: string | number | null
+  }[] | null,
+  tag?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## placeMultileg
+
+`orders.placeMultileg`
+
+Place one order for two to four options. It is real and uses real money. Show the order from orders.previewMultileg to the person first. An answer with an ID means received, not filled: check orders.get.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tradier.api.orders.placeMultileg({
+	account_id: 'VA000001',
+	symbol: 'AAPL',
+	type: 'debit',
+	duration: 'day',
+	legs: [{ side: 'buy_to_open', quantity: 1, option_symbol: 'AAPL261218C00125000' }, { side: 'sell_to_open', quantity: 1, option_symbol: 'AAPL261218C00130000' }],
+	price: 1.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `symbol` | `string` | Yes | Symbol of the stock or index under the option |
+| `type` | `market \| debit \| credit \| even` | Yes | debit pays the net price, credit receives it, even has none |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `price` | `number` | No | Net price in dollars of one set of all legs together, not of a leg. Needed for debit, credit and even; 0 for even |
+| `legs` | `object[]` | Yes | The options |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+{
+  option_symbol: string,
+  side: buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | number | null,
+  symbol?: string | number | null,
+  side?: string | number | null,
+  quantity?: number | string | null,
+  status?: string | number | null,
+  duration?: string | number | null,
+  avg_fill_price?: number | string | null,
+  exec_quantity?: number | string | null,
+  create_date?: string | number | null,
+  transaction_date?: string | number | null,
+  class?: string | number | null,
+  last_fill_price?: number | string | null,
+  last_fill_quantity?: number | string | null,
+  remaining_quantity?: number | string | null,
+  option_symbol?: string | number | null,
+  price?: number | string | null,
+  num_legs?: number | string | null,
+  strategy?: string | number | null,
+  leg?: {
+    id?: number | string | null,
+    type?: string | number | null,
+    symbol?: string | number | null,
+    side?: string | number | null,
+    quantity?: number | string | null,
+    status?: string | number | null,
+    duration?: string | number | null,
+    price?: number | string | null,
+    avg_fill_price?: number | string | null,
+    exec_quantity?: number | string | null,
+    last_fill_price?: number | string | null,
+    last_fill_quantity?: number | string | null,
+    remaining_quantity?: number | string | null,
+    create_date?: string | number | null,
+    transaction_date?: string | number | null,
+    class?: string | number | null,
+    option_symbol?: string | number | null
+  }[] | null,
+  tag?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## placeOco
+
+`orders.placeOco`
+
+Place two orders where one cancels the other, such as a profit target and a stop. It is real and uses real money. Show the order from orders.previewOco to the person first. An answer with an ID means received, not filled: check orders.get.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tradier.api.orders.placeOco({
+	account_id: 'VA000001',
+	duration: 'day',
+	legs: [{
+		symbol: 'AAPL',
+		side: 'sell',
+		quantity: 10,
+		type: 'limit',
+		price: 150,
+	}, {
+		symbol: 'AAPL',
+		side: 'sell',
+		quantity: 10,
+		type: 'stop',
+		stop: 120,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `legs` | `object` | Yes | The two orders. They need the same symbol and different types |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+[
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  },
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  }
+]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | number | null,
+  symbol?: string | number | null,
+  side?: string | number | null,
+  quantity?: number | string | null,
+  status?: string | number | null,
+  duration?: string | number | null,
+  avg_fill_price?: number | string | null,
+  exec_quantity?: number | string | null,
+  create_date?: string | number | null,
+  transaction_date?: string | number | null,
+  class?: string | number | null,
+  last_fill_price?: number | string | null,
+  last_fill_quantity?: number | string | null,
+  remaining_quantity?: number | string | null,
+  option_symbol?: string | number | null,
+  price?: number | string | null,
+  num_legs?: number | string | null,
+  strategy?: string | number | null,
+  leg?: {
+    id?: number | string | null,
+    type?: string | number | null,
+    symbol?: string | number | null,
+    side?: string | number | null,
+    quantity?: number | string | null,
+    status?: string | number | null,
+    duration?: string | number | null,
+    price?: number | string | null,
+    avg_fill_price?: number | string | null,
+    exec_quantity?: number | string | null,
+    last_fill_price?: number | string | null,
+    last_fill_quantity?: number | string | null,
+    remaining_quantity?: number | string | null,
+    create_date?: string | number | null,
+    transaction_date?: string | number | null,
+    class?: string | number | null,
+    option_symbol?: string | number | null
+  }[] | null,
+  tag?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## placeOption
+
+`orders.placeOption`
+
+Place an order for one option. It is real and uses real money. Show the order from orders.previewOption to the person first. An answer with an ID means received, not filled: check orders.get.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tradier.api.orders.placeOption({
+	account_id: 'VA000001',
+	symbol: 'AAPL',
+	option_symbol: 'AAPL261218C00125000',
+	side: 'buy_to_open',
+	quantity: 1,
+	type: 'limit',
+	duration: 'day',
+	price: 129.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `symbol` | `string` | Yes | Symbol of the stock or index under the option |
+| `option_symbol` | `string` | Yes | Option symbol, from options.listChain |
+| `side` | `buy_to_open \| buy_to_close \| sell_to_open \| sell_to_close` | Yes | Open or close, buy or sell |
+| `quantity` | `number` | Yes | Number of contracts. One is usually for 100 shares |
+| `type` | `market \| limit \| stop \| stop_limit` | Yes | Type of order |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `price` | `number` | No | Limit price in dollars. Needed for limit and stop_limit |
+| `stop` | `number` | No | Stop price in dollars. Needed for stop and stop_limit |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | number | null,
+  symbol?: string | number | null,
+  side?: string | number | null,
+  quantity?: number | string | null,
+  status?: string | number | null,
+  duration?: string | number | null,
+  avg_fill_price?: number | string | null,
+  exec_quantity?: number | string | null,
+  create_date?: string | number | null,
+  transaction_date?: string | number | null,
+  class?: string | number | null,
+  last_fill_price?: number | string | null,
+  last_fill_quantity?: number | string | null,
+  remaining_quantity?: number | string | null,
+  option_symbol?: string | number | null,
+  price?: number | string | null,
+  num_legs?: number | string | null,
+  strategy?: string | number | null,
+  leg?: {
+    id?: number | string | null,
+    type?: string | number | null,
+    symbol?: string | number | null,
+    side?: string | number | null,
+    quantity?: number | string | null,
+    status?: string | number | null,
+    duration?: string | number | null,
+    price?: number | string | null,
+    avg_fill_price?: number | string | null,
+    exec_quantity?: number | string | null,
+    last_fill_price?: number | string | null,
+    last_fill_quantity?: number | string | null,
+    remaining_quantity?: number | string | null,
+    create_date?: string | number | null,
+    transaction_date?: string | number | null,
+    class?: string | number | null,
+    option_symbol?: string | number | null
+  }[] | null,
+  tag?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## placeOto
+
+`orders.placeOto`
+
+Place an order and a second one that starts when the first is filled. It is real and uses real money. Show the order from orders.previewOto to the person first. An answer with an ID means received, not filled: check orders.get.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tradier.api.orders.placeOto({
+	account_id: 'VA000001',
+	duration: 'day',
+	legs: [{
+		symbol: 'AAPL',
+		side: 'buy',
+		quantity: 10,
+		type: 'limit',
+		price: 130,
+	}, {
+		symbol: 'AAPL',
+		side: 'sell',
+		quantity: 10,
+		type: 'stop',
+		stop: 120,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `legs` | `object` | Yes | The first order, then the one that follows. Only the second can be a market order |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+[
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  },
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: market | limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  }
+]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | number | null,
+  symbol?: string | number | null,
+  side?: string | number | null,
+  quantity?: number | string | null,
+  status?: string | number | null,
+  duration?: string | number | null,
+  avg_fill_price?: number | string | null,
+  exec_quantity?: number | string | null,
+  create_date?: string | number | null,
+  transaction_date?: string | number | null,
+  class?: string | number | null,
+  last_fill_price?: number | string | null,
+  last_fill_quantity?: number | string | null,
+  remaining_quantity?: number | string | null,
+  option_symbol?: string | number | null,
+  price?: number | string | null,
+  num_legs?: number | string | null,
+  strategy?: string | number | null,
+  leg?: {
+    id?: number | string | null,
+    type?: string | number | null,
+    symbol?: string | number | null,
+    side?: string | number | null,
+    quantity?: number | string | null,
+    status?: string | number | null,
+    duration?: string | number | null,
+    price?: number | string | null,
+    avg_fill_price?: number | string | null,
+    exec_quantity?: number | string | null,
+    last_fill_price?: number | string | null,
+    last_fill_quantity?: number | string | null,
+    remaining_quantity?: number | string | null,
+    create_date?: string | number | null,
+    transaction_date?: string | number | null,
+    class?: string | number | null,
+    option_symbol?: string | number | null
+  }[] | null,
+  tag?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## placeOtoco
+
+`orders.placeOtoco`
+
+Place an order, and after its fill two orders where one cancels the other. It is real and uses real money. Show the order from orders.previewOtoco to the person first. An answer with an ID means received, not filled: check orders.get.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tradier.api.orders.placeOtoco({
+	account_id: 'VA000001',
+	duration: 'day',
+	legs: [{
+		symbol: 'AAPL',
+		side: 'buy',
+		quantity: 10,
+		type: 'limit',
+		price: 130,
+	}, {
+		symbol: 'AAPL',
+		side: 'sell',
+		quantity: 10,
+		type: 'limit',
+		price: 150,
+	}, {
+		symbol: 'AAPL',
+		side: 'sell',
+		quantity: 10,
+		type: 'stop',
+		stop: 120,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `legs` | `object` | Yes | The first order, then the two that follow it. Those two need the same symbol and different types |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+[
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  },
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  },
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  }
+]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | number | null,
+  symbol?: string | number | null,
+  side?: string | number | null,
+  quantity?: number | string | null,
+  status?: string | number | null,
+  duration?: string | number | null,
+  avg_fill_price?: number | string | null,
+  exec_quantity?: number | string | null,
+  create_date?: string | number | null,
+  transaction_date?: string | number | null,
+  class?: string | number | null,
+  last_fill_price?: number | string | null,
+  last_fill_quantity?: number | string | null,
+  remaining_quantity?: number | string | null,
+  option_symbol?: string | number | null,
+  price?: number | string | null,
+  num_legs?: number | string | null,
+  strategy?: string | number | null,
+  leg?: {
+    id?: number | string | null,
+    type?: string | number | null,
+    symbol?: string | number | null,
+    side?: string | number | null,
+    quantity?: number | string | null,
+    status?: string | number | null,
+    duration?: string | number | null,
+    price?: number | string | null,
+    avg_fill_price?: number | string | null,
+    exec_quantity?: number | string | null,
+    last_fill_price?: number | string | null,
+    last_fill_quantity?: number | string | null,
+    remaining_quantity?: number | string | null,
+    create_date?: string | number | null,
+    transaction_date?: string | number | null,
+    class?: string | number | null,
+    option_symbol?: string | number | null
+  }[] | null,
+  tag?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewCombo
+
+`orders.previewCombo`
+
+Check one order for a stock and one or two options. Nothing is placed: Tradier runs all its checks and gives the cost and fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.orders.previewCombo({
+	account_id: 'VA000001',
+	symbol: 'AAPL',
+	type: 'debit',
+	duration: 'day',
+	equity: { side: 'buy', quantity: 100 },
+	options: [{ side: 'sell_to_open', quantity: 1, option_symbol: 'AAPL261218C00125000' }],
+	price: 1.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `symbol` | `string` | Yes | Symbol of the stock and under the options |
+| `type` | `market \| debit \| credit \| even` | Yes | debit pays the net price, credit receives it, even has none |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `price` | `number` | No | Net price in dollars of one set of all legs together, not of a leg. Needed for debit, credit and even; 0 for even |
+| `equity` | `object` | Yes | The shares |
+| `options` | `object[]` | Yes | The options |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+<AccordionGroup>
+<Accordion title="equity full type">
+
+```text
+{
+  side: buy | buy_to_cover | sell | sell_short,
+  quantity: number
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  option_symbol: string,
+  side: buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  status?: string | number | null,
+  commission?: number | string | null,
+  cost?: number | string | null,
+  fees?: number | string | null,
+  symbol?: string | number | null,
+  quantity?: number | string | null,
+  side?: string | number | null,
+  type?: string | number | null,
+  duration?: string | number | null,
+  result?: boolean | number | string | null,
+  order_cost?: number | string | null,
+  margin_change?: number | string | null,
+  request_date?: string | number | null,
+  extended_hours?: boolean | number | string | null,
+  strategy?: string | number | null,
+  day_trades?: number | string | null,
+  class?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewEquity
+
+`orders.previewEquity`
+
+Check an order for a stock or ETF. Nothing is placed: Tradier runs all its checks and gives the cost and fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.orders.previewEquity({
+	account_id: 'VA000001',
+	symbol: 'AAPL',
+	side: 'buy',
+	quantity: 1,
+	type: 'limit',
+	duration: 'day',
+	price: 129.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `symbol` | `string` | Yes | Symbol, such as AAPL |
+| `side` | `buy \| buy_to_cover \| sell \| sell_short` | Yes | buy and sell are for a long position, sell_short opens and buy_to_cover closes a short one |
+| `quantity` | `number` | Yes | Number of shares, whole ones |
+| `type` | `market \| limit \| stop \| stop_limit` | Yes | Type of order |
+| `duration` | `day \| gtc \| pre \| post` | Yes | How long the order stays: day ends today, gtc stays until canceled, pre and post are for the sessions before and after the market and take only a limit order |
+| `price` | `number` | No | Limit price in dollars. Needed for limit and stop_limit |
+| `stop` | `number` | No | Stop price in dollars. Needed for stop and stop_limit |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  status?: string | number | null,
+  commission?: number | string | null,
+  cost?: number | string | null,
+  fees?: number | string | null,
+  symbol?: string | number | null,
+  quantity?: number | string | null,
+  side?: string | number | null,
+  type?: string | number | null,
+  duration?: string | number | null,
+  result?: boolean | number | string | null,
+  order_cost?: number | string | null,
+  margin_change?: number | string | null,
+  request_date?: string | number | null,
+  extended_hours?: boolean | number | string | null,
+  strategy?: string | number | null,
+  day_trades?: number | string | null,
+  class?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewMultileg
+
+`orders.previewMultileg`
+
+Check one order for two to four options. Nothing is placed: Tradier runs all its checks and gives the cost and fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.orders.previewMultileg({
+	account_id: 'VA000001',
+	symbol: 'AAPL',
+	type: 'debit',
+	duration: 'day',
+	legs: [{ side: 'buy_to_open', quantity: 1, option_symbol: 'AAPL261218C00125000' }, { side: 'sell_to_open', quantity: 1, option_symbol: 'AAPL261218C00130000' }],
+	price: 1.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `symbol` | `string` | Yes | Symbol of the stock or index under the option |
+| `type` | `market \| debit \| credit \| even` | Yes | debit pays the net price, credit receives it, even has none |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `price` | `number` | No | Net price in dollars of one set of all legs together, not of a leg. Needed for debit, credit and even; 0 for even |
+| `legs` | `object[]` | Yes | The options |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+{
+  option_symbol: string,
+  side: buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  status?: string | number | null,
+  commission?: number | string | null,
+  cost?: number | string | null,
+  fees?: number | string | null,
+  symbol?: string | number | null,
+  quantity?: number | string | null,
+  side?: string | number | null,
+  type?: string | number | null,
+  duration?: string | number | null,
+  result?: boolean | number | string | null,
+  order_cost?: number | string | null,
+  margin_change?: number | string | null,
+  request_date?: string | number | null,
+  extended_hours?: boolean | number | string | null,
+  strategy?: string | number | null,
+  day_trades?: number | string | null,
+  class?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewOco
+
+`orders.previewOco`
+
+Check two orders where one cancels the other, such as a profit target and a stop. Nothing is placed: Tradier runs all its checks and gives the cost and fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.orders.previewOco({
+	account_id: 'VA000001',
+	duration: 'day',
+	legs: [{
+		symbol: 'AAPL',
+		side: 'sell',
+		quantity: 10,
+		type: 'limit',
+		price: 150,
+	}, {
+		symbol: 'AAPL',
+		side: 'sell',
+		quantity: 10,
+		type: 'stop',
+		stop: 120,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `legs` | `object` | Yes | The two orders. They need the same symbol and different types |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+[
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  },
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  }
+]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  status?: string | number | null,
+  commission?: number | string | null,
+  cost?: number | string | null,
+  fees?: number | string | null,
+  symbol?: string | number | null,
+  quantity?: number | string | null,
+  side?: string | number | null,
+  type?: string | number | null,
+  duration?: string | number | null,
+  result?: boolean | number | string | null,
+  order_cost?: number | string | null,
+  margin_change?: number | string | null,
+  request_date?: string | number | null,
+  extended_hours?: boolean | number | string | null,
+  strategy?: string | number | null,
+  day_trades?: number | string | null,
+  class?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewOption
+
+`orders.previewOption`
+
+Check an order for one option. Nothing is placed: Tradier runs all its checks and gives the cost and fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.orders.previewOption({
+	account_id: 'VA000001',
+	symbol: 'AAPL',
+	option_symbol: 'AAPL261218C00125000',
+	side: 'buy_to_open',
+	quantity: 1,
+	type: 'limit',
+	duration: 'day',
+	price: 129.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `symbol` | `string` | Yes | Symbol of the stock or index under the option |
+| `option_symbol` | `string` | Yes | Option symbol, from options.listChain |
+| `side` | `buy_to_open \| buy_to_close \| sell_to_open \| sell_to_close` | Yes | Open or close, buy or sell |
+| `quantity` | `number` | Yes | Number of contracts. One is usually for 100 shares |
+| `type` | `market \| limit \| stop \| stop_limit` | Yes | Type of order |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `price` | `number` | No | Limit price in dollars. Needed for limit and stop_limit |
+| `stop` | `number` | No | Stop price in dollars. Needed for stop and stop_limit |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  status?: string | number | null,
+  commission?: number | string | null,
+  cost?: number | string | null,
+  fees?: number | string | null,
+  symbol?: string | number | null,
+  quantity?: number | string | null,
+  side?: string | number | null,
+  type?: string | number | null,
+  duration?: string | number | null,
+  result?: boolean | number | string | null,
+  order_cost?: number | string | null,
+  margin_change?: number | string | null,
+  request_date?: string | number | null,
+  extended_hours?: boolean | number | string | null,
+  strategy?: string | number | null,
+  day_trades?: number | string | null,
+  class?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewOto
+
+`orders.previewOto`
+
+Check an order and a second one that starts when the first is filled. Nothing is placed: Tradier runs all its checks and gives the cost and fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.orders.previewOto({
+	account_id: 'VA000001',
+	duration: 'day',
+	legs: [{
+		symbol: 'AAPL',
+		side: 'buy',
+		quantity: 10,
+		type: 'limit',
+		price: 130,
+	}, {
+		symbol: 'AAPL',
+		side: 'sell',
+		quantity: 10,
+		type: 'stop',
+		stop: 120,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `legs` | `object` | Yes | The first order, then the one that follows. Only the second can be a market order |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+[
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  },
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: market | limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  }
+]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  status?: string | number | null,
+  commission?: number | string | null,
+  cost?: number | string | null,
+  fees?: number | string | null,
+  symbol?: string | number | null,
+  quantity?: number | string | null,
+  side?: string | number | null,
+  type?: string | number | null,
+  duration?: string | number | null,
+  result?: boolean | number | string | null,
+  order_cost?: number | string | null,
+  margin_change?: number | string | null,
+  request_date?: string | number | null,
+  extended_hours?: boolean | number | string | null,
+  strategy?: string | number | null,
+  day_trades?: number | string | null,
+  class?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewOtoco
+
+`orders.previewOtoco`
+
+Check an order, and after its fill two orders where one cancels the other. Nothing is placed: Tradier runs all its checks and gives the cost and fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.orders.previewOtoco({
+	account_id: 'VA000001',
+	duration: 'day',
+	legs: [{
+		symbol: 'AAPL',
+		side: 'buy',
+		quantity: 10,
+		type: 'limit',
+		price: 130,
+	}, {
+		symbol: 'AAPL',
+		side: 'sell',
+		quantity: 10,
+		type: 'limit',
+		price: 150,
+	}, {
+		symbol: 'AAPL',
+		side: 'sell',
+		quantity: 10,
+		type: 'stop',
+		stop: 120,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `duration` | `day \| gtc` | Yes | How long the order stays: day ends today, gtc stays until canceled |
+| `legs` | `object` | Yes | The first order, then the two that follow it. Those two need the same symbol and different types |
+| `tag` | `string` | No | A label of your own. It helps to find the order again after a lost answer |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+[
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  },
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  },
+  {
+    symbol: string,
+    option_symbol?: string,
+    side: buy | buy_to_cover | sell | sell_short | buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+    quantity: number,
+    type: limit | stop | stop_limit,
+    price?: number,
+    stop?: number
+  }
+]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  status?: string | number | null,
+  commission?: number | string | null,
+  cost?: number | string | null,
+  fees?: number | string | null,
+  symbol?: string | number | null,
+  quantity?: number | string | null,
+  side?: string | number | null,
+  type?: string | number | null,
+  duration?: string | number | null,
+  result?: boolean | number | string | null,
+  order_cost?: number | string | null,
+  margin_change?: number | string | null,
+  request_date?: string | number | null,
+  extended_hours?: boolean | number | string | null,
+  strategy?: string | number | null,
+  day_trades?: number | string | null,
+  class?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

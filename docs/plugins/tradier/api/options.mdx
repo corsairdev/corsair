@@ -1,0 +1,245 @@
+---
+title: "Tradier API: Options"
+sidebarTitle: "Options"
+description: "Tradier API reference for Options: 4 `tradier.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tradier API reference](/plugins/tradier/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listChain
+
+`options.listChain`
+
+List the options of a symbol for one expiration day, with prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.options.listChain({ symbol: 'AAPL', expiration: '2026-12-18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Symbol of the stock or index under the option |
+| `expiration` | `string` | Yes | Expiration day, from options.listExpirations. For another day Tradier answers with an empty list |
+| `greeks` | `boolean` | No | Also the greeks and implied volatility |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  option?: {
+    symbol?: string | number | null,
+    description?: string | number | null,
+    exch?: string | number | null,
+    type?: string | number | null,
+    last?: number | string | null,
+    change?: number | string | null,
+    volume?: number | string | null,
+    open?: number | string | null,
+    high?: number | string | null,
+    low?: number | string | null,
+    close?: number | string | null,
+    bid?: number | string | null,
+    ask?: number | string | null,
+    change_percentage?: number | string | null,
+    average_volume?: number | string | null,
+    last_volume?: number | string | null,
+    trade_date?: number | string | null,
+    prevclose?: number | string | null,
+    week_52_high?: number | string | null,
+    week_52_low?: number | string | null,
+    bidsize?: number | string | null,
+    bidexch?: string | number | null,
+    bid_date?: number | string | null,
+    asksize?: number | string | null,
+    askexch?: string | number | null,
+    ask_date?: number | string | null,
+    open_interest?: number | string | null,
+    contract_size?: number | string | null,
+    expiration_date?: string | number | null,
+    expiration_type?: string | number | null,
+    option_type?: string | number | null,
+    root_symbol?: string | number | null,
+    underlying?: string | number | null,
+    strike?: number | string | null,
+    lot_size?: number | string | null,
+    greeks?: {
+      delta?: number | string | null,
+      gamma?: number | string | null,
+      theta?: number | string | null,
+      vega?: number | string | null,
+      rho?: number | string | null,
+      phi?: number | string | null,
+      bid_iv?: number | string | null,
+      mid_iv?: number | string | null,
+      ask_iv?: number | string | null,
+      smv_vol?: number | string | null,
+      updated_at?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExpirations
+
+`options.listExpirations`
+
+List the days on which options of a symbol expire.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.options.listExpirations({ symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Symbol of the stock or index under the option |
+| `includeAllRoots` | `boolean` | No | Also other option roots, such as SPXW for SPX |
+| `strikes` | `boolean` | No | Also the strike prices of each day |
+| `contractSize` | `boolean` | No | Also the contract size |
+| `expirationType` | `boolean` | No | Also the kind, such as weeklys |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expirations` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="expirations full type">
+
+```text
+{
+  expiration?: {
+    date?: string | number | null,
+    contract_size?: number | string | null,
+    expiration_type?: string | number | null,
+    strikes?: {
+      strike?: (number | string)[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStrikes
+
+`options.listStrikes`
+
+List the strike prices of a symbol for one expiration day.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.options.listStrikes({ symbol: 'AAPL', expiration: '2026-12-18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Symbol of the stock or index under the option |
+| `expiration` | `string` | Yes | Expiration day, from options.listExpirations. For another day Tradier answers with an empty list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `strikes` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="strikes full type">
+
+```text
+{
+  strike?: (number | string)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookupSymbols
+
+`options.lookupSymbols`
+
+List all option symbols of a stock or index.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.options.lookupSymbols({ underlying: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `underlying` | `string` | Yes | Symbol of the stock or index under the option |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  option?: {
+    symbol?: string | number | null,
+    rootsymbol?: string | number | null,
+    strike?: number | string | null,
+    date?: string | number | null,
+    type?: string | number | null,
+    description?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

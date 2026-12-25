@@ -1,0 +1,191 @@
+---
+title: "Tradier API: Position Groups"
+sidebarTitle: "Position Groups"
+description: "Tradier API reference for Position Groups: 4 `tradier.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tradier API reference](/plugins/tradier/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`positionGroups.create`
+
+Put positions together in a group. A group is a way to sort positions. It places no order.
+
+**Risk:** `write`
+
+```ts
+await corsair.tradier.api.positionGroups.create({
+	account_id: 'VA000001',
+	label: 'Big Tech',
+	symbols: ['AAPL', 'MSFT'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `label` | `string` | Yes | Name of the group |
+| `symbols` | `string[]` | Yes | Symbols in the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `position-groups` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="position-groups full type">
+
+```text
+{
+  id?: number | string | null,
+  label?: string | number | null,
+  symbols?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`positionGroups.delete`
+
+Delete a position group. This closes no position.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tradier.api.positionGroups.delete({ account_id: 'VA000001', position_group_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `position_group_id` | `number` | Yes | Position group ID, from positionGroups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`positionGroups.list`
+
+List the position groups of an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.tradier.api.positionGroups.list({ account_id: 'VA000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `position-groups` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="position-groups full type">
+
+```text
+{
+  id?: number | string | null,
+  label?: string | number | null,
+  symbols?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`positionGroups.update`
+
+Replace the name and all symbols of a position group. A group is a way to sort positions. It places no order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tradier.api.positionGroups.update({
+	account_id: 'VA000001',
+	position_group_id: 2,
+	label: 'Medical',
+	symbols: ['MRK', 'PFE'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Account number, from account.getProfile |
+| `position_group_id` | `number` | Yes | Position group ID, from positionGroups.list |
+| `label` | `string` | Yes | Name of the group |
+| `symbols` | `string[]` | Yes | All symbols the group keeps |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `position-group` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="position-group full type">
+
+```text
+{
+  id?: number | string | null,
+  label?: string | number | null,
+  symbols?: (string | number)[] | null,
+  items?: {
+    item?: {
+      symbol?: string | number | null,
+      id?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
