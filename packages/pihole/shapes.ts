@@ -89,8 +89,12 @@ const reason = (text: unknown) =>
 		: 'Pi-hole did not take it';
 
 /** The reply to an addition shows only the last item, and names the others. */
-function added(reply: Loose) {
+function added(id: string, reply: Loose) {
 	const { success, errors } = record(reply.processed);
+	if (!list(success).length && !list(errors).length)
+		throw new Error(
+			`Pi-hole ${id}: Pi-hole accepted this, but does not say what was added. ${id.split('.')[0]}.list shows it. Check it before retrying.`,
+		);
 	return {
 		added: list(success).map(({ item }) => tidy(item)),
 		failed: list(errors).map(({ item, error }) => ({
@@ -114,7 +118,7 @@ export function shape(id: string, reply: unknown, args: Loose = {}): unknown {
 		case 'lists.add':
 		case 'groups.add':
 		case 'clients.add':
-			return added(all);
+			return added(id, all);
 		case 'domains.update':
 		case 'domains.move':
 			return tidy(list(all.domains)[0]);

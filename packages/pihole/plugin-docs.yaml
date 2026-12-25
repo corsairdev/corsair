@@ -6,8 +6,8 @@ category: security
 readmeAuthLine: In Pi-hole, open Settings > Web interface / API, switch to Expert and create an app password for
   Corsair. The server address is the one you open Pi-hole at, such as https://pihole.example.org. Corsair has to
   reach your own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet,
-  so a Pi-hole at home needs a tunnel or an HTTPS proxy. To change settings, local DNS records or DHCP, also switch
-  on webserver.api.app_sudo under Settings > All settings.
+  so a Pi-hole at home needs an address there, for example through a tunnel or an HTTPS proxy. To change settings,
+  local DNS records or DHCP, also switch on webserver.api.app_sudo under Settings > All settings.
 recommendedAuth: api_key
 connect:
   fields:
@@ -24,16 +24,17 @@ connect:
 overviewNote: 'In Pi-hole, open Settings > Web interface / API, switch to Expert and create an app password for
   Corsair. The server address is the one you open Pi-hole at, such as https://pihole.example.org. Corsair has to
   reach your own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet,
-  so a Pi-hole at home needs a tunnel or an HTTPS proxy. To change settings, local DNS records or DHCP, also switch
-  on webserver.api.app_sudo under Settings > All settings.
+  so a Pi-hole at home needs an address there, for example through a tunnel or an HTTPS proxy. To change settings,
+  local DNS records or DHCP, also switch on webserver.api.app_sudo under Settings > All settings.
 
 
-  Made for Pi-hole 6.0 and later, tested on 6.7 with FTL 6.9. An app password can do all that its owner can, and
-  with webserver.api.app_sudo on also change the settings, so keep the server address private and protect it. Each
-  call signs in and signs out again, because Pi-hole allows only 16 sessions at a time. Calls that run together
-  share one. Queries and statistics show which sites each person on the network visits: treat them as personal data.
-  Without a period, statistics cover the last 24 hours. Changes to settings, local records and DHCP restart the
-  DNS server, and the call returns when it is back. A change of a domain, list, group or client reads it first and
+  Made for Pi-hole 6.0 and later, tested on 6.7 with FTL 6.9 and 6.9.1. An app password can do all that its owner
+  can, and with webserver.api.app_sudo on also change the settings, so keep the server address private and protect
+  it. Each call signs in and signs out again, because Pi-hole allows only 16 sessions at a time. Calls that run
+  together share one. Queries and statistics show which sites each person on the network visits: treat them as personal
+  data. Without a period, statistics cover the last 24 hours. Changes to settings, local records and DHCP restart
+  the DNS server, and the call returns when it is back. While blocking is paused for a number of seconds they are
+  refused, because a restart would lose the pause. A change of a domain, list, group or client reads it first and
   sends it back whole, so a change someone else makes at that very moment can be undone. Fields without a value
   are left out of a reply. Passwords, sessions, backups and other settings are not offered.
 
@@ -76,7 +77,7 @@ apiExamples:
       type: deny
       kind: exact
       domain: ads.example.com
-      enabled: false
+      comment: Asked for by the kids
   domains.move:
     args:
       type: deny
@@ -97,11 +98,11 @@ apiExamples:
       - https://example.org/hosts.txt
   lists.update:
     args:
-      listId: 1
-      enabled: false
+      listId: 900741
+      comment: Asked for by the kids
   lists.delete:
     args:
-      listId: 1
+      listId: 900741
   groups.list:
     args: {}
   groups.add:
@@ -111,7 +112,7 @@ apiExamples:
   groups.update:
     args:
       name: Kids
-      newName: Children
+      comment: Asked for by the kids
   groups.delete:
     args:
       name: Kids
@@ -126,8 +127,7 @@ apiExamples:
   clients.update:
     args:
       client: 192.168.1.20
-      groups:
-      - 0
+      comment: Asked for by the kids
   clients.delete:
     args:
       client: 192.168.1.20
@@ -161,7 +161,7 @@ apiExamples:
       ip: 192.168.1.77
   dhcp.updateSettings:
     args:
-      active: false
+      leaseTime: 24h
   dns.updateSettings:
     args:
       queryLogging: false
@@ -195,7 +195,7 @@ apiExamples:
       upstream: 9.9.9.9#53
   dns.removeUpstream:
     args:
-      entry: 9.9.9.9#53
+      entry: 192.168.1.53#5335
   dns.restart:
     args: {}
   gravity.update:
@@ -204,7 +204,7 @@ apiExamples:
     args: {}
   network.deleteDevice:
     args:
-      deviceId: 3
+      deviceId: 907403
   network.forgetAll:
     args: {}
   network.getGateway:
@@ -224,7 +224,7 @@ apiExamples:
     args: {}
   messages.delete:
     args:
-      messageId: 2
+      messageId: 907402
   system.getVersion:
     args: {}
   system.getLoad:

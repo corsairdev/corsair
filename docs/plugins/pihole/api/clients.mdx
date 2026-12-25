@@ -29,7 +29,7 @@ await corsair.pihole.api.clients.add({
 |------|------|----------|-------------|
 | `clients` | `string[]` | Yes | IP addresses, subnets such as 192.168.1.0/24, MAC addresses, host names, or interfaces such as :eth0 |
 | `comment` | `string` | No | Your own note |
-| `groups` | `number[]` | No | Ids of the groups it is for. If left out, only Default. groups.list shows them, 0 is Default |
+| `groups` | `number[]` | No | Ids of the groups it is in. If left out, only Default. With an empty list it is in no group, and NOTHING is blocked for it, for a subnet not for anybody in it. groups.list shows them, 0 is Default |
 
 
 
@@ -37,8 +37,8 @@ await corsair.pihole.api.clients.add({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `added` | `(string \| number)[] \| null` | No | — |
-| `failed` | `JsonValue[] \| null` | No | — |
+| `added` | `(string \| number)[]` | Yes | — |
+| `failed` | `JsonValue[]` | Yes | — |
 
 
 
@@ -164,10 +164,7 @@ Changes the groups or the comment of a client. Fields left out stay.
 **Risk:** `destructive`
 
 ```ts
-await corsair.pihole.api.clients.update({
-	client: '192.168.1.20',
-	groups: [0],
-});
+await corsair.pihole.api.clients.update({ client: '192.168.1.20', comment: 'Asked for by the kids' });
 ```
 
 **Input**
@@ -175,7 +172,7 @@ await corsair.pihole.api.clients.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `client` | `string` | Yes | The client as clients.list shows it |
-| `groups` | `number[]` | No | Ids of the groups it is in from now on, in the place of the present ones. In no group, nothing is blocked for it. groups.list shows them, 0 is Default |
+| `groups` | `number[]` | No | Ids of the groups it is in from now on, in the place of the present ones. In no group, or only in groups that are off, nothing is blocked for it. groups.list shows them, 0 is Default |
 | `comment` | `string \| null` | No | Your own note. null takes it away |
 
 

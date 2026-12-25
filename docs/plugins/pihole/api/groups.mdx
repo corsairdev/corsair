@@ -37,8 +37,8 @@ await corsair.pihole.api.groups.add({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `added` | `(string \| number)[] \| null` | No | — |
-| `failed` | `object[] \| null` | No | — |
+| `added` | `(string \| number)[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="failed full type">
@@ -47,7 +47,7 @@ await corsair.pihole.api.groups.add({
 {
   item?: string | number | null,
   reason?: string | number | null
-}[] | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -60,7 +60,7 @@ await corsair.pihole.api.groups.add({
 
 `groups.delete`
 
-Deletes a group. Rules and lists that were in no other group then apply to nobody. Refused while a client is in this group only, because nothing would be blocked for it any more.
+Deletes a group. Rules and lists that were in no other group then apply to nobody. Refused while a client has no other group that is on, because nothing would be blocked for it any more.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -126,12 +126,12 @@ await corsair.pihole.api.groups.list({});
 
 `groups.update`
 
-Renames a group, switches it on or off, or changes its comment. Fields left out stay. With the group off, nothing is blocked for a client that is in no other group.
+Renames a group, switches it on or off, or changes its comment. Fields left out stay. With the group off, nothing is blocked for a client that has no other group that is on. Default cannot be switched off here.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.pihole.api.groups.update({ name: 'Kids', newName: 'Children' });
+await corsair.pihole.api.groups.update({ name: 'Kids', comment: 'Asked for by the kids' });
 ```
 
 **Input**
@@ -140,7 +140,7 @@ await corsair.pihole.api.groups.update({ name: 'Kids', newName: 'Children' });
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Name of the group, from groups.list |
 | `newName` | `string` | No | New name |
-| `enabled` | `boolean` | No | false makes the rules and lists of the group stop working for its clients |
+| `enabled` | `boolean` | No | false makes the rules and lists of the group stop working for its clients. Refused for Default, which is the group of all others: see blocking.disable |
 | `comment` | `string \| null` | No | Your own note. null takes it away |
 
 

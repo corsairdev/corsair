@@ -31,7 +31,7 @@ await corsair.pihole.api.lists.add({
 | `type` | `block \| allow` | Yes | block for a blocklist. The domains of an allow list are never blocked by a list |
 | `addresses` | `string[]` | Yes | Addresses of the lists. The server of Pi-hole reads them itself |
 | `comment` | `string` | No | Your own note |
-| `groups` | `number[]` | No | Ids of the groups it is for. If left out, only Default. groups.list shows them, 0 is Default |
+| `groups` | `number[]` | No | Ids of the groups it is for. If left out, only Default. An empty list means nobody. groups.list shows them, 0 is Default |
 | `enabled` | `boolean` | No | false saves it switched off |
 
 
@@ -40,8 +40,8 @@ await corsair.pihole.api.lists.add({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `added` | `(string \| number)[] \| null` | No | — |
-| `failed` | `JsonValue[] \| null` | No | — |
+| `added` | `(string \| number)[]` | Yes | — |
+| `failed` | `JsonValue[]` | Yes | — |
 
 
 
@@ -51,12 +51,12 @@ await corsair.pihole.api.lists.add({
 
 `lists.delete`
 
-Unsubscribes from a list. Its domains are no longer blocked or allowed at once.
+Unsubscribes from a list. Within a second its domains are no longer blocked or allowed. An address that is gone has to be added again with lists.add and read by gravity.update. lists.update with enabled false only switches it off.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pihole.api.lists.delete({ listId: 1 });
+await corsair.pihole.api.lists.delete({ listId: 900741 });
 ```
 
 **Input**
@@ -134,7 +134,7 @@ Switches a list on or off, or changes its comment or groups. Fields left out sta
 **Risk:** `destructive`
 
 ```ts
-await corsair.pihole.api.lists.update({ listId: 1, enabled: false });
+await corsair.pihole.api.lists.update({ listId: 900741, comment: 'Asked for by the kids' });
 ```
 
 **Input**

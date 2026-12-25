@@ -13,7 +13,7 @@ Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every oper
 
 `domains.add`
 
-Adds domains or regular expressions to the allowed or the denied ones. It works at once for every client in the groups.
+Adds domains or regular expressions to the allowed or the denied ones. It works within a second for every client in the groups.
 
 **Risk:** `destructive`
 
@@ -30,10 +30,10 @@ await corsair.pihole.api.domains.add({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `type` | `deny \| allow` | Yes | Whether it is a denied or an allowed one |
-| `kind` | `exact \| regex` | Yes | exact is one domain, without its subdomains. regex is a regular expression |
-| `domains` | `string[]` | Yes | Domains, or regular expressions for kind regex. If Pi-hole finds one invalid, none is added |
+| `kind` | `exact \| regex` | Yes | exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example |
+| `domains` | `string[]` | Yes | Domains, or regular expressions for kind regex. One that fits every name is refused. If Pi-hole finds one invalid, none is added |
 | `comment` | `string` | No | Your own note |
-| `groups` | `number[]` | No | Ids of the groups it is for. If left out, only Default. groups.list shows them, 0 is Default |
+| `groups` | `number[]` | No | Ids of the groups it is for. If left out, only Default. An empty list means nobody. groups.list shows them, 0 is Default |
 | `enabled` | `boolean` | No | false saves it switched off |
 
 
@@ -42,8 +42,8 @@ await corsair.pihole.api.domains.add({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `added` | `(string \| number)[] \| null` | No | — |
-| `failed` | `object[] \| null` | No | — |
+| `added` | `(string \| number)[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="failed full type">
@@ -52,7 +52,7 @@ await corsair.pihole.api.domains.add({
 {
   item?: string | number | null,
   reason?: string | number | null
-}[] | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -78,7 +78,7 @@ await corsair.pihole.api.domains.delete({ type: 'deny', kind: 'exact', domain: '
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `type` | `deny \| allow` | Yes | Whether it is a denied or an allowed one |
-| `kind` | `exact \| regex` | Yes | exact is one domain, without its subdomains. regex is a regular expression |
+| `kind` | `exact \| regex` | Yes | exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example |
 | `domain` | `string` | Yes | The domain or regular expression as domains.list shows it |
 
 
@@ -146,7 +146,7 @@ await corsair.pihole.api.domains.list({});
 
 `domains.move`
 
-Moves a domain rule from allowed to denied, or back. Its comment and groups stay.
+Moves a domain rule from allowed to denied, or back. Its comment and groups stay. A domain that moves to allowed is open within a second for everybody in its groups.
 
 **Risk:** `destructive`
 
@@ -164,7 +164,7 @@ await corsair.pihole.api.domains.move({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `type` | `deny \| allow` | Yes | Whether it is a denied or an allowed one |
-| `kind` | `exact \| regex` | Yes | exact is one domain, without its subdomains. regex is a regular expression |
+| `kind` | `exact \| regex` | Yes | exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example |
 | `domain` | `string` | Yes | The domain or regular expression as domains.list shows it |
 | `to` | `allow \| deny` | Yes | Where it goes |
 
@@ -202,7 +202,7 @@ await corsair.pihole.api.domains.update({
 	type: 'deny',
 	kind: 'exact',
 	domain: 'ads.example.com',
-	enabled: false,
+	comment: 'Asked for by the kids',
 });
 ```
 
@@ -211,7 +211,7 @@ await corsair.pihole.api.domains.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `type` | `deny \| allow` | Yes | Whether it is a denied or an allowed one |
-| `kind` | `exact \| regex` | Yes | exact is one domain, without its subdomains. regex is a regular expression |
+| `kind` | `exact \| regex` | Yes | exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example |
 | `domain` | `string` | Yes | The domain or regular expression as domains.list shows it |
 | `enabled` | `boolean` | No | false switches it off and keeps it |
 | `comment` | `string \| null` | No | Your own note. null takes it away |

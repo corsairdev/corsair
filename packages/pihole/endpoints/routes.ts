@@ -22,7 +22,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Switches blocking off for the whole network, for a number of seconds or until it is switched on again.',
+			'Switches blocking off for the whole network, for a number of seconds or until it is switched on again. A restart of Pi-hole ends such a pause: before FTL 6.9.1 blocking then stays OFF, from 6.9.1 on it is back at once. So the operations here that restart Pi-hole are refused until the time is over.',
 	},
 	'domains.list': {
 		method: 'GET',
@@ -38,7 +38,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds domains or regular expressions to the allowed or the denied ones. It works at once for every client in the groups.',
+			'Adds domains or regular expressions to the allowed or the denied ones. It works within a second for every client in the groups.',
 	},
 	'domains.update': {
 		method: 'PUT',
@@ -54,7 +54,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Moves a domain rule from allowed to denied, or back. Its comment and groups stay.',
+			'Moves a domain rule from allowed to denied, or back. Its comment and groups stay. A domain that moves to allowed is open within a second for everybody in its groups.',
 	},
 	'domains.delete': {
 		method: 'DELETE',
@@ -96,7 +96,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Unsubscribes from a list. Its domains are no longer blocked or allowed at once.',
+			'Unsubscribes from a list. Within a second its domains are no longer blocked or allowed. An address that is gone has to be added again with lists.add and read by gravity.update. lists.update with enabled false only switches it off.',
 	},
 	'groups.list': {
 		method: 'GET',
@@ -118,7 +118,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Renames a group, switches it on or off, or changes its comment. Fields left out stay. With the group off, nothing is blocked for a client that is in no other group.',
+			'Renames a group, switches it on or off, or changes its comment. Fields left out stay. With the group off, nothing is blocked for a client that has no other group that is on. Default cannot be switched off here.',
 	},
 	'groups.delete': {
 		method: 'DELETE',
@@ -127,7 +127,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a group. Rules and lists that were in no other group then apply to nobody. Refused while a client is in this group only, because nothing would be blocked for it any more.',
+			'Deletes a group. Rules and lists that were in no other group then apply to nobody. Refused while a client has no other group that is on, because nothing would be blocked for it any more.',
 	},
 	'clients.list': {
 		method: 'GET',
@@ -175,7 +175,7 @@ export const routes = {
 		query: ['partial', 'N'],
 		riskLevel: 'read',
 		description:
-			'Finds which domain rules and lists hold a domain, to see why it is blocked or allowed.',
+			'Finds which domain rules and lists hold a domain, to see why it is blocked or allowed. Passwords and tokens in the address of a list are hidden, but not a secret in its path.',
 	},
 	'queries.list': {
 		method: 'GET',
@@ -198,7 +198,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Lists DNS queries, newest first: who asked for which domain, when, and what Pi-hole did.',
+			'Lists DNS queries, newest first: who asked for which domain, when, and what Pi-hole did. It shows which sites each person on the network visits, so treat it as personal data.',
 	},
 	'queries.listSuggestions': {
 		method: 'GET',
@@ -227,7 +227,8 @@ export const routes = {
 		path: '/stats/top_clients',
 		query: ['blocked', 'count', 'from', 'until'],
 		riskLevel: 'read',
-		description: 'Ranks the clients that asked most, or were blocked most.',
+		description:
+			'Ranks the clients that asked most, or were blocked most. It shows how much each device on the network does, so treat it as personal data.',
 	},
 	'stats.upstreams': {
 		method: 'GET',
@@ -265,7 +266,7 @@ export const routes = {
 		query: ['from', 'until', 'N'],
 		riskLevel: 'read',
 		description:
-			'Follows the number of queries of each client over time, in slots of ten minutes.',
+			'Follows the number of queries of each client over time, in slots of ten minutes. It shows when each device on the network is in use, so treat it as personal data.',
 	},
 	'dhcp.listLeases': {
 		method: 'GET',
@@ -289,7 +290,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Switches the DHCP server on or off, or changes its range, router or lease time. Fields left out stay.',
+			'Switches the DHCP server on or off, or changes its range, router or lease time. Fields left out stay. Switched off, devices lose their network when no other DHCP server runs.',
 	},
 	'dns.updateSettings': {
 		method: 'PATCH',
@@ -305,7 +306,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Sets how much the query log and the statistics keep: everything, no domains, no clients either, or nothing.',
+			'Sets how much the query log and the statistics keep: everything, no domains, no clients either, or nothing. A lower level than now starts recording what people visit.',
 	},
 	'dhcp.addStaticLease': {
 		method: 'PUT',
@@ -370,7 +371,6 @@ export const routes = {
 	'dns.restart': {
 		method: 'POST',
 		path: '/action/restartdns',
-		empty: true,
 		riskLevel: 'destructive',
 		description:
 			'Restarts the DNS server. Names are not resolved for a second or two.',
@@ -404,7 +404,6 @@ export const routes = {
 	'network.forgetAll': {
 		method: 'POST',
 		path: '/action/flush/network',
-		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -435,12 +434,11 @@ export const routes = {
 		query: ['nextID'],
 		riskLevel: 'read',
 		description:
-			'Reads the newest lines of a log: the DNS server, FTL or the web server.',
+			'Reads the newest lines of a log: the DNS server, FTL or the web server. The log of the DNS server holds every query with the device that asked, so treat it as personal data.',
 	},
 	'logs.flush': {
 		method: 'POST',
 		path: '/action/flush/logs',
-		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:

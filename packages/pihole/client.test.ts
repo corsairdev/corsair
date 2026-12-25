@@ -1,4 +1,4 @@
-import { send, server } from './client';
+import { fitsAll, send, server } from './client';
 import type { routes } from './endpoints/routes';
 import {
 	piholeEndpointInputSchemas as inputs,
@@ -50,6 +50,7 @@ beforeEach(() => {
 			groups: [
 				{ id: 0, name: 'Default', enabled: true, comment: 'All' },
 				{ id: 3, name: 'TV/room', enabled: false, comment: 'Bedtime' },
+				{ id: 4, name: 'Guests', enabled: true, comment: null },
 			],
 		}),
 	};
@@ -546,7 +547,9 @@ describe('changes to rules, lists, groups and clients', () => {
 	it('keeps a group while a client is in this one only', async () => {
 		const remove = () => run('groups.delete', { name: 'TV/room' });
 		const { message } = await failure(remove());
-		expect(message).toContain('192.168.9.0/24 would be in no group');
+		expect(message).toContain('1 client would be in no group that is on');
+		expect(message).toContain('with group 3');
+		expect(message).not.toContain('192.168.9.0');
 		expect(message).toContain('Nothing was changed');
 		door['GET /clients'] = json({
 			clients: Array.from({ length: 7 }, (_, n) => ({
@@ -554,13 +557,155 @@ describe('changes to rules, lists, groups and clients', () => {
 				groups: [3],
 			})),
 		});
-		expect((await failure(remove())).message).toContain(
-			'10.0.0.4 and 2 more would be',
-		);
+		expect((await failure(remove())).message).toContain('7 clients would be');
 		door['GET /clients'] = json({});
 		expect((await failure(remove())).message).toContain('could not be read');
 		expect(wrote()).toEqual([]);
 	});
+	it('does not count a group that is off as another group', async () => {
+		door['GET /clients'] = json({
+			clients: [{ client: '10.0.0.7', groups: [3, 4] }],
+		});
+		door['POST /groups:batchDelete'] = done;
+		expect(
+			(await failure(run('groups.delete', { name: 'Guests' }))).message,
+		).toContain('1 client would be in no group that is on');
+		expect(wrote()).toEqual([]);
+		await run('groups.delete', { name: 'TV/room' });
+		expect(wrote()).toHaveLength(1);
+	});
+	it('looks again at the other groups before a second group goes', async () => {
+		let groups = [
+			{ id: 0, name: 'Default', enabled: true },
+			{ id: 3, name: 'A', enabled: true },
+			{ id: 4, name: 'B', enabled: true },
+		];
+		door['GET /groups'] = () => json({ groups })();
+		door['GET /clients'] = () =>
+			json({
+				clients: [
+					{
+						client: '10.0.0.7',
+						groups: [3, 4].filter((id) =>
+							groups.some((group) => group.id === id),
+						),
+					},
+				],
+			})();
+		door['POST /groups:batchDelete'] = () => {
+			groups = groups.filter(({ name }) => name !== 'A');
+			return done();
+		};
+		const [first, second] = await Promise.allSettled([
+			run('groups.delete', { name: 'A' }),
+			run('groups.delete', { name: 'B' }),
+		]);
+		expect([first?.status, second?.status]).toEqual(['fulfilled', 'rejected']);
+	});
+	it('does not switch the group of everybody off', async () => {
+		const { message } = await failure(
+			run('groups.update', { name: 'Default', enabled: false }),
+		);
+		expect(message).toContain(
+			'blocking.disable does that for a number of seconds. Nothing was changed',
+		);
+		expect(wrote()).toEqual([]);
+		door['PUT /groups/Default'] = json({
+			groups: [{ id: 0, name: 'Default', enabled: true }],
+		});
+		await run('groups.update', { name: 'Default', comment: 'x' });
+		expect(wrote()).toHaveLength(1);
+	});
+	it('takes both spellings of a domain for one', async () => {
+		const rule = {
+			...RULE,
+			domain: 'xn--bcher-kva.example',
+			unicode: 'b\u00fccher.example',
+		};
+		door['GET /domains'] = json({ domains: [rule] });
+		door['PUT /domains/deny/exact/xn--bcher-kva.example'] = json({
+			domains: [rule],
+		});
+		await Promise.all(
+			[rule.domain, rule.unicode].map((domain) =>
+				run('domains.update', {
+					type: 'deny',
+					kind: 'exact',
+					domain,
+					enabled: true,
+				}),
+			),
+		);
+		expect(work().map(({ method }) => method)).toEqual([
+			'GET',
+			'PUT',
+			'GET',
+			'PUT',
+		]);
+	});
+	it('refuses an expression that fits every name', async () => {
+		const everything = { ...REGEX, domain: '.*', unicode: '.*' };
+		door['GET /domains'] = json({ domains: [everything] });
+		for (const [id, args, words] of [
+			[
+				'domains.add',
+				{ type: 'allow', kind: 'regex', domains: ['^ads', '.*'] },
+				'nothing would be blocked any more',
+			],
+			[
+				'domains.add',
+				{ type: 'deny', kind: 'regex', domains: ['.'] },
+				'nobody could open anything',
+			],
+			[
+				'domains.move',
+				{ type: 'deny', kind: 'regex', domain: '.*', to: 'allow' },
+				'nothing would be blocked any more',
+			],
+			[
+				'domains.update',
+				{ type: 'deny', kind: 'regex', domain: '.*', enabled: true },
+				'nobody could open anything',
+			],
+		] as const)
+			expect((await failure(run(id, args))).message).toContain(words);
+		expect(wrote()).toEqual([]);
+		door['PUT /domains/deny/regex/.*'] = json({ domains: [everything] });
+		await run('domains.update', {
+			type: 'deny',
+			kind: 'regex',
+			domain: '.*',
+			enabled: false,
+		});
+		expect(wrote()).toHaveLength(1);
+	});
+	it.each(['domains', 'lists', 'groups', 'clients'] as const)(
+		'does not call %s added when the answer does not say so',
+		async (kind) => {
+			const args = {
+				type: 'deny',
+				kind: 'exact',
+				domains: ['a.example'],
+				addresses: ['https://example.org/a'],
+				names: ['a'],
+				clients: ['10.0.0.1'],
+			};
+			for (const body of [
+				{},
+				{ message: 'Not saved' },
+				{ status: 'rejected' },
+				['x'],
+				{ processed: { success: [], errors: [] } },
+			]) {
+				door[
+					kind === 'domains' ? 'POST /domains/deny/exact' : `POST /${kind}`
+				] = json(body, 201);
+				expect((await failure(run(`${kind}.add`, args))).message).toContain(
+					'does not say what was added',
+				);
+			}
+		},
+	);
 	it('names what was added and what was not', async () => {
 		door['POST /domains/deny/exact'] = json(
 			{
@@ -647,13 +792,15 @@ describe('changes to rules, lists, groups and clients', () => {
 });
 
 describe('settings', () => {
-	const dns = { upstreams: ['8.8.8.8', '9.9.9.9#53'], hosts: [] };
+	const dns = {
+		upstreams: ['8.8.8.8', '9.9.9.9#53'],
+		hosts: [],
+		blocking: { mode: 'NX' },
+	};
 	beforeEach(() => {
 		// Away for a moment, as after a real change.
-		door['GET /dns/blocking'] = [
-			json({}, 502),
-			json({ blocking: 'enabled', timer: null }),
-		];
+		const up = json({ blocking: 'enabled', timer: null });
+		door['GET /dns/blocking'] = [up, json({}, 502), up];
 		door['GET /config/dns'] = json({ config: { dns } });
 		door['GET /config/dhcp'] = json({
 			config: {
@@ -734,7 +881,10 @@ describe('settings', () => {
 			door[name] ??= json({ status: 'success' });
 			for (const away of [offline, json({}, 502)]) {
 				calls = [];
-				door['GET /dns/blocking'] = away;
+				door['GET /dns/blocking'] = [
+					json({ blocking: 'enabled', timer: null }),
+					away,
+				];
 				const { message } = await failure(run(id, args));
 				expect(message).toContain(
 					'accepted this and restarted, but has not answered since. Do not send it again',
@@ -760,7 +910,7 @@ describe('settings', () => {
 	});
 	it('changes one setting after the other, because each restarts Pi-hole', async () => {
 		const up = json({ blocking: 'enabled', timer: null });
-		door['GET /dns/blocking'] = [offline, up];
+		door['GET /dns/blocking'] = [up, offline, up];
 		await Promise.all([
 			run('dns.updateSettings', { dnssec: true }),
 			run('settings.setPrivacyLevel', { level: 2 }),
@@ -771,6 +921,45 @@ describe('settings', () => {
 			order.slice(order.indexOf('PATCH /api/config') + 1, second),
 		).toContain('GET /api/dns/blocking');
 		expect(second).toBeGreaterThan(1);
+	});
+	it('does not restart Pi-hole while blocking is paused', async () => {
+		const up = json({ blocking: 'enabled', timer: null });
+		const changes = [
+			['dns.restart', {}],
+			['dns.updateSettings', { dnssec: true }],
+			['settings.setPrivacyLevel', { level: 1 }],
+			['dhcp.updateSettings', { leaseTime: '24h' }],
+			['dhcp.addStaticLease', { mac: '00:20:e0:3b:13:af', hostname: 'laptop' }],
+			['dhcp.removeStaticLease', { entry: '00:20:e0:3b:13:af,laptop' }],
+			['dns.addRecord', { ip: '192.168.1.5', hostname: 'nas' }],
+			['dns.removeRecord', { entry: '192.168.1.5 nas' }],
+			['dns.addCname', { alias: 'a.example', target: 'b.example' }],
+			['dns.removeCname', { entry: 'a.example,b.example' }],
+			['dns.addUpstream', { upstream: '9.9.9.9' }],
+			['dns.removeUpstream', { entry: '9.9.9.9#53' }],
+		] as const;
+		for (const [id, args] of changes) {
+			door['GET /dns/blocking'] = json({ blocking: 'disabled', timer: 199.2 });
+			expect((await failure(run(id, args))).message).toContain(
+				'blocking is disabled for 200 more seconds',
+			);
+			door['GET /dns/blocking'] = json({});
+			expect((await failure(run(id, args))).message).toContain(
+				'could not be read',
+			);
+		}
+		expect(wrote()).toEqual([]);
+		// Nor does a pause begin while Pi-hole restarts.
+		door['GET /dns/blocking'] = [up, up, offline, up];
+		door['POST /dns/blocking'] = json({ blocking: 'disabled', timer: 60 });
+		await Promise.all([
+			run('dns.updateSettings', { dnssec: true }),
+			run('blocking.disable', { seconds: 60 }),
+		]);
+		const order = calls.map(({ method, url }) => `${method} ${url}`);
+		expect(order.indexOf('POST /api/dns/blocking')).toBeGreaterThan(
+			order.lastIndexOf('GET /api/dns/blocking'),
+		);
 	});
 	it('switches DHCP on only with a whole range', async () => {
 		const error = await failure(run('dhcp.updateSettings', { active: true }));
@@ -1125,13 +1314,18 @@ describe('actions that answer with a status', () => {
 	it.each([
 		['network.forgetAll', 'POST /action/flush/network'],
 		['logs.flush', 'POST /action/flush/logs'],
+		['dns.restart', 'POST /action/restartdns'],
 	] as const)('%s', async (id, name) => {
 		door[name] = json({ status: 'success', took: 0.1 });
 		const reply = await run(id);
 		expect(reply).toBeNull();
 		expect(outputs[id].safeParse(reply).success).toBe(true);
-		door[name] = json({ status: 'rejected' });
-		expect(outputs[id].safeParse(await run(id)).success).toBe(false);
+		for (const body of [{ status: 'rejected' }, {}, [], null]) {
+			door[name] = json(body);
+			expect((await failure(run(id))).message).toContain(
+				'does not say that it is done',
+			);
+		}
 	});
 });
 
@@ -1171,6 +1365,44 @@ describe('gravity', () => {
 		expect((await failure(run('gravity.update'))).message).toContain(
 			'being read already',
 		);
+	});
+});
+
+describe('expressions', () => {
+	it.each([
+		'.*',
+		'.',
+		'.+',
+		'^',
+		'|',
+		'.?',
+		'$',
+		'^.*$',
+		'(.*)',
+		'(.*)*',
+		'[a-z]',
+		'\\.',
+		'^[[:alnum:].-]+$',
+		'ads|',
+		'.*;reply=NXDOMAIN',
+		'.*;querytype=A',
+		'.*;querytype=!AAAA',
+	])('%s fits every name', (one) => {
+		expect(fitsAll(one)).toBe(true);
+	});
+	it.each([
+		'ads',
+		'^ads[ .]example$',
+		'(\\.|^)example\\.com$',
+		'\\.zip$',
+		'^a/b\\d?#%.example$',
+		'.*;querytype=HTTPS',
+		'.*;querytype=!A',
+		'^school\\.example$;invert',
+		'((',
+		'(((a+)+)+)+$',
+	])('%s does not, or it cannot be told', (one) => {
+		expect(fitsAll(one)).toBe(false);
 	});
 });
 

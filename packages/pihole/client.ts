@@ -160,18 +160,40 @@ async function signedIn<T>(
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, key } = JSON.parse(resolved);
 	const base = `${server(baseUrl)}/api`;
-	// A changed setting restarts Pi-hole, so those changes wait for each other too.
-	const settings = routes[id].path.startsWith('/config')
-		? 'settings'
-		: undefined;
+	const together = queue(id, args);
 	return signedIn(id, base, key, async (target) => {
 		const work = () => perform(id, args, tools(id, target));
 		return shape(
 			id,
-			await inTurn(base, id, routes[id], args, work, settings),
+			await inTurn(base, id, routes[id], args, work, together),
 			args,
 		);
 	});
+}
+
+/** A changed setting restarts Pi-hole, and so does dns.restart. */
+const restarts = (id: Id) =>
+	id === 'dns.restart' ||
+	(routes[id].method !== 'GET' && routes[id].path.startsWith('/config'));
+
+/** One domain can be written in its own letters and as Pi-hole keeps it, such as xn--bcher-kva.example. */
+function ascii(domain: string) {
+	try {
+		return new URL(`http://${domain}`).hostname;
+	} catch {
+		return domain.toLowerCase();
+	}
+}
+
+/** Changes that look at the same thing wait for each other, also when they name different records. */
+function queue(id: Id, { kind, domain }: Loose) {
+	// A pause of blocking must not begin while Pi-hole is about to restart.
+	if (restarts(id) || id.startsWith('blocking.')) return 'settings';
+	// Whether a group can go depends on the other groups and on the clients.
+	if (/^(groups|clients)\./.test(id)) return 'groups';
+	if (typeof domain === 'string')
+		return JSON.stringify([kind, kind === 'exact' ? ascii(domain) : domain]);
+	return undefined;
 }
 
 type Tools = {
@@ -198,6 +220,19 @@ function tools(id: Id, target: Target): Tools {
 		throw new Error(`Pi-hole ${id}: ${why}. Nothing was changed.`);
 	};
 	return { id, call, read, stop };
+}
+
+/** A pause lives in the memory of Pi-hole only. After a restart, blocking stays off (before FTL 6.9.1) or is back too early. */
+async function noPause({ read, stop }: Tools) {
+	const { blocking, timer } = await read('/dns/blocking');
+	if (typeof blocking !== 'string')
+		stop(
+			'it could not be read whether blocking is paused, and this restarts Pi-hole',
+		);
+	if (typeof timer === 'number')
+		stop(
+			`blocking is ${blocking} for ${Math.ceil(timer)} more seconds, and this restarts Pi-hole, which would lose that. Wait until then, or use blocking.enable first`,
+		);
 }
 
 /** After a changed setting, Pi-hole answers a moment longer, goes away and comes back. */
@@ -268,8 +303,69 @@ async function known(groups: unknown, { read, stop }: Tools) {
 		stop(`there is no group ${missing.join(', ')}. groups.list shows them`);
 }
 
+// Short names with nothing in common.
+const NAMES = ['aa.aa', 'zz.zz', '11.qq', 'n0-9.ex4m.zz'];
+const CLASSES: Record<string, string> = {
+	alnum: 'a-zA-Z0-9',
+	alpha: 'a-zA-Z',
+	digit: '0-9',
+	lower: 'a-z',
+	upper: 'A-Z',
+	xdigit: 'a-fA-F0-9',
+	punct: '._-',
+	print: ' -~',
+	graph: '!-~',
+};
+
+/** Whether an expression fits every name. Only what is certain counts: Pi-hole checks the rest. */
+export function fitsAll(expression: string) {
+	const [body = '', ...extras] = expression.split(';');
+	if (extras.some((extra) => /^\s*invert\s*$/i.test(extra))) return false;
+	const types = extras
+		.map((extra) => /^\s*querytype=(!?)(.*)$/i.exec(extra))
+		.find(Boolean);
+	// For some types of query only: it is about every name when that holds for A, the usual one.
+	if (
+		types &&
+		types[2]!.split(',').some((one) => one.trim().toUpperCase() === 'A') ===
+			Boolean(types[1])
+	)
+		return false;
+	// Groups that repeat inside each other can take forever to try.
+	if ((body.match(/\)[*+{]/g) ?? []).length > 1) return false;
+	try {
+		const tried = new RegExp(
+			body.replace(/\[:(\w+):\]/g, (whole, name) => CLASSES[name] ?? whole),
+			'i',
+		);
+		return NAMES.every((name) => tried.test(name));
+	} catch {
+		return false;
+	}
+}
+function notAll(
+	kind: unknown,
+	type: unknown,
+	expressions: readonly unknown[],
+	{ stop }: Tools,
+) {
+	if (kind !== 'regex') return;
+	const wide = expressions.find((one) => fitsAll(String(one)));
+	if (wide !== undefined)
+		stop(
+			`${wide} fits every name, so ${type === 'allow' ? 'nothing would be blocked any more. blocking.disable does that for a while' : 'nobody could open anything'}`,
+		);
+}
+
 async function update(id: Id, args: Loose, all: Tools) {
 	const { found, item } = await present(id, args, all);
+	if (id === 'groups.update' && found.id === 0 && args.enabled === false)
+		all.stop(
+			'Default is the group of every client without one of its own. With it off, nothing would be blocked for them, with no end. blocking.disable does that for a number of seconds',
+		);
+	if (id === 'domains.move') notAll(found.kind, args.to, [item], all);
+	if (id === 'domains.update' && args.enabled === true)
+		notAll(found.kind, found.type, [item], all);
 	await known(args.groups, all);
 	const { type, kind, enabled, comment } = found;
 	const body = {
@@ -318,19 +414,22 @@ async function remove(id: Id, args: Loose, all: Tools) {
 		);
 	if (id === 'groups.delete') {
 		const { clients } = await all.read('/clients');
-		if (!Array.isArray(clients)) all.stop('the clients could not be read');
+		const { groups: every } = await all.read('/groups');
+		if (!Array.isArray(clients) || !Array.isArray(every))
+			all.stop('the clients could not be read');
+		const others = list(every)
+			.filter((group) => group.id !== found.id && group.enabled === true)
+			.map((group) => group.id);
 		// They do not fall back to Default: nothing is blocked for a client without a group.
-		const alone = list(clients)
-			.filter(
-				({ groups }) =>
-					Array.isArray(groups) &&
-					groups.length === 1 &&
-					groups[0] === found.id,
-			)
-			.map(({ client }) => client);
-		if (alone.length)
+		const alone = list(clients).filter(
+			({ groups }) =>
+				Array.isArray(groups) &&
+				groups.includes(found.id) &&
+				!groups.some((group) => others.includes(group)),
+		).length;
+		if (alone)
 			all.stop(
-				`${alone.slice(0, 5).join(', ')}${alone.length > 5 ? ` and ${alone.length - 5} more` : ''} would be in no group, and nothing is blocked for such a client. Put them in another group with clients.update, or give them back to Default with clients.delete, first`,
+				`${alone === 1 ? '1 client' : `${alone} clients`} would be in no group that is on, and nothing is blocked for such a client. clients.list shows ${alone === 1 ? 'it' : 'them'} with group ${found.id}. Use clients.update to choose another group, or clients.delete to give back to Default, first`,
 			);
 	}
 	const { type, kind } = found;
@@ -404,14 +503,20 @@ async function addEntry(
 	return reply;
 }
 
-/** Three actions answer with a status in the place of nothing. */
-const settled = (reply: unknown) =>
-	record(reply).status === 'success' ? null : reply;
+/** Three actions say how it went in the place of nothing. */
+function settled(id: Id, reply: unknown) {
+	if (record(reply).status !== 'success')
+		throw new Error(
+			`Pi-hole ${id}: the answer does not say that it is done. Check the outcome before retrying.`,
+		);
+	return null;
+}
 
 const seconds = (value: unknown) => Date.parse(String(value)) / 1000;
 
 async function perform(id: Id, args: Loose, all: Tools): Promise<unknown> {
 	const { call, read, stop } = all;
+	if (restarts(id)) await noPause(all);
 	switch (id) {
 		case 'blocking.enable':
 			return call({ blocking: true, timer: null }, { body: 'json' });
@@ -423,6 +528,7 @@ async function perform(id: Id, args: Loose, all: Tools): Promise<unknown> {
 		case 'domains.add': {
 			await known(args.groups, all);
 			const { domains: domain, ...rest } = args;
+			notAll(args.kind, args.type, args.domains as unknown[], all);
 			return call({ ...rest, domain });
 		}
 		case 'lists.add': {
@@ -501,15 +607,19 @@ async function perform(id: Id, args: Loose, all: Tools): Promise<unknown> {
 		}
 		case 'dhcp.removeStaticLease':
 		case 'dns.removeRecord':
-		case 'dns.removeCname':
-		case 'dns.restart': {
+		case 'dns.removeCname': {
 			const reply = await call(args);
 			await restarted(all);
-			return settled(reply);
+			return reply;
+		}
+		case 'dns.restart': {
+			const reply = settled(id, await call(args));
+			await restarted(all);
+			return reply;
 		}
 		case 'network.forgetAll':
 		case 'logs.flush':
-			return settled(await call(args));
+			return settled(id, await call(args));
 		case 'gravity.update': {
 			const reply = String(await call(args));
 			// The status is good in any case.

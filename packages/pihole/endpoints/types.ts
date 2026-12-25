@@ -63,7 +63,7 @@ export const piholeEndpointInputSchemas = {
 			.max(31536000)
 			.nullable()
 			.describe(
-				'How long. Blocking then comes back by itself. null switches it off until blocking.enable',
+				'How long. Blocking then comes back by itself, unless Pi-hole restarts before that. null switches it off until blocking.enable',
 			),
 	}),
 	'domains.list': z.strictObject({
@@ -103,7 +103,7 @@ export const piholeEndpointInputSchemas = {
 			kind: z
 				.enum(['exact', 'regex'])
 				.describe(
-					'exact is one domain, without its subdomains. regex is a regular expression',
+					'exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example',
 				),
 			domains: z
 				.array(
@@ -116,7 +116,7 @@ export const piholeEndpointInputSchemas = {
 				.min(1)
 				.max(100)
 				.describe(
-					'Domains, or regular expressions for kind regex. If Pi-hole finds one invalid, none is added',
+					'Domains, or regular expressions for kind regex. One that fits every name is refused. If Pi-hole finds one invalid, none is added',
 				),
 			comment: line.optional().describe('Your own note'),
 			groups: z
@@ -125,7 +125,7 @@ export const piholeEndpointInputSchemas = {
 				.max(100)
 				.optional()
 				.describe(
-					'Ids of the groups it is for. If left out, only Default. groups.list shows them, 0 is Default',
+					'Ids of the groups it is for. If left out, only Default. An empty list means nobody. groups.list shows them, 0 is Default',
 				),
 			enabled: z.boolean().optional().describe('false saves it switched off'),
 		})
@@ -142,7 +142,7 @@ export const piholeEndpointInputSchemas = {
 			kind: z
 				.enum(['exact', 'regex'])
 				.describe(
-					'exact is one domain, without its subdomains. regex is a regular expression',
+					'exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example',
 				),
 			domain: z
 				.string()
@@ -184,7 +184,7 @@ export const piholeEndpointInputSchemas = {
 			kind: z
 				.enum(['exact', 'regex'])
 				.describe(
-					'exact is one domain, without its subdomains. regex is a regular expression',
+					'exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example',
 				),
 			domain: z
 				.string()
@@ -207,7 +207,7 @@ export const piholeEndpointInputSchemas = {
 			kind: z
 				.enum(['exact', 'regex'])
 				.describe(
-					'exact is one domain, without its subdomains. regex is a regular expression',
+					'exact is one domain, without its subdomains. regex is a regular expression. It fits any part of a name unless it has ^ and $: ads also fits downloads.example',
 				),
 			domain: z
 				.string()
@@ -246,7 +246,7 @@ export const piholeEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe(
-				'Ids of the groups it is for. If left out, only Default. groups.list shows them, 0 is Default',
+				'Ids of the groups it is for. If left out, only Default. An empty list means nobody. groups.list shows them, 0 is Default',
 			),
 		enabled: z.boolean().optional().describe('false saves it switched off'),
 	}),
@@ -299,7 +299,7 @@ export const piholeEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'false makes the rules and lists of the group stop working for its clients',
+					'false makes the rules and lists of the group stop working for its clients. Refused for Default, which is the group of all others: see blocking.disable',
 				),
 			comment: line
 				.nullable()
@@ -332,7 +332,7 @@ export const piholeEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe(
-				'Ids of the groups it is for. If left out, only Default. groups.list shows them, 0 is Default',
+				'Ids of the groups it is in. If left out, only Default. With an empty list it is in no group, and NOTHING is blocked for it, for a subnet not for anybody in it. groups.list shows them, 0 is Default',
 			),
 	}),
 	'clients.listUnconfigured': z.strictObject({
@@ -358,7 +358,7 @@ export const piholeEndpointInputSchemas = {
 				.max(100)
 				.optional()
 				.describe(
-					'Ids of the groups it is in from now on, in the place of the present ones. In no group, nothing is blocked for it. groups.list shows them, 0 is Default',
+					'Ids of the groups it is in from now on, in the place of the present ones. In no group, or only in groups that are off, nothing is blocked for it. groups.list shows them, 0 is Default',
 				),
 			comment: line
 				.nullable()
@@ -678,7 +678,7 @@ export const piholeEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'true makes Pi-hole hand out addresses. Two DHCP servers in one network disturb each other, so switch the one in the router off first',
+					'true makes Pi-hole hand out addresses. Two DHCP servers in one network disturb each other, so switch the one in the router off first. false stops it: if no other DHCP server runs, devices lose their network as their addresses run out, and new ones cannot join',
 				),
 			start: ip.optional().describe('First address of the range'),
 			end: ip.optional().describe('Last address of the range'),
@@ -823,7 +823,7 @@ export const piholeEndpointInputSchemas = {
 			.min(0)
 			.max(3)
 			.describe(
-				'0 keeps everything, 1 hides domains, 2 hides domains and clients, 3 keeps nothing but totals. What was recorded before stays',
+				'0 keeps everything, 1 hides domains, 2 hides domains and clients, 3 keeps nothing but totals. A lower level than now starts recording more of what people visit. What was recorded before stays',
 			),
 	}),
 	'dhcp.addStaticLease': z
@@ -962,7 +962,7 @@ export const piholeEndpointInputSchemas = {
 export const piholeEndpointOutputSchemas = {
 	'blocking.get': z.looseObject({ blocking: text }),
 	'blocking.enable': z.looseObject({ blocking: text }),
-	'blocking.disable': z.looseObject({ blocking: text }),
+	'blocking.disable': z.looseObject({ blocking: text, timer: count.nullish() }),
 	'domains.list': z.looseObject({
 		total: count.nullish(),
 		domains: z.array(
@@ -980,10 +980,10 @@ export const piholeEndpointOutputSchemas = {
 		),
 	}),
 	'domains.add': z.looseObject({
-		added: z.array(text).nullish(),
-		failed: z
-			.array(z.looseObject({ item: text.nullish(), reason: text.nullish() }))
-			.nullish(),
+		added: z.array(text),
+		failed: z.array(
+			z.looseObject({ item: text.nullish(), reason: text.nullish() }),
+		),
 	}),
 	'domains.update': z.looseObject({
 		domain: text.nullish(),
@@ -1029,10 +1029,7 @@ export const piholeEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'lists.add': z.looseObject({
-		added: z.array(text).nullish(),
-		failed: z.array(open).nullish(),
-	}),
+	'lists.add': z.looseObject({ added: z.array(text), failed: z.array(open) }),
 	'lists.update': z.looseObject({
 		address: text.nullish(),
 		comment: text.nullish(),
@@ -1061,10 +1058,10 @@ export const piholeEndpointOutputSchemas = {
 		),
 	}),
 	'groups.add': z.looseObject({
-		added: z.array(text).nullish(),
-		failed: z
-			.array(z.looseObject({ item: text.nullish(), reason: text.nullish() }))
-			.nullish(),
+		added: z.array(text),
+		failed: z.array(
+			z.looseObject({ item: text.nullish(), reason: text.nullish() }),
+		),
 	}),
 	'groups.update': z.looseObject({
 		name: text.nullish(),
@@ -1087,10 +1084,7 @@ export const piholeEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'clients.add': z.looseObject({
-		added: z.array(text).nullish(),
-		failed: z.array(open).nullish(),
-	}),
+	'clients.add': z.looseObject({ added: z.array(text), failed: z.array(open) }),
 	'clients.listUnconfigured': z.looseObject({
 		clients: z.array(
 			z.looseObject({
@@ -1304,7 +1298,7 @@ export const piholeEndpointOutputSchemas = {
 	}),
 	'dhcp.deleteLease': z.null(),
 	'dhcp.updateSettings': z.looseObject({
-		active: flag.nullish(),
+		active: flag,
 		start: text.nullish(),
 		end: text.nullish(),
 		router: text.nullish(),
@@ -1349,13 +1343,11 @@ export const piholeEndpointOutputSchemas = {
 				rrtype: text.nullish(),
 			})
 			.nullish(),
-		blocking: z
-			.looseObject({
-				active: flag.nullish(),
-				mode: text.nullish(),
-				edns: text.nullish(),
-			})
-			.nullish(),
+		blocking: z.looseObject({
+			active: flag.nullish(),
+			mode: text.nullish(),
+			edns: text.nullish(),
+		}),
 		specialDomains: z
 			.looseObject({
 				mozillaCanary: flag.nullish(),
@@ -1389,7 +1381,7 @@ export const piholeEndpointOutputSchemas = {
 		multiDNS: flag.nullish(),
 		logging: flag.nullish(),
 		ignoreUnknownClients: flag.nullish(),
-		hosts: z.array(text).nullish(),
+		hosts: z.array(text),
 	}),
 	'dhcp.removeStaticLease': z.null(),
 	'dns.addRecord': z.looseObject({
@@ -1403,7 +1395,7 @@ export const piholeEndpointOutputSchemas = {
 		piholePTR: text.nullish(),
 		replyWhenBusy: text.nullish(),
 		blockTTL: count.nullish(),
-		hosts: z.array(text).nullish(),
+		hosts: z.array(text),
 		domainNeeded: flag.nullish(),
 		expandHosts: flag.nullish(),
 		bogusPriv: flag.nullish(),
@@ -1472,7 +1464,7 @@ export const piholeEndpointOutputSchemas = {
 		dnssec: flag.nullish(),
 		listeningMode: text.nullish(),
 		queryLogging: flag.nullish(),
-		cnameRecords: z.array(text).nullish(),
+		cnameRecords: z.array(text),
 		port: count.nullish(),
 		localise: flag.nullish(),
 		revServers: z.array(open).nullish(),
@@ -1517,7 +1509,7 @@ export const piholeEndpointOutputSchemas = {
 	}),
 	'dns.removeCname': z.null(),
 	'dns.addUpstream': z.looseObject({
-		upstreams: z.array(text).nullish(),
+		upstreams: z.array(text),
 		CNAMEdeepInspect: flag.nullish(),
 		blockESNI: flag.nullish(),
 		EDNS0ECS: flag.nullish(),
@@ -1579,7 +1571,10 @@ export const piholeEndpointOutputSchemas = {
 	}),
 	'dns.removeUpstream': z.null(),
 	'dns.restart': z.null(),
-	'gravity.update': open,
+	'gravity.update': z.looseObject({
+		lines: z.number(),
+		log: z.array(z.string()),
+	}),
 	'network.listDevices': z.looseObject({
 		devices: z.array(
 			z.looseObject({
@@ -1669,7 +1664,11 @@ export const piholeEndpointOutputSchemas = {
 	'logs.read': z.looseObject({
 		log: z
 			.array(
-				z.looseObject({ timestamp: text.nullish(), message: text.nullish() }),
+				z.looseObject({
+					timestamp: text.nullish(),
+					message: text.nullish(),
+					prio: text.nullish(),
+				}),
 			)
 			.nullish(),
 		nextID: count.nullish(),

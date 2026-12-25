@@ -46,7 +46,7 @@ await corsair.pihole.api.dhcp.addStaticLease({ mac: '00:20:e0:3b:13:af', ip: '19
 | `multiDNS` | `boolean \| number \| string \| null` | No | — |
 | `logging` | `boolean \| number \| string \| null` | No | — |
 | `ignoreUnknownClients` | `boolean \| number \| string \| null` | No | — |
-| `hosts` | `(string \| number)[] \| null` | No | — |
+| `hosts` | `(string \| number)[]` | Yes | — |
 
 
 
@@ -146,19 +146,19 @@ await corsair.pihole.api.dhcp.removeStaticLease({ entry: '00:20:e0:3b:13:af,192.
 
 `dhcp.updateSettings`
 
-Switches the DHCP server on or off, or changes its range, router or lease time. Fields left out stay.
+Switches the DHCP server on or off, or changes its range, router or lease time. Fields left out stay. Switched off, devices lose their network when no other DHCP server runs.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.pihole.api.dhcp.updateSettings({ active: false });
+await corsair.pihole.api.dhcp.updateSettings({ leaseTime: '24h' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `active` | `boolean` | No | true makes Pi-hole hand out addresses. Two DHCP servers in one network disturb each other, so switch the one in the router off first |
+| `active` | `boolean` | No | true makes Pi-hole hand out addresses. Two DHCP servers in one network disturb each other, so switch the one in the router off first. false stops it: if no other DHCP server runs, devices lose their network as their addresses run out, and new ones cannot join |
 | `start` | `string \| string` | No | First address of the range |
 | `end` | `string \| string` | No | Last address of the range |
 | `router` | `string \| string` | No | Address of the router |
@@ -176,7 +176,7 @@ await corsair.pihole.api.dhcp.updateSettings({ active: false });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `active` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string` | Yes | — |
 | `start` | `string \| number \| null` | No | — |
 | `end` | `string \| number \| null` | No | — |
 | `router` | `string \| number \| null` | No | — |
