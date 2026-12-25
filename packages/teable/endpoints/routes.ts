@@ -8,6 +8,10 @@ export type Route = {
 	headers?: Readonly<Record<string, string>>;
 	/** How the vendor reads a list in the query. Repeated keys unless set. */
 	lists?: 'csv' | 'brackets';
+	/** An input object whose entries become query fields of their own. */
+	spread?: string;
+	/** Query fields the vendor wants in double quotes. */
+	quoted?: readonly string[];
 	/** Query fields sent as one JSON text. */
 	json?: readonly string[];
 	/** Input field, and the name the vendor gives it in the query. */
@@ -21,8 +25,17 @@ export type Route = {
 	empty?: true;
 	/** Credentials in the reply, left out by path. * stands for every item or key. */
 	hide?: readonly string[];
+	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
+	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** JSON:API: the type of the record, the path field with its ID, and the input
+	 * fields that name other records, each with its relationship and type. */
+	jsonapi?: {
+		type: string;
+		id?: string;
+		rel?: Readonly<Record<string, readonly [name: string, type: string]>>;
+	};
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -177,6 +190,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a table, with fields, views and first records if you send them. Without fields Teable adds its default ones.',
+		hide: ['views.*.shareMeta.password'],
 	},
 	'tables.rename': {
 		method: 'PUT',
@@ -272,7 +286,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the type or settings of a field. Values that do not fit the new type are lost. Send the whole field: settings you leave out go back to their defaults, and a select option that is missing from choices disappears from every record.',
+			'Change the type or settings of a field. Values that do not fit the new type are lost. Send the whole field: settings you leave out go back to their defaults, and a select option that is missing from choices disappears from every record. It takes no aiConfig, so an AI field can lose its AI setup.',
 	},
 	'fields.duplicate': {
 		method: 'POST',

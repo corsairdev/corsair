@@ -143,6 +143,15 @@ export async function send(
 		const value = args[field];
 		if (value === undefined) continue;
 		const name = route.rename?.[field] ?? field;
+		if (field === route.spread) {
+			for (const [key, item] of Object.entries(value as object))
+				url.searchParams.append(key, String(item));
+			continue;
+		}
+		if (route.quoted?.includes(field)) {
+			url.searchParams.set(name, '"' + String(value) + '"');
+			continue;
+		}
 		if (route.json?.includes(field))
 			url.searchParams.set(name, JSON.stringify(value));
 		else if (!Array.isArray(value)) url.searchParams.set(name, String(value));
@@ -246,7 +255,15 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) return null;
+	if (route.empty) {
+		// Blank, {}, a record or true mean done. false, 0 or a sentence do not.
+		if (value !== null && value !== true && typeof value !== 'object')
+			throw new Error(
+				'Teable answered ' + id + ' in a way it does not document.' + warning,
+			);
+		return null;
+	}
+
 	if (route.hide && value && typeof value === 'object')
 		for (const path of route.hide) drop(value, path.split('.'));
 	return value;

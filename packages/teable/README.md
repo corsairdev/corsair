@@ -44,7 +44,7 @@ pnpm add @corsair-dev/teable
 | `dashboards.get` | `teable.api.dashboards.get` | `read` | Read one dashboard with its layout and the charts on it. |
 | `dashboards.list` | `teable.api.dashboards.list` | `read` | List the dashboards of a project. |
 | `dashboards.rename` | `teable.api.dashboards.rename` | `write` | Rename a dashboard. |
-| `fields.convert` | `teable.api.fields.convert` | `destructive` | Change the type or settings of a field. Values that do not fit the new type are lost. Send the whole field: settings you leave out go back to their defaults, and a select option that is missing from choices disappears from every record. |
+| `fields.convert` | `teable.api.fields.convert` | `destructive` | Change the type or settings of a field. Values that do not fit the new type are lost. Send the whole field: settings you leave out go back to their defaults, and a select option that is missing from choices disappears from every record. It takes no aiConfig, so an AI field can lose its AI setup. |
 | `fields.create` | `teable.api.fields.create` | `write` | Add a field to a table. An aiConfig is not accepted here, because it fills cells with paid AI. |
 | `fields.delete` | `teable.api.fields.delete` | `destructive` | Remove a field and its values from every record. |
 | `fields.duplicate` | `teable.api.fields.duplicate` | `write` | Copy a field with its values. |

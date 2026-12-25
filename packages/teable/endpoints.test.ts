@@ -303,6 +303,12 @@ it('takes any readable answer where the reply says nothing', async () => {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
 	}
+	for (const body of ['false', '0', '"Failed"']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'in a way it does not document. Check the outcome before retrying',
+		);
+	}
 	for (const body of ['<html>', '{"id":']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect((await refusal(change)).message).toContain(
