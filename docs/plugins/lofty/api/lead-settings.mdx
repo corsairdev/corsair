@@ -1,0 +1,181 @@
+---
+title: "Lofty API: Lead Settings"
+sidebarTitle: "Lead Settings"
+description: "Lofty API reference for Lead Settings: 4 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustomField
+
+`leadSettings.createCustomField`
+
+Creates a new lead-level custom field on your team.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.leadSettings.createCustomField({
+	body: { attributeName: 'Move-in month', attributeType: 'text', value: 'June' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attributeName: string,
+  attributeType: string,
+  value: string,
+  params?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## listCustomFields
+
+`leadSettings.listCustomFields`
+
+Returns the lead-level custom field definitions configured on your team. Use the returned IDs when populating custom field values on leads.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.leadSettings.listCustomFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attributeName?: string | null,
+  attributeType?: string | null,
+  value?: string | null,
+  params?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPipelines
+
+`leadSettings.listPipelines`
+
+Returns a page of lead pipeline entries defined on your team. Use the returned lead pipeline IDs when assigning or filtering leads.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.leadSettings.listPipelines({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Optional lead pipeline name filter (substring match). |
+| `currPage` | `number` | No | Zero-based page index. |
+| `pageSize` | `number` | No | Number of entries to return per page. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `get_metadata` | `object \| null` | No | — |
+| `pipelines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="get_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null,
+  scrollId?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pipelines full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`leadSettings.listTags`
+
+Returns the lead tags available to you within the team. Includes both team-wide tags and tags scoped to you.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.leadSettings.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  leadId?: number | string | null,
+  tagId?: number | string | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  tagName?: string | null,
+  creatorUserId?: number | string | null,
+  visibleType?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

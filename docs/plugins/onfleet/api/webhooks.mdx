@@ -1,0 +1,156 @@
+---
+title: "Onfleet API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Onfleet API reference for Webhooks: 4 `onfleet.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onfleet API reference](/plugins/onfleet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send one kind of event to an address. The address must answer the check request of Onfleet right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.webhooks.create({ url: 'https://11ec4a02.ngrok.com/onfleet/taskStart', name: 'Started tasks', trigger: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | https address that answers the check request of Onfleet |
+| `name` | `string` | Yes | — |
+| `trigger` | `number` | Yes | The event: 0 taskStarted, 1 taskEta, 2 taskArrival, 3 taskCompleted, 4 taskFailed, 5 workerDuty, 6 taskCreated, 7 taskUpdated, 8 taskDeleted, 9 taskAssigned, 10 taskUnassigned, 12 taskDelayed, 13 taskCloned, 14 smsRecipientResponseMissed, 15 workerCreated, 16 workerDeleted, 17 SMSRecipientOptOut, 18 autoDispatchJobCompleted, 19 taskBatchCreateJobCompleted, 20 routeOptimizationJobCompleted, 22 routePlanCreated, 23 routePlanStarted, 24 routePlanCompleted, 25 workerUpdated, 26… |
+| `threshold` | `number` | No | Seconds for triggers 1, 12, 30 and 31, metres for trigger 2 |
+| `canReceiveConnectionEvents` | `boolean` | No | Also for tasks of connected organizations |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `trigger` | `number \| string \| null` | No | — |
+| `isEnabled` | `boolean \| number \| string \| null` | No | — |
+| `scopeId` | `JsonValue \| null` | No | — |
+| `canReceiveConnectionEvents` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.onfleet.api.webhooks.delete({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks with their address, trigger and whether they are on.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  count?: number | string | null,
+  url?: string | number | null,
+  trigger?: number | string | null,
+  isEnabled?: boolean | number | string | null,
+  scopeId?: JsonValue | null,
+  canReceiveConnectionEvents?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change the address, name or trigger of a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.webhooks.update({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `url` | `string` | No | https address that answers the check request of Onfleet |
+| `name` | `string` | No | — |
+| `trigger` | `number` | No | The event: 0 taskStarted, 1 taskEta, 2 taskArrival, 3 taskCompleted, 4 taskFailed, 5 workerDuty, 6 taskCreated, 7 taskUpdated, 8 taskDeleted, 9 taskAssigned, 10 taskUnassigned, 12 taskDelayed, 13 taskCloned, 14 smsRecipientResponseMissed, 15 workerCreated, 16 workerDeleted, 17 SMSRecipientOptOut, 18 autoDispatchJobCompleted, 19 taskBatchCreateJobCompleted, 20 routeOptimizationJobCompleted, 22 routePlanCreated, 23 routePlanStarted, 24 routePlanCompleted, 25 workerUpdated, 26… |
+| `canReceiveConnectionEvents` | `boolean` | No | Also for tasks of connected organizations |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `trigger` | `number \| string \| null` | No | — |
+| `isEnabled` | `boolean \| number \| string \| null` | No | — |
+| `scopeId` | `JsonValue \| null` | No | — |
+| `canReceiveConnectionEvents` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

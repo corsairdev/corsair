@@ -1,0 +1,1065 @@
+---
+title: "Metricool API: Flows"
+sidebarTitle: "Flows"
+description: "Metricool API reference for Flows: 15 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkInstagramAccess
+
+`flows.checkInstagramAccess`
+
+See whether the Instagram connection may run flows.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.flows.checkInstagramAccess({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  missingScopes?: (string | number)[] | null,
+  allowAccessToMessages?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`flows.create`
+
+Create a flow. With status ACTIVE it starts to message people by itself; use DRAFT or INACTIVE to only save it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.flows.create({
+	blogId: 123456,
+	name: 'Welcome DM on comment',
+	flowType: 'COMMENT_WITH_KEYWORD',
+	socialNetwork: 'INSTAGRAM',
+	status: 'INACTIVE',
+	triggerConfig: {},
+	actionsConfig: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `name` | `string` | Yes | Flow name |
+| `flowType` | `string` | Yes | Type of flow |
+| `socialNetwork` | `string` | Yes | Social network for the flow |
+| `status` | `DRAFT \| ACTIVE \| INACTIVE` | Yes | Initial flow status |
+| `triggerConfig` | `Record<string, JsonValue>` | Yes | Trigger configuration defining when the flow is activated |
+| `actionsConfig` | `Record<string, JsonValue>` | Yes | Actions configuration defining what the flow does when triggered |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  flowType?: string | number | null,
+  socialNetwork?: string | number | null,
+  status?: string | number | null,
+  triggerConfig?: Record<string, JsonValue> | null,
+  actionsConfig?: Record<string, JsonValue> | null,
+  creatorUserId?: string | number | null,
+  creatorAgencyId?: string | number | null,
+  creatorAgencyUserId?: string | number | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  lastExecutionAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  profileConnected?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`flows.delete`
+
+Delete a flow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.flows.delete({ id: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Flow identifier |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`flows.get`
+
+Get one flow with its trigger and actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.flows.get({ id: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Flow identifier |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  flowType?: string | number | null,
+  socialNetwork?: string | number | null,
+  status?: string | number | null,
+  triggerConfig?: Record<string, JsonValue> | null,
+  actionsConfig?: Record<string, JsonValue> | null,
+  creatorUserId?: string | number | null,
+  creatorAgencyId?: string | number | null,
+  creatorAgencyUserId?: string | number | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  lastExecutionAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  profileConnected?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimeline
+
+`flows.getTimeline`
+
+Get how often a flow ran day by day.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.flows.getTimeline({ id: 25, blogId: 123456, metric: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Flow identifier |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `metric` | `string` | Yes | Metric name (sendings, interactions, ctr) |
+| `scope` | `string` | No | Timeline scope: total (cumulative, default) or delta (daily count) |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  metric?: string | number | null,
+  values?: {
+    dateTime?: string | number | null,
+    value?: number | string | null
+  }[] | null,
+  aggregate?: {
+    aggregation?: string | number | null,
+    value?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`flows.getUsage`
+
+See how much of the flow quota is used in this period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.flows.getUsage({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  packs?: number | string | null,
+  quota?: number | string | null,
+  used?: number | string | null,
+  usedPercentage?: number | string | null,
+  extraExecutions?: number | string | null,
+  extraEstimatedAmount?: number | string | null,
+  currency?: string | number | null,
+  resetsAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  isPendingDeletion?: boolean | number | string | null,
+  endsAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  overageBehavior?: string | number | null,
+  hardCap?: number | string | null,
+  state?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsageByNetwork
+
+`flows.getUsageByNetwork`
+
+See how much of the flow quota each network has used.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.flows.getUsageByNetwork({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  used?: number | string | null,
+  profiles?: {
+    network?: string | number | null,
+    accountId?: string | number | null,
+    executions?: number | string | null,
+    name?: string | number | null
+  }[] | null,
+  otherBrands?: number | string | null,
+  carriedOver?: number | string | null,
+  unattributed?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`flows.list`
+
+List the flows of a brand: automatic private messages and replies.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.flows.list({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  flowType?: string | number | null,
+  socialNetwork?: string | number | null,
+  status?: string | number | null,
+  lastExecutionAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  metrics?: {
+    sendings?: number | string | null,
+    interactions?: number | string | null,
+    ctr?: number | string | null
+  } | null,
+  profileConnected?: boolean | number | string | null,
+  postScope?: string | number | null,
+  posts?: {
+    id?: string | number | null,
+    thumbnail?: string | number | null,
+    description?: string | number | null,
+    publicationDate?: string | number | null,
+    postType?: string | number | null,
+    scheduled?: boolean | number | string | null,
+    url?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExecutions
+
+`flows.listExecutions`
+
+List the times a flow ran and what came of it.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.flows.listExecutions({ id: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Flow identifier |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `status` | `completed \| running \| failed` | No | Filter by execution status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  triggerId?: string | number | null,
+  triggeredAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  triggerUserId?: string | number | null,
+  network?: string | number | null,
+  status?: string | number | null,
+  reason?: string | number | null,
+  errorDetail?: string | number | null,
+  visibilityReason?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLatestPosts
+
+`flows.listLatestPosts`
+
+List the newest published posts, read from the network now, that can start a flow.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.flows.listLatestPosts({
+	blogId: 123456,
+	flowType: 'example',
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `flowType` | `string` | Yes | Flow type (COMMENT_WITH_KEYWORD, STORY_WITH_KEYWORD, TK_COMMENT_WITH_KEYWORD, TK_HIDE_WITH_KEYWORD, X_REPOST_UNPOST, X_COMMENT_TO_DM) |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  postId?: string | number | null,
+  thumbnail?: string | number | null,
+  description?: string | number | null,
+  publicationDate?: string | number | null,
+  postType?: string | number | null,
+  contentSource?: string | number | null,
+  isAssignedToActiveFlow?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublishedPosts
+
+`flows.listPublishedPosts`
+
+List published posts that can start a flow.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.flows.listPublishedPosts({
+	blogId: 123456,
+	flowType: 'example',
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `flowType` | `string` | Yes | Flow type (COMMENT_WITH_KEYWORD, STORY_WITH_KEYWORD, TK_COMMENT_WITH_KEYWORD, TK_HIDE_WITH_KEYWORD, X_REPOST_UNPOST, X_COMMENT_TO_DM) |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  postId?: string | number | null,
+  thumbnail?: string | number | null,
+  description?: string | number | null,
+  publicationDate?: string | number | null,
+  postType?: string | number | null,
+  contentSource?: string | number | null,
+  isAssignedToActiveFlow?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScheduledPosts
+
+`flows.listScheduledPosts`
+
+List planned posts that can start a flow.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.flows.listScheduledPosts({ blogId: 123456, flowType: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `flowType` | `string` | Yes | Flow type (COMMENT_WITH_KEYWORD, STORY_WITH_KEYWORD, TK_COMMENT_WITH_KEYWORD, TK_HIDE_WITH_KEYWORD, X_REPOST_UNPOST, X_COMMENT_TO_DM) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  postId?: string | number | null,
+  thumbnail?: string | number | null,
+  description?: string | number | null,
+  scheduledDate?: string | number | null,
+  postType?: string | number | null,
+  isAssignedToActiveFlow?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`flows.listTemplates`
+
+List the flow templates of a brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.flows.listTemplates({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `(string \| number)[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`flows.setStatus`
+
+Turn a flow on or off. While it is active it messages people by itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.flows.setStatus({ id: 25, blogId: 123456, status: 'ACTIVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Flow identifier |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `status` | `DRAFT \| ACTIVE \| INACTIVE` | Yes | New flow status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  flowType?: string | number | null,
+  socialNetwork?: string | number | null,
+  status?: string | number | null,
+  triggerConfig?: Record<string, JsonValue> | null,
+  actionsConfig?: Record<string, JsonValue> | null,
+  creatorUserId?: string | number | null,
+  creatorAgencyId?: string | number | null,
+  creatorAgencyUserId?: string | number | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  lastExecutionAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  profileConnected?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`flows.update`
+
+Replace a flow. When it is active, the change applies at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.flows.update({
+	id: 25,
+	blogId: 123456,
+	name: 'Updated flow name',
+	status: 'ACTIVE',
+	triggerConfig: {},
+	actionsConfig: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Flow identifier |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `name` | `string` | Yes | Flow name |
+| `status` | `DRAFT \| ACTIVE \| INACTIVE \| PAUSED_NO_QUOTA \| PAUSED_NO_ADDON \| PAUSED_DISCONNECTION` | Yes | Flow status. PAUSED_NO_QUOTA, PAUSED_NO_ADDON and PAUSED_DISCONNECTION leave the stored status as it is: send them back to save the changes of a paused flow without changing its status (the stored one wins) |
+| `triggerConfig` | `Record<string, JsonValue>` | Yes | Trigger configuration defining when the flow is activated |
+| `actionsConfig` | `Record<string, JsonValue>` | Yes | Actions configuration defining what the flow does when triggered |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  flowType?: string | number | null,
+  socialNetwork?: string | number | null,
+  status?: string | number | null,
+  triggerConfig?: Record<string, JsonValue> | null,
+  actionsConfig?: Record<string, JsonValue> | null,
+  creatorUserId?: string | number | null,
+  creatorAgencyId?: string | number | null,
+  creatorAgencyUserId?: string | number | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  lastExecutionAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  profileConnected?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

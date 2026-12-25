@@ -1,0 +1,499 @@
+---
+title: "Pipefy API: Emails"
+sidebarTitle: "Emails"
+description: "Pipefy API reference for Emails: 9 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDraft
+
+`emails.createDraft`
+
+Prepare an email on a card without sending it. emails.sendDraft sends it.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.emails.createDraft({
+	card_id: 'abc123',
+	from: 'example',
+	repo_id: 'abc123',
+	subject: 'example',
+	to: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bcc` | `string[]` | No | The BCC (Blind Carbon Copy) email addresses |
+| `card_id` | `string \| number` | Yes | The id of the card. |
+| `cc` | `string[]` | No | The CC (Carbon Copy) email addresses |
+| `emailAttachments` | `object[]` | No | The email attachments |
+| `from` | `string` | Yes | The sender email address |
+| `fromName` | `string` | No | The sender name |
+| `html` | `string` | No | The email HTML |
+| `repo_id` | `string \| number` | Yes | The id of the pipe the card is in. |
+| `subject` | `string` | Yes | The email subject |
+| `text` | `string` | No | The email text |
+| `to` | `string[]` | Yes | The email destination addresses |
+
+<AccordionGroup>
+<Accordion title="emailAttachments full type">
+
+```text
+{
+  fileName?: string,
+  fileUrl?: string,
+  originalFilename?: string,
+  publicUrl?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_email` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inbox_email full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | number | null,
+  subject?: string | number | null,
+  from?: string | number | null,
+  to?: (string | number)[] | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`emails.delete`
+
+Delete an email from a card.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.emails.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`emails.get`
+
+Get one email of a card.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.emails.get({ inboxEmailId: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxEmailId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `from` | `string \| number \| null` | No | — |
+| `fromName` | `string \| number \| null` | No | — |
+| `to` | `(string \| number)[] \| null` | No | — |
+| `main_to` | `string \| number \| null` | No | — |
+| `cc` | `(string \| number)[] \| null` | No | — |
+| `bcc` | `(string \| number)[] \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `origin` | `string \| number \| null` | No | — |
+| `sent_via_automation` | `boolean \| number \| string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+| `clean_text` | `string \| number \| null` | No | — |
+| `clean_html` | `string \| number \| null` | No | — |
+| `card` | `object \| null` | No | — |
+| `pipe` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pipe full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string | number | null,
+  public_url?: string | number | null,
+  originalFilename?: string | number | null,
+  downloadUrl?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemplate
+
+`emails.getTemplate`
+
+Get one email template with its placeholders.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.emails.getTemplate({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `fromEmail` | `string \| number \| null` | No | — |
+| `fromName` | `string \| number \| null` | No | — |
+| `toEmail` | `string \| number \| null` | No | — |
+| `ccEmail` | `string \| number \| null` | No | — |
+| `bccEmail` | `string \| number \| null` | No | — |
+| `repoId` | `string \| number \| null` | No | — |
+| `defaultTemplate` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`emails.list`
+
+List the emails sent and received on a card.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.emails.list({ cardId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string \| number` | Yes | The id of the card. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `inbox_emails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inbox_emails full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  state?: string | number | null,
+  subject?: string | number | null,
+  from?: string | number | null,
+  fromName?: string | number | null,
+  to?: (string | number)[] | null,
+  cc?: (string | number)[] | null,
+  bcc?: (string | number)[] | null,
+  body?: string | number | null,
+  clean_text?: string | number | null,
+  sent_via_automation?: boolean | number | string | null,
+  message_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  attachments?: {
+    id?: string | number | null,
+    filename?: string | number | null,
+    originalFilename?: string | number | null,
+    public_url?: string | number | null,
+    fileUrl?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`emails.listTemplates`
+
+List the email templates of a pipe or database.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.emails.listTemplates({ repoId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoId` | `string \| number` | Yes | The id of the pipe or database. |
+| `filterByName` | `string` | No | — |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  fromEmail?: string | number | null,
+  fromName?: string | number | null,
+  toEmail?: string | number | null,
+  ccEmail?: string | number | null,
+  bccEmail?: string | number | null,
+  repoId?: string | number | null,
+  defaultTemplate?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## renderTemplate
+
+`emails.renderTemplate`
+
+Get an email template with its placeholders filled in from a card.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.emails.renderTemplate({ emailTemplateId: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailTemplateId` | `string \| number` | Yes | — |
+| `cardUuid` | `string` | No | The uuid of the card, from cards.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `fromEmail` | `string \| number \| null` | No | — |
+| `fromName` | `string \| number \| null` | No | — |
+| `toEmail` | `string \| number \| null` | No | — |
+| `ccEmail` | `string \| number \| null` | No | — |
+| `bccEmail` | `string \| number \| null` | No | — |
+| `repoId` | `string \| number \| null` | No | — |
+| `defaultTemplate` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## send
+
+`emails.send`
+
+Send an email from a card. It goes out right away and stays on the card.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pipefy.api.emails.send({
+	cardId: '123456789',
+	from: 'john.doe@example.com',
+	to: ['jane.smith@example.com'],
+	subject: 'Project update',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string \| number` | Yes | The id of the card. |
+| `from` | `string` | Yes | — |
+| `to` | `string[]` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `text` | `string` | No | — |
+| `html` | `string` | No | — |
+| `cc` | `string[]` | No | — |
+| `bcc` | `string[]` | No | — |
+| `fromName` | `string` | No | — |
+| `repoId` | `string \| number` | No | The id of the pipe or database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailSent` | `boolean \| number \| string` | Yes | — |
+| `errors` | `(string \| number)[] \| null` | No | — |
+| `inboxEmail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inboxEmail full type">
+
+```text
+{
+  id?: string | number | null,
+  from?: string | number | null,
+  subject?: string | number | null,
+  state?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendDraft
+
+`emails.sendDraft`
+
+Send an email made with emails.createDraft.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pipefy.api.emails.sendDraft({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,1367 @@
+---
+title: "Rocket.Chat API: Messages"
+sidebarTitle: "Messages"
+description: "Rocket.Chat API reference for Messages: 23 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## follow
+
+`messages.follow`
+
+Get notified about new replies in the thread of a message.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.messages.follow({ mid: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mid` | `string` | Yes | The id of the message to follow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`messages.get`
+
+Read one message.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.messages.get({ msgId: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msgId` | `string` | Yes | The message ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  alias?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  reactions?: JsonValue | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  starred?: Record<string, JsonValue>[] | {
+    _id?: string | null
+  } | null,
+  t?: string | null,
+  groupable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`messages.getMany`
+
+Read several messages, also from different rooms.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.messages.getMany({
+	messageIds: ['Xq8sLpW3nZr2TmKeA', 'Bv5nTq7RkWz3YpLcD'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageIds` | `string[]` | Yes | The IDs of the messages to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUrlPreview
+
+`messages.getUrlPreview`
+
+Read the preview of a link in a room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.messages.getUrlPreview({ roomId: 'ByehQjC44FwMeiLbX', url: 'https://example.com/page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `url` | `string` | Yes | The URL that you want to preview. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urlPreview` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="urlPreview full type">
+
+```text
+{
+  url?: string | null,
+  meta?: Record<string, JsonValue> | null,
+  headers?: {
+    contentLength?: string | null,
+    contentType?: string | null
+  } | null,
+  ignoreParse?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ignoreUser
+
+`messages.ignoreUser`
+
+Hide someone's messages in a room from yourself, or show them again.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.messages.ignoreUser({ rid: 'ByehQjC44FwMeiLbX', userId: 'BsNr28znDkG8aeo7W', ignore: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `userId` | `string` | Yes | The user ID. |
+| `ignore` | `boolean` | Yes | If the user is to be ignored or not, default is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## listDeleted
+
+`messages.listDeleted`
+
+List the IDs of messages deleted from a room since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.messages.listDeleted({ since: '2026-12-01T00:00:00.000Z', roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `since` | `string \| string` | Yes | A valid ISO date format from which you want to search the deleted messages. |
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMentions
+
+`messages.listMentions`
+
+List the messages of a room that mention you.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.messages.listMentions({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  md?: JsonValue | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  urls?: JsonValue | null,
+  _updatedAt?: string | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPinned
+
+`messages.listPinned`
+
+List the pinned messages of a room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.messages.listPinned({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  urls?: JsonValue | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  md?: JsonValue | null,
+  pinned?: boolean | null,
+  pinnedAt?: string | null,
+  pinnedBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  reactions?: JsonValue | null,
+  starred?: Record<string, JsonValue>[] | null,
+  replies?: string[] | null,
+  tcount?: number | null,
+  tlm?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReadReceipts
+
+`messages.listReadReceipts`
+
+List who read a message. It needs a paid plan and read receipts turned on.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.messages.listReadReceipts({ messageId: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receipts` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="receipts full type">
+
+```text
+{
+  _id?: string | null,
+  roomId?: string | null,
+  userId?: string | null,
+  messageId?: string | null,
+  ts?: string | null,
+  user?: {
+    username?: string | null,
+    name?: string | null,
+    _id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStarred
+
+`messages.listStarred`
+
+List the messages you starred in a room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.messages.listStarred({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  t?: string | null,
+  rid?: string | null,
+  ts?: string | null,
+  msg?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  groupable?: boolean | null,
+  drid?: string | null,
+  _updatedAt?: string | null,
+  dcount?: number | null,
+  dlm?: string | null,
+  starred?: Record<string, JsonValue>[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pin
+
+`messages.pin`
+
+Pin a message. A notice with a copy of the message shows in the room. Pinning a pinned message does nothing.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.messages.pin({ messageId: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message ID that you want to pin. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  _id?: string | null,
+  t?: string | null,
+  rid?: string | null,
+  ts?: string | null,
+  msg?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  groupable?: boolean | null,
+  attachments?: JsonValue | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## post
+
+`messages.post`
+
+Post a message to a channel, a room or a person. Use #name, @username or a room ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.messages.post({
+	roomId: '#general',
+	text: 'The new version is out.',
+	attachments: [{ title: 'Release notes', title_link: 'https://example.com/notes', color: '#00aa55' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | No | The name to display on the message instead of your name. Your username is still displayed. |
+| `avatar` | `string` | No | The URL of an image to display as the message avatar. |
+| `emoji` | `string` | No | An emoji to display as the message avatar. |
+| `roomId` | `string \| string[]` | Yes | #channel, @username, room name or room ID. A list posts the message to each. |
+| `text` | `string` | No | The message text to send. |
+| `parseUrls` | `boolean` | No | Set to false to stop the server from extracting URLs from text. The message is saved with no urls and no link preview. When the message has attachments, the default is false, and no link preview is generated even with true. |
+| `attachments` | `object[]` | No | Attachments, such as pictures and links with a title |
+| `tmid` | `string` | No | The message ID of the original message to reply to or to create a thread on. Only available with roomId. |
+| `customFields` | `Record<string, JsonValue>` | No | Custom fields by name, as defined in the workspace settings |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  audio_url?: string,
+  author_icon?: string,
+  author_link?: string,
+  author_name?: string,
+  collapsed?: boolean,
+  color?: string,
+  fields?: {
+    short?: boolean,
+    title: string,
+    value: string
+  }[],
+  image_url?: string,
+  message_link?: string,
+  text?: string,
+  thumb_url?: string,
+  title?: string,
+  title_link?: string,
+  title_link_download?: boolean,
+  ts?: string,
+  video_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ts` | `number \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `message` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  alias?: string | null,
+  msg?: string | null,
+  attachments?: JsonValue | null,
+  parseUrls?: boolean | null,
+  groupable?: boolean | null,
+  emoji?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  rid?: string | null,
+  _id?: string | null,
+  _updatedAt?: string | null,
+  md?: JsonValue | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  urls?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## react
+
+`messages.react`
+
+Add an emoji reaction to a message, or take it back with shouldReact false.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.messages.react({ messageId: '7aDSXtjMA3KPLxLjt', emoji: 'smile', shouldReact: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message ID to react to. |
+| `emoji` | `string` | No | The emoji to react with. Give this or reaction. |
+| `reaction` | `string` | No | The reaction to use. Give this or emoji. |
+| `shouldReact` | `boolean` | No | Whether the reaction should be added or removed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## remove
+
+`messages.remove`
+
+Delete a message or a shared file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.messages.remove({ roomId: 'ByehQjC44FwMeiLbX', msgId: '7aDSXtjMA3KPLxLjt', asUser: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID |
+| `msgId` | `string` | No | The ID of the message to delete. |
+| `fileId` | `string` | No | File ID |
+| `asUser` | `boolean` | No | Should the message be deleted as the user who sent it? It is false by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `ts` | `string \| null` | No | — |
+| `message` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## report
+
+`messages.report`
+
+Report a message to the moderators of the workspace. It can't be taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.messages.report({ messageId: '7aDSXtjMA3KPLxLjt', description: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message ID to report. |
+| `description` | `string` | Yes | The description of report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## search
+
+`messages.search`
+
+Search the messages of one room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.messages.search({ roomId: 'ByehQjC44FwMeiLbX', searchText: 'refund' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `roomId` | `string` | Yes | Room ID |
+| `searchText` | `string` | Yes | Text to search for. /text/i is a regular expression. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  _updatedAt?: string | null,
+  score?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a message to a room by its ID, also as a reply in a thread. It reaches website visitors in livechat rooms too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.messages.send({
+	message: {
+		rid: 'Xnb2kLD2Pnhdwe3RH',
+		msg: 'Sample message',
+		emoji: ':smirk:',
+		attachments: [{
+			color: '#ff0000',
+			text: 'Yay for gruggy!',
+			ts: '2016-12-09T16:53:06.761Z',
+			thumb_url: 'http://res.guggy.com/logo_128.png',
+			message_link: 'https://google.com',
+			collapsed: false,
+			author_name: 'Bradley Hilton',
+			author_link: 'https://rocket.chat/',
+			author_icon: 'https://avatars.githubusercontent.com/u/850391?v=3',
+			title: 'Attachment Example',
+			title_link: 'https://youtube.com',
+			title_link_download: true,
+			image_url: 'http://res.guggy.com/logo_128.png',
+			audio_url: 'http://www.w3schools.com/tags/horse.mp3',
+			video_url: 'http://www.w3schools.com/tags/movie.mp4',
+			fields: [{ short: true, title: 'Test', value: 'Testing out something or other' }, { short: true, title: 'Another Test', value: '[Link](https://google.com/) something and this and that.' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | The message |
+| `previewUrls` | `string[]` | No | Links in the text to show a preview for. An empty list shows none. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  rid: string,
+  msg?: string,
+  alias?: string,
+  emoji?: string,
+  avatar?: string,
+  attachments?: {
+    audio_url?: string,
+    author_icon?: string,
+    author_link?: string,
+    author_name?: string,
+    collapsed?: boolean,
+    color?: string,
+    fields?: {
+      short?: boolean,
+      title: string,
+      value: string
+    }[],
+    image_url?: string,
+    message_link?: string,
+    text?: string,
+    thumb_url?: string,
+    title?: string,
+    title_link?: string,
+    title_link_download?: boolean,
+    ts?: string,
+    video_url?: string
+  }[],
+  tmid?: string,
+  tshow?: boolean,
+  blocks?: {
+    type: section | divider | image | actions | context | input | preview,
+    blockId?: string,
+    appId?: string,
+    text?: {
+      type: plain_text | mrkdwn,
+      text: string,
+      emoji?: boolean
+    },
+    fields?: {
+      type: plain_text | mrkdwn,
+      text: string,
+      emoji?: boolean
+    }[],
+    accessory?: {
+      type: string,
+      actionId?: string,
+      blockId?: string,
+      appId?: string,
+      text?: string | {
+        type: plain_text | mrkdwn,
+        text: string,
+        emoji?: boolean
+      },
+      value?: string,
+      url?: string,
+      style?: primary | secondary | danger | success | warning,
+      placeholder?: {
+        type: plain_text | mrkdwn,
+        text: string,
+        emoji?: boolean
+      },
+      options?: {
+        text: {
+          type: plain_text | mrkdwn,
+          text: string,
+          emoji?: boolean
+        },
+        value: string
+      }[],
+      imageUrl?: string,
+      altText?: string
+    },
+    elements?: {
+      type: string,
+      actionId?: string,
+      blockId?: string,
+      appId?: string,
+      text?: string | {
+        type: plain_text | mrkdwn,
+        text: string,
+        emoji?: boolean
+      },
+      value?: string,
+      url?: string,
+      style?: primary | secondary | danger | success | warning,
+      placeholder?: {
+        type: plain_text | mrkdwn,
+        text: string,
+        emoji?: boolean
+      },
+      options?: {
+        text: {
+          type: plain_text | mrkdwn,
+          text: string,
+          emoji?: boolean
+        },
+        value: string
+      }[],
+      imageUrl?: string,
+      altText?: string
+    }[],
+    label?: {
+      type: plain_text | mrkdwn,
+      text: string,
+      emoji?: boolean
+    },
+    element?: {
+      type: string,
+      actionId?: string,
+      blockId?: string,
+      appId?: string,
+      text?: string | {
+        type: plain_text | mrkdwn,
+        text: string,
+        emoji?: boolean
+      },
+      value?: string,
+      url?: string,
+      style?: primary | secondary | danger | success | warning,
+      placeholder?: {
+        type: plain_text | mrkdwn,
+        text: string,
+        emoji?: boolean
+      },
+      options?: {
+        text: {
+          type: plain_text | mrkdwn,
+          text: string,
+          emoji?: boolean
+        },
+        value: string
+      }[],
+      imageUrl?: string,
+      altText?: string
+    },
+    title?: {
+      type: plain_text | mrkdwn,
+      text: string,
+      emoji?: boolean
+    },
+    imageUrl?: string,
+    altText?: string
+  }[],
+  customFields?: Record<string, JsonValue>,
+  _id?: string,
+  location?: Record<string, JsonValue>,
+  groupable?: boolean,
+  parseUrls?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  md?: JsonValue | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  urls?: JsonValue | null,
+  _updatedAt?: string | null,
+  _id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## star
+
+`messages.star`
+
+Star a message for yourself. In a room you are not in, nothing changes and there is no error.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.messages.star({ messageId: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message ID to star. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## sync
+
+`messages.sync`
+
+Read which messages of a room changed or were deleted since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.messages.sync({ roomId: 'ByehQjC44FwMeiLbX', lastUpdate: '2026-12-01T18:30:46.669Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `lastUpdate` | `string` | No | The date and time after which message updates and deletions should be returned. |
+| `fromTs` | `string` | No | The inclusive date and time boundary for the original message timestamp. Only messages originally sent at or after this date are considered. You must use this field together with lastUpdate. |
+| `next` | `string` | No | The cursor returned in result.cursor.next to retrieve the next page. Use either next or previous. |
+| `previous` | `string` | No | The cursor returned in result.cursor.previous to retrieve the previous page. Use either next or previous. |
+| `type` | `UPDATED \| DELETED` | No | The message change type to retrieve when using cursor pagination. This field is required with next or previous. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  updated?: {
+    _id?: string | null,
+    rid?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    msg?: string | null,
+    ts?: string | null,
+    _updatedAt?: string | null,
+    alias?: string | null,
+    unread?: boolean | null,
+    urls?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    md?: JsonValue | null,
+    t?: string | null,
+    groupable?: boolean | null
+  }[] | null,
+  deleted?: {
+    _id?: string | null,
+    _deletedAt?: string | null
+  }[] | null,
+  cursor?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unfollow
+
+`messages.unfollow`
+
+Stop notifications about replies in the thread of a message.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.messages.unfollow({ mid: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mid` | `string` | Yes | The message ID to unfollow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## unpin
+
+`messages.unpin`
+
+Unpin a message.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.messages.unpin({ messageId: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message ID you want to to unpin. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## unstar
+
+`messages.unstar`
+
+Take your star off a message. In a room you are not in, nothing changes and there is no error.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.messages.unstar({ messageId: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message ID to unstar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`messages.update`
+
+Change the text of a message people can already see.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.messages.update({
+	roomId: '64f0f82c2c26843a68c1f7ba',
+	msgId: 'vzGBzSwy6jJQDwtZe',
+	text: 'Updated list of links! https://google.com https://hola.org/ https://www.usepayday.com/ https://www.getbumpa.com/ https://www.atlassian.com/software/jira http://localhost:3000/',
+	previewUrls: ['https://google.com', 'http://localhost:3000/'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `msgId` | `string` | Yes | The message ID to update. |
+| `text` | `string` | Yes | Updated text for the message. |
+| `previewUrls` | `string[]` | No | Links in the text to show a preview for. An empty list shows none. |
+| `customFields` | `Record<string, JsonValue>` | No | Custom fields by name, as defined in the workspace settings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  urls?: JsonValue | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  md?: JsonValue | null,
+  editedAt?: string | null,
+  editedBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
