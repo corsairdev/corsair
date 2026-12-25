@@ -1,0 +1,1455 @@
+---
+title: "Instapaper API reference"
+sidebarTitle: "API"
+description: "API reference for the Instapaper plugin in Corsair: every `instapaper.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read the signed-in account and whether it has Premium.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapaper.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `username` | `string \| null` | No | — |
+| `premium` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Bookmarks
+
+### delete
+
+`bookmarks.delete`
+
+Delete a saved article for good. To only put it away, move it to the archive with bookmarks.move.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instapaper.api.bookmarks.delete({ bookmark_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number \| string` | Yes | The id from bookmarks.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### getContent
+
+`bookmarks.getContent`
+
+Read the text of a saved article as HTML, with its author and word count. For a sign-in to an app that someone else registered, it needs an Instaparser key on the connection and uses its credits. Instapaper licenses this text for the person who saved it, not for republishing.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapaper.api.bookmarks.getContent({ bookmark_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number \| string` | Yes | The id from bookmarks.list. |
+| `use_cache` | `0 \| 1` | No | 0 skips the parser cache. |
+| `force` | `1` | No | 1 reads the page again. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  title?: string | null,
+  author?: {
+    name?: string | null,
+    url?: string | null
+  } | null,
+  pubtime?: number | string | null,
+  thumbnail?: string | null,
+  description?: string | null,
+  private_source?: string | null,
+  category?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  body?: string | null,
+  images?: string[] | null,
+  words?: number | string | null,
+  paywalled?: boolean | null,
+  direction?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### like
+
+`bookmarks.like`
+
+Like an article.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.bookmarks.like({ bookmark_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number \| string` | Yes | The id from bookmarks.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `liked` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `time` | `number \| string \| null` | No | When it was saved, in Unix seconds. |
+| `pubtime` | `number \| string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `folder_id` | `number \| string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `private_source` | `string \| null` | No | — |
+| `category` | `number \| string \| null` | No | 0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  percentage?: number | string | null,
+  timestamp?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  slug?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`bookmarks.list`
+
+List saved articles in the home list, the archive, the liked list, a folder or a tag. total counts the whole section: raise offset until you have them all.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapaper.api.bookmarks.list({ section: 'archive', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `home \| archive \| liked \| folder \| tag` | No | home by default. A folder_id or tag picks its own section. |
+| `folder_id` | `number \| string` | No | — |
+| `tag` | `string` | No | The name of the tag. |
+| `limit` | `number` | No | Up to 500 at a time. 25 by default. |
+| `offset` | `number` | No | How many to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarks` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bookmarks full type">
+
+```text
+{
+  id: number | string,
+  url?: string | null,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  progress?: {
+    percentage?: number | string | null,
+    timestamp?: number | string | null
+  } | null,
+  liked?: boolean | null,
+  archived?: boolean | null,
+  time?: number | string | null,
+  pubtime?: number | string | null,
+  author?: string | null,
+  folder_id?: number | string | null,
+  tags?: {
+    id: number | string,
+    name: string,
+    slug?: string | null,
+    count?: number | string | null
+  }[] | null,
+  private_source?: string | null,
+  category?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listChanges
+
+`bookmarks.listChanges`
+
+List what was saved, changed or deleted anywhere in the account since a time. Raise offset by the bookmarks plus deleted_ids you got, until a page holds fewer than limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapaper.api.bookmarks.listChanges({ since: 1755000000, limit: 500 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `number` | Yes | Unix seconds. |
+| `limit` | `number` | No | Up to 500 at a time. 25 by default. |
+| `offset` | `number` | No | How many to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmarks` | `object[]` | Yes | — |
+| `deleted_ids` | `(number \| string)[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bookmarks full type">
+
+```text
+{
+  id: number | string,
+  url?: string | null,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  progress?: {
+    percentage?: number | string | null,
+    timestamp?: number | string | null
+  } | null,
+  liked?: boolean | null,
+  archived?: boolean | null,
+  time?: number | string | null,
+  pubtime?: number | string | null,
+  author?: string | null,
+  folder_id?: number | string | null,
+  tags?: {
+    id: number | string,
+    name: string,
+    slug?: string | null,
+    count?: number | string | null
+  }[] | null,
+  private_source?: string | null,
+  category?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`bookmarks.move`
+
+Move an article to the archive, back to the home list, or into a folder. Articles in a public folder show on the profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.bookmarks.move({
+	bookmark_id: 12345,
+	body: { section: 'archive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number \| string` | Yes | The id from bookmarks.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  section: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `liked` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `time` | `number \| string \| null` | No | When it was saved, in Unix seconds. |
+| `pubtime` | `number \| string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `folder_id` | `number \| string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `private_source` | `string \| null` | No | — |
+| `category` | `number \| string \| null` | No | 0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  percentage?: number | string | null,
+  timestamp?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  slug?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### parseHtml
+
+`bookmarks.parseHtml`
+
+Turn HTML you have for a saved article into clean text. Instapaper does not say whether it keeps the result. For a sign-in to an app that someone else registered, it needs an Instaparser key on the connection and uses its credits.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.bookmarks.parseHtml({
+	bookmark_id: 12345,
+	body: { content: '<article><p>The article, as HTML.</p></article>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number \| string` | Yes | The id from bookmarks.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string,
+  use_cache?: boolean,
+  force?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  title?: string | null,
+  author?: {
+    name?: string | null,
+    url?: string | null
+  } | null,
+  pubtime?: number | string | null,
+  thumbnail?: string | null,
+  description?: string | null,
+  private_source?: string | null,
+  category?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  body?: string | null,
+  images?: string[] | null,
+  words?: number | string | null,
+  paywalled?: boolean | null,
+  direction?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### save
+
+`bookmarks.save`
+
+Save an article by its address. One that is already saved is updated with what you send and moves to the top of the list. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.bookmarks.save({
+	body: {
+		url: 'https://example.com/article',
+		title: 'An Article',
+		tags: [{ name: 'Recipes' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  title?: string,
+  description?: string,
+  folder_id?: number | string,
+  archived?: boolean,
+  tags?: {
+    name: string
+  }[],
+  canonicalize?: boolean,
+  content?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `liked` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `time` | `number \| string \| null` | No | When it was saved, in Unix seconds. |
+| `pubtime` | `number \| string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `folder_id` | `number \| string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `private_source` | `string \| null` | No | — |
+| `category` | `number \| string \| null` | No | 0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  percentage?: number | string | null,
+  timestamp?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  slug?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### savePrivate
+
+`bookmarks.savePrivate`
+
+Save a text that has no public address, such as an email or a report, as HTML. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.bookmarks.savePrivate({
+	body: { private_source: 'Acme Reader', content: '<p>The quarterly report.</p>', title: 'Quarterly report' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  private_source: string,
+  content: string,
+  title?: string,
+  description?: string,
+  folder_id?: number | string,
+  archived?: boolean,
+  tags?: {
+    name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `liked` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `time` | `number \| string \| null` | No | When it was saved, in Unix seconds. |
+| `pubtime` | `number \| string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `folder_id` | `number \| string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `private_source` | `string \| null` | No | — |
+| `category` | `number \| string \| null` | No | 0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  percentage?: number | string | null,
+  timestamp?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  slug?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unlike
+
+`bookmarks.unlike`
+
+Take the like off an article.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.bookmarks.unlike({ bookmark_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number \| string` | Yes | The id from bookmarks.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `liked` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `time` | `number \| string \| null` | No | When it was saved, in Unix seconds. |
+| `pubtime` | `number \| string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `folder_id` | `number \| string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `private_source` | `string \| null` | No | — |
+| `category` | `number \| string \| null` | No | 0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  percentage?: number | string | null,
+  timestamp?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  slug?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`bookmarks.update`
+
+Change the title, description or reading progress of a saved article. What you leave out stays as it is.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.bookmarks.update({
+	bookmark_id: 12345,
+	body: {
+		progress: { percentage: 0.42, timestamp: 1755000000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number \| string` | Yes | The id from bookmarks.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  progress?: {
+    percentage: number,
+    timestamp: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `liked` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `time` | `number \| string \| null` | No | When it was saved, in Unix seconds. |
+| `pubtime` | `number \| string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `folder_id` | `number \| string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `private_source` | `string \| null` | No | — |
+| `category` | `number \| string \| null` | No | 0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  percentage?: number | string | null,
+  timestamp?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  slug?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateTags
+
+`bookmarks.updateTags`
+
+Add tags to an article or take them off. Tags you leave out stay. The reply lists all tags of the article.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.bookmarks.updateTags({
+	bookmark_id: 12345,
+	body: {
+		add_tags: [{ name: 'Recipes' }, { id: 7 }],
+		remove_tags: [{ id: 3 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number \| string` | Yes | The id from bookmarks.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  add_tags?: (
+    {
+      id: number | string
+    } | {
+      name: string
+    }
+  )[],
+  remove_tags?: {
+    id: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_tags` | `object[] \| null` | No | — |
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="created_tags full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  slug?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  slug?: string | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### uploadFile
+
+`bookmarks.uploadFile`
+
+Save a plain text or Markdown file of up to 5 MB to read later. It needs Instapaper Premium. A file that is already saved moves to the folder you name instead of being saved twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.bookmarks.uploadFile({
+	file: 'https://example.org/meeting-notes.md',
+	tags: ['Work'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `folder_id` | `number \| string` | No | Save it in this folder. A public folder shows it on the profile. |
+| `archived` | `boolean` | No | Save it straight to the archive. Ignored with a folder_id. |
+| `tags` | `string[]` | No | Tag names. New ones are created. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `liked` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `time` | `number \| string \| null` | No | When it was saved, in Unix seconds. |
+| `pubtime` | `number \| string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `folder_id` | `number \| string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `private_source` | `string \| null` | No | — |
+| `category` | `number \| string \| null` | No | 0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  percentage?: number | string | null,
+  timestamp?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  slug?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Folders
+
+### create
+
+`folders.create`
+
+Create a folder. Its title must be new.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.folders.create({
+	body: { title: 'Recipes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `public` | `boolean \| null` | No | Whether it is on the person's public profile. |
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`folders.delete`
+
+Delete a folder. Its articles move back to the home list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instapaper.api.folders.delete({ folder_id: 99 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`folders.list`
+
+List the folders in the person's own order. Home, archive and liked are sections of bookmarks.list, not folders.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapaper.api.folders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id: number | string,
+  title: string,
+  slug?: string | null,
+  position?: number | string | null,
+  public?: boolean | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reorder
+
+`folders.reorder`
+
+Put folders in another order. Folders you leave out keep their position, and unknown ones are skipped.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.folders.reorder({
+	body: {
+		order: [{ folder_id: 99, position: 1 }, { folder_id: 100, position: 2 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order: {
+    folder_id: number | string,
+    position: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id: number | string,
+  title: string,
+  slug?: string | null,
+  position?: number | string | null,
+  public?: boolean | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Highlights
+
+### create
+
+`highlights.create`
+
+Highlight a passage in an article, with a note if you like. Accounts without Premium get five a month.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.highlights.create({
+	bookmark_id: 12345,
+	body: { text: 'The passage the reader marked.', note: 'Worth revisiting.', position: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number \| string` | Yes | The id from bookmarks.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  note?: string,
+  position?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `bookmark_id` | `number \| string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `time` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`highlights.delete`
+
+Delete a highlight and its note for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instapaper.api.highlights.delete({ highlight_id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `highlight_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`highlights.list`
+
+List the passages highlighted in an article, with their notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapaper.api.highlights.list({ bookmark_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number \| string` | Yes | The id from bookmarks.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `highlights` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="highlights full type">
+
+```text
+{
+  id: number | string,
+  bookmark_id?: number | string | null,
+  text?: string | null,
+  note?: string | null,
+  position?: number | string | null,
+  time?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tags
+
+### create
+
+`tags.create`
+
+Create a tag. Its name must be new.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.tags.create({
+	body: { name: 'Recipes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`tags.list`
+
+List the tags, with how many articles have each.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapaper.api.tags.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  slug?: string | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rename
+
+`tags.rename`
+
+Rename a tag on every article that has it.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapaper.api.tags.rename({
+	tag_id: 9,
+	body: { name: 'Cooking' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+

@@ -831,6 +831,7 @@ export const BaseProviders = [
 	'instacart',
 	'instagram',
 	'instantly',
+	'instapaper',
 	'instatus',
 	'intercom',
 	'intervalsicu',
@@ -2637,6 +2638,7 @@ export const ProviderDisplayNames = {
 	instacart: 'Instacart',
 	instagram: 'Instagram',
 	instantly: 'Instantly',
+	instapaper: 'Instapaper',
 	instatus: 'Instatus',
 	intercom: 'Intercom',
 	intervalsicu: 'Intervals.icu',
@@ -4450,6 +4452,7 @@ export type AllProviders =
 	| 'instacart'
 	| 'instagram'
 	| 'instantly'
+	| 'instapaper'
 	| 'instatus'
 	| 'intercom'
 	| 'intervalsicu'
