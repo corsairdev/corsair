@@ -12,8 +12,9 @@ readmeAuthLine: An administrator first switches the API on under Setup > General
 recommendedAuth: api_key
 authInstructions:
   oauth_2: 'On your GLPI server, add a client under Setup > OAuth Clients with the grant type Authorization code,
-    the scope api and the redirect URL shown here. The client belongs to that one server, so also pass its address
-    to the plugin: `glpi({ authType: "oauth_2", baseUrl: "https://glpi.example.org" })`.'
+    the scope api and your OAuth redirect URL. With Hub that is `https://auth.corsair.dev/oauth/callback`, otherwise
+    the callback address of your own app. The client belongs to that one server, so also pass its address to the
+    plugin: `glpi({ authType: "oauth_2", baseUrl: "https://glpi.example.org" })`.'
 connect:
   fields:
     base_url:
@@ -48,6 +49,10 @@ overviewNote: 'An administrator first switches the API on under Setup > General 
   Made for GLPI 11.0.7 and later. Corsair sees and changes what the GLPI account may, so an account of its own with
   a fitting profile is best. If your GLPI refuses passwords for people with a second factor, that account must not
   have one.
+
+
+  The API works in the default entity and profile of that account, in the entities below that one, and lists leave
+  out the rest without a word. active_entities in session.get names them.
 
 
   Records point to each other by id. Lists leave out what is in the trash and templates. Changes to tickets, changes,
@@ -99,7 +104,7 @@ apiExamples:
     args: {}
   entities.get:
     args:
-      id: 7
+      id: 0
   tickets.list:
     args: {}
   tickets.create:
@@ -111,11 +116,11 @@ apiExamples:
       id: 7
   tickets.update:
     args:
-      id: 7
+      id: 999000007
       name: Printer on floor 2 is offline
   tickets.delete:
     args:
-      id: 7
+      id: 999000007
   changes.list:
     args: {}
   changes.create:
@@ -127,11 +132,11 @@ apiExamples:
       id: 7
   changes.update:
     args:
-      id: 7
+      id: 999000007
       name: Printer on floor 2 is offline
   changes.delete:
     args:
-      id: 7
+      id: 999000007
   problems.list:
     args: {}
   problems.create:
@@ -143,11 +148,11 @@ apiExamples:
       id: 7
   problems.update:
     args:
-      id: 7
+      id: 999000007
       name: Printer on floor 2 is offline
   problems.delete:
     args:
-      id: 7
+      id: 999000007
   timeline.list:
     args:
       itemtype: Ticket
@@ -159,7 +164,7 @@ apiExamples:
   followups.create:
     args:
       itemtype: Ticket
-      items_id: 41
+      items_id: 999000041
       content: The spare part is ordered.
       is_private: true
   followups.get:
@@ -170,14 +175,14 @@ apiExamples:
   followups.update:
     args:
       itemtype: Ticket
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
       content: The spare part is here.
   followups.delete:
     args:
       itemtype: Ticket
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
   ticketTasks.list:
     args:
       itemtype: Ticket
@@ -185,7 +190,7 @@ apiExamples:
   ticketTasks.create:
     args:
       itemtype: Ticket
-      items_id: 41
+      items_id: 999000041
       content: Replace the fuser unit.
       is_private: true
   ticketTasks.get:
@@ -196,14 +201,14 @@ apiExamples:
   ticketTasks.update:
     args:
       itemtype: Ticket
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
       content: Replace the fuser unit.
   ticketTasks.delete:
     args:
       itemtype: Ticket
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
   solutions.list:
     args:
       itemtype: Ticket
@@ -211,7 +216,7 @@ apiExamples:
   solutions.create:
     args:
       itemtype: Ticket
-      items_id: 41
+      items_id: 999000041
       content: Replaced the fuser unit.
   solutions.get:
     args:
@@ -221,14 +226,14 @@ apiExamples:
   solutions.update:
     args:
       itemtype: Ticket
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
       content: Replaced the fuser unit and cleaned the rollers.
   solutions.delete:
     args:
       itemtype: Ticket
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
   approvals.list:
     args:
       itemtype: Ticket
@@ -236,9 +241,9 @@ apiExamples:
   approvals.request:
     args:
       itemtype: Ticket
-      items_id: 41
+      items_id: 999000041
       requested_approver_type: User
-      requested_approver_id: 2
+      requested_approver_id: 999000002
       submission_comment: New fuser unit for 129.50, please approve.
   approvals.get:
     args:
@@ -248,14 +253,14 @@ apiExamples:
   approvals.answer:
     args:
       itemtype: Ticket
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
       decision: accept
   approvals.delete:
     args:
       itemtype: Ticket
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
   attachments.list:
     args:
       itemtype: Ticket
@@ -267,16 +272,16 @@ apiExamples:
   team.add:
     args:
       itemtype: Ticket
-      items_id: 41
+      items_id: 999000041
       member_type: User
-      member_id: 4
+      member_id: 999000004
       role: assigned
   team.remove:
     args:
       itemtype: Ticket
-      items_id: 41
+      items_id: 999000041
       member_type: User
-      member_id: 4
+      member_id: 999000004
       role: assigned
   costs.list:
     args:
@@ -285,7 +290,7 @@ apiExamples:
   costs.create:
     args:
       itemtype: Ticket
-      items_id: 41
+      items_id: 999000041
       name: Fuser unit
   costs.get:
     args:
@@ -295,14 +300,14 @@ apiExamples:
   costs.update:
     args:
       itemtype: Ticket
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
       name: Fuser unit
   costs.delete:
     args:
       itemtype: Ticket
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
   linkedArticles.list:
     args:
       itemtype: Ticket
@@ -310,13 +315,13 @@ apiExamples:
   linkedArticles.link:
     args:
       itemtype: Ticket
-      items_id: 41
+      items_id: 999000041
       kbarticle: 3
   linkedArticles.unlink:
     args:
       itemtype: Ticket
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
   pendingReasons.get:
     args:
       itemtype: Ticket
@@ -347,15 +352,15 @@ apiExamples:
       id: 7
   users.update:
     args:
-      id: 7
+      id: 999000007
       realname: Lee
   users.setActive:
     args:
-      id: 7
+      id: 999000007
       is_active: false
   users.delete:
     args:
-      id: 7
+      id: 999000007
   users.listUsedItems:
     args:
       id: 7
@@ -385,12 +390,12 @@ apiExamples:
   assets.update:
     args:
       itemtype: Computer
-      id: 7
+      id: 999000007
       name: PC-041
   assets.delete:
     args:
       itemtype: Computer
-      id: 7
+      id: 999000007
   installations.list:
     args:
       itemtype: Computer
@@ -398,13 +403,13 @@ apiExamples:
   installations.add:
     args:
       itemtype: Computer
-      items_id: 41
+      items_id: 999000041
       softwareversion: 2
   installations.remove:
     args:
       itemtype: Computer
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
   assetDetails.listVolumes:
     args:
       itemtype: Computer
@@ -433,17 +438,17 @@ apiExamples:
   financials.create:
     args:
       itemtype: Computer
-      items_id: 41
+      items_id: 999000041
       value: 950
   financials.update:
     args:
       itemtype: Computer
-      items_id: 41
+      items_id: 999000041
       value: 950
   financials.delete:
     args:
       itemtype: Computer
-      items_id: 41
+      items_id: 999000041
   assetContracts.list:
     args:
       itemtype: Computer
@@ -451,13 +456,13 @@ apiExamples:
   assetContracts.link:
     args:
       itemtype: Computer
-      items_id: 41
+      items_id: 999000041
       contract: 2
   assetContracts.unlink:
     args:
       itemtype: Computer
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
   software.list:
     args: {}
   software.create:
@@ -468,27 +473,27 @@ apiExamples:
       id: 7
   software.update:
     args:
-      id: 7
+      id: 999000007
       name: LibreOffice
   software.delete:
     args:
-      id: 7
+      id: 999000007
   softwareVersions.list:
     args:
       software_id: 7
   softwareVersions.create:
     args:
-      software_id: 7
+      software_id: 999000007
       name: '26.2'
   softwareVersions.update:
     args:
-      software_id: 7
-      id: 7
+      software_id: 999000007
+      id: 999000007
       name: 26.2.1
   softwareVersions.delete:
     args:
-      software_id: 7
-      id: 7
+      software_id: 999000007
+      id: 999000007
   licenses.list:
     args: {}
   licenses.create:
@@ -499,11 +504,11 @@ apiExamples:
       id: 7
   licenses.update:
     args:
-      id: 7
+      id: 999000007
       name: Office suite, 25 seats
   licenses.delete:
     args:
-      id: 7
+      id: 999000007
   contracts.list:
     args: {}
   contracts.create:
@@ -514,11 +519,11 @@ apiExamples:
       id: 7
   contracts.update:
     args:
-      id: 7
+      id: 999000007
       name: Printer service 2027
   contracts.delete:
     args:
-      id: 7
+      id: 999000007
   suppliers.list:
     args: {}
   suppliers.create:
@@ -529,11 +534,11 @@ apiExamples:
       id: 7
   suppliers.update:
     args:
-      id: 7
+      id: 999000007
       name: Nordic Print AB
   suppliers.delete:
     args:
-      id: 7
+      id: 999000007
   budgets.list:
     args: {}
   budgets.create:
@@ -544,11 +549,11 @@ apiExamples:
       id: 7
   budgets.update:
     args:
-      id: 7
+      id: 999000007
       name: IT 2027
   budgets.delete:
     args:
-      id: 7
+      id: 999000007
   domains.list:
     args: {}
   domains.create:
@@ -559,11 +564,11 @@ apiExamples:
       id: 7
   domains.update:
     args:
-      id: 7
+      id: 999000007
       name: example.org
   domains.delete:
     args:
-      id: 7
+      id: 999000007
   documents.list:
     args: {}
   documents.create:
@@ -575,11 +580,11 @@ apiExamples:
       id: 7
   documents.update:
     args:
-      id: 7
+      id: 999000007
       name: Printer manual
   documents.delete:
     args:
-      id: 7
+      id: 999000007
   certificates.list:
     args: {}
   certificates.create:
@@ -590,11 +595,11 @@ apiExamples:
       id: 7
   certificates.update:
     args:
-      id: 7
+      id: 999000007
       name: www.example.org
   certificates.delete:
     args:
-      id: 7
+      id: 999000007
   documents.download:
     args:
       id: 7
@@ -612,12 +617,12 @@ apiExamples:
   dropdowns.update:
     args:
       itemtype: ComputerType
-      id: 7
+      id: 999000007
       name: Laptop
   dropdowns.delete:
     args:
       itemtype: ComputerType
-      id: 7
+      id: 999000007
   locations.list:
     args: {}
   locations.create:
@@ -628,11 +633,11 @@ apiExamples:
       id: 7
   locations.update:
     args:
-      id: 7
+      id: 999000007
       name: Floor 2
   locations.delete:
     args:
-      id: 7
+      id: 999000007
   itilCategories.list:
     args: {}
   itilCategories.create:
@@ -643,11 +648,15 @@ apiExamples:
       id: 7
   itilCategories.update:
     args:
-      id: 7
+      id: 999000007
       name: Printers
+  itilCategories.setAssignee:
+    args:
+      id: 999000007
+      user: 4
   itilCategories.delete:
     args:
-      id: 7
+      id: 999000007
   projects.list:
     args: {}
   projects.create:
@@ -658,11 +667,11 @@ apiExamples:
       id: 7
   projects.update:
     args:
-      id: 7
+      id: 999000007
       name: Office move
   projects.delete:
     args:
-      id: 7
+      id: 999000007
   projectTasks.list:
     args: {}
   projectTasks.create:
@@ -674,37 +683,37 @@ apiExamples:
       id: 7
   projectTasks.update:
     args:
-      id: 7
+      id: 999000007
       name: Order desks
   projectTasks.delete:
     args:
-      id: 7
+      id: 999000007
   projectTeam.list:
     args:
       project_id: 7
   projectTeam.add:
     args:
-      project_id: 7
+      project_id: 999000007
       itemtype: User
-      items_id: 4
+      items_id: 999000004
   projectTeam.remove:
     args:
-      project_id: 7
-      id: 7
+      project_id: 999000007
+      id: 999000007
   projectItems.list:
     args:
       project_id: 7
       itemtype: Ticket
   projectItems.link:
     args:
-      project_id: 7
+      project_id: 999000007
       itemtype: Ticket
-      items_id: 41
+      items_id: 999000041
   projectItems.unlink:
     args:
-      project_id: 7
+      project_id: 999000007
       itemtype: Ticket
-      items_id: 41
+      items_id: 999000041
   articles.list:
     args: {}
   articles.create:
@@ -716,21 +725,21 @@ apiExamples:
       id: 7
   articles.update:
     args:
-      id: 7
+      id: 999000007
       name: How to clear a paper jam
   articles.setFaq:
     args:
-      id: 7
+      id: 999000007
       is_faq: true
   articles.delete:
     args:
-      id: 7
+      id: 999000007
   articleComments.list:
     args:
       article_id: 7
   articleComments.create:
     args:
-      article_id: 7
+      article_id: 999000007
       comment: Works for the new model too.
   articleComments.get:
     args:
@@ -738,13 +747,13 @@ apiExamples:
       id: 7
   articleComments.update:
     args:
-      article_id: 7
-      id: 7
+      article_id: 999000007
+      id: 999000007
       comment: Works for the new models too.
   articleComments.delete:
     args:
-      article_id: 7
-      id: 7
+      article_id: 999000007
+      id: 999000007
   articleRevisions.list:
     args:
       article_id: 7
@@ -761,7 +770,7 @@ apiExamples:
   notes.create:
     args:
       itemtype: Computer
-      items_id: 41
+      items_id: 999000041
       content: The fan is loud, watch it.
   notes.get:
     args:
@@ -771,21 +780,21 @@ apiExamples:
   notes.update:
     args:
       itemtype: Computer
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
       content: The fan was replaced.
   notes.delete:
     args:
       itemtype: Computer
-      items_id: 41
-      id: 7
+      items_id: 999000041
+      id: 999000007
   slas.list:
     args: {}
   trash.restore:
     args:
       itemtype: Computer
-      id: 7
+      id: 999000007
   trash.purge:
     args:
       itemtype: Computer
-      id: 7
+      id: 999000007

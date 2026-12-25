@@ -98,7 +98,11 @@ function client(ask: Ask) {
 			id === undefined
 				? call('POST', '/Setup/Webhook', { ...webhook, entity: 0 })
 				: call('PATCH', '/Setup/Webhook/{id}', { ...webhook, id }),
-		remove: (id: number) => call('DELETE', '/Setup/Webhook/{id}', { id }),
+		/** One that is gone already is fine. */
+		remove: (id: number) =>
+			call('DELETE', '/Setup/Webhook/{id}', { id }).catch((error) => {
+				if (!(error instanceof ApiError && error.status === 404)) throw error;
+			}),
 	};
 }
 

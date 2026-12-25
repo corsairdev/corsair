@@ -276,6 +276,8 @@ describe('setting up the webhooks', () => {
 				const start = Number(searchParams.get('start'));
 				return Response.json(there.slice(start, start + 1000));
 			}
+			if (init?.method === 'DELETE' && path === '/404')
+				return Response.json({}, { status: 404 });
 			return init?.method === 'DELETE'
 				? new Response(null, { status: 204 })
 				: Response.json({ id: 99 }, { status: 201 });
@@ -349,6 +351,12 @@ describe('setting up the webhooks', () => {
 			['DELETE', '/1'],
 			['DELETE', '/2'],
 		]);
+	});
+
+	it('is done with one that somebody else removed in between', async () => {
+		there = [{ ...ours()[0]!, id: 404 }, ...ours().slice(1, 2)];
+		await contract.unsubscribe!(ctx, { vendorId: target, resource: '' });
+		expect(calls.at(-1)).toEqual(['DELETE', '/2']);
 	});
 
 	it('says when the account may not add webhooks', async () => {

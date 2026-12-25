@@ -1,7 +1,7 @@
 ---
 title: "GLPI API: Itil Categories"
 sidebarTitle: "Itil Categories"
-description: "GLPI API reference for Itil Categories: 5 `glpi.api.*` operations with input and output types."
+description: "GLPI API reference for Itil Categories: 6 `glpi.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -28,8 +28,6 @@ await corsair.glpi.api.itilCategories.create({ name: 'Printers' });
 | `name` | `string` | Yes | Name |
 | `code` | `string` | No | Short code |
 | `parent` | `number` | No | Id of the category it is under |
-| `user` | `number` | No | Id of the technician who gets its tickets, from users.list |
-| `group` | `number` | No | Id of the group that gets its tickets, from groups.list |
 | `comment` | `string` | No | Comment |
 | `is_recursive` | `boolean` | No | true shows it in the entities below too |
 | `entity` | `number` | No | Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account |
@@ -51,19 +49,19 @@ await corsair.glpi.api.itilCategories.create({ name: 'Printers' });
 
 `itilCategories.delete`
 
-Deletes a category for good. Tickets with it lose it.
+Deletes a category for good. Tickets with it lose it, and the categories below it move up a level. Rules of GLPI that use it can be switched off, such as one that assigns tickets.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.glpi.api.itilCategories.delete({ id: 7 });
+await corsair.glpi.api.itilCategories.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from itilCategories.list |
+| `id` | `number \| string` | Yes | Id from itilCategories.list |
 
 
 
@@ -88,7 +86,7 @@ await corsair.glpi.api.itilCategories.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from itilCategories.list |
+| `id` | `number \| string` | Yes | Id from itilCategories.list |
 
 
 
@@ -220,7 +218,7 @@ await corsair.glpi.api.itilCategories.get({ id: 7 });
 
 `itilCategories.list`
 
-Lists the categories of tickets, changes and problems.
+Lists the categories of tickets, changes and problems. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -325,6 +323,152 @@ await corsair.glpi.api.itilCategories.list({});
 
 ---
 
+## setAssignee
+
+`itilCategories.setAssignee`
+
+Sets the technician and group that get the new tickets of a category, where the entity assigns tickets by category.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.itilCategories.setAssignee({ id: 999000007, user: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from itilCategories.list |
+| `user` | `number \| null` | No | Id of the technician who gets its tickets, from users.list. null empties it |
+| `group` | `number \| null` | No | Id of the group that gets its tickets, from groups.list. null empties it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `completename` | `string \| number \| null` | No | — |
+| `level` | `number \| string \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `is_recursive` | `boolean \| number \| string \| null` | No | — |
+| `parent` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `is_helpdesk_visible` | `boolean \| number \| string \| null` | No | — |
+| `ticket_incident_template` | `object \| null` | No | — |
+| `ticket_request_template` | `object \| null` | No | — |
+| `change_template` | `object \| null` | No | — |
+| `problem_template` | `object \| null` | No | — |
+| `is_incident_visible` | `boolean \| number \| string \| null` | No | — |
+| `is_request_visible` | `boolean \| number \| string \| null` | No | — |
+| `is_change_visible` | `boolean \| number \| string \| null` | No | — |
+| `is_problem_visible` | `boolean \| number \| string \| null` | No | — |
+| `knowbase_category` | `object \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ticket_incident_template full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ticket_request_template full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="change_template full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="problem_template full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="knowbase_category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `itilCategories.update`
@@ -334,19 +478,17 @@ Changes a category. Fields left out stay.
 **Risk:** `write`
 
 ```ts
-await corsair.glpi.api.itilCategories.update({ id: 7, name: 'Printers' });
+await corsair.glpi.api.itilCategories.update({ id: 999000007, name: 'Printers' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from itilCategories.list |
+| `id` | `number \| string` | Yes | Id from itilCategories.list |
 | `name` | `string` | No | Name |
 | `code` | `string` | No | Short code |
 | `parent` | `number \| null` | No | Id of the category it is under. null empties it |
-| `user` | `number \| null` | No | Id of the technician who gets its tickets, from users.list. null empties it |
-| `group` | `number \| null` | No | Id of the group that gets its tickets, from groups.list. null empties it |
 | `comment` | `string` | No | Comment |
 
 

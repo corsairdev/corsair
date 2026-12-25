@@ -37,15 +37,15 @@ const descriptions: Record<(typeof events)[Event], string> = {
 	'tickets.created': 'A ticket was added.',
 	'tickets.updated':
 		'A ticket changed. This also fires when a followup, task, solution or approval is added to it.',
-	'tickets.deleted': 'A ticket was moved to the trash.',
+	'tickets.deleted': 'A ticket was moved to the trash or deleted for good.',
 	'changes.created': 'A change was added.',
 	'changes.updated':
 		'A change changed. This also fires when a followup, task, solution or approval is added to it.',
-	'changes.deleted': 'A change was moved to the trash.',
+	'changes.deleted': 'A change was moved to the trash or deleted for good.',
 	'problems.created': 'A problem was added.',
 	'problems.updated':
 		'A problem changed. This also fires when a followup, task, solution or approval is added to it.',
-	'problems.deleted': 'A problem was moved to the trash.',
+	'problems.deleted': 'A problem was moved to the trash or deleted for good.',
 	'followups.created': 'A followup was added.',
 	'followups.updated': 'A followup changed.',
 	'solutions.created': 'A solution was added.',

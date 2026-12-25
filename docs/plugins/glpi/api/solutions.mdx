@@ -13,12 +13,12 @@ Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation
 
 `solutions.create`
 
-Adds a solution to a ticket, change or problem. The ticket, change or problem is solved with it. Your GLPI can email the people on it.
+Adds a solution to a ticket, change or problem. The ticket, change or problem is solved with it, and a ticket is closed at once where the entity is set up that way. The open tickets linked to it as duplicates get the same solution and are solved too. Your GLPI can email the people on it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.glpi.api.solutions.create({ itemtype: 'Ticket', items_id: 41, content: 'Replaced the fuser unit.' });
+await corsair.glpi.api.solutions.create({ itemtype: 'Ticket', items_id: 999000041, content: 'Replaced the fuser unit.' });
 ```
 
 **Input**
@@ -26,7 +26,7 @@ await corsair.glpi.api.solutions.create({ itemtype: 'Ticket', items_id: 41, cont
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
-| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `items_id` | `number \| string` | Yes | Id of the ticket, change or problem |
 | `content` | `string` | Yes | What solved it. HTML, or plain text |
 | `type` | `number` | No | Id of the type, from dropdowns.list with SolutionType |
 
@@ -52,7 +52,7 @@ Deletes a solution of a ticket, change or problem for good.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.glpi.api.solutions.delete({ itemtype: 'Ticket', items_id: 41, id: 7 });
+await corsair.glpi.api.solutions.delete({ itemtype: 'Ticket', items_id: 999000041, id: 999000007 });
 ```
 
 **Input**
@@ -60,8 +60,8 @@ await corsair.glpi.api.solutions.delete({ itemtype: 'Ticket', items_id: 41, id: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
-| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
-| `id` | `string \| number` | Yes | Id from solutions.list |
+| `items_id` | `number \| string` | Yes | Id of the ticket, change or problem |
+| `id` | `number \| string` | Yes | Id from solutions.list |
 
 
 
@@ -87,8 +87,8 @@ await corsair.glpi.api.solutions.get({ itemtype: 'Ticket', items_id: 41, id: 7 }
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
-| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
-| `id` | `string \| number` | Yes | Id from solutions.list |
+| `items_id` | `number \| string` | Yes | Id of the ticket, change or problem |
+| `id` | `number \| string` | Yes | Id from solutions.list |
 
 
 
@@ -169,7 +169,7 @@ await corsair.glpi.api.solutions.get({ itemtype: 'Ticket', items_id: 41, id: 7 }
 
 `solutions.list`
 
-Lists the solutions of a ticket, change or problem.
+Lists the solutions of a ticket, change or problem, up to 1000.
 
 **Risk:** `read`
 
@@ -182,7 +182,7 @@ await corsair.glpi.api.solutions.list({ itemtype: 'Ticket', items_id: 41 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
-| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `items_id` | `number \| string` | Yes | Id of the ticket, change or problem |
 
 
 
@@ -246,8 +246,8 @@ Changes a solution. Fields left out stay. Your GLPI can email the people on it.
 ```ts
 await corsair.glpi.api.solutions.update({
 	itemtype: 'Ticket',
-	items_id: 41,
-	id: 7,
+	items_id: 999000041,
+	id: 999000007,
 	content: 'Replaced the fuser unit and cleaned the rollers.',
 });
 ```
@@ -257,8 +257,8 @@ await corsair.glpi.api.solutions.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
-| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
-| `id` | `string \| number` | Yes | Id from solutions.list |
+| `items_id` | `number \| string` | Yes | Id of the ticket, change or problem |
+| `id` | `number \| string` | Yes | Id from solutions.list |
 | `content` | `string` | No | What solved it. HTML, or plain text |
 | `type` | `number \| null` | No | Id of the type, from dropdowns.list with SolutionType. null empties it |
 

@@ -20,8 +20,8 @@ Accepts or refuses an approval you were asked for. The answer cannot be changed 
 ```ts
 await corsair.glpi.api.approvals.answer({
 	itemtype: 'Ticket',
-	items_id: 41,
-	id: 7,
+	items_id: 999000041,
+	id: 999000007,
 	decision: 'accept',
 });
 ```
@@ -31,8 +31,8 @@ await corsair.glpi.api.approvals.answer({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `itemtype` | `Ticket \| Change` | Yes | Type of the record |
-| `items_id` | `string \| number` | Yes | Id of the ticket or change |
-| `id` | `string \| number` | Yes | Id from approvals.list |
+| `items_id` | `number \| string` | Yes | Id of the ticket or change |
+| `id` | `number \| string` | Yes | Id from approvals.list |
 | `decision` | `accept \| refuse` | Yes | Your answer |
 | `approval_comment` | `string` | No | Why, which is best given with a refusal. HTML, or plain text |
 
@@ -86,12 +86,12 @@ await corsair.glpi.api.approvals.answer({
 
 `approvals.delete`
 
-Deletes an approval for good, with its answer.
+Deletes an approval for good, with its answer. The approval state of the ticket or change is worked out again from the others, so removing one that waits or was refused can make it approved.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.glpi.api.approvals.delete({ itemtype: 'Ticket', items_id: 41, id: 7 });
+await corsair.glpi.api.approvals.delete({ itemtype: 'Ticket', items_id: 999000041, id: 999000007 });
 ```
 
 **Input**
@@ -99,8 +99,8 @@ await corsair.glpi.api.approvals.delete({ itemtype: 'Ticket', items_id: 41, id: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `itemtype` | `Ticket \| Change` | Yes | Type of the record |
-| `items_id` | `string \| number` | Yes | Id of the ticket or change |
-| `id` | `string \| number` | Yes | Id from approvals.list |
+| `items_id` | `number \| string` | Yes | Id of the ticket or change |
+| `id` | `number \| string` | Yes | Id from approvals.list |
 
 
 
@@ -126,8 +126,8 @@ await corsair.glpi.api.approvals.get({ itemtype: 'Ticket', items_id: 41, id: 7 }
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `itemtype` | `Ticket \| Change` | Yes | Type of the record |
-| `items_id` | `string \| number` | Yes | Id of the ticket or change |
-| `id` | `string \| number` | Yes | Id from approvals.list |
+| `items_id` | `number \| string` | Yes | Id of the ticket or change |
+| `id` | `number \| string` | Yes | Id from approvals.list |
 
 
 
@@ -179,7 +179,7 @@ await corsair.glpi.api.approvals.get({ itemtype: 'Ticket', items_id: 41, id: 7 }
 
 `approvals.list`
 
-Lists the approvals of a ticket or change. Status 2 waits, 3 is accepted, 4 is refused.
+Lists the approvals of a ticket or change, up to 1000. Status 2 waits, 3 is accepted, 4 is refused.
 
 **Risk:** `read`
 
@@ -192,7 +192,7 @@ await corsair.glpi.api.approvals.list({ itemtype: 'Ticket', items_id: 41 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `itemtype` | `Ticket \| Change` | Yes | Type of the record |
-| `items_id` | `string \| number` | Yes | Id of the ticket or change |
+| `items_id` | `number \| string` | Yes | Id of the ticket or change |
 
 
 
@@ -248,9 +248,9 @@ Asks a person or a group to approve a ticket or change. Your GLPI can email the 
 ```ts
 await corsair.glpi.api.approvals.request({
 	itemtype: 'Ticket',
-	items_id: 41,
+	items_id: 999000041,
 	requested_approver_type: 'User',
-	requested_approver_id: 2,
+	requested_approver_id: 999000002,
 	submission_comment: 'New fuser unit for 129.50, please approve.',
 });
 ```
@@ -260,7 +260,7 @@ await corsair.glpi.api.approvals.request({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `itemtype` | `Ticket \| Change` | Yes | Type of the record |
-| `items_id` | `string \| number` | Yes | Id of the ticket or change |
+| `items_id` | `number \| string` | Yes | Id of the ticket or change |
 | `requested_approver_type` | `User \| Group` | Yes | Who is asked |
 | `requested_approver_id` | `number` | Yes | Id of the person or group, from users.list or groups.list |
 | `submission_comment` | `string` | Yes | What to approve. HTML, or plain text |

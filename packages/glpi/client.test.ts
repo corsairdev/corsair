@@ -365,14 +365,45 @@ describe('writes', () => {
 		mock
 			.mockResolvedValueOnce(token())
 			.mockResolvedValueOnce(Response.json({ id: 7 }))
+			.mockResolvedValueOnce(Response.json({ id: 7, is_deleted: true }))
 			.mockResolvedValueOnce(none());
 		await api.trash.restore({ itemtype, id: 7 });
 		await api.trash.purge({ itemtype, id: 7 });
 		expect(sent()).toEqual([
 			['PATCH', path, { is_deleted: false }],
+			['GET', path],
 			['DELETE', `${path}?force=true`],
 		]);
 	});
+	it.each([{ id: 7, is_deleted: false }, { id: 7 }, {}])(
+		'purges nothing that is not in the trash: %j',
+		async (record) => {
+			const api = client();
+			mock
+				.mockResolvedValueOnce(token())
+				.mockResolvedValueOnce(Response.json(record));
+			await expect(
+				api.trash.purge({ itemtype: 'User', id: 7 }),
+			).rejects.toThrow('not in the trash. Nothing was changed.');
+			expect(sent()).toHaveLength(1);
+		},
+	);
+	it('does not lock or delete its own account', async () => {
+		const api = client();
+		mock.mockResolvedValueOnce(token());
+		for (const work of [
+			() => api.users.delete({ id: 2 }),
+			() => api.users.setActive({ id: '2', is_active: false }),
+		]) {
+			mock.mockResolvedValueOnce(Response.json({ user_id: 2 }));
+			await expect(work()).rejects.toThrow('the account Corsair uses');
+		}
+		expect(sent()).toEqual([
+			['GET', '/session'],
+			['GET', '/session'],
+		]);
+	});
+
 	it('says refuse with the number GLPI has for it', async () => {
 		const api = client();
 		mock

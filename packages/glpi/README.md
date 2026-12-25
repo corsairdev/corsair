@@ -31,6 +31,8 @@ const result = await corsair.glpi.api.tickets.list({"filter": [{"field": "status
 
 Made for GLPI 11.0.7 and later. Corsair sees and changes what the GLPI account may, so an account of its own with a fitting profile is best. If your GLPI refuses passwords for people with a second factor, that account must not have one.
 
+The API works in the default entity and profile of that account, in the entities below that one, and lists leave out the rest without a word. active_entities in session.get names them.
+
 Records point to each other by id. Lists leave out what is in the trash and templates. Changes to tickets, changes, problems and projects can send emails, as the notifications of your GLPI are set up, so those operations are marked as destructive.
 
 Times are in the time zone of the server, which session.get shows. GLPI takes them without a zone. A time or date that is set cannot be emptied over the API, only changed.

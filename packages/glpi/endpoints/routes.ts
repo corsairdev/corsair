@@ -7,7 +7,7 @@ export const routes = {
 		path: '/session',
 		riskLevel: 'read',
 		description:
-			'Gives the account Corsair acts as, its entities and profiles, and the time on the server.',
+			'Gives the account Corsair acts as, its entities and profiles, and the time on the server. Other operations reach only what is in active_entities.',
 	},
 	'entities.list': {
 		method: 'GET',
@@ -16,7 +16,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the entities, which are the companies or departments GLPI is divided into.',
+			'Lists the entities, which are the companies or departments GLPI is divided into. Gives 100 at a time unless limit says otherwise.',
 	},
 	'entities.get': {
 		method: 'GET',
@@ -32,7 +32,7 @@ export const routes = {
 		bin: true,
 		riskLevel: 'read',
 		description:
-			'Lists tickets. The team in the reply shows who asked and who works on it. A filter on the team is not possible.',
+			'Lists tickets. The team in the reply shows who asked and who works on it. A filter on the team is not possible. Gives 100 at a time unless limit says otherwise.',
 	},
 	'tickets.create': {
 		method: 'POST',
@@ -54,7 +54,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a ticket. Fields left out stay. Your GLPI can email the people on it.',
+			'Changes a ticket. Fields left out stay. Status 5 or 6 also solves the open tickets linked to it as duplicates. Your GLPI can email the people on it.',
 	},
 	'tickets.delete': {
 		method: 'DELETE',
@@ -72,7 +72,7 @@ export const routes = {
 		bin: true,
 		riskLevel: 'read',
 		description:
-			'Lists changes. The team in the reply shows who asked and who works on it. A filter on the team is not possible.',
+			'Lists changes. The team in the reply shows who asked and who works on it. A filter on the team is not possible. Gives 100 at a time unless limit says otherwise.',
 	},
 	'changes.create': {
 		method: 'POST',
@@ -112,7 +112,7 @@ export const routes = {
 		bin: true,
 		riskLevel: 'read',
 		description:
-			'Lists problems. The team in the reply shows who asked and who works on it. A filter on the team is not possible.',
+			'Lists problems. The team in the reply shows who asked and who works on it. A filter on the team is not possible. Gives 100 at a time unless limit says otherwise.',
 	},
 	'problems.create': {
 		method: 'POST',
@@ -150,14 +150,15 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Gives everything that happened on a ticket, change or problem: followups, tasks, approvals, solutions and documents. unread names the kinds GLPI could not read for this account.',
+			'Gives what happened on a ticket, change or problem: followups, tasks, approvals, solutions and documents, up to 1000 of each kind. unread names the kinds GLPI could not read for this account.',
 	},
 	'followups.list': {
 		method: 'GET',
 		path: '/Assistance/{itemtype}/{items_id}/Timeline/Followup',
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the followups of a ticket, change or problem.',
+		description:
+			'Lists the followups of a ticket, change or problem, up to 1000.',
 	},
 	'followups.create': {
 		method: 'POST',
@@ -165,7 +166,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds a followup to a ticket, change or problem. With is_private false the person who asked can read it. Your GLPI can email the people on it.',
+			'Adds a followup to a ticket, change or problem. With is_private false the person who asked can read it. On a ticket that was merged into another one, it is copied to that one. When this account asked for the ticket and does not work on it, a solved, closed or waiting ticket opens again. Your GLPI can email the people on it.',
 	},
 	'followups.get': {
 		method: 'GET',
@@ -194,7 +195,7 @@ export const routes = {
 		path: '/Assistance/{itemtype}/{items_id}/Timeline/Task',
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the tasks of a ticket, change or problem.',
+		description: 'Lists the tasks of a ticket, change or problem, up to 1000.',
 	},
 	'ticketTasks.create': {
 		method: 'POST',
@@ -231,7 +232,8 @@ export const routes = {
 		path: '/Assistance/{itemtype}/{items_id}/Timeline/Solution',
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the solutions of a ticket, change or problem.',
+		description:
+			'Lists the solutions of a ticket, change or problem, up to 1000.',
 	},
 	'solutions.create': {
 		method: 'POST',
@@ -239,7 +241,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds a solution to a ticket, change or problem. The ticket, change or problem is solved with it. Your GLPI can email the people on it.',
+			'Adds a solution to a ticket, change or problem. The ticket, change or problem is solved with it, and a ticket is closed at once where the entity is set up that way. The open tickets linked to it as duplicates get the same solution and are solved too. Your GLPI can email the people on it.',
 	},
 	'solutions.get': {
 		method: 'GET',
@@ -269,7 +271,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the approvals of a ticket or change. Status 2 waits, 3 is accepted, 4 is refused.',
+			'Lists the approvals of a ticket or change, up to 1000. Status 2 waits, 3 is accepted, 4 is refused.',
 	},
 	'approvals.request': {
 		method: 'POST',
@@ -300,7 +302,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes an approval for good, with its answer.',
+		description:
+			'Deletes an approval for good, with its answer. The approval state of the ticket or change is worked out again from the others, so removing one that waits or was refused can make it approved.',
 	},
 	'attachments.list': {
 		method: 'GET',
@@ -308,7 +311,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the documents on a ticket, change or problem. documents.download gives the file.',
+			'Lists the documents on a ticket, change or problem, up to 1000. documents.download gives the file.',
 	},
 	'team.list': {
 		method: 'GET',
@@ -342,7 +345,8 @@ export const routes = {
 		query: ['start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the costs of a ticket, change or problem.',
+		description:
+			'Lists the costs of a ticket, change or problem. Gives 100 at a time unless limit says otherwise.',
 	},
 	'costs.create': {
 		method: 'POST',
@@ -379,7 +383,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the knowledge articles linked to a ticket, change or problem.',
+			'Lists the knowledge articles linked to a ticket, change or problem. Gives 100 at a time unless limit says otherwise.',
 	},
 	'linkedArticles.link': {
 		method: 'POST',
@@ -452,7 +456,8 @@ export const routes = {
 		list: true,
 		bin: true,
 		riskLevel: 'read',
-		description: 'Lists the people with an account.',
+		description:
+			'Lists the people with an account. Gives 100 at a time unless limit says otherwise.',
 	},
 	'users.create': {
 		method: 'POST',
@@ -460,7 +465,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds a person. The account has no password yet, which an administrator sets in GLPI.',
+			'Adds a person. The person gets the default profile of GLPI with its rights at once. The account has no password and no email address yet, which an administrator sets in GLPI.',
 	},
 	'users.get': {
 		method: 'GET',
@@ -480,7 +485,8 @@ export const routes = {
 		path: '/Administration/User/{id}',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Locks or opens an account.',
+		description:
+			'Locks or opens an account. The account Corsair uses is refused.',
 	},
 	'users.delete': {
 		method: 'DELETE',
@@ -488,7 +494,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Moves an account to the trash, which locks it. trash.restore brings it back.',
+			'Moves an account to the trash, which locks it. trash.restore brings it back. A person who also has rights in entities outside those of this account is refused, and so is the account Corsair uses.',
 	},
 	'users.listUsedItems': {
 		method: 'GET',
@@ -496,7 +502,8 @@ export const routes = {
 		query: ['start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the assets a person uses, as type and id.',
+		description:
+			'Lists the assets a person uses, as type and id. Gives 100 at a time unless limit says otherwise.',
 	},
 	'users.listManagedItems': {
 		method: 'GET',
@@ -505,7 +512,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the assets a technician is in charge of, as type and id.',
+			'Lists the assets a technician is in charge of, as type and id. Gives 100 at a time unless limit says otherwise.',
 	},
 	'groups.list': {
 		method: 'GET',
@@ -513,7 +520,8 @@ export const routes = {
 		query: ['filter', 'sort', 'order', 'start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the groups. Their members are not part of the API.',
+		description:
+			'Lists the groups. Their members are not part of the API. Gives 100 at a time unless limit says otherwise.',
 	},
 	'groups.get': {
 		method: 'GET',
@@ -527,7 +535,8 @@ export const routes = {
 		query: ['filter', 'sort', 'order', 'start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the profiles, which hold the rights of people.',
+		description:
+			'Lists the profiles, which hold the rights of people. Gives 100 at a time unless limit says otherwise.',
 	},
 	'assets.search': {
 		method: 'GET',
@@ -537,7 +546,7 @@ export const routes = {
 		bin: true,
 		riskLevel: 'read',
 		description:
-			'Finds assets of every type at once, such as by serial number or by the person who uses them.',
+			'Finds assets of every type at once, such as by serial number or by the person who uses them. Gives 100 at a time unless limit says otherwise.',
 	},
 	'assets.list': {
 		method: 'GET',
@@ -548,7 +557,7 @@ export const routes = {
 		templates: true,
 		riskLevel: 'read',
 		description:
-			'Lists the computers, monitors, network devices, peripherals, phones, printers or appliances.',
+			'Lists the computers, monitors, network devices, peripherals, phones, printers or appliances. Gives 100 at a time unless limit says otherwise.',
 	},
 	'assets.create': {
 		method: 'POST',
@@ -568,14 +577,16 @@ export const routes = {
 		path: '/Assets/{itemtype}/{id}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Changes an asset. Fields left out stay.',
+		description:
+			'Changes an asset. Fields left out stay. On a device the inventory agent of GLPI reports, the agent no longer updates a field that was changed here.',
 	},
 	'assets.delete': {
 		method: 'DELETE',
 		path: '/Assets/{itemtype}/{id}',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Moves an asset to the trash. trash.restore brings it back.',
+		description:
+			'Moves an asset to the trash. trash.restore brings it back. The inventory agent can bring back a device it still reports.',
 	},
 	'installations.list': {
 		method: 'GET',
@@ -583,7 +594,8 @@ export const routes = {
 		query: ['start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the software versions installed on an asset.',
+		description:
+			'Lists the software versions installed on an asset. Gives 100 at a time unless limit says otherwise.',
 	},
 	'installations.add': {
 		method: 'POST',
@@ -609,7 +621,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the disks and partitions of an asset with total and free space.',
+			'Lists the disks and partitions of an asset with total and free space. Gives 100 at a time unless limit says otherwise.',
 	},
 	'assetDetails.listOperatingSystems': {
 		method: 'GET',
@@ -617,7 +629,8 @@ export const routes = {
 		query: ['start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Gives the operating system of an asset with its version.',
+		description:
+			'Gives the operating system of an asset with its version. Gives 100 at a time unless limit says otherwise.',
 	},
 	'assetDetails.listAntivirus': {
 		method: 'GET',
@@ -626,7 +639,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the antivirus software of an asset and whether it is up to date.',
+			'Lists the antivirus software of an asset and whether it is up to date. Gives 100 at a time unless limit says otherwise.',
 	},
 	'assetDetails.listVirtualMachines': {
 		method: 'GET',
@@ -634,7 +647,8 @@ export const routes = {
 		query: ['start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the virtual machines on an asset.',
+		description:
+			'Lists the virtual machines on an asset. Gives 100 at a time unless limit says otherwise.',
 	},
 	'assetDetails.listComponents': {
 		method: 'GET',
@@ -643,7 +657,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the parts of one kind in an asset, such as its memory or processors.',
+			'Lists the parts of one kind in an asset, such as its memory or processors. Gives 100 at a time unless limit says otherwise.',
 	},
 	'financials.get': {
 		method: 'GET',
@@ -682,7 +696,8 @@ export const routes = {
 		query: ['start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the contracts that cover an asset.',
+		description:
+			'Lists the contracts that cover an asset. Gives 100 at a time unless limit says otherwise.',
 	},
 	'assetContracts.link': {
 		method: 'POST',
@@ -706,7 +721,8 @@ export const routes = {
 		bin: true,
 		templates: true,
 		riskLevel: 'read',
-		description: 'Lists the software titles.',
+		description:
+			'Lists the software titles. Gives 100 at a time unless limit says otherwise.',
 	},
 	'software.create': {
 		method: 'POST',
@@ -742,7 +758,8 @@ export const routes = {
 		query: ['start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the versions of a software title.',
+		description:
+			'Lists the versions of a software title. Gives 100 at a time unless limit says otherwise.',
 	},
 	'softwareVersions.create': {
 		method: 'POST',
@@ -775,7 +792,7 @@ export const routes = {
 		bin: true,
 		riskLevel: 'read',
 		description:
-			'Lists the software licenses. The API does not say which software a license is for.',
+			'Lists the software licenses. The API does not say which software a license is for. Gives 100 at a time unless limit says otherwise.',
 	},
 	'licenses.create': {
 		method: 'POST',
@@ -812,7 +829,8 @@ export const routes = {
 		bin: true,
 		templates: true,
 		riskLevel: 'read',
-		description: 'Lists the contracts.',
+		description:
+			'Lists the contracts. Gives 100 at a time unless limit says otherwise.',
 	},
 	'contracts.create': {
 		method: 'POST',
@@ -848,7 +866,8 @@ export const routes = {
 		list: true,
 		bin: true,
 		riskLevel: 'read',
-		description: 'Lists the suppliers.',
+		description:
+			'Lists the suppliers. Gives 100 at a time unless limit says otherwise.',
 	},
 	'suppliers.create': {
 		method: 'POST',
@@ -884,7 +903,8 @@ export const routes = {
 		list: true,
 		bin: true,
 		riskLevel: 'read',
-		description: 'Lists the budgets.',
+		description:
+			'Lists the budgets. Gives 100 at a time unless limit says otherwise.',
 	},
 	'budgets.create': {
 		method: 'POST',
@@ -921,7 +941,8 @@ export const routes = {
 		bin: true,
 		templates: true,
 		riskLevel: 'read',
-		description: 'Lists the internet domains.',
+		description:
+			'Lists the internet domains. Gives 100 at a time unless limit says otherwise.',
 	},
 	'domains.create': {
 		method: 'POST',
@@ -957,7 +978,8 @@ export const routes = {
 		list: true,
 		bin: true,
 		riskLevel: 'read',
-		description: 'Lists the documents.',
+		description:
+			'Lists the documents. Gives 100 at a time unless limit says otherwise.',
 	},
 	'documents.create': {
 		method: 'POST',
@@ -995,7 +1017,8 @@ export const routes = {
 		bin: true,
 		templates: true,
 		riskLevel: 'read',
-		description: 'Lists the certificates.',
+		description:
+			'Lists the certificates. Gives 100 at a time unless limit says otherwise.',
 	},
 	'certificates.create': {
 		method: 'POST',
@@ -1041,7 +1064,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the values of one of the lists people choose from, such as statuses, manufacturers, types, models or text templates.',
+			'Lists the values of one of the lists people choose from, such as statuses, manufacturers, types, models or text templates. Gives 100 at a time unless limit says otherwise.',
 	},
 	'dropdowns.create': {
 		method: 'POST',
@@ -1070,7 +1093,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a value from one of these lists for good. Records that use it lose it.',
+			'Deletes a value from one of these lists for good. Records that use it lose it. Rules of GLPI that use it can be switched off, such as one that assigns tickets.',
 	},
 	'locations.list': {
 		method: 'GET',
@@ -1078,7 +1101,8 @@ export const routes = {
 		query: ['filter', 'sort', 'order', 'start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the locations.',
+		description:
+			'Lists the locations. Gives 100 at a time unless limit says otherwise.',
 	},
 	'locations.create': {
 		method: 'POST',
@@ -1107,7 +1131,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a location for good. Records at this location lose it.',
+			'Deletes a location for good. Records at this location lose it, and the locations below it move up a level. Rules of GLPI that use it can be switched off, such as one that assigns tickets.',
 	},
 	'itilCategories.list': {
 		method: 'GET',
@@ -1115,7 +1139,8 @@ export const routes = {
 		query: ['filter', 'sort', 'order', 'start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the categories of tickets, changes and problems.',
+		description:
+			'Lists the categories of tickets, changes and problems. Gives 100 at a time unless limit says otherwise.',
 	},
 	'itilCategories.create': {
 		method: 'POST',
@@ -1137,13 +1162,22 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Changes a category. Fields left out stay.',
 	},
+	'itilCategories.setAssignee': {
+		method: 'PATCH',
+		path: '/Dropdowns/ITILCategory/{id}',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Sets the technician and group that get the new tickets of a category, where the entity assigns tickets by category.',
+	},
 	'itilCategories.delete': {
 		method: 'DELETE',
 		path: '/Dropdowns/ITILCategory/{id}',
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a category for good. Tickets with it lose it.',
+		description:
+			'Deletes a category for good. Tickets with it lose it, and the categories below it move up a level. Rules of GLPI that use it can be switched off, such as one that assigns tickets.',
 	},
 	'projects.list': {
 		method: 'GET',
@@ -1153,7 +1187,8 @@ export const routes = {
 		bin: true,
 		templates: true,
 		riskLevel: 'read',
-		description: 'Lists the projects.',
+		description:
+			'Lists the projects. Gives 100 at a time unless limit says otherwise.',
 	},
 	'projects.create': {
 		method: 'POST',
@@ -1192,7 +1227,7 @@ export const routes = {
 		bin: true,
 		riskLevel: 'read',
 		description:
-			'Lists the tasks of all projects. Filter on project.id for those of one project.',
+			'Lists the tasks of all projects. Filter on project.id for those of one project. Gives 100 at a time unless limit says otherwise.',
 	},
 	'projectTasks.create': {
 		method: 'POST',
@@ -1222,7 +1257,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Moves a task of a project to the trash. trash.restore brings it back. Your GLPI can email the people on it.',
+			'Moves a task of a project to the trash. trash.restore brings it back. Its sub-tasks go to the trash as well, and each has to be restored on its own. Your GLPI can email the people on it.',
 	},
 	'projectTeam.list': {
 		method: 'GET',
@@ -1230,7 +1265,8 @@ export const routes = {
 		query: ['start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the team of a project.',
+		description:
+			'Lists the team of a project. Gives 100 at a time unless limit says otherwise.',
 	},
 	'projectTeam.add': {
 		method: 'POST',
@@ -1254,7 +1290,8 @@ export const routes = {
 		query: ['start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the tickets, changes or problems linked to a project.',
+		description:
+			'Lists the tickets, changes or problems linked to a project. Gives 100 at a time unless limit says otherwise.',
 	},
 	'projectItems.link': {
 		method: 'POST',
@@ -1278,7 +1315,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the articles of the knowledge base. Lists do not search in the text of an article.',
+			'Lists the articles of the knowledge base. Lists do not search in the text of an article. Gives 100 at a time unless limit says otherwise.',
 	},
 	'articles.create': {
 		method: 'POST',
@@ -1316,7 +1353,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a knowledge article for good.',
+		description:
+			'Deletes a knowledge article for good, with its comments and versions. One is refused while articles below it have no other place.',
 	},
 	'articleComments.list': {
 		method: 'GET',
@@ -1324,7 +1362,8 @@ export const routes = {
 		query: ['start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the comments on an article.',
+		description:
+			'Lists the comments on an article. Gives 100 at a time unless limit says otherwise.',
 	},
 	'articleComments.create': {
 		method: 'POST',
@@ -1362,7 +1401,8 @@ export const routes = {
 		query: ['start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the earlier versions of an article.',
+		description:
+			'Lists the earlier versions of an article. Gives 100 at a time unless limit says otherwise.',
 	},
 	'articleRevisions.get': {
 		method: 'GET',
@@ -1376,7 +1416,8 @@ export const routes = {
 		query: ['filter', 'sort', 'order', 'start', 'limit'],
 		list: true,
 		riskLevel: 'read',
-		description: 'Lists the categories of the knowledge base.',
+		description:
+			'Lists the categories of the knowledge base. Gives 100 at a time unless limit says otherwise.',
 	},
 	'notes.list': {
 		method: 'GET',
@@ -1385,7 +1426,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the internal notes on an asset, contract partner, project or other record.',
+			'Lists the internal notes on an asset, contract partner, project or other record. Gives 100 at a time unless limit says otherwise.',
 	},
 	'notes.create': {
 		method: 'POST',
@@ -1423,7 +1464,7 @@ export const routes = {
 		list: true,
 		riskLevel: 'read',
 		description:
-			'Lists the service levels with their times. Type 0 is the time to resolve, 1 the time to own.',
+			'Lists the service levels with their times. Type 0 is the time to resolve, 1 the time to own. Gives 100 at a time unless limit says otherwise.',
 	},
 	'trash.restore': {
 		method: 'PATCH',
@@ -1440,6 +1481,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a record for good, whether it is in the trash or not, with everything that belongs to it.',
+			'Deletes a record that is in the trash for good. What belongs to it goes too: a person disappears from every ticket and project, a project loses its tasks, a software title its versions and installations, a document its file. Rules of GLPI that use a person are switched off.',
 	},
 } as const satisfies Record<string, Route>;

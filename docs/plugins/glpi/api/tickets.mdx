@@ -29,13 +29,13 @@ await corsair.glpi.api.tickets.create({ name: 'Printer on floor 2 is offline', c
 | `content` | `string` | Yes | Description. HTML, or plain text |
 | `category` | `number` | No | Id of the category, from itilCategories.list |
 | `location` | `number` | No | Id of the location, from locations.list |
-| `urgency` | `number` | No | How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `impact` | `number` | No | How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `priority` | `number` | No | Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `status` | `number` | No | State: 1 new, 2 assigned, 3 planned, 4 pending, 5 solved, 6 closed |
+| `urgency` | `1 \| 2 \| 3 \| 4 \| 5` | No | How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `impact` | `1 \| 2 \| 3 \| 4 \| 5` | No | How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `priority` | `1 \| 2 \| 3 \| 4 \| 5` | No | Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `status` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | State: 1 new, 2 assigned, 3 planned, 4 pending, 5 solved, 6 closed |
 | `date` | `string` | No | When it was opened. Left out, now |
 | `resolution_date` | `string` | No | Until when it should be solved |
-| `type` | `number` | No | 1 incident, 2 request |
+| `type` | `1 \| 2` | No | 1 incident, 2 request |
 | `request_type` | `number` | No | Id of how it came in, from dropdowns.list with RequestType |
 | `external_id` | `string` | No | Number in another system |
 | `sla_ttr` | `number` | No | Id of the SLA with the time to resolve, from slas.list |
@@ -64,14 +64,14 @@ Moves a ticket to the trash. trash.restore brings it back. Your GLPI can email t
 **Risk:** `destructive`
 
 ```ts
-await corsair.glpi.api.tickets.delete({ id: 7 });
+await corsair.glpi.api.tickets.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tickets.list |
+| `id` | `number \| string` | Yes | Id from tickets.list |
 
 
 
@@ -96,7 +96,7 @@ await corsair.glpi.api.tickets.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tickets.list |
+| `id` | `number \| string` | Yes | Id from tickets.list |
 
 
 
@@ -289,7 +289,7 @@ await corsair.glpi.api.tickets.get({ id: 7 });
 
 `tickets.list`
 
-Lists tickets. The team in the reply shows who asked and who works on it. A filter on the team is not possible.
+Lists tickets. The team in the reply shows who asked and who works on it. A filter on the team is not possible. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -431,30 +431,30 @@ await corsair.glpi.api.tickets.list({});
 
 `tickets.update`
 
-Changes a ticket. Fields left out stay. Your GLPI can email the people on it.
+Changes a ticket. Fields left out stay. Status 5 or 6 also solves the open tickets linked to it as duplicates. Your GLPI can email the people on it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.glpi.api.tickets.update({ id: 7, name: 'Printer on floor 2 is offline' });
+await corsair.glpi.api.tickets.update({ id: 999000007, name: 'Printer on floor 2 is offline' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tickets.list |
+| `id` | `number \| string` | Yes | Id from tickets.list |
 | `name` | `string` | No | Title |
 | `content` | `string` | No | Description. HTML, or plain text |
 | `category` | `number \| null` | No | Id of the category, from itilCategories.list. null empties it |
 | `location` | `number \| null` | No | Id of the location, from locations.list. null empties it |
-| `urgency` | `number` | No | How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `impact` | `number` | No | How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `priority` | `number` | No | Left out, a new urgency or impact changes it too: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `status` | `number` | No | State: 1 new, 2 assigned, 3 planned, 4 pending, 5 solved, 6 closed |
+| `urgency` | `1 \| 2 \| 3 \| 4 \| 5` | No | How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `impact` | `1 \| 2 \| 3 \| 4 \| 5` | No | How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `priority` | `1 \| 2 \| 3 \| 4 \| 5` | No | Left out, a new urgency or impact changes it too: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `status` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | State: 1 new, 2 assigned, 3 planned, 4 pending, 5 solved, 6 closed |
 | `date` | `string` | No | When it was opened |
 | `resolution_date` | `string` | No | Until when it should be solved |
-| `type` | `number` | No | 1 incident, 2 request |
+| `type` | `1 \| 2` | No | 1 incident, 2 request |
 | `request_type` | `number \| null` | No | Id of how it came in, from dropdowns.list with RequestType. null empties it |
 | `external_id` | `string` | No | Number in another system |
 | `sla_ttr` | `number \| null` | No | Id of the SLA with the time to resolve, from slas.list. null empties it |

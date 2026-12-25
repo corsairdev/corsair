@@ -13,7 +13,7 @@ Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation
 
 `users.create`
 
-Adds a person. The account has no password yet, which an administrator sets in GLPI.
+Adds a person. The person gets the default profile of GLPI with its rights at once. The account has no password and no email address yet, which an administrator sets in GLPI.
 
 **Risk:** `destructive`
 
@@ -53,19 +53,19 @@ await corsair.glpi.api.users.create({ username: 'kim' });
 
 `users.delete`
 
-Moves an account to the trash, which locks it. trash.restore brings it back.
+Moves an account to the trash, which locks it. trash.restore brings it back. A person who also has rights in entities outside those of this account is refused, and so is the account Corsair uses.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.glpi.api.users.delete({ id: 7 });
+await corsair.glpi.api.users.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from users.list |
+| `id` | `number \| string` | Yes | Id from users.list |
 
 
 
@@ -90,7 +90,7 @@ await corsair.glpi.api.users.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from users.list |
+| `id` | `number \| string` | Yes | Id from users.list |
 
 
 
@@ -201,7 +201,7 @@ await corsair.glpi.api.users.get({ id: 7 });
 
 `users.list`
 
-Lists the people with an account.
+Lists the people with an account. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -310,7 +310,7 @@ await corsair.glpi.api.users.list({});
 
 `users.listManagedItems`
 
-Lists the assets a technician is in charge of, as type and id.
+Lists the assets a technician is in charge of, as type and id. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -322,7 +322,7 @@ await corsair.glpi.api.users.listManagedItems({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from users.list |
+| `id` | `number \| string` | Yes | Id from users.list |
 | `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
 | `limit` | `number` | No | Records on one page. Left out, 100 |
 
@@ -356,7 +356,7 @@ await corsair.glpi.api.users.listManagedItems({ id: 7 });
 
 `users.listUsedItems`
 
-Lists the assets a person uses, as type and id.
+Lists the assets a person uses, as type and id. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -368,7 +368,7 @@ await corsair.glpi.api.users.listUsedItems({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from users.list |
+| `id` | `number \| string` | Yes | Id from users.list |
 | `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
 | `limit` | `number` | No | Records on one page. Left out, 100 |
 
@@ -402,19 +402,19 @@ await corsair.glpi.api.users.listUsedItems({ id: 7 });
 
 `users.setActive`
 
-Locks or opens an account.
+Locks or opens an account. The account Corsair uses is refused.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.glpi.api.users.setActive({ id: 7, is_active: false });
+await corsair.glpi.api.users.setActive({ id: 999000007, is_active: false });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from users.list |
+| `id` | `number \| string` | Yes | Id from users.list |
 | `is_active` | `boolean` | Yes | false locks the account, true opens it again |
 
 
@@ -531,14 +531,14 @@ Changes a person. Fields left out stay.
 **Risk:** `write`
 
 ```ts
-await corsair.glpi.api.users.update({ id: 7, realname: 'Lee' });
+await corsair.glpi.api.users.update({ id: 999000007, realname: 'Lee' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from users.list |
+| `id` | `number \| string` | Yes | Id from users.list |
 | `realname` | `string` | No | Last name |
 | `firstname` | `string` | No | First name |
 | `nickname` | `string` | No | Nickname |

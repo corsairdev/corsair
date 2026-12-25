@@ -64,6 +64,8 @@ const FAULTS: Partial<Record<Id, string>> = {
 	'locations.update': TAKEN,
 	'itilCategories.create': TAKEN,
 	'itilCategories.update': TAKEN,
+	'articles.delete':
+		'GLPI did not delete it. Articles below this one may have no other place',
 	'documents.download':
 		'GLPI has no file for this document. It may be only a link, which documents.get shows',
 };
@@ -289,6 +291,31 @@ function missing(id: Id) {
 
 const same = (a: unknown, b: unknown) => String(a) === String(b);
 
+const read = (path: string): Route => ({
+	method: 'GET',
+	path,
+	riskLevel: 'read',
+	description: 'Read before a change',
+});
+
+/** Locking or deleting the account of this connection would end it. */
+async function notSelf(ask: Ask, id: Id, record: unknown) {
+	const session = await ask('session.get', read('/session'), {});
+	if (same(Object(session).user_id, record))
+		throw new Error(
+			`GLPI ${id} was refused: this is the account Corsair uses here. Nothing was changed.`,
+		);
+}
+
+/** GLPI deletes for good also what is not in the trash. */
+async function inTrash(ask: Ask, path: string, id: unknown) {
+	const record = await ask('trash.purge', read(path), { id });
+	if (Object(record).is_deleted !== true)
+		throw new Error(
+			'GLPI trash.purge was refused: this record is not in the trash. Nothing was changed. Move it there with its delete operation first.',
+		);
+}
+
 /** GLPI changes and deletes an entry also when the record in the path is another one, and says that it worked. */
 async function guard(ask: Ask, id: Id, route: Route, args: Loose) {
 	const look = (path: string, query: string[] = [], more: Loose = {}) =>
@@ -385,7 +412,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		(route.method === 'PATCH' || route.method === 'DELETE');
 	if (nested || id === 'team.remove' || id === 'projectTeam.remove')
 		await guard(ask, id, route, args);
-	const reply = await ask(id, ...prepare(id, route, args));
+	if (id === 'users.delete' || id === 'users.setActive')
+		await notSelf(ask, id, args.id);
+	const [there, given] = prepare(id, route, args);
+	if (id === 'trash.purge') await inTrash(ask, there.path, args.id);
+	const reply = await ask(id, there, given);
 	if (ENTRIES.has(id)) return unwrap(id, reply);
 	if (id === 'costs.get') checkCost(id, args, reply);
 	return reply;

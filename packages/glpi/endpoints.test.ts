@@ -14,7 +14,7 @@ type Case = {
 	// Arguments differ per operation.
 	args: Record<string, unknown>;
 	method: string;
-	path: string;
+	url: string;
 	query: string[][];
 	// Request and reply bodies differ per operation.
 	body: unknown;
@@ -26,6 +26,9 @@ type Case = {
 	// Set when the plugin leaves something out of the reply on purpose.
 	expected?: unknown;
 	risk: string;
+	/** Answers to what the plugin reads before it sends this. */
+	// Reply bodies differ per operation.
+	first?: { status: number; body: unknown }[];
 };
 // wire.json is made from the API reference, not from the plugin's routes.
 const wire: Case[] = JSON.parse(
@@ -76,6 +79,12 @@ afterAll(() => {
 	mock.mockRestore();
 });
 
+/** Queues the answers to what an operation reads first. */
+const before = (c: Case) => {
+	for (const { status, body } of c.first ?? [])
+		mock.mockResolvedValueOnce(Response.json(body, { status }));
+};
+
 async function sent(init: RequestInit | undefined) {
 	const body = init?.body;
 	if (body === undefined || body === null) return null;
@@ -117,9 +126,10 @@ function form(name: string, value: unknown): unknown[] {
 	return Object.entries(value).flatMap(([k, v]) => form(`${name}[${k}]`, v));
 }
 
-it.each(wire)('$id sends $method $path', async (c) => {
+it.each(wire)('$id sends $method $url', async (c) => {
 	const plain =
 		typeof c.response === 'string' && c.accept !== 'application/json';
+	before(c);
 	mock.mockResolvedValueOnce(
 		new Response(
 			c.response === null
@@ -131,12 +141,10 @@ it.each(wire)('$id sends $method $path', async (c) => {
 		),
 	);
 	const reply = await call(c.id, c.args);
-	expect(mock).toHaveBeenCalledTimes(1);
-	const [address, init] = mock.mock.calls[0]!;
+	expect(mock).toHaveBeenCalledTimes((c.first?.length ?? 0) + 1);
+	const [address, init] = mock.mock.calls.at(-1)!;
 	const url = new URL(String(address));
-	expect(url.origin + url.pathname).toBe(
-		`https://glpi.example.org/api.php/v2.3${c.path}`,
-	);
+	expect(url.origin + url.pathname).toBe(c.url);
 	expect([...url.searchParams].sort()).toEqual([...[], ...c.query].sort());
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('error');
@@ -162,9 +170,7 @@ it.each(wire)('$id sends $method $path', async (c) => {
 
 it('covers every operation', () => {
 	expect(wire.map((c) => c.id).sort()).toEqual(
-		Object.keys(glpiEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
-			.sort(),
+		Object.keys(glpiEndpointSchemas).sort(),
 	);
 });
 
@@ -189,7 +195,20 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
 		))
-			for (const bad of ['..', '.', 'a/b', 'a\\b', '', 'a\nb'])
+			for (const bad of [
+				'..',
+				'.',
+				'a/b',
+				'a\\b',
+				'',
+				'a\nb',
+				'%2e%2e',
+				'a%2Fb',
+				'a%252Fb',
+				'a?b',
+				'a#b',
+				'a b',
+			])
 				await expect(call(c.id, { ...c.args, [name]: bad })).rejects.toThrow(
 					name,
 				);
@@ -200,10 +219,10 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 it('refuses a list reply without its list', async () => {
 	const lists = wire.filter((c) => (LISTS as readonly string[]).includes(c.id));
 	for (const c of lists) {
+		before(c);
 		mock.mockResolvedValueOnce(Response.json({}));
 		await expect(call(c.id, c.args)).rejects.toThrow('shape');
 	}
-	expect(mock).toHaveBeenCalledTimes(lists.length);
 });
 
 it('takes a change without an answer as done, and says when it cannot read one', async () => {
@@ -212,17 +231,8 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of [
-			'',
-			' \n',
-			'{}',
-			'{"id":1}',
-			'[]',
-			'["done"]',
-			'true',
-			'"done"',
-			'null',
-		]) {
+		for (const body of ['', ' \n', '{}', 'null']) {
+			before(c);
 			mock.mockResolvedValueOnce(new Response(body));
 			await expect(call(c.id, c.args)).resolves.toBeDefined();
 		}
@@ -231,6 +241,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
 		] as const) {
+			before(c);
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(
 				() => new Error('no failure'),
@@ -243,8 +254,43 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	}
 });
 
+it('takes no other answer to a change for done', async () => {
+	const changes = wire.filter(
+		(c) => c.risk !== 'read' && !LOOSE.includes(c.id),
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	const wrong: string[] = [];
+	for (const c of changes)
+		for (const body of [
+			false,
+			0,
+			'Failed',
+			[],
+			['error'],
+			{ success: 'false' },
+			{ status: 'rejected' },
+			{ message: 'Not saved' },
+			{ detail: 'nope' },
+			{ result: 'failed' },
+		]) {
+			before(c);
+			mock.mockResolvedValueOnce(Response.json(body));
+			const error: Error = await call(c.id, c.args).then(
+				() => new Error('taken for done'),
+				(e) => e,
+			);
+			if (
+				!error.message.includes('Check the outcome before retrying.') ||
+				/Not saved|nope/.test(error.message)
+			)
+				wrong.push(`${c.id} ${JSON.stringify(body)}: ${error.message}`);
+			mock.mockReset().mockRejectedValue(new Error('offline'));
+		}
+	expect(wrong).toEqual([]);
+});
+
 it('says what went wrong without repeating the reply', async () => {
-	const c = wire.find((v) => v.risk !== 'read') ?? wire[0]!;
+	const c = wire.find((v) => v.risk !== 'read' && !v.first) ?? wire[0]!;
 	for (const [status, words] of [
 		[404, 'no such record'],
 		[503, 'server had a fault'],
@@ -271,6 +317,7 @@ it('takes no refusal inside a good status for a result', async () => {
 			{ ok: false },
 			...(route.mixed ? [] : [{ error: 'private' }, { errors: ['private'] }]),
 		]) {
+			before(c);
 			mock.mockResolvedValueOnce(Response.json(body));
 			const error: Error = await call(c.id, c.args).then(
 				() => new Error('no failure'),
@@ -284,6 +331,7 @@ it('takes no refusal inside a good status for a result', async () => {
 
 it('warns about an unclear write and hides the cause', async () => {
 	for (const c of wire.filter((v) => v.risk !== 'read')) {
+		before(c);
 		mock.mockRejectedValueOnce(new Error('private address'));
 		const error: Error = await call(c.id, c.args).then(
 			() => new Error('no failure'),
@@ -438,6 +486,7 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'locations.delete': ['id'],
 	'itilCategories.get': ['id'],
 	'itilCategories.update': ['id'],
+	'itilCategories.setAssignee': ['id'],
 	'itilCategories.delete': ['id'],
 	'projects.get': ['id'],
 	'projects.update': ['id'],
@@ -525,28 +574,5 @@ const LISTS: readonly Id[] = [
 	'notes.list',
 	'slas.list',
 ];
-// Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'followups.update',
-	'followups.delete',
-	'ticketTasks.update',
-	'ticketTasks.delete',
-	'solutions.update',
-	'solutions.delete',
-	'approvals.answer',
-	'approvals.delete',
-	'costs.update',
-	'costs.delete',
-	'linkedArticles.unlink',
-	'installations.remove',
-	'assetContracts.unlink',
-	'softwareVersions.update',
-	'softwareVersions.delete',
-	'articleComments.update',
-	'articleComments.delete',
-	'notes.update',
-	'notes.delete',
-	'team.remove',
-	'projectTeam.remove',
-	'costs.get',
-];
+// Their documented answer is text of any kind.
+const LOOSE: readonly string[] = [];

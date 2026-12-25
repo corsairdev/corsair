@@ -29,10 +29,10 @@ await corsair.glpi.api.changes.create({ name: 'Printer on floor 2 is offline', c
 | `content` | `string` | Yes | Description. HTML, or plain text |
 | `category` | `number` | No | Id of the category, from itilCategories.list |
 | `location` | `number` | No | Id of the location, from locations.list |
-| `urgency` | `number` | No | How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `impact` | `number` | No | How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `priority` | `number` | No | Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `status` | `number` | No | State: 1 new, 9 evaluation, 10 approval, 7 accepted, 4 pending, 11 testing, 12 qualification, 5 applied, 8 review, 6 closed, 13 refused, 14 cancelled |
+| `urgency` | `1 \| 2 \| 3 \| 4 \| 5` | No | How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `impact` | `1 \| 2 \| 3 \| 4 \| 5` | No | How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `priority` | `1 \| 2 \| 3 \| 4 \| 5` | No | Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `status` | `1 \| 9 \| 10 \| 7 \| 4 \| 11 \| 12 \| 5 \| 8 \| 6 \| 13 \| 14` | No | State: 1 new, 9 evaluation, 10 approval, 7 accepted, 4 pending, 11 testing, 12 qualification, 5 applied, 8 review, 6 closed, 13 refused, 14 cancelled |
 | `date` | `string` | No | When it was opened. Left out, now |
 | `resolution_date` | `string` | No | Until when it should be solved |
 | `entity` | `number` | No | Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account |
@@ -59,14 +59,14 @@ Moves a change to the trash. trash.restore brings it back. Your GLPI can email t
 **Risk:** `destructive`
 
 ```ts
-await corsair.glpi.api.changes.delete({ id: 7 });
+await corsair.glpi.api.changes.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from changes.list |
+| `id` | `number \| string` | Yes | Id from changes.list |
 
 
 
@@ -91,7 +91,7 @@ await corsair.glpi.api.changes.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from changes.list |
+| `id` | `number \| string` | Yes | Id from changes.list |
 
 
 
@@ -219,7 +219,7 @@ await corsair.glpi.api.changes.get({ id: 7 });
 
 `changes.list`
 
-Lists changes. The team in the reply shows who asked and who works on it. A filter on the team is not possible.
+Lists changes. The team in the reply shows who asked and who works on it. A filter on the team is not possible. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -336,22 +336,22 @@ Changes a change. Fields left out stay. Your GLPI can email the people on it.
 **Risk:** `destructive`
 
 ```ts
-await corsair.glpi.api.changes.update({ id: 7, name: 'Printer on floor 2 is offline' });
+await corsair.glpi.api.changes.update({ id: 999000007, name: 'Printer on floor 2 is offline' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from changes.list |
+| `id` | `number \| string` | Yes | Id from changes.list |
 | `name` | `string` | No | Title |
 | `content` | `string` | No | Description. HTML, or plain text |
 | `category` | `number \| null` | No | Id of the category, from itilCategories.list. null empties it |
 | `location` | `number \| null` | No | Id of the location, from locations.list. null empties it |
-| `urgency` | `number` | No | How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `impact` | `number` | No | How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `priority` | `number` | No | A new urgency or impact does not change it: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
-| `status` | `number` | No | State: 1 new, 9 evaluation, 10 approval, 7 accepted, 4 pending, 11 testing, 12 qualification, 5 applied, 8 review, 6 closed, 13 refused, 14 cancelled |
+| `urgency` | `1 \| 2 \| 3 \| 4 \| 5` | No | How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `impact` | `1 \| 2 \| 3 \| 4 \| 5` | No | How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `priority` | `1 \| 2 \| 3 \| 4 \| 5` | No | A new urgency or impact does not change it: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `status` | `1 \| 9 \| 10 \| 7 \| 4 \| 11 \| 12 \| 5 \| 8 \| 6 \| 13 \| 14` | No | State: 1 new, 9 evaluation, 10 approval, 7 accepted, 4 pending, 11 testing, 12 qualification, 5 applied, 8 review, 6 closed, 13 refused, 14 cancelled |
 | `date` | `string` | No | When it was opened |
 | `resolution_date` | `string` | No | Until when it should be solved |
 

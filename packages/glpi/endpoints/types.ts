@@ -1,6 +1,11 @@
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
+/** The server counts its records from 1. A number is taken as text too, so an id from a reply works as it is. */
+const whole = z.union([
+	z.number().int().min(1),
+	z.string().regex(/^[1-9]\d{0,14}$/),
+]);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -2062,7 +2067,11 @@ export const glpiEndpointInputSchemas = {
 			.optional()
 			.describe('Records on one page. Left out, 100'),
 	}),
-	'entities.get': z.strictObject({ id: id.describe('Id from entities.list') }),
+	'entities.get': z.strictObject({
+		id: z
+			.union([z.number().int().min(0), z.string().regex(/^(0|[1-9]\d{0,14})$/)])
+			.describe('Id from entities.list. 0 is the root entity'),
+	}),
 	'tickets.list': z.strictObject({
 		filter: filters(ticketFields)
 			.optional()
@@ -2100,29 +2109,25 @@ export const glpiEndpointInputSchemas = {
 			.optional()
 			.describe('Id of the location, from locations.list'),
 		urgency: z
-			.number()
-			.int()
+			.literal([1, 2, 3, 4, 5])
 			.optional()
 			.describe(
 				'How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 			),
 		impact: z
-			.number()
-			.int()
+			.literal([1, 2, 3, 4, 5])
 			.optional()
 			.describe(
 				'How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 			),
 		priority: z
-			.number()
-			.int()
+			.literal([1, 2, 3, 4, 5])
 			.optional()
 			.describe(
 				'Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 			),
 		status: z
-			.number()
-			.int()
+			.literal([1, 2, 3, 4, 5, 6])
 			.optional()
 			.describe(
 				'State: 1 new, 2 assigned, 3 planned, 4 pending, 5 solved, 6 closed',
@@ -2131,7 +2136,7 @@ export const glpiEndpointInputSchemas = {
 		resolution_date: clock
 			.optional()
 			.describe('Until when it should be solved'),
-		type: z.number().int().optional().describe('1 incident, 2 request'),
+		type: z.literal([1, 2]).optional().describe('1 incident, 2 request'),
 		request_type: ref
 			.optional()
 			.describe('Id of how it came in, from dropdowns.list with RequestType'),
@@ -2151,10 +2156,10 @@ export const glpiEndpointInputSchemas = {
 				'Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account',
 			),
 	}),
-	'tickets.get': z.strictObject({ id: id.describe('Id from tickets.list') }),
+	'tickets.get': z.strictObject({ id: whole.describe('Id from tickets.list') }),
 	'tickets.update': z
 		.strictObject({
-			id: id.describe('Id from tickets.list'),
+			id: whole.describe('Id from tickets.list'),
 			name: z.string().min(1).optional().describe('Title'),
 			content: z
 				.string()
@@ -2172,29 +2177,25 @@ export const glpiEndpointInputSchemas = {
 				.optional()
 				.describe('Id of the location, from locations.list. null empties it'),
 			urgency: z
-				.number()
-				.int()
+				.literal([1, 2, 3, 4, 5])
 				.optional()
 				.describe(
 					'How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			impact: z
-				.number()
-				.int()
+				.literal([1, 2, 3, 4, 5])
 				.optional()
 				.describe(
 					'How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			priority: z
-				.number()
-				.int()
+				.literal([1, 2, 3, 4, 5])
 				.optional()
 				.describe(
 					'Left out, a new urgency or impact changes it too: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			status: z
-				.number()
-				.int()
+				.literal([1, 2, 3, 4, 5, 6])
 				.optional()
 				.describe(
 					'State: 1 new, 2 assigned, 3 planned, 4 pending, 5 solved, 6 closed',
@@ -2203,7 +2204,7 @@ export const glpiEndpointInputSchemas = {
 			resolution_date: clock
 				.optional()
 				.describe('Until when it should be solved'),
-			type: z.number().int().optional().describe('1 incident, 2 request'),
+			type: z.literal([1, 2]).optional().describe('1 incident, 2 request'),
 			request_type: ref
 				.nullable()
 				.optional()
@@ -2229,7 +2230,9 @@ export const glpiEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
-	'tickets.delete': z.strictObject({ id: id.describe('Id from tickets.list') }),
+	'tickets.delete': z.strictObject({
+		id: whole.describe('Id from tickets.list'),
+	}),
 	'changes.list': z.strictObject({
 		filter: filters(changeFields)
 			.optional()
@@ -2267,29 +2270,25 @@ export const glpiEndpointInputSchemas = {
 			.optional()
 			.describe('Id of the location, from locations.list'),
 		urgency: z
-			.number()
-			.int()
+			.literal([1, 2, 3, 4, 5])
 			.optional()
 			.describe(
 				'How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 			),
 		impact: z
-			.number()
-			.int()
+			.literal([1, 2, 3, 4, 5])
 			.optional()
 			.describe(
 				'How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 			),
 		priority: z
-			.number()
-			.int()
+			.literal([1, 2, 3, 4, 5])
 			.optional()
 			.describe(
 				'Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 			),
 		status: z
-			.number()
-			.int()
+			.literal([1, 9, 10, 7, 4, 11, 12, 5, 8, 6, 13, 14])
 			.optional()
 			.describe(
 				'State: 1 new, 9 evaluation, 10 approval, 7 accepted, 4 pending, 11 testing, 12 qualification, 5 applied, 8 review, 6 closed, 13 refused, 14 cancelled',
@@ -2307,10 +2306,10 @@ export const glpiEndpointInputSchemas = {
 				'Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account',
 			),
 	}),
-	'changes.get': z.strictObject({ id: id.describe('Id from changes.list') }),
+	'changes.get': z.strictObject({ id: whole.describe('Id from changes.list') }),
 	'changes.update': z
 		.strictObject({
-			id: id.describe('Id from changes.list'),
+			id: whole.describe('Id from changes.list'),
 			name: z.string().min(1).optional().describe('Title'),
 			content: z
 				.string()
@@ -2328,29 +2327,25 @@ export const glpiEndpointInputSchemas = {
 				.optional()
 				.describe('Id of the location, from locations.list. null empties it'),
 			urgency: z
-				.number()
-				.int()
+				.literal([1, 2, 3, 4, 5])
 				.optional()
 				.describe(
 					'How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			impact: z
-				.number()
-				.int()
+				.literal([1, 2, 3, 4, 5])
 				.optional()
 				.describe(
 					'How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			priority: z
-				.number()
-				.int()
+				.literal([1, 2, 3, 4, 5])
 				.optional()
 				.describe(
 					'A new urgency or impact does not change it: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			status: z
-				.number()
-				.int()
+				.literal([1, 9, 10, 7, 4, 11, 12, 5, 8, 6, 13, 14])
 				.optional()
 				.describe(
 					'State: 1 new, 9 evaluation, 10 approval, 7 accepted, 4 pending, 11 testing, 12 qualification, 5 applied, 8 review, 6 closed, 13 refused, 14 cancelled',
@@ -2365,7 +2360,9 @@ export const glpiEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
-	'changes.delete': z.strictObject({ id: id.describe('Id from changes.list') }),
+	'changes.delete': z.strictObject({
+		id: whole.describe('Id from changes.list'),
+	}),
 	'problems.list': z.strictObject({
 		filter: filters(problemFields)
 			.optional()
@@ -2403,29 +2400,25 @@ export const glpiEndpointInputSchemas = {
 			.optional()
 			.describe('Id of the location, from locations.list'),
 		urgency: z
-			.number()
-			.int()
+			.literal([1, 2, 3, 4, 5])
 			.optional()
 			.describe(
 				'How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 			),
 		impact: z
-			.number()
-			.int()
+			.literal([1, 2, 3, 4, 5])
 			.optional()
 			.describe(
 				'How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 			),
 		priority: z
-			.number()
-			.int()
+			.literal([1, 2, 3, 4, 5])
 			.optional()
 			.describe(
 				'Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 			),
 		status: z
-			.number()
-			.int()
+			.literal([1, 7, 2, 3, 4, 5, 8, 6])
 			.optional()
 			.describe(
 				'State: 1 new, 7 accepted, 2 assigned, 3 planned, 4 pending, 5 solved, 8 under observation, 6 closed',
@@ -2443,10 +2436,12 @@ export const glpiEndpointInputSchemas = {
 				'Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account',
 			),
 	}),
-	'problems.get': z.strictObject({ id: id.describe('Id from problems.list') }),
+	'problems.get': z.strictObject({
+		id: whole.describe('Id from problems.list'),
+	}),
 	'problems.update': z
 		.strictObject({
-			id: id.describe('Id from problems.list'),
+			id: whole.describe('Id from problems.list'),
 			name: z.string().min(1).optional().describe('Title'),
 			content: z
 				.string()
@@ -2464,29 +2459,25 @@ export const glpiEndpointInputSchemas = {
 				.optional()
 				.describe('Id of the location, from locations.list. null empties it'),
 			urgency: z
-				.number()
-				.int()
+				.literal([1, 2, 3, 4, 5])
 				.optional()
 				.describe(
 					'How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			impact: z
-				.number()
-				.int()
+				.literal([1, 2, 3, 4, 5])
 				.optional()
 				.describe(
 					'How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			priority: z
-				.number()
-				.int()
+				.literal([1, 2, 3, 4, 5])
 				.optional()
 				.describe(
 					'A new urgency or impact does not change it: 1 very low, 2 low, 3 medium, 4 high, 5 very high',
 				),
 			status: z
-				.number()
-				.int()
+				.literal([1, 7, 2, 3, 4, 5, 8, 6])
 				.optional()
 				.describe(
 					'State: 1 new, 7 accepted, 2 assigned, 3 planned, 4 pending, 5 solved, 8 under observation, 6 closed',
@@ -2502,25 +2493,25 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'problems.delete': z.strictObject({
-		id: id.describe('Id from problems.list'),
+		id: whole.describe('Id from problems.list'),
 	}),
 	'timeline.list': z.strictObject({
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 	}),
 	'followups.list': z.strictObject({
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 	}),
 	'followups.create': z.strictObject({
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 		content: z.string().min(1).describe('Text. HTML, or plain text'),
 		is_private: z
 			.boolean()
@@ -2532,16 +2523,16 @@ export const glpiEndpointInputSchemas = {
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
-		id: id.describe('Id from followups.list'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
+		id: whole.describe('Id from followups.list'),
 	}),
 	'followups.update': z
 		.strictObject({
 			itemtype: z
 				.enum(['Ticket', 'Change', 'Problem'])
 				.describe('Type of the record'),
-			items_id: id.describe('Id of the ticket, change or problem'),
-			id: id.describe('Id from followups.list'),
+			items_id: whole.describe('Id of the ticket, change or problem'),
+			id: whole.describe('Id from followups.list'),
 			content: z
 				.string()
 				.min(1)
@@ -2563,21 +2554,21 @@ export const glpiEndpointInputSchemas = {
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
-		id: id.describe('Id from followups.list'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
+		id: whole.describe('Id from followups.list'),
 	}),
 	'ticketTasks.list': z.strictObject({
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 	}),
 	'ticketTasks.create': z
 		.strictObject({
 			itemtype: z
 				.enum(['Ticket', 'Change', 'Problem'])
 				.describe('Type of the record'),
-			items_id: id.describe('Id of the ticket, change or problem'),
+			items_id: whole.describe('Id of the ticket, change or problem'),
 			content: z.string().min(1).describe('What is to do. HTML, or plain text'),
 			is_private: z
 				.boolean()
@@ -2585,8 +2576,7 @@ export const glpiEndpointInputSchemas = {
 					'true shows it to technicians only, false also to the person who asked',
 				),
 			state: z
-				.number()
-				.int()
+				.literal([0, 1, 2])
 				.optional()
 				.describe('0 information, 1 to do, 2 done'),
 			user_tech: ref
@@ -2621,16 +2611,16 @@ export const glpiEndpointInputSchemas = {
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
-		id: id.describe('Id from ticketTasks.list'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
+		id: whole.describe('Id from ticketTasks.list'),
 	}),
 	'ticketTasks.update': z
 		.strictObject({
 			itemtype: z
 				.enum(['Ticket', 'Change', 'Problem'])
 				.describe('Type of the record'),
-			items_id: id.describe('Id of the ticket, change or problem'),
-			id: id.describe('Id from ticketTasks.list'),
+			items_id: whole.describe('Id of the ticket, change or problem'),
+			id: whole.describe('Id from ticketTasks.list'),
 			content: z
 				.string()
 				.min(1)
@@ -2643,8 +2633,7 @@ export const glpiEndpointInputSchemas = {
 					'true shows it to technicians only, false also to the person who asked',
 				),
 			state: z
-				.number()
-				.int()
+				.literal([0, 1, 2])
 				.optional()
 				.describe('0 information, 1 to do, 2 done'),
 			user_tech: ref
@@ -2693,20 +2682,20 @@ export const glpiEndpointInputSchemas = {
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
-		id: id.describe('Id from ticketTasks.list'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
+		id: whole.describe('Id from ticketTasks.list'),
 	}),
 	'solutions.list': z.strictObject({
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 	}),
 	'solutions.create': z.strictObject({
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 		content: z.string().min(1).describe('What solved it. HTML, or plain text'),
 		type: ref
 			.optional()
@@ -2716,16 +2705,16 @@ export const glpiEndpointInputSchemas = {
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
-		id: id.describe('Id from solutions.list'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
+		id: whole.describe('Id from solutions.list'),
 	}),
 	'solutions.update': z
 		.strictObject({
 			itemtype: z
 				.enum(['Ticket', 'Change', 'Problem'])
 				.describe('Type of the record'),
-			items_id: id.describe('Id of the ticket, change or problem'),
-			id: id.describe('Id from solutions.list'),
+			items_id: whole.describe('Id of the ticket, change or problem'),
+			id: whole.describe('Id from solutions.list'),
 			content: z
 				.string()
 				.min(1)
@@ -2747,16 +2736,16 @@ export const glpiEndpointInputSchemas = {
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
-		id: id.describe('Id from solutions.list'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
+		id: whole.describe('Id from solutions.list'),
 	}),
 	'approvals.list': z.strictObject({
 		itemtype: z.enum(['Ticket', 'Change']).describe('Type of the record'),
-		items_id: id.describe('Id of the ticket or change'),
+		items_id: whole.describe('Id of the ticket or change'),
 	}),
 	'approvals.request': z.strictObject({
 		itemtype: z.enum(['Ticket', 'Change']).describe('Type of the record'),
-		items_id: id.describe('Id of the ticket or change'),
+		items_id: whole.describe('Id of the ticket or change'),
 		requested_approver_type: z.enum(['User', 'Group']).describe('Who is asked'),
 		requested_approver_id: ref.describe(
 			'Id of the person or group, from users.list or groups.list',
@@ -2768,13 +2757,13 @@ export const glpiEndpointInputSchemas = {
 	}),
 	'approvals.get': z.strictObject({
 		itemtype: z.enum(['Ticket', 'Change']).describe('Type of the record'),
-		items_id: id.describe('Id of the ticket or change'),
-		id: id.describe('Id from approvals.list'),
+		items_id: whole.describe('Id of the ticket or change'),
+		id: whole.describe('Id from approvals.list'),
 	}),
 	'approvals.answer': z.strictObject({
 		itemtype: z.enum(['Ticket', 'Change']).describe('Type of the record'),
-		items_id: id.describe('Id of the ticket or change'),
-		id: id.describe('Id from approvals.list'),
+		items_id: whole.describe('Id of the ticket or change'),
+		id: whole.describe('Id from approvals.list'),
 		decision: z.enum(['accept', 'refuse']).describe('Your answer'),
 		approval_comment: z
 			.string()
@@ -2784,27 +2773,27 @@ export const glpiEndpointInputSchemas = {
 	}),
 	'approvals.delete': z.strictObject({
 		itemtype: z.enum(['Ticket', 'Change']).describe('Type of the record'),
-		items_id: id.describe('Id of the ticket or change'),
-		id: id.describe('Id from approvals.list'),
+		items_id: whole.describe('Id of the ticket or change'),
+		id: whole.describe('Id from approvals.list'),
 	}),
 	'attachments.list': z.strictObject({
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 	}),
 	'team.list': z.strictObject({
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 	}),
 	'team.add': z
 		.strictObject({
 			itemtype: z
 				.enum(['Ticket', 'Change', 'Problem'])
 				.describe('Type of the record'),
-			items_id: id.describe('Id of the ticket, change or problem'),
+			items_id: whole.describe('Id of the ticket, change or problem'),
 			member_type: z
 				.enum(['User', 'Group', 'Supplier'])
 				.describe('What the member is. A supplier can only be assigned'),
@@ -2824,7 +2813,7 @@ export const glpiEndpointInputSchemas = {
 			itemtype: z
 				.enum(['Ticket', 'Change', 'Problem'])
 				.describe('Type of the record'),
-			items_id: id.describe('Id of the ticket, change or problem'),
+			items_id: whole.describe('Id of the ticket, change or problem'),
 			member_type: z
 				.enum(['User', 'Group', 'Supplier'])
 				.describe('What the member is. A supplier can only be assigned'),
@@ -2843,7 +2832,7 @@ export const glpiEndpointInputSchemas = {
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 		start: z
 			.number()
 			.int()
@@ -2864,7 +2853,7 @@ export const glpiEndpointInputSchemas = {
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 		name: z.string().min(1).describe('Name'),
 		cost_fixed: z
 			.number()
@@ -2892,16 +2881,16 @@ export const glpiEndpointInputSchemas = {
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
-		id: id.describe('Id from costs.list'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
+		id: whole.describe('Id from costs.list'),
 	}),
 	'costs.update': z
 		.strictObject({
 			itemtype: z
 				.enum(['Ticket', 'Change', 'Problem'])
 				.describe('Type of the record'),
-			items_id: id.describe('Id of the ticket, change or problem'),
-			id: id.describe('Id from costs.list'),
+			items_id: whole.describe('Id of the ticket, change or problem'),
+			id: whole.describe('Id from costs.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			cost_fixed: z
 				.number()
@@ -2937,14 +2926,14 @@ export const glpiEndpointInputSchemas = {
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
-		id: id.describe('Id from costs.list'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
+		id: whole.describe('Id from costs.list'),
 	}),
 	'linkedArticles.list': z.strictObject({
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 		start: z
 			.number()
 			.int()
@@ -2965,21 +2954,21 @@ export const glpiEndpointInputSchemas = {
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 		kbarticle: ref.describe('Id of the article, from articles.list'),
 	}),
 	'linkedArticles.unlink': z.strictObject({
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
-		id: id.describe('Id of the link, from linkedArticles.list'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
+		id: whole.describe('Id of the link, from linkedArticles.list'),
 	}),
 	'pendingReasons.get': z.strictObject({
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 	}),
 	'stats.listReports': z.strictObject({}),
 	'stats.getOverTime': z
@@ -3142,10 +3131,10 @@ export const glpiEndpointInputSchemas = {
 			.describe('Id of the location, from locations.list'),
 		comment: z.string().optional().describe('Comment'),
 	}),
-	'users.get': z.strictObject({ id: id.describe('Id from users.list') }),
+	'users.get': z.strictObject({ id: whole.describe('Id from users.list') }),
 	'users.update': z
 		.strictObject({
-			id: id.describe('Id from users.list'),
+			id: whole.describe('Id from users.list'),
 			realname: z.string().optional().describe('Last name'),
 			firstname: z.string().optional().describe('First name'),
 			nickname: z.string().max(50).optional().describe('Nickname'),
@@ -3165,14 +3154,14 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'users.setActive': z.strictObject({
-		id: id.describe('Id from users.list'),
+		id: whole.describe('Id from users.list'),
 		is_active: z
 			.boolean()
 			.describe('false locks the account, true opens it again'),
 	}),
-	'users.delete': z.strictObject({ id: id.describe('Id from users.list') }),
+	'users.delete': z.strictObject({ id: whole.describe('Id from users.list') }),
 	'users.listUsedItems': z.strictObject({
-		id: id.describe('Id from users.list'),
+		id: whole.describe('Id from users.list'),
 		start: z
 			.number()
 			.int()
@@ -3190,7 +3179,7 @@ export const glpiEndpointInputSchemas = {
 			.describe('Records on one page. Left out, 100'),
 	}),
 	'users.listManagedItems': z.strictObject({
-		id: id.describe('Id from users.list'),
+		id: whole.describe('Id from users.list'),
 		start: z
 			.number()
 			.int()
@@ -3234,7 +3223,7 @@ export const glpiEndpointInputSchemas = {
 			.optional()
 			.describe('Records on one page. Left out, 100'),
 	}),
-	'groups.get': z.strictObject({ id: id.describe('Id from groups.list') }),
+	'groups.get': z.strictObject({ id: whole.describe('Id from groups.list') }),
 	'profiles.list': z.strictObject({
 		filter: filters(profileFields)
 			.optional()
@@ -3403,7 +3392,7 @@ export const glpiEndpointInputSchemas = {
 				'Appliance',
 			])
 			.describe('Type of the record'),
-		id: id.describe('Id from assets.list'),
+		id: whole.describe('Id from assets.list'),
 	}),
 	'assets.update': z
 		.strictObject({
@@ -3418,7 +3407,7 @@ export const glpiEndpointInputSchemas = {
 					'Appliance',
 				])
 				.describe('Type of the record'),
-			id: id.describe('Id from assets.list'),
+			id: whole.describe('Id from assets.list'),
 			name: z.string().optional().describe('Name'),
 			serial: z.string().optional().describe('Serial number'),
 			otherserial: z.string().optional().describe('Inventory number'),
@@ -3493,7 +3482,7 @@ export const glpiEndpointInputSchemas = {
 				'Appliance',
 			])
 			.describe('Type of the record'),
-		id: id.describe('Id from assets.list'),
+		id: whole.describe('Id from assets.list'),
 	}),
 	'installations.list': z.strictObject({
 		itemtype: z
@@ -3507,7 +3496,7 @@ export const glpiEndpointInputSchemas = {
 				'Appliance',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the asset'),
+		items_id: whole.describe('Id of the asset'),
 		start: z
 			.number()
 			.int()
@@ -3536,7 +3525,7 @@ export const glpiEndpointInputSchemas = {
 				'Appliance',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the asset'),
+		items_id: whole.describe('Id of the asset'),
 		softwareversion: ref.describe(
 			'Id of the version, from softwareVersions.list',
 		),
@@ -3554,8 +3543,8 @@ export const glpiEndpointInputSchemas = {
 				'Appliance',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the asset'),
-		id: id.describe('Id of the entry, from installations.list'),
+		items_id: whole.describe('Id of the asset'),
+		id: whole.describe('Id of the entry, from installations.list'),
 	}),
 	'assetDetails.listVolumes': z.strictObject({
 		itemtype: z
@@ -3569,7 +3558,7 @@ export const glpiEndpointInputSchemas = {
 				'Appliance',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the asset'),
+		items_id: whole.describe('Id of the asset'),
 		start: z
 			.number()
 			.int()
@@ -3598,7 +3587,7 @@ export const glpiEndpointInputSchemas = {
 				'Appliance',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the asset'),
+		items_id: whole.describe('Id of the asset'),
 		start: z
 			.number()
 			.int()
@@ -3627,7 +3616,7 @@ export const glpiEndpointInputSchemas = {
 				'Appliance',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the asset'),
+		items_id: whole.describe('Id of the asset'),
 		start: z
 			.number()
 			.int()
@@ -3656,7 +3645,7 @@ export const glpiEndpointInputSchemas = {
 				'Appliance',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the asset'),
+		items_id: whole.describe('Id of the asset'),
 		start: z
 			.number()
 			.int()
@@ -3685,7 +3674,7 @@ export const glpiEndpointInputSchemas = {
 				'Appliance',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the asset'),
+		items_id: whole.describe('Id of the asset'),
 		component: z
 			.enum([
 				'Battery',
@@ -3737,7 +3726,7 @@ export const glpiEndpointInputSchemas = {
 				'Certificate',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the record'),
+		items_id: whole.describe('Id of the record'),
 	}),
 	'financials.create': z
 		.strictObject({
@@ -3754,7 +3743,7 @@ export const glpiEndpointInputSchemas = {
 					'Certificate',
 				])
 				.describe('Type of the record'),
-			items_id: id.describe('Id of the record'),
+			items_id: whole.describe('Id of the record'),
 			value: z
 				.number()
 				.min(0)
@@ -3821,7 +3810,7 @@ export const glpiEndpointInputSchemas = {
 					'Certificate',
 				])
 				.describe('Type of the record'),
-			items_id: id.describe('Id of the record'),
+			items_id: whole.describe('Id of the record'),
 			value: z
 				.number()
 				.min(0)
@@ -3891,7 +3880,7 @@ export const glpiEndpointInputSchemas = {
 				'Certificate',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the record'),
+		items_id: whole.describe('Id of the record'),
 	}),
 	'assetContracts.list': z.strictObject({
 		itemtype: z
@@ -3907,7 +3896,7 @@ export const glpiEndpointInputSchemas = {
 				'Certificate',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the record'),
+		items_id: whole.describe('Id of the record'),
 		start: z
 			.number()
 			.int()
@@ -3938,7 +3927,7 @@ export const glpiEndpointInputSchemas = {
 				'Certificate',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the record'),
+		items_id: whole.describe('Id of the record'),
 		contract: ref.describe('Id of the contract, from contracts.list'),
 	}),
 	'assetContracts.unlink': z.strictObject({
@@ -3955,8 +3944,8 @@ export const glpiEndpointInputSchemas = {
 				'Certificate',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the record'),
-		id: id.describe('Id of the link, from assetContracts.list'),
+		items_id: whole.describe('Id of the record'),
+		id: whole.describe('Id of the link, from assetContracts.list'),
 	}),
 	'software.list': z.strictObject({
 		filter: filters(softwareFields)
@@ -4015,10 +4004,12 @@ export const glpiEndpointInputSchemas = {
 				'Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account',
 			),
 	}),
-	'software.get': z.strictObject({ id: id.describe('Id from software.list') }),
+	'software.get': z.strictObject({
+		id: whole.describe('Id from software.list'),
+	}),
 	'software.update': z
 		.strictObject({
-			id: id.describe('Id from software.list'),
+			id: whole.describe('Id from software.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			manufacturer: ref
 				.nullable()
@@ -4050,10 +4041,10 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'software.delete': z.strictObject({
-		id: id.describe('Id from software.list'),
+		id: whole.describe('Id from software.list'),
 	}),
 	'softwareVersions.list': z.strictObject({
-		software_id: id.describe('Id of the software title, from software.list'),
+		software_id: whole.describe('Id of the software title, from software.list'),
 		start: z
 			.number()
 			.int()
@@ -4071,7 +4062,7 @@ export const glpiEndpointInputSchemas = {
 			.describe('Records on one page. Left out, 100'),
 	}),
 	'softwareVersions.create': z.strictObject({
-		software_id: id.describe('Id of the software title, from software.list'),
+		software_id: whole.describe('Id of the software title, from software.list'),
 		name: z.string().min(1).describe('Name'),
 		arch: z.string().optional().describe('Architecture'),
 		state: ref
@@ -4081,8 +4072,10 @@ export const glpiEndpointInputSchemas = {
 	}),
 	'softwareVersions.update': z
 		.strictObject({
-			software_id: id.describe('Id of the software title, from software.list'),
-			id: id.describe('Id from softwareVersions.list'),
+			software_id: whole.describe(
+				'Id of the software title, from software.list',
+			),
+			id: whole.describe('Id from softwareVersions.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			arch: z.string().optional().describe('Architecture'),
 			state: ref
@@ -4099,8 +4092,8 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'softwareVersions.delete': z.strictObject({
-		software_id: id.describe('Id of the software title, from software.list'),
-		id: id.describe('Id from softwareVersions.list'),
+		software_id: whole.describe('Id of the software title, from software.list'),
+		id: whole.describe('Id from softwareVersions.list'),
 	}),
 	'licenses.list': z.strictObject({
 		filter: filters(licenseFields)
@@ -4171,10 +4164,12 @@ export const glpiEndpointInputSchemas = {
 				'Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account',
 			),
 	}),
-	'licenses.get': z.strictObject({ id: id.describe('Id from licenses.list') }),
+	'licenses.get': z.strictObject({
+		id: whole.describe('Id from licenses.list'),
+	}),
 	'licenses.update': z
 		.strictObject({
-			id: id.describe('Id from licenses.list'),
+			id: whole.describe('Id from licenses.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			type: ref
 				.nullable()
@@ -4228,7 +4223,7 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'licenses.delete': z.strictObject({
-		id: id.describe('Id from licenses.list'),
+		id: whole.describe('Id from licenses.list'),
 	}),
 	'contracts.list': z.strictObject({
 		filter: filters(contractFields)
@@ -4295,8 +4290,7 @@ export const glpiEndpointInputSchemas = {
 			.optional()
 			.describe('Time between two invoices in months'),
 		renewal_type: z
-			.number()
-			.int()
+			.literal([0, 1, 2])
 			.optional()
 			.describe('0 does not renew, 1 renews by itself, 2 is renewed by hand'),
 		accounting_number: z.string().optional().describe('Account in the books'),
@@ -4311,11 +4305,11 @@ export const glpiEndpointInputSchemas = {
 			),
 	}),
 	'contracts.get': z.strictObject({
-		id: id.describe('Id from contracts.list'),
+		id: whole.describe('Id from contracts.list'),
 	}),
 	'contracts.update': z
 		.strictObject({
-			id: id.describe('Id from contracts.list'),
+			id: whole.describe('Id from contracts.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			number: z.string().optional().describe('Number of the contract'),
 			type: ref
@@ -4360,8 +4354,7 @@ export const glpiEndpointInputSchemas = {
 				.optional()
 				.describe('Time between two invoices in months'),
 			renewal_type: z
-				.number()
-				.int()
+				.literal([0, 1, 2])
 				.optional()
 				.describe('0 does not renew, 1 renews by itself, 2 is renewed by hand'),
 			accounting_number: z.string().optional().describe('Account in the books'),
@@ -4373,7 +4366,7 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'contracts.delete': z.strictObject({
-		id: id.describe('Id from contracts.list'),
+		id: whole.describe('Id from contracts.list'),
 	}),
 	'suppliers.list': z.strictObject({
 		filter: filters(supplierFields)
@@ -4418,11 +4411,11 @@ export const glpiEndpointInputSchemas = {
 			),
 	}),
 	'suppliers.get': z.strictObject({
-		id: id.describe('Id from suppliers.list'),
+		id: whole.describe('Id from suppliers.list'),
 	}),
 	'suppliers.update': z
 		.strictObject({
-			id: id.describe('Id from suppliers.list'),
+			id: whole.describe('Id from suppliers.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			type: ref
 				.nullable()
@@ -4438,7 +4431,7 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'suppliers.delete': z.strictObject({
-		id: id.describe('Id from suppliers.list'),
+		id: whole.describe('Id from suppliers.list'),
 	}),
 	'budgets.list': z.strictObject({
 		filter: filters(budgetFields)
@@ -4492,10 +4485,10 @@ export const glpiEndpointInputSchemas = {
 				'Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account',
 			),
 	}),
-	'budgets.get': z.strictObject({ id: id.describe('Id from budgets.list') }),
+	'budgets.get': z.strictObject({ id: whole.describe('Id from budgets.list') }),
 	'budgets.update': z
 		.strictObject({
-			id: id.describe('Id from budgets.list'),
+			id: whole.describe('Id from budgets.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			value: z
 				.number()
@@ -4521,7 +4514,9 @@ export const glpiEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
-	'budgets.delete': z.strictObject({ id: id.describe('Id from budgets.list') }),
+	'budgets.delete': z.strictObject({
+		id: whole.describe('Id from budgets.list'),
+	}),
 	'domains.list': z.strictObject({
 		filter: filters(domainFields)
 			.optional()
@@ -4580,10 +4575,10 @@ export const glpiEndpointInputSchemas = {
 				'Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account',
 			),
 	}),
-	'domains.get': z.strictObject({ id: id.describe('Id from domains.list') }),
+	'domains.get': z.strictObject({ id: whole.describe('Id from domains.list') }),
 	'domains.update': z
 		.strictObject({
-			id: id.describe('Id from domains.list'),
+			id: whole.describe('Id from domains.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			type: ref
 				.nullable()
@@ -4616,7 +4611,9 @@ export const glpiEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
-	'domains.delete': z.strictObject({ id: id.describe('Id from domains.list') }),
+	'domains.delete': z.strictObject({
+		id: whole.describe('Id from domains.list'),
+	}),
 	'documents.list': z.strictObject({
 		filter: filters(documentFields)
 			.optional()
@@ -4666,11 +4663,11 @@ export const glpiEndpointInputSchemas = {
 			),
 	}),
 	'documents.get': z.strictObject({
-		id: id.describe('Id from documents.list'),
+		id: whole.describe('Id from documents.list'),
 	}),
 	'documents.update': z
 		.strictObject({
-			id: id.describe('Id from documents.list'),
+			id: whole.describe('Id from documents.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			link: z
 				.url({ protocol: /^https?$/ })
@@ -4691,7 +4688,7 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'documents.delete': z.strictObject({
-		id: id.describe('Id from documents.list'),
+		id: whole.describe('Id from documents.list'),
 	}),
 	'certificates.list': z.strictObject({
 		filter: filters(certificateFields)
@@ -4771,11 +4768,11 @@ export const glpiEndpointInputSchemas = {
 			),
 	}),
 	'certificates.get': z.strictObject({
-		id: id.describe('Id from certificates.list'),
+		id: whole.describe('Id from certificates.list'),
 	}),
 	'certificates.update': z
 		.strictObject({
-			id: id.describe('Id from certificates.list'),
+			id: whole.describe('Id from certificates.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			type: ref
 				.nullable()
@@ -4833,10 +4830,10 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'certificates.delete': z.strictObject({
-		id: id.describe('Id from certificates.list'),
+		id: whole.describe('Id from certificates.list'),
 	}),
 	'documents.download': z.strictObject({
-		id: id.describe('Id from documents.list'),
+		id: whole.describe('Id from documents.list'),
 	}),
 	'dropdowns.list': z.strictObject({
 		itemtype: z
@@ -4990,7 +4987,7 @@ export const glpiEndpointInputSchemas = {
 				'SolutionTemplate',
 			])
 			.describe('Which list'),
-		id: id.describe('Id from dropdowns.list'),
+		id: whole.describe('Id from dropdowns.list'),
 	}),
 	'dropdowns.update': z
 		.strictObject({
@@ -5031,7 +5028,7 @@ export const glpiEndpointInputSchemas = {
 					'SolutionTemplate',
 				])
 				.describe('Which list'),
-			id: id.describe('Id from dropdowns.list'),
+			id: whole.describe('Id from dropdowns.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			comment: z
 				.string()
@@ -5086,7 +5083,7 @@ export const glpiEndpointInputSchemas = {
 				'SolutionTemplate',
 			])
 			.describe('Which list'),
-		id: id.describe('Id from dropdowns.list'),
+		id: whole.describe('Id from dropdowns.list'),
 	}),
 	'locations.list': z.strictObject({
 		filter: filters(locationFields)
@@ -5142,11 +5139,11 @@ export const glpiEndpointInputSchemas = {
 			),
 	}),
 	'locations.get': z.strictObject({
-		id: id.describe('Id from locations.list'),
+		id: whole.describe('Id from locations.list'),
 	}),
 	'locations.update': z
 		.strictObject({
-			id: id.describe('Id from locations.list'),
+			id: whole.describe('Id from locations.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			code: z.string().optional().describe('Short code'),
 			alias: z.string().optional().describe('Other name'),
@@ -5169,7 +5166,7 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'locations.delete': z.strictObject({
-		id: id.describe('Id from locations.list'),
+		id: whole.describe('Id from locations.list'),
 	}),
 	'itilCategories.list': z.strictObject({
 		filter: filters(iTILCategoryFields)
@@ -5202,12 +5199,6 @@ export const glpiEndpointInputSchemas = {
 		name: z.string().min(1).describe('Name'),
 		code: z.string().optional().describe('Short code'),
 		parent: ref.optional().describe('Id of the category it is under'),
-		user: ref
-			.optional()
-			.describe('Id of the technician who gets its tickets, from users.list'),
-		group: ref
-			.optional()
-			.describe('Id of the group that gets its tickets, from groups.list'),
 		comment: z.string().optional().describe('Comment'),
 		is_recursive: z
 			.boolean()
@@ -5223,17 +5214,27 @@ export const glpiEndpointInputSchemas = {
 			),
 	}),
 	'itilCategories.get': z.strictObject({
-		id: id.describe('Id from itilCategories.list'),
+		id: whole.describe('Id from itilCategories.list'),
 	}),
 	'itilCategories.update': z
 		.strictObject({
-			id: id.describe('Id from itilCategories.list'),
+			id: whole.describe('Id from itilCategories.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			code: z.string().optional().describe('Short code'),
 			parent: ref
 				.nullable()
 				.optional()
 				.describe('Id of the category it is under. null empties it'),
+			comment: z.string().optional().describe('Comment'),
+		})
+		.refine(
+			({ id: _0, ...rest }) =>
+				Object.values(rest).some((value) => value !== undefined),
+			'Give at least one value to change',
+		),
+	'itilCategories.setAssignee': z
+		.strictObject({
+			id: whole.describe('Id from itilCategories.list'),
 			user: ref
 				.nullable()
 				.optional()
@@ -5246,7 +5247,6 @@ export const glpiEndpointInputSchemas = {
 				.describe(
 					'Id of the group that gets its tickets, from groups.list. null empties it',
 				),
-			comment: z.string().optional().describe('Comment'),
 		})
 		.refine(
 			({ id: _0, ...rest }) =>
@@ -5254,7 +5254,7 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'itilCategories.delete': z.strictObject({
-		id: id.describe('Id from itilCategories.list'),
+		id: whole.describe('Id from itilCategories.list'),
 	}),
 	'projects.list': z.strictObject({
 		filter: filters(projectFields)
@@ -5293,8 +5293,7 @@ export const glpiEndpointInputSchemas = {
 			.describe('Description. HTML, or plain text'),
 		comment: z.string().optional().describe('Comment'),
 		priority: z
-			.number()
-			.int()
+			.literal([1, 2, 3, 4, 5, 6])
 			.optional()
 			.describe('1 very low, 2 low, 3 medium, 4 high, 5 very high, 6 major'),
 		status: ref
@@ -5332,10 +5331,12 @@ export const glpiEndpointInputSchemas = {
 				'Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account',
 			),
 	}),
-	'projects.get': z.strictObject({ id: id.describe('Id from projects.list') }),
+	'projects.get': z.strictObject({
+		id: whole.describe('Id from projects.list'),
+	}),
 	'projects.update': z
 		.strictObject({
-			id: id.describe('Id from projects.list'),
+			id: whole.describe('Id from projects.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			code: z.string().optional().describe('Short code'),
 			content: z
@@ -5345,8 +5346,7 @@ export const glpiEndpointInputSchemas = {
 				.describe('Description. HTML, or plain text'),
 			comment: z.string().optional().describe('Comment'),
 			priority: z
-				.number()
-				.int()
+				.literal([1, 2, 3, 4, 5, 6])
 				.optional()
 				.describe('1 very low, 2 low, 3 medium, 4 high, 5 very high, 6 major'),
 			status: ref
@@ -5397,7 +5397,7 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'projects.delete': z.strictObject({
-		id: id.describe('Id from projects.list'),
+		id: whole.describe('Id from projects.list'),
 	}),
 	'projectTasks.list': z.strictObject({
 		filter: filters(projectTaskFields)
@@ -5462,11 +5462,11 @@ export const glpiEndpointInputSchemas = {
 		is_milestone: z.boolean().optional().describe('true makes it a milestone'),
 	}),
 	'projectTasks.get': z.strictObject({
-		id: id.describe('Id from projectTasks.list'),
+		id: whole.describe('Id from projectTasks.list'),
 	}),
 	'projectTasks.update': z
 		.strictObject({
-			id: id.describe('Id from projectTasks.list'),
+			id: whole.describe('Id from projectTasks.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			content: z
 				.string()
@@ -5518,10 +5518,10 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'projectTasks.delete': z.strictObject({
-		id: id.describe('Id from projectTasks.list'),
+		id: whole.describe('Id from projectTasks.list'),
 	}),
 	'projectTeam.list': z.strictObject({
-		project_id: id.describe('Id of the project'),
+		project_id: whole.describe('Id of the project'),
 		start: z
 			.number()
 			.int()
@@ -5539,18 +5539,18 @@ export const glpiEndpointInputSchemas = {
 			.describe('Records on one page. Left out, 100'),
 	}),
 	'projectTeam.add': z.strictObject({
-		project_id: id.describe('Id of the project'),
+		project_id: whole.describe('Id of the project'),
 		itemtype: z
 			.enum(['User', 'Group', 'Supplier'])
 			.describe('What the member is'),
 		items_id: ref.describe('Id of the person, group or supplier'),
 	}),
 	'projectTeam.remove': z.strictObject({
-		project_id: id.describe('Id of the project'),
-		id: id.describe('Id of the membership, from projectTeam.list'),
+		project_id: whole.describe('Id of the project'),
+		id: whole.describe('Id of the membership, from projectTeam.list'),
 	}),
 	'projectItems.list': z.strictObject({
-		project_id: id.describe('Id of the project'),
+		project_id: whole.describe('Id of the project'),
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
@@ -5571,18 +5571,18 @@ export const glpiEndpointInputSchemas = {
 			.describe('Records on one page. Left out, 100'),
 	}),
 	'projectItems.link': z.strictObject({
-		project_id: id.describe('Id of the project'),
+		project_id: whole.describe('Id of the project'),
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
 		items_id: ref.describe('Id of the ticket, change or problem'),
 	}),
 	'projectItems.unlink': z.strictObject({
-		project_id: id.describe('Id of the project'),
+		project_id: whole.describe('Id of the project'),
 		itemtype: z
 			.enum(['Ticket', 'Change', 'Problem'])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the ticket, change or problem'),
+		items_id: whole.describe('Id of the ticket, change or problem'),
 	}),
 	'articles.list': z.strictObject({
 		filter: filters(kBArticleFields)
@@ -5633,10 +5633,12 @@ export const glpiEndpointInputSchemas = {
 				'Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account',
 			),
 	}),
-	'articles.get': z.strictObject({ id: id.describe('Id from articles.list') }),
+	'articles.get': z.strictObject({
+		id: whole.describe('Id from articles.list'),
+	}),
 	'articles.update': z
 		.strictObject({
-			id: id.describe('Id from articles.list'),
+			id: whole.describe('Id from articles.list'),
 			name: z.string().min(1).optional().describe('Title'),
 			content: z
 				.string()
@@ -5658,16 +5660,16 @@ export const glpiEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'articles.setFaq': z.strictObject({
-		id: id.describe('Id from articles.list'),
+		id: whole.describe('Id from articles.list'),
 		is_faq: z
 			.boolean()
 			.describe('true puts it into the FAQ, false takes it out'),
 	}),
 	'articles.delete': z.strictObject({
-		id: id.describe('Id from articles.list'),
+		id: whole.describe('Id from articles.list'),
 	}),
 	'articleComments.list': z.strictObject({
-		article_id: id.describe('Id of the article, from articles.list'),
+		article_id: whole.describe('Id of the article, from articles.list'),
 		start: z
 			.number()
 			.int()
@@ -5685,25 +5687,25 @@ export const glpiEndpointInputSchemas = {
 			.describe('Records on one page. Left out, 100'),
 	}),
 	'articleComments.create': z.strictObject({
-		article_id: id.describe('Id of the article, from articles.list'),
+		article_id: whole.describe('Id of the article, from articles.list'),
 		comment: z.string().min(1).describe('Text'),
 		parent: ref.optional().describe('Id of the comment this one answers'),
 	}),
 	'articleComments.get': z.strictObject({
-		article_id: id.describe('Id of the article, from articles.list'),
-		id: id.describe('Id from articleComments.list'),
+		article_id: whole.describe('Id of the article, from articles.list'),
+		id: whole.describe('Id from articleComments.list'),
 	}),
 	'articleComments.update': z.strictObject({
-		article_id: id.describe('Id of the article, from articles.list'),
-		id: id.describe('Id from articleComments.list'),
+		article_id: whole.describe('Id of the article, from articles.list'),
+		id: whole.describe('Id from articleComments.list'),
 		comment: z.string().min(1).describe('The whole new text'),
 	}),
 	'articleComments.delete': z.strictObject({
-		article_id: id.describe('Id of the article, from articles.list'),
-		id: id.describe('Id from articleComments.list'),
+		article_id: whole.describe('Id of the article, from articles.list'),
+		id: whole.describe('Id from articleComments.list'),
 	}),
 	'articleRevisions.list': z.strictObject({
-		article_id: id.describe('Id of the article, from articles.list'),
+		article_id: whole.describe('Id of the article, from articles.list'),
 		start: z
 			.number()
 			.int()
@@ -5721,8 +5723,10 @@ export const glpiEndpointInputSchemas = {
 			.describe('Records on one page. Left out, 100'),
 	}),
 	'articleRevisions.get': z.strictObject({
-		article_id: id.describe('Id of the article, from articles.list'),
-		revision: id.describe('Number of the version, from articleRevisions.list'),
+		article_id: whole.describe('Id of the article, from articles.list'),
+		revision: whole.describe(
+			'Number of the version, from articleRevisions.list',
+		),
 	}),
 	'articleCategories.list': z.strictObject({
 		filter: filters(kBCategoryFields)
@@ -5774,7 +5778,7 @@ export const glpiEndpointInputSchemas = {
 				'Entity',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the record'),
+		items_id: whole.describe('Id of the record'),
 		start: z
 			.number()
 			.int()
@@ -5814,7 +5818,7 @@ export const glpiEndpointInputSchemas = {
 				'Entity',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the record'),
+		items_id: whole.describe('Id of the record'),
 		content: z.string().min(1).describe('Text. HTML, or plain text'),
 	}),
 	'notes.get': z.strictObject({
@@ -5840,8 +5844,8 @@ export const glpiEndpointInputSchemas = {
 				'Entity',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the record'),
-		id: id.describe('Id from notes.list'),
+		items_id: whole.describe('Id of the record'),
+		id: whole.describe('Id from notes.list'),
 	}),
 	'notes.update': z.strictObject({
 		itemtype: z
@@ -5866,8 +5870,8 @@ export const glpiEndpointInputSchemas = {
 				'Entity',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the record'),
-		id: id.describe('Id from notes.list'),
+		items_id: whole.describe('Id of the record'),
+		id: whole.describe('Id from notes.list'),
 		content: z
 			.string()
 			.min(1)
@@ -5896,8 +5900,8 @@ export const glpiEndpointInputSchemas = {
 				'Entity',
 			])
 			.describe('Type of the record'),
-		items_id: id.describe('Id of the record'),
-		id: id.describe('Id from notes.list'),
+		items_id: whole.describe('Id of the record'),
+		id: whole.describe('Id from notes.list'),
 	}),
 	'slas.list': z.strictObject({
 		filter: filters(sLAFields)
@@ -5952,7 +5956,7 @@ export const glpiEndpointInputSchemas = {
 				'ProjectTask',
 			])
 			.describe('What it is'),
-		id: id.describe('Id of the record'),
+		id: whole.describe('Id of the record'),
 	}),
 	'trash.purge': z.strictObject({
 		itemtype: z
@@ -5980,7 +5984,7 @@ export const glpiEndpointInputSchemas = {
 				'ProjectTask',
 			])
 			.describe('What it is'),
-		id: id.describe('Id of the record'),
+		id: whole.describe('Id of the record'),
 	}),
 };
 
@@ -7862,6 +7866,41 @@ export const glpiEndpointOutputSchemas = {
 		date_mod: text.nullish(),
 	}),
 	'itilCategories.update': z.looseObject({
+		id: id,
+		name: text.nullish(),
+		completename: text.nullish(),
+		level: count.nullish(),
+		comment: text.nullish(),
+		entity: z.looseObject({ id: id.nullish(), name: text.nullish() }).nullish(),
+		is_recursive: flag.nullish(),
+		parent: z.looseObject({ id: id.nullish(), name: text.nullish() }).nullish(),
+		user: z.looseObject({ id: id.nullish(), name: text.nullish() }).nullish(),
+		group: z.looseObject({ id: id.nullish(), name: text.nullish() }).nullish(),
+		code: text.nullish(),
+		is_helpdesk_visible: flag.nullish(),
+		ticket_incident_template: z
+			.looseObject({ id: id.nullish(), name: text.nullish() })
+			.nullish(),
+		ticket_request_template: z
+			.looseObject({ id: id.nullish(), name: text.nullish() })
+			.nullish(),
+		change_template: z
+			.looseObject({ id: id.nullish(), name: text.nullish() })
+			.nullish(),
+		problem_template: z
+			.looseObject({ id: id.nullish(), name: text.nullish() })
+			.nullish(),
+		is_incident_visible: flag.nullish(),
+		is_request_visible: flag.nullish(),
+		is_change_visible: flag.nullish(),
+		is_problem_visible: flag.nullish(),
+		knowbase_category: z
+			.looseObject({ id: id.nullish(), name: text.nullish() })
+			.nullish(),
+		date_creation: text.nullish(),
+		date_mod: text.nullish(),
+	}),
+	'itilCategories.setAssignee': z.looseObject({
 		id: id,
 		name: text.nullish(),
 		completename: text.nullish(),
