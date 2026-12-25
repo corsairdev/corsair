@@ -60,6 +60,14 @@ const Page = z.looseObject({
 	}),
 });
 
+/** The first element decides, or the DOCTYPE, which names it. Each comment and declaration before it is read once, so a long row of them takes no extra time. */
+function isSvg(text: string) {
+	const prolog = /\s+|<!--[\s\S]*?-->|<\?[\s\S]*?\?>/y;
+	const root = /<(?:!DOCTYPE\s+)?svg[\s>[]/y;
+	while (prolog.test(text)) root.lastIndex = prolog.lastIndex;
+	return root.test(text);
+}
+
 // The reply can be any JSON. Each operation checks it with its own output schema.
 export async function request(asked: Request): Promise<unknown> {
 	const { either, list = '', query = {}, ...rest } = asked;
@@ -141,10 +149,7 @@ async function send({
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
 		);
 	}
-	// The first element decides, after any comments and declarations.
-	const svg =
-		/^(?:\uFEFF|\s|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>[]*(?:\[[\s\S]*?\]\s*)?>)*<svg[\s>]/;
-	if (file && !svg.test(bytes.toString('utf8')))
+	if (file && !isSvg(bytes.toString('utf8')))
 		throw new Error('ChEMBL did not send a picture. Try again later.');
 	if (file)
 		return toFileOutput(bytes, 'image/svg+xml', {
