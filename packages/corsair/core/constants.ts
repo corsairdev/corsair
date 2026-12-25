@@ -329,6 +329,7 @@ export const BaseProviders = [
 	'clover',
 	'cloze',
 	'coassemble',
+	'cockroachdb',
 	'coda',
 	'codacy',
 	'codecov',
@@ -2211,6 +2212,7 @@ export const ProviderDisplayNames = {
 	clover: 'Clover',
 	cloze: 'Cloze',
 	coassemble: 'Coassemble',
+	cockroachdb: 'CockroachDB',
 	coda: 'Coda',
 	codacy: 'Codacy',
 	codecov: 'Codecov',
@@ -4100,6 +4102,7 @@ export type AllProviders =
 	| 'clover'
 	| 'cloze'
 	| 'coassemble'
+	| 'cockroachdb'
 	| 'coda'
 	| 'codacy'
 	| 'codecov'
