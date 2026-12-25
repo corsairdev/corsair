@@ -1,0 +1,461 @@
+---
+title: "Pipefy API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Pipefy API reference for Webhooks: 9 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Add a webhook to a pipe or a database: Pipefy sends card events to this address from now on. Pass pipe_id or table_id. Pipefy does not sign them, so set a secret header.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.webhooks.create({
+	actions: ['example'],
+	name: 'Example',
+	url: 'https://example.org/page',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `string[]` | Yes | What to send: card.create, card.move, card.done, card.delete, card.field_update, card.comment_create, card.email_received, card.late, card.expired or card.overdue. |
+| `email` | `string` | No | The webhook's notification email |
+| `name` | `string` | Yes | The webhook's name |
+| `filters` | `JsonValue` | No | The webhook's filters. When used, webhooks will only be sent when the configured parameters are met. Only one webhook action can be configured when filters are used. Accepts an array of multiple numeric ids as a value. |
+| `headers` | `string` | No | Headers Pipefy sends along, as JSON text such as &#123;"X-Token":"value"&#125;. |
+| `pipe_id` | `string \| number` | No | The id of the pipe. |
+| `table_id` | `string \| number` | No | The id of the database. |
+| `url` | `string` | Yes | The address. |
+| `overridePreviousWithSameUrl` | `boolean` | No | Override previous webhooks with the same URL and actions |
+| `identityPropagationEnabled` | `boolean` | No | Enable identity propagation for the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  email?: string | number | null,
+  actions?: (string | number)[] | null,
+  filters?: JsonValue | null,
+  identityPropagationEnabled?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForOrganization
+
+`webhooks.createForOrganization`
+
+Add a webhook to an organization: Pipefy sends member and role events to this address from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.webhooks.createForOrganization({
+	actions: ['example'],
+	name: 'Example',
+	organization_id: 'abc123',
+	url: 'https://example.org/page',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `string[]` | Yes | The valid webhook trigger(s) options are: - user.invitation_sent - user.invitation_acceptance - user.role_set - user.removal_from_org - user.removal_from_pipe - user.removal_from_table |
+| `email` | `string` | No | The webhook's notification email |
+| `headers` | `string` | No | Headers Pipefy sends along, as JSON text such as &#123;"X-Token":"value"&#125;. |
+| `name` | `string` | Yes | The webhook's name |
+| `organization_id` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `url` | `string` | Yes | The address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  email?: string | number | null,
+  actions?: (string | number)[] | null,
+  filters?: JsonValue | null,
+  identityPropagationEnabled?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.webhooks.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## deleteOfOrganization
+
+`webhooks.deleteOfOrganization`
+
+Delete a webhook of an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.webhooks.deleteOfOrganization({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhooks of a pipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.webhooks.list({ pipeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeId` | `string \| number` | Yes | The id of the pipe. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  email?: string | number | null,
+  actions?: (string | number)[] | null,
+  filters?: JsonValue | null,
+  identityPropagationEnabled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOfDatabase
+
+`webhooks.listOfDatabase`
+
+List the webhooks of a database.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.webhooks.listOfDatabase({ tableId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string \| number` | Yes | The id of the database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  email?: string | number | null,
+  actions?: (string | number)[] | null,
+  filters?: JsonValue | null,
+  identityPropagationEnabled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOfOrganization
+
+`webhooks.listOfOrganization`
+
+List every webhook in an organization, those of its pipes and databases included. repoIds narrows it to some of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.webhooks.listOfOrganization({ organizationId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+| `repoIds` | `(string \| number)[]` | No | — |
+| `withDeleted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `webhooksInventory` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooksInventory full type">
+
+```text
+{
+  nodes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    email?: string | number | null,
+    actions?: (string | number)[] | null,
+    filters?: JsonValue | null,
+    identityPropagationEnabled?: boolean | number | string | null,
+    hasHeaders?: boolean | number | string | null,
+    scope?: string | number | null,
+    origin?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      deletedAt?: string | number | null
+    } | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    deletedAt?: string | number | null
+  }[] | null,
+  totalCount?: number | string | null,
+  pageInfo?: {
+    endCursor?: string | number | null,
+    hasNextPage?: boolean | number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook, such as the address it sends to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.webhooks.update({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `string[]` | No | What to send: card.create, card.move, card.done, card.delete, card.field_update, card.comment_create, card.email_received, card.late, card.expired or card.overdue. |
+| `email` | `string` | No | The webhook's notification email |
+| `filters` | `JsonValue` | No | The webhook's filters. When used, webhooks will only be sent when the configured parameters are met. Only one webhook action can be configured when filters are used. Accepts an array of multiple numeric ids as a value. |
+| `headers` | `string` | No | Headers Pipefy sends along, as JSON text such as &#123;"X-Token":"value"&#125;. |
+| `id` | `string \| number` | Yes | The id. |
+| `name` | `string` | No | The webhook's name |
+| `url` | `string` | No | The address. |
+| `identityPropagationEnabled` | `boolean` | No | Enable identity propagation for the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  email?: string | number | null,
+  actions?: (string | number)[] | null,
+  filters?: JsonValue | null,
+  identityPropagationEnabled?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOfOrganization
+
+`webhooks.updateOfOrganization`
+
+Change a webhook of an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.webhooks.updateOfOrganization({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `string[]` | No | The valid webhook trigger(s) options are: - user.invitation_sent - user.invitation_acceptance - user.role_set - user.removal_from_org - user.removal_from_pipe - user.removal_from_table |
+| `email` | `string` | No | The webhook's notification email |
+| `headers` | `string` | No | Headers Pipefy sends along, as JSON text such as &#123;"X-Token":"value"&#125;. |
+| `id` | `string \| number` | Yes | The id. |
+| `name` | `string` | No | The webhook's name |
+| `url` | `string` | No | The address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  email?: string | number | null,
+  actions?: (string | number)[] | null,
+  filters?: JsonValue | null,
+  identityPropagationEnabled?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -753,18 +753,25 @@ export const BaseProviders = [
 	'bitrise',
 	'confluent',
 	'hotmart',
+	'jobtread',
 	'krisp',
+	'lofty',
 	'memberful',
+	'memberpress',
 	'meraki',
+	'onepagecrm',
 	'ontraport',
 	'ovhcloud',
+	'pipefy',
 	'plugandpay',
 	'samcart',
 	'sendblue',
+	'sierrainteractive',
 	'signoz',
 	'strapi',
 	'systemeio',
 	'tawkto',
+	'tidio',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -2566,18 +2573,25 @@ export const ProviderDisplayNames = {
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
 	hotmart: 'Hotmart',
+	jobtread: 'JobTread',
 	krisp: 'Krisp',
+	lofty: 'Lofty',
 	memberful: 'Memberful',
+	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
+	onepagecrm: 'OnePageCRM',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
+	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
 	samcart: 'SamCart',
 	sendblue: 'Sendblue',
+	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
+	tidio: 'Tidio',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -4386,18 +4400,25 @@ export type AllProviders =
 	| 'bitrise'
 	| 'confluent'
 	| 'hotmart'
+	| 'jobtread'
 	| 'krisp'
+	| 'lofty'
 	| 'memberful'
+	| 'memberpress'
 	| 'meraki'
+	| 'onepagecrm'
 	| 'ontraport'
 	| 'ovhcloud'
+	| 'pipefy'
 	| 'plugandpay'
 	| 'samcart'
 	| 'sendblue'
+	| 'sierrainteractive'
 	| 'signoz'
 	| 'strapi'
 	| 'systemeio'
 	| 'tawkto'
+	| 'tidio'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'
