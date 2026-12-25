@@ -1,0 +1,46 @@
+displayName: "SEC EDGAR"
+domain: sec.gov
+category: data
+description: "Look up US public companies, list and read their filings, search the text of filings since 2001, and get the figures they report."
+readmeAuthLine: "No account is needed. Add your own name or company and email address, which the SEC asks of every caller."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: Your name or company and email address, example: Example Research admin@example.com }
+  check: { none: "The SEC reads the name and address but never confirms them." }
+overviewNote: |
+  [EDGAR](https://www.sec.gov/search-filings) holds the filings that companies, funds and insiders send to the US Securities and Exchange Commission (SEC). The plugin reads its [data APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), full-text search and filing archive.
+
+  **Add your own name or company and email address**, in the form `Example Research admin@example.com`. EDGAR needs no account or key, but the SEC wants to know [who calls](https://www.sec.gov/about/webmaster-frequently-asked-questions). The plugin sends the text in the `User-Agent` of each call, and to nobody else. Without it, calls stop with an error.
+
+  Start with `companies.find` to turn a ticker or name into a CIK, the number EDGAR uses for a company. Then use `filings.list` for its filings, `filings.getDocument` to read one, or `facts.getConcept` for a figure such as `NetIncomeLoss` over time. `facts.compare` reads one figure for all companies.
+
+  `filings.search` looks inside filings since 2001. It returns 100 documents a page and stops after 10,000. The `_id` of a result is the accession number and the file name, which `filings.getDocument` takes.
+
+  The SEC allows 10 requests a second in total for each IP address, and blocks an address for about 10 minutes when it goes over. The figures come from the companies' own reports. Later filings can correct them.
+examples:
+  read:
+    path: filings.list
+    title: "List the latest filings of a company"
+    args: {"cik": "320193", "limit": 2}
+apiExamples:
+  companies.find:
+    args: {"text": "apple"}
+  companies.get:
+    args: {"cik": "320193"}
+  filings.list:
+    args: {"cik": "320193", "limit": 2}
+  filings.search:
+    args: {"text": "tariff", "forms": ["10-K"], "filed_from": "2001-01-01", "filed_to": "2003-12-31"}
+  filings.listDocuments:
+    args: {"cik": "1648960", "accession_number": "0001213900-24-004875"}
+  filings.getDocument:
+    args: {"cik": "1408075", "accession_number": "0001408075-25-000020", "document": "0001408075-25-000020.txt"}
+  facts.listConcepts:
+    args: {"cik": "109198", "text": "inventory"}
+  facts.getConcept:
+    args: {"cik": "109198", "concept": "Assets"}
+  facts.getAll:
+    args: {"cik": "109198"}
+  facts.compare:
+    args: {"concept": "AccountsPayableCurrent", "period": "CY2019Q1I"}

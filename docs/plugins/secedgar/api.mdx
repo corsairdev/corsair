@@ -1,0 +1,641 @@
+---
+title: "SEC EDGAR API reference"
+sidebarTitle: "API"
+description: "API reference for the SEC EDGAR plugin in Corsair: every `secedgar.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Companies
+
+### find
+
+`companies.find`
+
+Find a listed company by its ticker or by words in its name, and get its CIK, which the other operations need.
+
+**Risk:** `read`
+
+```ts
+await corsair.secedgar.api.companies.find({ text: 'apple' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Ticker such as AAPL, or part of the name. |
+| `limit` | `number` | No | How many companies to return, up to 100. 10 without it. Defaults to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `companies` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  cik: number,
+  ticker: string,
+  title: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`companies.get`
+
+Read what the SEC knows about a company or person: names, tickers, exchange, industry, address and fiscal year. Filings are in filings.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.secedgar.api.companies.get({ cik: '320193' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `string` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `entityType` | `string \| null` | No | — |
+| `sic` | `string \| null` | No | — |
+| `sicDescription` | `string \| null` | No | — |
+| `ownerOrg` | `string \| null` | No | — |
+| `tickers` | `(string \| null)[] \| null` | No | — |
+| `exchanges` | `(string \| null)[] \| null` | No | — |
+| `ein` | `string \| null` | No | — |
+| `lei` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `investorWebsite` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `fiscalYearEnd` | `string \| null` | No | — |
+| `stateOfIncorporation` | `string \| null` | No | — |
+| `stateOfIncorporationDescription` | `string \| null` | No | — |
+| `addresses` | `object \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `flags` | `string \| null` | No | — |
+| `formerNames` | `object[] \| null` | No | — |
+| `insiderTransactionForOwnerExists` | `number \| boolean \| null` | No | — |
+| `insiderTransactionForIssuerExists` | `number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  mailing?: {
+    street1?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    stateOrCountry?: string | null,
+    stateOrCountryDescription?: string | null,
+    zipCode?: string | null,
+    country?: string | null,
+    countryCode?: string | null
+  } | null,
+  business?: {
+    street1?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    stateOrCountry?: string | null,
+    stateOrCountryDescription?: string | null,
+    zipCode?: string | null,
+    country?: string | null,
+    countryCode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="formerNames full type">
+
+```text
+{
+  name?: string | null,
+  from?: string | null,
+  to?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Facts
+
+### compare
+
+`facts.compare`
+
+Read one figure for every company that reported it for the same period.
+
+**Risk:** `read`
+
+```ts
+await corsair.secedgar.api.facts.compare({ concept: 'AccountsPayableCurrent', period: 'CY2019Q1I' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concept` | `string` | Yes | Name of the figure, such as Assets, NetIncomeLoss or AccountsPayableCurrent. facts.listConcepts shows which ones a company reports. |
+| `period` | `string` | Yes | Calendar period: CY2023 for a year, CY2023Q1 for a quarter, CY2023Q1I for a balance at the end of a quarter, such as Assets. |
+| `unit` | `string` | No | Unit, such as USD, shares, pure or USD-per-shares. USD without it. Defaults to "USD". |
+| `taxonomy` | `us-gaap \| ifrs-full \| dei \| srt \| invest \| ffd` | No | Set of concepts: us-gaap for most US companies, ifrs-full for many foreign ones, dei for facts about the company such as its number of shares. us-gaap without it. Defaults to "us-gaap". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxonomy` | `string` | Yes | — |
+| `tag` | `string` | Yes | — |
+| `ccp` | `string` | Yes | — |
+| `uom` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `pts` | `number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accn?: string | null,
+  cik: number,
+  entityName?: string | null,
+  loc?: string | null,
+  start?: string | null,
+  end?: string | null,
+  val?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAll
+
+`facts.getAll`
+
+Read all figures a company has ever reported. This is several megabytes for a large company, so prefer facts.getConcept.
+
+**Risk:** `read`
+
+```ts
+await corsair.secedgar.api.facts.getAll({ cik: '109198' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `string` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `number \| string` | Yes | — |
+| `entityName` | `string \| null` | No | — |
+| `facts` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="facts full type">
+
+```text
+Record<string, Record<string, {
+  label?: string | null,
+  description?: string | null,
+  units: Record<string, {
+    start?: string | null,
+    end?: string | null,
+    val?: number | string | null,
+    accn?: string | null,
+    fy?: number | null,
+    fp?: string | null,
+    form?: string | null,
+    filed?: string | null,
+    frame?: string | null
+  }[]>
+}>>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getConcept
+
+`facts.getConcept`
+
+Read every value a company has reported for one figure, such as net income by quarter and year.
+
+**Risk:** `read`
+
+```ts
+await corsair.secedgar.api.facts.getConcept({ cik: '109198', concept: 'Assets' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `string` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+| `concept` | `string` | Yes | Name of the figure, such as Assets, NetIncomeLoss or AccountsPayableCurrent. facts.listConcepts shows which ones a company reports. |
+| `taxonomy` | `us-gaap \| ifrs-full \| dei \| srt \| invest \| ffd` | No | Set of concepts: us-gaap for most US companies, ifrs-full for many foreign ones, dei for facts about the company such as its number of shares. us-gaap without it. Defaults to "us-gaap". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `number \| string` | Yes | — |
+| `taxonomy` | `string` | Yes | — |
+| `tag` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `entityName` | `string \| null` | No | — |
+| `units` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="units full type">
+
+```text
+Record<string, {
+  start?: string | null,
+  end?: string | null,
+  val?: number | string | null,
+  accn?: string | null,
+  fy?: number | null,
+  fp?: string | null,
+  form?: string | null,
+  filed?: string | null,
+  frame?: string | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listConcepts
+
+`facts.listConcepts`
+
+List the figures a company has reported, with their labels and units but without values.
+
+**Risk:** `read`
+
+```ts
+await corsair.secedgar.api.facts.listConcepts({ cik: '109198', text: 'inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `string` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+| `text` | `string` | No | Only concepts with this text in their name or label, such as revenue. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `number \| string` | Yes | — |
+| `entityName` | `string \| null` | No | — |
+| `concepts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="concepts full type">
+
+```text
+{
+  taxonomy: string,
+  concept: string,
+  label?: string | null,
+  units: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Filings
+
+### getDocument
+
+`filings.getDocument`
+
+Download one file of a filing, such as the main document or an exhibit.
+
+**Risk:** `read`
+
+```ts
+await corsair.secedgar.api.filings.getDocument({ cik: '1408075', accession_number: '0001408075-25-000020', document: '0001408075-25-000020.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `string` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+| `accession_number` | `string` | Yes | Number of the filing, such as 0001213900-24-004875. |
+| `document` | `string` | Yes | File name from filings.listDocuments, filings.search or primaryDocument in filings.list. The accession number with .txt is the whole filing in one file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### list
+
+`filings.list`
+
+List the filings of one company, newest first, with links to their main documents. Covers at least a year or the last 1,000 filings. Older ones are in the files named in older_files.
+
+**Risk:** `read`
+
+```ts
+await corsair.secedgar.api.filings.list({ cik: '320193', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `string` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+| `forms` | `string[]` | No | Only these forms, such as 10-K, 10-Q, 8-K or 4. An amendment is its own form, such as 10-K/A. |
+| `filed_from` | `string` | No | Only filings from this day on. |
+| `filed_to` | `string` | No | Only filings up to this day. |
+| `limit` | `number` | No | How many filings to return, up to 1000. 50 without it. total says how many matched. Defaults to 50. |
+| `older_file` | `string` | No | Read one of the older_files of an earlier reply instead of the recent filings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `filings` | `object[]` | Yes | — |
+| `older_files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filings full type">
+
+```text
+{
+  accessionNumber: string,
+  form: string,
+  filingDate: string,
+  reportDate?: string | null,
+  acceptanceDateTime?: string | null,
+  items?: string | null,
+  size?: number | null,
+  primaryDocument?: string | null,
+  primaryDocDescription?: string | null,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="older_files full type">
+
+```text
+{
+  name: string,
+  filingCount?: number | null,
+  filingFrom?: string | null,
+  filingTo?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDocuments
+
+`filings.listDocuments`
+
+List the files of one filing: the main document, exhibits, data files and pictures.
+
+**Risk:** `read`
+
+```ts
+await corsair.secedgar.api.filings.listDocuments({ cik: '1648960', accession_number: '0001213900-24-004875' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `string` | Yes | Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it. |
+| `accession_number` | `string` | Yes | Number of the filing, such as 0001213900-24-004875. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `directory` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="directory full type">
+
+```text
+{
+  name?: string | null,
+  item: {
+    name: string,
+    type?: string | null,
+    size?: string | null,
+    last-modified?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`filings.search`
+
+Search the full text of filings and their exhibits since 2001. Returns 100 documents a page, and counts by company, form, industry and state.
+
+**Risk:** `read`
+
+```ts
+await corsair.secedgar.api.filings.search({
+	text: 'tariff',
+	forms: ['10-K'],
+	filed_from: '2001-01-01',
+	filed_to: '2003-12-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Words to look for. Put a phrase in double quotes. OR and a leading minus work too. |
+| `forms` | `string[]` | No | Only these forms, such as 10-K. Amendments are included. |
+| `items` | `string[]` | No | Only 8-K reports with these items, such as 1.05 for a cybersecurity incident. |
+| `ciks` | `string[]` | No | Only filings of these companies or people, by CIK. |
+| `filed_from` | `string` | No | Only filings from this day on, 2001 or later. |
+| `filed_to` | `string` | No | Only filings up to this day. |
+| `offset` | `number` | No | How many documents to skip, for the next page: 100, 200 and so on up to 9900. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hits` | `object` | Yes | — |
+| `aggregations` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hits full type">
+
+```text
+{
+  total: {
+    value: number,
+    relation?: string | null
+  },
+  hits: {
+    _id: string,
+    _score?: number | null,
+    _source: {
+      adsh: string,
+      ciks?: (string | null)[] | null,
+      display_names?: (string | null)[] | null,
+      form?: string | null,
+      root_forms?: (string | null)[] | null,
+      file_date?: string | null,
+      period_ending?: string | null,
+      file_type?: string | null,
+      file_description?: string | null,
+      items?: (string | null)[] | null,
+      sics?: (string | null)[] | null,
+      biz_states?: (string | null)[] | null,
+      biz_locations?: (string | null)[] | null,
+      inc_states?: (string | null)[] | null,
+      file_num?: (string | null)[] | null,
+      film_num?: (string | null)[] | null
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="aggregations full type">
+
+```text
+{
+  entity_filter?: {
+    sum_other_doc_count?: number | null,
+    buckets: {
+      key: string,
+      doc_count: number
+    }[]
+  } | null,
+  form_filter?: {
+    sum_other_doc_count?: number | null,
+    buckets: {
+      key: string,
+      doc_count: number
+    }[]
+  } | null,
+  sic_filter?: {
+    sum_other_doc_count?: number | null,
+    buckets: {
+      key: string,
+      doc_count: number
+    }[]
+  } | null,
+  biz_states_filter?: {
+    sum_other_doc_count?: number | null,
+    buckets: {
+      key: string,
+      doc_count: number
+    }[]
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

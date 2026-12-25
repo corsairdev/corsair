@@ -1,0 +1,191 @@
+import { createCorsair } from 'corsair/core';
+import { errorHandlers } from './error-handlers';
+import { secedgar } from './index';
+
+function sdk(key?: string) {
+	return createCorsair({
+		plugins: [secedgar({ key, permissions: { mode: 'open' } })],
+	}).secedgar.api;
+}
+const api = sdk('Example Research admin@example.com');
+function answer(body: object | string, init?: ResponseInit) {
+	const text = typeof body === 'string' ? body : JSON.stringify(body);
+	return jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => new Response(text, init));
+}
+const address = (sent: jest.SpyInstance) =>
+	new URL(String(sent.mock.calls[0]?.[0]));
+afterEach(() => jest.restoreAllMocks());
+
+describe('the contact', () => {
+	it.each([
+		undefined,
+		'',
+		'admin@example.com',
+		'Example Research',
+		'Example\r\nX-Other: 1 admin@example.com',
+	])('makes no call with %j and says what to add', async (contact) => {
+		const sent = answer({});
+		const error = await sdk(contact)
+			.companies.get({ cik: '320193' })
+			.catch((e: Error) => e);
+		expect(String(error)).toContain('The SEC asks every caller');
+		if (contact?.includes('\n')) expect(String(error)).not.toContain('X-Other');
+		expect(sent).not.toHaveBeenCalled();
+	});
+	it('goes into the User-Agent and nowhere else', async () => {
+		const sent = answer({ cik: '1', name: 'A' });
+		await sdk(' Smith & Sons, Inc. neil@example.com ').companies.get({
+			cik: '1',
+		});
+		expect(address(sent).href).not.toContain('example.com');
+		const headers = new Headers(sent.mock.calls[0]?.[1]?.headers);
+		expect(headers.get('user-agent')).toBe(
+			'Smith & Sons, Inc. neil@example.com Corsair-SecEdgar/0.1.0',
+		);
+	});
+	it('counts as wrong when the SEC does not accept it', async () => {
+		answer(
+			'<h1>Your Request Originates from an Undeclared Automated Tool</h1>',
+			{
+				status: 403,
+			},
+		);
+		await expect(api.companies.get({ cik: '1' })).rejects.toMatchObject({
+			status: 401,
+			message: expect.stringContaining('did not accept the contact'),
+		});
+	});
+});
+
+const table = {
+	accessionNumber: [
+		'0000000001-24-000003',
+		'0000000001-24-000002',
+		'0000000001-23-000001',
+	],
+	form: ['8-K', '10-K', '10-K'],
+	filingDate: ['2024-05-01', '2024-02-01', '2023-02-01'],
+	primaryDocument: ['c.htm', 'b.htm', 'a.htm'],
+	size: [3, 2, 1],
+};
+const older = {
+	name: 'CIK0000000001-submissions-001.json',
+	filingCount: 9,
+	filingFrom: '1994-01-26',
+	filingTo: '2015-03-11',
+};
+
+describe('filings.list', () => {
+	it('filters by form and day, and links the documents', async () => {
+		answer({ cik: '1', filings: { recent: table, files: [older] } });
+		await expect(
+			api.filings.list({
+				cik: 'CIK0000000001',
+				forms: ['10-k'],
+				filed_from: '2024-01-01',
+			}),
+		).resolves.toEqual({
+			total: 1,
+			filings: [
+				{
+					accessionNumber: '0000000001-24-000002',
+					form: '10-K',
+					filingDate: '2024-02-01',
+					primaryDocument: 'b.htm',
+					size: 2,
+					url: 'https://www.sec.gov/Archives/edgar/data/1/000000000124000002/b.htm',
+				},
+			],
+			older_files: [older],
+		});
+	});
+	it('says how many matched when it returns fewer', async () => {
+		answer({ cik: '1', filings: { recent: table, files: [] } });
+		const list = await api.filings.list({ cik: '1', limit: 1 });
+		expect([list.total, list.filings.length]).toEqual([3, 1]);
+	});
+	it('reads an older file, only of the same company', async () => {
+		const sent = answer(table);
+		const list = await api.filings.list({ cik: '1', older_file: older.name });
+		expect(address(sent).pathname).toBe(`/submissions/${older.name}`);
+		expect(list.total).toBe(3);
+		await expect(
+			api.filings.list({ cik: '2', older_file: older.name }),
+		).rejects.toThrow('another cik');
+	});
+});
+
+describe('filings.search', () => {
+	const page = { hits: { total: { value: 0 }, hits: [] } };
+	it('closes an open range, which the SEC would ignore', async () => {
+		const sent = answer(page);
+		await api.filings.search({
+			items: ['1.05'],
+			filed_from: '2024-01-01',
+			offset: 100,
+		});
+		const { q, dateRange, startdt, enddt, items, from } = Object.fromEntries(
+			address(sent).searchParams,
+		);
+		expect({ q, dateRange, startdt, items, from }).toEqual({
+			q: '',
+			dateRange: 'custom',
+			startdt: '2024-01-01',
+			items: '1.05',
+			from: '100',
+		});
+		expect(enddt).toBe(new Date().toISOString().slice(0, 10));
+	});
+	it('needs something to look for', async () => {
+		const sent = answer(page);
+		await expect(api.filings.search({ forms: ['10-K'] })).rejects.toThrow(
+			'give text, items or ciks',
+		);
+		expect(sent).not.toHaveBeenCalled();
+	});
+	it('does not take an error inside a 200 for an empty result', async () => {
+		answer({ errorType: 'ResponseError', errorMessage: 'secret query' });
+		const error = await api.filings
+			.search({ text: 'x' })
+			.catch((e: Error) => e);
+		expect(error).toMatchObject({ status: 400 });
+		expect(String(error)).not.toContain('secret query');
+	});
+});
+
+it('waits out a block instead of trying again', async () => {
+	answer('<title>SEC.gov | Request Rate Threshold Exceeded</title>', {
+		status: 403,
+	});
+	const error = await api.companies.get({ cik: '1' }).catch((e: Error) => e);
+	expect(error).toMatchObject({ status: 429, retryAfter: 600_000 });
+	expect(await errorHandlers.RATE_LIMIT_ERROR.handler(error as Error)).toEqual({
+		maxRetries: 0,
+	});
+});
+it.each(['../../index.json', 'a/b/c.htm', '..', 'a?x=1'])(
+	'refuses the document name %s',
+	async (document) => {
+		const sent = answer('');
+		await expect(
+			api.filings.getDocument({
+				cik: '1',
+				accession_number: '0000000001-24-000003',
+				document,
+			}),
+		).rejects.toThrow('Invalid');
+		expect(sent).not.toHaveBeenCalled();
+	},
+);
+it('puts an exact ticker first and says how many there are', async () => {
+	answer({
+		0: { cik_str: 1, ticker: 'AB', title: 'Alpha and Beta' },
+		1: { cik_str: 2, ticker: 'A', title: 'Agilent' },
+	});
+	await expect(api.companies.find({ text: 'a', limit: 1 })).resolves.toEqual({
+		total: 2,
+		companies: [{ cik: 2, ticker: 'A', title: 'Agilent' }],
+	});
+});
