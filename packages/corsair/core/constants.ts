@@ -786,6 +786,7 @@ export const BaseProviders = [
 	'chembl',
 	'clinicaltrials',
 	'confluent',
+	'ensembl',
 	'europepmc',
 	'gbif',
 	'hotmart',
@@ -2721,6 +2722,7 @@ export const ProviderDisplayNames = {
 	chembl: 'ChEMBL',
 	clinicaltrials: 'ClinicalTrials.gov',
 	confluent: 'Confluent Cloud',
+	ensembl: 'Ensembl',
 	europepmc: 'Europe PMC',
 	gbif: 'GBIF',
 	hotmart: 'Hotmart',
@@ -4663,6 +4665,7 @@ export type AllProviders =
 	| 'chembl'
 	| 'clinicaltrials'
 	| 'confluent'
+	| 'ensembl'
 	| 'europepmc'
 	| 'gbif'
 	| 'hotmart'
