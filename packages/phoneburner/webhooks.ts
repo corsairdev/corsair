@@ -74,6 +74,7 @@ const record = z.looseObject({
 	delivery_id: z.string().nullish(),
 	dispositioned_at: z.string().nullish(),
 	status: z.string().nullish(),
+	test: z.boolean().nullish(),
 	call_id: id.nullish(),
 	ds_id: id.nullish(),
 	transcript_id: z.string().nullish(),
@@ -128,6 +129,8 @@ const typeOf = (_: Headers, body: Unchecked) => {
 		return found.some((c) => c.user_id != null)
 			? 'contact.opted_out'
 			: undefined;
+	// Send Example Payload in PhoneBurner. It can name a real contact.
+	if (found.test) return;
 	if (typeof found.event === 'string') return found.event;
 	if (found.event) return 'contact.activity';
 	if (found.delivery_id && found.call_id != null) return 'call.ended';

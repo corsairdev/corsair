@@ -31,7 +31,7 @@ pnpm add @corsair-dev/phoneburner
 | `contactPhones.list` | `phoneburner.api.contactPhones.list` | `read` | List every phone number of a contact. |
 | `contactPhones.replaceAll` | `phoneburner.api.contactPhones.replaceAll` | `destructive` | Replace every phone number of a contact with this list. Numbers that are not in it, or are written another way, are deleted with their labels. |
 | `contactPhones.update` | `phoneburner.api.contactPhones.update` | `write` | Change a phone number of a contact. To make another number the primary one, use contactPhones.replaceAll. |
-| `contacts.create` | `phoneburner.api.contacts.create` | `write` | Add a contact. If one with the same phone, email, lead ID or external ID exists, nothing changes and the reply names it. Campaigns that use a tag you add can then email or text the contact. |
+| `contacts.create` | `phoneburner.api.contacts.create` | `write` | Add a contact. If one with the same phone, email, lead ID or external ID exists, nothing changes: PhoneBurner refuses with 409, and the error gives the IDs of those contacts. Campaigns that use a tag you add can then email or text the contact. |
 | `contacts.deletePermanently` | `phoneburner.api.contacts.deletePermanently` | `destructive` | Delete a contact for good. It cannot be restored. |
 | `contacts.find` | `phoneburner.api.contacts.find` | `read` | Find contacts of the team by phone number or by email address. |
 | `contacts.findByLeadId` | `phoneburner.api.contacts.findByLeadId` | `read` | Read every contact with this lead ID, trashed ones too. |
@@ -83,7 +83,7 @@ pnpm add @corsair-dev/phoneburner
 | `groups.setMembers` | `phoneburner.api.groups.setMembers` | `destructive` | Replace who is in a group. People you leave out are taken out of it. |
 | `members.create` | `phoneburner.api.members.create` | `destructive` | Give a free seat of the team to a new member. PhoneBurner emails them a welcome message to set their password. |
 | `members.delete` | `phoneburner.api.members.delete` | `destructive` | Delete a member of the team and cancel their subscription. |
-| `members.get` | `phoneburner.api.members.get` | `read` | Read one member. |
+| `members.get` | `phoneburner.api.members.get` | `read` | Read one member. A token for the member is left out. |
 | `members.getCurrent` | `phoneburner.api.members.getCurrent` | `read` | Read the member this connection acts as. |
 | `members.getTimezone` | `phoneburner.api.members.getTimezone` | `read` | Read the time zone of a member. |
 | `members.list` | `phoneburner.api.members.list` | `read` | List the members this connection can manage. Most members see only themselves here: team.list shows the team. Tokens for the members are left out. |
@@ -108,8 +108,8 @@ pnpm add @corsair-dev/phoneburner
 | `voicemails.list` | `phoneburner.api.voicemails.list` | `read` | List the voicemail recordings the member can drop on a call. |
 | `webhookUrls.create` | `phoneburner.api.webhookUrls.create` | `destructive` | Send contact or texting events to an address of yours. Personal data goes to it from then on. |
 | `webhookUrls.delete` | `phoneburner.api.webhookUrls.delete` | `destructive` | Stop sending events to an address. |
-| `webhookUrls.get` | `phoneburner.api.webhookUrls.get` | `read` | Read one webhook address. |
-| `webhookUrls.list` | `phoneburner.api.webhookUrls.list` | `read` | List the addresses that get contact and texting events. |
+| `webhookUrls.get` | `phoneburner.api.webhookUrls.get` | `read` | Read one webhook. Only the host of its address shows, because the rest can hold a key. |
+| `webhookUrls.list` | `phoneburner.api.webhookUrls.list` | `read` | List the webhooks for contact and texting events. Only the host of each address shows, because the rest can hold a key. |
 | `webhookUrls.update` | `phoneburner.api.webhookUrls.update` | `destructive` | Replace the type and address of a webhook. |
 
 ## Auth

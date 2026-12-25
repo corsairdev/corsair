@@ -153,6 +153,14 @@ const request = (rawBody: string, signature = sign(rawBody)) => ({
 	headers: { 'content-type': 'application/json', 'x-pb-signature': signature },
 });
 
+it('takes an example payload for no event', () => {
+	const [, , ended] = samples[0]!;
+	expect(webhookContract.eventName(request(JSON.stringify(ended)))).toBe(
+		'calls.ended',
+	);
+	const example = JSON.stringify({ ...ended, test: true });
+	expect(webhookContract.eventName(request(example))).toBeNull();
+});
 it("accepts PhoneBurner's own example and refuses anything else", () => {
 	const { verify } = webhookContract;
 	expect(verify(request(guide.body, guide.header), guide.secret)).toBe(true);

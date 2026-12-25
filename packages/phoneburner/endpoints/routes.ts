@@ -10,6 +10,8 @@ export type Route = {
 	lists?: 'csv' | 'brackets';
 	/** An input object whose entries become query fields of their own. */
 	spread?: string;
+	/** Query fields the vendor wants in double quotes. */
+	quoted?: readonly string[];
 	/** Query fields sent as one JSON text. */
 	json?: readonly string[];
 	/** Input field, and the name the vendor gives it in the query. */
@@ -23,8 +25,17 @@ export type Route = {
 	empty?: true;
 	/** Credentials in the reply, left out by path. * stands for every item or key. */
 	hide?: readonly string[];
+	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
+	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** JSON:API: the type of the record, the path field with its ID, and the input
+	 * fields that name other records, each with its relationship and type. */
+	jsonapi?: {
+		type: string;
+		id?: string;
+		rel?: Readonly<Record<string, readonly [name: string, type: string]>>;
+	};
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -85,7 +96,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add a contact. If one with the same phone, email, lead ID or external ID exists, nothing changes and the reply names it. Campaigns that use a tag you add can then email or text the contact.',
+			'Add a contact. If one with the same phone, email, lead ID or external ID exists, nothing changes: PhoneBurner refuses with 409, and the error gives the IDs of those contacts. Campaigns that use a tag you add can then email or text the contact.',
 		fixed: { on_duplicate: 'skip' },
 	},
 	'contacts.upsert': {
@@ -619,14 +630,15 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the members this connection can manage. Most members see only themselves here: team.list shows the team. Tokens for the members are left out.',
-		hide: ['members.members.*.oauth'],
+		hide: ['members.members.*.oauth', 'members.members.oauth'],
 	},
 	'members.get': {
 		method: 'GET',
 		path: '/members/{user_id}',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read one member.',
+		description: 'Read one member. A token for the member is left out.',
+		hide: ['members.members.*.oauth', 'members.members.oauth'],
 	},
 	'members.listSeats': {
 		method: 'GET',
@@ -643,7 +655,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Give a free seat of the team to a new member. PhoneBurner emails them a welcome message to set their password.',
-		hide: ['members.members.oauth'],
+		hide: ['members.members.*.oauth', 'members.members.oauth'],
 	},
 	'members.update': {
 		method: 'PUT',
@@ -651,6 +663,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change the name, sign-in name, email or phone of a member.',
+		hide: ['members.members.*.oauth', 'members.members.oauth'],
 	},
 	'members.delete': {
 		method: 'DELETE',
@@ -792,7 +805,9 @@ export const routes = {
 		path: '/webhook',
 		query: [],
 		riskLevel: 'read',
-		description: 'List the addresses that get contact and texting events.',
+		description:
+			'List the webhooks for contact and texting events. Only the host of each address shows, because the rest can hold a key.',
+		maskUrls: ['uri', '_embedded.webhooks.*.uri', '_embedded.webhook.*.uri'],
 		host: 'https://www.phoneburner.com/api/rest',
 	},
 	'webhookUrls.get': {
@@ -800,7 +815,9 @@ export const routes = {
 		path: '/webhook/{webhook_id}',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read one webhook address.',
+		description:
+			'Read one webhook. Only the host of its address shows, because the rest can hold a key.',
+		maskUrls: ['uri', '_embedded.webhooks.*.uri', '_embedded.webhook.*.uri'],
 		host: 'https://www.phoneburner.com/api/rest',
 	},
 	'webhookUrls.create': {
@@ -810,6 +827,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Send contact or texting events to an address of yours. Personal data goes to it from then on.',
+		maskUrls: ['uri', '_embedded.webhooks.*.uri', '_embedded.webhook.*.uri'],
 		host: 'https://www.phoneburner.com/api/rest',
 	},
 	'webhookUrls.update': {
@@ -818,6 +836,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Replace the type and address of a webhook.',
+		maskUrls: ['uri', '_embedded.webhooks.*.uri', '_embedded.webhook.*.uri'],
 		host: 'https://www.phoneburner.com/api/rest',
 	},
 	'webhookUrls.delete': {

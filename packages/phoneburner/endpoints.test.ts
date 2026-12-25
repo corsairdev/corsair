@@ -284,6 +284,25 @@ it.each<[string, Json, string]>([
 	],
 	['customFields.update', { custom_field_id: 1, body: { type: 3 } }, 'body'],
 	['members.update', { user_id: 1, body: { password: 'x' } }, 'body'],
+	[
+		'folders.delete',
+		{ folder_id: '13186', move_folder_id: 13186 },
+		'move_folder_id',
+	],
+	['numbers.getPrice', { number_id: '5125550143x' }, 'number_id'],
+	[
+		'contactPhones.replaceAll',
+		{
+			contact_id: 1318004417,
+			body: { phones: [{ phone: '5125550143', is_primary: false }] },
+		},
+		'body.phones',
+	],
+	[
+		'webhookUrls.create',
+		{ body: { type: 'sms_message', uri: 'https://example.org/***' } },
+		'body.uri',
+	],
 	['dialSessions.launch', { body: { preview_mode: 1 } }, 'body.contacts'],
 	[
 		'webhookUrls.create',
@@ -306,6 +325,12 @@ it('takes any readable answer where the reply says nothing', async () => {
 	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
+	}
+	for (const body of ['false', '0', '"Failed"']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'in a way it does not document. Check the outcome before retrying',
+		);
 	}
 	for (const body of ['<html>', '{"id":']) {
 		mock().mockResolvedValueOnce(new Response(body));
@@ -361,6 +386,43 @@ it('leaves out the tokens of team members', async () => {
 	expect(await call('members.list', {})).toEqual({
 		members: { members: [member] },
 	});
+	const change = { user_id: 1, body: { last_name: 'Lee' } };
+	const replies: [string, Json, object][] = [
+		['members.get', { user_id: 1 }, [{ ...member, oauth }]],
+		[
+			'members.create',
+			cases.find((c) => c.id === 'members.create')!.args,
+			{ ...member, oauth },
+		],
+		['members.update', change, { ...member, oauth }],
+	];
+	for (const [id, args, members] of replies) {
+		mock().mockResolvedValueOnce(Response.json({ members: { members } }));
+		const shown = JSON.stringify(await call(id, args));
+		expect(shown).toContain('Drew');
+		expect(shown).not.toContain('private-token');
+	}
+});
+it('names the contacts that a new one would duplicate', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{
+				http_status: 409,
+				status: 'error',
+				custom_messages: ['private'],
+				duplicates: [1352900417, 'private'],
+			},
+			{ status: 409 },
+		),
+	);
+	const error: Error = await call('contacts.create', {
+		body: { phone: '5125550143' },
+	}).then(
+		() => new Error('was not refused'),
+		(e) => e,
+	);
+	expect(error.message).toContain('Contacts that match: 1352900417.');
+	expect(error.message).not.toContain('private');
 });
 it('reads a refusal in the envelope of PhoneBurner, also in a 200', async () => {
 	const body = {

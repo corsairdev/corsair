@@ -125,6 +125,42 @@ function drop(node: object, [head, ...rest]: string[]): void {
 		if (child && typeof child === 'object') drop(child, rest);
 }
 
+// A webhook address can hold a key in its login, path or query.
+function maskUrl(value: Unchecked) {
+	if (typeof value !== 'string' || !value) return value;
+	try {
+		const url = new URL(value);
+		const bare = !url.username && !url.password && !url.search;
+		return bare && url.pathname === '/' ? value : url.origin + '/***';
+	} catch {
+		return '***';
+	}
+}
+function mask(node: object, [head, ...rest]: string[]): void {
+	if (!head) return;
+	const names = head === '*' ? Object.keys(node) : [head];
+	for (const name of names) {
+		const child = Reflect.get(node, name);
+		if (!rest.length) {
+			if (child !== undefined) Reflect.set(node, name, maskUrl(child));
+		} else if (child && typeof child === 'object') mask(child, rest);
+	}
+}
+
+// A refused new contact comes with the IDs of the ones that match.
+function duplicates(value: Unchecked) {
+	const ids: Unchecked =
+		value && typeof value === 'object' && 'duplicates' in value
+			? value.duplicates
+			: undefined;
+	const known = (Array.isArray(ids) ? ids : []).filter((id) =>
+		/^\d{1,20}$/.test(String(id)),
+	);
+	return known.length
+		? '. Contacts that match: ' + known.slice(0, 10).join(', ')
+		: '';
+}
+
 async function readBody(response: Response) {
 	const reader = response.body?.getReader();
 	if (!reader) return Buffer.alloc(0);
@@ -165,6 +201,10 @@ export async function send(
 		if (field === route.spread) {
 			for (const [key, item] of Object.entries(value as object))
 				url.searchParams.append(key, String(item));
+			continue;
+		}
+		if (route.quoted?.includes(field)) {
+			url.searchParams.set(name, '"' + String(value) + '"');
 			continue;
 		}
 		if (route.json?.includes(field))
@@ -256,6 +296,7 @@ export async function send(
 					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
 				shortCode(errorCode(value), key) +
 				refusedFields(value) +
+				duplicates(value) +
 				'.' +
 				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response.headers) },
@@ -270,7 +311,20 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) return null;
+	if (route.empty) {
+		// Blank, {}, a record or true mean done. false, 0 or a sentence do not.
+		if (value !== null && value !== true && typeof value !== 'object')
+			throw new Error(
+				'PhoneBurner answered ' +
+					id +
+					' in a way it does not document.' +
+					warning,
+			);
+		return null;
+	}
+	if (route.maskUrls && value && typeof value === 'object')
+		for (const path of route.maskUrls) mask(value, path.split('.'));
+
 	if (route.hide && value && typeof value === 'object')
 		for (const path of route.hide) drop(value, path.split('.'));
 	return value;

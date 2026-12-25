@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// z.json() stands where the reference gives no shape, or where people choose the
+// names of the fields themselves.
+
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
@@ -73,7 +76,11 @@ const person = {
 		.optional()
 		.describe('The disposition, one of dispositions.list.'),
 	rating: z.number().int().min(0).max(5).optional().describe('0 clears it.'),
-	category_id: id.optional().describe('Folder, from folders.list.'),
+	category_id: id
+		.optional()
+		.describe(
+			'Folder, from folders.list. With an ID that is not a folder of the owner, the contact goes to their default folder.',
+		),
 	tags: z
 		.array(text)
 		.optional()
@@ -133,7 +140,15 @@ const keep = {
 			'The promo code of the contact. PhoneBurner clears it when it is left out: send the present one, or an empty text if there is none.',
 		),
 };
-const hookUrl = z.url({ protocol: /^https$/ });
+const onePrimary = (list: { is_primary: boolean }[]) =>
+	list.filter((v) => v.is_primary).length === 1;
+const oneOnly = 'Mark exactly one as primary';
+const hookUrl = z
+	.url({ protocol: /^https$/ })
+	.refine(
+		(v) => !v.includes('***'),
+		'Enter the real address. *** stands for a hidden part',
+	);
 const hookBody = z
 	.strictObject({
 		type: z.enum([
@@ -1380,13 +1395,28 @@ export const phoneburnerEndpointInputSchemas = {
 	}),
 	'contacts.update': z.strictObject({
 		contact_id: id,
-		body: z.strictObject({
-			...keep,
-			...person,
-			phone: phone.optional().describe('Replaces the primary phone.'),
-			phone_type: phoneType.optional(),
-			email: email.optional().describe('Replaces the primary email.'),
-		}),
+		body: z
+			.strictObject({
+				...keep,
+				...person,
+				phone: phone.optional().describe('Replaces the primary phone.'),
+				phone_type: phoneType.optional(),
+				email: email
+					.optional()
+					.describe(
+						'Replaces the primary email. Needs email_double_opt_status.',
+					),
+				email_double_opt_status: z
+					.union([z.literal(1), z.literal(2), z.literal(3)])
+					.optional()
+					.describe(
+						'1 restricted, 2 limited, 3 confirmed. PhoneBurner uses 3 if it is left out, so send the present one with a new email.',
+					),
+			})
+			.refine(
+				(v) => v.email === undefined || v.email_double_opt_status !== undefined,
+				{ path: ['email_double_opt_status'], message: 'Send it with email' },
+			),
 	}),
 	'contacts.transfer': z.strictObject({
 		contact_id: id,
@@ -1440,12 +1470,10 @@ export const phoneburnerEndpointInputSchemas = {
 		body: z.strictObject({
 			emails: z
 				.array(
-					z.strictObject({
-						email_address: email,
-						is_primary: z.boolean().optional(),
-					}),
+					z.strictObject({ email_address: email, is_primary: z.boolean() }),
 				)
-				.min(1),
+				.min(1)
+				.refine(onePrimary, oneOnly),
 		}),
 	}),
 	'contactEmails.delete': z.strictObject({ contact_id: id, email_id: id }),
@@ -1483,10 +1511,11 @@ export const phoneburnerEndpointInputSchemas = {
 						phone_number: phone,
 						type: phoneType,
 						phone_label: z.string().max(32).optional(),
-						is_primary: z.boolean().optional(),
+						is_primary: z.boolean(),
 					}),
 				)
-				.min(1),
+				.min(1)
+				.refine(onePrimary, oneOnly),
 		}),
 	}),
 	'contactPhones.delete': z.strictObject({ contact_id: id, phone_id: id }),
@@ -1568,14 +1597,17 @@ export const phoneburnerEndpointInputSchemas = {
 				.describe('0 is the top level. An unknown ID moves it there too.'),
 		}),
 	}),
-	'folders.delete': z.strictObject({
-		folder_id: id,
-		move_folder_id: id
-			.optional()
-			.describe(
-				'Where the contacts go. Never the folder you delete: they would be lost in it.',
-			),
-	}),
+	'folders.delete': z
+		.strictObject({
+			folder_id: id,
+			move_folder_id: id
+				.optional()
+				.describe('Where the contacts go. It cannot be the folder you delete.'),
+		})
+		.refine((v) => String(v.move_folder_id) !== String(v.folder_id), {
+			path: ['move_folder_id'],
+			message: 'Contacts would be lost in the deleted folder',
+		}),
 	'notes.list': z.strictObject({ contact_id: id }),
 	'notes.listForCall': z.strictObject({ call_id: id }),
 	'notes.get': z.strictObject({ note_id: segment }),
@@ -1783,7 +1815,14 @@ export const phoneburnerEndpointInputSchemas = {
 		state: z.string().length(2).optional(),
 		count: z.number().int().min(1).optional(),
 	}),
-	'numbers.getPrice': z.strictObject({ number_id: id }),
+	'numbers.getPrice': z.strictObject({
+		number_id: z
+			.string()
+			.regex(/^\+1\d{10}$/)
+			.describe(
+				'The number in the links of numbers.search, such as +13855550147.',
+			),
+	}),
 	'webhookUrls.list': z.strictObject({}),
 	'webhookUrls.get': z.strictObject({ webhook_id: segment }),
 	'webhookUrls.create': z.strictObject({ body: hookBody }),
