@@ -53,6 +53,13 @@ function checkPeriods(
 	ctx: z.RefinementCtx,
 ) {
 	const [form, example] = forms[frequency] ?? [];
+	if (!frequency && (start || end))
+		ctx.addIssue({
+			code: 'custom',
+			path: ['frequency'],
+			message:
+				'name it when you set start or end, because the form of a period depends on it. datasets.browse has the frequencies',
+		});
 	for (const [name, period] of Object.entries({ start, end }))
 		if (period && form && !form.test(period))
 			ctx.addIssue({
@@ -61,7 +68,7 @@ function checkPeriods(
 				message: `write it as ${example} when the frequency is ${frequency}, or EIA leaves rows out`,
 			});
 	if (!start || !end) return;
-	// Without a frequency the two can still be compared when they have the same form.
+	// The form of an unknown frequency is not known, but both periods have to have the same one.
 	if (!form && start.length !== end.length)
 		ctx.addIssue({
 			code: 'custom',
@@ -131,6 +138,7 @@ const operations = {
 		'Look around the tree of data sets. A branch lists the routes below it. A data set lists its columns with their units, its filters (facets), its frequencies and its first and last period, which datasets.getData needs. endPeriod shows whether a data set is still updated.',
 		z.strictObject({
 			route: route
+				.or(z.literal(''))
 				.default('')
 				.describe(
 					'Route, such as electricity or electricity/retail-sales. Left out, the top of the tree comes back.',
@@ -176,7 +184,7 @@ const operations = {
 					.regex(/^[a-z-]+$/, 'use a frequency such as monthly')
 					.optional()
 					.describe(
-						'How often, such as annual, monthly, weekly, daily or hourly. The data set has a default.',
+						'How often, such as annual, monthly, weekly, daily or hourly. The data set has a default. Needed with start or end.',
 					),
 				start: period
 					.optional()
@@ -210,7 +218,7 @@ const operations = {
 		explained,
 	),
 	'series.get': operation(
-		'Read a series by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D, newest first and up to 5000 rows a page. EIA warns that such an ID can return more or fewer rows than expected.',
+		'Read a series by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D, up to 5000 rows a page. The rows come in the order EIA gives them, so look at `period` for the newest. EIA warns that such an ID can return more or fewer rows than expected.',
 		z.strictObject({
 			series_id: z
 				.string()
@@ -684,15 +692,18 @@ export const eiaEndpointSchemas = Object.fromEntries(
 		{ input, output },
 	]),
 ) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+// As above: each entry keeps its own ID.
 export const eiaEndpointMeta = Object.fromEntries(
 	Object.entries(operations).map(([id, { description }]) => [
 		id,
 		{ riskLevel: 'read', description },
 	]),
 ) as { [Id in OperationId]: { riskLevel: 'read'; description: string } };
+// As above: each entry keeps its own ID.
 export const eiaEndpointInputSchemas = Object.fromEntries(
 	Object.entries(operations).map(([id, { input }]) => [id, input]),
 ) as { [Id in OperationId]: Operations[Id]['input'] };
+// As above: each entry keeps its own ID.
 export const eiaEndpointOutputSchemas = Object.fromEntries(
 	Object.entries(operations).map(([id, { output }]) => [id, output]),
 ) as { [Id in OperationId]: Operations[Id]['output'] };

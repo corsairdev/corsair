@@ -50,6 +50,7 @@ export type EiaPlugin<T extends EiaPluginOptions> = CorsairPlugin<
 >;
 
 export function eia<const T extends EiaPluginOptions>(
+	// Without options T is inferred as {}, which every caller may pass. TypeScript cannot check a default against T.
 	incoming: EiaPluginOptions & T = {} as EiaPluginOptions & T,
 ): EiaPlugin<T> {
 	const options = { ...incoming, authType: 'api_key' as const };

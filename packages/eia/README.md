@@ -22,7 +22,7 @@ pnpm add @corsair-dev/eia
 | `naturalGas.listPrices` | `eia.api.naturalGas.listPrices` | `read` | List the spot price of natural gas at Henry Hub, or past prices of futures contracts. EIA has no prices of futures after April 5, 2024. Only the spot price, series RNGWHHD, goes on. Values come with their unit in the same row. |
 | `outlook.listShortTerm` | `eia.api.outlook.listShortTerm` | `read` | List the Short-Term Energy Outlook of EIA: past values and the forecast. Rows do not say which is which. Newest first starts with the last month of the forecast, up to two years ahead, so set end to the present month for past values. Values come with their unit in the same row. |
 | `petroleum.listSpotPrices` | `eia.api.petroleum.listSpotPrices` | `read` | List spot prices of crude oil and fuels, such as WTI crude. Without series, all products come in one list. Values come with their unit in the same row. |
-| `series.get` | `eia.api.series.get` | `read` | Read a series by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D, newest first and up to 5000 rows a page. EIA warns that such an ID can return more or fewer rows than expected. |
+| `series.get` | `eia.api.series.get` | `read` | Read a series by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D, up to 5000 rows a page. The rows come in the order EIA gives them, so look at `period` for the newest. EIA warns that such an ID can return more or fewer rows than expected. |
 
 ## Auth
 

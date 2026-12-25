@@ -83,6 +83,7 @@ export async function request(
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
 		);
 	}
+	// EIA does not say what form its warnings have.
 	let reply: { response?: object; warnings?: unknown; apiVersion?: string };
 	try {
 		reply = JSON.parse(text);

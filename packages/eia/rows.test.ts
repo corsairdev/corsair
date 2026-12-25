@@ -128,10 +128,14 @@ describe('periods', () => {
 			datasets.getData({
 				route: 'x',
 				columns: ['value'],
+				frequency: 'other',
 				start: '2024-05',
 				end: '2024',
 			}),
 		).rejects.toThrow('the same form');
+		await expect(
+			datasets.getData({ route: 'steo', columns: ['value'], start: '2024' }),
+		).rejects.toThrow('frequency: name it');
 		expect(sent).not.toHaveBeenCalled();
 	});
 });

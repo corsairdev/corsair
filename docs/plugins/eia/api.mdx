@@ -26,7 +26,7 @@ await corsair.eia.api.datasets.browse({ route: 'electricity/retail-sales' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `route` | `string` | No | Route, such as electricity or electricity/retail-sales. Left out, the top of the tree comes back. Defaults to "". |
+| `route` | `string \| ""` | No | Route, such as electricity or electricity/retail-sales. Left out, the top of the tree comes back. Defaults to "". |
 
 
 
@@ -113,7 +113,7 @@ await corsair.eia.api.datasets.getData({
 		stateid: ['CO'],
 	},
 	frequency: 'monthly',
-	limit: 2,
+	limit: 12,
 });
 ```
 
@@ -124,7 +124,7 @@ await corsair.eia.api.datasets.getData({
 | `route` | `string` | Yes | Route of the data set, such as electricity/retail-sales. |
 | `columns` | `string[]` | Yes | Columns to return, such as price. Most data sets have one column named value. |
 | `facets` | `Record<string, string[]>` | No | Filters, as the ID of the facet and a list of its values. Capitals count, and a value that does not exist gives an empty list. datasets.listFacetValues has the values. |
-| `frequency` | `string` | No | How often, such as annual, monthly, weekly, daily or hourly. The data set has a default. |
+| `frequency` | `string` | No | How often, such as annual, monthly, weekly, daily or hourly. The data set has a default. Needed with start or end. |
 | `start` | `string` | No | First period, in the form of the frequency: 2024 for annual, 2024-Q1 for quarterly, 2024-01 for monthly, 2024-01-15 for weekly and daily, 2024-01-15T00 for hourly. |
 | `end` | `string` | No | Last period, in the same form. |
 | `newest_first` | `boolean` | No | Newest period first. This is the default. |
@@ -342,7 +342,7 @@ await corsair.eia.api.electricity.listRetailSales({
 	columns: ['price'],
 	start: '2008-02',
 	end: '2008-03',
-	limit: 2,
+	limit: 1,
 });
 ```
 
@@ -471,7 +471,7 @@ await corsair.eia.api.naturalGas.listPrices({
 	series: ['RNGC1'],
 	start: '2022-09-12',
 	end: '2022-09-13',
-	limit: 2,
+	limit: 1,
 });
 ```
 
@@ -643,7 +643,7 @@ await corsair.eia.api.petroleum.listSpotPrices({
 
 `series.get`
 
-Read a series by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D, newest first and up to 5000 rows a page. EIA warns that such an ID can return more or fewer rows than expected.
+Read a series by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D, up to 5000 rows a page. The rows come in the order EIA gives them, so look at `period` for the newest. EIA warns that such an ID can return more or fewer rows than expected.
 
 **Risk:** `read`
 
