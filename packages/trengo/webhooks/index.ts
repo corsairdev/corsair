@@ -60,7 +60,6 @@ const fields = {
 	userId: 'user_id',
 	teamId: 'team_id',
 	labelId: 'label_id',
-	message: 'message',
 	parentMessageId: 'parent_message_id',
 	parentTicketId: 'parent_ticket_id',
 	mergedTicketId: 'merged_and_deleted_ticket_id',
@@ -87,8 +86,6 @@ const normalized = z.object({
 	userId: text.optional(),
 	teamId: text.optional(),
 	labelId: text.optional(),
-	/** The text of a message or note. */
-	message: text.optional(),
 	parentMessageId: text.optional(),
 	parentTicketId: text.optional(),
 	mergedTicketId: text.optional(),

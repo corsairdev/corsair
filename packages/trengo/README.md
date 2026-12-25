@@ -36,7 +36,7 @@ pnpm add @corsair-dev/trengo
 | `reports.listAgents` | `trengo.api.reports.listAgents` | `read` | List the performance of each person: replies, assigned and closed tickets, and response times. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds. |
 | `reports.listTickets` | `trengo.api.reports.listTickets` | `read` | List tickets with their resolution and response times. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds. |
 | `tickets.assign` | `trengo.api.tickets.assign` | `write` | Assign a ticket to a person or a team. Journeys and rules of the account may message the customer. |
-| `tickets.close` | `trengo.api.tickets.close` | `write` | Close a ticket. The API has no call to open it again. Journeys and rules of the account may message the customer. |
+| `tickets.close` | `trengo.api.tickets.close` | `write` | Close a ticket. This plugin has no operation to open it again. Journeys and rules of the account may message the customer. |
 | `tickets.create` | `trengo.api.tickets.create` | `write` | Open a ticket for a contact in a channel. Write to the customer with messages.send. Journeys and rules of the account may message the customer. |
 | `tickets.get` | `trengo.api.tickets.get` | `read` | Get one ticket with its custom field values. |
 | `tickets.list` | `trengo.api.tickets.list` | `read` | List the tickets this key can see, newest activity first. Filter by status, contact, person, channel or label. |

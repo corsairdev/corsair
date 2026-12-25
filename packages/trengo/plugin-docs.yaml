@@ -22,7 +22,9 @@ overviewNote: 'In Trengo, open Settings > Integrations > Rest API and create an 
   without such a start stop working after January 31, 2027.
 
 
-  Trengo allows 120 requests a minute. Lists come in pages: give page, and stop when links.next is empty.
+  Trengo allows 120 requests a minute. Lists come in pages: give page, and stop when links.next is empty. reports.listTickets
+  and reports.listAgents have no links: there the last page is reached when meta.current_page times meta.per_page
+  is at least meta.total.
 
 
   A reply goes out through the channel of its ticket, for example email or WhatsApp. WhatsApp only takes an approved
@@ -38,6 +40,9 @@ overviewNote: 'In Trengo, open Settings > Integrations > Rest API and create an 
   Create a webhook in Trengo under Settings > Apps & Integrations > Webhooks, one for each type you want, and save
   its signing secret with this connection. Trengo signs every delivery, but most deliveries don''t say which type
   they are. So this plugin names an event by what is in it:
+
+
+  Events carry IDs, types and times, not what someone wrote. Read the text of a message or note with messages.list.
 
 
   | Event | Trengo types |
@@ -68,10 +73,11 @@ overviewNote: 'In Trengo, open Settings > Integrations > Rest API and create an 
   To react to one type only, such as new incoming messages, create only that webhook in Trengo.
 
 
-  Trengo posts forms, not JSON. If you receive the webhooks on your own server, check the raw body with webhookContract.verify
-  first. If it holds, call processWebhook with the headers, the fields of the form, the query { tenantId } and the
-  options { plugin: ''trengo'', hubVerified: true }. tenantId is the tenant whose signing secret fitted. Without
-  it the event runs for the default tenant. Never pass hubVerified for a body you did not check.
+  Trengo posts forms, not JSON, so the general HTTP handler on the Webhooks page can''t read them. If you receive
+  the webhooks on your own server, check the raw body with webhookContract.verify first. If it holds, call processWebhook
+  with the headers, the fields of the form, the query { tenantId } and the options { plugin: ''trengo'', hubVerified:
+  true }. tenantId is the tenant whose signing secret fitted. Without it the event runs for the default tenant.
+  Never pass hubVerified for a body you did not check.
 
 
   Journeys take no API key: the ID of a journey is all it takes to start it. Treat these IDs like keys, and don''t
@@ -136,7 +142,7 @@ apiExamples:
   contacts.create:
     args:
       channel_id: 25
-      identifier: example
+      identifier: ann@example.org
   contacts.get:
     args:
       id: 25

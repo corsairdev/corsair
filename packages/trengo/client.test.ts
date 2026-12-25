@@ -79,6 +79,58 @@ test('leaves the password of a voice channel out', async () => {
 	expect(JSON.stringify(reply)).toBe('{"data":[{"id":1,"title":"Main"}]}');
 });
 
+test('takes only the files and sizes that Trengo documents', async () => {
+	const file = (contentType: string, filename: string, bytes = 10) => ({
+		file: {
+			base64: Buffer.alloc(bytes, 1).toString('base64'),
+			filename,
+			...(contentType && { contentType }),
+		},
+	});
+	const MB = 1024 * 1024;
+	for (const [bad, words] of [
+		[file('image/png', 'a.png', 5 * MB + 1), '5 MB limit'],
+		[file('application/pdf', 'a.pdf', 5 * MB + 1), '5 MB limit'],
+		[file('', 'a.jpg', 5 * MB + 1), '5 MB limit'],
+		[file('video/mp4', 'a.mp4', 16 * MB + 1), '16 MB limit'],
+		[file('image/gif', 'a.gif'), 'JPEG, PNG, MP4, PDF and DOCX'],
+		[file('image/gif', 'a.png'), 'JPEG, PNG, MP4, PDF and DOCX'],
+		[file('', 'a'), 'JPEG, PNG, MP4, PDF and DOCX'],
+		[
+			{
+				file: `data:image/png;base64,${file('', 'a', 5 * MB + 1).file.base64}`,
+			},
+			'5 MB limit',
+		],
+	] as const)
+		await expect(api.files.upload(bad)).rejects.toThrow(words);
+	expect(mock).not.toHaveBeenCalled();
+	for (const [good, type] of [
+		[file('video/mp4', 'a.mp4', 6 * MB), 'video/mp4'],
+		[file('', 'a.PNG', 5 * MB), 'image/png'],
+	] as const) {
+		mock.mockClear().mockResolvedValueOnce(Response.json({ id: 1 }));
+		await api.files.upload(good);
+		const sent = (mock.mock.calls[0]![1]!.body as FormData).get('file');
+		expect(sent).toMatchObject({ type, name: good.file.filename });
+	}
+});
+
+test('a message in place of a contact is not a finished change', async () => {
+	const change = () => api.contacts.update({ id: 1, name: 'Ann' });
+	for (const answer of [{ name: [] }, { message: 'private' }]) {
+		mock.mockResolvedValueOnce(Response.json(answer));
+		const error = await change().then(
+			() => new Error('The call did not fail.'),
+			(e: Error) => e,
+		);
+		expect(error.message).toContain('Check the outcome before retrying.');
+		expect(error.message).not.toContain('private');
+	}
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(change()).resolves.toBeDefined();
+});
+
 test('refuses choices that do not fit together', async () => {
 	// Calls of different operations in one list.
 	const bad: Promise<unknown>[] = [

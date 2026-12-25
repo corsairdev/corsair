@@ -880,10 +880,16 @@ export const trengoEndpointOutputSchemas = {
 		created_at: text.nullish(),
 	}),
 	'contacts.update': z
-		.looseObject({ id: id.nullish(), name: text.nullish() })
+		.union([
+			z.strictObject({}),
+			z.looseObject({ id: text, name: text.nullish() }),
+		])
 		.nullable(),
 	'contacts.delete': z
-		.looseObject({ id: id.nullish(), name: text.nullish() })
+		.union([
+			z.strictObject({}),
+			z.looseObject({ id: text, name: text.nullish() }),
+		])
 		.nullable(),
 	'messages.getEmail': z.looseObject({
 		id: text,

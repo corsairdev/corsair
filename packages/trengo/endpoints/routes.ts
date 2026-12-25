@@ -41,7 +41,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Close a ticket. The API has no call to open it again. Journeys and rules of the account may message the customer.',
+			'Close a ticket. This plugin has no operation to open it again. Journeys and rules of the account may message the customer.',
 	},
 	'boards.createCard': {
 		method: 'POST',

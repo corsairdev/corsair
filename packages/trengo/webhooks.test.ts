@@ -35,7 +35,7 @@ const inbound = {
 	message_id: '91823',
 	ticket_id: '2501567',
 	contact_id: '1832',
-	message: 'Hi, café & more?',
+	message: 'private café & more?',
 	contact_name: 'private',
 	contact_email: 'private@example.com',
 	contact_identifier: '+31600000000',
@@ -61,7 +61,6 @@ const cases: [string, Record<string, string>, string, object][] = [
 			ticketId: '2501567',
 			contactId: '1832',
 			channelId: '736',
-			message: 'Hi, café & more?',
 		},
 	],
 	[
@@ -74,14 +73,13 @@ const cases: [string, Record<string, string>, string, object][] = [
 			contactId: '1832',
 			channelId: '736',
 			userId: '12',
-			message: 'Hi, café & more?',
 		},
 	],
 	[
 		'NOTE',
-		{ message_id: '5', ticket_id: '1', message: 'Call back', ...agent },
+		{ message_id: '5', ticket_id: '1', message: 'private', ...agent },
 		'message.noteAdded',
-		{ messageId: '5', ticketId: '1', message: 'Call back', userId: '12' },
+		{ messageId: '5', ticketId: '1', userId: '12' },
 	],
 	[
 		'TICKET_LABEL_ADDED',
@@ -311,7 +309,7 @@ test('runs under the tenant whose secret fitted', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db, 'trengo', 'harbor');
-		const seen: unknown[] = [];
+		const seen: string[] = [];
 		const corsair = createCorsair({
 			plugins: [
 				trengo({
@@ -319,7 +317,7 @@ test('runs under the tenant whose secret fitted', async () => {
 						message: {
 							posted: {
 								before: (ctx, args) => {
-									seen.push(ctx.tenantId);
+									seen.push(String(ctx.tenantId));
 									return { ctx, args };
 								},
 							},
