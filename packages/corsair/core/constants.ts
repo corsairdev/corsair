@@ -813,6 +813,7 @@ export const BaseProviders = [
 	'sakari',
 	'saleor',
 	'samcart',
+	'seam',
 	'sendblue',
 	'sierrainteractive',
 	'signoz',
@@ -2707,6 +2708,7 @@ export const ProviderDisplayNames = {
 	sakari: 'Sakari',
 	saleor: 'Saleor',
 	samcart: 'SamCart',
+	seam: 'Seam',
 	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
@@ -4608,6 +4610,7 @@ export type AllProviders =
 	| 'sakari'
 	| 'saleor'
 	| 'samcart'
+	| 'seam'
 	| 'sendblue'
 	| 'sierrainteractive'
 	| 'signoz'
