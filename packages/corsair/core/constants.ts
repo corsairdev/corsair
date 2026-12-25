@@ -846,6 +846,7 @@ export const BaseProviders = [
 	'surveysparrow',
 	'swoogo',
 	'systemeio',
+	'tavus',
 	'tawkto',
 	'teamupcalendar',
 	'temporal',
@@ -2779,6 +2780,7 @@ export const ProviderDisplayNames = {
 	surveysparrow: 'SurveySparrow',
 	swoogo: 'Swoogo',
 	systemeio: 'systeme.io',
+	tavus: 'Tavus',
 	tawkto: 'tawk.to',
 	teamupcalendar: 'Teamup Calendar',
 	temporal: 'Temporal',
@@ -4719,6 +4721,7 @@ export type AllProviders =
 	| 'surveysparrow'
 	| 'swoogo'
 	| 'systemeio'
+	| 'tavus'
 	| 'tawkto'
 	| 'teamupcalendar'
 	| 'temporal'
