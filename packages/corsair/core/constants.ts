@@ -695,6 +695,7 @@ export const BaseProviders = [
 	'gleap',
 	'glide',
 	'globalping',
+	'glpi',
 	'gmail',
 	'gmicloud',
 	'gocanvas',
@@ -2646,6 +2647,7 @@ export const ProviderDisplayNames = {
 	gleap: 'Gleap',
 	glide: 'Glide',
 	globalping: 'Globalping',
+	glpi: 'GLPI',
 	gmail: 'Gmail',
 	gmicloud: 'GMI Cloud',
 	gocanvas: 'GoCanvas',
@@ -4604,6 +4606,7 @@ export type AllProviders =
 	| 'gleap'
 	| 'glide'
 	| 'globalping'
+	| 'glpi'
 	| 'gmail'
 	| 'gmicloud'
 	| 'gocanvas'
