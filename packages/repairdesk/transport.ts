@@ -56,7 +56,7 @@ const WORDS: Record<number, string> = {
 	429: 'too many requests, wait before the next one',
 };
 
-function retryAfter({ headers, status }: Response) {
+function retryAfter({ headers, status: own }: Response, status = own) {
 	// Version 1 names the wait, version 2 the seconds until the limit starts over.
 	const wait =
 		headers.get('Retry-After') ??
@@ -312,6 +312,7 @@ export async function run(
 				`RepairDesk ${id} failed (${real}): ${text ?? WORDS[real] ?? (real >= 500 ? 'the server had a fault' : 'the request failed')}.` +
 					(fields.length ? ` Check ${fields.join(', ')}.` : '') +
 					(real >= 500 ? warning : ''),
+				{ retryAfter: retryAfter(response, real) },
 			);
 		throw new Error(
 			`RepairDesk ${id}: the answer reports an error${code}${text ? `, ${text}` : ''}.` +

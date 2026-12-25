@@ -67,6 +67,39 @@ test('takes the wait from either version', async () => {
 				.catch((e: Error) => e),
 		).toMatchObject({ status: 429, retryAfter: 61_000 });
 	}
+	// Version 1 can answer 200 and put the limit in the body.
+	reply(
+		{ success: false, statusCode: 429 },
+		{ headers: { 'Retry-After': '120' } },
+	);
+	expect(
+		await api.invoices
+			.addPayment({ invoice_id: '1', amount: 1, method: 'Cash' })
+			.catch((e: Error) => e),
+	).toMatchObject({ status: 429, retryAfter: 120_000 });
+});
+
+test('leaves the keys of the payment provider out', async () => {
+	reply({
+		success: true,
+		statusCode: 200,
+		data: [
+			{
+				name: 'Card',
+				token: 'private',
+				ApiKey: 'private',
+				BerearToken: 'private',
+				SignatureKey: 'private',
+			},
+		],
+	});
+	expect(await api.invoices.listPaymentMethods({})).toMatchObject({
+		data: [{ name: 'Card' }],
+	});
+	reply({ success: true, data: [{ name: 'Card', ApiKey: 'private' }] });
+	expect(
+		JSON.stringify(await api.invoices.listPaymentMethods({})),
+	).not.toContain('private');
 });
 
 test('sends lists with brackets, and a period as two days', async () => {

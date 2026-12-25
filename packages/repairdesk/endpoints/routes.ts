@@ -158,7 +158,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/tickets/{ticket_id}/status',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Move lines of a ticket to a status, from tickets.listStatuses. The store can have texts and emails set up that go to the customer by themselves.',
 	},
@@ -764,7 +764,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Save a whole repair service. Fields you leave out are cleared, bundled parts and group prices included. Models you leave out stay.',
+			'Save a whole repair service. Fields you leave out are cleared, bundled parts and group prices included. Models and suggested accessories you leave out stay.',
 	},
 	'services.addDevice': {
 		method: 'POST',
@@ -1601,7 +1601,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Turn a trade-in into stock. type 1 makes a new product; 2, 3 and 4 add it to an existing one, which product_id names.',
+			'Turn a trade-in into stock. type 1 makes a new product with serial numbers and 3 one without; 2 and 4 add it to an existing product of that kind, which product_id names.',
 	},
 	'invoices.create': {
 		method: 'POST',

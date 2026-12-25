@@ -32,6 +32,14 @@ const PRIVATE = new Set([
 	'portal_key',
 ]);
 
+/** Keys and tokens of the payment provider, which come with a payment method. */
+const PAYMENT_KEYS = new Set([
+	'token',
+	'ApiKey',
+	'BerearToken',
+	'SignatureKey',
+]);
+
 /** Sends one operation with the API token. */
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { key }: { key: string } = JSON.parse(resolved);
@@ -49,6 +57,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	return id === 'goodsReceived.export'
 		? reply
 		: JSON.parse(JSON.stringify(reply), (name, value) =>
-				PRIVATE.has(name) ? undefined : value,
+				PRIVATE.has(name) ||
+				(id === 'invoices.listPaymentMethods' && PAYMENT_KEYS.has(name))
+					? undefined
+					: value,
 			);
 }

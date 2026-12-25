@@ -1829,7 +1829,9 @@ const customReportResultsReplySchema = z.looseObject({
 	type: text.nullish(),
 	period: customReportPeriodReply.nullish(),
 	columns: z.array(customReportColumnReply).nullish(),
-	records: z.array(z.record(z.string(), z.union([text, count]))).nullish(),
+	records: z
+		.array(z.record(z.string(), z.union([text, count]).nullable()))
+		.nullish(),
 	limit: count.nullish(),
 	total_records: count.nullish(),
 	page: count.nullish(),
@@ -2198,7 +2200,7 @@ export const repairdeskEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Rows per page, at most 100.'),
+			.describe('Rows per page, at most 1000.'),
 		sort_column: z
 			.enum([
 				'id',
@@ -2217,6 +2219,7 @@ export const repairdeskEndpointInputSchemas = {
 		order_id: id.optional().describe('Partial match on the PO number.'),
 		status: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'PO status name(s), e.g. Pending, Received. Repeat for several: status[]=Pending&status[]=Received.',
@@ -2240,6 +2243,7 @@ export const repairdeskEndpointInputSchemas = {
 		product_id: id.optional().describe('Only POs containing this product ID.'),
 		order_dates: z
 			.array(day)
+			.min(1)
 			.optional()
 			.describe(
 				'Order date range: two dates, YYYY-MM-DD, from then to: order_dates[]=2025-10-01&order_dates[]=2025-10-31.',
@@ -2299,6 +2303,7 @@ export const repairdeskEndpointInputSchemas = {
 		order_id: id.optional().describe('Partial match on the PO number.'),
 		status: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'PO status name(s), e.g. Pending, Received. Repeat for several: status[]=Pending&status[]=Received.',
@@ -2322,6 +2327,7 @@ export const repairdeskEndpointInputSchemas = {
 		product_id: id.optional().describe('Only POs containing this product ID.'),
 		order_dates: z
 			.array(day)
+			.min(1)
 			.optional()
 			.describe(
 				'Order date range: two dates, YYYY-MM-DD, from then to: order_dates[]=2025-10-01&order_dates[]=2025-10-31.',
@@ -2340,7 +2346,7 @@ export const repairdeskEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Rows per page, at most 100.'),
+			.describe('Rows per page, at most 1000.'),
 		sort_column: z
 			.enum(['status_id', 'status_name', 'color'])
 			.optional()
@@ -2369,7 +2375,7 @@ export const repairdeskEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Rows per page, at most 100.'),
+			.describe('Rows per page, at most 1000.'),
 		sort_column: z
 			.enum(['grn_id', 'po_id', 'pb_id', 'created_date', 'amount'])
 			.optional()
@@ -2385,6 +2391,7 @@ export const repairdeskEndpointInputSchemas = {
 		supplier: z.number().int().min(1).optional().describe('Supplier ID.'),
 		grn_created_dates: z
 			.array(day)
+			.min(1)
 			.optional()
 			.describe(
 				'Received date range: two dates, YYYY-MM-DD, from then to: grn_created_dates[]=2025-10-01&grn_created_dates[]=2025-10-31.',
@@ -2400,12 +2407,14 @@ export const repairdeskEndpointInputSchemas = {
 		supplier: z.number().int().min(1).optional().describe('Supplier ID.'),
 		grn_created_dates: z
 			.array(day)
+			.min(1)
 			.optional()
 			.describe(
 				'Received date range: two dates, YYYY-MM-DD, from then to: grn_created_dates[]=2025-10-01&grn_created_dates[]=2025-10-31.',
 			),
 		selectedIds: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('Export only these GRN IDs (up to 1000).'),
 	}),
@@ -2458,6 +2467,7 @@ export const repairdeskEndpointInputSchemas = {
 		status: z
 			.array(z.string().max(100))
 			.max(50)
+			.min(1)
 			.optional()
 			.describe(
 				'Tickets with a line in one of these statuses: status[]=Waiting&status[]=Repaired.',
@@ -2580,11 +2590,13 @@ export const repairdeskEndpointInputSchemas = {
 		manufacturer: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Manufacturer IDs: manufacturer[]=1&manufacturer[]=2.'),
 		device: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Device IDs: device[]=1&device[]=2.'),
 		hide_out_of_stock: z
@@ -2621,11 +2633,13 @@ export const repairdeskEndpointInputSchemas = {
 		manufacturer: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Manufacturer IDs: manufacturer[]=1&manufacturer[]=2.'),
 		device: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Device IDs: device[]=1&device[]=2.'),
 		hide_out_of_stock: z
@@ -2685,6 +2699,7 @@ export const repairdeskEndpointInputSchemas = {
 		status: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe(
 				'Serial statuses (see the serial metadata): status[]=1&status[]=0.',
@@ -2692,6 +2707,7 @@ export const repairdeskEndpointInputSchemas = {
 		supplier_id: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Supplier IDs: supplier_id[]=1&supplier_id[]=2.'),
 	}),
@@ -2858,16 +2874,19 @@ export const repairdeskEndpointInputSchemas = {
 		manufacturer: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Manufacturer IDs: manufacturer[]=1&manufacturer[]=2.'),
 		device: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Device IDs: device[]=1&device[]=2.'),
 		employee: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Employee IDs who took the trade-in in.'),
 		seller: z.number().int().optional().describe('Customer ID of the seller.'),
@@ -2915,16 +2934,19 @@ export const repairdeskEndpointInputSchemas = {
 		manufacturer: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Manufacturer IDs: manufacturer[]=1&manufacturer[]=2.'),
 		device: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Device IDs: device[]=1&device[]=2.'),
 		employee: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Employee IDs who took the trade-in in.'),
 		seller: z.number().int().optional().describe('Customer ID of the seller.'),
@@ -3072,6 +3094,7 @@ export const repairdeskEndpointInputSchemas = {
 		suppliers: z
 			.array(z.number().int())
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Supplier IDs: suppliers[]=1&suppliers[]=2.'),
 	}),
@@ -3169,11 +3192,13 @@ export const repairdeskEndpointInputSchemas = {
 		device_id: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Device IDs: device_id[]=1&device_id[]=2.'),
 		manufacturer_id: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Manufacturer IDs: manufacturer_id[]=1&manufacturer_id[]=2.'),
 		category_id: id.optional().describe('Repair category ID.'),
@@ -3192,6 +3217,7 @@ export const repairdeskEndpointInputSchemas = {
 		service_id: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Service IDs to include: service_id[]=1&service_id[]=2.'),
 	}),
@@ -3269,6 +3295,7 @@ export const repairdeskEndpointInputSchemas = {
 		service_id: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe(
 				'Repair service IDs whose bundled parts to return: service_id[]=1&service_id[]=2.',
@@ -3513,6 +3540,7 @@ export const repairdeskEndpointInputSchemas = {
 		payment_status: z
 			.array(z.literal([0, 1, 2, 3, 4]))
 			.max(50)
+			.min(1)
 			.optional()
 			.describe(
 				'Payment status: 0 paid, 1 unpaid, 2 partial, 3 overpaid, 4 refunded.',
@@ -3520,11 +3548,13 @@ export const repairdeskEndpointInputSchemas = {
 		customer_group_id: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Customer group ids.'),
 		employee_id: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Ids of the employees who created the invoices.'),
 		has_ticket: z
@@ -3593,6 +3623,7 @@ export const repairdeskEndpointInputSchemas = {
 		payment_status: z
 			.array(z.literal([0, 1, 2, 3, 4]))
 			.max(50)
+			.min(1)
 			.optional()
 			.describe(
 				'Payment status: 0 paid, 1 unpaid, 2 partial, 3 overpaid, 4 refunded.',
@@ -3600,11 +3631,13 @@ export const repairdeskEndpointInputSchemas = {
 		customer_group_id: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Customer group ids.'),
 		employee_id: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Ids of the employees who created the invoices.'),
 		has_ticket: z
@@ -3655,6 +3688,7 @@ export const repairdeskEndpointInputSchemas = {
 		payment_status: z
 			.array(z.literal([0, 1, 2, 3, 4]))
 			.max(50)
+			.min(1)
 			.optional()
 			.describe(
 				'Payment status: 0 paid, 1 unpaid, 2 partial, 3 overpaid, 4 refunded.',
@@ -3662,11 +3696,13 @@ export const repairdeskEndpointInputSchemas = {
 		customer_group_id: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Customer group ids.'),
 		employee_id: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Ids of the employees who created the invoices.'),
 		has_ticket: z
@@ -3729,6 +3765,7 @@ export const repairdeskEndpointInputSchemas = {
 		status: z
 			.array(z.number().int().min(0))
 			.max(50)
+			.min(1)
 			.optional()
 			.describe(
 				'Status types (see GET .../estimates/statuses): status[]=0&status[]=1.',
@@ -3814,6 +3851,7 @@ export const repairdeskEndpointInputSchemas = {
 		product_types: z
 			.array(z.number().int().min(1))
 			.max(50)
+			.min(1)
 			.optional()
 			.describe(
 				'Only invoices with a line of these product types: product_types[]=1&product_types[]=3.',
@@ -3856,13 +3894,15 @@ export const repairdeskEndpointInputSchemas = {
 		category_ids: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Category ids, with their subcategories.'),
-		manufacturer_ids: z.array(id).max(50).optional(),
-		device_ids: z.array(id).max(50).optional(),
+		manufacturer_ids: z.array(id).max(50).min(1).optional(),
+		device_ids: z.array(id).max(50).min(1).optional(),
 		supplier_ids: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Supplier ids, of the product or of a serial.'),
 		keyword: z
@@ -3891,13 +3931,15 @@ export const repairdeskEndpointInputSchemas = {
 		category_ids: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Category ids, with their subcategories.'),
-		manufacturer_ids: z.array(id).max(50).optional(),
-		device_ids: z.array(id).max(50).optional(),
+		manufacturer_ids: z.array(id).max(50).min(1).optional(),
+		device_ids: z.array(id).max(50).min(1).optional(),
 		supplier_ids: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Supplier ids, of the product or of a serial.'),
 		keyword: z
@@ -3951,13 +3993,15 @@ export const repairdeskEndpointInputSchemas = {
 		category_ids: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Category ids, with their subcategories.'),
-		manufacturer_ids: z.array(id).max(50).optional(),
-		device_ids: z.array(id).max(50).optional(),
+		manufacturer_ids: z.array(id).max(50).min(1).optional(),
+		device_ids: z.array(id).max(50).min(1).optional(),
 		supplier_ids: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Supplier ids, of the product or of a serial.'),
 		keyword: z
@@ -3990,13 +4034,15 @@ export const repairdeskEndpointInputSchemas = {
 		category_ids: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Category ids, with their subcategories.'),
-		manufacturer_ids: z.array(id).max(50).optional(),
-		device_ids: z.array(id).max(50).optional(),
+		manufacturer_ids: z.array(id).max(50).min(1).optional(),
+		device_ids: z.array(id).max(50).min(1).optional(),
 		supplier_ids: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Supplier ids, of the product or of a serial.'),
 		keyword: z
@@ -4036,6 +4082,7 @@ export const repairdeskEndpointInputSchemas = {
 		category_ids: z
 			.array(id)
 			.max(50)
+			.min(1)
 			.optional()
 			.describe('Product category ids.'),
 		from_date: day.optional().describe('Created on or after, YYYY-MM-DD.'),
@@ -4245,7 +4292,7 @@ export const repairdeskEndpointInputSchemas = {
 			.min(1)
 			.max(50)
 			.optional()
-			.describe('Rows per page, at most 100.'),
+			.describe('Rows per page, at most 50.'),
 		page: z.number().int().min(1).optional(),
 		sort_column: z.string().optional(),
 		sort_order: z.enum(['ASC', 'DESC']).optional(),
@@ -4259,7 +4306,7 @@ export const repairdeskEndpointInputSchemas = {
 			.min(1)
 			.max(50)
 			.optional()
-			.describe('Rows per page, at most 100.'),
+			.describe('Rows per page, at most 50.'),
 		page: z.number().int().min(1).optional(),
 		sort_column: z.string().optional(),
 		sort_order: z.enum(['ASC', 'DESC']).optional(),
@@ -4989,44 +5036,56 @@ export const repairdeskEndpointInputSchemas = {
 			.optional()
 			.describe('Rows per page, at most 100.'),
 	}),
-	'tickets.listChanges': z.strictObject({
-		updated_since: z
-			.string()
-			.optional()
-			.describe(
-				"Entries since this time. Unix timestamp, YYYY-MM-DD or YYYYMMDD (also YYYY-MM-DD HH:MM[:SS]), in the store's timezone. Invalid values return statusCode 400.",
-			),
-		since_id: id
-			.optional()
-			.describe(
-				'Entries with an id greater than this; pass the last id you received to resume. One of updated_since or since_id is required.',
-			),
-		page: z.number().int().optional().describe('Page number, default 1.'),
-		pagesize: z
-			.number()
-			.int()
-			.optional()
-			.describe('Rows per page, at most 100.'),
-	}),
-	'inventory.listChanges': z.strictObject({
-		updated_since: z
-			.string()
-			.optional()
-			.describe(
-				"Entries since this time. Unix timestamp, YYYY-MM-DD or YYYYMMDD (also YYYY-MM-DD HH:MM[:SS]), in the store's timezone. Invalid values return statusCode 400.",
-			),
-		since_id: id
-			.optional()
-			.describe(
-				'Entries with an id greater than this; pass the last id you received to resume. One of updated_since or since_id is required.',
-			),
-		page: z.number().int().optional().describe('Page number, default 1.'),
-		pagesize: z
-			.number()
-			.int()
-			.optional()
-			.describe('Rows per page, at most 100.'),
-	}),
+	'tickets.listChanges': z
+		.strictObject({
+			updated_since: z
+				.string()
+				.optional()
+				.describe(
+					"Entries since this time. Unix timestamp, YYYY-MM-DD or YYYYMMDD (also YYYY-MM-DD HH:MM[:SS]), in the store's timezone. Invalid values return statusCode 400.",
+				),
+			since_id: id
+				.optional()
+				.describe(
+					'Entries with an id greater than this; pass the last id you received to resume. One of updated_since or since_id is required.',
+				),
+			page: z.number().int().optional().describe('Page number, default 1.'),
+			pagesize: z
+				.number()
+				.int()
+				.optional()
+				.describe('Rows per page, at most 100.'),
+		})
+		.refine(
+			(value) =>
+				value.updated_since !== undefined || value.since_id !== undefined,
+			'Give updated_since or since_id',
+		),
+	'inventory.listChanges': z
+		.strictObject({
+			updated_since: z
+				.string()
+				.optional()
+				.describe(
+					"Entries since this time. Unix timestamp, YYYY-MM-DD or YYYYMMDD (also YYYY-MM-DD HH:MM[:SS]), in the store's timezone. Invalid values return statusCode 400.",
+				),
+			since_id: id
+				.optional()
+				.describe(
+					'Entries with an id greater than this; pass the last id you received to resume. One of updated_since or since_id is required.',
+				),
+			page: z.number().int().optional().describe('Page number, default 1.'),
+			pagesize: z
+				.number()
+				.int()
+				.optional()
+				.describe('Rows per page, at most 100.'),
+		})
+		.refine(
+			(value) =>
+				value.updated_since !== undefined || value.since_id !== undefined,
+			'Give updated_since or since_id',
+		),
 	'inventory.listSuppliers': z.strictObject({}),
 };
 
@@ -6180,7 +6239,6 @@ export const repairdeskEndpointOutputSchemas = {
 				type: z
 					.looseObject({ id: text.nullish(), name: text.nullish() })
 					.nullish(),
-				token: text.nullish(),
 				merchant_id: text.nullish(),
 				default_location_id: text.nullish(),
 				payment_type: text.nullish(),
@@ -6189,9 +6247,6 @@ export const repairdeskEndpointOutputSchemas = {
 				environment: text.nullish(),
 				is_show_on_checkout: count.nullish(),
 				TerminalName: text.nullish(),
-				ApiKey: text.nullish(),
-				BerearToken: text.nullish(),
-				SignatureKey: text.nullish(),
 				collectTicketSignature: count.nullish(),
 				collectInvoiceSignature: count.nullish(),
 				TicketTittle: text.nullish(),

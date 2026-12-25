@@ -133,7 +133,7 @@ pnpm add @corsair-dev/repairdesk
 | `services.findForDevice` | `repairdesk.api.services.findForDevice` | `read` | Find the repair services for a device, with their prices. |
 | `services.get` | `repairdesk.api.services.get` | `read` | Get one repair service. |
 | `services.list` | `repairdesk.api.services.list` | `read` | List repair services. |
-| `services.replace` | `repairdesk.api.services.replace` | `destructive` | Save a whole repair service. Fields you leave out are cleared, bundled parts and group prices included. Models you leave out stay. |
+| `services.replace` | `repairdesk.api.services.replace` | `destructive` | Save a whole repair service. Fields you leave out are cleared, bundled parts and group prices included. Models and suggested accessories you leave out stay. |
 | `services.setParts` | `repairdesk.api.services.setParts` | `destructive` | Replace the parts bundled with a repair service. |
 | `sms.getConversation` | `repairdesk.api.sms.getConversation` | `read` | Get one text conversation. |
 | `sms.getUnread` | `repairdesk.api.sms.getUnread` | `read` | Count unread text conversations. |
@@ -171,13 +171,13 @@ pnpm add @corsair-dev/repairdesk
 | `tickets.markMessagesRead` | `repairdesk.api.tickets.markMessagesRead` | `write` | Mark the messages of the customer on a ticket as read. |
 | `tickets.sendEmail` | `repairdesk.api.tickets.sendEmail` | `destructive` | Email a customer from a ticket. The email shows in the activity of the ticket. |
 | `tickets.sendSms` | `repairdesk.api.tickets.sendSms` | `destructive` | Text a customer from a ticket. The message shows in the activity of the ticket. |
-| `tickets.setStatus` | `repairdesk.api.tickets.setStatus` | `write` | Move lines of a ticket to a status, from tickets.listStatuses. The store can have texts and emails set up that go to the customer by themselves. |
+| `tickets.setStatus` | `repairdesk.api.tickets.setStatus` | `destructive` | Move lines of a ticket to a status, from tickets.listStatuses. The store can have texts and emails set up that go to the customer by themselves. |
 | `tickets.startTimer` | `repairdesk.api.tickets.startTimer` | `write` | Start the repair timer of a ticket line. |
 | `tickets.stopTimer` | `repairdesk.api.tickets.stopTimer` | `write` | Stop the repair timer of a ticket line and log the time. |
 | `tickets.update` | `repairdesk.api.tickets.update` | `destructive` | Change a ticket with its lines and totals. Send summary with the ticket id, and each line with its id; a line without a known id is added. RepairDesk does not say what happens to values left out, so read the ticket first and send them all. |
 | `tickets.uploadAttachment` | `repairdesk.api.tickets.uploadAttachment` | `write` | Add a file to a ticket. It stays internal and does not show on the customer portal. |
 | `tradeIns.checkSerial` | `repairdesk.api.tradeIns.checkSerial` | `read` | Check whether an IMEI or serial number is used once. |
-| `tradeIns.convertToProduct` | `repairdesk.api.tradeIns.convertToProduct` | `destructive` | Turn a trade-in into stock. type 1 makes a new product; 2, 3 and 4 add it to an existing one, which product_id names. |
+| `tradeIns.convertToProduct` | `repairdesk.api.tradeIns.convertToProduct` | `destructive` | Turn a trade-in into stock. type 1 makes a new product with serial numbers and 3 one without; 2 and 4 add it to an existing product of that kind, which product_id names. |
 | `tradeIns.create` | `repairdesk.api.tradeIns.create` | `destructive` | Record devices bought from a customer. It makes a purchase in the books of the store. |
 | `tradeIns.createStatus` | `repairdesk.api.tradeIns.createStatus` | `write` | Add a trade-in status. |
 | `tradeIns.delete` | `repairdesk.api.tradeIns.delete` | `destructive` | Delete a trade-in. |
