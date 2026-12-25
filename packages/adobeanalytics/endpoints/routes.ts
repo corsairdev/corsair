@@ -395,7 +395,7 @@ export const routes = {
 		query: ['rsid'],
 		riskLevel: 'read',
 		description:
-			'Check the definition of a Workspace project without saving it.',
+			'Check the definition of a Workspace project for a report suite without saving it.',
 	},
 	'dateRanges.list': {
 		method: 'GET',
@@ -620,7 +620,8 @@ export const routes = {
 		path: '/componentmetadata/tags',
 		query: [],
 		riskLevel: 'write',
-		description: 'Create tags, and put them on components.',
+		description:
+			'Create tags, and put them on components. When Adobe refuses some of them, the error says which, and the others may be saved.',
 		tells: ['id'],
 	},
 	'tags.replaceForComponents': {
@@ -629,7 +630,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Set the tags of components. All tags they had before are removed, so give the full list.',
+			'Set the tags of components. All tags they had before are removed, so give the full list. When Adobe refuses some of them, the error says which, and the others may be saved.',
 		tells: ['componentId'],
 	},
 	'tags.removeFromComponents': {
@@ -696,7 +697,7 @@ export const routes = {
 		query: ['useCache'],
 		riskLevel: 'destructive',
 		description:
-			'Set with whom components are shared. All shares they had before are removed, so read shares.listForComponents and give the full list back, each with its accessLevel. Adobe does not say what someone may do when that is left out.',
+			'Set with whom components are shared. All shares they had before are removed, so read shares.listForComponents and give the full list back, each with its accessLevel. Adobe does not say what someone may do when that is left out. When Adobe refuses some components, the error says which, and the others may be saved.',
 		says: { 'status.success': 'true' },
 	},
 	'shares.delete': {

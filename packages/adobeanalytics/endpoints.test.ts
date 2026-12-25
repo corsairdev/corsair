@@ -156,12 +156,13 @@ it('keeps path values inside their segment', async () => {
 	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
-it('names an unknown field without sending it', async () => {
+it('refuses an unknown field without repeating its name', async () => {
 	const spy = mock();
 	const c = byRisk('read');
-	await expect(call(c.id, { ...c.args, unknownField: 1 })).rejects.toThrow(
-		'Invalid Adobe Analytics',
-	);
+	const { message } = await refusal({ ...c, args: { ...c.args, Jane_Doe: 1 } });
+	expect(message).toContain('Invalid Adobe Analytics ' + c.id);
+	expect(message).toContain('a field that this operation does not take');
+	expect(message).not.toContain('Jane');
 	expect(spy).not.toHaveBeenCalled();
 });
 it('reports the status, code and wait of a throttled read', async () => {
@@ -283,6 +284,68 @@ it('takes only the documented answer to a change for done', async () => {
 		}
 	}
 });
+it('says which rows of a batch failed, although Adobe answers 200', async () => {
+	const batches = cases.filter(
+		(c) => byId[c.id]!.riskLevel !== 'read' && Array.isArray(c.response),
+	);
+	expect(batches.map((c) => c.id).sort()).toEqual([
+		'shares.replaceForComponents',
+		'tags.create',
+		'tags.replaceForComponents',
+	]);
+	for (const c of batches) {
+		// The filter above leaves lists of records only.
+		const [row] = c.response as Json[];
+		const good = { ...row!, status: { success: true } };
+		const bad = (name: Json) => ({
+			...row!,
+			...name,
+			status: { success: false, message: 'private' },
+		});
+		const spy = mock();
+		const said = async (rows: Json[]) => {
+			spy.mockResolvedValueOnce(Response.json(rows));
+			return (await refusal(c)).message;
+		};
+		const name = c.id === 'tags.create' ? 'id' : 'componentId';
+		const mixed = await said([good, bad({ [name]: 'seg-2' }), good]);
+		expect(mixed).toBe(
+			'Adobe Analytics ' +
+				c.id +
+				' failed for 1 of 3 rows: row 2 (seg-2). The other rows may be saved. Check the outcome before retrying.',
+		);
+		const none = await said([bad({ [name]: null }), bad({ [name]: 'a b' })]);
+		expect(none).toContain('failed for 2 of 2 rows: row 1, row 2. Check');
+		spy.mockResolvedValueOnce(Response.json([good, good]));
+		await expect(call(c.id, c.args)).resolves.toHaveLength(2);
+	}
+});
+it('returns one record as an object, not as a list', () => {
+	const ids = [
+		'metrics.get',
+		'reportSuites.get',
+		'virtualReportSuites.get',
+		'virtualReportSuites.create',
+		'virtualReportSuites.update',
+	] as const;
+	for (const id of ids) {
+		const { output } = endpointSchemas[id];
+		expect([id, output.safeParse([{ id: 'a' }]).success]).toEqual([id, false]);
+		expect([id, output.safeParse({ id: 'a' }).success]).toEqual([id, true]);
+	}
+	const lists = [
+		'metrics.list',
+		'reportSuites.list',
+		'reportSuites.listTimezones',
+		'virtualReportSuites.list',
+		'shares.replaceForComponents',
+	] as const;
+	for (const id of lists) {
+		const { output } = endpointSchemas[id];
+		expect([id, output.safeParse([[1]]).success]).toEqual([id, false]);
+		expect([id, output.safeParse([{}]).success]).toEqual([id, true]);
+	}
+});
 it('keeps a saved record whose own status is a failure', async () => {
 	const saved = cases.filter(
 		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
@@ -331,7 +394,7 @@ it.each<[string, Json, string]>([
 				},
 			},
 		},
-		'body. It does not take definition',
+		'body. It has a field that this operation does not take',
 	],
 	[
 		'segments.replaceDefinition',
@@ -341,7 +404,7 @@ it.each<[string, Json, string]>([
 	[
 		'projects.update',
 		{ id: 'a', body: { owner: 1 } },
-		'body. It does not take owner',
+		'body. It has a field that this operation does not take',
 	],
 	[
 		'reports.run',
@@ -445,7 +508,7 @@ it.each<[string, Json, string]>([
 				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
 			},
 		},
-		'body.globalFilters.1. It does not take segmentID',
+		'body.globalFilters.1. It has a field that this operation does not take',
 	],
 	[
 		'reports.run',
@@ -462,7 +525,7 @@ it.each<[string, Json, string]>([
 				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
 			},
 		},
-		'body.globalFilters.1. It does not take dateRange',
+		'body.globalFilters.1. It has a field that this operation does not take',
 	],
 	[
 		'reports.run',
@@ -479,7 +542,7 @@ it.each<[string, Json, string]>([
 				settings: { limits: 5 },
 			},
 		},
-		'body.settings. It does not take limits',
+		'body.settings. It has a field that this operation does not take',
 	],
 	[
 		'reports.run',
@@ -623,7 +686,7 @@ it.each<[string, Json, string]>([
 				},
 			},
 		},
-		'body.variables.*. It does not take fliter',
+		'body.variables.*. It has a field that this operation does not take',
 	],
 	[
 		'dataRepair.createJob',
@@ -646,7 +709,7 @@ it.each<[string, Json, string]>([
 				},
 			},
 		},
-		'body.variables.*.filter. It does not take matchValue',
+		'body.variables.*.filter. It has a field that this operation does not take',
 	],
 	[
 		'dataRepair.createJob',
@@ -729,7 +792,7 @@ it.each<[string, Json, string]>([
 				},
 			},
 		},
-		'body.variables.*. It does not take allRows',
+		'body.variables.*. It has a field that this operation does not take',
 	],
 	[
 		'dataRepair.createJob',
@@ -873,7 +936,7 @@ it.each<[string, Json, string]>([
 				},
 			},
 		},
-		'body.variables.*. It does not take filter',
+		'body.variables.*. It has a field that this operation does not take',
 	],
 	[
 		'dataRepair.createJob',
@@ -1055,6 +1118,7 @@ it.each<[string, Json, string]>([
 	['dataWarehouse.listRequests', {}, 'rsid'],
 	['dataWarehouse.listReports', {}, 'scheduledRequestUUID'],
 	['segments.list', { limit: 0 }, 'limit'],
+	['projects.validate', { body: { project: { name: 'a' } } }, 'rsid'],
 	['tags.removeFromComponents', { componentType: 'segment' }, 'componentIds'],
 	[
 		'tags.removeFromComponents',
@@ -1084,7 +1148,7 @@ it.each<[string, Json, string]>([
 	[
 		'virtualReportSuites.create',
 		{ body: { name: 'a', parentRsid: 'b', owner: 1 } },
-		'body. It does not take owner',
+		'body. It has a field that this operation does not take',
 	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
@@ -1201,8 +1265,22 @@ it.each(['reports.run', 'reports.runRealtime'])(
 		};
 		mock().mockResolvedValueOnce(Response.json(body));
 		expect(await call(id, c.args)).toEqual(body);
-		mock().mockResolvedValueOnce(Response.json({ totalElements: 0 }));
-		await expect(call(id, c.args)).rejects.toThrow('response at rows');
+		for (const some of [
+			{ rows: [] },
+			{ summaryData: { totals: [] } },
+			{ summaryData: { filteredTotals: [1] } },
+		]) {
+			mock().mockResolvedValueOnce(Response.json(some));
+			expect(await call(id, c.args)).toEqual(some);
+		}
+		for (const none of [
+			{ totalElements: 0 },
+			{ summaryData: {} },
+			{ summaryData: { totals: null, note: 'a' } },
+		]) {
+			mock().mockResolvedValueOnce(Response.json(none));
+			await expect(call(id, c.args)).rejects.toThrow('response at rows');
+		}
 	},
 );
 it('sends what decides over a deletion, and none of its own switches', async () => {

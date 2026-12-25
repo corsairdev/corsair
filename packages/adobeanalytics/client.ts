@@ -132,6 +132,37 @@ function saysDone(value: Unchecked, route: Route): boolean {
 		return !names.length && Boolean(route.empty || route.mayBeEmpty);
 	return !route.tells || names.some((name) => route.tells?.includes(name));
 }
+/**
+ * A batch answers with one row for each tag or component, and each row says whether it
+ * worked. Names the rows that failed by their number and their ID.
+ */
+function failedRows(value: Unchecked) {
+	if (!Array.isArray(value)) return '';
+	const failed = value.flatMap((row: Unchecked, i) => {
+		if (!row || typeof row !== 'object' || !('status' in row)) return [];
+		const { status } = row;
+		if (!status || typeof status !== 'object' || !('success' in status))
+			return [];
+		if (String(status.success).toLowerCase() === 'true') return [];
+		const id =
+			('componentId' in row ? row.componentId : undefined) ??
+			('id' in row ? row.id : undefined);
+		const shown = /^[\w.@:/-]{1,100}$/.test(String(id ?? ''));
+		return ['row ' + (i + 1) + (shown ? ' (' + id + ')' : '')];
+	});
+	if (!failed.length) return '';
+	return (
+		' failed for ' +
+		failed.length +
+		' of ' +
+		value.length +
+		' rows: ' +
+		failed.slice(0, 50).join(', ') +
+		(failed.length > 50 ? ' and more' : '') +
+		'.' +
+		(failed.length < value.length ? ' The other rows may be saved.' : '')
+	);
+}
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -313,6 +344,8 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
+	const failed = route.riskLevel === 'read' ? '' : failedRows(value);
+	if (failed) throw new Error('Adobe Analytics ' + id + failed + warning);
 	const blank = value === null && route.blankWhen !== undefined;
 	if (
 		route.riskLevel !== 'read' &&

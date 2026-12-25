@@ -164,10 +164,14 @@ const report = z
 		number: z.number().nullish().describe('Number of this page, from 0.'),
 		lastPage: z.boolean().nullish(),
 	})
-	.refine((v) => v.rows || v.summaryData, {
-		path: ['rows'],
-		message: 'Neither rows nor totals',
-	});
+	// An empty summaryData holds no totals. An empty list of rows is an answer.
+	.refine(
+		(v) => v.rows ?? v.summaryData?.totals ?? v.summaryData?.filteredTotals,
+		{
+			path: ['rows'],
+			message: 'Neither rows nor totals',
+		},
+	);
 // The three states an answer to a changed list can have.
 const done = z.looseObject({ result: z.string().nullish() });
 const outSwaggerAnalyticsUser = z.looseObject({
@@ -249,28 +253,25 @@ const outSwaggerAnalyticsDimension = z.looseObject({
 	noneSettings: outSwaggerNoneSettings.nullish(),
 	tags: z.array(outSwaggerTag).nullish(),
 });
-const outSwaggerAnalyticsMetric = z.union([
-	z.looseObject({
-		id: reference.nullish(),
-		title: z.string().nullish(),
-		name: z.string().nullish(),
-		type: z.string().nullish(),
-		extraTitleInfo: z.string().nullish(),
-		category: z.string().nullish(),
-		categories: z.array(z.string()).nullish(),
-		support: z.array(z.string()).nullish(),
-		allocation: z.boolean().nullish(),
-		precision: numeric.nullish(),
-		calculated: z.boolean().nullish(),
-		segmentable: z.boolean().nullish(),
-		description: z.string().nullish(),
-		polarity: z.string().nullish(),
-		helpLink: z.string().nullish(),
-		allowedForReporting: z.boolean().nullish(),
-		tags: z.array(outSwaggerTag).nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outSwaggerAnalyticsMetric = z.looseObject({
+	id: reference.nullish(),
+	title: z.string().nullish(),
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+	extraTitleInfo: z.string().nullish(),
+	category: z.string().nullish(),
+	categories: z.array(z.string()).nullish(),
+	support: z.array(z.string()).nullish(),
+	allocation: z.boolean().nullish(),
+	precision: numeric.nullish(),
+	calculated: z.boolean().nullish(),
+	segmentable: z.boolean().nullish(),
+	description: z.string().nullish(),
+	polarity: z.string().nullish(),
+	helpLink: z.string().nullish(),
+	allowedForReporting: z.boolean().nullish(),
+	tags: z.array(outSwaggerTag).nullish(),
+});
 const outSwaggerOwner = z.looseObject({
 	id: reference.nullish(),
 	name: z.string().nullish(),
@@ -430,27 +431,21 @@ const outReportSuitesCalendarSettings = z.looseObject({
 	anchorDate: z.string().nullish(),
 	type: z.string().nullish(),
 });
-const outReportSuitesSuite = z.union([
-	z.looseObject({
-		calendarType: outReportSuitesCalendarSettings.nullish(),
-		rsid: z.string().nullish(),
-		parentRsid: z.string().nullish(),
-		name: z.string().nullish(),
-		timezoneZoneinfo: z.string().nullish(),
-		currency: z.string().nullish(),
-		id: reference.nullish(),
-	}),
-	z.array(z.json()),
-]);
-const outReportSuitesTimezoneSettings = z.union([
-	z.looseObject({
-		currentTimezoneOffset: numeric.nullish(),
-		name: z.string().nullish(),
-		timezoneZoneinfo: z.string().nullish(),
-		timezoneId: reference.nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outReportSuitesSuite = z.looseObject({
+	calendarType: outReportSuitesCalendarSettings.nullish(),
+	rsid: z.string().nullish(),
+	parentRsid: z.string().nullish(),
+	name: z.string().nullish(),
+	timezoneZoneinfo: z.string().nullish(),
+	currency: z.string().nullish(),
+	id: reference.nullish(),
+});
+const outReportSuitesTimezoneSettings = z.looseObject({
+	currentTimezoneOffset: numeric.nullish(),
+	name: z.string().nullish(),
+	timezoneZoneinfo: z.string().nullish(),
+	timezoneId: reference.nullish(),
+});
 const outMarketingChannelsAnalyticsMarketingChannel = z.looseObject({
 	channelId: reference.nullish(),
 	name: z.string().nullish(),
@@ -505,36 +500,33 @@ const outReportSuitesVrsCompatibility = z.looseObject({
 	message: z.string().nullish(),
 	supported_products: z.array(z.string()).nullish(),
 });
-const outReportSuitesVirtualReportSuite = z.union([
-	z.looseObject({
-		internal: z.boolean().nullish(),
-		dataSchema: z.string().nullish(),
-		curatedComponents: z.array(outReportSuitesCuratedComponent).nullish(),
-		backgroundSessionsEnabled: z.boolean().nullish(),
-		timezone: numeric.nullish(),
-		siteTitle: z.string().nullish(),
-		description: z.string().nullish(),
-		type: z.string().nullish(),
-		parentRsid: z.string().nullish(),
-		globalCompanyKey: z.string().nullish(),
-		reportSuiteName: z.string().nullish(),
-		isDeleted: z.boolean().nullish(),
-		currentTimezoneOffset: numeric.nullish(),
-		curationEnabled: z.boolean().nullish(),
-		modified: z.string().nullish(),
-		id: reference.nullish(),
-		dataCurrentAsOf: z.string().nullish(),
-		segmentList: z.array(z.string()).nullish(),
-		owner: outReportSuitesOwner.nullish(),
-		parentRsidName: z.string().nullish(),
-		rsid: z.string().nullish(),
-		name: z.string().nullish(),
-		timezoneZoneinfo: z.string().nullish(),
-		sessionDefinition: outReportSuitesJsonNode.nullish(),
-		compatibility: outReportSuitesVrsCompatibility.nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outReportSuitesVirtualReportSuite = z.looseObject({
+	internal: z.boolean().nullish(),
+	dataSchema: z.string().nullish(),
+	curatedComponents: z.array(outReportSuitesCuratedComponent).nullish(),
+	backgroundSessionsEnabled: z.boolean().nullish(),
+	timezone: numeric.nullish(),
+	siteTitle: z.string().nullish(),
+	description: z.string().nullish(),
+	type: z.string().nullish(),
+	parentRsid: z.string().nullish(),
+	globalCompanyKey: z.string().nullish(),
+	reportSuiteName: z.string().nullish(),
+	isDeleted: z.boolean().nullish(),
+	currentTimezoneOffset: numeric.nullish(),
+	curationEnabled: z.boolean().nullish(),
+	modified: z.string().nullish(),
+	id: reference.nullish(),
+	dataCurrentAsOf: z.string().nullish(),
+	segmentList: z.array(z.string()).nullish(),
+	owner: outReportSuitesOwner.nullish(),
+	parentRsidName: z.string().nullish(),
+	rsid: z.string().nullish(),
+	name: z.string().nullish(),
+	timezoneZoneinfo: z.string().nullish(),
+	sessionDefinition: outReportSuitesJsonNode.nullish(),
+	compatibility: outReportSuitesVrsCompatibility.nullish(),
+});
 const outReportSuitesDeleteResponse = z.looseObject({
 	result: z.string().nullish(),
 	message: z.string().nullish(),
@@ -563,14 +555,11 @@ const outSwaggerSharedToEntity = z.looseObject({
 	shareToType: z.string().nullish(),
 	accessLevel: z.string().nullish(),
 });
-const outSwaggerSharedComponent = z.union([
-	z.looseObject({
-		componentType: z.string().nullish(),
-		componentId: reference.nullish(),
-		shares: z.array(outSwaggerSharedToEntity).nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outSwaggerSharedComponent = z.looseObject({
+	componentType: z.string().nullish(),
+	componentId: reference.nullish(),
+	shares: z.array(outSwaggerSharedToEntity).nullish(),
+});
 const outDataWarehouseTruncatedReportMetadata = z.looseObject({
 	legacyReportID: numeric.nullish(),
 	uuid: reference.nullish(),
@@ -1811,7 +1800,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 		id: segment.describe('The Project id for which to retrieve information'),
 	}),
 	'projects.validate': z.strictObject({
-		rsid: rsid.optional(),
+		rsid: rsid.describe('ID of the report suite to check the project for.'),
 		body: z.strictObject({ project: z.record(z.string(), z.json()) }),
 	}),
 	'dateRanges.list': z.strictObject({

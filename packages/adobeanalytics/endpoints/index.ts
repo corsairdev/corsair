@@ -34,12 +34,9 @@ const place = (schema: z.ZodType, issue?: { path: PropertyKey[] }) => {
 const reason = (issue?: z.core.$ZodIssue) => {
 	if (issue?.code === 'custom' && issue.message !== 'Invalid input')
 		return ' ' + issue.message + '.';
-	if (issue?.code !== 'unrecognized_keys') return '';
-	const names = issue.keys.filter((name) =>
-		/^[A-Za-z][A-Za-z_]{1,40}$/.test(name),
-	);
-	return names.length
-		? ' It does not take ' + names.slice(0, 5).join(', ') + '.'
+	// Someone made up the name of an unknown field, so it is not repeated.
+	return issue?.code === 'unrecognized_keys'
+		? ' It has a field that this operation does not take.'
 		: '';
 };
 
