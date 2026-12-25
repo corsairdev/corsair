@@ -1,0 +1,606 @@
+displayName: MailUp
+domain: mailup.com
+description: Manage MailUp lists, recipients, email and text message campaigns, and read their results.
+category: marketing
+docsUrl: https://helpmailup.atlassian.net/wiki/spaces/mailupapi/pages/36342258/REST+API
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: In the MailUp admin console, open Settings, Account settings, Developer's corner and register an application with the redirect URL shown here. Copy its client ID
+    and client secret. MailUp support gives you a free developer account if yours has no such page.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for mailup. Until both are enabled, use your own OAuth app.
+overviewNote: 'In the MailUp admin console, open **Settings**, **Account settings**, **Developer''s corner** and register an application with the redirect URL from Corsair.
+  If your account has no such page, MailUp gives out free developer accounts. A client ID and secret work with any MailUp account. The person who connects signs in with their
+  own MailUp user.
+
+
+  Start with lists.list. Most operations need a `list_id`. A person has one `recipient_id` for all lists: recipients.find looks it up by email address.
+
+
+  Pages start at 0. `filterby` takes a condition with single quotes around text, such as `Email==''peter@example.com''`. MailUp allows about five calls a second.
+
+
+  To send later, create the message, then call messages.sendToList with a `datetime` in UTC. With `datetime` set to `undefined` the sending waits until you call sendings.schedule
+  or sendings.start. Someone who unsubscribed can only come back by confirming an email: recipients.addWithConfirmation.'
+examples:
+  read:
+    path: account.get
+    title: Read the MailUp user and account this connection works with
+    args: {}
+  write:
+    path: lists.create
+    title: Create a list
+    args:
+      body:
+        Name: New arrivals
+        Business: false
+        Customer: true
+        OwnerEmail: jane@example.com
+        ReplyTo: mike@example.com
+        NLSenderName: Acme
+        CompanyName: Acme
+        ContactName: Jane Doe
+        Address: Via Roma 1
+        City: Milano
+        CountryCode: IT
+        PermissionReminder: You signed up on our site.
+        WebSiteUrl: www.example.com
+        UseDefaultSettings: true
+apiExamples:
+  lists.list:
+    args:
+      pageNumber: 0
+      pageSize: 20
+  lists.get:
+    args:
+      list_id: 12
+  lists.create:
+    args:
+      body:
+        Name: New arrivals
+        Business: false
+        Customer: true
+        OwnerEmail: jane@example.com
+        ReplyTo: mike@example.com
+        NLSenderName: Acme
+        CompanyName: Acme
+        ContactName: Jane Doe
+        Address: Via Roma 1
+        City: Milano
+        CountryCode: IT
+        PermissionReminder: You signed up on our site.
+        WebSiteUrl: www.example.com
+        UseDefaultSettings: true
+  lists.delete:
+    args:
+      list_id: 12
+  lists.listTemplates:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  lists.getTemplate:
+    args:
+      list_id: 12
+      template_id: 12
+  groups.list:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  groups.create:
+    args:
+      list_id: 12
+      body:
+        Name: Webinar guests
+        Notes: Spring event
+  groups.update:
+    args:
+      list_id: 12
+      group_id: 12
+      body:
+        Name: Webinar guests 2027
+        Notes: Spring event
+  groups.empty:
+    args:
+      list_id: 12
+      group_id: 12
+  groups.delete:
+    args:
+      list_id: 12
+      group_id: 12
+  groups.listRecipients:
+    args:
+      group_id: 12
+      pageNumber: 0
+      pageSize: 20
+  recipients.find:
+    args:
+      email: peter@example.com
+      pageNumber: 0
+      pageSize: 20
+  recipients.get:
+    args:
+      recipient_id: 12
+  recipients.listSubscribed:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  recipients.listUnsubscribed:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  recipients.listPending:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  recipients.listSubscriptions:
+    args:
+      recipient_id: 12
+      pageNumber: 0
+      pageSize: 20
+  recipients.listGroups:
+    args:
+      list_id: 12
+      recipient_id: 12
+      pageNumber: 0
+      pageSize: 20
+  recipients.add:
+    args:
+      list_id: 12
+      body:
+        Email: peter@example.com
+        Name: ''
+        Fields:
+        - Id: 1
+          Value: Peter
+  recipients.addWithConfirmation:
+    args:
+      list_id: 12
+      body:
+        Email: peter@example.com
+        Name: ''
+        Fields:
+        - Id: 1
+          Value: Peter
+  recipients.addToGroup:
+    args:
+      group_id: 12
+      body:
+        Email: peter@example.com
+        Name: ''
+        Fields:
+        - Id: 1
+          Value: Peter
+  recipients.importToList:
+    args:
+      list_id: 12
+      body:
+      - Email: peter@example.com
+        Name: ''
+        Fields:
+        - Id: 1
+          Value: Peter
+      - Email: mary@example.com
+        Fields:
+        - Id: 1
+          Value: Mary
+  recipients.importToGroup:
+    args:
+      group_id: 12
+      body:
+      - Email: peter@example.com
+        Name: ''
+        Fields:
+        - Id: 1
+          Value: Peter
+  recipients.importAsUnsubscribed:
+    args:
+      list_id: 12
+      body:
+      - Email: peter@example.com
+  recipients.update:
+    args:
+      body:
+        idRecipient: 23
+        Email: peter@example.com
+        Name: ''
+        Fields:
+        - Id: 8
+          Description: Region
+          Value: England
+  recipients.subscribe:
+    args:
+      list_id: 12
+      recipient_id: 12
+  recipients.unsubscribe:
+    args:
+      list_id: 12
+      recipient_id: 12
+  recipients.unsubscribeFromLists:
+    args:
+      recipient_id: 12
+      body:
+      - 1
+      - 12
+  recipients.joinGroup:
+    args:
+      group_id: 12
+      recipient_id: 12
+  recipients.leaveGroup:
+    args:
+      group_id: 12
+      recipient_id: 12
+  recipients.deleteFromList:
+    args:
+      list_id: 12
+      recipient_id: 12
+  recipients.deleteEverywhere:
+    args:
+      recipient_id: 12
+  recipientFields.list:
+    args:
+      pageNumber: 0
+      pageSize: 20
+  imports.list:
+    args:
+      pageNumber: 0
+      pageSize: 20
+  imports.get:
+    args:
+      import_id: 12
+  imports.getStatus:
+    args:
+      import_id: 12
+  messages.list:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  messages.listAll:
+    args:
+      pageNumber: 0
+      pageSize: 20
+  messages.listPublished:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  messages.listArchived:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  messages.get:
+    args:
+      list_id: 12
+      message_id: 12
+  messages.create:
+    args:
+      list_id: 12
+      body:
+        Subject: Monthly newsletter
+        Content: <p>Hello [firstname]</p>
+        Notes: Issue 5
+        UseDynamicField: true
+  messages.createFromTemplate:
+    args:
+      list_id: 12
+      template_id: 12
+  messages.copy:
+    args:
+      list_id: 12
+      message_id: 12
+      body:
+        Subject: Monthly newsletter 6
+        Notes: Issue 6
+  messages.update:
+    args:
+      list_id: 12
+      message_id: 12
+      body:
+        Subject: Monthly newsletter
+        Content: <p>Hello [firstname]</p>
+        Notes: Issue 5
+        UseDynamicField: true
+        Tags: []
+        Embed: false
+        IsConfirmation: false
+        TrackingInfo:
+          Enabled: true
+          Protocols:
+          - 'http:'
+          - 'https:'
+          CustomParams: ''
+  messages.setOnlineVisibility:
+    args:
+      list_id: 12
+      message_id: 12
+      body: false
+  messages.delete:
+    args:
+      list_id: 12
+      message_id: 12
+  messageAttachments.list:
+    args:
+      list_id: 12
+      message_id: 12
+  messageAttachments.delete:
+    args:
+      list_id: 12
+      message_id: 12
+      slot: 1
+  messageTags.list:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  messageTags.create:
+    args:
+      list_id: 12
+      body: news
+  messageTags.rename:
+    args:
+      list_id: 12
+      tag_id: 6
+      body:
+        Id: 6
+        Name: news-2027
+        Enabled: true
+  messageTags.delete:
+    args:
+      list_id: 12
+      tag_id: 12
+  messages.sendToList:
+    args:
+      list_id: 12
+      message_id: 12
+      datetime: '2026-12-31 09:00:00Z'
+  messages.sendToGroup:
+    args:
+      group_id: 12
+      message_id: 12
+  messages.sendToRecipient:
+    args:
+      body:
+        Email: peter@example.com
+        idMessage: 30
+  messages.listSendHistory:
+    args:
+      list_id: 12
+      message_id: 12
+      pageNumber: 0
+      pageSize: 20
+  sendings.listRunning:
+    args:
+      pageNumber: 0
+      pageSize: 20
+  sendings.listScheduled:
+    args:
+      pageNumber: 0
+      pageSize: 20
+  sendings.listOnHold:
+    args:
+      pageNumber: 0
+      pageSize: 20
+  sendings.getEarliestTime:
+    args:
+      sending_id: 12
+  sendings.schedule:
+    args:
+      sending_id: 12
+      body:
+        Date: '2026-12-31 09:00:00Z'
+  sendings.start:
+    args:
+      sending_id: 12
+  smsSendings.listRunning:
+    args:
+      pageNumber: 0
+      pageSize: 20
+  smsSendings.listScheduled:
+    args:
+      pageNumber: 0
+      pageSize: 20
+  smsSendings.listOnHold:
+    args:
+      pageNumber: 0
+      pageSize: 20
+  smsSendings.getEarliestTime:
+    args:
+      sending_id: 12
+  smsSendings.schedule:
+    args:
+      sending_id: 12
+      body:
+        Date: '2026-12-31 09:00:00Z'
+  smsSendings.start:
+    args:
+      sending_id: 12
+  sendings.stop:
+    args:
+      sending_id: 12
+  sendings.delete:
+    args:
+      sending_id: 12
+  trustedSenders.list:
+    args:
+      pageNumber: 0
+      pageSize: 20
+  trustedSenders.request:
+    args:
+      body:
+        Email: news@example.org
+  smsMessages.list:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  smsMessages.get:
+    args:
+      list_id: 12
+      message_id: 12
+  smsMessages.create:
+    args:
+      list_id: 12
+      body:
+        Subject: Reminder
+        Content: Your order is ready.
+        Notes: ''
+        IsUnicode: false
+        Sender: ACME
+  smsMessages.update:
+    args:
+      list_id: 12
+      message_id: 12
+      body:
+        Subject: Reminder
+        Content: Your order is ready.
+        Notes: ''
+        IsUnicode: false
+        Sender: ACME
+  smsMessages.delete:
+    args:
+      list_id: 12
+      message_id: 12
+  smsMessages.sendToList:
+    args:
+      list_id: 12
+      message_id: 12
+      datetime: '2026-12-31 09:00:00Z'
+  smsMessages.sendToGroup:
+    args:
+      group_id: 12
+      message_id: 12
+  smsMessages.sendToRecipient:
+    args:
+      body:
+        Number: '3351234567'
+        Prefix: '0039'
+        idMessage: 41
+  smsMessages.getReport:
+    args:
+      message_id: 12
+  smsMessages.listReportDetails:
+    args:
+      message_id: 12
+      pageNumber: 0
+      pageSize: 20
+  smsRecipients.listSubscribed:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  smsRecipients.listUnsubscribed:
+    args:
+      list_id: 12
+      pageNumber: 0
+      pageSize: 20
+  smsRecipients.add:
+    args:
+      list_id: 12
+      body:
+        MobileNumber: '3351234567'
+        MobilePrefix: '0039'
+        Name: ''
+        Fields:
+        - Id: 1
+          Value: Peter
+  smsRecipients.subscribe:
+    args:
+      list_id: 12
+      recipient_id: 12
+  smsRecipients.unsubscribe:
+    args:
+      list_id: 12
+      recipient_id: 12
+  messageStats.countRecipients:
+    args:
+      message_id: 12
+  messageStats.countViews:
+    args:
+      message_id: 12
+  messageStats.countClicks:
+    args:
+      message_id: 12
+  messageStats.countBounces:
+    args:
+      message_id: 12
+  messageStats.countUnsubscriptions:
+    args:
+      message_id: 12
+  messageStats.listRecipients:
+    args:
+      message_id: 12
+      pageNumber: 0
+      pageSize: 20
+  messageStats.listViews:
+    args:
+      message_id: 12
+      pageNumber: 0
+      pageSize: 20
+  messageStats.listClicks:
+    args:
+      message_id: 12
+      pageNumber: 0
+      pageSize: 20
+  messageStats.listLinks:
+    args:
+      message_id: 12
+      pageNumber: 0
+      pageSize: 20
+  messageStats.listLinkClicks:
+    args:
+      message_id: 12
+      pageNumber: 0
+      pageSize: 20
+  messageStats.listBounces:
+    args:
+      message_id: 12
+      pageNumber: 0
+      pageSize: 20
+  messageStats.listUnsubscriptions:
+    args:
+      message_id: 12
+      pageNumber: 0
+      pageSize: 20
+  recipientStats.listDeliveries:
+    args:
+      recipient_id: 12
+      pageNumber: 0
+      pageSize: 20
+  recipientStats.listViews:
+    args:
+      recipient_id: 12
+      pageNumber: 0
+      pageSize: 20
+  recipientStats.listClicks:
+    args:
+      recipient_id: 12
+      pageNumber: 0
+      pageSize: 20
+  recipientStats.listBounces:
+    args:
+      recipient_id: 12
+      pageNumber: 0
+      pageSize: 20
+  recipientStats.listUnsubscriptions:
+    args:
+      recipient_id: 12
+      pageNumber: 0
+      pageSize: 20
+  lists.countRecipients:
+    args:
+      list_id: 12
+  groups.countRecipients:
+    args:
+      list_id: 12
+      group_id: 12
+  messageAttachments.add:
+    args:
+      list_id: 12
+      message_id: 12
+      slot: 1
+      file: https://example.org/brochure.pdf

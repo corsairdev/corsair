@@ -1,0 +1,175 @@
+---
+title: "MailUp API: Imports"
+sidebarTitle: "Imports"
+description: "MailUp API reference for Imports: 3 `mailup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MailUp API reference](/plugins/mailup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`imports.get`
+
+Read the settings of one import.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.imports.get({ import_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EndDate` | `string \| null` | No | — |
+| `FieldSeparator` | `string \| null` | No | — |
+| `Filename` | `string \| null` | No | — |
+| `IdGroups` | `(number \| string)[] \| null` | No | — |
+| `IdImport` | `number \| string \| null` | No | — |
+| `IdList` | `number \| string \| null` | No | — |
+| `IgnoreDoubleQuotes` | `boolean \| null` | No | — |
+| `IgnoreFirstRow` | `boolean \| null` | No | — |
+| `ImportAsUnsubscribed` | `boolean \| null` | No | — |
+| `IncludePendingRecipients` | `boolean \| null` | No | — |
+| `OverwriteEmptyFields` | `boolean \| null` | No | — |
+| `ReplaceExistingGroup` | `boolean \| null` | No | — |
+| `Rows` | `object \| null` | No | — |
+| `SendConfirmationEmail` | `boolean \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `StatusCode` | `number \| string \| null` | No | — |
+| `StopDate` | `string \| null` | No | — |
+| `TextDelimiter` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Rows full type">
+
+```text
+{
+  Invalid?: {
+    InvalidEmail?: number | string | null,
+    InvalidNumber?: number | string | null,
+    Total?: number | string | null,
+    WithoutEmail?: number | string | null,
+    WithoutNumber?: number | string | null,
+    WithoutPrefix?: number | string | null
+  } | null,
+  Total?: number | string | null,
+  Valid?: {
+    EmailNew?: number | string | null,
+    EmailUpdate?: number | string | null,
+    NumberNew?: number | string | null,
+    NumberUpdate?: number | string | null,
+    RepeatedEmail?: number | string | null,
+    RepeatedNumber?: number | string | null,
+    Total?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`imports.getStatus`
+
+Read how far an import is, and how many people it added, changed or refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.imports.getStatus({ import_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Completed` | `boolean \| null` | No | — |
+| `CreatedRecipients` | `number \| string \| null` | No | — |
+| `ImportedRecipients` | `number \| string \| null` | No | — |
+| `NotValidRecipients` | `number \| string \| null` | No | — |
+| `UpdatedRecipients` | `number \| string \| null` | No | — |
+| `ValidRecipients` | `number \| string \| null` | No | — |
+| `idImport` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`imports.list`
+
+List the imports of recipients.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.imports.list({ pageNumber: 0, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The first page is 0. |
+| `pageSize` | `number` | No | The default is 20. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. |
+| `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `PageNumber` | `number \| null` | No | — |
+| `PageSize` | `number \| null` | No | — |
+| `TotalElementsCount` | `number \| null` | No | — |
+| `IsPaginated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Filename?: string | null,
+  IdImport?: number | string | null,
+  IdList?: number | string | null,
+  Rows?: number | string | null,
+  StartDate?: string | null,
+  StatusCode?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

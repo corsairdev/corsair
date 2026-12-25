@@ -1,0 +1,114 @@
+---
+title: "MailUp API: Trusted Senders"
+sidebarTitle: "Trusted Senders"
+description: "MailUp API reference for Trusted Senders: 2 `mailup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MailUp API reference](/plugins/mailup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`trustedSenders.list`
+
+List the addresses emails can come from, and which are still waiting for approval.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.trustedSenders.list({ pageNumber: 0, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The first page is 0. |
+| `pageSize` | `number` | No | The default is 20. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. |
+| `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `PageNumber` | `number \| null` | No | — |
+| `PageSize` | `number \| null` | No | — |
+| `TotalElementsCount` | `number \| null` | No | — |
+| `IsPaginated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  AuthorizationDate?: string | null,
+  CreationDate?: string | null,
+  EmailAddress?: string | null,
+  IdTrustedSender?: string | null,
+  StatusCode?: number | string | null,
+  StatusDescription?: string | null,
+  UpdateDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## request
+
+`trustedSenders.request`
+
+Ask to send emails from an address. MailUp emails that address a link to approve it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailup.api.trustedSenders.request({
+	body: { Email: 'news@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AuthorizationDate` | `string \| null` | No | — |
+| `CreationDate` | `string \| null` | No | — |
+| `EmailAddress` | `string \| null` | No | — |
+| `IdTrustedSender` | `string \| null` | No | — |
+| `StatusCode` | `number \| string \| null` | No | — |
+| `StatusDescription` | `string \| null` | No | — |
+| `UpdateDate` | `string \| null` | No | — |
+
+
+
+---
+
