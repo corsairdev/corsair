@@ -1,0 +1,257 @@
+---
+title: "freee API: Account Items"
+sidebarTitle: "Account Items"
+description: "freee API reference for Account Items: 3 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accountItems.create`
+
+Create an account. formOptions.get has the category and the group.
+
+**Risk:** `write`
+
+```ts
+await corsair.freee.api.accountItems.create({
+	body: {
+		company_id: 1,
+		account_item: {
+			name: '新しい勘定科目',
+			tax_code: 1,
+			group_name: 'その他預金',
+			account_category_id: 1,
+			corresponding_income_id: 1,
+			corresponding_expense_id: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  account_item: {
+    name: string,
+    shortcut?: string,
+    shortcut_num?: string,
+    code?: string,
+    tax_code: number,
+    group_name: string,
+    account_category_id: number | string,
+    corresponding_income_id: number | string,
+    corresponding_expense_id: number | string,
+    accumulated_dep_account_item_id?: number | string,
+    searchable?: number,
+    items?: {
+      id?: number | string
+    }[],
+    partners?: {
+      id?: number | string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account_item full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  company_id?: number | string | null,
+  tax_code?: number | string | null,
+  account_category?: string | null,
+  account_category_id?: number | string | null,
+  shortcut?: string | null,
+  shortcut_num?: string | null,
+  code?: string | null,
+  searchable?: number | string | null,
+  accumulated_dep_account_item_name?: string | null,
+  accumulated_dep_account_item_id?: number | string | null,
+  items?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  partners?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  available?: boolean | null,
+  walletable_id?: number | string | null,
+  group_name?: string | null,
+  group_id?: number | string | null,
+  corresponding_income_name?: string | null,
+  corresponding_income_id?: number | string | null,
+  corresponding_expense_name?: string | null,
+  corresponding_expense_id?: number | string | null,
+  default_tax_code?: number | string | null,
+  categories?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`accountItems.get`
+
+Read one account.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.accountItems.get({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account_item full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  company_id?: number | string | null,
+  tax_code?: number | string | null,
+  account_category?: string | null,
+  account_category_id?: number | string | null,
+  shortcut?: string | null,
+  shortcut_num?: string | null,
+  code?: string | null,
+  searchable?: number | string | null,
+  accumulated_dep_account_item_name?: string | null,
+  accumulated_dep_account_item_id?: number | string | null,
+  items?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  partners?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  available?: boolean | null,
+  walletable_id?: number | string | null,
+  group_name?: string | null,
+  group_id?: number | string | null,
+  corresponding_income_name?: string | null,
+  corresponding_income_id?: number | string | null,
+  corresponding_expense_name?: string | null,
+  corresponding_expense_id?: number | string | null,
+  default_tax_code?: number | string | null,
+  categories?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accountItems.list`
+
+List the accounts of the books, such as sales or travel costs.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.accountItems.list({ company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `base_date` | `string` | No | Take the tax rates of this day. |
+| `start_update_date` | `string` | No | Changed on or after this day. |
+| `end_update_date` | `string` | No | Changed on or before this day. |
+| `keyword` | `string` | No | Part of the name, the shortcut or the code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account_items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  tax_code?: number | string | null,
+  shortcut?: string | null,
+  shortcut_num?: string | null,
+  code?: string | null,
+  default_tax_code?: number | string | null,
+  account_category?: string | null,
+  account_category_id?: number | string | null,
+  categories?: string[] | null,
+  available?: boolean | null,
+  walletable_id?: number | string | null,
+  group_name?: string | null,
+  group_id?: number | string | null,
+  corresponding_income_name?: string | null,
+  corresponding_income_id?: number | string | null,
+  corresponding_expense_name?: string | null,
+  corresponding_expense_id?: number | string | null,
+  update_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

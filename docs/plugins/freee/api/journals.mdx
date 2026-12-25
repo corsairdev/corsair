@@ -1,0 +1,157 @@
+---
+title: "freee API: Journals"
+sidebarTitle: "Journals"
+description: "freee API reference for Journals: 1 `freee.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`journals.search`
+
+Search the journal, every entry behind the reports. Give a period or deal_ids. New entries can take a while to show. The lines have IDs: names come from accountItems.list and the other lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.journals.search({
+	body: {
+		company_id: 1000001,
+		start_issue_date: '2026-12-01',
+		end_issue_date: '2026-12-31',
+		page_size: 100,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  start_issue_date?: string,
+  end_issue_date?: string,
+  deal_ids?: (number | string)[],
+  start_created_date?: string,
+  end_created_date?: string,
+  account_item_id?: number | string,
+  partner_id?: number | string,
+  item_id?: number | string,
+  section_id?: number | string,
+  memo_tag_id?: number | string,
+  segment_tag_1_id?: number | string,
+  segment_tag_2_id?: number | string,
+  segment_tag_3_id?: number | string,
+  tax_code?: number,
+  detail_amount_min?: number,
+  detail_amount_max?: number,
+  detail_amount_basis?: auto | tax_included,
+  adjustment?: only | without,
+  approval_status?: none | in_progress | approved,
+  receipts?: only | without,
+  cost_allocation?: only | without,
+  reverse_journal?: reverse | not_reverse | base | not_base | both | neither,
+  create_user_id?: number | string,
+  current_approver_user_id?: number | string,
+  last_approver_user_id?: number | string,
+  comment_status?: posted | raised | resolved,
+  comment_important?: boolean,
+  comment_details?: string,
+  comment_poster_user_id?: number | string,
+  comment_recipient_user_id?: number | string,
+  receipt_partner_name?: string,
+  ref_number?: string,
+  txn_number?: string,
+  description?: string,
+  wallet_txn_description?: string,
+  order_by?: txn_date | created_at,
+  direction?: asc | desc,
+  page_size?: number,
+  page_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  deal_id?: number | string | null,
+  txn_date?: string | null,
+  txn_number?: string | null,
+  adjustment?: boolean | null,
+  approval_status?: string | null,
+  create_user_id?: number | string | null,
+  last_approver_user_id?: number | string | null,
+  current_approver_user_ids?: (number | string)[] | null,
+  ref_number?: string | null,
+  deal_origin_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  receipt_ids?: (number | string)[] | null,
+  debit?: {
+    id?: number | string | null,
+    line_type?: string | null,
+    account_item_id?: number | string | null,
+    amount?: number | string | null,
+    net_amount?: number | string | null,
+    vat?: number | string | null,
+    tax_code?: number | string | null,
+    partner_id?: number | string | null,
+    item_id?: number | string | null,
+    section_id?: number | string | null,
+    segment_tag_1_id?: number | string | null,
+    segment_tag_2_id?: number | string | null,
+    segment_tag_3_id?: number | string | null,
+    memo_tag_ids?: (number | string)[] | null,
+    description?: string | null
+  }[] | null,
+  credit?: {
+    id?: number | string | null,
+    line_type?: string | null,
+    account_item_id?: number | string | null,
+    amount?: number | string | null,
+    net_amount?: number | string | null,
+    vat?: number | string | null,
+    tax_code?: number | string | null,
+    partner_id?: number | string | null,
+    item_id?: number | string | null,
+    section_id?: number | string | null,
+    segment_tag_1_id?: number | string | null,
+    segment_tag_2_id?: number | string | null,
+    segment_tag_3_id?: number | string | null,
+    memo_tag_ids?: (number | string)[] | null,
+    description?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

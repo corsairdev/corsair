@@ -1,0 +1,339 @@
+---
+title: "freee API: Approval Requests"
+sidebarTitle: "Approval Requests"
+description: "freee API reference for Approval Requests: 4 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## decide
+
+`approvalRequests.decide`
+
+Approve or reject a request for approval, send it back to the applicant, or withdraw it. An approved one can be paid. target_step_id and target_round are current_step_id and current_round of the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.approvalRequests.decide({
+	id: 101,
+	body: {
+		company_id: 1000001,
+		approval_action: 'approve',
+		target_step_id: 1,
+		target_round: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  approval_action: approve | reject | feedback | cancel,
+  target_step_id: number | string,
+  target_round: number,
+  next_approver_id?: number | string | null,
+  next_group_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="approval_request full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  application_date?: string | null,
+  title?: string | null,
+  applicant_id?: number | string | null,
+  approvers?: {
+    step_id?: number | string | null,
+    user_id?: number | string | null,
+    status?: string | null,
+    is_force_action?: boolean | null,
+    resource_type?: string | null
+  }[] | null,
+  application_number?: string | null,
+  status?: string | null,
+  request_items?: {
+    id?: number | string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  form_id?: number | string | null,
+  approval_flow_route_id?: number | string | null,
+  comments?: {
+    comment?: string | null,
+    user_id?: number | string | null,
+    posted_at?: string | null
+  }[] | null,
+  approval_flow_logs?: {
+    action?: string | null,
+    user_id?: number | string | null,
+    updated_at?: string | null
+  }[] | null,
+  current_step_id?: number | string | null,
+  current_round?: number | string | null,
+  approval_request_form?: {
+    parts?: {
+      id?: number | string | null,
+      order?: number | string | null,
+      type?: string | null,
+      label?: string | null,
+      annotation?: string | null,
+      required?: boolean | null,
+      values?: {
+        name?: string | null,
+        order?: number | string | null
+      }[] | null,
+      max_amount?: number | string | null,
+      min_amount?: number | string | null
+    }[] | null
+  } | null,
+  deal_id?: number | string | null,
+  manual_journal_id?: number | string | null,
+  deal_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`approvalRequests.get`
+
+Read a request for approval with its approvals.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.approvalRequests.get({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="approval_request full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  application_date?: string | null,
+  title?: string | null,
+  applicant_id?: number | string | null,
+  approvers?: {
+    step_id?: number | string | null,
+    user_id?: number | string | null,
+    status?: string | null,
+    is_force_action?: boolean | null,
+    resource_type?: string | null
+  }[] | null,
+  application_number?: string | null,
+  status?: string | null,
+  request_items?: {
+    id?: number | string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  form_id?: number | string | null,
+  approval_flow_route_id?: number | string | null,
+  comments?: {
+    comment?: string | null,
+    user_id?: number | string | null,
+    posted_at?: string | null
+  }[] | null,
+  approval_flow_logs?: {
+    action?: string | null,
+    user_id?: number | string | null,
+    updated_at?: string | null
+  }[] | null,
+  current_step_id?: number | string | null,
+  current_round?: number | string | null,
+  approval_request_form?: {
+    parts?: {
+      id?: number | string | null,
+      order?: number | string | null,
+      type?: string | null,
+      label?: string | null,
+      annotation?: string | null,
+      required?: boolean | null,
+      values?: {
+        name?: string | null,
+        order?: number | string | null
+      }[] | null,
+      max_amount?: number | string | null,
+      min_amount?: number | string | null
+    }[] | null
+  } | null,
+  deal_id?: number | string | null,
+  manual_journal_id?: number | string | null,
+  deal_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`approvalRequests.list`
+
+List requests for approval.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.approvalRequests.list({ company_id: 1000001, status: 'in_progress', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `status` | `draft \| in_progress \| approved \| rejected \| feedback` | No | Only this status. |
+| `application_number` | `number` | No | The number of the request. |
+| `title` | `string` | No | The title of the request. |
+| `form_id` | `number \| string` | No | — |
+| `start_application_date` | `string` | No | — |
+| `end_application_date` | `string` | No | — |
+| `applicant_id` | `number \| string` | No | A user from users.list. |
+| `min_amount` | `number` | No | In yen. |
+| `max_amount` | `number` | No | In yen. |
+| `approver_id` | `number \| string` | No | A user from users.list. |
+| `offset` | `number` | No | How many to skip. |
+| `limit` | `number` | No | How many to return, at most 500. The default is 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_requests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="approval_requests full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  application_date?: string | null,
+  title?: string | null,
+  applicant_id?: number | string | null,
+  application_number?: string | null,
+  status?: string | null,
+  request_items?: {
+    id?: number | string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  form_id?: number | string | null,
+  current_step_id?: number | string | null,
+  current_round?: number | string | null,
+  deal_id?: number | string | null,
+  manual_journal_id?: number | string | null,
+  deal_status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForms
+
+`approvalRequests.listForms`
+
+List the forms for requests for approval.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.approvalRequests.listForms({ company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_request_forms` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="approval_request_forms full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  created_date?: string | null,
+  form_order?: number | string | null,
+  route_setting_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

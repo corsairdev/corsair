@@ -1,0 +1,340 @@
+---
+title: "freee API: Payment Requests"
+sidebarTitle: "Payment Requests"
+description: "freee API reference for Payment Requests: 3 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## decide
+
+`paymentRequests.decide`
+
+Approve or reject a payment request, send it back to the applicant, or withdraw it. An approved one can be paid. target_step_id and target_round are current_step_id and current_round of the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.paymentRequests.decide({
+	id: 101,
+	body: {
+		company_id: 1000001,
+		approval_action: 'approve',
+		target_step_id: 1,
+		target_round: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  approval_action: approve | reject | feedback | cancel,
+  target_step_id: number | string,
+  target_round: number,
+  next_approver_id?: number | string | null,
+  next_group_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment_request full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  title?: string | null,
+  application_date?: string | null,
+  description?: string | null,
+  total_amount?: number | string | null,
+  status?: string | null,
+  payment_request_lines?: {
+    id?: number | string | null,
+    line_type?: string | null,
+    description?: string | null,
+    amount?: number | string | null,
+    account_item_id?: number | string | null,
+    tax_code?: number | string | null,
+    item_id?: number | string | null,
+    section_id?: number | string | null,
+    tag_ids?: (number | string)[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_3_tag_id?: number | string | null
+  }[] | null,
+  deal_id?: number | string | null,
+  deal_status?: string | null,
+  applicant_id?: number | string | null,
+  approvers?: {
+    step_id?: number | string | null,
+    user_id?: number | string | null,
+    status?: string | null,
+    is_force_action?: boolean | null,
+    resource_type?: string | null
+  }[] | null,
+  application_number?: string | null,
+  approval_flow_route_id?: number | string | null,
+  comments?: {
+    comment?: string | null,
+    user_id?: number | string | null,
+    posted_at?: string | null
+  }[] | null,
+  approval_flow_logs?: {
+    action?: string | null,
+    user_id?: number | string | null,
+    updated_at?: string | null
+  }[] | null,
+  current_step_id?: number | string | null,
+  current_round?: number | string | null,
+  parent_id?: number | string | null,
+  parent_type?: string | null,
+  document_code?: string | null,
+  receipt_ids?: (number | string)[] | null,
+  issue_date?: string | null,
+  payment_date?: string | null,
+  payment_method?: string | null,
+  partner_id?: number | string | null,
+  partner_code?: string | null,
+  partner_name?: string | null,
+  bank_name?: string | null,
+  bank_name_kana?: string | null,
+  bank_code?: string | null,
+  branch_name?: string | null,
+  branch_kana?: string | null,
+  branch_code?: string | null,
+  account_type?: string | null,
+  account_number?: string | null,
+  account_name?: string | null,
+  qualified_invoice_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paymentRequests.get`
+
+Read a payment request with its approvals.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.paymentRequests.get({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment_request full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  title?: string | null,
+  application_date?: string | null,
+  description?: string | null,
+  total_amount?: number | string | null,
+  status?: string | null,
+  payment_request_lines?: {
+    id?: number | string | null,
+    line_type?: string | null,
+    description?: string | null,
+    amount?: number | string | null,
+    account_item_id?: number | string | null,
+    tax_code?: number | string | null,
+    item_id?: number | string | null,
+    section_id?: number | string | null,
+    tag_ids?: (number | string)[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_3_tag_id?: number | string | null
+  }[] | null,
+  deal_id?: number | string | null,
+  deal_status?: string | null,
+  applicant_id?: number | string | null,
+  approvers?: {
+    step_id?: number | string | null,
+    user_id?: number | string | null,
+    status?: string | null,
+    is_force_action?: boolean | null,
+    resource_type?: string | null
+  }[] | null,
+  application_number?: string | null,
+  approval_flow_route_id?: number | string | null,
+  comments?: {
+    comment?: string | null,
+    user_id?: number | string | null,
+    posted_at?: string | null
+  }[] | null,
+  approval_flow_logs?: {
+    action?: string | null,
+    user_id?: number | string | null,
+    updated_at?: string | null
+  }[] | null,
+  current_step_id?: number | string | null,
+  current_round?: number | string | null,
+  parent_id?: number | string | null,
+  parent_type?: string | null,
+  document_code?: string | null,
+  receipt_ids?: (number | string)[] | null,
+  issue_date?: string | null,
+  payment_date?: string | null,
+  payment_method?: string | null,
+  partner_id?: number | string | null,
+  partner_code?: string | null,
+  partner_name?: string | null,
+  bank_name?: string | null,
+  bank_name_kana?: string | null,
+  bank_code?: string | null,
+  branch_name?: string | null,
+  branch_kana?: string | null,
+  branch_code?: string | null,
+  account_type?: string | null,
+  account_number?: string | null,
+  account_name?: string | null,
+  qualified_invoice_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentRequests.list`
+
+List payment requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.paymentRequests.list({ company_id: 1000001, status: 'in_progress', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `status` | `draft \| in_progress \| approved \| rejected \| feedback \| unsettled \| settled` | No | Only this status. |
+| `start_application_date` | `string` | No | — |
+| `end_application_date` | `string` | No | — |
+| `start_last_approval_date` | `string` | No | — |
+| `end_last_approval_date` | `string` | No | — |
+| `start_issue_date` | `string` | No | From this day. |
+| `end_issue_date` | `string` | No | Until this day. |
+| `application_number` | `number` | No | The number of the request. |
+| `title` | `string` | No | The title of the request. |
+| `applicant_id` | `number \| string` | No | A user from users.list. |
+| `approver_id` | `number \| string` | No | A user from users.list. |
+| `min_amount` | `number` | No | In yen. |
+| `max_amount` | `number` | No | In yen. |
+| `partner_id` | `number \| string` | No | From partners.list. |
+| `partner_code` | `string` | No | Instead of partner_id, if the company uses codes. |
+| `payment_method` | `none \| domestic_bank_transfer \| abroad_bank_transfer \| account_transfer \| credit_card` | No | — |
+| `start_payment_date` | `string` | No | — |
+| `end_payment_date` | `string` | No | — |
+| `document_code` | `string` | No | — |
+| `section_id` | `number \| string` | No | From sections.list. |
+| `partner_name` | `string` | No | Who issued it. |
+| `approval_flow_route_id` | `number \| string` | No | From approvalRoutes.list. |
+| `observing` | `ignore_observing \| only_observing` | No | — |
+| `offset` | `number` | No | How many to skip. |
+| `limit` | `number` | No | How many to return, at most 500. The default is 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_requests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment_requests full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  title?: string | null,
+  application_date?: string | null,
+  total_amount?: number | string | null,
+  status?: string | null,
+  deal_id?: number | string | null,
+  deal_status?: string | null,
+  applicant_id?: number | string | null,
+  approvers?: {
+    step_id?: number | string | null,
+    user_id?: number | string | null,
+    status?: string | null,
+    is_force_action?: boolean | null,
+    resource_type?: string | null
+  }[] | null,
+  application_number?: string | null,
+  current_step_id?: number | string | null,
+  current_round?: number | string | null,
+  document_code?: string | null,
+  issue_date?: string | null,
+  payment_date?: string | null,
+  payment_method?: string | null,
+  partner_id?: number | string | null,
+  partner_code?: string | null,
+  partner_name?: string | null,
+  qualified_invoice_status?: string | null,
+  input_mode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

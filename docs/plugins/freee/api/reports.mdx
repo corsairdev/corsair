@@ -1,0 +1,988 @@
+---
+title: "freee API: Reports"
+sidebarTitle: "Reports"
+description: "freee API reference for Reports: 7 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compareBalanceSheet
+
+`reports.compareBalanceSheet`
+
+Read the balance sheet beside the year before. Amounts are in yen.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.reports.compareBalanceSheet({
+	company_id: 1000001,
+	fiscal_year: 2026,
+	start_month: 4,
+	end_month: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `fiscal_year` | `number` | No | The year in which the fiscal year starts. |
+| `start_month` | `number` | No | First month, 1 to 12. |
+| `end_month` | `number` | No | Last month, 1 to 12. |
+| `start_date` | `string` | No | From this day. |
+| `end_date` | `string` | No | Until this day. |
+| `account_item_display_type` | `account_item \| group` | No | account_item for each account, group for the lines of the financial statement. The default is account_item. |
+| `breakdown_display_type` | `default \| account_item \| partner \| item \| section \| segment_tag_1 \| segment_tag_2 \| segment_tag_3 \| sub_account_item_priority_tag` | No | Split each account by partner, item, section or tag. The default is default. |
+| `partner_ids` | `(number \| string)[]` | No | — |
+| `item_ids` | `(number \| string)[]` | No | — |
+| `section_ids` | `(number \| string)[]` | No | — |
+| `adjustment` | `all \| only \| without` | No | true makes it a closing entry. The default is all. |
+| `approval_flow_status` | `all \| without_in_progress` | No | all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance_sheet_trial_two_years` | `object \| null` | No | — |
+| `up_to_date` | `boolean \| null` | No | — |
+| `up_to_date_reasons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="balance_sheet_trial_two_years full type">
+
+```text
+{
+  company_id?: number | string | null,
+  fiscal_year_id?: number | string | null,
+  fiscal_year?: number | string | null,
+  start_month?: number | string | null,
+  end_month?: number | string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  account_item_display_type?: string | null,
+  breakdown_display_type?: string | null,
+  partner_ids?: (number | string)[] | null,
+  partner_codes?: string[] | null,
+  item_ids?: (number | string)[] | null,
+  section_ids?: (number | string)[] | null,
+  tag_ids?: (number | string)[] | null,
+  segment_tag_1_ids?: (number | string)[] | null,
+  segment_tag_2_ids?: (number | string)[] | null,
+  segment_tag_3_ids?: (number | string)[] | null,
+  adjustment?: string | null,
+  approval_flow_status?: string | null,
+  tag_sort_key?: string | null,
+  created_at?: string | null,
+  balances?: (
+    {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      total_line?: boolean | null,
+      parent_account_category_name?: string | null,
+      last_year_closing_balance?: number | string | null,
+      closing_balance?: number | string | null,
+      year_on_year?: number | string | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_group_name?: string | null,
+      last_year_closing_balance?: number | string | null,
+      closing_balance?: number | string | null,
+      year_on_year?: number | string | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_item_id?: number | string | null,
+      account_item_name?: string | null,
+      last_year_closing_balance?: number | string | null,
+      closing_balance?: number | string | null,
+      year_on_year?: number | string | null,
+      breakdowns?: {
+        line_type?: string | null,
+        tag_type?: string | null,
+        id?: number | string | null,
+        name?: string | null,
+        last_year_closing_balance?: number | string | null,
+        closing_balance?: number | string | null,
+        year_on_year?: number | string | null
+      }[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="up_to_date_reasons full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## compareProfitAndLoss
+
+`reports.compareProfitAndLoss`
+
+Read the profit and loss statement beside the year before. Amounts are in yen.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.reports.compareProfitAndLoss({
+	company_id: 1000001,
+	fiscal_year: 2026,
+	start_month: 4,
+	end_month: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `fiscal_year` | `number` | No | The year in which the fiscal year starts. |
+| `start_month` | `number` | No | First month, 1 to 12. |
+| `end_month` | `number` | No | Last month, 1 to 12. |
+| `start_date` | `string` | No | From this day. |
+| `end_date` | `string` | No | Until this day. |
+| `account_item_display_type` | `account_item \| group` | No | account_item for each account, group for the lines of the financial statement. The default is account_item. |
+| `breakdown_display_type` | `default \| account_item \| partner \| item \| section \| segment_tag_1 \| segment_tag_2 \| segment_tag_3 \| sub_account_item_priority_tag` | No | Split each account by partner, item, section or tag. The default is default. |
+| `partner_ids` | `(number \| string)[]` | No | — |
+| `item_ids` | `(number \| string)[]` | No | — |
+| `section_ids` | `(number \| string)[]` | No | — |
+| `adjustment` | `all \| only \| without` | No | true makes it a closing entry. The default is all. |
+| `cost_allocation` | `all \| only \| without` | No | only or without allocated costs. The default is all. |
+| `approval_flow_status` | `all \| without_in_progress` | No | all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress. |
+| `tax_inclusion_mode` | `tax_account_method \| including_tax \| excluding_tax` | No | Whether amounts include consumption tax. The default is tax_account_method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profit_and_loss_trial_two_years` | `object \| null` | No | — |
+| `up_to_date` | `boolean \| null` | No | — |
+| `up_to_date_reasons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profit_and_loss_trial_two_years full type">
+
+```text
+{
+  company_id?: number | string | null,
+  fiscal_year_id?: number | string | null,
+  fiscal_year?: number | string | null,
+  start_month?: number | string | null,
+  end_month?: number | string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  account_item_display_type?: string | null,
+  category?: string | null,
+  breakdown_display_type?: string | null,
+  partner_ids?: (number | string)[] | null,
+  partner_codes?: string[] | null,
+  item_ids?: (number | string)[] | null,
+  section_ids?: (number | string)[] | null,
+  tag_ids?: (number | string)[] | null,
+  segment_tag_1_ids?: (number | string)[] | null,
+  segment_tag_2_ids?: (number | string)[] | null,
+  segment_tag_3_ids?: (number | string)[] | null,
+  adjustment?: string | null,
+  cost_allocation?: string | null,
+  approval_flow_status?: string | null,
+  tax_inclusion_mode?: string | null,
+  tag_sort_key?: string | null,
+  created_at?: string | null,
+  balances?: (
+    {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      total_line?: boolean | null,
+      parent_account_category_name?: string | null,
+      last_year_closing_balance?: number | string | null,
+      closing_balance?: number | string | null,
+      year_on_year?: number | string | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_group_name?: string | null,
+      last_year_closing_balance?: number | string | null,
+      closing_balance?: number | string | null,
+      year_on_year?: number | string | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_item_id?: number | string | null,
+      account_item_name?: string | null,
+      last_year_closing_balance?: number | string | null,
+      closing_balance?: number | string | null,
+      year_on_year?: number | string | null,
+      breakdowns?: {
+        line_type?: string | null,
+        tag_type?: string | null,
+        id?: number | string | null,
+        name?: string | null,
+        last_year_closing_balance?: number | string | null,
+        closing_balance?: number | string | null,
+        year_on_year?: number | string | null
+      }[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="up_to_date_reasons full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBalanceSheet
+
+`reports.getBalanceSheet`
+
+Read the balance sheet for a period of a fiscal year. Amounts are in yen.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.reports.getBalanceSheet({
+	company_id: 1000001,
+	fiscal_year: 2026,
+	start_month: 4,
+	end_month: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `fiscal_year` | `number` | No | The year in which the fiscal year starts. |
+| `start_month` | `number` | No | First month, 1 to 12. |
+| `end_month` | `number` | No | Last month, 1 to 12. |
+| `start_date` | `string` | No | From this day. |
+| `end_date` | `string` | No | Until this day. |
+| `account_item_display_type` | `account_item \| group` | No | account_item for each account, group for the lines of the financial statement. The default is account_item. |
+| `breakdown_display_type` | `default \| account_item \| partner \| item \| section \| segment_tag_1 \| segment_tag_2 \| segment_tag_3 \| sub_account_item_priority_tag` | No | Split each account by partner, item, section or tag. The default is default. |
+| `partner_ids` | `(number \| string)[]` | No | — |
+| `item_ids` | `(number \| string)[]` | No | — |
+| `section_ids` | `(number \| string)[]` | No | — |
+| `adjustment` | `all \| only \| without` | No | true makes it a closing entry. The default is all. |
+| `approval_flow_status` | `all \| without_in_progress` | No | all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance_sheet_trial` | `object \| null` | No | — |
+| `up_to_date` | `boolean \| null` | No | — |
+| `up_to_date_reasons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="balance_sheet_trial full type">
+
+```text
+{
+  company_id?: number | string | null,
+  fiscal_year_id?: number | string | null,
+  fiscal_year?: number | string | null,
+  start_month?: number | string | null,
+  end_month?: number | string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  account_item_display_type?: string | null,
+  breakdown_display_type?: string | null,
+  partner_ids?: (number | string)[] | null,
+  partner_codes?: string[] | null,
+  item_ids?: (number | string)[] | null,
+  section_ids?: (number | string)[] | null,
+  tag_ids?: (number | string)[] | null,
+  segment_tag_1_ids?: (number | string)[] | null,
+  segment_tag_2_ids?: (number | string)[] | null,
+  segment_tag_3_ids?: (number | string)[] | null,
+  adjustment?: string | null,
+  approval_flow_status?: string | null,
+  tag_sort_key?: string | null,
+  created_at?: string | null,
+  balances?: (
+    {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      total_line?: boolean | null,
+      parent_account_category_name?: string | null,
+      opening_balance?: number | string | null,
+      debit_amount?: number | string | null,
+      credit_amount?: number | string | null,
+      closing_balance?: number | string | null,
+      composition_ratio?: number | string | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_group_name?: string | null,
+      opening_balance?: number | string | null,
+      debit_amount?: number | string | null,
+      credit_amount?: number | string | null,
+      closing_balance?: number | string | null,
+      composition_ratio?: number | string | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_item_id?: number | string | null,
+      account_item_name?: string | null,
+      opening_balance?: number | string | null,
+      debit_amount?: number | string | null,
+      credit_amount?: number | string | null,
+      closing_balance?: number | string | null,
+      composition_ratio?: number | string | null,
+      breakdowns?: {
+        line_type?: string | null,
+        tag_type?: string | null,
+        id?: number | string | null,
+        name?: string | null,
+        opening_balance?: number | string | null,
+        debit_amount?: number | string | null,
+        credit_amount?: number | string | null,
+        closing_balance?: number | string | null,
+        composition_ratio?: number | string | null
+      }[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="up_to_date_reasons full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBalanceSheetByMonth
+
+`reports.getBalanceSheetByMonth`
+
+Read the balance sheet month by month. Amounts are in yen.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.reports.getBalanceSheetByMonth({
+	company_id: 1000001,
+	fiscal_year: 2026,
+	start_month: 4,
+	end_month: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `fiscal_year` | `number` | No | The year in which the fiscal year starts. |
+| `start_month` | `number` | No | First month, 1 to 12. |
+| `end_month` | `number` | No | Last month, 1 to 12. |
+| `account_item_display_type` | `account_item \| group` | No | account_item for each account, group for the lines of the financial statement. The default is account_item. |
+| `breakdown_display_type` | `default \| account_item \| partner \| item \| section \| segment_tag_1 \| segment_tag_2 \| segment_tag_3 \| sub_account_item_priority_tag` | No | Split each account by partner, item, section or tag. The default is default. |
+| `partner_ids` | `(number \| string)[]` | No | — |
+| `item_ids` | `(number \| string)[]` | No | — |
+| `section_ids` | `(number \| string)[]` | No | — |
+| `adjustment` | `all \| only \| without` | No | true makes it a closing entry. The default is all. |
+| `approval_flow_status` | `all \| without_in_progress` | No | all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance_sheet_transition` | `object \| null` | No | — |
+| `up_to_date` | `boolean \| null` | No | — |
+| `up_to_date_reasons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="balance_sheet_transition full type">
+
+```text
+{
+  company_id?: number | string | null,
+  fiscal_year_id?: number | string | null,
+  fiscal_year?: number | string | null,
+  start_month?: number | string | null,
+  end_month?: number | string | null,
+  account_item_display_type?: string | null,
+  breakdown_display_type?: string | null,
+  partner_ids?: (number | string)[] | null,
+  partner_codes?: string[] | null,
+  item_ids?: (number | string)[] | null,
+  section_ids?: (number | string)[] | null,
+  tag_ids?: (number | string)[] | null,
+  segment_tag_1_ids?: (number | string)[] | null,
+  segment_tag_2_ids?: (number | string)[] | null,
+  segment_tag_3_ids?: (number | string)[] | null,
+  adjustment?: string | null,
+  approval_flow_status?: string | null,
+  tag_sort_key?: string | null,
+  created_at?: string | null,
+  balances?: (
+    {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      total_line?: boolean | null,
+      parent_account_category_name?: string | null,
+      months?: {
+        label?: string | null,
+        start_date?: string | null,
+        end_date?: string | null,
+        start_balance?: number | string | null,
+        debit_amount?: number | string | null,
+        credit_amount?: number | string | null,
+        closing_balance?: number | string | null
+      }[] | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_group_name?: string | null,
+      months?: {
+        label?: string | null,
+        start_date?: string | null,
+        end_date?: string | null,
+        start_balance?: number | string | null,
+        debit_amount?: number | string | null,
+        credit_amount?: number | string | null,
+        closing_balance?: number | string | null
+      }[] | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_item_id?: number | string | null,
+      account_item_name?: string | null,
+      months?: {
+        label?: string | null,
+        start_date?: string | null,
+        end_date?: string | null,
+        start_balance?: number | string | null,
+        debit_amount?: number | string | null,
+        credit_amount?: number | string | null,
+        closing_balance?: number | string | null
+      }[] | null,
+      breakdowns?: {
+        line_type?: string | null,
+        tag_type?: string | null,
+        id?: number | string | null,
+        name?: string | null,
+        months?: {
+          label?: string | null,
+          start_date?: string | null,
+          end_date?: string | null,
+          start_balance?: number | string | null,
+          debit_amount?: number | string | null,
+          credit_amount?: number | string | null,
+          closing_balance?: number | string | null
+        }[] | null
+      }[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="up_to_date_reasons full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfitAndLoss
+
+`reports.getProfitAndLoss`
+
+Read the profit and loss statement for a period of a fiscal year. Amounts are in yen.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.reports.getProfitAndLoss({
+	company_id: 1000001,
+	fiscal_year: 2026,
+	start_month: 4,
+	end_month: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `fiscal_year` | `number` | No | The year in which the fiscal year starts. |
+| `start_month` | `number` | No | First month, 1 to 12. |
+| `end_month` | `number` | No | Last month, 1 to 12. |
+| `start_date` | `string` | No | From this day. |
+| `end_date` | `string` | No | Until this day. |
+| `account_item_display_type` | `account_item \| group` | No | account_item for each account, group for the lines of the financial statement. The default is account_item. |
+| `breakdown_display_type` | `default \| account_item \| partner \| item \| section \| segment_tag_1 \| segment_tag_2 \| segment_tag_3 \| sub_account_item_priority_tag` | No | Split each account by partner, item, section or tag. The default is default. |
+| `partner_ids` | `(number \| string)[]` | No | — |
+| `item_ids` | `(number \| string)[]` | No | — |
+| `section_ids` | `(number \| string)[]` | No | — |
+| `adjustment` | `all \| only \| without` | No | true makes it a closing entry. The default is all. |
+| `cost_allocation` | `all \| only \| without` | No | only or without allocated costs. The default is all. |
+| `approval_flow_status` | `all \| without_in_progress` | No | all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress. |
+| `tax_inclusion_mode` | `tax_account_method \| including_tax \| excluding_tax` | No | Whether amounts include consumption tax. The default is tax_account_method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profit_and_loss_trial` | `object \| null` | No | — |
+| `up_to_date` | `boolean \| null` | No | — |
+| `up_to_date_reasons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profit_and_loss_trial full type">
+
+```text
+{
+  company_id?: number | string | null,
+  fiscal_year_id?: number | string | null,
+  fiscal_year?: number | string | null,
+  start_month?: number | string | null,
+  end_month?: number | string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  account_item_display_type?: string | null,
+  category?: string | null,
+  breakdown_display_type?: string | null,
+  partner_ids?: (number | string)[] | null,
+  partner_codes?: string[] | null,
+  item_ids?: (number | string)[] | null,
+  section_ids?: (number | string)[] | null,
+  tag_ids?: (number | string)[] | null,
+  segment_tag_1_ids?: (number | string)[] | null,
+  segment_tag_2_ids?: (number | string)[] | null,
+  segment_tag_3_ids?: (number | string)[] | null,
+  adjustment?: string | null,
+  cost_allocation?: string | null,
+  approval_flow_status?: string | null,
+  tax_inclusion_mode?: string | null,
+  tag_sort_key?: string | null,
+  created_at?: string | null,
+  balances?: (
+    {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      total_line?: boolean | null,
+      parent_account_category_name?: string | null,
+      opening_balance?: number | string | null,
+      debit_amount?: number | string | null,
+      credit_amount?: number | string | null,
+      closing_balance?: number | string | null,
+      composition_ratio?: number | string | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_group_name?: string | null,
+      opening_balance?: number | string | null,
+      debit_amount?: number | string | null,
+      credit_amount?: number | string | null,
+      closing_balance?: number | string | null,
+      composition_ratio?: number | string | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_item_id?: number | string | null,
+      account_item_name?: string | null,
+      opening_balance?: number | string | null,
+      debit_amount?: number | string | null,
+      credit_amount?: number | string | null,
+      closing_balance?: number | string | null,
+      composition_ratio?: number | string | null,
+      breakdowns?: {
+        line_type?: string | null,
+        tag_type?: string | null,
+        id?: number | string | null,
+        name?: string | null,
+        opening_balance?: number | string | null,
+        debit_amount?: number | string | null,
+        credit_amount?: number | string | null,
+        closing_balance?: number | string | null,
+        composition_ratio?: number | string | null
+      }[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="up_to_date_reasons full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfitAndLossByMonth
+
+`reports.getProfitAndLossByMonth`
+
+Read the profit and loss statement month by month. Amounts are in yen.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.reports.getProfitAndLossByMonth({ company_id: 1000001, start_year_month: '2026-04', end_year_month: '2026-12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `start_year_month` | `string` | No | — |
+| `end_year_month` | `string` | No | — |
+| `account_item_display_type` | `account_item \| group` | No | account_item for each account, group for the lines of the financial statement. The default is account_item. |
+| `breakdown_display_type` | `default \| account_item \| partner \| item \| section \| segment_tag_1 \| segment_tag_2 \| segment_tag_3 \| sub_account_item_priority_tag` | No | Split each account by partner, item, section or tag. The default is default. |
+| `partner_ids` | `(number \| string)[]` | No | — |
+| `item_ids` | `(number \| string)[]` | No | — |
+| `section_ids` | `(number \| string)[]` | No | — |
+| `adjustment` | `all \| only \| without` | No | true makes it a closing entry. The default is all. |
+| `cost_allocation` | `all \| only \| without` | No | only or without allocated costs. The default is all. |
+| `approval_flow_status` | `all \| without_in_progress` | No | all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress. |
+| `tax_inclusion_mode` | `tax_account_method \| including_tax \| excluding_tax` | No | Whether amounts include consumption tax. The default is tax_account_method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profit_and_loss_transition` | `object \| null` | No | — |
+| `up_to_date` | `boolean \| null` | No | — |
+| `up_to_date_reasons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profit_and_loss_transition full type">
+
+```text
+{
+  company_id?: number | string | null,
+  start_year_month?: string | null,
+  end_year_month?: string | null,
+  account_item_display_type?: string | null,
+  category?: string | null,
+  breakdown_display_type?: string | null,
+  partner_ids?: (number | string)[] | null,
+  partner_codes?: string[] | null,
+  item_ids?: (number | string)[] | null,
+  section_ids?: (number | string)[] | null,
+  tag_ids?: (number | string)[] | null,
+  segment_tag_1_ids?: (number | string)[] | null,
+  segment_tag_2_ids?: (number | string)[] | null,
+  segment_tag_3_ids?: (number | string)[] | null,
+  adjustment?: string | null,
+  cost_allocation?: string | null,
+  approval_flow_status?: string | null,
+  tax_inclusion_mode?: string | null,
+  tag_sort_key?: string | null,
+  created_at?: string | null,
+  balances?: (
+    {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      total_line?: boolean | null,
+      parent_account_category_name?: string | null,
+      months?: {
+        label?: string | null,
+        start_date?: string | null,
+        end_date?: string | null,
+        start_balance?: number | string | null,
+        debit_amount?: number | string | null,
+        credit_amount?: number | string | null,
+        closing_balance?: number | string | null
+      }[] | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_group_name?: string | null,
+      months?: {
+        label?: string | null,
+        start_date?: string | null,
+        end_date?: string | null,
+        start_balance?: number | string | null,
+        debit_amount?: number | string | null,
+        credit_amount?: number | string | null,
+        closing_balance?: number | string | null
+      }[] | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_item_id?: number | string | null,
+      account_item_name?: string | null,
+      months?: {
+        label?: string | null,
+        start_date?: string | null,
+        end_date?: string | null,
+        start_balance?: number | string | null,
+        debit_amount?: number | string | null,
+        credit_amount?: number | string | null,
+        closing_balance?: number | string | null
+      }[] | null,
+      breakdowns?: {
+        line_type?: string | null,
+        tag_type?: string | null,
+        id?: number | string | null,
+        name?: string | null,
+        months?: {
+          label?: string | null,
+          start_date?: string | null,
+          end_date?: string | null,
+          start_balance?: number | string | null,
+          debit_amount?: number | string | null,
+          credit_amount?: number | string | null,
+          closing_balance?: number | string | null
+        }[] | null
+      }[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="up_to_date_reasons full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfitAndLossBySection
+
+`reports.getProfitAndLossBySection`
+
+Read the profit and loss statement for each section. Amounts are in yen.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.reports.getProfitAndLossBySection({
+	company_id: 1000001,
+	fiscal_year: 2026,
+	start_month: 4,
+	end_month: 12,
+	section_ids: [11, 12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `fiscal_year` | `number` | No | The year in which the fiscal year starts. |
+| `start_month` | `number` | No | First month, 1 to 12. |
+| `end_month` | `number` | No | Last month, 1 to 12. |
+| `start_date` | `string` | No | From this day. |
+| `end_date` | `string` | No | Until this day. |
+| `account_item_display_type` | `account_item \| group` | No | account_item for each account, group for the lines of the financial statement. The default is account_item. |
+| `breakdown_display_type` | `default \| account_item \| partner \| item \| segment_tag_1 \| segment_tag_2 \| segment_tag_3 \| sub_account_item_priority_tag` | No | Split each account by partner, item, section or tag. The default is default. |
+| `partner_ids` | `(number \| string)[]` | No | — |
+| `item_ids` | `(number \| string)[]` | No | — |
+| `section_ids` | `number[]` | Yes | — |
+| `adjustment` | `all \| only \| without` | No | true makes it a closing entry. The default is all. |
+| `cost_allocation` | `all \| only \| without` | No | only or without allocated costs. The default is all. |
+| `approval_flow_status` | `all \| without_in_progress` | No | all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress. |
+| `tax_inclusion_mode` | `tax_account_method \| including_tax \| excluding_tax` | No | Whether amounts include consumption tax. The default is tax_account_method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profit_and_loss_trial_sections` | `object \| null` | No | — |
+| `up_to_date` | `boolean \| null` | No | — |
+| `up_to_date_reasons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profit_and_loss_trial_sections full type">
+
+```text
+{
+  company_id?: number | string | null,
+  fiscal_year_id?: number | string | null,
+  fiscal_year?: number | string | null,
+  start_month?: number | string | null,
+  end_month?: number | string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  account_item_display_type?: string | null,
+  category?: string | null,
+  breakdown_display_type?: string | null,
+  partner_ids?: (number | string)[] | null,
+  partner_codes?: string[] | null,
+  item_ids?: (number | string)[] | null,
+  section_ids?: (number | string)[] | null,
+  tag_ids?: (number | string)[] | null,
+  segment_tag_1_ids?: (number | string)[] | null,
+  segment_tag_2_ids?: (number | string)[] | null,
+  segment_tag_3_ids?: (number | string)[] | null,
+  adjustment?: string | null,
+  cost_allocation?: string | null,
+  approval_flow_status?: string | null,
+  tax_inclusion_mode?: string | null,
+  tag_sort_key?: string | null,
+  created_at?: string | null,
+  balances?: (
+    {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      total_line?: boolean | null,
+      parent_account_category_name?: string | null,
+      closing_balance?: number | string | null,
+      sections?: {
+        id?: number | string | null,
+        name?: string | null,
+        closing_balance?: number | string | null
+      }[] | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_group_name?: string | null,
+      closing_balance?: number | string | null,
+      sections?: {
+        id?: number | string | null,
+        name?: string | null,
+        closing_balance?: number | string | null
+      }[] | null
+    } | {
+      line_type?: string | null,
+      account_category_name?: string | null,
+      hierarchy_level?: number | string | null,
+      account_item_id?: number | string | null,
+      account_item_name?: string | null,
+      closing_balance?: number | string | null,
+      sections?: {
+        id?: number | string | null,
+        name?: string | null,
+        closing_balance?: number | string | null
+      }[] | null,
+      breakdowns?: {
+        line_type?: string | null,
+        tag_type?: string | null,
+        id?: number | string | null,
+        name?: string | null,
+        closing_balance?: number | string | null,
+        sections?: {
+          id?: number | string | null,
+          name?: string | null,
+          closing_balance?: number | string | null
+        }[] | null
+      }[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="up_to_date_reasons full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

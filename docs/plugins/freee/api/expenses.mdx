@@ -1,0 +1,587 @@
+---
+title: "freee API: Expenses"
+sidebarTitle: "Expenses"
+description: "freee API reference for Expenses: 5 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDraft
+
+`expenses.createDraft`
+
+Save an expense claim as a draft. The person sends it off in freee.
+
+**Risk:** `write`
+
+```ts
+await corsair.freee.api.expenses.createDraft({
+	body: {
+		company_id: 1000001,
+		title: 'Trip to Osaka',
+		purchase_lines: [{
+			transaction_date: '2027-01-12',
+			expense_application_lines: [{ description: 'Train', amount: 14520, expense_application_line_template_id: 701 }],
+		}],
+		draft: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number,
+  title: string,
+  issue_date?: string,
+  description?: string,
+  section_id?: number,
+  tag_ids?: number[],
+  purchase_lines: {
+    transaction_date: string,
+    receipt_id?: number,
+    expense_application_lines: {
+      description?: string,
+      amount: number,
+      expense_application_line_template_id: number
+    }[]
+  }[],
+  draft: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_application` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense_application full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  title?: string | null,
+  issue_date?: string | null,
+  description?: string | null,
+  total_amount?: number | string | null,
+  status?: string | null,
+  section_id?: number | string | null,
+  tag_ids?: (number | string)[] | null,
+  purchase_lines?: {
+    id?: number | string | null,
+    transaction_date?: string | null,
+    receipt_id?: number | string | null,
+    sub_receipt_ids?: (number | string)[] | null,
+    use_currency?: boolean | null,
+    expense_application_purchase_line_currency?: {
+      currency_id?: number | string | null,
+      currency_code?: string | null,
+      exchange_rate?: string | null
+    } | null,
+    expense_application_lines?: {
+      id?: number | string | null,
+      description?: string | null,
+      amount?: number | string | null,
+      expense_application_line_template_id?: number | string | null,
+      expense_application_line_currency_amount?: {
+        currency_amount?: string | null,
+        system_calc_amount?: number | string | null
+      } | null,
+      custom_values?: {
+        key?: string | null,
+        type?: string | null,
+        value?: JsonValue | null
+      }[] | null,
+      amount_calculate_result?: {
+        calculated_amount?: number | string | null,
+        applied_rule?: {
+          condition?: {
+            type?: string | null,
+            match?: string | null,
+            position_ids?: (number | string)[] | null
+          } | {
+            type?: string | null
+          } | null,
+          formula?: string | null
+        } | null,
+        evaluated_as?: {
+          group_id?: number | string | null,
+          position_id?: number | string | null
+        } | null
+      } | null,
+      tag_assignment?: string | null,
+      section_id?: number | string | null,
+      tag_ids?: (number | string)[] | null,
+      segment_1_tag_id?: number | string | null,
+      segment_2_tag_id?: number | string | null,
+      segment_3_tag_id?: number | string | null
+    }[] | null
+  }[] | null,
+  deal_id?: number | string | null,
+  deal_status?: string | null,
+  applicant_id?: number | string | null,
+  proxy_applicant_id?: number | string | null,
+  approvers?: {
+    step_id?: number | string | null,
+    user_id?: number | string | null,
+    status?: string | null,
+    is_force_action?: boolean | null,
+    resource_type?: string | null
+  }[] | null,
+  application_number?: string | null,
+  approval_flow_route_id?: number | string | null,
+  comments?: {
+    comment?: string | null,
+    user_id?: number | string | null,
+    posted_at?: string | null
+  }[] | null,
+  approval_flow_logs?: {
+    action?: string | null,
+    user_id?: number | string | null,
+    updated_at?: string | null
+  }[] | null,
+  current_step_id?: number | string | null,
+  current_round?: number | string | null,
+  parent_id?: number | string | null,
+  parent_type?: string | null,
+  segment_1_tag_id?: number | string | null,
+  segment_2_tag_id?: number | string | null,
+  segment_3_tag_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decide
+
+`expenses.decide`
+
+Approve or reject an expense claim, send it back to the applicant, or withdraw it. An approved one can be paid. target_step_id and target_round are current_step_id and current_round of the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.expenses.decide({
+	id: 101,
+	body: {
+		company_id: 1000001,
+		approval_action: 'approve',
+		target_step_id: 1,
+		target_round: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  approval_action: approve | reject | feedback | cancel,
+  target_step_id: number | string,
+  target_round: number,
+  next_approver_id?: number | string | null,
+  next_group_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_application` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense_application full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  title?: string | null,
+  issue_date?: string | null,
+  description?: string | null,
+  total_amount?: number | string | null,
+  status?: string | null,
+  section_id?: number | string | null,
+  tag_ids?: (number | string)[] | null,
+  purchase_lines?: {
+    id?: number | string | null,
+    transaction_date?: string | null,
+    receipt_id?: number | string | null,
+    sub_receipt_ids?: (number | string)[] | null,
+    use_currency?: boolean | null,
+    expense_application_purchase_line_currency?: {
+      currency_id?: number | string | null,
+      currency_code?: string | null,
+      exchange_rate?: string | null
+    } | null,
+    expense_application_lines?: {
+      id?: number | string | null,
+      description?: string | null,
+      amount?: number | string | null,
+      expense_application_line_template_id?: number | string | null,
+      expense_application_line_currency_amount?: {
+        currency_amount?: string | null,
+        system_calc_amount?: number | string | null
+      } | null,
+      custom_values?: {
+        key?: string | null,
+        type?: string | null,
+        value?: JsonValue | null
+      }[] | null,
+      amount_calculate_result?: {
+        calculated_amount?: number | string | null,
+        applied_rule?: {
+          condition?: {
+            type?: string | null,
+            match?: string | null,
+            position_ids?: (number | string)[] | null
+          } | {
+            type?: string | null
+          } | null,
+          formula?: string | null
+        } | null,
+        evaluated_as?: {
+          group_id?: number | string | null,
+          position_id?: number | string | null
+        } | null
+      } | null,
+      tag_assignment?: string | null,
+      section_id?: number | string | null,
+      tag_ids?: (number | string)[] | null,
+      segment_1_tag_id?: number | string | null,
+      segment_2_tag_id?: number | string | null,
+      segment_3_tag_id?: number | string | null
+    }[] | null
+  }[] | null,
+  deal_id?: number | string | null,
+  deal_status?: string | null,
+  applicant_id?: number | string | null,
+  proxy_applicant_id?: number | string | null,
+  approvers?: {
+    step_id?: number | string | null,
+    user_id?: number | string | null,
+    status?: string | null,
+    is_force_action?: boolean | null,
+    resource_type?: string | null
+  }[] | null,
+  application_number?: string | null,
+  approval_flow_route_id?: number | string | null,
+  comments?: {
+    comment?: string | null,
+    user_id?: number | string | null,
+    posted_at?: string | null
+  }[] | null,
+  approval_flow_logs?: {
+    action?: string | null,
+    user_id?: number | string | null,
+    updated_at?: string | null
+  }[] | null,
+  current_step_id?: number | string | null,
+  current_round?: number | string | null,
+  parent_id?: number | string | null,
+  parent_type?: string | null,
+  segment_1_tag_id?: number | string | null,
+  segment_2_tag_id?: number | string | null,
+  segment_3_tag_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`expenses.delete`
+
+Delete an expense claim that is a draft or was sent back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.expenses.delete({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`expenses.get`
+
+Read one expense claim with its lines and approvals.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.expenses.get({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_application` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense_application full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  title?: string | null,
+  issue_date?: string | null,
+  description?: string | null,
+  total_amount?: number | string | null,
+  status?: string | null,
+  section_id?: number | string | null,
+  tag_ids?: (number | string)[] | null,
+  purchase_lines?: {
+    id?: number | string | null,
+    transaction_date?: string | null,
+    receipt_id?: number | string | null,
+    sub_receipt_ids?: (number | string)[] | null,
+    use_currency?: boolean | null,
+    expense_application_purchase_line_currency?: {
+      currency_id?: number | string | null,
+      currency_code?: string | null,
+      exchange_rate?: string | null
+    } | null,
+    expense_application_lines?: {
+      id?: number | string | null,
+      description?: string | null,
+      amount?: number | string | null,
+      expense_application_line_template_id?: number | string | null,
+      expense_application_line_currency_amount?: {
+        currency_amount?: string | null,
+        system_calc_amount?: number | string | null
+      } | null,
+      custom_values?: {
+        key?: string | null,
+        type?: string | null,
+        value?: JsonValue | null
+      }[] | null,
+      amount_calculate_result?: {
+        calculated_amount?: number | string | null,
+        applied_rule?: {
+          condition?: {
+            type?: string | null,
+            match?: string | null,
+            position_ids?: (number | string)[] | null
+          } | {
+            type?: string | null
+          } | null,
+          formula?: string | null
+        } | null,
+        evaluated_as?: {
+          group_id?: number | string | null,
+          position_id?: number | string | null
+        } | null
+      } | null,
+      tag_assignment?: string | null,
+      section_id?: number | string | null,
+      tag_ids?: (number | string)[] | null,
+      segment_1_tag_id?: number | string | null,
+      segment_2_tag_id?: number | string | null,
+      segment_3_tag_id?: number | string | null
+    }[] | null
+  }[] | null,
+  deal_id?: number | string | null,
+  deal_status?: string | null,
+  applicant_id?: number | string | null,
+  proxy_applicant_id?: number | string | null,
+  approvers?: {
+    step_id?: number | string | null,
+    user_id?: number | string | null,
+    status?: string | null,
+    is_force_action?: boolean | null,
+    resource_type?: string | null
+  }[] | null,
+  application_number?: string | null,
+  approval_flow_route_id?: number | string | null,
+  comments?: {
+    comment?: string | null,
+    user_id?: number | string | null,
+    posted_at?: string | null
+  }[] | null,
+  approval_flow_logs?: {
+    action?: string | null,
+    user_id?: number | string | null,
+    updated_at?: string | null
+  }[] | null,
+  current_step_id?: number | string | null,
+  current_round?: number | string | null,
+  parent_id?: number | string | null,
+  parent_type?: string | null,
+  segment_1_tag_id?: number | string | null,
+  segment_2_tag_id?: number | string | null,
+  segment_3_tag_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expenses.list`
+
+List expense claims.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.expenses.list({ company_id: 1000001, status: 'in_progress', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `status` | `draft \| in_progress \| approved \| rejected \| feedback \| unsettled \| settled` | No | Only this status. |
+| `payroll_attached` | `boolean` | No | Only expenses that are paid with the salary. |
+| `start_transaction_date` | `string` | No | — |
+| `end_transaction_date` | `string` | No | — |
+| `application_number` | `number` | No | The number of the request. |
+| `title` | `string` | No | The title of the request. |
+| `start_issue_date` | `string` | No | From this day. |
+| `end_issue_date` | `string` | No | Until this day. |
+| `applicant_id` | `number \| string` | No | A user from users.list. |
+| `approver_id` | `number \| string` | No | A user from users.list. |
+| `min_amount` | `number` | No | In yen. |
+| `max_amount` | `number` | No | In yen. |
+| `offset` | `number` | No | How many to skip. |
+| `limit` | `number` | No | How many to return, at most 500. The default is 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_applications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="expense_applications full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  title?: string | null,
+  issue_date?: string | null,
+  description?: string | null,
+  total_amount?: number | string | null,
+  status?: string | null,
+  section_id?: number | string | null,
+  tag_ids?: (number | string)[] | null,
+  purchase_lines?: {
+    id?: number | string | null,
+    transaction_date?: string | null,
+    receipt_id?: number | string | null,
+    sub_receipt_ids?: (number | string)[] | null,
+    use_currency?: boolean | null,
+    expense_application_purchase_line_currency?: {
+      currency_id?: number | string | null,
+      currency_code?: string | null,
+      exchange_rate?: string | null
+    } | null,
+    expense_application_lines?: {
+      id?: number | string | null,
+      description?: string | null,
+      amount?: number | string | null,
+      expense_application_line_template_id?: number | string | null,
+      expense_application_line_currency_amount?: {
+        currency_amount?: string | null,
+        system_calc_amount?: number | string | null
+      } | null,
+      tag_assignment?: string | null,
+      section_id?: number | string | null,
+      tag_ids?: (number | string)[] | null,
+      segment_1_tag_id?: number | string | null,
+      segment_2_tag_id?: number | string | null,
+      segment_3_tag_id?: number | string | null
+    }[] | null
+  }[] | null,
+  deal_id?: number | string | null,
+  deal_status?: string | null,
+  applicant_id?: number | string | null,
+  proxy_applicant_id?: number | string | null,
+  application_number?: string | null,
+  current_step_id?: number | string | null,
+  current_round?: number | string | null,
+  segment_1_tag_id?: number | string | null,
+  segment_2_tag_id?: number | string | null,
+  segment_3_tag_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

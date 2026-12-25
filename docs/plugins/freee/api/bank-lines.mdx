@@ -1,0 +1,499 @@
+---
+title: "freee API: Bank Lines"
+sidebarTitle: "Bank Lines"
+description: "freee API reference for Bank Lines: 9 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bookAsPrivate
+
+`bankLines.bookAsPrivate`
+
+Book a line as a private payment of the owner, or of a director in a corporation. It changes the books, and with them the reports and the tax return.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.bankLines.bookAsPrivate({
+	id: 101,
+	body: { company_id: 1000001 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`bankLines.create`
+
+Add a line to an account by hand. If one of the automatic rules of the company fits, freee books it at once, and rule_matched is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.bankLines.create({
+	body: {
+		company_id: 1000001,
+		entry_side: 'expense',
+		amount: 1200,
+		walletable_id: 302,
+		walletable_type: 'wallet',
+		date: '2027-01-15',
+		description: 'Stamps',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entry_side: income | expense,
+  description?: string,
+  amount: number,
+  walletable_id: number | string,
+  walletable_type: bank_account | credit_card | wallet,
+  date: string,
+  company_id: number | string,
+  balance?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_txn` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="wallet_txn full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  date?: string | null,
+  amount?: number | string | null,
+  due_amount?: number | string | null,
+  balance?: number | string | null,
+  entry_side?: string | null,
+  walletable_type?: string | null,
+  walletable_id?: number | string | null,
+  description?: string | null,
+  status?: number | string | null,
+  rule_matched?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDeal
+
+`bankLines.createDeal`
+
+Book a line as a new deal. The amounts have to add up to the line. It changes the books, and with them the reports and the tax return.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.bankLines.createDeal({
+	id: 101,
+	body: {
+		company_id: 1000001,
+		partner_id: 201,
+		deal_lines: [{ account_item_id: 101, amount: 1200, tax_code: 34 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number,
+  issue_date?: string,
+  ref?: string,
+  partner_id?: number,
+  deal_lines: {
+    account_item_id: number,
+    amount: number,
+    tax_code?: number,
+    vat?: number,
+    description?: string,
+    partner_id?: number,
+    item_id?: number,
+    section_id?: number,
+    tag_ids?: number[],
+    segment_1_tag_id?: number,
+    segment_2_tag_id?: number,
+    segment_3_tag_id?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_ids` | `(number \| string)[]` | Yes | — |
+
+
+
+---
+
+## delete
+
+`bankLines.delete`
+
+Delete a line. One that came from the bank cannot be fetched again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.bankLines.delete({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`bankLines.get`
+
+Read one line of an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.bankLines.get({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_txn` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="wallet_txn full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  date?: string | null,
+  amount?: number | string | null,
+  due_amount?: number | string | null,
+  balance?: number | string | null,
+  entry_side?: string | null,
+  walletable_type?: string | null,
+  walletable_id?: number | string | null,
+  description?: string | null,
+  status?: number | string | null,
+  rule_matched?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ignore
+
+`bankLines.ignore`
+
+Ignore a line, so it is not booked. bankLines.reopen takes that back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.bankLines.ignore({
+	id: 101,
+	body: { company_id: 1000001 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`bankLines.list`
+
+List the lines of bank accounts and cards. An OAuth app that is used by many companies needs a permission from freee to read bank lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.bankLines.list({
+	company_id: 1000001,
+	walletable_type: 'credit_card',
+	walletable_id: 301,
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `walletable_type` | `bank_account \| credit_card \| wallet` | No | bank_account, credit_card or wallet for cash and others. |
+| `walletable_id` | `number \| string` | No | From walletables.list. |
+| `start_date` | `string` | No | From this day. |
+| `end_date` | `string` | No | Until this day. |
+| `entry_side` | `income \| expense` | No | debit or credit. For bank lines: income is money in, expense is money out. |
+| `sort_type` | `string` | No | How to sort. |
+| `offset` | `number` | No | How many to skip. |
+| `limit` | `number` | No | How many to return, at most 100. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_txns` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="wallet_txns full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  date?: string | null,
+  amount?: number | string | null,
+  due_amount?: number | string | null,
+  balance?: number | string | null,
+  entry_side?: string | null,
+  walletable_type?: string | null,
+  walletable_id?: number | string | null,
+  description?: string | null,
+  status?: number | string | null,
+  rule_matched?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reopen
+
+`bankLines.reopen`
+
+Take back that a line was ignored or matched. It is open again, and what was booked from it changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.bankLines.reopen({
+	id: 101,
+	body: { company_id: 1000001 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## settle
+
+`bankLines.settle`
+
+Match a line with open deals. The amounts have to add up to the line. The same request twice changes nothing more. It changes the books, and with them the reports and the tax return.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.bankLines.settle({
+	id: 101,
+	body: {
+		company_id: 1000001,
+		deals: [{ deal_id: 601, amount: 10800 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number,
+  deals: {
+    deal_id: number,
+    amount: number
+  }[],
+  adjustment_deal?: {
+    issue_date?: string,
+    ref?: string,
+    partner_id?: number,
+    deal_lines: {
+      account_item_id: number,
+      amount: number,
+      tax_code?: number,
+      vat?: number,
+      description?: string,
+      partner_id?: number,
+      item_id?: number,
+      section_id?: number,
+      tag_ids?: number[],
+      segment_1_tag_id?: number,
+      segment_2_tag_id?: number,
+      segment_3_tag_id?: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_txn_id` | `number \| string \| null` | No | — |
+| `deal_ids` | `(number \| string)[]` | Yes | — |
+| `new_deal_id` | `number \| string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,474 @@
+---
+title: "freee API: Manual Journals"
+sidebarTitle: "Manual Journals"
+description: "freee API reference for Manual Journals: 5 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`manualJournals.create`
+
+Book a manual journal entry. Debit and credit have to be equal. It does not show in the receivable and payable reports: use deals.create for those. It changes the books, and with them the reports and the tax return.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.manualJournals.create({
+	body: {
+		company_id: 1000001,
+		issue_date: '2027-01-31',
+		adjustment: false,
+		details: [{
+			entry_side: 'debit',
+			tax_code: 2,
+			account_item_id: 101,
+			amount: 5000,
+		}, {
+			entry_side: 'credit',
+			tax_code: 2,
+			account_item_id: 102,
+			amount: 5000,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  issue_date: string,
+  adjustment?: boolean,
+  ref_number?: string,
+  details: {
+    entry_side: debit | credit,
+    tax_code: number,
+    account_item_id: number | string,
+    amount: number,
+    vat?: number,
+    partner_id?: number | string,
+    item_id?: number | string,
+    section_id?: number | string,
+    tag_ids?: (number | string)[],
+    segment_1_tag_id?: number | string,
+    segment_2_tag_id?: number | string,
+    segment_3_tag_id?: number | string,
+    description?: string
+  }[],
+  receipt_ids?: (number | string)[],
+  parent_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manual_journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="manual_journal full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  issue_date?: string | null,
+  adjustment?: boolean | null,
+  txn_number?: string | null,
+  ref_number?: string | null,
+  details?: {
+    id?: number | string | null,
+    entry_side?: string | null,
+    account_item_id?: number | string | null,
+    tax_code?: number | string | null,
+    partner_id?: number | string | null,
+    partner_name?: string | null,
+    partner_code?: string | null,
+    partner_long_name?: string | null,
+    item_id?: number | string | null,
+    item_name?: string | null,
+    section_id?: number | string | null,
+    section_name?: string | null,
+    tag_ids?: (number | string)[] | null,
+    tag_names?: string[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_1_tag_name?: string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_2_tag_name?: string | null,
+    segment_3_tag_id?: number | string | null,
+    segment_3_tag_name?: string | null,
+    account_item_code?: string | null,
+    item_code?: string | null,
+    section_code?: string | null,
+    segment_1_tag_code?: string | null,
+    segment_2_tag_code?: string | null,
+    segment_3_tag_code?: string | null,
+    amount?: number | string | null,
+    vat?: number | string | null,
+    description?: string | null
+  }[] | null,
+  receipt_ids?: (number | string)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`manualJournals.delete`
+
+Delete a manual journal entry from the books.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.manualJournals.delete({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`manualJournals.get`
+
+Read one manual journal entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.manualJournals.get({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manual_journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="manual_journal full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  issue_date?: string | null,
+  adjustment?: boolean | null,
+  txn_number?: string | null,
+  ref_number?: string | null,
+  details?: {
+    id?: number | string | null,
+    entry_side?: string | null,
+    account_item_id?: number | string | null,
+    tax_code?: number | string | null,
+    partner_id?: number | string | null,
+    partner_name?: string | null,
+    partner_code?: string | null,
+    partner_long_name?: string | null,
+    item_id?: number | string | null,
+    item_name?: string | null,
+    section_id?: number | string | null,
+    section_name?: string | null,
+    tag_ids?: (number | string)[] | null,
+    tag_names?: string[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_1_tag_name?: string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_2_tag_name?: string | null,
+    segment_3_tag_id?: number | string | null,
+    segment_3_tag_name?: string | null,
+    account_item_code?: string | null,
+    item_code?: string | null,
+    section_code?: string | null,
+    segment_1_tag_code?: string | null,
+    segment_2_tag_code?: string | null,
+    segment_3_tag_code?: string | null,
+    amount?: number | string | null,
+    vat?: number | string | null,
+    description?: string | null
+  }[] | null,
+  receipt_ids?: (number | string)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`manualJournals.list`
+
+List manual journal entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.manualJournals.list({
+	company_id: 1000001,
+	start_issue_date: '2026-10-01',
+	end_issue_date: '2026-12-31',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `start_issue_date` | `string` | No | From this day. |
+| `end_issue_date` | `string` | No | Until this day. |
+| `entry_side` | `credit \| debit` | No | debit or credit. For bank lines: income is money in, expense is money out. |
+| `account_item_id` | `number \| string` | No | From accountItems.list. |
+| `min_amount` | `number` | No | In yen. |
+| `max_amount` | `number` | No | In yen. |
+| `partner_id` | `number \| string` | No | From partners.list. |
+| `item_id` | `number \| string` | No | From items.list. |
+| `section_id` | `number \| string` | No | From sections.list. |
+| `segment_1_tag_id` | `number \| string` | No | From segmentTags.list with segment 1. Not in every plan. |
+| `segment_2_tag_id` | `number \| string` | No | From segmentTags.list with segment 2. Not in every plan. |
+| `segment_3_tag_id` | `number \| string` | No | From segmentTags.list with segment 3. Not in every plan. |
+| `comment_status` | `posted_with_mention \| raised_with_mention \| resolved_with_mention \| posted \| raised \| resolved \| none` | No | — |
+| `comment_important` | `boolean` | No | Only with important comments. |
+| `adjustment` | `only \| without` | No | true makes it a closing entry. |
+| `txn_number` | `string` | No | The number of the journal entry. |
+| `ref_number` | `string` | No | Your own reference number. |
+| `offset` | `number` | No | How many to skip. |
+| `limit` | `number` | No | How many to return, at most 500. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manual_journals` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="manual_journals full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  issue_date?: string | null,
+  adjustment?: boolean | null,
+  txn_number?: string | null,
+  ref_number?: string | null,
+  details?: {
+    id?: number | string | null,
+    entry_side?: string | null,
+    account_item_id?: number | string | null,
+    tax_code?: number | string | null,
+    partner_id?: number | string | null,
+    partner_name?: string | null,
+    partner_code?: string | null,
+    partner_long_name?: string | null,
+    item_id?: number | string | null,
+    item_name?: string | null,
+    section_id?: number | string | null,
+    section_name?: string | null,
+    tag_ids?: (number | string)[] | null,
+    tag_names?: string[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_1_tag_name?: string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_2_tag_name?: string | null,
+    segment_3_tag_id?: number | string | null,
+    segment_3_tag_name?: string | null,
+    account_item_code?: string | null,
+    item_code?: string | null,
+    section_code?: string | null,
+    segment_1_tag_code?: string | null,
+    segment_2_tag_code?: string | null,
+    segment_3_tag_code?: string | null,
+    amount?: number | string | null,
+    vat?: number | string | null,
+    description?: string | null
+  }[] | null,
+  receipt_ids?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`manualJournals.update`
+
+Change a manual journal entry. Lines that you leave out of details are deleted, so send every line you want to keep with its id. Say whether it is a closing entry: freee makes it a normal one when adjustment is left out. It changes the books, and with them the reports and the tax return.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.manualJournals.update({
+	id: 101,
+	body: {
+		company_id: 1000001,
+		issue_date: '2027-01-31',
+		adjustment: false,
+		details: [{
+			id: 1,
+			entry_side: 'debit',
+			tax_code: 2,
+			account_item_id: 101,
+			amount: 5000,
+		}, {
+			id: 2,
+			entry_side: 'credit',
+			tax_code: 2,
+			account_item_id: 102,
+			amount: 5000,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  issue_date: string,
+  adjustment: boolean,
+  ref_number?: string,
+  details: {
+    id?: number | string,
+    entry_side: debit | credit,
+    tax_code: number,
+    account_item_id: number | string,
+    amount: number,
+    vat?: number,
+    partner_id?: number | string,
+    item_id?: number | string,
+    section_id?: number | string,
+    tag_ids?: (number | string)[],
+    segment_1_tag_id?: number | string,
+    segment_2_tag_id?: number | string,
+    segment_3_tag_id?: number | string,
+    description?: string
+  }[],
+  receipt_ids?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manual_journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="manual_journal full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  issue_date?: string | null,
+  adjustment?: boolean | null,
+  txn_number?: string | null,
+  ref_number?: string | null,
+  details?: {
+    id?: number | string | null,
+    entry_side?: string | null,
+    account_item_id?: number | string | null,
+    tax_code?: number | string | null,
+    partner_id?: number | string | null,
+    partner_name?: string | null,
+    partner_code?: string | null,
+    partner_long_name?: string | null,
+    item_id?: number | string | null,
+    item_name?: string | null,
+    section_id?: number | string | null,
+    section_name?: string | null,
+    tag_ids?: (number | string)[] | null,
+    tag_names?: string[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_1_tag_name?: string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_2_tag_name?: string | null,
+    segment_3_tag_id?: number | string | null,
+    segment_3_tag_name?: string | null,
+    account_item_code?: string | null,
+    item_code?: string | null,
+    section_code?: string | null,
+    segment_1_tag_code?: string | null,
+    segment_2_tag_code?: string | null,
+    segment_3_tag_code?: string | null,
+    amount?: number | string | null,
+    vat?: number | string | null,
+    description?: string | null
+  }[] | null,
+  receipt_ids?: (number | string)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

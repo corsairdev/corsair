@@ -1,0 +1,139 @@
+---
+title: "freee API: Walletables"
+sidebarTitle: "Walletables"
+description: "freee API reference for Walletables: 2 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`walletables.get`
+
+Read one bank account, card or cash account.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.walletables.get({ type: 'bank_account', id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `bank_account \| credit_card \| wallet` | Yes | income is money in, expense is money out. |
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `with_last_synced_at` | `boolean` | No | The default is false. |
+| `with_sync_status` | `boolean` | No | The default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `walletable` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="walletable full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  bank_id?: number | string | null,
+  type?: string | null,
+  last_synced_at?: string | null,
+  sync_status?: string | null,
+  last_balance?: number | string | null,
+  walletable_balance?: number | string | null,
+  update_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  up_to_date?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`walletables.list`
+
+List bank accounts, credit cards and cash accounts, with their balance in yen if you ask for it.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.walletables.list({ company_id: 1000001, with_balance: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `type` | `bank_account \| credit_card \| wallet` | No | income is money in, expense is money out. |
+| `with_balance` | `boolean` | No | Also return the balance. The default is false. |
+| `with_last_synced_at` | `boolean` | No | The default is false. |
+| `with_sync_status` | `boolean` | No | The default is false. |
+| `start_update_date` | `string` | No | Changed on or after this day. |
+| `end_update_date` | `string` | No | Changed on or before this day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `walletables` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="walletables full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  bank_id?: number | string | null,
+  type?: string | null,
+  last_synced_at?: string | null,
+  sync_status?: string | null,
+  last_balance?: number | string | null,
+  walletable_balance?: number | string | null,
+  update_date?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  up_to_date?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

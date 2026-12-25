@@ -1,0 +1,350 @@
+---
+title: "freee API: Receipts"
+sidebarTitle: "Receipts"
+description: "freee API reference for Receipts: 6 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`receipts.delete`
+
+Delete a file from the file box. Japanese law asks companies to keep receipts for years.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.receipts.delete({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`receipts.download`
+
+Download a file from the file box as base64.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.receipts.download({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `size` | `number` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`receipts.get`
+
+Read the details of one file, not the file itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.receipts.get({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receipt` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  description?: string | null,
+  mime_type?: string | null,
+  origin?: string | null,
+  created_at?: string | null,
+  user?: {
+    id?: number | string | null,
+    email?: string | null,
+    display_name?: string | null
+  } | null,
+  receipt_metadatum?: {
+    partner_name?: string | null,
+    issue_date?: string | null,
+    amount?: number | string | null
+  } | null,
+  qualified_invoice?: string | null,
+  invoice_registration_number?: string | null,
+  document_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`receipts.list`
+
+List the receipts and invoices in the file box, by the day they were uploaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.receipts.list({
+	company_id: 1000001,
+	start_date: '2026-12-01',
+	end_date: '2026-12-31',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `start_date` | `string` | Yes | From this day. |
+| `end_date` | `string` | Yes | Until this day. |
+| `user_name` | `string` | No | Part of the name of the person who uploaded it. |
+| `number` | `number` | No | The number of the file. |
+| `comment_type` | `posted \| raised \| resolved` | No | — |
+| `comment_important` | `boolean` | No | Only with important comments. |
+| `category` | `all \| without_deal \| with_expense_application_line \| with_deal \| ignored` | No | Which statement or which files. |
+| `offset` | `number` | No | How many to skip. |
+| `limit` | `number` | No | How many to return, at most 3000. The default is 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receipts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="receipts full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  description?: string | null,
+  mime_type?: string | null,
+  origin?: string | null,
+  created_at?: string | null,
+  user?: {
+    id?: number | string | null,
+    email?: string | null,
+    display_name?: string | null
+  } | null,
+  receipt_metadatum?: {
+    partner_name?: string | null,
+    issue_date?: string | null,
+    amount?: number | string | null
+  } | null,
+  qualified_invoice?: string | null,
+  invoice_registration_number?: string | null,
+  document_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`receipts.update`
+
+Change the details of a file. Fields you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.freee.api.receipts.update({
+	id: 101,
+	body: { company_id: 1000001, description: 'Taxi to the fair', document_type: 'receipt' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  description?: string,
+  receipt_metadatum?: {
+    partner_name?: string | null,
+    issue_date?: string,
+    amount?: number | null
+  },
+  qualified_invoice?: qualified | not_qualified | unselected,
+  invoice_registration_number?: string,
+  document_type?: receipt | invoice | other
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receipt` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  description?: string | null,
+  mime_type?: string | null,
+  origin?: string | null,
+  created_at?: string | null,
+  user?: {
+    id?: number | string | null,
+    email?: string | null,
+    display_name?: string | null
+  } | null,
+  receipt_metadatum?: {
+    partner_name?: string | null,
+    issue_date?: string | null,
+    amount?: number | string | null
+  } | null,
+  qualified_invoice?: string | null,
+  invoice_registration_number?: string | null,
+  document_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`receipts.upload`
+
+Add a receipt or invoice to the file box, up to 64 64. freee reads the date and amount from it by itself.
+
+**Risk:** `write`
+
+```ts
+await corsair.freee.api.receipts.upload({ company_id: 1000001, description: 'Taxi to the fair', file: 'https://example.org/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `company_id` | `number` | Yes | — |
+| `description` | `string` | No | — |
+| `document_type` | `receipt \| invoice \| other` | No | — |
+| `qualified_invoice` | `qualified \| not_qualified \| unselected` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receipt` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+{
+  id: number,
+  description?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

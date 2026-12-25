@@ -1,0 +1,313 @@
+---
+title: "freee API: Transfers"
+sidebarTitle: "Transfers"
+description: "freee API reference for Transfers: 4 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transfers.create`
+
+Book a transfer between own accounts, such as cash taken out of the bank. No money moves. It changes the books, and with them the reports and the tax return.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.transfers.create({
+	body: {
+		company_id: 1000001,
+		date: '2027-01-20',
+		from_walletable_type: 'bank_account',
+		from_walletable_id: 301,
+		to_walletables: [{ to_walletable_type: 'wallet', to_walletable_id: 302, amount: 50000 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number,
+  date: string,
+  from_walletable_type: bank_account | credit_card | wallet,
+  from_walletable_id: number,
+  to_walletables: {
+    to_walletable_type: bank_account | credit_card | wallet,
+    to_walletable_id: number,
+    amount: number,
+    description?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfer full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  amount?: number | string | null,
+  date?: string | null,
+  from_walletable_type?: string | null,
+  from_walletable_id?: number | string | null,
+  from_partner_id?: number | string | null,
+  from_partner_code?: string | null,
+  from_section_id?: number | string | null,
+  from_section_code?: string | null,
+  from_item_id?: number | string | null,
+  from_item_code?: string | null,
+  from_tag_ids?: (number | string)[] | null,
+  from_segment_1_tag_id?: number | string | null,
+  from_segment_1_tag_code?: string | null,
+  from_segment_2_tag_id?: number | string | null,
+  from_segment_2_tag_code?: string | null,
+  from_segment_3_tag_id?: number | string | null,
+  from_segment_3_tag_code?: string | null,
+  to_walletable_type?: string | null,
+  to_walletable_id?: number | string | null,
+  description?: string | null,
+  to_walletables?: {
+    type?: string | null,
+    id?: number | string | null,
+    amount?: number | string | null,
+    description?: string | null,
+    partner_id?: number | string | null,
+    partner_code?: string | null,
+    section_id?: number | string | null,
+    section_code?: string | null,
+    item_id?: number | string | null,
+    item_code?: string | null,
+    tag_ids?: (number | string)[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_1_tag_code?: string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_2_tag_code?: string | null,
+    segment_3_tag_id?: number | string | null,
+    segment_3_tag_code?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`transfers.delete`
+
+Delete a transfer from the books.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.transfers.delete({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`transfers.get`
+
+Read one transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.transfers.get({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfer full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  amount?: number | string | null,
+  date?: string | null,
+  from_walletable_type?: string | null,
+  from_walletable_id?: number | string | null,
+  from_partner_id?: number | string | null,
+  from_partner_code?: string | null,
+  from_section_id?: number | string | null,
+  from_section_code?: string | null,
+  from_item_id?: number | string | null,
+  from_item_code?: string | null,
+  from_tag_ids?: (number | string)[] | null,
+  from_segment_1_tag_id?: number | string | null,
+  from_segment_1_tag_code?: string | null,
+  from_segment_2_tag_id?: number | string | null,
+  from_segment_2_tag_code?: string | null,
+  from_segment_3_tag_id?: number | string | null,
+  from_segment_3_tag_code?: string | null,
+  to_walletable_type?: string | null,
+  to_walletable_id?: number | string | null,
+  description?: string | null,
+  to_walletables?: {
+    type?: string | null,
+    id?: number | string | null,
+    amount?: number | string | null,
+    description?: string | null,
+    partner_id?: number | string | null,
+    partner_code?: string | null,
+    section_id?: number | string | null,
+    section_code?: string | null,
+    item_id?: number | string | null,
+    item_code?: string | null,
+    tag_ids?: (number | string)[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_1_tag_code?: string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_2_tag_code?: string | null,
+    segment_3_tag_id?: number | string | null,
+    segment_3_tag_code?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transfers.list`
+
+List transfers between the own accounts of a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.transfers.list({ company_id: 1000001, limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `start_date` | `string` | No | From this day. |
+| `end_date` | `string` | No | Until this day. |
+| `offset` | `number` | No | How many to skip. |
+| `limit` | `number` | No | How many to return, at most 100. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transfers full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  amount?: number | string | null,
+  date?: string | null,
+  from_walletable_type?: string | null,
+  from_walletable_id?: number | string | null,
+  from_partner_id?: number | string | null,
+  from_partner_code?: string | null,
+  from_section_id?: number | string | null,
+  from_section_code?: string | null,
+  from_item_id?: number | string | null,
+  from_item_code?: string | null,
+  from_tag_ids?: (number | string)[] | null,
+  from_segment_1_tag_id?: number | string | null,
+  from_segment_1_tag_code?: string | null,
+  from_segment_2_tag_id?: number | string | null,
+  from_segment_2_tag_code?: string | null,
+  from_segment_3_tag_id?: number | string | null,
+  from_segment_3_tag_code?: string | null,
+  to_walletable_type?: string | null,
+  to_walletable_id?: number | string | null,
+  description?: string | null,
+  to_walletables?: {
+    type?: string | null,
+    id?: number | string | null,
+    amount?: number | string | null,
+    description?: string | null,
+    partner_id?: number | string | null,
+    partner_code?: string | null,
+    section_id?: number | string | null,
+    section_code?: string | null,
+    item_id?: number | string | null,
+    item_code?: string | null,
+    tag_ids?: (number | string)[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_1_tag_code?: string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_2_tag_code?: string | null,
+    segment_3_tag_id?: number | string | null,
+    segment_3_tag_code?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

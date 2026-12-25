@@ -1,0 +1,265 @@
+---
+title: "freee API: Tags"
+sidebarTitle: "Tags"
+description: "freee API reference for Tags: 5 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Create a memo tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.freee.api.tags.create({
+	body: { company_id: 1000001, name: 'Osaka' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  name: string,
+  shortcut1?: string,
+  shortcut2?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  name?: string | null,
+  update_date?: string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete the memo tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.tags.delete({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tags.get`
+
+Read a memo tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.tags.get({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  name?: string | null,
+  update_date?: string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List the tags of a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.tags.list({ company_id: 1000001, limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `start_update_date` | `string` | No | Changed on or after this day. |
+| `end_update_date` | `string` | No | Changed on or before this day. |
+| `offset` | `number` | No | How many to skip. |
+| `limit` | `number` | No | How many to return, at most 3000. The default is 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  name?: string | null,
+  update_date?: string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Change a memo tag. freee clears shortcuts when they are left out, so send them as they are, or null.
+
+**Risk:** `write`
+
+```ts
+await corsair.freee.api.tags.update({
+	id: 101,
+	body: {
+		company_id: 1000001,
+		name: 'Osaka',
+		shortcut1: null,
+		shortcut2: null,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number,
+  name: string,
+  shortcut1: string | null,
+  shortcut2: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  name?: string | null,
+  update_date?: string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

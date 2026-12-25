@@ -1,0 +1,593 @@
+displayName: freee
+domain: freee.co.jp
+description: 'Keep the books in freee Accounting: deals, bank lines, journals, partners, expenses, approvals and reports.'
+category: finance
+docsUrl: https://developer.freee.co.jp/reference/accounting
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: At https://app.secure.freee.co.jp/developers create an app with your Corsair redirect URL, and choose the rights it needs. Copy the client ID and the client secret.
+    A private app works for up to 5 companies.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for freee. Until both are enabled, use your own OAuth app.
+overviewNote: 'freee is the accounting service most small companies in Japan use. This plugin covers freee Accounting (会計). The apps for payroll and HR, invoices, signing and
+  projects have APIs of their own.
+
+
+  Sign in with OAuth and choose one company on the way. `companies.list` has its ID, which almost every other operation asks for. The rights of the app decide what works: choose
+  them on the app''s page at freee, there are no scopes in the sign-in. Rights you add later count after the next sign-in.
+
+
+  Amounts are whole yen, tax included. A deal (取引) is income or an expense. It stays open until a payment is booked. Booking a payment or a transfer moves no money, it only
+  writes it down. Look up accounts with `accountItems.list` and tax codes with `taxes.list` before you book something.
+
+
+  Changing a deal or a manual journal entry replaces its lines: a line you leave out is deleted. Send each line you want to keep with its `id`.
+
+
+  A private app works for up to 5 companies and a public one for up to 20 until freee has reviewed it. A public app also needs a permission from freee to read bank lines. The
+  plan sets how many calls a company has each day: 3,000, 5,000 or 10,000. After too many requests freee answers 403 for about 10 minutes.
+
+
+  Bank accounts of partners are left out of replies and can only be changed in freee.'
+examples:
+  read:
+    path: account.get
+    title: Read the user who signed in, with their companies
+    args:
+      companies: true
+  write:
+    path: partners.create
+    title: Create a partner
+    args:
+      body:
+        company_id: 1000001
+        name: ABC Trading
+        country_code: JP
+        email: contact@example.com
+apiExamples:
+  account.get:
+    args:
+      companies: true
+  account.getCapabilities:
+    args:
+      company_id: 1000001
+  users.list:
+    args:
+      company_id: 1000001
+      limit: 50
+  companies.get:
+    args:
+      id: 1000001
+      details: true
+  taxes.list:
+    args:
+      company_id: 1000001
+      available: true
+  formOptions.get:
+    args:
+      company_id: 1000001
+  partners.list:
+    args:
+      company_id: 1000001
+      limit: 50
+      keyword: ABC
+  partners.get:
+    args:
+      id: 101
+      company_id: 1000001
+  partners.create:
+    args:
+      body:
+        company_id: 1000001
+        name: ABC Trading
+        country_code: JP
+        email: contact@example.com
+  partners.update:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        name: ABC Trading
+        country_code: JP
+        transfer_fee_handling_side: payer
+        phone: 03-1234-5678
+  partners.delete:
+    args:
+      id: 101
+      company_id: 1000001
+  accountItems.list:
+    args:
+      company_id: 1000001
+  accountItems.get:
+    args:
+      id: 101
+      company_id: 1000001
+  accountItems.create:
+    args:
+      body:
+        company_id: 1
+        account_item:
+          name: 新しい勘定科目
+          tax_code: 1
+          group_name: その他預金
+          account_category_id: 1
+          corresponding_income_id: 1
+          corresponding_expense_id: 1
+  items.list:
+    args:
+      company_id: 1000001
+      limit: 50
+  items.get:
+    args:
+      id: 101
+      company_id: 1000001
+  items.create:
+    args:
+      body:
+        company_id: 1000001
+        name: Osaka
+  sections.list:
+    args:
+      company_id: 1000001
+  sections.get:
+    args:
+      id: 101
+      company_id: 1000001
+  sections.create:
+    args:
+      body:
+        company_id: 1000001
+        name: Osaka
+  tags.list:
+    args:
+      company_id: 1000001
+      limit: 50
+  tags.get:
+    args:
+      id: 101
+      company_id: 1000001
+  tags.create:
+    args:
+      body:
+        company_id: 1000001
+        name: Osaka
+  items.update:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        name: Osaka
+        shortcut1: null
+        shortcut2: null
+        code: null
+  sections.update:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        name: Osaka
+        shortcut1: null
+        shortcut2: null
+        code: null
+  tags.update:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        name: Osaka
+        shortcut1: null
+        shortcut2: null
+  items.delete:
+    args:
+      id: 101
+      company_id: 1000001
+  sections.delete:
+    args:
+      id: 101
+      company_id: 1000001
+  tags.delete:
+    args:
+      id: 101
+      company_id: 1000001
+  segmentTags.list:
+    args:
+      segment_id: 1
+      company_id: 1000001
+      limit: 50
+  segmentTags.create:
+    args:
+      segment_id: 1
+      body:
+        company_id: 1000001
+        name: Osaka
+  deals.list:
+    args:
+      company_id: 1000001
+      status: unsettled
+      type: income
+      start_issue_date: '2026-10-01'
+      end_issue_date: '2026-12-31'
+      limit: 50
+  deals.get:
+    args:
+      id: 101
+      company_id: 1000001
+  deals.create:
+    args:
+      body:
+        company_id: 1000001
+        issue_date: '2027-01-15'
+        type: income
+        due_date: '2027-02-28'
+        partner_id: 201
+        details:
+        - account_item_id: 101
+          tax_code: 1
+          amount: 10800
+          description: Winter order
+  deals.update:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        issue_date: '2027-01-15'
+        type: income
+        due_date: '2027-02-28'
+        partner_id: 201
+        details:
+        - id: 1
+          account_item_id: 101
+          tax_code: 1
+          amount: 10800
+          description: Winter order
+  deals.delete:
+    args:
+      id: 101
+      company_id: 1000001
+  dealPayments.create:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        date: '2027-02-27'
+        from_walletable_type: bank_account
+        from_walletable_id: 301
+        amount: 10800
+  dealPayments.update:
+    args:
+      id: 101
+      payment_id: 401
+      body:
+        company_id: 1000001
+        date: '2027-02-27'
+        from_walletable_type: bank_account
+        from_walletable_id: 301
+        amount: 10800
+  dealPayments.delete:
+    args:
+      id: 101
+      payment_id: 401
+      company_id: 1000001
+  dealChanges.create:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        update_date: '2027-02-10'
+        renew_target_id: 1
+        details:
+        - account_item_id: 101
+          tax_code: 1
+          amount: -800
+  dealChanges.delete:
+    args:
+      id: 101
+      renew_id: 501
+      company_id: 1000001
+  manualJournals.list:
+    args:
+      company_id: 1000001
+      start_issue_date: '2026-10-01'
+      end_issue_date: '2026-12-31'
+      limit: 50
+  manualJournals.get:
+    args:
+      id: 101
+      company_id: 1000001
+  manualJournals.create:
+    args:
+      body:
+        company_id: 1000001
+        issue_date: '2027-01-31'
+        adjustment: false
+        details:
+        - entry_side: debit
+          tax_code: 2
+          account_item_id: 101
+          amount: 5000
+        - entry_side: credit
+          tax_code: 2
+          account_item_id: 102
+          amount: 5000
+  manualJournals.update:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        issue_date: '2027-01-31'
+        adjustment: false
+        details:
+        - id: 1
+          entry_side: debit
+          tax_code: 2
+          account_item_id: 101
+          amount: 5000
+        - id: 2
+          entry_side: credit
+          tax_code: 2
+          account_item_id: 102
+          amount: 5000
+  manualJournals.delete:
+    args:
+      id: 101
+      company_id: 1000001
+  journals.search:
+    args:
+      body:
+        company_id: 1000001
+        start_issue_date: '2026-12-01'
+        end_issue_date: '2026-12-31'
+        page_size: 100
+  transfers.list:
+    args:
+      company_id: 1000001
+      limit: 50
+  transfers.get:
+    args:
+      id: 101
+      company_id: 1000001
+  transfers.create:
+    args:
+      body:
+        company_id: 1000001
+        date: '2027-01-20'
+        from_walletable_type: bank_account
+        from_walletable_id: 301
+        to_walletables:
+        - to_walletable_type: wallet
+          to_walletable_id: 302
+          amount: 50000
+  transfers.delete:
+    args:
+      id: 101
+      company_id: 1000001
+  walletables.list:
+    args:
+      company_id: 1000001
+      with_balance: true
+  walletables.get:
+    args:
+      type: bank_account
+      id: 101
+      company_id: 1000001
+  bankLines.list:
+    args:
+      company_id: 1000001
+      walletable_type: credit_card
+      walletable_id: 301
+      limit: 50
+  bankLines.get:
+    args:
+      id: 101
+      company_id: 1000001
+  bankLines.create:
+    args:
+      body:
+        company_id: 1000001
+        entry_side: expense
+        amount: 1200
+        walletable_id: 302
+        walletable_type: wallet
+        date: '2027-01-15'
+        description: Stamps
+  bankLines.settle:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        deals:
+        - deal_id: 601
+          amount: 10800
+  bankLines.createDeal:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        partner_id: 201
+        deal_lines:
+        - account_item_id: 101
+          amount: 1200
+          tax_code: 34
+  bankLines.bookAsPrivate:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+  bankLines.ignore:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+  bankLines.reopen:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+  bankLines.delete:
+    args:
+      id: 101
+      company_id: 1000001
+  reports.getBalanceSheet:
+    args:
+      company_id: 1000001
+      fiscal_year: 2026
+      start_month: 4
+      end_month: 12
+  reports.compareBalanceSheet:
+    args:
+      company_id: 1000001
+      fiscal_year: 2026
+      start_month: 4
+      end_month: 12
+  reports.getBalanceSheetByMonth:
+    args:
+      company_id: 1000001
+      fiscal_year: 2026
+      start_month: 4
+      end_month: 12
+  reports.getProfitAndLoss:
+    args:
+      company_id: 1000001
+      fiscal_year: 2026
+      start_month: 4
+      end_month: 12
+  reports.compareProfitAndLoss:
+    args:
+      company_id: 1000001
+      fiscal_year: 2026
+      start_month: 4
+      end_month: 12
+  reports.getProfitAndLossByMonth:
+    args:
+      company_id: 1000001
+      start_year_month: 2026-04
+      end_year_month: 2026-12
+  reports.getProfitAndLossBySection:
+    args:
+      company_id: 1000001
+      fiscal_year: 2026
+      start_month: 4
+      end_month: 12
+      section_ids:
+      - 11
+      - 12
+  receipts.list:
+    args:
+      company_id: 1000001
+      start_date: '2026-12-01'
+      end_date: '2026-12-31'
+      limit: 50
+  receipts.get:
+    args:
+      id: 101
+      company_id: 1000001
+  receipts.download:
+    args:
+      id: 101
+      company_id: 1000001
+  receipts.update:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        description: Taxi to the fair
+        document_type: receipt
+  receipts.delete:
+    args:
+      id: 101
+      company_id: 1000001
+  expenses.list:
+    args:
+      company_id: 1000001
+      status: in_progress
+      limit: 50
+  expenses.get:
+    args:
+      id: 101
+      company_id: 1000001
+  expenseTemplates.list:
+    args:
+      company_id: 1000001
+      limit: 50
+  expenses.createDraft:
+    args:
+      body:
+        company_id: 1000001
+        title: Trip to Osaka
+        purchase_lines:
+        - transaction_date: '2027-01-12'
+          expense_application_lines:
+          - description: Train
+            amount: 14520
+            expense_application_line_template_id: 701
+        draft: true
+  expenses.delete:
+    args:
+      id: 101
+      company_id: 1000001
+  expenses.decide:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        approval_action: approve
+        target_step_id: 1
+        target_round: 1
+  paymentRequests.list:
+    args:
+      company_id: 1000001
+      status: in_progress
+      limit: 50
+  paymentRequests.get:
+    args:
+      id: 101
+      company_id: 1000001
+  paymentRequests.decide:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        approval_action: approve
+        target_step_id: 1
+        target_round: 1
+  approvalRequests.list:
+    args:
+      company_id: 1000001
+      status: in_progress
+      limit: 50
+  approvalRequests.get:
+    args:
+      id: 101
+      company_id: 1000001
+  approvalRequests.decide:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        approval_action: approve
+        target_step_id: 1
+        target_round: 1
+  purchaseRequests.list:
+    args:
+      company_id: 1000001
+      limit: 50
+  purchaseRequests.get:
+    args:
+      id: 101
+      company_id: 1000001
+  purchaseRequests.decide:
+    args:
+      id: 101
+      body:
+        company_id: 1000001
+        do_action: approve
+  approvalRequests.listForms:
+    args:
+      company_id: 1000001
+  approvalRoutes.list:
+    args:
+      company_id: 1000001
+  receipts.upload:
+    args:
+      company_id: 1000001
+      description: Taxi to the fair
+      file: https://example.org/photo.jpg

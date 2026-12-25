@@ -632,6 +632,7 @@ export const BaseProviders = [
 	'fraudlabspro',
 	'fred',
 	'freeagent',
+	'freee',
 	'freshbooks',
 	'freshdesk',
 	'freshsales',
@@ -2520,6 +2521,7 @@ export const ProviderDisplayNames = {
 	fraudlabspro: 'FraudLabs Pro',
 	fred: 'FRED',
 	freeagent: 'FreeAgent',
+	freee: 'freee',
 	freshbooks: 'FreshBooks',
 	freshdesk: 'Freshdesk',
 	freshsales: 'Freshsales',
@@ -4415,6 +4417,7 @@ export type AllProviders =
 	| 'fraudlabspro'
 	| 'fred'
 	| 'freeagent'
+	| 'freee'
 	| 'freshbooks'
 	| 'freshdesk'
 	| 'freshsales'

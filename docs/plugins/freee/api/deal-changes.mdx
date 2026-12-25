@@ -1,0 +1,365 @@
+---
+title: "freee API: Deal Changes"
+sidebarTitle: "Deal Changes"
+description: "freee API reference for Deal Changes: 2 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dealChanges.create`
+
+Add a change to a line of a deal, such as a discount or a fee, on its own date. freee calls this +更新 (renew). It changes the books, and with them the reports and the tax return.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.dealChanges.create({
+	id: 101,
+	body: {
+		company_id: 1000001,
+		update_date: '2027-02-10',
+		renew_target_id: 1,
+		details: [{ account_item_id: 101, tax_code: 1, amount: -800 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  update_date: string,
+  renew_target_id: number | string,
+  details: {
+    account_item_id: number | string,
+    tax_code: number,
+    amount: number,
+    vat?: number,
+    item_id?: number | string,
+    section_id?: number | string,
+    partner_id?: number | string | null,
+    tag_ids?: (number | string)[],
+    segment_1_tag_id?: number | string,
+    segment_2_tag_id?: number | string,
+    segment_3_tag_id?: number | string,
+    description?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deal full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  amount?: number | string | null,
+  due_amount?: number | string | null,
+  type?: string | null,
+  partner_id?: number | string | null,
+  partner_code?: string | null,
+  ref_number?: string | null,
+  status?: string | null,
+  deal_origin_name?: string | null,
+  details?: {
+    id?: number | string | null,
+    account_item_id?: number | string | null,
+    account_item_code?: string | null,
+    tax_code?: number | string | null,
+    partner_id?: number | string | null,
+    partner_code?: string | null,
+    item_id?: number | string | null,
+    item_code?: string | null,
+    section_id?: number | string | null,
+    section_code?: string | null,
+    tag_ids?: (number | string)[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_1_tag_code?: string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_2_tag_code?: string | null,
+    segment_3_tag_id?: number | string | null,
+    segment_3_tag_code?: string | null,
+    amount?: number | string | null,
+    vat?: number | string | null,
+    description?: string | null,
+    entry_side?: string | null
+  }[] | null,
+  accruals?: {
+    id?: number | string | null,
+    account_item_id?: number | string | null,
+    tax_code?: number | string | null,
+    partner_id?: number | string | null,
+    partner_code?: string | null,
+    item_id?: number | string | null,
+    section_id?: number | string | null,
+    tag_ids?: (number | string)[] | null,
+    amount?: number | string | null,
+    vat?: number | string | null,
+    description?: string | null,
+    entry_side?: string | null,
+    segment_1_tag_id?: number | string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_3_tag_id?: number | string | null
+  }[] | null,
+  renews?: {
+    id?: number | string | null,
+    update_date?: string | null,
+    renew_target_id?: number | string | null,
+    renew_target_type?: string | null,
+    details?: {
+      id?: number | string | null,
+      entry_side?: string | null,
+      account_item_id?: number | string | null,
+      tax_code?: number | string | null,
+      partner_id?: number | string | null,
+      partner_code?: string | null,
+      item_id?: number | string | null,
+      section_id?: number | string | null,
+      tag_ids?: (number | string)[] | null,
+      segment_1_tag_id?: number | string | null,
+      segment_2_tag_id?: number | string | null,
+      segment_3_tag_id?: number | string | null,
+      amount?: number | string | null,
+      vat?: number | string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  payments?: {
+    id?: number | string | null,
+    date?: string | null,
+    from_walletable_type?: string | null,
+    from_walletable_id?: number | string | null,
+    amount?: number | string | null,
+    partner_id?: number | string | null,
+    partner_code?: string | null,
+    item_id?: number | string | null,
+    item_code?: string | null,
+    section_id?: number | string | null,
+    section_code?: string | null,
+    tag_ids?: (number | string)[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_1_tag_code?: string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_2_tag_code?: string | null,
+    segment_3_tag_id?: number | string | null,
+    segment_3_tag_code?: string | null
+  }[] | null,
+  receipts?: {
+    id?: number | string | null,
+    status?: string | null,
+    description?: string | null,
+    mime_type?: string | null,
+    issue_date?: string | null,
+    origin?: string | null,
+    qualified_invoice?: string | null,
+    invoice_registration_number?: string | null,
+    document_type?: string | null,
+    created_at?: string | null,
+    file_src?: string | null,
+    user?: {
+      id?: number | string | null,
+      email?: string | null,
+      display_name?: string | null
+    } | null,
+    receipt_metadatum?: {
+      partner_name?: string | null,
+      issue_date?: string | null,
+      amount?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dealChanges.delete`
+
+Delete a change of a deal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.dealChanges.delete({ id: 101, renew_id: 501, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `renew_id` | `number \| string` | Yes | — |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deal full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  amount?: number | string | null,
+  due_amount?: number | string | null,
+  type?: string | null,
+  partner_id?: number | string | null,
+  partner_code?: string | null,
+  ref_number?: string | null,
+  status?: string | null,
+  deal_origin_name?: string | null,
+  details?: {
+    id?: number | string | null,
+    account_item_id?: number | string | null,
+    account_item_code?: string | null,
+    tax_code?: number | string | null,
+    partner_id?: number | string | null,
+    partner_code?: string | null,
+    item_id?: number | string | null,
+    item_code?: string | null,
+    section_id?: number | string | null,
+    section_code?: string | null,
+    tag_ids?: (number | string)[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_1_tag_code?: string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_2_tag_code?: string | null,
+    segment_3_tag_id?: number | string | null,
+    segment_3_tag_code?: string | null,
+    amount?: number | string | null,
+    vat?: number | string | null,
+    description?: string | null,
+    entry_side?: string | null
+  }[] | null,
+  accruals?: {
+    id?: number | string | null,
+    account_item_id?: number | string | null,
+    tax_code?: number | string | null,
+    partner_id?: number | string | null,
+    partner_code?: string | null,
+    item_id?: number | string | null,
+    section_id?: number | string | null,
+    tag_ids?: (number | string)[] | null,
+    amount?: number | string | null,
+    vat?: number | string | null,
+    description?: string | null,
+    entry_side?: string | null,
+    segment_1_tag_id?: number | string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_3_tag_id?: number | string | null
+  }[] | null,
+  renews?: {
+    id?: number | string | null,
+    update_date?: string | null,
+    renew_target_id?: number | string | null,
+    renew_target_type?: string | null,
+    details?: {
+      id?: number | string | null,
+      entry_side?: string | null,
+      account_item_id?: number | string | null,
+      tax_code?: number | string | null,
+      partner_id?: number | string | null,
+      partner_code?: string | null,
+      item_id?: number | string | null,
+      section_id?: number | string | null,
+      tag_ids?: (number | string)[] | null,
+      segment_1_tag_id?: number | string | null,
+      segment_2_tag_id?: number | string | null,
+      segment_3_tag_id?: number | string | null,
+      amount?: number | string | null,
+      vat?: number | string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  payments?: {
+    id?: number | string | null,
+    date?: string | null,
+    from_walletable_type?: string | null,
+    from_walletable_id?: number | string | null,
+    amount?: number | string | null,
+    partner_id?: number | string | null,
+    partner_code?: string | null,
+    item_id?: number | string | null,
+    item_code?: string | null,
+    section_id?: number | string | null,
+    section_code?: string | null,
+    tag_ids?: (number | string)[] | null,
+    segment_1_tag_id?: number | string | null,
+    segment_1_tag_code?: string | null,
+    segment_2_tag_id?: number | string | null,
+    segment_2_tag_code?: string | null,
+    segment_3_tag_id?: number | string | null,
+    segment_3_tag_code?: string | null
+  }[] | null,
+  receipts?: {
+    id?: number | string | null,
+    status?: string | null,
+    description?: string | null,
+    mime_type?: string | null,
+    issue_date?: string | null,
+    origin?: string | null,
+    qualified_invoice?: string | null,
+    invoice_registration_number?: string | null,
+    document_type?: string | null,
+    created_at?: string | null,
+    file_src?: string | null,
+    user?: {
+      id?: number | string | null,
+      email?: string | null,
+      display_name?: string | null
+    } | null,
+    receipt_metadatum?: {
+      partner_name?: string | null,
+      issue_date?: string | null,
+      amount?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

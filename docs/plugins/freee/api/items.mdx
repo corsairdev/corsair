@@ -1,0 +1,276 @@
+---
+title: "freee API: Items"
+sidebarTitle: "Items"
+description: "freee API reference for Items: 5 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`items.create`
+
+Create an item, such as a product or a kind of cost.
+
+**Risk:** `write`
+
+```ts
+await corsair.freee.api.items.create({
+	body: { company_id: 1000001, name: 'Osaka' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  name: string,
+  shortcut1?: string,
+  shortcut2?: string,
+  code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  name?: string | null,
+  update_date?: string | null,
+  available?: boolean | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`items.delete`
+
+Delete the item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.items.delete({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`items.get`
+
+Read an item, such as a product or a kind of cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.items.get({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  name?: string | null,
+  update_date?: string | null,
+  available?: boolean | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`items.list`
+
+List the items of a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.items.list({ company_id: 1000001, limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `start_update_date` | `string` | No | Changed on or after this day. |
+| `end_update_date` | `string` | No | Changed on or before this day. |
+| `offset` | `number` | No | How many to skip. |
+| `limit` | `number` | No | How many to return, at most 3000. The default is 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  name?: string | null,
+  update_date?: string | null,
+  available?: boolean | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`items.update`
+
+Change an item. freee clears shortcuts and code when they are left out, so send them as they are, or null.
+
+**Risk:** `write`
+
+```ts
+await corsair.freee.api.items.update({
+	id: 101,
+	body: {
+		company_id: 1000001,
+		name: 'Osaka',
+		shortcut1: null,
+		shortcut2: null,
+		code: null,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number,
+  name: string,
+  shortcut1: string | null,
+  shortcut2: string | null,
+  code: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  name?: string | null,
+  update_date?: string | null,
+  available?: boolean | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

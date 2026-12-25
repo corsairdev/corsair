@@ -1,0 +1,290 @@
+---
+title: "freee API: Sections"
+sidebarTitle: "Sections"
+description: "freee API reference for Sections: 5 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sections.create`
+
+Create a section, such as a department.
+
+**Risk:** `write`
+
+```ts
+await corsair.freee.api.sections.create({
+	body: { company_id: 1000001, name: 'Osaka' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  name: string,
+  long_name?: string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null,
+  parent_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  available?: boolean | null,
+  long_name?: string | null,
+  company_id?: number | string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null,
+  indent_count?: number | string | null,
+  parent_id?: number | string | null,
+  update_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sections.delete`
+
+Delete the section.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freee.api.sections.delete({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`sections.get`
+
+Read a section, such as a department.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.sections.get({ id: 101, company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  available?: boolean | null,
+  long_name?: string | null,
+  company_id?: number | string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null,
+  indent_count?: number | string | null,
+  parent_id?: number | string | null,
+  update_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sections.list`
+
+List the sections of a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.sections.list({ company_id: 1000001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `start_update_date` | `string` | No | Changed on or after this day. |
+| `end_update_date` | `string` | No | Changed on or before this day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sections` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sections full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  available?: boolean | null,
+  long_name?: string | null,
+  company_id?: number | string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null,
+  indent_count?: number | string | null,
+  parent_id?: number | string | null,
+  update_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sections.update`
+
+Change a section. freee clears shortcuts and code when they are left out, so send them as they are, or null. long_name and parent_id stay when they are left out.
+
+**Risk:** `write`
+
+```ts
+await corsair.freee.api.sections.update({
+	id: 101,
+	body: {
+		company_id: 1000001,
+		name: 'Osaka',
+		shortcut1: null,
+		shortcut2: null,
+		code: null,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of a line that exists. A line without it is new. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number,
+  name: string,
+  shortcut1: string | null,
+  shortcut2: string | null,
+  code: string | null,
+  long_name?: string | null,
+  parent_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  available?: boolean | null,
+  long_name?: string | null,
+  company_id?: number | string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null,
+  indent_count?: number | string | null,
+  parent_id?: number | string | null,
+  update_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
