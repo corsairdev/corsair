@@ -169,7 +169,7 @@ export class DocxPackage {
 		const type = this.contentTypeOf(part);
 		if (type && !type.startsWith(MAIN_DOCUMENT_TYPE.replace('.main+xml', ''))) {
 			throw new DocxFormatError(
-				`The file is not a Word document: its main part is ${type}.`,
+				`The file is not a Word document (.docx): its main part is ${type}. If Word opens it, save it there as a Word Document (.docx) first.`,
 			);
 		}
 		if (!this.raw.has(part)) {
