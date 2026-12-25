@@ -627,6 +627,7 @@ test('hides secrets in logs, messages and headers of answers', async () => {
 				'x-api-key': 'hunter2X',
 				server: ['nginx'],
 			},
+			credentials: { type: 'string', word: 'hunter2X' },
 			code: 200,
 		}),
 		json({
