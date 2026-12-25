@@ -1468,6 +1468,7 @@ export const BaseProviders = [
 	'seventeentrack',
 	'sharefile',
 	'sharepoint',
+	'sharetribe',
 	'shipbob',
 	'shipday',
 	'shipengine',
@@ -3298,6 +3299,7 @@ export const ProviderDisplayNames = {
 	seventeentrack: '17TRACK',
 	sharefile: 'ShareFile',
 	sharepoint: 'SharePoint',
+	sharetribe: 'Sharetribe',
 	shipbob: 'ShipBob',
 	shipday: 'Shipday',
 	shipengine: 'ShipStation API (formerly ShipEngine)',
@@ -5135,6 +5137,7 @@ export type AllProviders =
 	| 'seventeentrack'
 	| 'sharefile'
 	| 'sharepoint'
+	| 'sharetribe'
 	| 'shipbob'
 	| 'shipday'
 	| 'shipengine'

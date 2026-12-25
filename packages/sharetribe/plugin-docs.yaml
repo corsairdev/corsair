@@ -1,0 +1,306 @@
+displayName: Sharetribe
+domain: sharetribe.com
+description: 'Run a Sharetribe marketplace: users, listings, transactions, messages, reviews, bookings, stock and events.'
+category: commerce
+docsUrl: https://www.sharetribe.com/api-reference/integration.html
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Client secret
+    client_id:
+      required: true
+      label: Client ID
+      example: 08ec69f6-d37e-414d-83eb-324e94afddf0
+  check:
+    op: marketplace.get
+overviewNote: 'In Sharetribe Console, open Build, Applications, and create an application for the Integration API. Copy its client ID and client secret. An application belongs
+  to one environment: make one in Test to try things, and one in Live for your real marketplace. Live use of the API depends on your Sharetribe plan.
+
+
+  The application acts as the operator, so it sees every user, listing and transaction, private data included.
+
+
+  Records come as `data`, with an ID, a type and attributes. Name related records in `include` to get them in the same reply, such as `booking` and `customer` for a transaction.
+  They come in `included`.
+
+
+  Prices are in the minor unit of the currency: 1590 USD is $15.90. Filters by extended data work for fields that have a data schema in Sharetribe.
+
+
+  What transactions.transition does depends on your own transaction process. Use transactions.simulateTransition first to see the new price. To follow what happens on the marketplace,
+  call events.list with the last sequenceId you have seen.'
+examples:
+  read:
+    path: marketplace.get
+    title: Read the name of the marketplace
+    args: {}
+  write:
+    path: users.updateProfile
+    title: Change the name, bio or extended data of a user
+    args:
+      body:
+        id: 3c073fae-6172-4e75-8b92-f560d58cd47c
+        bio: Bike mechanic
+        metadata:
+          verified: true
+apiExamples:
+  users.list:
+    args:
+      createdAtStart: '2026-01-01T00:00:00Z'
+      metadata:
+        verified: true
+      include:
+      - profileImage
+      page: 1
+  users.get:
+    args:
+      id: 3c073fae-6172-4e75-8b92-f560d58cd47c
+  users.updateProfile:
+    args:
+      body:
+        id: 3c073fae-6172-4e75-8b92-f560d58cd47c
+        bio: Bike mechanic
+        metadata:
+          verified: true
+  users.updateProfileFiles:
+    args:
+      body:
+        id: 3c073fae-6172-4e75-8b92-f560d58cd47c
+        profileImageId: 5a8f34f6-202c-4916-af7a-53d56004e872
+      include:
+      - profileImage
+  users.approve:
+    args:
+      body:
+        id: 3c073fae-6172-4e75-8b92-f560d58cd47c
+  users.updatePermissions:
+    args:
+      body:
+        id: 3c073fae-6172-4e75-8b92-f560d58cd47c
+        postListings: permission/deny
+  users.verifyEmail:
+    args:
+      body:
+        id: 3c073fae-6172-4e75-8b92-f560d58cd47c
+        email: joe.dunphy@example.com
+  listings.list:
+    args:
+      states:
+      - published
+      price: 1400,1600
+      publicData:
+        gears: ',23'
+      include:
+      - author
+      - images
+      fields:
+        image:
+        - variants.default
+  listings.get:
+    args:
+      id: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+  listings.createPending:
+    args:
+      body:
+        title: Very good item
+        authorId: 7966463a-1b15-4931-b056-27a546dd12bb
+        description: Brand new track bike.
+        geolocation:
+          lat: 40.64542
+          lng: -74.08508
+        privateData:
+          externalServiceId: new-service-id-4324
+        publicData:
+          address:
+            country: USA
+          category: track
+          gears: 22
+        metadata:
+          verified: true
+          promoted: false
+          rating: 4
+        images:
+        - f8afadaa-dd4f-4536-b9a7-b405834dc25d
+        price:
+          amount: 1590
+          currency: USD
+  listings.create:
+    args:
+      body:
+        title: Very good item
+        authorId: 7966463a-1b15-4931-b056-27a546dd12bb
+        state: published
+        description: Brand new track bike.
+        geolocation:
+          lat: 40.64542
+          lng: -74.08508
+        privateData:
+          externalServiceId: new-service-id-4324
+        publicData:
+          address:
+            country: USA
+          category: track
+          gears: 22
+        metadata:
+          verified: true
+          promoted: false
+          rating: 4
+        images:
+        - f8afadaa-dd4f-4536-b9a7-b405834dc25d
+      include:
+      - images
+  listings.updateDetails:
+    args:
+      body:
+        id: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+        description: Brand new track bike.
+        privateData:
+          externalServiceId: new-service-id-4324
+        publicData:
+          address:
+            country: USA
+          category: track
+          rules: null
+        metadata:
+          verified: true
+          promoted: false
+          rating: 4
+  listings.update:
+    args:
+      body:
+        id: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+        description: Brand new track bike.
+        privateData:
+          externalServiceId: new-service-id-4324
+        publicData:
+          address:
+            country: USA
+          category: track
+          rules: null
+        metadata:
+          verified: true
+          promoted: false
+          rating: 4
+        images:
+        - f8afadaa-dd4f-4536-b9a7-b405834dc25d
+      include:
+      - images
+  listings.close:
+    args:
+      body:
+        id: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+  listings.open:
+    args:
+      body:
+        id: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+  listings.approve:
+    args:
+      body:
+        id: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+  availabilityExceptions.list:
+    args:
+      listingId: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+      start: '2027-01-01T00:00:00Z'
+      end: '2027-02-01T00:00:00Z'
+  availabilityExceptions.create:
+    args:
+      body:
+        listingId: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+        start: '2027-01-10T00:00:00Z'
+        end: '2027-01-12T00:00:00Z'
+        seats: 0
+  availabilityExceptions.delete:
+    args:
+      body:
+        id: 34cf5423-04ee-42c7-8786-2e206ef34a9e
+  transactions.list:
+    args:
+      providerId: 3c073fae-6172-4e75-8b92-f560d58cd47c
+      hasBooking: true
+      bookingStart: 2027-01-01T00:00:00Z,
+      include:
+      - booking
+      - customer
+      - listing
+  transactions.get:
+    args:
+      id: ef98e897-5b81-49a5-aca6-01d9759df075
+      include:
+      - booking
+      - reviews
+  transactions.transition:
+    args:
+      body:
+        id: ef98e897-5b81-49a5-aca6-01d9759df075
+        transition: transition/accept
+        params: {}
+  transactions.simulateTransition:
+    args:
+      body:
+        id: ef98e897-5b81-49a5-aca6-01d9759df075
+        transition: transition/accept
+        params: {}
+  transactions.updateMetadata:
+    args:
+      body:
+        id: ef98e897-5b81-49a5-aca6-01d9759df075
+        metadata:
+          extId: 1234
+          promotionDiscount: 20
+  stock.compareAndSet:
+    args:
+      body:
+        listingId: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+        oldTotal: 10
+        newTotal: 9
+  stockAdjustments.list:
+    args:
+      listingId: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+      start: '2026-11-01T00:00:00Z'
+      end: '2026-12-01T00:00:00Z'
+      include:
+      - listing.currentStock
+  stockAdjustments.create:
+    args:
+      body:
+        listingId: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+        quantity: 5
+      include:
+      - listing.currentStock
+  stockReservations.get:
+    args:
+      id: 2b78155f-fba6-491e-b842-d83d23ea657e
+  messages.list:
+    args:
+      transactionId: ef98e897-5b81-49a5-aca6-01d9759df075
+      include:
+      - sender
+  files.list:
+    args:
+      ownerId: 3c073fae-6172-4e75-8b92-f560d58cd47c
+  files.getDownloadUrl:
+    args:
+      body:
+        fileId: f47ac10b-58cc-4372-a567-0e02b2c3d479
+  fileAttachments.list:
+    args:
+      listingId: c6ff7190-bdf7-47a0-8a2b-e3136e74334f
+      include:
+      - file
+  events.list:
+    args:
+      startAfterSequenceId: 1234
+      eventTypes:
+      - transaction
+      - message/created
+  images.upload:
+    args:
+      file:
+        url: https://example.org/bike.jpg
+  files.upload:
+    args:
+      ownerId: 3c073fae-6172-4e75-8b92-f560d58cd47c
+      file:
+        url: https://example.org/manual.pdf

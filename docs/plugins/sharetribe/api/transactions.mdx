@@ -1,0 +1,616 @@
+---
+title: "Sharetribe API: Transactions"
+sidebarTitle: "Transactions"
+description: "Sharetribe API reference for Transactions: 5 `sharetribe.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sharetribe API reference](/plugins/sharetribe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Read one transaction with its price lines and transitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.transactions.get({
+	id: 'ef98e897-5b81-49a5-aca6-01d9759df075',
+	include: ['booking', 'reviews'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `string[]` | No | Related resources to return too, such as customer, provider, listing, booking, stockReservation, reviews or messages. |
+| `fields` | `Record<string, string[]>` | No | Only these attributes for a resource type, such as &#123;"listing":["title","price"]&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    createdAt?: string | null,
+    processName?: string | null,
+    processVersion?: number | string | null,
+    lastTransition?: string | null,
+    lastTransitionedAt?: string | null,
+    state?: string | null,
+    payinTotal?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    payoutTotal?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    lineItems?: {
+      code?: string | null,
+      quantity?: number | string | null,
+      units?: number | string | null,
+      seats?: number | string | null,
+      reversal?: boolean | null,
+      unitPrice?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      lineTotal?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      includeFor?: string[] | null,
+      percentage?: number | string | null
+    }[] | null,
+    protectedData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    transitions?: {
+      transition?: string | null,
+      createdAt?: string | null,
+      by?: string | null
+    }[] | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List transactions, newest first. Filter by user, listing, state, booking dates or extended data. It returns 100 at a time: pass page for more.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.transactions.list({
+	providerId: '3c073fae-6172-4e75-8b92-f560d58cd47c',
+	hasBooking: true,
+	bookingStart: '2027-01-01T00:00:00Z,',
+	include: ['booking', 'customer', 'listing'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAtStart` | `string` | No | — |
+| `createdAtEnd` | `string` | No | — |
+| `userId` | `string` | No | As customer or as provider. |
+| `customerId` | `string` | No | — |
+| `providerId` | `string` | No | — |
+| `listingId` | `string` | No | — |
+| `lastTransitions` | `string[]` | No | Such as transition/confirm-payment. |
+| `processNames` | `string[]` | No | — |
+| `states` | `string[]` | No | Such as state/preauthorized. |
+| `hasBooking` | `boolean` | No | — |
+| `hasStockReservation` | `boolean` | No | — |
+| `hasPayin` | `boolean` | No | — |
+| `hasMessage` | `boolean` | No | — |
+| `bookingStates` | `(pending \| proposed \| accepted \| declined \| cancelled)[]` | No | — |
+| `stockReservationStates` | `(pending \| proposed \| accepted \| declined \| cancelled)[]` | No | — |
+| `bookingStart` | `string` | No | A range of times as from,below. Leave one side empty for an open end. |
+| `bookingEnd` | `string` | No | A range like bookingStart. |
+| `protectedData` | `Record<string, string \| number \| boolean>` | No | Fields of the protected data that have a data schema of their own. |
+| `metadata` | `Record<string, string \| number \| boolean>` | No | Fields of the metadata that have a data schema of their own. |
+| `sort` | `string` | No | Up to 3 attributes, with a comma between them. The highest or newest comes first, and a minus sign before one turns it around: lastMessageAt or -bookingStart. |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | 100 by default. |
+| `include` | `string[]` | No | Related resources to return too, such as customer, provider, listing, booking, stockReservation, reviews or messages. |
+| `fields` | `Record<string, string[]>` | No | Only these attributes for a resource type, such as &#123;"listing":["title","price"]&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    createdAt?: string | null,
+    processName?: string | null,
+    processVersion?: number | string | null,
+    lastTransition?: string | null,
+    lastTransitionedAt?: string | null,
+    state?: string | null,
+    payinTotal?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    payoutTotal?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    lineItems?: {
+      code?: string | null,
+      quantity?: number | string | null,
+      units?: number | string | null,
+      seats?: number | string | null,
+      reversal?: boolean | null,
+      unitPrice?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      lineTotal?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      includeFor?: string[] | null,
+      percentage?: number | string | null
+    }[] | null,
+    protectedData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    transitions?: {
+      transition?: string | null,
+      createdAt?: string | null,
+      by?: string | null
+    }[] | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  perPage?: number | null,
+  paginationLimit?: number | null,
+  paginationUnsupported?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulateTransition
+
+`transactions.simulateTransition`
+
+Try a transition without doing it, to check its parameters and see the new price lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.transactions.simulateTransition({
+	body: {
+		id: 'ef98e897-5b81-49a5-aca6-01d9759df075',
+		transition: 'transition/accept',
+		params: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related resources to return too, such as booking. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  transition: string,
+  params: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    createdAt?: string | null,
+    processName?: string | null,
+    processVersion?: number | string | null,
+    lastTransition?: string | null,
+    lastTransitionedAt?: string | null,
+    state?: string | null,
+    payinTotal?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    payoutTotal?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    lineItems?: {
+      code?: string | null,
+      quantity?: number | string | null,
+      units?: number | string | null,
+      seats?: number | string | null,
+      reversal?: boolean | null,
+      unitPrice?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      lineTotal?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      includeFor?: string[] | null,
+      percentage?: number | string | null
+    }[] | null,
+    protectedData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    transitions?: {
+      transition?: string | null,
+      createdAt?: string | null,
+      by?: string | null
+    }[] | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transition
+
+`transactions.transition`
+
+Move a transaction on in its process, as the operator. Depending on your process this can charge, refund or pay out money, accept or cancel a booking, and email both sides.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharetribe.api.transactions.transition({
+	body: {
+		id: 'ef98e897-5b81-49a5-aca6-01d9759df075',
+		transition: 'transition/accept',
+		params: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related resources to return too, such as booking. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  transition: string,
+  params: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    createdAt?: string | null,
+    processName?: string | null,
+    processVersion?: number | string | null,
+    lastTransition?: string | null,
+    lastTransitionedAt?: string | null,
+    state?: string | null,
+    payinTotal?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    payoutTotal?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    lineItems?: {
+      code?: string | null,
+      quantity?: number | string | null,
+      units?: number | string | null,
+      seats?: number | string | null,
+      reversal?: boolean | null,
+      unitPrice?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      lineTotal?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      includeFor?: string[] | null,
+      percentage?: number | string | null
+    }[] | null,
+    protectedData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    transitions?: {
+      transition?: string | null,
+      createdAt?: string | null,
+      by?: string | null
+    }[] | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetadata
+
+`transactions.updateMetadata`
+
+Change the metadata of a transaction. Fields you leave out stay, null removes one. Both sides can see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.sharetribe.api.transactions.updateMetadata({
+	body: {
+		id: 'ef98e897-5b81-49a5-aca6-01d9759df075',
+		metadata: { extId: 1234, promotionDiscount: 20 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  metadata: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    createdAt?: string | null,
+    processName?: string | null,
+    processVersion?: number | string | null,
+    lastTransition?: string | null,
+    lastTransitionedAt?: string | null,
+    state?: string | null,
+    payinTotal?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    payoutTotal?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    lineItems?: {
+      code?: string | null,
+      quantity?: number | string | null,
+      units?: number | string | null,
+      seats?: number | string | null,
+      reversal?: boolean | null,
+      unitPrice?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      lineTotal?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      includeFor?: string[] | null,
+      percentage?: number | string | null
+    }[] | null,
+    protectedData?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    transitions?: {
+      transition?: string | null,
+      createdAt?: string | null,
+      by?: string | null
+    }[] | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
