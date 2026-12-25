@@ -14,15 +14,25 @@ const mockRequest = request as jest.Mock;
 
 const ID = 'sheet-123';
 
-// The handlers read key, $getAccountId, db and the event table only.
+// The handlers read key, $getAccountId, db and the event table only. A real context needs
+// a database and the whole plugin wiring, so this double is cast with `as never`, and the
+// rows it records are `unknown` because the tests only stringify or compare them.
 function ctx() {
 	const logged: unknown[] = [];
+	const savedSheets: unknown[] = [];
 	return {
 		logged,
+		savedSheets,
 		ctx: {
 			key: 'test-token',
 			$getAccountId: async () => 'account-1',
-			db: {},
+			db: {
+				sheets: {
+					upsertByEntityId: async (id: string, row: unknown) => {
+						savedSheets.push({ id, row });
+					},
+				},
+			},
 			database: {
 				db: {
 					insertInto: () => ({
@@ -66,6 +76,46 @@ describe('spreadsheets.create', () => {
 			url: '/spreadsheets',
 			body: { properties: { title: 'Tracker' }, sheets },
 		});
+	});
+
+	it('saves a sheet record per tab and logs the tab count, not the titles', async () => {
+		mockRequest.mockResolvedValueOnce({
+			spreadsheetId: ID,
+			sheets: [
+				{ properties: { sheetId: 0, title: 'Payroll', index: 0 } },
+				{ properties: { sheetId: 7, title: 'Notes', index: 1 } },
+			],
+		});
+		const { ctx: c, logged, savedSheets } = ctx();
+
+		const result = await create(c, {
+			properties: { title: 'Tracker' },
+			sheets: [
+				{ properties: { title: 'Payroll' } },
+				{ properties: { title: 'Notes' } },
+			],
+		});
+
+		expect(savedSheets).toEqual([
+			{
+				id: '0',
+				row: expect.objectContaining({
+					sheetId: '0',
+					title: 'Payroll',
+					index: 0,
+				}),
+			},
+			{
+				id: '7',
+				row: expect.objectContaining({
+					sheetId: '7',
+					title: 'Notes',
+					index: 1,
+				}),
+			},
+		]);
+		expect(result.sheets).toHaveLength(2);
+		expect(JSON.stringify(logged)).not.toContain('Payroll');
 	});
 
 	it('omits sheets when none are asked for', async () => {
@@ -124,26 +174,90 @@ describe('spreadsheets.batchUpdate', () => {
 		expect(text).not.toContain('pixelSize');
 	});
 
-	it('accepts formatting requests and refuses deletes and multi-key requests', () => {
-		const schema = GoogleSheetsEndpointInputSchemas.spreadsheetsBatchUpdate;
+	it.each([
+		['a delete', { deleteSheet: { sheetId: 0 } }],
+		[
+			'a merge',
+			{ mergeCells: { range: { sheetId: 0 }, mergeType: 'MERGE_ALL' } },
+		],
+		[
+			'a value clear through updateCells',
+			{ updateCells: { range: { sheetId: 0 }, fields: 'userEnteredValue' } },
+		],
+		[
+			'a value clear through repeatCell',
+			{
+				repeatCell: {
+					range: { sheetId: 0 },
+					cell: {},
+					fields: 'userEnteredFormat,userEnteredValue',
+				},
+			},
+		],
+		[
+			'a repeatCell with every field',
+			{ repeatCell: { range: { sheetId: 0 }, cell: {}, fields: '*' } },
+		],
+		[
+			'a grid shrink',
+			{
+				updateSheetProperties: {
+					properties: { sheetId: 0, gridProperties: { rowCount: 1 } },
+					fields: 'gridProperties.rowCount',
+				},
+			},
+		],
+		[
+			'a tab rename, which sheet records would miss',
+			{
+				updateSheetProperties: {
+					properties: { sheetId: 0, title: 'x' },
+					fields: 'title',
+				},
+			},
+		],
+		['two kinds in one request', { repeatCell: {}, updateBorders: {} }],
+	])('refuses %s before anything reaches Google', async (_name, req) => {
+		const { ctx: c } = ctx();
 
-		expect(schema.safeParse({ spreadsheetId: ID, requests }).success).toBe(
-			true,
-		);
+		await expect(
+			batchUpdate(c, { spreadsheetId: ID, requests: [req] } as never),
+		).rejects.toThrow();
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('takes formatting masks, frozen rows and grouped field syntax', async () => {
+		mockRequest.mockResolvedValueOnce({ spreadsheetId: ID });
+		const { ctx: c } = ctx();
+
+		await batchUpdate(c, {
+			spreadsheetId: ID,
+			requests: [
+				{
+					repeatCell: {
+						range: { sheetId: 0 },
+						cell: { userEnteredFormat: { wrapStrategy: 'WRAP' } },
+						fields: 'userEnteredFormat(wrapStrategy,backgroundColor)',
+					},
+				},
+				{
+					updateSheetProperties: {
+						properties: { sheetId: 0, gridProperties: { frozenRowCount: 1 } },
+						fields: 'gridProperties.frozenRowCount,tabColor',
+					},
+				},
+			],
+		});
+
+		expect(mockRequest).toHaveBeenCalledTimes(1);
+	});
+
+	it('refuses an empty batch', () => {
 		expect(
-			schema.safeParse({
+			GoogleSheetsEndpointInputSchemas.spreadsheetsBatchUpdate.safeParse({
 				spreadsheetId: ID,
-				requests: [{ deleteSheet: { sheetId: 0 } }],
+				requests: [],
 			}).success,
 		).toBe(false);
-		expect(
-			schema.safeParse({
-				spreadsheetId: ID,
-				requests: [{ repeatCell: {}, mergeCells: {} }],
-			}).success,
-		).toBe(false);
-		expect(schema.safeParse({ spreadsheetId: ID, requests: [] }).success).toBe(
-			false,
-		);
 	});
 });

@@ -32,24 +32,111 @@ const SpreadsheetsCreateInputSchema = z.object({
 		.optional(),
 });
 
-// One Google Sheets API Request: an object with a single key naming its kind
-// (repeatCell, updateDimensionProperties, addConditionalFormatRule…), passed through as sent.
-// Deletes are refused here; sheets.deleteSheet and sheets.deleteRowsOrColumns keep them
-// behind the destructive risk level.
+// One Google Sheets API Request: an object with a single key naming its kind, passed
+// through as sent. Only formatting is taken here, so this endpoint stays a `write`:
+// - Deletes stay with sheets.deleteSheet / sheets.deleteRowsOrColumns (destructive).
+// - A field mask over cell values (userEnteredValue, `*`) clears every cell in the range the
+//   request leaves empty, so repeatCell takes userEnteredFormat masks only and updateCells
+//   is not taken; values stay with values.update / values.clear.
+// - updateSheetProperties may not shrink the grid (rowCount/columnCount drop trailing data)
+//   or change the title/index sheet records hold.
+// - mergeCells keeps only the top-left value of the range, so it is not taken either.
+const FORMAT_REQUEST_KINDS = [
+	'repeatCell',
+	'updateSheetProperties',
+	'updateBorders',
+	'updateDimensionProperties',
+	'autoResizeDimensions',
+	'setBasicFilter',
+	'addConditionalFormatRule',
+	'setDataValidation',
+	'addBanding',
+] as const;
+
+const SHEET_PROPERTY_FIELDS = new Set([
+	'tabColor',
+	'tabColorStyle',
+	'hidden',
+	'gridProperties.frozenRowCount',
+	'gridProperties.frozenColumnCount',
+	'gridProperties.hideGridlines',
+]);
+
+// Splits a field mask on the commas outside parentheses: "a,b(c,d)" gives ["a", "b(c,d)"].
+function fieldMaskParts(mask: string): string[] {
+	const parts: string[] = [];
+	let depth = 0;
+	let current = '';
+	for (const char of mask) {
+		if (char === '(') depth++;
+		if (char === ')') depth--;
+		if (char === ',' && depth === 0) {
+			parts.push(current.trim());
+			current = '';
+		} else {
+			current += char;
+		}
+	}
+	parts.push(current.trim());
+	return parts;
+}
+
+const isFormatField = (field: string) =>
+	/^userEnteredFormat(\.|\(|$)/.test(field);
+
 const SpreadsheetRequestSchema = z
+	// The request bodies are Google's own (CellFormat, ConditionalFormatRule…), dozens of
+	// shapes passed through untouched, so only the kind and its field mask are checked.
 	.record(z.string(), z.unknown())
-	.refine((request) => Object.keys(request).length === 1, {
-		message:
-			'Each request names one kind, e.g. { repeatCell: { … } } or { updateSheetProperties: { … } }.',
-	})
-	.refine(
-		(request) =>
-			!Object.keys(request).some((kind) => kind.startsWith('delete')),
-		{
-			message:
-				'Deletes are not taken here: use sheets.deleteSheet or sheets.deleteRowsOrColumns.',
-		},
-	);
+	.superRefine((request, check) => {
+		const kinds = Object.keys(request);
+		const kind = kinds[0];
+		if (kinds.length !== 1 || kind === undefined) {
+			check.addIssue({
+				code: 'custom',
+				message:
+					'Each request names one kind, e.g. { repeatCell: { … } } or { updateSheetProperties: { … } }.',
+			});
+			return;
+		}
+		if (!(FORMAT_REQUEST_KINDS as readonly string[]).includes(kind)) {
+			check.addIssue({
+				code: 'custom',
+				message: `${kind} is not taken here. Allowed: ${FORMAT_REQUEST_KINDS.join(', ')}. Deletes go through sheets.deleteSheet or sheets.deleteRowsOrColumns, cell values through values.update or values.clear.`,
+			});
+			return;
+		}
+		const body = request[kind];
+		const fields =
+			typeof body === 'object' && body !== null && 'fields' in body
+				? body.fields
+				: undefined;
+		if (kind === 'repeatCell') {
+			if (
+				typeof fields !== 'string' ||
+				!fieldMaskParts(fields).every(isFormatField)
+			) {
+				check.addIssue({
+					code: 'custom',
+					message:
+						'repeatCell.fields must name userEnteredFormat only, e.g. "userEnteredFormat.backgroundColor,userEnteredFormat.wrapStrategy".',
+				});
+			}
+		}
+		if (kind === 'updateSheetProperties') {
+			if (
+				typeof fields !== 'string' ||
+				!fieldMaskParts(fields).every((field) =>
+					SHEET_PROPERTY_FIELDS.has(field),
+				)
+			) {
+				check.addIssue({
+					code: 'custom',
+					message: `updateSheetProperties.fields may name only ${[...SHEET_PROPERTY_FIELDS].join(', ')}.`,
+				});
+			}
+		}
+	});
 
 const SpreadsheetsBatchUpdateInputSchema = z.object({
 	spreadsheetId: z.string(),
@@ -286,10 +373,21 @@ const SpreadsheetPropertiesSchema = z.object({
 	timeZone: z.string().optional(),
 });
 
+const SheetPropertiesSchema = z.object({
+	sheetId: z.number().optional(),
+	title: z.string().optional(),
+	index: z.number().optional(),
+	sheetType: z.enum(['GRID', 'OBJECT', 'DATA_SOURCE']).optional(),
+	hidden: z.boolean().optional(),
+});
+
 const SpreadsheetSchema = z.object({
 	spreadsheetId: z.string().optional(),
 	properties: SpreadsheetPropertiesSchema.optional(),
 	spreadsheetUrl: z.string().optional(),
+	sheets: z
+		.array(z.object({ properties: SheetPropertiesSchema.optional() }))
+		.optional(),
 });
 
 const ValueRangeSchema = z.object({
@@ -340,14 +438,6 @@ const AppendValuesResponseSchema = z.object({
 	spreadsheetId: z.string().optional(),
 	tableRange: z.string().optional(),
 	updates: UpdateValuesResponseSchema.optional(),
-});
-
-const SheetPropertiesSchema = z.object({
-	sheetId: z.number().optional(),
-	title: z.string().optional(),
-	index: z.number().optional(),
-	sheetType: z.enum(['GRID', 'OBJECT', 'DATA_SOURCE']).optional(),
-	hidden: z.boolean().optional(),
 });
 
 const AddSheetResponseSchema = z.object({

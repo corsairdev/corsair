@@ -8,11 +8,17 @@ import type {
 	GoogleSheetsEndpointOutputs,
 	ListSpreadsheetsResponse,
 } from './types';
+import {
+	GoogleSheetsEndpointInputSchemas,
+	GoogleSheetsEndpointOutputSchemas,
+} from './types';
 
 export const create: GoogleSheetsEndpoints['spreadsheetsCreate'] = async (
 	ctx,
-	input,
+	rawInput,
 ) => {
+	const input =
+		GoogleSheetsEndpointInputSchemas.spreadsheetsCreate.parse(rawInput);
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['spreadsheetsCreate']
 	>('/spreadsheets', ctx, {
@@ -36,13 +42,33 @@ export const create: GoogleSheetsEndpoints['spreadsheetsCreate'] = async (
 		}
 	}
 
+	// The tabs Google made, so sheet records cover them as sheets.createSheet's do.
+	if (result.spreadsheetId && ctx.db.sheets) {
+		for (const sheet of result.sheets ?? []) {
+			const properties = sheet.properties;
+			if (properties?.sheetId === undefined) continue;
+			try {
+				await ctx.db.sheets.upsertByEntityId(String(properties.sheetId), {
+					sheetId: String(properties.sheetId),
+					spreadsheetId: result.spreadsheetId,
+					title: properties.title || 'Sheet1',
+					index: properties.index,
+					createdAt: new Date(),
+				});
+			} catch (error) {
+				console.warn('Failed to save sheet to database:', error);
+			}
+		}
+	}
+
+	// Tab titles can name what the sheet holds, so the log keeps their count only.
 	await logEventFromContext(
 		ctx,
 		'googlesheets.spreadsheets.create',
-		{ ...input },
+		{ properties: input.properties, sheets: input.sheets?.length ?? 0 },
 		'completed',
 	);
-	return result;
+	return GoogleSheetsEndpointOutputSchemas.spreadsheetsCreate.parse(result);
 };
 
 export const deleteSpreadsheet: GoogleSheetsEndpoints['spreadsheetsDelete'] =
@@ -112,7 +138,11 @@ export const listSpreadsheets: GoogleSheetsEndpoints['spreadsheetsList'] =
 	};
 
 export const batchUpdate: GoogleSheetsEndpoints['spreadsheetsBatchUpdate'] =
-	async (ctx, input) => {
+	async (ctx, rawInput) => {
+		// The binder does not run endpointSchemas, and the schema is what keeps deletes,
+		// value clears and grid shrinks out of this write endpoint, so parse before sending.
+		const input =
+			GoogleSheetsEndpointInputSchemas.spreadsheetsBatchUpdate.parse(rawInput);
 		const result = await makeAuthenticatedSheetsRequest<
 			GoogleSheetsEndpointOutputs['spreadsheetsBatchUpdate']
 		>(`/spreadsheets/${input.spreadsheetId}:batchUpdate`, ctx, {
@@ -134,5 +164,7 @@ export const batchUpdate: GoogleSheetsEndpoints['spreadsheetsBatchUpdate'] =
 			},
 			'completed',
 		);
-		return result;
+		return GoogleSheetsEndpointOutputSchemas.spreadsheetsBatchUpdate.parse(
+			result,
+		);
 	};

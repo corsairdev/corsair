@@ -248,7 +248,7 @@ const googleSheetsEndpointMeta = {
 	'spreadsheets.batchUpdate': {
 		riskLevel: 'write',
 		description:
-			'Format or restructure a spreadsheet with Google Sheets batchUpdate requests, each an object with one key: repeatCell (fill, font, wrap, number format), updateBorders, updateDimensionProperties (column width, row height), autoResizeDimensions, updateSheetProperties (frozen rows, tab color), mergeCells, setBasicFilter, addConditionalFormatRule, setDataValidation (dropdowns), addBanding. Ranges take a numeric sheetId from sheets.listSheetsInSpreadsheet. Delete requests are refused',
+			'Format or restructure a spreadsheet with Google Sheets batchUpdate requests, each an object with one key: repeatCell (fill, font, wrap, number format; fields must name userEnteredFormat only), updateBorders, updateDimensionProperties (column width, row height), autoResizeDimensions, updateSheetProperties (frozen rows/columns, tab color, hidden, gridlines), setBasicFilter, addConditionalFormatRule, setDataValidation (dropdowns), addBanding. Ranges take a numeric sheetId from sheets.listSheetsInSpreadsheet. Requests that delete, clear values, merge or shrink the grid are refused: use the dedicated actions',
 	},
 	'spreadsheets.delete': {
 		riskLevel: 'destructive',
