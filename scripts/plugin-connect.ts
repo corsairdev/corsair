@@ -13,6 +13,8 @@ import { parse as parseYaml } from 'yaml';
 //       webhook_id: { optional: true }  # only matches webhooks: kept out of the way
 //       deletion_key: { needed_for: deletion requests }  # part of the API needs it, the rest runs without
 //     instead_of_key: [client_id, client_secret]  # people have a key or this pair
+//     without_key: ready   # public data: the app is added as it is, and a key can come later
+//     without_key: choice  # runs without a key, but people mostly want their own things: the form offers both
 //     check:
 //       op: models.list              # a free read that needs the key
 //       refused: { status: 403, says: api key not found }  # only when a bad key isn't answered with 401
@@ -58,6 +60,12 @@ export type PluginConnect = {
 	fields?: Record<string, ConnectField>;
 	/** Fields that sign in by themselves, such as an app's ID and secret: a person gives the key or all of these. */
 	instead_of_key?: string[];
+	/**
+	 * Reads run with nothing stored, no other field included. `ready`: they are what people come for (Wikipedia), so a
+	 * form isn't shown first. `choice`: people come for their own things too (Zotero), so the form is shown and can be
+	 * passed. A `required` field is then only needed beside a key.
+	 */
+	without_key?: 'ready' | 'choice';
 	/** `none` says why a key can't be tried. */
 	check?: ConnectCheck | { none: string };
 };
@@ -194,7 +202,7 @@ export function connectProblems(
 	if (!isMap(connect)) return ['connect must be a mapping'];
 	const problems: string[] = [];
 	for (const key of Object.keys(connect))
-		if (!['fields', 'instead_of_key', 'check'].includes(key))
+		if (!['fields', 'instead_of_key', 'without_key', 'check'].includes(key))
 			problems.push(`connect.${key} is not a known setting`);
 
 	const asked = new Set(
@@ -257,6 +265,17 @@ export function connectProblems(
 		problems.push(
 			"connect.instead_of_key must list fields this plugin's key sign-in stores",
 		);
+	const { without_key } = connect;
+	if (without_key !== undefined) {
+		if (without_key !== 'ready' && without_key !== 'choice')
+			problems.push('connect.without_key is ready or choice');
+		// A form says what the key is for beside the way to go on without one.
+		const key = isMap(connect.fields) ? connect.fields.api_key : undefined;
+		if (!isMap(key) || !(key.needed_for || key.optional))
+			problems.push(
+				'connect.without_key needs connect.fields.api_key to say what the key is needed_for, or that it is optional when no call reads it',
+			);
+	}
 	return problems.concat(checkProblems(connect.check, plugin.api));
 }
 

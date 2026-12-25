@@ -5,7 +5,8 @@
  *   - the plugin refuses its own address for a field that is the first part of one, and the field has no `host_of`;
  *   - an app's ID and secret sign in with the key left empty, and nothing says whether a person has a key at all;
  *   - nothing says how a pasted key is tried, or why it can't be;
- *   - the check says nothing about the key: it sends no request, or the same one whatever the key is.
+ *   - the check says nothing about the key: it sends no request, or the same one whatever the key is;
+ *   - it says reads run with nothing stored (`without_key`), and too few of them do.
  *
  * The plugin runs against an in-memory database with made-up values, and no request leaves: the first one it tries to
  * send ends the call and shows that it got past its own checks.
@@ -226,6 +227,8 @@ export type Run = {
 	blockProblems: string[];
 	/** Why the declared check can't run, if it can't. */
 	checkProblem?: string;
+	/** Of the reads tried with nothing stored, how many sent a request, and what the plugin said for one that didn't. */
+	bare?: { tried: number; reached: number; said: string };
 };
 
 /** What a plugin that takes a key can't run without, or null when it takes none. */
@@ -375,6 +378,15 @@ export async function runPlugin(id: string): Promise<Run | null> {
 			break;
 		}
 	}
+	if (connect?.without_key) {
+		run.bare = { tried: 0, reached: 0, said: '' };
+		for (const op of ops) {
+			const tried = await call(make, id, authType, {}, op, argsOf(op));
+			run.bare.tried++;
+			if (tried.reached) run.bare.reached++;
+			else run.bare.said ||= tried.said;
+		}
+	}
 	if (fields.length === 0) return run;
 
 	// A field is needed only when no read runs without it: some serve one part of the API (Brave Search's admin key).
@@ -476,6 +488,12 @@ export async function problemsWith(id: string): Promise<string[]> {
 			problems.push(
 				`no read runs with ${field} empty ("${words}"): mark connect.fields.${field} as required, or say what it is needed_for`,
 			);
+	// Half for an app added with no form, and a quarter where the form still asks for the key.
+	const share = run.connect?.without_key === 'ready' ? 2 : 4;
+	if (run.bare && run.bare.reached * share < run.bare.tried)
+		problems.push(
+			`connect.without_key: only ${run.bare.reached} of ${run.bare.tried} reads run with nothing stored ("${run.bare.said.slice(0, 100)}")`,
+		);
 	const key = declared[run.authType];
 	if (
 		run.insteadOfKey.length > 0 &&

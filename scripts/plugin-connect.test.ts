@@ -81,6 +81,18 @@ it('refuses a field or a setting there is none of', () => {
 	);
 });
 
+it('takes without_key only beside what the key is for', () => {
+	const said = (without_key: unknown, api_key: object = {}) =>
+		problems({ fields: { api_key }, without_key });
+	assert.deepEqual(said('ready', { needed_for: 'editing' }), []);
+	assert.deepEqual(said('choice', { needed_for: 'editing' }), []);
+	// Hacker News: no call reads a key.
+	assert.deepEqual(said('ready', { optional: true }), []);
+	assert.match(said('yes', { needed_for: 'editing' })[0]!, /ready or choice/);
+	assert.match(said('ready')[0]!, /what the key is needed_for/);
+	assert.match(said('ready', { required: true })[0]!, /needed_for/);
+});
+
 it('refuses a check that would change something, or that can not run', () => {
 	assert.match(problems({ check: { op: 'items.create' } })[0]!, /not a read/);
 	assert.match(problems({ check: { op: 'items.get' } })[0]!, /also needs id/);

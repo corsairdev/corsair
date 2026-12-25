@@ -99,6 +99,7 @@ type PluginDocsFile = {
 			{ required?: boolean; optional?: boolean; needed_for?: string }
 		>;
 		instead_of_key?: string[];
+		without_key?: 'ready' | 'choice';
 	};
 	displayName?: string;
 	/** Category id (scripts/plugin-categories.json); wins over that file's map. */
@@ -523,6 +524,12 @@ function authTypeCredentialInstructions(
 			const alternatives =
 				authType === 'api_key' ? connect?.instead_of_key : undefined;
 			const primary = connect?.fields?.[authType];
+			if (connect?.without_key) {
+				const link = 'See [API key auth](/concepts/api-key).';
+				if (!primary?.needed_for)
+					return `${title} needs no key: leave it out and every read runs. ${link}`;
+				return `Public reads run without a key. For ${primary.needed_for}, store ${fields([authType, ...extra])} for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. ${link}`;
+			}
 			const usePrimary = !primary?.optional && !primary?.needed_for;
 			const credentials = alternatives?.length
 				? [
