@@ -165,15 +165,21 @@ export async function send(
 	try {
 		bytes = await readBody(response);
 	} catch {
-		throw new Error('MemberSpace ' + id + ' connection failed.' + warning);
+		if (response.ok)
+			throw new Error('MemberSpace ' + id + ' connection failed.' + warning);
+		// An error keeps its status and its wait, even when its text can't be read.
+		bytes = Buffer.alloc(0);
 	}
-	if (!bytes)
-		throw new Error(
-			'MemberSpace ' +
-				id +
-				' reply is over 32 MB, which is more than this can read.' +
-				warning,
-		);
+	if (!bytes) {
+		if (response.ok)
+			throw new Error(
+				'MemberSpace ' +
+					id +
+					' reply is over 32 MB, which is more than this can read.' +
+					warning,
+			);
+		bytes = Buffer.alloc(0);
+	}
 	const text = route.binary && response.ok ? '' : bytes.toString('utf8');
 	let value: Unchecked = null;
 	let malformed = false;
@@ -184,7 +190,7 @@ export async function send(
 	} catch {
 		malformed = true;
 	}
-	const refused = response.ok && saysNo(value, route.empty);
+	const refused = response.ok && !route.record && saysNo(value, route.empty);
 	if (!response.ok || refused) {
 		const status = refused ? innerStatus(value) : response.status;
 		throw new ApiError(

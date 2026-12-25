@@ -313,7 +313,7 @@ export const memberspaceEndpointInputSchemas = {
 			customSignupFieldId: identifier
 				.optional()
 				.describe(
-					'Only return members who answered this custom field (see GET /customFields for ids). Combine with customSignupFieldValue to match a specific answer.',
+					'Only return members who answered this custom field (customSignupFields.list has the IDs). Combine with customSignupFieldValue to match a specific answer.',
 				),
 			customSignupFieldValue: z
 				.string()

@@ -19,6 +19,8 @@ export type Route = {
 	empty?: true;
 	/** Paging comes in the headers. It is returned beside the items. */
 	paged?: true;
+	/** The reply is the customer's own object. Any key in it, even error, is data. */
+	record?: true;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -77,6 +79,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read your own data that is stored on a member. The result is an empty object when there is none.',
+		record: true,
 	},
 	'memberMetadata.update': {
 		method: 'PATCH',
@@ -85,6 +88,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change your own data on a member. Keys you leave out stay, null removes a key, and a list replaces the old list. The whole object can be 25,000 bytes. It returns everything that is stored after the change.',
+		record: true,
 	},
 	'memberships.list': {
 		method: 'GET',

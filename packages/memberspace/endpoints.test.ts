@@ -146,6 +146,17 @@ it('reports the status, code and wait of a throttled read', async () => {
 		headersRetryAfterMs: 4000,
 	});
 });
+it('keeps the status and the wait of an error whose text breaks off', async () => {
+	const broken = new ReadableStream({
+		start: (stream) => stream.error(new Error('private')),
+	});
+	mock().mockResolvedValueOnce(
+		new Response(broken, { status: 429, headers: { 'Retry-After': '4' } }),
+	);
+	const error = await refusal(byRisk('read'));
+	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	expect(error.message).not.toContain('private');
+});
 it('names the refused fields and keeps their messages out', async () => {
 	mock().mockResolvedValueOnce(
 		Response.json(
@@ -207,11 +218,9 @@ it('does not return an error inside a 200 as a record', async () => {
 			errors: [{ path: 'base', code: 'x', message: 'private' }],
 		}),
 	);
-	for (const risk of ['read', 'write']) {
-		const error = await refusal(byRisk(risk));
-		expect(error).toMatchObject({ status: 400 });
-		expect(error.message).not.toContain('private');
-	}
+	const error = await refusal(byRisk('read'));
+	expect(error).toMatchObject({ status: 400 });
+	expect(error.message).not.toContain('private');
 });
 it.each<[string, Json, string]>([
 	[
@@ -260,6 +269,8 @@ it('takes an empty object for a member without metadata, and only there', async 
 });
 it('returns metadata as it was saved, and saves it unchanged', async () => {
 	const metadata = {
+		success: false,
+		error: 'the last import failed',
 		secret: 'a',
 		token: 'https://example.org/reset?token=abc',
 		list: [1, 'two', null],
@@ -272,6 +283,15 @@ it('returns metadata as it was saved, and saves it unchanged', async () => {
 		body: { metadata: saved },
 	});
 	expect(JSON.parse(String(spy.mock.calls[1]![1]?.body))).toEqual({ metadata });
+});
+it('takes metadata that looks like an error for what it is', async () => {
+	const stored = { success: false, errors: ['a'] };
+	mock().mockImplementation(async () => Response.json(stored));
+	const body = { metadata: { errors: ['a'] } };
+	expect(await call('memberMetadata.get', { memberId: 1 })).toEqual(stored);
+	expect(await call('memberMetadata.update', { memberId: 1, body })).toEqual(
+		stored,
+	);
 });
 it('repeats a list in the query with brackets', async () => {
 	const spy = mock().mockResolvedValueOnce(Response.json([]));
