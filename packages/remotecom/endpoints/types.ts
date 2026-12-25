@@ -661,7 +661,7 @@ const timeOffListTypesInput = z.strictObject({
 		.enum(['contractor', 'full_time'])
 		.optional()
 		.describe(
-			'Optional. Employment type to list time off types for: `contractor` or `full_time`. Omit for backward-compatible behavior (full-time types).',
+			'Employment type to list time off types for: `contractor` or `full_time`. Omit for backward-compatible behavior (full-time types).',
 		),
 });
 const timeOffGetPoliciesInput = z.strictObject({
@@ -892,7 +892,7 @@ const expensesCreateInput = z.strictObject({
 			.string()
 			.regex(/^[A-Z]{3}$/)
 			.describe(
-				'The three-letter code for the expense currency.<br/> Examples: `"USD"`, `"EUR"`, `"CAD"`',
+				'The three-letter code for the expense currency. Examples: `"USD"`, `"EUR"`, `"CAD"`',
 			),
 		employment_id: identifier.describe(
 			'The ID for the employment to which this expense relates.',
@@ -900,10 +900,7 @@ const expensesCreateInput = z.strictObject({
 		expense_category_slug: z
 			.string()
 			.min(1)
-			.describe('From expenses.listCategories.')
-			.describe(
-				'Slug of the expense category from the hierarchical categories system (recommended). Takes precedence over legacy category field.',
-			),
+			.describe('From expenses.listCategories.'),
 		expense_date: day.describe(
 			'Date of the purchase, which must be in the past',
 		),
@@ -915,10 +912,7 @@ const expensesCreateInput = z.strictObject({
 			.describe(
 				'The tax portion of the expense amount, in cents. Use 0 if no tax applies. Cannot be greater than `amount`.',
 			),
-		timezone: z
-			.string()
-			.optional()
-			.describe('[TZ identifier](https://www.iana.org/time-zones)'),
+		timezone: z.string().optional().describe('TZ identifier'),
 		title: z
 			.string()
 			.min(1)
@@ -1101,13 +1095,9 @@ const recurringIncentivesCreateInput = z.strictObject({
 			'The date at which the incentive should take effect. Note that the incentive is not paid out on the effective date, but during the next payroll cycle. The effective date determines which payroll cycle the incentive will be paid out in. The effective date needs to be today or a future date.',
 		),
 		note: z.string().nullable().optional(),
-		duration_in_months: months
-			.describe(
-				'How many times it is paid. null means every month without an end.',
-			)
-			.describe(
-				'How many times the payment will repeat. At the moment we only fully support monthly frequency. This field is only necessary if the recurring incentive has an end date.',
-			),
+		duration_in_months: months.describe(
+			'How many times it is paid. null means every month without an end.',
+		),
 		employment_id: identifier,
 		type: z.enum([
 			'acting_up_allowance',
@@ -1194,9 +1184,7 @@ const payItemsCreateManyInput = z.strictObject({
 							.max(3)
 							.nullable()
 							.optional()
-							.describe(
-								'Currency code in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format.',
-							),
+							.describe('Currency code in ISO 4217 format.'),
 						custom_configuration: inPayItemCustomConfiguration
 							.optional()
 							.describe(
@@ -1243,9 +1231,7 @@ const payItemsCreateManyInput = z.strictObject({
 									.max(3)
 									.nullable()
 									.optional()
-									.describe(
-										'Currency code in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format.',
-									),
+									.describe('Currency code in ISO 4217 format.'),
 								pay_rate: z
 									.number()
 									.optional()
@@ -1684,9 +1670,7 @@ const invoiceSchedulesCreateInput = z.strictObject({
 						.min(3)
 						.max(3)
 						.nullable()
-						.describe(
-							'Currency code in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format.',
-						),
+						.describe('Currency code in ISO 4217 format.'),
 					custom_days: z
 						.array(z.number().int().min(1).max(31))
 						.min(2)
@@ -1743,9 +1727,7 @@ const invoiceSchedulesUpdateInput = z.strictObject({
 				.max(3)
 				.nullable()
 				.optional()
-				.describe(
-					'Currency code in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format.',
-				),
+				.describe('Currency code in ISO 4217 format.'),
 			custom_days: z
 				.array(z.number().int().min(1).max(31))
 				.min(2)
@@ -1776,11 +1758,7 @@ const invoiceSchedulesUpdateInput = z.strictObject({
 				.describe(
 					'Defines how often contractor invoices will be generated. - `bi_weekly`: Invoices will be generated every other week, on the given day of the week based on the start date. - `monthly`: Invoices will be generated once a month. - `weekly`: Invoices will be generated each week.',
 				),
-			start_date: day
-				.optional()
-				.describe(
-					'UTC date in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format',
-				),
+			start_date: day.optional().describe('UTC date in ISO 8601 format'),
 			status: z.enum(['inactive', 'active']).optional(),
 		}),
 	),
@@ -2265,10 +2243,7 @@ const contractAmendmentsCheckInput = z.strictObject({
 		),
 		contract_amendment: z
 			.record(z.string(), z.json())
-			.describe('The fields that change, from contractAmendments.getForm.')
-			.describe(
-				"Contract amendment informations. As its properties may vary depending on the country and the employment's product, you must query countries.getForm passing the country code, `contract_amendment` and the employment ID as request body. Fields of this form you leave out keep the employee's current values, and a field sent as `null` is cleared.",
-			),
+			.describe('The fields that change, from contractAmendments.getForm.'),
 		employment_id: identifier.describe(
 			'The employment ID that is related to the contract amendment request.',
 		),
@@ -2281,10 +2256,7 @@ const contractAmendmentsCreateInput = z.strictObject({
 		),
 		contract_amendment: z
 			.record(z.string(), z.json())
-			.describe('The fields that change, from contractAmendments.getForm.')
-			.describe(
-				"Contract amendment informations. As its properties may vary depending on the country and the employment's product, you must query countries.getForm passing the country code, `contract_amendment` and the employment ID as request body. Fields of this form you leave out keep the employee's current values, and a field sent as `null` is cleared.",
-			),
+			.describe('The fields that change, from contractAmendments.getForm.'),
 		employment_id: identifier.describe(
 			'The employment ID that is related to the contract amendment request.',
 		),
