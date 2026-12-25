@@ -142,6 +142,7 @@ export const BaseProviders = [
 	'bamboohr',
 	'bannerbear',
 	'bart',
+	'base44',
 	'basecamp',
 	'baselinker',
 	'baserow',
@@ -248,6 +249,7 @@ export const BaseProviders = [
 	'callingly',
 	'callpage',
 	'callrail',
+	'calltrackingmetrics',
 	'campaigncleaner',
 	'campaignmonitor',
 	'campayn',
@@ -779,13 +781,17 @@ export const BaseProviders = [
 	'ovhcloud',
 	'pipefy',
 	'plugandpay',
+	'productive',
 	'rezdy',
 	'rocketchat',
+	'sakari',
+	'saleor',
 	'samcart',
 	'sendblue',
 	'sierrainteractive',
 	'signoz',
 	'simplybook',
+	'slicktext',
 	'strapi',
 	'systemeio',
 	'tawkto',
@@ -1814,6 +1820,7 @@ export const BaseProviders = [
 	'youcom',
 	'youtrack',
 	'youtube',
+	'zammad',
 	'zeffy',
 	'zendesk',
 	'zendesksell',
@@ -1990,6 +1997,7 @@ export const ProviderDisplayNames = {
 	bamboohr: 'BambooHR',
 	bannerbear: 'Bannerbear',
 	bart: 'BART',
+	base44: 'Base44',
 	basecamp: 'Basecamp',
 	baselinker: 'BaseLinker',
 	baserow: 'Baserow',
@@ -2096,6 +2104,7 @@ export const ProviderDisplayNames = {
 	callingly: 'Callingly',
 	callpage: 'CallPage',
 	callrail: 'CallRail',
+	calltrackingmetrics: 'CallTrackingMetrics',
 	campaigncleaner: 'Campaign Cleaner',
 	campaignmonitor: 'Campaign Monitor',
 	campayn: 'Campayn',
@@ -2627,13 +2636,17 @@ export const ProviderDisplayNames = {
 	ovhcloud: 'OVHcloud',
 	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
+	productive: 'Productive',
 	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
+	sakari: 'Sakari',
+	saleor: 'Saleor',
 	samcart: 'SamCart',
 	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	simplybook: 'SimplyBook.me',
+	slicktext: 'SlickText',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
@@ -3662,6 +3675,7 @@ export const ProviderDisplayNames = {
 	youcom: 'You.com',
 	youtrack: 'YouTrack',
 	youtube: 'YouTube',
+	zammad: 'Zammad',
 	zeffy: 'Zeffy',
 	zendesk: 'Zendesk',
 	zendesksell: 'Zendesk Sell',
@@ -3845,6 +3859,7 @@ export type AllProviders =
 	| 'bamboohr'
 	| 'bannerbear'
 	| 'bart'
+	| 'base44'
 	| 'basecamp'
 	| 'baselinker'
 	| 'baserow'
@@ -3951,6 +3966,7 @@ export type AllProviders =
 	| 'callingly'
 	| 'callpage'
 	| 'callrail'
+	| 'calltrackingmetrics'
 	| 'campaigncleaner'
 	| 'campaignmonitor'
 	| 'campayn'
@@ -4482,13 +4498,17 @@ export type AllProviders =
 	| 'ovhcloud'
 	| 'pipefy'
 	| 'plugandpay'
+	| 'productive'
 	| 'rezdy'
 	| 'rocketchat'
+	| 'sakari'
+	| 'saleor'
 	| 'samcart'
 	| 'sendblue'
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'simplybook'
+	| 'slicktext'
 	| 'strapi'
 	| 'systemeio'
 	| 'tawkto'
@@ -5517,6 +5537,7 @@ export type AllProviders =
 	| 'youcom'
 	| 'youtrack'
 	| 'youtube'
+	| 'zammad'
 	| 'zeffy'
 	| 'zendesk'
 	| 'zendesksell'
