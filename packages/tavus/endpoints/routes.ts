@@ -365,7 +365,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Publishes a deployment or stops it. While it is active, each visitor can start conversations on your minutes. What goes beyond your plan can be charged on top by itself. One without a limit on the number of conversations is refused: set it with deployments.update. deployments.get shows the limits and websites.',
+			'Publishes a deployment or stops it. While it is active, each visitor can start conversations on your minutes. What goes beyond your plan can be charged on top by itself. One without a daily_call_limit is refused: set it with deployments.update. The other limits do not cap a day. deployments.get shows the limits and websites.',
 	},
 	'deployments.delete': {
 		method: 'DELETE',

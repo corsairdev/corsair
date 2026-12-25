@@ -306,15 +306,8 @@ const delivery = (api: unknown, connectors: unknown) =>
 			? { app_message: false, connectors }
 			: undefined;
 
-/** Whether something limits the number of conversations. How long one takes is no such limit. */
-const capped = (limits: unknown, name = ''): boolean =>
-	plain(limits)
-		? Object.entries(limits).some(([key, part]) =>
-				capped(part, `${name} ${key}`),
-			)
-		: typeof limits === 'number' &&
-			limits > 0 &&
-			!/duration|second|minute/i.test(name);
+/** Whether the conversations of a day are limited. A limit per visitor or at the same time doesn't stop a day from getting expensive. */
+const capped = (limits: unknown) => Number(Object(limits).daily_call_limit) > 0;
 const pause = () => new Promise((done) => setTimeout(done, 1000));
 
 // Replies differ per operation, and their schemas check them later.
@@ -496,7 +489,7 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 			}
 			if (wanted.status === 'active' && !capped(now.limits))
 				throw new Error(
-					'This deployment has no limit on the number of conversations, so its visitors could use up all your minutes. Nothing was changed. Give daily_call_limit with deployments.update first.',
+					'This deployment has no daily_call_limit, so its visitors could use up all your minutes. Nothing was changed. Give it one with deployments.update first. The other limits do not cap a day.',
 				);
 			// Tavus then refuses the change when somebody else was faster.
 			return patch(

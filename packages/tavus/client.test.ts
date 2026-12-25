@@ -433,6 +433,8 @@ test.each([
 	[{ daily_call_limit: 0 }],
 	[{ daily_call_limit: null, max_call_duration: 300 }],
 	[{ duration: { max: 300 } }],
+	[{ daily_call_limit_per_user: 3 }],
+	[{ concurrent_call_limit: 2, daily_call_limit_per_user: 3 }],
 ])('publishes no deployment with the limits %j', async (limits) => {
 	replies = [json({ deployment_id, limits })];
 	expect(
@@ -444,12 +446,12 @@ test.each([
 				}),
 			)
 		).message,
-	).toContain('no limit on the number');
+	).toContain('no daily_call_limit');
 	expect(calls).toHaveLength(1);
 });
-test('publishes a deployment that has a limit, and only then', async () => {
+test('publishes a deployment that has a daily limit, and only then', async () => {
 	replies = [
-		json({ deployment_id, limits: { daily: { max_calls: 5 } } }),
+		json({ deployment_id, limits: { daily_call_limit: 5 } }),
 		json({ deployment_id }),
 		json({ data: 'odd' }),
 	];

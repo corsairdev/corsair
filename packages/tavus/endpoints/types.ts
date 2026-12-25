@@ -968,7 +968,7 @@ export const tavusEndpointInputSchemas = {
 		status: z
 			.enum(['active', 'inactive'])
 			.describe(
-				'active: every visitor can start conversations. It needs a limit on their number. inactive: nobody can',
+				'active: every visitor can start conversations. It needs a daily_call_limit. inactive: nobody can',
 			),
 	}),
 	'deployments.delete': z.strictObject({
