@@ -1,0 +1,196 @@
+---
+title: "GetAccept API: Videos"
+sidebarTitle: "Videos"
+description: "GetAccept API reference for Videos: 4 `getaccept.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetAccept API reference](/plugins/getaccept/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`videos.get`
+
+Read one video.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.videos.get({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `number \| string \| null` | No | — |
+| `video_type` | `string \| null` | No | — |
+| `video_title` | `string \| null` | No | — |
+| `video_url` | `string \| null` | No | — |
+| `thumb_url` | `string \| null` | No | — |
+| `saved` | `boolean \| null` | No | — |
+| `published` | `boolean \| null` | No | — |
+| `editable` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getJob
+
+`videos.getJob`
+
+Read whether an uploaded video is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.videos.getJob({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `video_url` | `string \| null` | No | — |
+| `thumb_url` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`videos.list`
+
+List videos you can add to documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.videos.list({ offset: '0', limit: '20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `include_video_url` | `string` | No | — |
+| `include_thumb_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videos` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="videos full type">
+
+```text
+{
+  video_id?: number | string | null,
+  video_type?: string | null,
+  video_title?: string | null,
+  video_url?: string | null,
+  thumb_url?: string | null,
+  saved?: boolean | null,
+  published?: boolean | null,
+  editable?: boolean | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`videos.upload`
+
+Upload a video of up to 25 MB to show with a document. Check videos.getJob with the job_id until it is ready.
+
+**Risk:** `write`
+
+```ts
+await corsair.getaccept.api.videos.upload({ file: 'https://example.org/hello.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | — |
+| `file_id` | `number \| string` | No | — |
+| `job_id` | `number \| string` | No | — |
+| `video_id` | `number \| string` | No | — |
+| `file_status` | `string` | No | — |
+| `document` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

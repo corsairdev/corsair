@@ -1,0 +1,505 @@
+---
+title: "Bitrix24 API: Task Templates"
+sidebarTitle: "Task Templates"
+description: "Bitrix24 API reference for Task Templates: 10 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`taskTemplates.copy`
+
+Creates a copy of a task template and returns it as saved. The copy keeps the access permissions of the template. If the template is recurring, the copy starts creating tasks on the schedule too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.taskTemplates.copy({ id: 143 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`taskTemplates.create`
+
+Creates a task template and returns it as saved. Setting replicate starts creating tasks on a schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.taskTemplates.create({
+	fields: {
+		title: 'Weekly sales report',
+		description: 'Collect sales data for the week',
+		creatorId: 1269,
+		responsibleId: 1269,
+		auditors: [{ id: 1 }],
+		priority: 'high',
+		deadlineAfterTs: 86400,
+		tags: [{ name: 'report' }],
+		replicate: true,
+		replicateParams: {
+			period: 'weekly',
+			everyWeek: '1',
+			weekDays: [5],
+			time: '10:00',
+			repeatTill: 'endless',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taskTemplates.delete`
+
+Deletes a task template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.taskTemplates.delete({ id: 151 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`taskTemplates.get`
+
+Returns a task template by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.taskTemplates.get({
+	id: 143,
+	select: ['id', 'title', 'description', 'creatorId', 'creator.name', 'responsibleCollection', 'auditors', 'priority', 'deadlineAfterTs', 'replicate', 'replicateParams', 'tags', 'permissions'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPermissions
+
+`taskTemplates.getPermissions`
+
+Returns which actions with a task template are available to the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.taskTemplates.getPermissions({ id: 125 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`taskTemplates.list`
+
+Returns a list of task templates available to the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.taskTemplates.list({
+	select: ['id', 'title', 'priority', 'replicate', 'templateChildrenCount'],
+	filter: [['title', 'like', '%report%'], ['creatorId', '=', 1269]],
+	order: { id: 'desc' },
+	pagination: { limit: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `JsonValue[]` | No | — |
+| `filter` | `JsonValue[]` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCrmItems
+
+`taskTemplates.listCrmItems`
+
+Returns CRM items linked to a task template.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.taskTemplates.listCrmItems({
+	templateId: 125,
+	select: ['id', 'type', 'title'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveFormDefaults
+
+`taskTemplates.saveFormDefaults`
+
+Saves default values for the task template creation form.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.taskTemplates.saveFormDefaults({ needsControl: true, defaultRequireResult: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `needsControl` | `boolean \| Y \| N \| 1 \| 0 \| 1 \| 0` | No | — |
+| `matchesWorkTime` | `boolean \| Y \| N \| 1 \| 0 \| 1 \| 0` | No | — |
+| `defaultRequireResult` | `boolean \| Y \| N \| 1 \| 0 \| 1 \| 0` | No | — |
+| `allowsTimeTracking` | `boolean \| Y \| N \| 1 \| 0 \| 1 \| 0` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRecurrence
+
+`taskTemplates.setRecurrence`
+
+Enables or disables scheduled task creation from a template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.taskTemplates.setRecurrence({ templateId: 125, replicate: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number` | Yes | — |
+| `replicate` | `boolean \| Y \| N \| 1 \| 0 \| 1 \| 0` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taskTemplates.update`
+
+Updates the passed fields of a task template. Setting replicate starts creating tasks on a schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.taskTemplates.update({
+	id: 143,
+	fields: {
+		title: 'Monthly sales report',
+		priority: 'high',
+		replicateParams: {
+			period: 'monthly',
+			monthlyType: '1',
+			monthlyDayNum: '25',
+			monthlyMonthNum1: '1',
+			time: '09:00',
+			repeatTill: 'times',
+			times: '6',
+		},
+		permissions: [{ accessCode: 'U29', permission: 'read_only' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
