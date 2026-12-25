@@ -1,5 +1,6 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
+import type { Raw } from './hide';
 import {
 	windmillEndpointInputSchemas as inputs,
 	windmillEndpointOutputSchemas as outputs,
@@ -12,13 +13,13 @@ const options = JSON.stringify({
 });
 type Id = keyof typeof routes;
 // Each test checks its own body.
-let calls: { method?: string; url: string; body: unknown }[];
+let calls: { method?: string; url: string; body: Raw }[];
 let replies: Response[];
 // Some replies are broken on purpose.
-const json = (body: unknown, status = 200) =>
+const json = (body: Raw, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 const text = (body: string, status = 200) => new Response(body, { status });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -352,35 +353,35 @@ const LINKS = {
 	raw: `https://windmill.example.org/api/scripts_u/tokened_raw/shop/${SIGNED}/u/kim/x.ts`,
 };
 test.each([
-	['jobs.getResult', (all: unknown) => json(all)],
+	['jobs.getResult', (all: Raw) => json(all)],
 	[
 		'jobs.get',
-		(all: unknown) =>
+		(all: Raw) =>
 			json({ id: ID, result: all, flow_status: { modules: [{ links: all }] } }),
 	],
 	[
 		'jobs.waitForResult',
-		(all: unknown) => json({ completed: true, success: true, result: all }),
+		(all: Raw) => json({ completed: true, success: true, result: all }),
 	],
 	[
 		'jobs.getLogs',
-		(all: unknown) =>
+		(all: Raw) =>
 			text(
 				`links ${JSON.stringify(all)}\n${Object.values(Object(all)).join('\n')}`,
 			),
 	],
 	[
 		'jobs.getFlowLogs',
-		(all: unknown) => text(Object.values(Object(all)).join(' ')),
+		(all: Raw) => text(Object.values(Object(all)).join(' ')),
 	],
 	[
 		'jobs.getFlowResults',
-		(all: unknown) =>
+		(all: Raw) =>
 			json({ entries: [{ result_prefix: JSON.stringify(all).slice(0, -9) }] }),
 	],
-	['approvals.get', (all: unknown) => json({ flow_id: ID, description: all })],
-	['inputs.getArguments', (all: unknown) => json(all)],
-] as [Id, (all: unknown) => Response][])(
+	['approvals.get', (all: Raw) => json({ flow_id: ID, description: all })],
+	['inputs.getArguments', (all: Raw) => json(all)],
+] as [Id, (all: Raw) => Response][])(
 	'%s does not hand out links that act without a sign-in',
 	async (id, answer) => {
 		replies = [answer(LINKS)];
@@ -764,7 +765,7 @@ test.each([
 	],
 	['groups.delete', { name: 'all' }, 'group all'],
 	['tokens.delete', { token_prefix: 'fixture-to' }, 'token of this connection'],
-] as [Id, Record<string, unknown>, string][])(
+] as [Id, Record<string, Raw>, string][])(
 	'%s does not cut off the connection or everyone: %j',
 	async (id, args, words) => {
 		replies = id.startsWith('users.')
@@ -797,7 +798,7 @@ test.each([
 		{ path: 'f/shop/order', summary: 'New' },
 		{ path: 'f/shop/order', value: { modules: [] }, archived: true },
 	],
-] as [Id, Record<string, unknown>, unknown][])(
+] as [Id, Record<string, Raw>, Raw][])(
 	'%s does not bring back an archived one',
 	async (id, args, record) => {
 		replies = [json(record)];
@@ -823,16 +824,20 @@ test('rights go only to names that exist', async () => {
 		send(options, 'groups.addUser', { name: 'finance', username: 'lee' }),
 	).rejects.toThrow('no member lee');
 	replies = [
-		json([{ name: 'finance' }]),
+		json({ name: 'finance', members: [] }),
 		text('Added g/finance to folder shop'),
 		json({ name: 'shop', owners: ['g/finance'] }),
 	];
 	await send(options, 'folders.addOwner', { name: 'shop', owner: 'g/finance' });
+	expect(calls.at(-3)).toMatchObject({
+		method: 'GET',
+		url: 'groups/get/finance',
+	});
 	expect(calls.at(-2)).toMatchObject({
 		url: 'folders/addowner/shop',
 		body: { owner: 'g/finance' },
 	});
-	replies = [json([{ name: 'finance' }])];
+	replies = [text('Not found: group', 404)];
 	await expect(
 		send(options, 'sharing.add', {
 			kind: 'script',
@@ -841,11 +846,121 @@ test('rights go only to names that exist', async () => {
 			write: true,
 		}),
 	).rejects.toThrow('no group sales');
+	replies = [text('x', 500)];
+	await expect(
+		send(options, 'sharing.add', {
+			kind: 'script',
+			path: 'f/shop/x',
+			owner: 'g/sales',
+			write: true,
+		}),
+	).rejects.toThrow('(500)');
+	replies = [json({ name: 'other' })];
+	await expect(
+		send(options, 'folders.addOwner', { name: 'shop', owner: 'g/finance' }),
+	).rejects.toThrow('could not be read');
 	replies = [json({ error: 'x' })];
 	await expect(
 		send(options, 'folders.addOwner', { name: 'shop', owner: 'u/kim' }),
 	).rejects.toThrow('could not be read');
 });
+const PUT_IN = {
+	content: 'password=hunter2',
+	lock: 'token: hunter2',
+	code: 'api_key = hunter2',
+	password: { id: 'hunter2', name: ['hunter2'] },
+	city: 'Lyon',
+};
+const HID = {
+	content: 'password=[hidden]',
+	lock: 'token: [hidden]',
+	code: 'api_key = [hidden]',
+	password: { id: '[hidden]', name: ['[hidden]'] },
+	city: 'Lyon',
+};
+test.each([
+	['jobs.getResult', { id: ID }, PUT_IN, { result: HID }],
+	[
+		'jobs.getResult',
+		{ id: ID },
+		'password=hunter2',
+		{ result: 'password=[hidden]' },
+	],
+	['jobs.getArguments', { id: ID }, PUT_IN, { args: HID }],
+	['inputs.getArguments', { id: ID }, PUT_IN, { args: HID }],
+	[
+		'jobs.waitForResult',
+		{ id: ID },
+		{ completed: true, result: PUT_IN },
+		{ completed: true, result: HID },
+	],
+	[
+		'jobs.get',
+		{ id: ID },
+		{
+			id: ID,
+			args: PUT_IN,
+			result: [PUT_IN],
+			raw_code: 'const token = getToken();',
+		},
+		{ args: HID, result: [HID], raw_code: 'const token = getToken();' },
+	],
+	[
+		'schedules.get',
+		{ path: 'f/shop/x' },
+		{ path: 'f/shop/x', args: PUT_IN, on_failure_extra_args: PUT_IN },
+		{ args: HID, on_failure_extra_args: HID },
+	],
+	[
+		'flows.get',
+		{ path: 'f/shop/x' },
+		{
+			path: 'f/shop/x',
+			value: {
+				modules: [
+					{
+						id: 'a',
+						value: {
+							type: 'rawscript',
+							content: 'const token = getToken();',
+							input_transforms: { b: { type: 'static', value: PUT_IN } },
+						},
+					},
+				],
+			},
+		},
+		{
+			value: {
+				modules: [
+					{
+						id: 'a',
+						value: {
+							type: 'rawscript',
+							content: 'const token = getToken();',
+							input_transforms: { b: { type: 'static', value: HID } },
+						},
+					},
+				],
+			},
+		},
+	],
+] as [Id, Record<string, Raw>, Raw, Record<string, Raw>][])(
+	'hides a secret in what is data, whatever its field is called: %s %j',
+	async (id, args, reply, shown) => {
+		replies = [json(reply)];
+		expect(await send(options, id, args)).toMatchObject(shown);
+	},
+);
+test('hides a secret in the text of a resource', async () => {
+	replies = [
+		json({ path: 'f/shop/x', resource_type: 'note', value: PUT_IN }),
+		json({ name: 'note', schema: {} }),
+	];
+	expect(
+		await send(options, 'resources.get', { path: 'f/shop/x' }),
+	).toMatchObject({ value: HID });
+});
+
 test('a person who is not in the group is not reported as removed', async () => {
 	replies = [json({ name: 'finance', members: ['kim'] })];
 	await expect(
@@ -972,7 +1087,7 @@ test('starts a run with its arguments as the body', async () => {
 });
 
 // Requests from the integration tests of Windmill 1.920.0.
-const examples: [Id, Record<string, unknown>][] = [
+const examples: [Id, Record<string, Raw>][] = [
 	[
 		'scripts.setVersionNote',
 		{
@@ -1427,7 +1542,7 @@ const WAYS = [
 		[json({ id: ID, type: 'QueuedJob' }), text(ID)],
 		{ message: ID, changed: true },
 	],
-] as unknown as [Id, Record<string, unknown>, Response[], unknown][];
+] as Raw as [Id, Record<string, Raw>, Response[], Raw][];
 test.each(WAYS)(
 	'%s runs from the first look to the last reply',
 	async (id, args, answers, result) => {
@@ -1488,7 +1603,7 @@ test.each([
 		{ path: 'f/shop/hello' },
 		{ path: 'f/shop/hello', archived: false },
 	],
-] as [Id, Record<string, unknown>, unknown][])(
+] as [Id, Record<string, Raw>, Raw][])(
 	'%s is not done when the item shows something else',
 	async (id, args, after) => {
 		const way = WAYS.find(([name]) => name === id)!;
@@ -1559,7 +1674,7 @@ const OWNED = [
 		`resource ${agent.path} updated`,
 		'preserve_on_behalf_of',
 	],
-] as [Id, Record<string, unknown>, unknown, string, string][];
+] as [Id, Record<string, Raw>, Raw, string, string][];
 test.each(OWNED)(
 	'%s keeps who an item runs as, or changes nothing',
 	async (id, args, record, words, flag) => {

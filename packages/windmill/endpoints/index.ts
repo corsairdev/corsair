@@ -1,6 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
 import { send } from '../client';
+import type { Raw } from '../hide';
 import type { WindmillContext } from '../index';
 import type { Route } from '../transport';
 import { routes } from './routes';
@@ -25,7 +26,7 @@ function operation<K extends Id>(
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const raw = await send(ctx.key, id, input.data as Record<string, Raw>);
 		const output = outputs[id].safeParse(raw);
 		const { riskLevel }: Route = routes[id];
 		if (!output.success) {

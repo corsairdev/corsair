@@ -1,5 +1,6 @@
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
+import type { Raw } from './hide';
 import {
 	HIDDEN,
 	hide,
@@ -33,7 +34,7 @@ export function server(raw: string) {
 }
 
 // Arguments and replies differ per operation; both are checked by its schemas.
-type Loose = Record<string, unknown>;
+type Loose = Record<string, Raw>;
 type Id = keyof typeof routes;
 
 // What the server says in words, and what it means here.
@@ -79,7 +80,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 ];
 
 // Windmill answers a failure in plain words, not in JSON.
-function problem(_status: number, body: unknown): Problem {
+function problem(_status: number, body: Raw): Problem {
 	// A path in it can hold any word.
 	const words = String(body ?? '')
 		.slice(0, 2000)
@@ -89,7 +90,7 @@ function problem(_status: number, body: unknown): Problem {
 
 /** Hides all of a value but what only points to a secret. */
 // A value of any form can come in, and none of its names is taken as harmless.
-function sealed(value: unknown): unknown {
+function sealed(value: Raw): Raw {
 	if (
 		value === null ||
 		value === undefined ||
@@ -107,7 +108,7 @@ function sealed(value: unknown): unknown {
 
 /** Hides the fields that the type of a resource marks as a password. */
 // A type and a value have passed no schema yet.
-function byType(schema: unknown, value: unknown, shown: unknown): unknown {
+function byType(schema: Raw, value: Raw, shown: Raw): Raw {
 	const { password, format, properties, items, oneOf, anyOf, allOf } =
 		Object(schema);
 	if (password === true || format === 'password') return sealed(value);
@@ -139,7 +140,7 @@ function byType(schema: unknown, value: unknown, shown: unknown): unknown {
 
 /** A variable is called by the end of its path. */
 // The reply has passed no schema yet.
-function variable(row: unknown): unknown {
+function variable(row: Raw): Raw {
 	const { path, value } = Object(row);
 	if (
 		typeof path !== 'string' ||
@@ -149,12 +150,12 @@ function variable(row: unknown): unknown {
 	return { ...Object(row), value: value ? sealed(value) : value };
 }
 
-const same = (one: unknown, other: unknown) =>
+const same = (one: Raw, other: Raw) =>
 	JSON.stringify(one ?? null) === JSON.stringify(other ?? null);
 
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
-function pick(value: unknown, fields: readonly string[]): Loose {
+function pick(value: Raw, fields: readonly string[]): Loose {
 	return Object.fromEntries(
 		Object.entries(Object(value)).filter(
 			([name, item]) => fields.includes(name) && item !== null,
@@ -163,7 +164,7 @@ function pick(value: unknown, fields: readonly string[]): Loose {
 }
 
 // The reply has passed no schema yet.
-function show(id: Id, reply: unknown): unknown {
+function show(id: Id, reply: Raw): Raw {
 	switch (id) {
 		case 'jobs.runScript':
 		case 'jobs.runScriptVersion':
@@ -420,7 +421,7 @@ const DONE: Partial<Record<Id, RegExp>> = {
 };
 /** Takes a change for done only when the server says it in its own words. */
 // The reply has passed no schema yet.
-function confirm(id: Id, reply: unknown) {
+function confirm(id: Id, reply: Raw) {
 	const words = DONE[id];
 	const text = reply === null || reply === undefined ? '' : reply;
 	if (words && (typeof text !== 'string' || !words.test(text.trim())))
@@ -434,7 +435,7 @@ function confirm(id: Id, reply: unknown) {
 const AFTER: Partial<
 	Record<
 		Id,
-		(args: Loose) => [name: Id, at: Loose, holds: (now: unknown) => boolean]
+		(args: Loose) => [name: Id, at: Loose, holds: (now: Raw) => boolean]
 	>
 > = {
 	'sharing.add': ({ kind, path, owner, write }) => [
@@ -507,17 +508,17 @@ const AFTER: Partial<
 	],
 };
 // These read replies that have passed no schema yet.
-function listed(now: unknown, field: string, name: unknown) {
+function listed(now: Raw, field: string, name: Raw) {
 	const all = Object(now)[field];
 	if (!Array.isArray(all)) throw new Error('not a list');
 	return all.includes(name);
 }
-const byMail = (all: unknown, email: unknown) =>
+const byMail = (all: Raw, email: Raw) =>
 	(Array.isArray(all) ? all : []).find(
 		(one) =>
 			String(Object(one).email).toLowerCase() === String(email).toLowerCase(),
 	);
-const fits = (now: unknown, wanted: Loose = {}) =>
+const fits = (now: Raw, wanted: Loose = {}) =>
 	Boolean(now) &&
 	Object.entries(wanted).every(([name, value]) =>
 		same(Object(now)[name], value),
@@ -602,7 +603,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		return now;
 	};
 	/** Who saves an item becomes the one it runs as. Only an admin or a deployer can keep someone else. */
-	const keep = async (runsAs: unknown) => {
+	const keep = async (runsAs: Raw) => {
 		const me = Object(await call('users.whoami', {})) as Loose;
 		if (typeof me.username !== 'string')
 			throw new Error(
@@ -621,7 +622,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	};
 	/** Gives a resource without its secrets, also those that only its type names. */
 	const resource = async (record: Loose): Promise<Loose> => {
-		const shown = Object(hide(record)) as Loose;
+		const shown = {
+			...Object(hide(record)),
+			value: hide(record.value, 'value', true),
+		} as Loose;
 		if (typeof record.value !== 'object' || record.value === null) return shown;
 		const type = await call('resources.getType', {
 			name: record.resource_type,
@@ -640,7 +644,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		};
 	};
 	/** An AI agent can run as one person for everyone. Windmill puts in the writer, unless told to keep the other. */
-	const agent = async (type: unknown, value: unknown) => {
+	const agent = async (type: Raw, value: Raw) => {
 		const { run_on_behalf_of, on_behalf_of } = Object(value) as Loose;
 		if (type !== 'ai_agent' || run_on_behalf_of !== true) return undefined;
 		const { own } = await keep(on_behalf_of);
@@ -663,7 +667,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		}
 		return reply;
 	};
-	const job = async (at: unknown) => {
+	const job = async (at: Raw) => {
 		const run = Object(await call('jobs.get', { id: at })) as Loose;
 		if (
 			String(run.id).toLowerCase() !== String(at).toLowerCase() ||
@@ -674,18 +678,22 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	};
 	/** Windmill gives rights to any name, also of nobody, so the name is looked up first. */
 	const known = async (owner: string) => {
-		const user = owner.startsWith('u/');
-		const all = await call(
-			user ? 'users.list' : 'groups.list',
-			user ? {} : { per_page: 1000 },
-		);
+		const name = owner.slice(2);
+		const missing = (what: string) =>
+			new Error(`There is no ${what} ${name} in this workspace.`);
+		if (!owner.startsWith('u/')) {
+			const group = await call('groups.get', { name }).catch((error) => {
+				throw Object(error).status === 404 ? missing('group') : error;
+			});
+			if (Object(group).name !== name)
+				throw new Error('The group could not be read, so nothing was changed.');
+			return;
+		}
+		const all = await call('users.list', {});
 		if (!Array.isArray(all))
 			throw new Error('The names could not be read, so nothing was changed.');
-		const name = owner.slice(2);
-		if (!all.some((item) => Object(item)[user ? 'username' : 'name'] === name))
-			throw new Error(
-				`There is no ${user ? 'member' : 'group'} ${name} in this workspace.`,
-			);
+		if (!all.some((item) => Object(item).username === name))
+			throw missing('member');
 	};
 	switch (id) {
 		case 'jobs.waitForResult': {
