@@ -89,7 +89,11 @@ const filter = z.strictObject({
 
 const queryPath = 'https://search.rcsb.org/rcsbsearch/v2/query';
 /** RCSB answers 204 without a body when nothing matches. */
-const none = { total_count: 0, result_set: [] };
+const none = {
+	total_count: 0,
+	result_set: [],
+	note: 'RCSB found nothing. That can be a slip in the request, so check it before you say that there is none: every filter and every word has to match, OR is read as a word (use |), and a value has to be written as RCSB has it. Replaced and unreleased entries are never found, holdings.getStatus tells about those. Computed models are only searched with include_computed_models.',
+};
 const lists = {
 	current_entries: 'current/entry_ids',
 	unreleased_entries: 'unreleased/entry_ids',
@@ -166,7 +170,7 @@ const operations = {
 			text: words
 				.optional()
 				.describe(
-					'Words to look for anywhere, such as hemoglobin or a title, author or gene.',
+					'Words to look for anywhere, such as hemoglobin or a title, author or gene. All words count. Double quotes make a phrase, | means or, and a leading minus leaves a word out. OR is read as a word.',
 				),
 			filters: filter
 				.array()
@@ -236,7 +240,7 @@ const operations = {
 				.max(1)
 				.default(0)
 				.describe(
-					'Lowest share of identical letters, from 0 to 1, such as 0.9.',
+					'Lowest share of identical letters, from 0 to 1, such as 0.9 for 90 percent.',
 				),
 			evalue: z
 				.number()
@@ -482,9 +486,9 @@ const operations = {
 					'sub-struct-graph-relaxed',
 					'sub-struct-graph-relaxed-stereo',
 				])
-				.default('graph-relaxed')
+				.default('graph-exact')
 				.describe(
-					'How close it has to be: the same molecule (graph), a similar one (fingerprint) or one that holds it (sub-struct).',
+					'How close it has to be. graph-exact, the default, is the narrowest, and can still include the mirror image, so compare the SMILES. graph-relaxed also returns close relatives: for alanine it adds three other compounds. fingerprint-similarity finds similar molecules, and sub-struct those that hold it.',
 				),
 			start: z
 				.number()
@@ -611,7 +615,10 @@ const operations = {
 					request_options: { paginate: paginate(a) },
 				}),
 			},
-			empty: none,
+			empty: {
+				...none,
+				note: 'No unreleased structure has all these words in its public title. Try fewer words. Released structures are in structures.search.',
+			},
 		}),
 	),
 	'search.suggest': operation(
@@ -632,7 +639,10 @@ const operations = {
 			query: {
 				json: JSON.stringify({ type: 'basic', suggest: { text, size } }),
 			},
-			empty: { suggestions: {} },
+			empty: {
+				suggestions: {},
+				note: 'No term in the archive starts like this. Check the spelling, or use fewer letters.',
+			},
 		}),
 	),
 	'search.attributes': operation(
@@ -651,7 +661,7 @@ const operations = {
 		}),
 	),
 	'entries.get': operation(
-		'Read one structure: title, method, resolution, dates, citation, authors and the numbers of its proteins, ligands and assemblies. proteins.get has the chains.',
+		'Read one structure: title, method, resolution, dates, citation, authors and the numbers of its proteins, ligands and assemblies. proteins.get has the chains. Resolution and cell lengths are in ångström, molecular_weight is in kilodaltons. An entry that was replaced or is not released yet is not found here: holdings.getStatus tells.',
 		z.strictObject({
 			entry_id: entryId.describe(
 				'PDB ID such as 4HHB, or the ID of a computed model such as AF_AFP69905F1.',
@@ -671,7 +681,7 @@ const operations = {
 		({ entry_id }) => ({ path: `/core/pubmed/${segment(entry_id)}` }),
 	),
 	'proteins.get': operation(
-		'Read one protein, DNA or RNA molecule of a structure: sequence, name, organism, mutations and similar sequences.',
+		'Read one protein, DNA or RNA molecule of a structure: sequence, name, organism, mutations and similar sequences. formula_weight is in kilodaltons.',
 		z.strictObject({
 			entry_id: entryId.describe(
 				'PDB ID such as 4HHB, or the ID of a computed model such as AF_AFP69905F1.',
@@ -701,7 +711,7 @@ const operations = {
 		}),
 	),
 	'chains.get': operation(
-		'Read one chain of a protein, DNA or RNA molecule: its place in the entry, annotations and ligands close to it.',
+		'Read one chain of a protein, DNA or RNA molecule: its place in the entry, annotations and ligands close to it. Distances are in ångström.',
 		z.strictObject({
 			entry_id: entryId.describe(
 				'PDB ID such as 4HHB, or the ID of a computed model such as AF_AFP69905F1.',
@@ -716,7 +726,7 @@ const operations = {
 		}),
 	),
 	'assemblies.get': operation(
-		'Read one biological assembly: how the chains come together, symmetry, size and buried surface.',
+		'Read one biological assembly: how the chains come together, symmetry, size and buried surface. Weights are in kilodaltons, surfaces in square ångström.',
 		z.strictObject({
 			entry_id: entryId.describe(
 				'PDB ID such as 4HHB, or the ID of a computed model such as AF_AFP69905F1.',
@@ -729,7 +739,7 @@ const operations = {
 		}),
 	),
 	'assemblies.getInterface': operation(
-		'Read one contact surface between two chains of an assembly.',
+		'Read one contact surface between two chains of an assembly. Areas are in square ångström.',
 		z.strictObject({
 			entry_id: entryId.describe(
 				'PDB ID such as 4HHB, or the ID of a computed model such as AF_AFP69905F1.',
@@ -745,7 +755,7 @@ const operations = {
 		}),
 	),
 	'ligands.get': operation(
-		'Read one small molecule or building block by its code: name, formula, weight, SMILES, InChI, synonyms and drug targets.',
+		'Read one small molecule or building block by its code: name, formula, weight, SMILES, InChI, synonyms and drug targets. formula_weight is in daltons here, but in kilodaltons in ligands.getInEntry. For an obsolete code, pdbx_replaced_by names the new one.',
 		z.strictObject({
 			comp_id: ligandId.describe('Ligand code, such as HEM, ATP or AIN.'),
 		}),
@@ -753,7 +763,7 @@ const operations = {
 		({ comp_id }) => ({ path: `/core/chemcomp/${segment(comp_id)}` }),
 	),
 	'ligands.getDrugbank': operation(
-		'Read the DrugBank notes for a small molecule: indication, mechanism, categories and targets.',
+		'Read what DrugBank says about a small molecule: indication, mechanism, categories and targets. Name DrugBank as the source of these texts.',
 		z.strictObject({
 			comp_id: ligandId.describe('Ligand code, such as HEM or AIN.'),
 		}),
@@ -761,7 +771,7 @@ const operations = {
 		({ comp_id }) => ({ path: `/core/drugbank/${segment(comp_id)}` }),
 	),
 	'ligands.getInEntry': operation(
-		'Read a small molecule as it is in one structure.',
+		'Read a small molecule as it is in one structure. formula_weight is in kilodaltons.',
 		z.strictObject({
 			entry_id: entryId.describe(
 				'PDB ID such as 4HHB, or the ID of a computed model such as AF_AFP69905F1.',
@@ -776,7 +786,7 @@ const operations = {
 		}),
 	),
 	'ligands.getCopy': operation(
-		'Read one copy of a small molecule in a structure: how well it fits the data and which residues are close.',
+		'Read one copy of a small molecule in a structure: how well it fits the data and which residues are close. Distances are in ångström.',
 		z.strictObject({
 			entry_id: entryId.describe(
 				'PDB ID such as 4HHB, or the ID of a computed model such as AF_AFP69905F1.',
@@ -860,7 +870,7 @@ const operations = {
 		(a) => ({ path: '/holdings/status', query: { ids: a.ids.join(',') } }),
 	),
 	'holdings.getStatus': operation(
-		'Check whether one PDB ID is current, unreleased or removed. RCSB also answers CURRENT for an ID that never existed, but then without an update_id.',
+		'Check whether one PDB ID is current, unreleased or removed. For a removed one, id_code_replaced_by_latest names the current entry. RCSB also answers CURRENT for an ID that never existed, but then without an update_id.',
 		z.strictObject({ entry_id: entryId.describe('PDB ID, such as 4HHB.') }),
 		CombinedEntry,
 		({ entry_id }) => ({ path: `/holdings/status/${segment(entry_id)}` }),
@@ -874,7 +884,7 @@ const operations = {
 		({ entry_id }) => ({ path: `/holdings/unreleased/${segment(entry_id)}` }),
 	),
 	'holdings.getRemoved': operation(
-		'Read about a structure that was taken out of the archive, with the ID that replaced it.',
+		'Read about a structure that was taken out of the archive, with the IDs that replaced it.',
 		z.strictObject({
 			entry_id: entryId.describe(
 				'PDB ID of a removed structure, such as 1ACE.',
@@ -923,7 +933,7 @@ const operations = {
 		({ record }) => ({ path: `/schema/${segment(record)}` }),
 	),
 	'data.query': operation(
-		'Read many records in one call with GraphQL, and only the fields you name. A mistake in the query comes back in errors. Good for the IDs a search returned. The API only reads.',
+		'Read many records in one call with GraphQL, and only the fields you name. A mistake in the query comes back in errors, but an ID that is unknown, replaced or not released yet is just missing from the reply, so compare the IDs. Good for the IDs a search returned. The API only reads.',
 		z.strictObject({
 			query: words.describe(
 				'A GraphQL query, such as { entries(entry_ids: ["4HHB"]) { rcsb_id struct { title } } }.',

@@ -11,14 +11,37 @@ function reply(body: string | null, init?: ResponseInit) {
 }
 afterEach(() => jest.restoreAllMocks());
 
-it('returns an empty result when nothing matches', async () => {
+it('says in an empty reply that the request itself may be wrong', async () => {
 	reply(null, { status: 204 });
 	const none = { total_count: 0, result_set: [] };
-	await expect(api.structures.search({ text: 'x' })).resolves.toEqual(none);
-	await expect(api.search.unreleased({ title: 'x' })).resolves.toEqual(none);
+	await expect(api.structures.search({ text: 'x' })).resolves.toEqual({
+		...none,
+		note: expect.stringMatching(/OR is read as a word.*holdings\.getStatus/),
+	});
+	await expect(api.search.unreleased({ title: 'x' })).resolves.toEqual({
+		...none,
+		note: expect.stringContaining('unreleased'),
+	});
 	await expect(api.search.suggest({ text: 'x' })).resolves.toEqual({
 		suggestions: {},
+		note: expect.stringContaining('spelling'),
 	});
+});
+it('says that an entry without a record may have been replaced', async () => {
+	// RCSB's own answer for 1HHB, seen on 2026-12-25.
+	reply('{"status":404,"message":"No data found for entryId: 1HHB"}', {
+		status: 404,
+	});
+	await expect(api.entries.get({ entry_id: '1HHB' })).rejects.toThrow(
+		'holdings.getRemoved names the entries that replaced it',
+	);
+});
+it('looks for the same molecule unless asked for relatives', async () => {
+	const sent = reply('{"total_count":0}');
+	await api.ligands.searchByStructure({ descriptor: 'C[C@H](N)C(=O)O' });
+	expect(String(sent.mock.calls[0]?.[1]?.body)).toContain(
+		'"match_type":"graph-exact"',
+	);
 });
 it('searches everything without words, and adds computed models when asked', async () => {
 	const sent = reply('{"total_count":0}');

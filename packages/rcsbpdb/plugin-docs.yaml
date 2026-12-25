@@ -7,9 +7,11 @@ readmeAuthLine: "Public access. No credentials are required."
 overviewNote: |
   The [Protein Data Bank](https://www.rcsb.org/) holds more than 250,000 structures of proteins, DNA, RNA and their ligands. The plugin covers the RCSB [Search API](https://search.rcsb.org/), [Data API](https://data.rcsb.org/) and file downloads. No account or key is needed.
 
-  A search returns IDs with a score, not records. Pass those IDs to `data.query` to read many at once with only the fields you name, or to `entries.get`, `proteins.get` and `ligands.get` for one full record. The parts of an entry have their own numbers: `4HHB_1` is protein 1 of entry 4HHB, `4HHB-1` its assembly 1 and `4HHB.A` its chain A. `entries.get` lists the proteins and assemblies, and `proteins.get` the chains of a protein, as `asym_ids`.
+  A search returns IDs with a score, not records. By default these are entry IDs such as `4HHB`. `proteins.get` also needs an `entity_id`, and `ligands.get` a ligand code such as `HEM`. Pass those IDs to `data.query` to read many at once with only the fields you name, or to `entries.get`, `proteins.get` and `ligands.get` for one full record. The parts of an entry have their own numbers: `4HHB_1` is protein 1 of entry 4HHB, `4HHB-1` its assembly 1 and `4HHB.A` its chain A. `entries.get` lists the proteins and assemblies, and `proteins.get` the chains of a protein, as `asym_ids`.
 
-  `structures.search` takes plain words, filters on single attributes, or both. `search.attributes` lists the attribute names. Searches cover experimental structures. Set `include_computed_models` to add computed ones such as AlphaFold.
+  `structures.search` takes plain words, filters on single attributes, or both. `search.attributes` lists the attribute names. Searches cover experimental structures. Set `include_computed_models` to add computed ones such as AlphaFold. In plain words, quotes make a phrase, `|` means or, and `OR` is read as a word.
+
+  Old papers name entries that were replaced since: 1HHB became 2HHB, 3HHB and 4HHB. `entries.get` answers 404 for those, `data.query` leaves them out, and searches never find them. `holdings.getStatus` and `holdings.getRemoved` name the replacement. A search that finds nothing returns a `note` with what to check.
 
   Coordinate files can be tens of megabytes. They come back as a file that other apps can take.
 

@@ -13,7 +13,7 @@ Part of the [RCSB Protein Data Bank API reference](/plugins/rcsbpdb/api), which 
 
 `ligands.get`
 
-Read one small molecule or building block by its code: name, formula, weight, SMILES, InChI, synonyms and drug targets.
+Read one small molecule or building block by its code: name, formula, weight, SMILES, InChI, synonyms and drug targets. formula_weight is in daltons here, but in kilodaltons in ligands.getInEntry. For an obsolete code, pdbx_replaced_by names the new one.
 
 **Risk:** `read`
 
@@ -171,7 +171,7 @@ await corsair.rcsbpdb.api.ligands.get({ comp_id: 'AIN' });
 
 `ligands.getCopy`
 
-Read one copy of a small molecule in a structure: how well it fits the data and which residues are close.
+Read one copy of a small molecule in a structure: how well it fits the data and which residues are close. Distances are in ångström.
 
 **Risk:** `read`
 
@@ -286,7 +286,7 @@ await corsair.rcsbpdb.api.ligands.getCopy({ entry_id: '4HHB', asym_id: 'E' });
 
 `ligands.getDrugbank`
 
-Read the DrugBank notes for a small molecule: indication, mechanism, categories and targets.
+Read what DrugBank says about a small molecule: indication, mechanism, categories and targets. Name DrugBank as the source of these texts.
 
 **Risk:** `read`
 
@@ -374,7 +374,7 @@ await corsair.rcsbpdb.api.ligands.getDrugbank({ comp_id: 'AIN' });
 
 `ligands.getInEntry`
 
-Read a small molecule as it is in one structure.
+Read a small molecule as it is in one structure. formula_weight is in kilodaltons.
 
 **Risk:** `read`
 
@@ -504,6 +504,7 @@ await corsair.rcsbpdb.api.ligands.searchByFormula({ formula: 'C9H8O4', rows: 2 }
 | `result_set` | `object[] \| null` | No | — |
 | `group_set` | `any[] \| null` | No | — |
 | `facets` | `any[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="result_set full type">
@@ -539,7 +540,7 @@ await corsair.rcsbpdb.api.ligands.searchByStructure({ descriptor: 'CC(=O)Oc1cccc
 |------|------|----------|-------------|
 | `descriptor` | `string` | Yes | The SMILES or InChI text. |
 | `descriptor_type` | `SMILES \| InChI` | No | The default is SMILES. |
-| `match` | `graph-exact \| graph-strict \| graph-relaxed \| graph-relaxed-stereo \| fingerprint-similarity \| sub-struct-graph-exact \| sub-struct-graph-strict \| sub-struct-graph-relaxed \| sub-struct-graph-relaxed-stereo` | No | How close it has to be: the same molecule (graph), a similar one (fingerprint) or one that holds it (sub-struct). Defaults to "graph-relaxed". |
+| `match` | `graph-exact \| graph-strict \| graph-relaxed \| graph-relaxed-stereo \| fingerprint-similarity \| sub-struct-graph-exact \| sub-struct-graph-strict \| sub-struct-graph-relaxed \| sub-struct-graph-relaxed-stereo` | No | How close it has to be. graph-exact, the default, is the narrowest, and can still include the mirror image, so compare the SMILES. graph-relaxed also returns close relatives: for alanine it adds three other compounds. fingerprint-similarity finds similar molecules, and sub-struct those that hold it. |
 | `start` | `number` | No | How many hits to skip. |
 | `rows` | `number` | No | How many hits to return, up to 10000. The default is 10. |
 
@@ -556,6 +557,7 @@ await corsair.rcsbpdb.api.ligands.searchByStructure({ descriptor: 'CC(=O)Oc1cccc
 | `result_set` | `object[] \| null` | No | — |
 | `group_set` | `any[] \| null` | No | — |
 | `facets` | `any[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="result_set full type">

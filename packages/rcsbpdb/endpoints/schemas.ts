@@ -1135,8 +1135,10 @@ export const SearchResult = z.looseObject({
 		.nullish(),
 	group_set: open.array().nullish(),
 	facets: open.array().nullish(),
+	note: z.string().nullish(),
 });
 export const Suggestions = z.looseObject({
+	note: z.string().nullish(),
 	took: z.number().nullish(),
 	suggestions: z.record(
 		z.string(),
