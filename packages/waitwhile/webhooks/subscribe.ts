@@ -86,7 +86,9 @@ export const subscriber = (eventTypes: string[]) => ({
 		const { id } = kept
 			? await call(ctx, 'webhooks.update', { webhookId: kept, ...wanted }, hook)
 			: await call(ctx, 'webhooks.create', { url: target, ...wanted }, hook);
-		for (const other of found) if (other !== id) await remove(ctx, other);
+		// The webhook works by now. A leftover is refused for its old key, and the next setup removes it.
+		for (const other of found)
+			if (other !== id) await remove(ctx, other).catch(() => undefined);
 		// The signature covers the address, so it is kept with the key.
 		return { vendorId: target, secret: `${key} ${target}` };
 	},

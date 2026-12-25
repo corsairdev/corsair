@@ -419,7 +419,8 @@ export const routes = {
 		method: 'GET',
 		path: '/messages/{messageId}',
 		riskLevel: 'read',
-		description: 'Get one message.',
+		description:
+			'Get one message. Links show only their server, and ids of guest pages are left out.',
 	},
 	'messages.setRead': {
 		method: 'POST',
@@ -568,7 +569,8 @@ export const routes = {
 			'toDate',
 		],
 		riskLevel: 'read',
-		description: 'List who changed what in the account.',
+		description:
+			'List who changed what in the account. Values of keys and tokens are hidden, and links show only their server.',
 	},
 	'visits.listFreeSlots': {
 		method: 'GET',
@@ -706,7 +708,8 @@ export const routes = {
 			'toDate',
 		],
 		riskLevel: 'read',
-		description: 'List messages to and from guests.',
+		description:
+			'List messages to and from guests. Links show only their server, and ids of guest pages are left out.',
 	},
 	'resources.list': {
 		method: 'GET',

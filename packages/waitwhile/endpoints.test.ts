@@ -442,7 +442,6 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 const LISTS: readonly Id[] = [
 	'analytics.getVisits',
 	'analytics.getVisitsByDate',
-	'customerNotes.list',
 	'messageTexts.list',
 	'users.search',
 	'visits.search',

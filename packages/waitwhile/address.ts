@@ -1,4 +1,4 @@
-const MARK = '[set]';
+export const MARK = '[set]';
 const MARKED = /\[set\]/i;
 
 /** Undoes the encoding of an address, also when it was encoded more than once. */

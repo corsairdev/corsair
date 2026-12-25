@@ -62,7 +62,7 @@ const address1Input = z.strictObject({
 	street2: z.string().nullable().optional().describe('Street address'),
 	zip: z.string().nullable().optional().describe('Zip or postal code'),
 });
-const model34Input = z.strictObject({
+const model3V2Input = z.strictObject({
 	id: id.optional().describe('Identifier of plugin'),
 	type: z
 		.enum([
@@ -100,7 +100,7 @@ const coordinates1Input = z.strictObject({
 	lng: z.number().min(-180).max(180).describe('Longitude in degrees.'),
 });
 const waitingInput = z.strictObject({
-	state: z.enum(['COMPLETE']).optional(),
+	state: z.enum(['SERVING', 'COMPLETE']).optional(),
 	tags: z
 		.array(z.string())
 		.optional()
@@ -575,7 +575,7 @@ const serviceBookingHoursByDayInput = z.strictObject({
 	sat: serviceBookingHours5Input.nullable().optional().describe('Hours'),
 	sun: serviceBookingHours6Input.nullable().optional().describe('Hours'),
 });
-const model202Input = z.strictObject({
+const model20V2Input = z.strictObject({
 	start: local.describe('Local day and time, such as 2027-06-01T14:30.'),
 	frequency: z.enum(['DAILY', 'WEEKLY', 'MONTHLY']),
 	interval: z.number().int().min(1).max(10),
@@ -604,15 +604,15 @@ const model202Input = z.strictObject({
 		.nullable()
 		.optional(),
 });
-const model212Input = z.strictObject({
+const model21V2Input = z.strictObject({
 	date: local.describe('Local day and time, such as 2027-06-01T14:30.'),
 	reason: z.enum(['EXCEPTION', 'CANCELLED']),
 });
 const sessionInput = z.strictObject({
 	id: id.optional().describe('Unique identifier'),
-	rrules: z.array(model202Input).max(1),
+	rrules: z.array(model20V2Input).max(1),
 	rdates: z.array(z.string()).max(10),
-	exdates: z.array(model212Input),
+	exdates: z.array(model21V2Input),
 	resourceIds: z.array(id).min(0).max(10).nullable(),
 	duration: z
 		.number()
@@ -665,30 +665,6 @@ const oAuthInput = z.strictObject({
 		.optional()
 		.describe('Client secret used to request an access token'),
 });
-const model42Input = z.strictObject({
-	or: z
-		.array(
-			z.enum([
-				'NO-SHOW',
-				'CANCELLED',
-				'REMOVED',
-				'ALERTED',
-				'ARRIVED',
-				'DELAYED',
-				'CONFIRMED',
-				'EXPIRED',
-				'FLAGGED',
-				'IMPORTED',
-				'PRIORITIZED',
-				'CAPACITY',
-				'REJECTED',
-				'QUICK',
-			]),
-		)
-		.min(1)
-		.max(6)
-		.optional(),
-});
 const messageInput = z.strictObject({
 	channels: z
 		.array(z.enum(['EMAIL', 'SMS', 'APP']))
@@ -723,7 +699,7 @@ const address1Reply = z.looseObject({
 	street2: text.nullish(),
 	zip: text.nullish(),
 });
-const model34Reply = z.looseObject({
+const model3V2Reply = z.looseObject({
 	id: text.nullish(),
 	type: text.nullish(),
 });
@@ -886,10 +862,6 @@ const coordinatesReply = z.looseObject({
 	lng: count.nullish(),
 	geohash: text.nullish(),
 });
-const model242Reply = z.looseObject({
-	type: text.nullish(),
-	token: text.nullish(),
-});
 const triggerReply = z.looseObject({
 	type: text.nullish(),
 	value: z.array(text).nullish(),
@@ -901,7 +873,7 @@ const languagesReply = z.looseObject({
 	push: z.array(text).nullish(),
 });
 const messageConfigResponseReply = z.looseObject({
-	channels: z.array(model242Reply).nullish(),
+	channels: z.array(text).nullish(),
 	conditions: open.nullish(),
 	trigger: triggerReply.nullish(),
 	scheduleTimes: z.array(count).nullish(),
@@ -993,7 +965,7 @@ const serviceBookingHoursByDayReply = z.looseObject({
 	sat: serviceBookingHours5Reply.nullish(),
 	sun: serviceBookingHours6Reply.nullish(),
 });
-const model202ReplySchema = z.looseObject({
+const model20V2ReplySchema = z.looseObject({
 	start: text.nullish(),
 	frequency: text.nullish(),
 	interval: count.nullish(),
@@ -1007,17 +979,17 @@ const model202ReplySchema = z.looseObject({
 	bySetPos: z.array(count).nullish(),
 	wkst: text.nullish(),
 });
-export interface Model202Reply extends z.infer<typeof model202ReplySchema> {}
-const model202Reply: z.ZodType<Model202Reply> = model202ReplySchema;
-const model212Reply = z.looseObject({
+export interface Model20V2Reply extends z.infer<typeof model20V2ReplySchema> {}
+const model20V2Reply: z.ZodType<Model20V2Reply> = model20V2ReplySchema;
+const model21V2Reply = z.looseObject({
 	date: text.nullish(),
 	reason: text.nullish(),
 });
 const sessionReply = z.looseObject({
 	id: text.nullish(),
-	rrules: z.array(model202Reply).nullish(),
+	rrules: z.array(model20V2Reply).nullish(),
 	rdates: z.array(text).nullish(),
-	exdates: z.array(model212Reply).nullish(),
+	exdates: z.array(model21V2Reply).nullish(),
 	resourceIds: z.array(text).nullish(),
 	duration: count.nullish(),
 	spots: count.nullish(),
@@ -1026,11 +998,15 @@ const sessionReply = z.looseObject({
 const userReportsByIdReply = z.looseObject({
 	performance: z.array(text).nullish(),
 });
-const model252Reply = z.looseObject({
+const model24V2Reply = z.looseObject({
 	type: text.nullish(),
 	token: text.nullish(),
 });
-const liveActivityToken2Reply = z.looseObject({
+const model25V2Reply = z.looseObject({
+	type: text.nullish(),
+	token: text.nullish(),
+});
+const liveActivityTokenV2Reply = z.looseObject({
 	fcmToken: text.nullish(),
 	apnsToken: text.nullish(),
 });
@@ -1122,7 +1098,7 @@ export interface VisitAnalyticsGroupByReply
 	extends z.infer<typeof visitAnalyticsGroupByReplySchema> {}
 const visitAnalyticsGroupByReply: z.ZodType<VisitAnalyticsGroupByReply> =
 	visitAnalyticsGroupByReplySchema;
-const visitAnalyticsStats2ReplySchema = z.looseObject({
+const visitAnalyticsStatsV2ReplySchema = z.looseObject({
 	numVisits: count.nullish(),
 	numWaitlisted: count.nullish(),
 	numBookingsMade: count.nullish(),
@@ -1152,10 +1128,10 @@ const visitAnalyticsStats2ReplySchema = z.looseObject({
 	numNoShowedByHourOfDay: z.array(count).nullish(),
 	date: text.nullish(),
 });
-export interface VisitAnalyticsStats2Reply
-	extends z.infer<typeof visitAnalyticsStats2ReplySchema> {}
-const visitAnalyticsStats2Reply: z.ZodType<VisitAnalyticsStats2Reply> =
-	visitAnalyticsStats2ReplySchema;
+export interface VisitAnalyticsStatsV2Reply
+	extends z.infer<typeof visitAnalyticsStatsV2ReplySchema> {}
+const visitAnalyticsStatsV2Reply: z.ZodType<VisitAnalyticsStatsV2Reply> =
+	visitAnalyticsStatsV2ReplySchema;
 const apiKeyResponseReply = z.looseObject({
 	id: text.nullish(),
 	accountId: text.nullish(),
@@ -1166,6 +1142,22 @@ const apiKeyResponseReply = z.looseObject({
 	lastActive: text.nullish(),
 	userInfo: userInfoReply.nullish(),
 });
+const notesResponseReplySchema = z.looseObject({
+	id: text.nullish(),
+	locationId: text.nullish(),
+	visitId: text.nullish(),
+	content: text.nullish(),
+	createdBy: text.nullish(),
+	createdByName: text.nullish(),
+	updatedBy: text.nullish(),
+	updatedByName: text.nullish(),
+	created: text.nullish(),
+	updated: text.nullish(),
+});
+export interface NotesResponseReply
+	extends z.infer<typeof notesResponseReplySchema> {}
+const notesResponseReply: z.ZodType<NotesResponseReply> =
+	notesResponseReplySchema;
 const dataFieldResponseReplySchema = z.looseObject({
 	name: text.nullish(),
 	displayName: text.nullish(),
@@ -1522,7 +1514,7 @@ const userResponseReplySchema = z.looseObject({
 	roles: z.array(text).nullish(),
 	password: text.nullish(),
 	reports: userReportsByIdReply.nullish(),
-	messagingTokens: z.array(model242Reply).nullish(),
+	messagingTokens: z.array(model24V2Reply).nullish(),
 	created: text.nullish(),
 	updated: text.nullish(),
 	createdBy: text.nullish(),
@@ -1554,8 +1546,8 @@ const visitResponseReplySchema = z.looseObject({
 	lastName: text.nullish(),
 	phone: text.nullish(),
 	email: text.nullish(),
-	messagingTokens: z.array(model252Reply).nullish(),
-	liveActivityToken: liveActivityToken2Reply.nullish(),
+	messagingTokens: z.array(model25V2Reply).nullish(),
+	liveActivityToken: liveActivityTokenV2Reply.nullish(),
 	notes: text.nullish(),
 	sessionSeriesId: text.nullish(),
 	serviceIds: z.array(text).nullish(),
@@ -1640,6 +1632,17 @@ const sessionListItemResponseReply = z.looseObject({
 	duration: count.nullish(),
 	serviceId: text.nullish(),
 	resourceIds: z.array(text).nullish(),
+	numSpots: count.nullish(),
+	numBookedSpots: count.nullish(),
+	numAvailableSpots: count.nullish(),
+});
+const sessionAvailabilityResponseReply = z.looseObject({
+	seriesId: text.nullish(),
+	date: text.nullish(),
+	duration: count.nullish(),
+	serviceId: text.nullish(),
+	resourceIds: z.array(text).nullish(),
+	bookings: z.array(visitResponseReply).nullish(),
 	numSpots: count.nullish(),
 	numBookedSpots: count.nullish(),
 	numAvailableSpots: count.nullish(),
@@ -1734,7 +1737,7 @@ const inviteResponseReply: z.ZodType<InviteResponseReply> =
 const locationResponseReplySchema = z.looseObject({
 	address: address1Reply.nullish(),
 	allowEstWaitToExceedHours: flag.nullish(),
-	assignedPlugins: z.array(model34Reply).nullish(),
+	assignedPlugins: z.array(model3V2Reply).nullish(),
 	bookingAllowOverbooking: flag.nullish(),
 	bookingHours: hoursByDayReply.nullish(),
 	bookingHoursByDate: map.nullish(),
@@ -1846,7 +1849,7 @@ const locationStatusResponseReplySchema = z.looseObject({
 	email: text.nullish(),
 	timezone: text.nullish(),
 	currency: text.nullish(),
-	publicLocales: z.array(map).nullish(),
+	publicLocales: z.array(text).nullish(),
 	logoUrl: text.nullish(),
 	publicLogoUrl: text.nullish(),
 	maxPartySize: count.nullish(),
@@ -1992,15 +1995,11 @@ export const waitwhileEndpointInputSchemas = {
 		apiKeyId: segment.describe('Unique identifier'),
 	}),
 	'customers.get': z.strictObject({
-		customerId: segment.describe(
-			'Identifier of customer, automatically derived from visitor contact information if not provided.',
-		),
+		customerId: segment.describe('Identifier of customer.'),
 	}),
 	'customers.update': z
 		.strictObject({
-			customerId: segment.describe(
-				'Identifier of customer, automatically derived from visitor contact information if not provided.',
-			),
+			customerId: segment.describe('Identifier of customer.'),
 			name: z.string().nullable().optional().describe('Name'),
 			firstName: z
 				.string()
@@ -2044,21 +2043,15 @@ export const waitwhileEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'customers.delete': z.strictObject({
-		customerId: segment.describe(
-			'Identifier of customer, automatically derived from visitor contact information if not provided.',
-		),
+		customerId: segment.describe('Identifier of customer.'),
 	}),
 	'customerNotes.update': z.strictObject({
-		customerId: segment.describe(
-			'Identifier of customer, automatically derived from visitor contact information if not provided.',
-		),
+		customerId: segment.describe('Identifier of customer.'),
 		noteId: segment.describe('Unique identifier'),
 		content: z.string().nullable().describe('Optional notes'),
 	}),
 	'customerNotes.delete': z.strictObject({
-		customerId: segment.describe(
-			'Identifier of customer, automatically derived from visitor contact information if not provided.',
-		),
+		customerId: segment.describe('Identifier of customer.'),
 		noteId: segment.describe('Unique identifier'),
 	}),
 	'dataFields.get': z.strictObject({
@@ -2252,7 +2245,7 @@ export const waitwhileEndpointInputSchemas = {
 				.describe(
 					'Allow estimated wait to exceed location hours, if false estimated wait will be set to N/A when outside of hours',
 				),
-			assignedPlugins: z.array(model34Input).nullable().optional(),
+			assignedPlugins: z.array(model3V2Input).nullable().optional(),
 			bookingAllowOverbooking: z
 				.boolean()
 				.optional()
@@ -5522,22 +5515,16 @@ export const waitwhileEndpointInputSchemas = {
 		userId: id.describe('Identifier of user'),
 	}),
 	'customerNotes.list': z.strictObject({
-		customerId: segment.describe(
-			'Identifier of customer, automatically derived from visitor contact information if not provided.',
-		),
+		customerId: segment.describe('Identifier of customer.'),
 	}),
 	'customerNotes.create': z.strictObject({
-		customerId: segment.describe(
-			'Identifier of customer, automatically derived from visitor contact information if not provided.',
-		),
+		customerId: segment.describe('Identifier of customer.'),
 		content: z.string().nullable().describe('Optional notes'),
 		locationId: id.optional().describe('Identifier of location'),
 		visitId: id.optional().describe('Identifier of visit'),
 	}),
 	'customerNotes.get': z.strictObject({
-		customerId: segment.describe(
-			'Identifier of customer, automatically derived from visitor contact information if not provided.',
-		),
+		customerId: segment.describe('Identifier of customer.'),
 		customerNoteId: segment.describe('Identifier of customer-note'),
 	}),
 	'customers.export': z.strictObject({
@@ -6409,7 +6396,7 @@ export const waitwhileEndpointInputSchemas = {
 			.describe(
 				'Allow estimated wait to exceed location hours, if false estimated wait will be set to N/A when outside of hours',
 			),
-		assignedPlugins: z.array(model34Input).nullable().optional(),
+		assignedPlugins: z.array(model3V2Input).nullable().optional(),
 		bookingAllowOverbooking: z
 			.boolean()
 			.optional()
@@ -7845,11 +7832,7 @@ export const waitwhileEndpointInputSchemas = {
 			.optional()
 			.describe('Current state of message'),
 		visitId: id.optional().describe('Identifier of visit'),
-		customerId: id
-			.optional()
-			.describe(
-				'Identifier of customer, automatically derived from visitor contact information if not provided.',
-			),
+		customerId: id.optional().describe('Identifier of customer.'),
 		externalCustomerId: id
 			.optional()
 			.describe(
@@ -8499,6 +8482,7 @@ export const waitwhileEndpointInputSchemas = {
 				'tr-TR',
 				'zh-CN',
 			])
+			.nullable()
 			.optional()
 			.describe(
 				'Locale in xx-YY format, where the first part is language and second country code',
@@ -8530,11 +8514,7 @@ export const waitwhileEndpointInputSchemas = {
 			.optional()
 			.describe('State of visit'),
 		tag: z.string().optional().describe('Tag associated with visit'),
-		customerId: id
-			.optional()
-			.describe(
-				'Identifier of customer, automatically derived from visitor contact information if not provided.',
-			),
+		customerId: id.optional().describe('Identifier of customer.'),
 		externalCustomerId: id
 			.optional()
 			.describe(
@@ -9159,7 +9139,16 @@ export const waitwhileEndpointInputSchemas = {
 			.optional()
 			.describe('Location identifiers'),
 		visitStates: z
-			.array(model42Input)
+			.array(
+				z.enum([
+					'PENDING',
+					'DRAFT',
+					'BOOKED',
+					'WAITING',
+					'SERVING',
+					'COMPLETE',
+				]),
+			)
 			.nullable()
 			.optional()
 			.describe('Only visits with one of these. Leave it out for all.'),
@@ -10043,7 +10032,7 @@ export const waitwhileEndpointOutputSchemas = {
 	'locations.update': z.looseObject({
 		address: address1Reply.nullish(),
 		allowEstWaitToExceedHours: flag.nullish(),
-		assignedPlugins: z.array(model34Reply).nullish(),
+		assignedPlugins: z.array(model3V2Reply).nullish(),
 		bookingAllowOverbooking: flag.nullish(),
 		bookingHours: hoursByDayReply.nullish(),
 		bookingHoursByDate: map.nullish(),
@@ -10141,7 +10130,7 @@ export const waitwhileEndpointOutputSchemas = {
 	'locations.delete': finished.nullable(),
 	'messageSettings.get': messageConfigResponseReply,
 	'messageSettings.set': z.looseObject({
-		channels: z.array(model242Reply).nullish(),
+		channels: z.array(text).nullish(),
 		conditions: open.nullish(),
 		trigger: triggerReply.nullish(),
 		scheduleTimes: z.array(count).nullish(),
@@ -10470,7 +10459,7 @@ export const waitwhileEndpointOutputSchemas = {
 		roles: z.array(text).nullish(),
 		password: text.nullish(),
 		reports: userReportsByIdReply.nullish(),
-		messagingTokens: z.array(model242Reply).nullish(),
+		messagingTokens: z.array(model24V2Reply).nullish(),
 		created: text.nullish(),
 		updated: text.nullish(),
 		createdBy: text.nullish(),
@@ -10500,7 +10489,7 @@ export const waitwhileEndpointOutputSchemas = {
 		roles: z.array(text).nullish(),
 		password: text.nullish(),
 		reports: userReportsByIdReply.nullish(),
-		messagingTokens: z.array(model242Reply).nullish(),
+		messagingTokens: z.array(model24V2Reply).nullish(),
 		created: text.nullish(),
 		updated: text.nullish(),
 		createdBy: text.nullish(),
@@ -10530,8 +10519,8 @@ export const waitwhileEndpointOutputSchemas = {
 		lastName: text.nullish(),
 		phone: text.nullish(),
 		email: text.nullish(),
-		messagingTokens: z.array(model252Reply).nullish(),
-		liveActivityToken: liveActivityToken2Reply.nullish(),
+		messagingTokens: z.array(model25V2Reply).nullish(),
+		liveActivityToken: liveActivityTokenV2Reply.nullish(),
 		notes: text.nullish(),
 		sessionSeriesId: text.nullish(),
 		serviceIds: z.array(text).nullish(),
@@ -10599,8 +10588,8 @@ export const waitwhileEndpointOutputSchemas = {
 		lastName: text.nullish(),
 		phone: text.nullish(),
 		email: text.nullish(),
-		messagingTokens: z.array(model252Reply).nullish(),
-		liveActivityToken: liveActivityToken2Reply.nullish(),
+		messagingTokens: z.array(model25V2Reply).nullish(),
+		liveActivityToken: liveActivityTokenV2Reply.nullish(),
 		notes: text.nullish(),
 		sessionSeriesId: text.nullish(),
 		serviceIds: z.array(text).nullish(),
@@ -10668,8 +10657,8 @@ export const waitwhileEndpointOutputSchemas = {
 		lastName: text.nullish(),
 		phone: text.nullish(),
 		email: text.nullish(),
-		messagingTokens: z.array(model252Reply).nullish(),
-		liveActivityToken: liveActivityToken2Reply.nullish(),
+		messagingTokens: z.array(model25V2Reply).nullish(),
+		liveActivityToken: liveActivityTokenV2Reply.nullish(),
 		notes: text.nullish(),
 		sessionSeriesId: text.nullish(),
 		serviceIds: z.array(text).nullish(),
@@ -10737,8 +10726,8 @@ export const waitwhileEndpointOutputSchemas = {
 		lastName: text.nullish(),
 		phone: text.nullish(),
 		email: text.nullish(),
-		messagingTokens: z.array(model252Reply).nullish(),
-		liveActivityToken: liveActivityToken2Reply.nullish(),
+		messagingTokens: z.array(model25V2Reply).nullish(),
+		liveActivityToken: liveActivityTokenV2Reply.nullish(),
 		notes: text.nullish(),
 		sessionSeriesId: text.nullish(),
 		serviceIds: z.array(text).nullish(),
@@ -10854,7 +10843,7 @@ export const waitwhileEndpointOutputSchemas = {
 		fromDate: text.nullish(),
 		toDate: text.nullish(),
 		timezone: text.nullish(),
-		dates: z.array(visitAnalyticsStats2Reply).nullish(),
+		dates: z.array(visitAnalyticsStatsV2Reply).nullish(),
 	}),
 	'apiKeys.list': z.array(apiKeyResponseReply),
 	'apiKeys.create': z.looseObject({
@@ -10867,7 +10856,7 @@ export const waitwhileEndpointOutputSchemas = {
 		lastActive: text.nullish(),
 		userInfo: userInfoReply.nullish(),
 	}),
-	'customerNotes.list': z.looseObject({ and: z.array(text) }),
+	'customerNotes.list': z.array(notesResponseReply),
 	'customerNotes.create': z.looseObject({
 		id: text,
 		locationId: text.nullish(),
@@ -10904,7 +10893,7 @@ export const waitwhileEndpointOutputSchemas = {
 	'locations.get': z.looseObject({
 		address: address1Reply.nullish(),
 		allowEstWaitToExceedHours: flag.nullish(),
-		assignedPlugins: z.array(model34Reply).nullish(),
+		assignedPlugins: z.array(model3V2Reply).nullish(),
 		bookingAllowOverbooking: flag.nullish(),
 		bookingHours: hoursByDayReply.nullish(),
 		bookingHoursByDate: map.nullish(),
@@ -11012,7 +11001,7 @@ export const waitwhileEndpointOutputSchemas = {
 		email: text.nullish(),
 		timezone: text.nullish(),
 		currency: text.nullish(),
-		publicLocales: z.array(map).nullish(),
+		publicLocales: z.array(text).nullish(),
 		logoUrl: text.nullish(),
 		publicLogoUrl: text.nullish(),
 		maxPartySize: count.nullish(),
@@ -11101,7 +11090,7 @@ export const waitwhileEndpointOutputSchemas = {
 		email: text.nullish(),
 		timezone: text.nullish(),
 		currency: text.nullish(),
-		publicLocales: z.array(map).nullish(),
+		publicLocales: z.array(text).nullish(),
 		logoUrl: text.nullish(),
 		publicLogoUrl: text.nullish(),
 		maxPartySize: count.nullish(),
@@ -11256,7 +11245,7 @@ export const waitwhileEndpointOutputSchemas = {
 		startAt: text.nullish(),
 		endAt: text.nullish(),
 	}),
-	'sessions.listAvailability': z.union([model34Reply, z.array(model34Reply)]),
+	'sessions.listAvailability': z.array(sessionAvailabilityResponseReply),
 	'audits.list': z.looseObject({
 		results: z.array(auditEntryResponseReply),
 		limit: count.nullish(),
@@ -11369,7 +11358,7 @@ export const waitwhileEndpointOutputSchemas = {
 	'locations.create': z.looseObject({
 		address: address1Reply.nullish(),
 		allowEstWaitToExceedHours: flag.nullish(),
-		assignedPlugins: z.array(model34Reply).nullish(),
+		assignedPlugins: z.array(model3V2Reply).nullish(),
 		bookingAllowOverbooking: flag.nullish(),
 		bookingHours: hoursByDayReply.nullish(),
 		bookingHoursByDate: map.nullish(),
@@ -11623,7 +11612,7 @@ export const waitwhileEndpointOutputSchemas = {
 		roles: z.array(text).nullish(),
 		password: text.nullish(),
 		reports: userReportsByIdReply.nullish(),
-		messagingTokens: z.array(model242Reply).nullish(),
+		messagingTokens: z.array(model24V2Reply).nullish(),
 		created: text.nullish(),
 		updated: text.nullish(),
 		createdBy: text.nullish(),
@@ -11658,8 +11647,8 @@ export const waitwhileEndpointOutputSchemas = {
 		lastName: text.nullish(),
 		phone: text.nullish(),
 		email: text.nullish(),
-		messagingTokens: z.array(model252Reply).nullish(),
-		liveActivityToken: liveActivityToken2Reply.nullish(),
+		messagingTokens: z.array(model25V2Reply).nullish(),
+		liveActivityToken: liveActivityTokenV2Reply.nullish(),
 		notes: text.nullish(),
 		sessionSeriesId: text.nullish(),
 		serviceIds: z.array(text).nullish(),
@@ -11788,7 +11777,7 @@ export const waitwhileEndpointOutputSchemas = {
 	'locations.setOpen': z.looseObject({
 		address: address1Reply.nullish(),
 		allowEstWaitToExceedHours: flag.nullish(),
-		assignedPlugins: z.array(model34Reply).nullish(),
+		assignedPlugins: z.array(model3V2Reply).nullish(),
 		bookingAllowOverbooking: flag.nullish(),
 		bookingHours: hoursByDayReply.nullish(),
 		bookingHoursByDate: map.nullish(),
@@ -11897,7 +11886,7 @@ export const waitwhileEndpointOutputSchemas = {
 		email: text.nullish(),
 		timezone: text.nullish(),
 		currency: text.nullish(),
-		publicLocales: z.array(map).nullish(),
+		publicLocales: z.array(text).nullish(),
 		logoUrl: text.nullish(),
 		publicLogoUrl: text.nullish(),
 		maxPartySize: count.nullish(),
@@ -12183,8 +12172,8 @@ export const waitwhileEndpointOutputSchemas = {
 		lastName: text.nullish(),
 		phone: text.nullish(),
 		email: text.nullish(),
-		messagingTokens: z.array(model252Reply).nullish(),
-		liveActivityToken: liveActivityToken2Reply.nullish(),
+		messagingTokens: z.array(model25V2Reply).nullish(),
+		liveActivityToken: liveActivityTokenV2Reply.nullish(),
 		notes: text.nullish(),
 		sessionSeriesId: text.nullish(),
 		serviceIds: z.array(text).nullish(),

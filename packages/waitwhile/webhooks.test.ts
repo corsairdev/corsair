@@ -184,6 +184,7 @@ describe('setup', () => {
 	};
 	let hooks: Hook[];
 	let sent: string[];
+	let stuck = false;
 	beforeEach(() => {
 		sent = [];
 		mock.mockReset().mockImplementation(async (address, init) => {
@@ -199,6 +200,11 @@ describe('setup', () => {
 				return Response.json({ results, endAt: results.at(-1)?.id });
 			}
 			if (init?.method === 'DELETE') {
+				if (stuck)
+					return Response.json(
+						{ statusCode: 403, errorCode: 'access_blocked' },
+						{ status: 403 },
+					);
 				hooks = hooks.filter((hook) => hook.id !== id);
 				return Response.json({ statusCode: 200 });
 			}
@@ -249,6 +255,17 @@ describe('setup', () => {
 		await subscribe();
 		expect(sent).toEqual(['GET', 'GET', 'POST one', 'DELETE two']);
 		expect(hooks).toHaveLength(121);
+	});
+	test('keeps a working setup when a double cannot be removed', async () => {
+		hooks = [
+			{ id: 'one', url: target },
+			{ id: 'two', url: target },
+		];
+		stuck = true;
+		const made = await subscribe();
+		stuck = false;
+		expect(sent).toEqual(['GET', 'POST one', 'DELETE two']);
+		expect(made.secret).toBe(`${hooks[0]!.secret} ${target}`);
 	});
 	test('removes only the webhooks at its own address', async () => {
 		hooks = [

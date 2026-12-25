@@ -18,7 +18,7 @@ pnpm add @corsair-dev/waitwhile
 | `apiKeys.delete` | `waitwhile.api.apiKeys.delete` | `destructive` | Delete an API key. What uses it stops working. |
 | `apiKeys.get` | `waitwhile.api.apiKeys.get` | `read` | Get one API key, without the key itself. |
 | `apiKeys.list` | `waitwhile.api.apiKeys.list` | `read` | List the API keys of the account, without the keys themselves. |
-| `audits.list` | `waitwhile.api.audits.list` | `read` | List who changed what in the account. |
+| `audits.list` | `waitwhile.api.audits.list` | `read` | List who changed what in the account. Values of keys and tokens are hidden, and links show only their server. |
 | `customerNotes.create` | `waitwhile.api.customerNotes.create` | `write` | Add a note to a customer. |
 | `customerNotes.delete` | `waitwhile.api.customerNotes.delete` | `destructive` | Delete a note on a customer. |
 | `customerNotes.get` | `waitwhile.api.customerNotes.get` | `read` | Get one note on a customer. |
@@ -54,8 +54,8 @@ pnpm add @corsair-dev/waitwhile
 | `locationStatus.list` | `waitwhile.api.locationStatus.list` | `read` | List how busy the locations are now. |
 | `locationStatus.refresh` | `waitwhile.api.locationStatus.refresh` | `write` | Work out the status of a location again. Waitwhile does it every 5 minutes by itself. |
 | `locationStatus.refreshCounters` | `waitwhile.api.locationStatus.refreshCounters` | `write` | Count the visits of a location again. Waitwhile does it by itself when visits change. |
-| `messages.get` | `waitwhile.api.messages.get` | `read` | Get one message. |
-| `messages.list` | `waitwhile.api.messages.list` | `read` | List messages to and from guests. |
+| `messages.get` | `waitwhile.api.messages.get` | `read` | Get one message. Links show only their server, and ids of guest pages are left out. |
+| `messages.list` | `waitwhile.api.messages.list` | `read` | List messages to and from guests. Links show only their server, and ids of guest pages are left out. |
 | `messages.setRead` | `waitwhile.api.messages.setRead` | `write` | Mark a message as read or unread. Nothing is sent. |
 | `messageSettings.delete` | `waitwhile.api.messageSettings.delete` | `destructive` | Delete the settings of one type of message at a location. |
 | `messageSettings.get` | `waitwhile.api.messageSettings.get` | `read` | Get when a location sends one type of message. |

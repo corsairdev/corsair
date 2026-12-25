@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { waitwhile } from './index';
 
@@ -192,14 +194,190 @@ it('returns an export as text, without guest pages and phone tokens', async () =
 	expect(error.message).not.toContain('secret');
 });
 
+it('says that an export is broken without quoting it', async () => {
+	text('[{"email":"guest@example.org", name');
+	const error: Error = await api.visits
+		.export({ locationId: id, format: 'JSON' })
+		.then(
+			() => new Error('no failure'),
+			(e) => e,
+		);
+	expect(error.message).toBe(
+		'Waitwhile visits.export: the export is broken JSON, so nothing of it is shown. Ask for it again.',
+	);
+	expect(error.cause).toBeUndefined();
+});
+
 it('hides the guest page in the bookings of a session too', async () => {
-	answer([{ bookings: [{ id, publicId: 'secret-page' }] }]);
-	const reply = await (api as unknown as Loose).sessions!.listAvailability!({
+	const session = {
+		seriesId: id,
+		date: '2027-06-01T10:00:00Z',
+		serviceId: id,
+		numAvailableSpots: 3,
+	};
+	answer([{ ...session, bookings: [{ id, publicId: 'secret-page' }] }]);
+	const reply = await api.sessions.listAvailability({
 		locationId: id,
 		fromDate: '2027-06-01T00:00',
 		toDate: '2027-06-02T00:00',
 	});
-	expect(JSON.stringify(reply)).not.toContain('secret-page');
+	expect(reply).toEqual([{ ...session, bookings: [{ id }] }]);
+	const places: number | string | null | undefined =
+		reply[0]?.numAvailableSpots;
+	expect(places).toBe(3);
+	answer([{ ...session, numAvailableSpots: { of: 3 } }]);
+	await expect(
+		api.sessions.listAvailability({
+			locationId: id,
+			fromDate: '2027-06-01T00:00',
+			toDate: '2027-06-02T00:00',
+		}),
+	).rejects.toThrow('sessions.listAvailability');
+});
+
+// The message of the reference, as an event carries it.
+const events: { type: string; data: Record<string, unknown> }[] = JSON.parse(
+	readFileSync(join(__dirname, 'waitwhile-events.json'), 'utf8'),
+);
+const { data: sample } = events.find(({ type }) => type === 'message.created')!;
+it.each(['messages.get', 'messages.list', 'messages.setRead'])(
+	'%s shows no way into the page of a guest',
+	async (name) => {
+		expect(JSON.stringify(sample).split(/mmKbn1(?!nx)/)).toHaveLength(6);
+		answer(
+			name === 'messages.list' ? { results: [sample], endAt: id } : sample,
+		);
+		const reply = await (api as unknown as Loose).messages![
+			name.split('.')[1]!
+		]!(
+			name === 'messages.list'
+				? {}
+				: {
+						messageId: id,
+						...(name === 'messages.setRead' && { isRead: true }),
+					},
+		);
+		const message = 'results' in reply ? (reply.results as object[])[0] : reply;
+		expect(JSON.stringify(reply)).not.toMatch(/mmKbn1(?!nx)|qrcode/);
+		expect(message).toMatchObject({
+			visitId: sample.visitId,
+			recipient: 'guest@email.com',
+			body: expect.stringContaining(
+				'<a href="https://waitwhile.com/[set]">cancel yourself</a>',
+			),
+			substitutions: {
+				businessName: 'My Waitlist',
+				qrCodeImageLink: 'https://api.waitwhile.com/[set]',
+			},
+		});
+		expect(message).not.toHaveProperty('substitutions.publicId');
+	},
+);
+it('takes guest pages out of text messages, and phone tokens', async () => {
+	const seen = async (message: object) => {
+		answer({ id, ...message });
+		return api.messages.get({ messageId: id });
+	};
+	expect(
+		await seen({
+			body: 'You are next. Cancel: waitwhile.com/l/shop/Kk1Bui or reply 1/2. Mail ann@example.org',
+			recipient: '+1 (415) 555-0100',
+		}),
+	).toEqual({
+		id,
+		body: 'You are next. Cancel: waitwhile.com/[set] or reply 1/2. Mail ann@example.org',
+		recipient: '+1 (415) 555-0100',
+	});
+	// A page can stand on a domain of the customer, and the id in the text alone.
+	expect(
+		await seen({
+			body: 'Code Kk1Bui, see https://bob:pw@queue.example.org?v=Kk1Bui',
+			substitutions: { publicId: 'Kk1Bui', nested: { code: 'Kk1Bui' } },
+		}),
+	).toEqual({
+		id,
+		body: 'Code [set], see https://queue.example.org/[set]',
+		substitutions: { nested: { code: '[set]' } },
+	});
+	expect(
+		await seen({ channel: 'APP', recipient: 'dXk3:APA91bPhoneToken' }),
+	).toEqual({ id, channel: 'APP', recipient: '[set]' });
+	expect(await seen({ recipient: null })).toEqual({ id, recipient: null });
+});
+
+it('hides the same values in the log of changes', async () => {
+	const url = 'https://api.waitwhile.com/v2/visits/a';
+	answer({
+		results: [
+			{
+				id,
+				url,
+				entity: { id, type: 'WEBHOOK' },
+				changes: [
+					{ name: 'secret', op: 'update', new: 'private', old: null },
+					{ name: 'publicId', op: 'add', new: 'Kk1Bui' },
+					{
+						name: 'url',
+						op: 'update',
+						new: 'https://example.org/hook/private',
+						old: 'https://example.org',
+					},
+					{ name: 'state', op: 'update', new: 'SERVING', old: 'WAITING' },
+				],
+				info: [{ name: 'record', value: '{"publicId":"Kk1Bui"}' }],
+			},
+		],
+	});
+	expect(await api.audits.list({})).toEqual({
+		results: [
+			{
+				id,
+				url,
+				entity: { id, type: 'WEBHOOK' },
+				changes: [
+					{ name: 'secret', op: 'update', new: '[set]', old: null },
+					{ name: 'publicId', op: 'add', new: '[set]' },
+					{
+						name: 'url',
+						op: 'update',
+						new: 'https://example.org/[set]',
+						old: 'https://example.org',
+					},
+					{ name: 'state', op: 'update', new: 'SERVING', old: 'WAITING' },
+				],
+				info: [{ name: 'record', value: '[set]' }],
+			},
+		],
+	});
+});
+
+// Each reply in the form its own page of the reference gives it.
+it('reads notes, channels, languages and states as the reference types them', async () => {
+	const note = { id, content: 'Prefers a window', createdByName: 'Ann' };
+	for (const notes of [[], [note]]) {
+		answer(notes);
+		expect(await api.customerNotes.list({ customerId: 'c' })).toEqual(notes);
+	}
+	const setting = { type: 'WAITLIST-ALERT', channels: ['SMS', 'EMAIL'] };
+	answer(setting);
+	expect(
+		await api.messageSettings.get({
+			locationId: id,
+			messageType: 'waitlist-alert',
+		}),
+	).toEqual(setting);
+	const status = { id, publicLocales: ['en-US'] };
+	answer(status);
+	expect(await api.locationStatus.get({ locationId: id })).toEqual(status);
+	answer(status);
+	expect(await api.locationStatus.refresh({ locationId: id })).toEqual(status);
+	answer({ id });
+	await api.webhooks.create({
+		url: 'https://example.org/hook',
+		eventTypes: ['visit.created'],
+		visitStates: ['WAITING'],
+	});
+	expect(last().body).toMatchObject({ visitStates: ['WAITING'] });
 });
 
 // The calls are wrong on purpose, so the typed inputs are left aside.
