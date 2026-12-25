@@ -1,0 +1,202 @@
+displayName: WeTravel
+domain: wetravel.com
+description: 'Run group trips with WeTravel: publish trip pages and payment links, check availability, and read
+  bookings, leads, suppliers and transactions.'
+category: travel
+readmeAuthLine: In WeTravel, open your profile, go to Partner API Integration and generate a Partner API key. It
+  needs a Pro account. Copy the key right away, as WeTravel shows it once.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Partner API key
+  check:
+    op: trips.list
+    args:
+      per_page: 1
+overviewNote: 'In WeTravel, open your profile, go to Partner API Integration and generate a Partner API key. It
+  needs a Pro account. Copy the key right away, as WeTravel shows it once.
+
+
+  WeTravel publishes trips and payment links as soon as they are created or changed: there are no drafts. trips.update
+  changes only what you send. In its lists, an entry with an id is changed, one without an id is added, and _delete
+  removes it.
+
+
+  Amounts are in the smallest unit of the currency, so 4500 is $45.00. Prices, deposits and discounts of a trip
+  have to be whole units, so divisible by 100, while payment links take cents. Lists take page and per_page, and
+  say in pagination.has_next whether there is more. bookings.list works by trip: take the uuid from trips.list,
+  and the order_id from bookings.listByBuyer. WeTravel allows 500 requests a minute.
+
+
+  WeTravel documents no signature for its webhooks, so this plugin has no events.
+
+
+  [WeTravel API reference](https://developer.wetravel.com/v3/reference/authentication)'
+examples:
+  read:
+    path: trips.list
+    title: Find trips by title
+    args:
+      query: London
+  write:
+    path: paymentLinks.create
+    title: Create a payment link
+    args:
+      title: Deposit for the Epic London Trip
+      start_date: '2027-05-07'
+      end_date: '2027-05-12'
+      currency: USD
+      participant_fees: none
+      package:
+        price: 45000
+apiExamples:
+  library.list:
+    args: {}
+  library.create:
+    args:
+      type: item
+      name: Example
+      data: {}
+  paymentLinks.list:
+    args: {}
+  paymentLinks.create:
+    args:
+      title: Amazing London Adventure
+      start_date: '2026-05-07'
+      end_date: '2026-05-14'
+      currency: USD
+      participant_fees: none
+      package:
+        price: 50000
+  trips.list:
+    args:
+      query: London
+  trips.create:
+    args:
+      title: Epic London Trip
+      description: This trip is going to be epic
+      currency: USD
+      min_people: 1
+      max_people: 25
+      visibility: public
+      participant_fees: none
+      images:
+      - url: https://filestack.com/12345
+      destination:
+        title: London
+      trip_options:
+      - name: Standard Package
+        type: package
+  library.get:
+    args:
+      id: abc123
+  library.update:
+    args:
+      id: abc123
+      name: Airport transfer
+  library.delete:
+    args:
+      id: abc123
+  paymentLinks.get:
+    args:
+      uuid: '4255559840'
+  paymentLinks.update:
+    args:
+      uuid: '4255559840'
+  paymentLinks.delete:
+    args:
+      uuid: '4255559840'
+  trips.get:
+    args:
+      uuid: '4255559840'
+  trips.update:
+    args:
+      uuid: '4255559840'
+  trips.delete:
+    args:
+      uuid: '4255559840'
+  images.getUpload:
+    args:
+      job_id: a1b2c3d4-0000-4000-8000-000000000001
+  itineraries.get:
+    args:
+      uuid: '4255559840'
+  itineraries.update:
+    args:
+      uuid: '4255559840'
+      sections:
+      - id: s1
+        type: general
+        title: Day 1
+  availability.list:
+    args:
+      product_ids:
+      - '4255559840'
+      - '4255559911'
+      departure_date_gte: '2027-06-01'
+      departure_date_lte: '2027-06-30'
+  images.upload:
+    args:
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  images.uploadFromUrl:
+    args:
+      url: https://example.com/photo.jpg
+  bookings.setPaymentPlan:
+    args:
+      order_id: '8812034'
+      payment_plan:
+        allow_partial_payment: true
+        enable_auto_payment: true
+        deposit: 150
+        installments:
+        - price: 145.99
+          days_before_departure: 60
+  bookings.setPaymentPlans:
+    args:
+      batches:
+      - order_id: '8812034'
+        payment_plan: {}
+        notification_message: Hello, this is a notification message
+  leads.get:
+    args:
+      id: abc123
+  leads.list:
+    args: {}
+  bookings.get:
+    args:
+      trip_uuid: '4255559840'
+      order_id: '8812034'
+  bookings.list:
+    args:
+      trip_uuid: '4255559840'
+  bookings.listByBuyer:
+    args:
+      trip_uuid: '4255559840'
+      buyer_id: 90211
+  suppliers.get:
+    args:
+      supplier_id: 77
+  suppliers.list:
+    args: {}
+  transactions.get:
+    args:
+      uuid: '4255559840'
+  transactions.list:
+    args: {}
+  bookings.setCustomPrice:
+    args:
+      order_id: '8812034'
+      option_id: 41
+      price: 100000
+  bookings.setCustomPrices:
+    args:
+      batches:
+      - order_id: '8812034'
+        option_id: 41
+        price: 100000
+        notification_message: Hello, this is a notification message
