@@ -13,6 +13,8 @@ export type Route = {
 	/** The `body` argument is the whole request body. */
 	whole?: boolean;
 	files?: readonly string[];
+	/** Path fields that take a name, which can hold spaces. */
+	names?: readonly string[];
 	/** Values this operation always sends. */
 	fixed?: Readonly<Record<string, string | number | boolean | null>>;
 	/** Path fields the body carries as well. */
@@ -100,6 +102,17 @@ function parse(text: string) {
 	}
 }
 
+/** Whether a reply is a saved record: one with an id. The id of the call itself is not one. */
+// The reply has passed no schema yet.
+const isRecord = (data: unknown) =>
+	Object.entries(Object(data)).some(
+		([name, value]) =>
+			/^id$|_id$|[a-z]I[dD]$/.test(name) &&
+			!/(request|trace|correlation)_?id$/i.test(name) &&
+			['string', 'number'].includes(typeof value) &&
+			Boolean(value),
+	);
+
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
@@ -108,21 +121,26 @@ function refused(route: Route, data: unknown) {
 		Object(data).result === 'ERROR' ||
 		success === false ||
 		ok === false ||
-		// In a read, a status can be that of the record.
+		// Beside an id, or in a read, the status is that of the record: a task can be saved as "Failed".
 		(route.riskLevel !== 'read' &&
-			/^(error|fail(ed|ure)?)$/i.test(String(status))) ||
+			/^(error|fail(ed|ure)?)$/i.test(String(status)) &&
+			!isRecord(data)) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }
 
 /** One path part. A value that would leave its place in the path is refused. */
 // Arguments are typed per operation; here they are looked up by name.
-function segment(name: string, value: unknown) {
+function segment(name: string, value: unknown, named = false) {
 	const text = String(value ?? '');
+	// A name can hold a space or a bare "%". It is encoded once, and never holds a part that is encoded already.
+	const wrong = named
+		? /^\s*(\.{1,2})?\s*$|[\\/\u0000-\u001f\u007f]|%[0-9a-f]{2}/i
+		: /^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/;
 	if (
 		(typeof value !== 'string' && typeof value !== 'number') ||
 		!text ||
-		/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(text)
+		wrong.test(text)
 	)
 		throw new Error(`Invalid ${name}`);
 	return encodeURIComponent(text);
@@ -212,7 +230,7 @@ export async function run(
 	const used = new Set<string>();
 	const path = route.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
 		used.add(name);
-		return segment(name, args[name]);
+		return segment(name, args[name], route.names?.includes(name));
 	});
 	const url = new URL(target.base + path);
 	for (const [name, value] of Object.entries(target.query ?? {}))

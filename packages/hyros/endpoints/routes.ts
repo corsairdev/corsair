@@ -240,7 +240,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Record a refund of an order, in full or of refundedAmount. The income of the lead changes; costs, taxes and shipping stay. No money moves. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.',
+			'Record a refund of an order, in full or of refundedAmount. The income of the lead changes; costs, taxes and shipping stay. Of an item paid in installments only the latest one is refunded. No money moves. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.',
 	},
 	'calls.list': {
 		method: 'GET',
@@ -278,7 +278,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1.0/calls',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Record a sales call, and the lead when there is none. A call with the same externalId is changed instead. The change is made later: ask requests.get for the request_id in the reply, and never send it twice. If the account sends conversions to Meta, Google or another ad platform, this can count as one there. HYROS does not say that a refund or delete takes it back.',
 	},
@@ -512,6 +512,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/v1.0/sources/{tag}',
 		body: 'json',
+		names: ['tag'],
 		riskLevel: 'destructive',
 		description:
 			'Change a source. What you leave out stays. HYROS then assigns the sales of the source again, so past reports change.',
@@ -519,6 +520,7 @@ export const routes = {
 	'sources.delete': {
 		method: 'DELETE',
 		path: '/api/v1.0/sources/{tag}',
+		names: ['tag'],
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a source. It no longer shows up in attribution.',

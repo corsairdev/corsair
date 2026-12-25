@@ -120,14 +120,15 @@ export function hyros<const T extends HyrosPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			const stored = {
+				key: await storedValue(() => ctx.keys?.get_api_key?.()),
+				accountId: await storedValue(() => ctx.keys?.get_account_id?.()),
+			};
+			// Stored values and options are never mixed: options count only when nothing is stored.
+			const inline = fallback && Object.values(stored).every((value) => !value);
+			const { key, accountId } = inline ? options : stored;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('hyros', 'api_key');
-			const accountId =
-				(await storedValue(() => ctx.keys?.get_account_id?.())) ??
-				(fallback ? options.accountId : undefined);
 			if (accountId && /[^!-~]/.test(accountId))
 				throw new AuthMissingError('hyros', 'account_id');
 			return JSON.stringify({ key, accountId });

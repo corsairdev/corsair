@@ -60,6 +60,14 @@ const listed = z
 /** HYROS and Meta take no budget of 0. */
 const above = z.number().positive('Give an amount above 0');
 const amount = z.number().min(0);
+/** A tag in the address. It can hold spaces, but nothing that leaves its place: no slash, no part of dots alone, nothing encoded already. */
+const named = z
+	.string()
+	.refine(
+		(value) =>
+			!/^\s*(\.{1,2})?\s*$|[\\/\u0000-\u001f\u007f]|%[0-9a-f]{2}/i.test(value),
+		'Not a valid tag',
+	);
 
 const itemInput = z.strictObject({
 	name: z.string().describe('Name of the product.'),
@@ -2255,7 +2263,7 @@ export const hyrosEndpointInputSchemas = {
 	}),
 	'sources.update': z
 		.strictObject({
-			tag: segment,
+			tag: named,
 			name: z.string().optional().describe('New name of the source.'),
 			category: z
 				.string()
@@ -2289,7 +2297,7 @@ export const hyrosEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'sources.delete': z.strictObject({
-		tag: segment.describe(
+		tag: named.describe(
 			'The tag of the source to delete, as returned by GET /api/v1.0/sources.',
 		),
 	}),
@@ -2656,16 +2664,15 @@ export const hyrosEndpointInputSchemas = {
 		endDate: moment
 			.optional()
 			.describe(
-				'End date in ISO 8601 format. For ONE_TIME costs it is set to the start date. The time zone offset is discarded rather than converted, so the date is stored exactly as written.',
+				'Last day of a DAILY cost. HYROS does not say when that ends without one, so give it. A ONE_TIME cost ends on its start date. The time zone offset is discarded rather than converted, so the date is stored exactly as written.',
 			),
 		frequency: z.enum(['DAILY', 'ONE_TIME']),
-		cost: z
-			.number()
-			.describe(
-				'Must be greater than zero. Currency matches Hyros account settings.',
-			),
+		cost: above.describe(
+			'Must be greater than zero. Currency matches Hyros account settings.',
+		),
 		tags: z
 			.array(z.string())
+			.min(1)
 			.max(10)
 			.describe('Source tags to assign the costs to. Maximum of 10 tags.'),
 	}),
@@ -2678,16 +2685,15 @@ export const hyrosEndpointInputSchemas = {
 		endDate: moment
 			.optional()
 			.describe(
-				'End date in ISO 8601 format. For ONE_TIME costs it is set to the start date. The time zone offset is discarded rather than converted, so the date is stored exactly as written.',
+				'Last day of a DAILY cost. HYROS does not say when that ends without one, so give it. A ONE_TIME cost ends on its start date. The time zone offset is discarded rather than converted, so the date is stored exactly as written.',
 			),
 		frequency: z.enum(['DAILY', 'ONE_TIME']),
-		cost: z
-			.number()
-			.describe(
-				'Must be greater than zero. Currency matches Hyros account settings.',
-			),
+		cost: above.describe(
+			'Must be greater than zero. Currency matches Hyros account settings.',
+		),
 		tags: z
 			.array(z.string())
+			.min(1)
 			.max(10)
 			.describe('Source tags to assign the costs to. Maximum of 10 tags.'),
 	}),
