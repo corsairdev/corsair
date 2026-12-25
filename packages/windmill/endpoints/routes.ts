@@ -47,7 +47,7 @@ export const routes = {
 		accept: 'text/plain',
 		riskLevel: 'destructive',
 		description:
-			'Puts a deleted item back at its path, for admins. A schedule or route that was on is on again.',
+			'Puts a deleted item back at its path, for admins. A schedule or route that was on is on again, and a public app is public again.',
 	},
 	'trash.delete': {
 		method: 'DELETE',
@@ -256,7 +256,7 @@ export const routes = {
 		accept: 'text/plain',
 		riskLevel: 'destructive',
 		description:
-			'Changes single fields of a resource and keeps the others. Scripts that use it get the change at once.',
+			'Changes single fields of a resource and keeps the others. Scripts that use it get the change at once. An AI agent that runs as someone else keeps doing so, and only an admin or a member of wm_deployers can change it.',
 	},
 	'resources.listVersions': {
 		method: 'GET',
@@ -272,14 +272,14 @@ export const routes = {
 		accept: 'text/plain',
 		riskLevel: 'destructive',
 		description:
-			'Puts a resource back to an earlier value. Scripts that use it get it at once.',
+			'Puts a resource back to an earlier value, with the address and the secrets it had then. Scripts that use it get it at once. An AI agent that ran as someone else is refused: Windmill would make it run as you.',
 	},
 	'resources.get': {
 		method: 'GET',
 		path: '/w/{workspace}/resources/get/{path}',
 		riskLevel: 'read',
 		description:
-			'Gives one resource. Fields that look secret are hidden, references to variables are shown.',
+			'Gives one resource. Fields that look secret, and those its type marks as a password, are hidden. References to variables are shown.',
 	},
 	'resources.getWithSecrets': {
 		method: 'GET',
@@ -306,7 +306,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Lists resources, the logins and settings scripts use for other systems. Fields that look secret are hidden.',
+			'Lists resources, the logins and settings scripts use for other systems, without their values.',
 	},
 	'resources.createType': {
 		method: 'POST',
@@ -374,7 +374,7 @@ export const routes = {
 		accept: 'text/plain',
 		riskLevel: 'destructive',
 		description:
-			'Adds a script at a free path. A worker installs its packages at once; the script runs only when someone or something starts it. Refused when the path is taken.',
+			'Adds a script at a free path. A worker installs its packages at once; the script runs only when someone or something starts it. Refused when the path is taken. The path of an archived script counts as free: the new code continues that script without its sharing, and schedules and routes that still point there run it at once.',
 	},
 	'scripts.update': {
 		method: 'POST',
@@ -384,7 +384,7 @@ export const routes = {
 		accept: 'text/plain',
 		riskLevel: 'destructive',
 		description:
-			'Deploys a new version of a script. What you leave out stays as it is. Schedules, flows, apps and routes that use the script run the new version from now on. An archived script is refused.',
+			'Deploys a new version of a script. What you leave out stays as it is; new code gets a form and packages of its own. Schedules, flows, apps and routes that use the script run the new version from now on. Who it runs as stays: when it runs as someone else, this needs an admin or a member of wm_deployers. An archived script is refused. The old setting delete_after_use cannot be read and is switched off by this.',
 	},
 	'workers.listTags': {
 		method: 'GET',
@@ -399,7 +399,7 @@ export const routes = {
 		accept: 'text/plain',
 		riskLevel: 'destructive',
 		description:
-			'Archives a script. An archived script is only out of the lists: schedules, flows, routes and calls still run it. Create it again at the same path to bring it back.',
+			'Archives a script. An archived script is only out of the lists: schedules, flows, routes and calls still run it. scripts.create at the same path brings it back, without its sharing.',
 	},
 	'scripts.archiveVersion': {
 		method: 'POST',
@@ -484,7 +484,7 @@ export const routes = {
 		path: '/w/{workspace}/jobs/approvals/waiting',
 		riskLevel: 'read',
 		description:
-			'Lists flow runs that wait for an approval this person can give.',
+			'Lists up to 100 flow runs that wait for an approval this person can give.',
 	},
 	'runnables.search': {
 		method: 'GET',
@@ -586,7 +586,7 @@ export const routes = {
 		repeat: ['path'],
 		riskLevel: 'destructive',
 		description:
-			'Deploys a new version of a flow. What you leave out stays as it is. Everything that uses the flow runs the new version from now on. An archived flow is refused.',
+			'Deploys a new version of a flow. What you leave out stays as it is. Everything that uses the flow runs the new version from now on. Who it runs as stays: when it runs as someone else, this needs an admin or a member of wm_deployers. An archived flow is refused.',
 	},
 	'flows.setArchived': {
 		method: 'POST',
@@ -668,7 +668,7 @@ export const routes = {
 		accept: 'text/plain',
 		riskLevel: 'destructive',
 		description:
-			'Starts finished runs again with the same arguments and the current version of their script or flow. Gives the ids of the new runs.',
+			'Starts finished runs again with the same arguments and the current version of their script or flow. Runs that wait or are under way, and runs of code that is not saved, are left out and named in left_out.',
 	},
 	'jobs.runScriptVersion': {
 		method: 'POST',
@@ -752,7 +752,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Stops several waiting or running runs, and gives the ids of those it stopped.',
+			'Stops several waiting or running runs. cancelled holds the ids Windmill answered for; one that had finished before is among them. Runs a schedule started are never stopped here, and are named in left_out: use jobs.cancel for them.',
 	},
 	'jobs.listRecent': {
 		method: 'GET',
@@ -844,7 +844,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes the arguments, result and logs of a finished run, for admins. The run itself stays in the list.',
+			'Deletes the arguments, result and logs of one finished run, for admins. The run itself stays in the list, the steps of a flow keep theirs, and log files on disk or in storage stay.',
 	},
 	'jobs.resolve': {
 		method: 'POST',
@@ -869,7 +869,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Stops a waiting or running run. What it has done already stays done.',
+			'Stops a waiting or running run. What it has done already stays done. changed is false when it had finished before. Stopping a step makes its flow fail.',
 	},
 	'jobs.forceCancel': {
 		method: 'POST',
@@ -880,7 +880,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Ends a run that does not react to jobs.cancel. Its code can go on for a while on the worker.',
+			'Ends a run that does not react to jobs.cancel. Its code can go on for a while on the worker. Windmill ends a whole flow this way, so a step of a flow that is still going is refused: give the flow run.',
 	},
 	'approvals.answer': {
 		method: 'POST',
@@ -891,7 +891,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Approves or refuses a waiting flow run. An approved flow goes on at once.',
+			'Approves or refuses a waiting flow run. It goes on once it has all the approvals it needs, see required_approvals in approvals.list.',
 	},
 	'approvals.get': {
 		method: 'GET',
@@ -915,7 +915,8 @@ export const routes = {
 		reply: 'text',
 		accept: 'text/plain',
 		riskLevel: 'destructive',
-		description: 'Adds a schedule that runs a script or flow with your rights.',
+		description:
+			"Adds a schedule that runs a script or flow with your rights. In a folder with an identity of its own, an admin's schedule runs as that one: permissioned_as shows it.",
 	},
 	'schedules.update': {
 		method: 'POST',
@@ -925,7 +926,7 @@ export const routes = {
 		accept: 'text/plain',
 		riskLevel: 'destructive',
 		description:
-			'Changes a schedule. What you leave out stays as it is. A planned run is replaced by one at the new time.',
+			'Changes a schedule. What you leave out stays as it is. A planned run is replaced by one at the new time. Who it runs as stays: when that is someone else, this needs an admin or a member of wm_deployers.',
 	},
 	'schedules.setEnabled': {
 		method: 'POST',
@@ -987,7 +988,7 @@ export const routes = {
 		accept: 'text/plain',
 		riskLevel: 'destructive',
 		description:
-			'Opens an address on the server that runs a script or flow, for admins. Every call runs it with your rights.',
+			'Opens an address on the server that runs a script or flow. Every call runs it with your rights, or in a folder with an identity of its own as that one: permissioned_as shows it. Only admins can leave out the workspace in the address.',
 	},
 	'httpRoutes.update': {
 		method: 'POST',
@@ -998,7 +999,7 @@ export const routes = {
 		repeat: ['path'],
 		riskLevel: 'destructive',
 		description:
-			'Changes an HTTP route. What you leave out stays as it is. Callers get the change at once.',
+			'Changes an HTTP route. What you leave out stays as it is. Callers get the change at once. Who it runs as stays: when that is someone else, this needs an admin or a member of wm_deployers.',
 	},
 	'httpRoutes.delete': {
 		method: 'DELETE',
@@ -1043,7 +1044,8 @@ export const routes = {
 		reply: 'text',
 		accept: 'text/plain',
 		riskLevel: 'destructive',
-		description: 'Switches an HTTP route on or off.',
+		description:
+			'Switches an HTTP route on or off. Who it runs as stays: when that is someone else, this needs an admin or a member of wm_deployers.',
 	},
 	'groups.list': {
 		method: 'GET',

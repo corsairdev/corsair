@@ -13,7 +13,7 @@ Part of the [Windmill API reference](/plugins/windmill/api), which lists every o
 
 `scripts.archive`
 
-Archives a script. An archived script is only out of the lists: schedules, flows, routes and calls still run it. Create it again at the same path to bring it back.
+Archives a script. An archived script is only out of the lists: schedules, flows, routes and calls still run it. scripts.create at the same path brings it back, without its sharing.
 
 **Risk:** `destructive`
 
@@ -121,7 +121,7 @@ await corsair.windmill.api.scripts.countTriggers({ path: 'f/shop/send_invoice' }
 
 `scripts.create`
 
-Adds a script at a free path. A worker installs its packages at once; the script runs only when someone or something starts it. Refused when the path is taken.
+Adds a script at a free path. A worker installs its packages at once; the script runs only when someone or something starts it. Refused when the path is taken. The path of an archived script counts as free: the new code continues that script without its sharing, and schedules and routes that still point there run it at once.
 
 **Risk:** `destructive`
 
@@ -248,7 +248,7 @@ await corsair.windmill.api.scripts.get({ path: 'f/shop/send_invoice' });
 |------|------|----------|-------------|
 | `workspace_id` | `string \| number \| null` | No | — |
 | `hash` | `string \| number \| null` | No | — |
-| `path` | `string \| number \| null` | No | — |
+| `path` | `string \| number` | Yes | — |
 | `parent_hashes` | `(string \| number)[] \| null` | No | — |
 | `summary` | `string \| number \| null` | No | — |
 | `description` | `string \| number \| null` | No | — |
@@ -328,7 +328,7 @@ await corsair.windmill.api.scripts.getVersion({ hash: 'b35be182dd19cbcc' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `workspace_id` | `string \| number \| null` | No | — |
-| `hash` | `string \| number \| null` | No | — |
+| `hash` | `string \| number` | Yes | — |
 | `path` | `string \| number \| null` | No | — |
 | `summary` | `string \| number \| null` | No | — |
 | `description` | `string \| number \| null` | No | — |
@@ -485,7 +485,7 @@ await corsair.windmill.api.scripts.setVersionNote({ hash: 'b35be182dd19cbcc', pa
 
 `scripts.update`
 
-Deploys a new version of a script. What you leave out stays as it is. Schedules, flows, apps and routes that use the script run the new version from now on. An archived script is refused.
+Deploys a new version of a script. What you leave out stays as it is; new code gets a form and packages of its own. Schedules, flows, apps and routes that use the script run the new version from now on. Who it runs as stays: when it runs as someone else, this needs an admin or a member of wm_deployers. An archived script is refused. The old setting delete_after_use cannot be read and is switched off by this.
 
 **Risk:** `destructive`
 

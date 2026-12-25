@@ -181,7 +181,7 @@ await corsair.windmill.api.resources.exists({ path: 'f/shop/database' });
 
 `resources.get`
 
-Gives one resource. Fields that look secret are hidden, references to variables are shown.
+Gives one resource. Fields that look secret, and those its type marks as a password, are hidden. References to variables are shown.
 
 **Risk:** `read`
 
@@ -202,7 +202,7 @@ await corsair.windmill.api.resources.get({ path: 'f/shop/database' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `workspace_id` | `string \| number \| null` | No | — |
-| `path` | `string \| number \| null` | No | — |
+| `path` | `string \| number` | Yes | — |
 | `value` | `JsonValue \| null` | No | — |
 | `description` | `string \| number \| null` | No | — |
 | `resource_type` | `string \| number \| null` | No | — |
@@ -243,7 +243,7 @@ await corsair.windmill.api.resources.getType({ name: 'c_shop_api' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `workspace_id` | `string \| number \| null` | No | — |
-| `name` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
 | `schema` | `JsonValue \| null` | No | — |
 | `description` | `string \| number \| null` | No | — |
 | `created_by` | `string \| number \| null` | No | — |
@@ -288,7 +288,7 @@ await corsair.windmill.api.resources.getWithSecrets({ path: 'f/shop/database' })
 
 `resources.list`
 
-Lists resources, the logins and settings scripts use for other systems. Fields that look secret are hidden.
+Lists resources, the logins and settings scripts use for other systems, without their values.
 
 **Risk:** `read`
 
@@ -404,12 +404,12 @@ await corsair.windmill.api.resources.listVersions({ path: 'f/shop/database' });
 
 `resources.restoreVersion`
 
-Puts a resource back to an earlier value. Scripts that use it get it at once.
+Puts a resource back to an earlier value, with the address and the secrets it had then. Scripts that use it get it at once. An AI agent that ran as someone else is refused: Windmill would make it run as you.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.windmill.api.resources.restoreVersion({ id: 12 });
+await corsair.windmill.api.resources.restoreVersion({ id: 904217 });
 ```
 
 **Input**
@@ -434,14 +434,14 @@ await corsair.windmill.api.resources.restoreVersion({ id: 12 });
 
 `resources.update`
 
-Changes single fields of a resource and keeps the others. Scripts that use it get the change at once.
+Changes single fields of a resource and keeps the others. Scripts that use it get the change at once. An AI agent that runs as someone else keeps doing so, and only an admin or a member of wm_deployers can change it.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.windmill.api.resources.update({
 	path: 'f/shop/database',
-	set: { host: 'db2.example.org' },
+	set: { sslmode: 'require' },
 });
 ```
 
@@ -450,7 +450,7 @@ await corsair.windmill.api.resources.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `path` | `string` | Yes | Resource, from resources.list |
-| `set` | `Record<string, JsonValue>` | No | Fields to add or change. The others stay |
+| `set` | `Record<string, JsonValue>` | No | Fields to add or change. The others stay. When the address changes, the hidden ones have to be given again |
 | `remove` | `string[]` | No | Fields to take out |
 | `description` | `string` | No | Longer description, in Markdown |
 | `labels` | `string[]` | No | Labels. They replace the ones it had |

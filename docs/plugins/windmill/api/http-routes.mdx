@@ -46,7 +46,7 @@ await corsair.windmill.api.httpRoutes.checkAddress({ route_path: 'orders/new', h
 
 `httpRoutes.create`
 
-Opens an address on the server that runs a script or flow, for admins. Every call runs it with your rights.
+Opens an address on the server that runs a script or flow. Every call runs it with your rights, or in a folder with an identity of its own as that one: permissioned_as shows it. Only admins can leave out the workspace in the address.
 
 **Risk:** `destructive`
 
@@ -72,7 +72,7 @@ await corsair.windmill.api.httpRoutes.create({
 | `script_path` | `string` | Yes | Script or flow it runs |
 | `is_flow` | `boolean` | Yes | Whether script_path is a flow |
 | `http_method` | `post \| get \| put \| patch \| delete` | Yes | Method it answers to |
-| `authentication_method` | `windmill \| none \| api_key \| basic_http \| custom_script \| signature` | Yes | Who can call it. none lets anyone on the internet run it, windmill asks for a Windmill token, the others use authentication_resource_path |
+| `authentication_method` | `windmill \| none \| api_key \| basic_http \| custom_script \| signature` | Yes | Who can call it. none lets anyone on the internet run it, windmill asks for a Windmill token, the others use authentication_resource_path. custom_script also needs raw_string: true |
 | `authentication_resource_path` | `string` | No | Resource with the login, for api_key, basic_http, custom_script and signature |
 | `workspaced_route` | `boolean` | No | Put the workspace id before the route in the address |
 | `summary` | `string` | No | Short title |
@@ -88,7 +88,9 @@ await corsair.windmill.api.httpRoutes.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `permissioned_as` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
 
 
 
@@ -179,7 +181,7 @@ await corsair.windmill.api.httpRoutes.get({ path: 'f/shop/new_order_route' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `workspace_id` | `string \| number \| null` | No | — |
-| `path` | `string \| number \| null` | No | — |
+| `path` | `string \| number` | Yes | — |
 | `script_path` | `string \| number \| null` | No | — |
 | `mode` | `string \| number \| null` | No | — |
 | `is_flow` | `boolean \| number \| string \| null` | No | — |
@@ -271,7 +273,7 @@ await corsair.windmill.api.httpRoutes.list({});
 
 `httpRoutes.setMode`
 
-Switches an HTTP route on or off.
+Switches an HTTP route on or off. Who it runs as stays: when that is someone else, this needs an admin or a member of wm_deployers.
 
 **Risk:** `destructive`
 
@@ -284,7 +286,7 @@ await corsair.windmill.api.httpRoutes.setMode({ path: 'f/shop/new_order_route', 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `path` | `string` | Yes | HTTP route, from httpRoutes.list |
-| `mode` | `disabled \| enabled \| suspended` | Yes | enabled answers calls, disabled refuses them, suspended keeps them until it is enabled again |
+| `mode` | `disabled \| enabled` | Yes | enabled answers calls, disabled refuses them |
 
 
 
@@ -302,7 +304,7 @@ await corsair.windmill.api.httpRoutes.setMode({ path: 'f/shop/new_order_route', 
 
 `httpRoutes.update`
 
-Changes an HTTP route. What you leave out stays as it is. Callers get the change at once.
+Changes an HTTP route. What you leave out stays as it is. Callers get the change at once. Who it runs as stays: when that is someone else, this needs an admin or a member of wm_deployers.
 
 **Risk:** `destructive`
 
@@ -319,7 +321,7 @@ await corsair.windmill.api.httpRoutes.update({ path: 'f/shop/new_order_route', r
 | `script_path` | `string` | No | Script or flow it runs |
 | `is_flow` | `boolean` | No | Whether script_path is a flow |
 | `http_method` | `post \| get \| put \| patch \| delete` | No | Method it answers to |
-| `authentication_method` | `windmill \| none \| api_key \| basic_http \| custom_script \| signature` | No | Who can call it. none lets anyone on the internet run it, windmill asks for a Windmill token, the others use authentication_resource_path |
+| `authentication_method` | `windmill \| none \| api_key \| basic_http \| custom_script \| signature` | No | Who can call it. none lets anyone on the internet run it, windmill asks for a Windmill token, the others use authentication_resource_path. custom_script also needs raw_string: true |
 | `authentication_resource_path` | `string` | No | Resource with the login, for api_key, basic_http, custom_script and signature |
 | `workspaced_route` | `boolean` | No | Put the workspace id before the route in the address |
 | `summary` | `string` | No | Short title |

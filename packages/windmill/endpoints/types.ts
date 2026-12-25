@@ -63,7 +63,9 @@ const flowStep = z.looseObject({
 			'whileloopflow',
 			'branchone',
 			'branchall',
+			'trycatch',
 			'aiagent',
+			'aidecision',
 		]),
 	}),
 });
@@ -138,7 +140,7 @@ export const windmillEndpointInputSchemas = {
 				.enum(['developer', 'operator', 'admin'])
 				.optional()
 				.describe(
-					'What the person can do: operator only runs things, developer also builds, admin can do everything',
+					'What the person can do: operator only runs things, developer also builds, admin can do everything. On Enterprise a higher role can take a paid seat',
 				),
 			disabled: z
 				.boolean()
@@ -163,7 +165,7 @@ export const windmillEndpointInputSchemas = {
 		role: z
 			.enum(['developer', 'operator', 'admin'])
 			.describe(
-				'What the person can do: operator only runs things, developer also builds, admin can do everything',
+				'What the person can do: operator only runs things, developer also builds, admin can do everything. On Enterprise a higher role can take a paid seat',
 			),
 	}),
 	'users.add': z.strictObject({
@@ -171,7 +173,7 @@ export const windmillEndpointInputSchemas = {
 		role: z
 			.enum(['developer', 'operator', 'admin'])
 			.describe(
-				'What the person can do: operator only runs things, developer also builds, admin can do everything',
+				'What the person can do: operator only runs things, developer also builds, admin can do everything. On Enterprise a higher role can take a paid seat',
 			),
 	}),
 	'users.revokeInvite': z.strictObject({
@@ -317,7 +319,9 @@ export const windmillEndpointInputSchemas = {
 			path: itemPath.describe('Resource, from resources.list'),
 			set: values
 				.optional()
-				.describe('Fields to add or change. The others stay'),
+				.describe(
+					'Fields to add or change. The others stay. When the address changes, the hidden ones have to be given again',
+				),
 			remove: z
 				.array(z.string().min(1))
 				.min(1)
@@ -902,8 +906,8 @@ export const windmillEndpointInputSchemas = {
 		job_ids: z
 			.array(z.guid())
 			.min(1)
-			.max(100)
-			.describe('Finished runs to start again, up to 100'),
+			.max(25)
+			.describe('Finished runs of scripts and flows to start again, up to 25'),
 	}),
 	'jobs.runScriptVersion': z.strictObject({
 		hash: z
@@ -1161,7 +1165,13 @@ export const windmillEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.describe('Failed or cancelled runs, up to 100'),
-		note: z.string().min(1).optional().describe('What was done about it'),
+		note: z
+			.string()
+			.min(1)
+			.optional()
+			.describe(
+				'What was done about it. The Community Edition does not keep it',
+			),
 	}),
 	'jobs.unresolve': z.strictObject({
 		job_ids: z
@@ -1180,7 +1190,9 @@ export const windmillEndpointInputSchemas = {
 	}),
 	'approvals.answer': z.strictObject({
 		id: z.guid().describe('Run, from jobs.list'),
-		approved: z.boolean().describe('true lets the flow go on, false ends it'),
+		approved: z
+			.boolean()
+			.describe('true gives this approval, false ends the flow'),
 		payload: values
 			.optional()
 			.describe(
@@ -1372,7 +1384,7 @@ export const windmillEndpointInputSchemas = {
 					'signature',
 				])
 				.describe(
-					'Who can call it. none lets anyone on the internet run it, windmill asks for a Windmill token, the others use authentication_resource_path',
+					'Who can call it. none lets anyone on the internet run it, windmill asks for a Windmill token, the others use authentication_resource_path. custom_script also needs raw_string: true',
 				),
 			authentication_resource_path: itemPath
 				.optional()
@@ -1410,6 +1422,11 @@ export const windmillEndpointInputSchemas = {
 		})
 		.refine(
 			(v) =>
+				v.authentication_method !== 'custom_script' || v.raw_string === true,
+			'custom_script needs raw_string: true',
+		)
+		.refine(
+			(v) =>
 				['none', 'windmill'].includes(v.authentication_method) ||
 				v.authentication_resource_path !== undefined,
 			'This authentication_method needs authentication_resource_path',
@@ -1444,7 +1461,7 @@ export const windmillEndpointInputSchemas = {
 				])
 				.optional()
 				.describe(
-					'Who can call it. none lets anyone on the internet run it, windmill asks for a Windmill token, the others use authentication_resource_path',
+					'Who can call it. none lets anyone on the internet run it, windmill asks for a Windmill token, the others use authentication_resource_path. custom_script also needs raw_string: true',
 				),
 			authentication_resource_path: itemPath
 				.optional()
@@ -1541,10 +1558,8 @@ export const windmillEndpointInputSchemas = {
 	'httpRoutes.setMode': z.strictObject({
 		path: itemPath.describe('HTTP route, from httpRoutes.list'),
 		mode: z
-			.enum(['disabled', 'enabled', 'suspended'])
-			.describe(
-				'enabled answers calls, disabled refuses them, suspended keeps them until it is enabled again',
-			),
+			.enum(['disabled', 'enabled'])
+			.describe('enabled answers calls, disabled refuses them'),
 	}),
 	'groups.list': z.strictObject({
 		page: z.number().int().min(1).optional().describe('Page, from 1'),
@@ -1633,26 +1648,28 @@ export const windmillEndpointInputSchemas = {
 		path: z
 			.union([itemPath, plainName])
 			.describe('Path of the item, or the name of the folder or group'),
-		kind: segment.describe('Kind of item'),
+		kind: segment.describe('Kind of item. group_ is a group'),
 	}),
 	'sharing.add': z.strictObject({
 		path: z
 			.union([itemPath, plainName])
 			.describe('Path of the item, or the name of the folder or group'),
-		kind: segment.describe('Kind of item'),
+		kind: segment.describe('Kind of item. group_ is a group'),
 		owner: z
 			.string()
 			.regex(/^[ug]\/[\w-]+$/, 'Write it as u/<user> or g/<group>')
 			.describe('Person or group'),
 		write: z
 			.boolean()
-			.describe('true lets them change it, false only read or run it'),
+			.describe(
+				'true lets them change it, false only read or run it. For a group_, true makes them an admin of the group',
+			),
 	}),
 	'sharing.remove': z.strictObject({
 		path: z
 			.union([itemPath, plainName])
 			.describe('Path of the item, or the name of the folder or group'),
-		kind: segment.describe('Kind of item'),
+		kind: segment.describe('Kind of item. group_ is a group'),
 		owner: z
 			.string()
 			.regex(/^[ug]\/[\w-]+$/, 'Write it as u/<user> or g/<group>')
@@ -1757,7 +1774,7 @@ export const windmillEndpointOutputSchemas = {
 	'users.get': z.looseObject({
 		workspace_id: text.nullish(),
 		email: text.nullish(),
-		username: text.nullish(),
+		username: text,
 		is_admin: flag.nullish(),
 		created_at: text.nullish(),
 		operator: flag.nullish(),
@@ -1787,12 +1804,13 @@ export const windmillEndpointOutputSchemas = {
 			deleted: flag.nullish(),
 			premium: flag.nullish(),
 			is_dev_workspace: flag.nullish(),
+			parent_workspace_id: text.nullish(),
 		}),
 	),
 	'users.whoami': z.looseObject({
 		workspace_id: text.nullish(),
 		email: text.nullish(),
-		username: text.nullish(),
+		username: text,
 		is_admin: flag.nullish(),
 		is_super_admin: flag.nullish(),
 		created_at: text.nullish(),
@@ -1800,9 +1818,9 @@ export const windmillEndpointOutputSchemas = {
 		operator: flag.nullish(),
 		disabled: flag.nullish(),
 		role: text.nullish(),
-		folders_read: z.array(open).nullish(),
-		folders: z.array(open).nullish(),
-		folders_owners: z.array(open).nullish(),
+		folders_read: z.array(text).nullish(),
+		folders: z.array(text).nullish(),
+		folders_owners: z.array(text).nullish(),
 		name: text.nullish(),
 		is_service_account: flag.nullish(),
 		non_member: flag.nullish(),
@@ -1855,7 +1873,7 @@ export const windmillEndpointOutputSchemas = {
 	'variables.update': z.looseObject({ message: text }),
 	'variables.get': z.looseObject({
 		workspace_id: text.nullish(),
-		path: text.nullish(),
+		path: text,
 		is_secret: flag.nullish(),
 		description: text.nullish(),
 		extra_perms: open.nullish(),
@@ -1903,7 +1921,7 @@ export const windmillEndpointOutputSchemas = {
 	'resources.restoreVersion': z.looseObject({ message: text }),
 	'resources.get': z.looseObject({
 		workspace_id: text.nullish(),
-		path: text.nullish(),
+		path: text,
 		value: open.nullish(),
 		description: text.nullish(),
 		resource_type: text.nullish(),
@@ -1937,7 +1955,7 @@ export const windmillEndpointOutputSchemas = {
 	'resources.updateType': z.looseObject({ message: text }),
 	'resources.getType': z.looseObject({
 		workspace_id: text.nullish(),
-		name: text.nullish(),
+		name: text,
 		schema: open.nullish(),
 		description: text.nullish(),
 		created_by: text.nullish(),
@@ -1975,7 +1993,7 @@ export const windmillEndpointOutputSchemas = {
 	'scripts.get': z.looseObject({
 		workspace_id: text.nullish(),
 		hash: text.nullish(),
-		path: text.nullish(),
+		path: text,
 		parent_hashes: z.array(text).nullish(),
 		summary: text.nullish(),
 		description: text.nullish(),
@@ -2026,7 +2044,7 @@ export const windmillEndpointOutputSchemas = {
 	'scripts.exists': z.looseObject({ exists: flag }),
 	'scripts.getVersion': z.looseObject({
 		workspace_id: text.nullish(),
-		hash: text.nullish(),
+		hash: text,
 		path: text.nullish(),
 		summary: text.nullish(),
 		description: text.nullish(),
@@ -2114,7 +2132,7 @@ export const windmillEndpointOutputSchemas = {
 	),
 	'flows.getVersion': z.looseObject({
 		workspace_id: text.nullish(),
-		path: text.nullish(),
+		path: text,
 		summary: text.nullish(),
 		description: text.nullish(),
 		value: open.nullish(),
@@ -2128,7 +2146,7 @@ export const windmillEndpointOutputSchemas = {
 	'flows.setVersionNote': z.looseObject({ message: text }),
 	'flows.get': z.looseObject({
 		workspace_id: text.nullish(),
-		path: text.nullish(),
+		path: text,
 		summary: text.nullish(),
 		description: text.nullish(),
 		value: open.nullish(),
@@ -2181,8 +2199,8 @@ export const windmillEndpointOutputSchemas = {
 	),
 	'apps.exists': z.looseObject({ exists: flag }),
 	'apps.get': z.looseObject({
-		id: count,
-		path: text.nullish(),
+		id: count.nullish(),
+		path: text,
 		summary: text.nullish(),
 		policy: open.nullish(),
 		versions: z.array(count).nullish(),
@@ -2203,7 +2221,12 @@ export const windmillEndpointOutputSchemas = {
 	),
 	'apps.delete': z.looseObject({ message: text }),
 	'jobs.runFlow': z.looseObject({ jobId: text }),
-	'jobs.rerun': z.looseObject({ jobIds: z.array(text) }),
+	'jobs.rerun': z.looseObject({
+		jobIds: z.array(text).nullish(),
+		left_out: z
+			.array(z.looseObject({ id: text.nullish(), reason: text.nullish() }))
+			.nullish(),
+	}),
 	'jobs.runScriptVersion': z.looseObject({ jobId: text }),
 	'jobs.runCode': z.looseObject({ jobId: text }),
 	'jobs.runFlowSteps': z.looseObject({ jobId: text }),
@@ -2215,25 +2238,28 @@ export const windmillEndpointOutputSchemas = {
 			created_by: text.nullish(),
 			created_at: text.nullish(),
 			scheduled_for: text.nullish(),
-			script_hash: text.nullish(),
-			script_path: text.nullish(),
 			job_kind: text.nullish(),
 			is_flow_step: flag.nullish(),
-			language: text.nullish(),
 			email: text.nullish(),
 			suspend: count.nullish(),
 			tag: text.nullish(),
 			priority: count.nullish(),
 			workspace_id: text.nullish(),
+			started_at: text.nullish(),
+			script_hash: text.nullish(),
+			script_path: text.nullish(),
 		}),
 	),
 	'jobs.countQueue': z.looseObject({
-		database_length: count.nullish(),
+		database_length: count,
 		suspended: count.nullish(),
 	}),
 	'jobs.countCompleted': z.looseObject({ count: count }),
 	'jobs.startNow': z.looseObject({ message: text }),
-	'jobs.cancelMany': z.looseObject({ cancelled: z.array(text) }),
+	'jobs.cancelMany': z.looseObject({
+		cancelled: z.array(text).nullish(),
+		left_out: z.array(text).nullish(),
+	}),
 	'jobs.listRecent': z.looseObject({
 		window_hours: count.nullish(),
 		capped: flag.nullish(),
@@ -2241,27 +2267,25 @@ export const windmillEndpointOutputSchemas = {
 		failed_runs: count.nullish(),
 		failing_items: count.nullish(),
 		running_items: count.nullish(),
-		items: z
-			.array(
-				z.looseObject({
-					path: text.nullish(),
-					kind: text.nullish(),
-					summary: text.nullish(),
-					status: text.nullish(),
-					failed_runs: count.nullish(),
-					runs: z
-						.array(
-							z.looseObject({
-								id: text.nullish(),
-								status: text.nullish(),
-								ran_at: text.nullish(),
-								duration_ms: count.nullish(),
-							}),
-						)
-						.nullish(),
-				}),
-			)
-			.nullish(),
+		items: z.array(
+			z.looseObject({
+				path: text.nullish(),
+				kind: text.nullish(),
+				summary: text.nullish(),
+				status: text.nullish(),
+				failed_runs: count.nullish(),
+				runs: z
+					.array(
+						z.looseObject({
+							id: text.nullish(),
+							status: text.nullish(),
+							ran_at: text.nullish(),
+							duration_ms: count.nullish(),
+						}),
+					)
+					.nullish(),
+			}),
+		),
 		hidden_items: z.array(open).nullish(),
 	}),
 	'jobs.list': z.array(
@@ -2272,28 +2296,28 @@ export const windmillEndpointOutputSchemas = {
 			created_by: text.nullish(),
 			created_at: text.nullish(),
 			started_at: text.nullish(),
-			completed_at: text.nullish(),
-			duration_ms: count.nullish(),
-			success: flag.nullish(),
-			script_hash: text.nullish(),
-			script_path: text.nullish(),
-			deleted: flag.nullish(),
 			canceled: flag.nullish(),
 			job_kind: text.nullish(),
 			permissioned_as: text.nullish(),
 			is_flow_step: flag.nullish(),
-			language: text.nullish(),
-			is_skipped: flag.nullish(),
 			email: text.nullish(),
 			visible_to_owner: flag.nullish(),
-			mem_peak: count.nullish(),
 			tag: text.nullish(),
 			priority: count.nullish(),
-			labels: z.array(text).nullish(),
 			is_retry: flag.nullish(),
-			resolved: flag.nullish(),
 			trigger_kind: text.nullish(),
 			worker: text.nullish(),
+			script_path: text.nullish(),
+			script_hash: text.nullish(),
+			labels: z.array(text).nullish(),
+			completed_at: text.nullish(),
+			duration_ms: count.nullish(),
+			success: flag.nullish(),
+			deleted: flag.nullish(),
+			language: text.nullish(),
+			is_skipped: flag.nullish(),
+			mem_peak: count.nullish(),
+			resolved: flag.nullish(),
 		}),
 	),
 	'jobs.get': z.looseObject({
@@ -2306,7 +2330,6 @@ export const windmillEndpointOutputSchemas = {
 		completed_at: text.nullish(),
 		duration_ms: count.nullish(),
 		success: flag.nullish(),
-		script_hash: text.nullish(),
 		script_path: text.nullish(),
 		args: open.nullish(),
 		result: open.nullish(),
@@ -2320,16 +2343,13 @@ export const windmillEndpointOutputSchemas = {
 		visible_to_owner: flag.nullish(),
 		tag: text.nullish(),
 		priority: count.nullish(),
-		labels: z.array(text).nullish(),
 		is_retry: flag.nullish(),
 		resolved: flag.nullish(),
-		trigger_kind: text.nullish(),
 		worker: text.nullish(),
-		token_prefix: text.nullish(),
-		token_label: text.nullish(),
-		token_owner: text.nullish(),
-		flow_status: open.nullish(),
-		raw_flow: open.nullish(),
+		parent_job: text.nullish(),
+		language: text.nullish(),
+		mem_peak: count.nullish(),
+		raw_code: text.nullish(),
 	}),
 	'jobs.getLogs': z.looseObject({ log: text }),
 	'jobs.getFlowLogs': z.looseObject({ log: text }),
@@ -2373,7 +2393,7 @@ export const windmillEndpointOutputSchemas = {
 		success: flag.nullish(),
 		script_hash: text.nullish(),
 		script_path: text.nullish(),
-		deleted: flag.nullish(),
+		deleted: flag,
 		canceled: flag.nullish(),
 		job_kind: text.nullish(),
 		permissioned_as: text.nullish(),
@@ -2396,11 +2416,17 @@ export const windmillEndpointOutputSchemas = {
 	}),
 	'jobs.resolve': z.looseObject({ changed: z.array(text) }),
 	'jobs.unresolve': z.looseObject({ changed: z.array(text) }),
-	'jobs.cancel': z.looseObject({ message: text }),
-	'jobs.forceCancel': z.looseObject({ message: text }),
+	'jobs.cancel': z.looseObject({
+		message: text.nullish(),
+		changed: flag.nullish(),
+	}),
+	'jobs.forceCancel': z.looseObject({
+		message: text.nullish(),
+		changed: flag.nullish(),
+	}),
 	'approvals.answer': z.looseObject({ message: text }),
 	'approvals.get': z.looseObject({
-		flow_id: text.nullish(),
+		flow_id: text,
 		form_schema: z.looseObject({ schema: open.nullish() }).nullish(),
 		can_approve: flag.nullish(),
 		user_auth_required: flag.nullish(),
@@ -2412,13 +2438,17 @@ export const windmillEndpointOutputSchemas = {
 		view_token: text.nullish(),
 	}),
 	'schedules.preview': z.array(text),
-	'schedules.create': z.looseObject({ message: text }),
+	'schedules.create': z.looseObject({
+		message: text.nullish(),
+		permissioned_as: text.nullish(),
+		enabled: flag.nullish(),
+	}),
 	'schedules.update': z.looseObject({ message: text }),
 	'schedules.setEnabled': z.looseObject({ message: text }),
 	'schedules.delete': z.looseObject({ message: text }),
 	'schedules.get': z.looseObject({
 		workspace_id: text.nullish(),
-		path: text.nullish(),
+		path: text,
 		edited_by: text.nullish(),
 		edited_at: text.nullish(),
 		schedule: text.nullish(),
@@ -2464,12 +2494,16 @@ export const windmillEndpointOutputSchemas = {
 			missed_occurrences: count.nullish(),
 		}),
 	),
-	'httpRoutes.create': z.looseObject({ message: text }),
+	'httpRoutes.create': z.looseObject({
+		message: text.nullish(),
+		permissioned_as: text.nullish(),
+		mode: text.nullish(),
+	}),
 	'httpRoutes.update': z.looseObject({ message: text }),
 	'httpRoutes.delete': z.looseObject({ message: text }),
 	'httpRoutes.get': z.looseObject({
 		workspace_id: text.nullish(),
-		path: text.nullish(),
+		path: text,
 		script_path: text.nullish(),
 		mode: text.nullish(),
 		is_flow: flag.nullish(),
@@ -2533,7 +2567,7 @@ export const windmillEndpointOutputSchemas = {
 	'groups.delete': z.looseObject({ message: text }),
 	'groups.get': z.looseObject({
 		workspace_id: text.nullish(),
-		name: text.nullish(),
+		name: text,
 		summary: text.nullish(),
 		members: z.array(text).nullish(),
 		extra_perms: open.nullish(),
@@ -2547,10 +2581,10 @@ export const windmillEndpointOutputSchemas = {
 			display_name: text.nullish(),
 			owners: z.array(text).nullish(),
 			extra_perms: open.nullish(),
-			summary: text.nullish(),
 			created_by: text.nullish(),
 			edited_at: text.nullish(),
 			default_permissioned_as: open.nullish(),
+			summary: text.nullish(),
 		}),
 	),
 	'folders.create': z.looseObject({ message: text }),
@@ -2558,7 +2592,7 @@ export const windmillEndpointOutputSchemas = {
 	'folders.delete': z.looseObject({ message: text }),
 	'folders.get': z.looseObject({
 		workspace_id: text.nullish(),
-		name: text.nullish(),
+		name: text,
 		display_name: text.nullish(),
 		owners: z.array(text).nullish(),
 		extra_perms: open.nullish(),
@@ -2586,14 +2620,11 @@ export const windmillEndpointOutputSchemas = {
 			started_at: text.nullish(),
 			ip: text.nullish(),
 			jobs_executed: count.nullish(),
-			last_job_id: text.nullish(),
-			last_job_workspace_id: text.nullish(),
 			custom_tags: z.array(text).nullish(),
 			worker_group: text.nullish(),
 			wm_version: text.nullish(),
 			occupancy_rate: count.nullish(),
 			occupancy_rate_15s: count.nullish(),
-			occupancy_rate_5m: count.nullish(),
 			memory: count.nullish(),
 			memory_usage: count.nullish(),
 			wm_memory_usage: count.nullish(),
@@ -2613,6 +2644,7 @@ export const windmillEndpointOutputSchemas = {
 						.nullish(),
 				})
 				.nullish(),
+			occupancy_rate_5m: count.nullish(),
 		}),
 	),
 	'workers.getQueue': z.array(

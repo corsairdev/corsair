@@ -1,5 +1,6 @@
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
+import { hide, refuseMarks, secretName, servers } from './hide';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
 
@@ -30,9 +31,15 @@ type Id = keyof typeof routes;
 
 // What the server says in words, and what it means here.
 const SAYS: readonly [says: RegExp, meaning: string][] = [
+	[/not waiting to be resumed/i, 'this run is not waiting for an approval'],
+	[/^Not found: workspace/i, 'there is no such workspace on this server'],
 	[
-		/^Not found: workspace \S+ not found/i,
-		'there is no such workspace on this server',
+		/^Not found|no rows returned|does not exist/i,
+		'there is no such record, or this token cannot see it',
+	],
+	[
+		/fork-conflict/i,
+		'this workspace is a fork, and the one it came from has the same item. Switch it on in Windmill, where you confirm that both may run',
 	],
 	[/enterprise|\bEE\b/i, 'this needs Windmill Enterprise'],
 	[
@@ -52,96 +59,62 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 		'the schedule is not right, write six fields that start with seconds',
 	],
 	[/invalid path/i, 'write the path as u/<user>/<name> or f/<folder>/<name>'],
-	[/not waiting to be resumed/i, 'this run is not waiting for an approval'],
-	[
-		/no rows returned|does not exist/i,
-		'there is no such record, or this token cannot see it',
-	],
 	[/not an owner|not the owner|owner of/i, 'only an owner of it can do this'],
-	[/admin/i, 'this needs an admin of the workspace'],
+	[
+		/`devops` role/i,
+		'this needs a superadmin of the server, with a token that has superadmin rights',
+	],
+	[
+		/admin/i,
+		'this needs an admin of the workspace, with a token that has admin rights',
+	],
 	[/missing field `(\w+)`/i, 'a required value is missing'],
 ];
 
 // Windmill answers a failure in plain words, not in JSON.
 function problem(_status: number, body: unknown): Problem {
-	return {
-		text: SAYS.find(([says]) =>
-			says.test(String(body ?? '').slice(0, 2000)),
-		)?.[1],
-	};
+	// A path in it can hold any word.
+	const words = String(body ?? '')
+		.slice(0, 2000)
+		.replace(/\b[ufg]\/[^\s'"`,;:]+/g, '…');
+	return { text: SAYS.find(([says]) => says.test(words))?.[1] };
 }
 
-const HIDDEN = '[hidden]';
-const SECRET =
-	/(pass(word|phrase|wd)?|secret|token|api_?key|access_?key(_?id)?|private_?key|secret_?key|authorization|cookie|credentials?|webhook_?url|connection_?string|dsn|signature|encrypt(ion)?_?key)$/i;
-// Code and its lock file are what was asked for, and are given as they are.
-const CODE = /^(content|raw_code|code|lock|raw_lock|expr|schema)$/;
+/** Hides all of a value but what only points to a secret. */
+const sealed = (value: unknown) => Object(hide({ secret: value })).secret;
 
-/** Takes logins out of addresses, and secrets out of a text such as a log. */
-const covered = (_: string, name: string, value: string) => {
-	const quote = /^\\?["']/.exec(value)?.[0] ?? '';
-	return `${name}${quote}${HIDDEN}${quote}`;
-};
-const redact = (text: string) =>
-	text
-		.replace(
-			/-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]{0,40}PRIVATE KEY-----|$)/g,
-			HIDDEN,
-		)
-		.replace(/\b([a-z][a-z0-9+.-]{0,30}:\/\/)[^\s/@]+@/gi, `$1${HIDDEN}@`)
-		.replace(/(\bBearer\s+)\S+/gi, `$1${HIDDEN}`)
-		// A name is read once from its start, so that a long log takes no longer than its length.
-		// A quoted value can go over several lines.
-		.replace(
-			/(?<![\w-])([\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|(?:api|access|private)[-_]?key)[\w-]{0,200}(?:\\?["'])?\s*[=:]\s*)(\\["'].*?\\["']|"(?:\\[\s\S]|[^"\\]){0,4000}"|'(?:\\[\s\S]|[^'\\]){0,4000}'|"(?:\\.|[^"\\\n])*|'(?:\\.|[^'\\\n])*|[^\s"',}]+)/gi,
-			covered,
-		)
-		.replace(
-			/(--[\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|key)[\w-]{0,200}\s+)(\\["'].*?\\["']|"(?:\\[\s\S]|[^"\\]){0,4000}"|'(?:\\[\s\S]|[^'\\]){0,4000}'|"(?:\\.|[^"\\\n])*|'(?:\\.|[^'\\\n])*|\S+)/gi,
-			covered,
+/** Hides the fields that the type of a resource marks as a password. */
+// A type and a value have passed no schema yet.
+function byType(schema: unknown, value: unknown, shown: unknown): unknown {
+	const { password, format, properties, oneOf } = Object(schema);
+	if (password === true || format === 'password') return sealed(value);
+	let now = shown;
+	if (properties && value && typeof value === 'object' && !Array.isArray(value))
+		now = Object.fromEntries(
+			Object.entries(Object(now)).map(([name, item]) => [
+				name,
+				byType(Object(properties)[name], Object(value)[name], item),
+			]),
 		);
-
-/** A reference such as $var:f/shop/key names a secret, but is none. */
-const reference = (value: unknown) =>
-	typeof value === 'string' && /^\$(var|res):[\w/-]+$/.test(value);
-
-/** Leaves the secrets out of a reply. */
-// Replies have passed no schema yet, so anything can come in.
-function clean(value: unknown, name = ''): unknown {
-	if (
-		value === null ||
-		value === undefined ||
-		value === '' ||
-		typeof value === 'boolean'
-	)
-		return value;
-	if (CODE.test(name) && typeof value === 'string') return value;
-	if (SECRET.test(name) && !reference(value)) {
-		// A step of a flow or the form of a script describes an argument with such a name.
-		if (typeof Object(value).type === 'string' && !Array.isArray(value))
-			return Object.fromEntries(
-				Object.entries(Object(value)).map(([key, item]) => [
-					key,
-					['value', 'default', 'examples', 'enum'].includes(key) &&
-					!reference(item)
-						? HIDDEN
-						: clean(item, key),
-				]),
-			);
-		return Array.isArray(value) ? value.map(() => HIDDEN) : HIDDEN;
-	}
-	if (Array.isArray(value)) return value.map((item) => clean(item, name));
-	if (typeof value === 'string') return redact(value);
-	if (typeof value !== 'object') return value;
-	// A deleted variable is kept with its encrypted value.
-	const secret = Object(value).is_secret === true;
-	return Object.fromEntries(
-		Object.entries(value).map(([key, item]) => [
-			key,
-			secret && key === 'value' && item ? HIDDEN : clean(item, key),
-		]),
-	);
+	for (const one of Array.isArray(oneOf) ? oneOf : [])
+		now = byType(one, value, now);
+	return now;
 }
+
+/** A variable is called by the end of its path. */
+// The reply has passed no schema yet.
+function variable(row: unknown): unknown {
+	const { path, value } = Object(row);
+	if (
+		typeof path !== 'string' ||
+		!secretName(path.slice(path.lastIndexOf('/') + 1))
+	)
+		return row;
+	return { ...Object(row), value: value ? sealed(value) : value };
+}
+
+const same = (one: unknown, other: unknown) =>
+	JSON.stringify(one ?? null) === JSON.stringify(other ?? null);
 
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
@@ -162,20 +135,17 @@ function show(id: Id, reply: unknown): unknown {
 		case 'jobs.runCode':
 		case 'jobs.runFlowSteps':
 			return { jobId: String(reply).trim() };
-		case 'jobs.rerun': {
-			const lines = String(reply)
-				.split('\n')
-				.map((line) => line.trim())
-				.filter(Boolean);
-			const jobIds = lines.filter((line) => UUID.test(line));
-			if (!jobIds.length || jobIds.length < lines.length)
+		case 'jobs.cancel':
+		case 'jobs.forceCancel':
+			return /already completed$/.test(String(reply).trim())
+				? { message: 'It had finished before.', changed: false }
+				: { message: String(reply).trim(), changed: true };
+		case 'jobs.deleteContent':
+			if (Object(reply).deleted !== true)
 				throw new Error(
-					`Windmill jobs.rerun: not every run was started. Started: ${jobIds.join(', ') || 'none that the server named'}. Check the outcome before retrying.`,
+					'Windmill jobs.deleteContent: the reply does not show it deleted. Check the outcome before retrying.',
 				);
-			return { jobIds };
-		}
-		case 'jobs.cancelMany':
-			return { cancelled: reply };
+			return reply;
 		case 'jobs.resolve':
 		case 'jobs.unresolve':
 			return { changed: reply };
@@ -183,12 +153,12 @@ function show(id: Id, reply: unknown): unknown {
 			return { count: reply };
 		case 'jobs.getLogs':
 		case 'jobs.getFlowLogs':
-			return { log: redact(String(reply)) };
+			return { log: String(reply) };
 		case 'jobs.getResult':
-			return { result: clean(reply) };
+			return { result: reply };
 		case 'jobs.getArguments':
 		case 'inputs.getArguments':
-			return { args: clean(reply) };
+			return { args: reply };
 		case 'scripts.create':
 		case 'scripts.update':
 			return { hash: String(reply).trim() };
@@ -214,6 +184,10 @@ function show(id: Id, reply: unknown): unknown {
 			return { value: reply };
 		case 'httpRoutes.checkAddress':
 			return { taken: reply };
+		case 'variables.get':
+			return variable(reply);
+		case 'variables.list':
+			return Array.isArray(reply) ? reply.map(variable) : reply;
 	}
 	if (id.endsWith('.exists')) return { exists: reply };
 	if (
@@ -221,7 +195,7 @@ function show(id: Id, reply: unknown): unknown {
 		(typeof reply === 'string' || (DONE[id] && !reply))
 	)
 		return { message: String(reply ?? '').trim() || 'Done' };
-	return clean(reply);
+	return reply;
 }
 
 const ROLES: Record<string, Loose> = {
@@ -340,6 +314,8 @@ const UUID = /^"?[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"?$/;
 const HASH = /^[0-9a-f]{16}$/;
 const PATH = /^"?[ufg]\/[^\s"]+"?$/;
 const BLANK = /^$/;
+const STOPPED =
+	/^(?:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|queued job id \S+ is already completed)$/;
 // What the server answers when a change is done. It sends every status with a text.
 const DONE: Partial<Record<Id, RegExp>> = {
 	'trash.restore': / restored$/,
@@ -379,8 +355,8 @@ const DONE: Partial<Record<Id, RegExp>> = {
 	'jobs.runCode': UUID,
 	'jobs.runFlowSteps': UUID,
 	'jobs.startNow': UUID,
-	'jobs.cancel': UUID,
-	'jobs.forceCancel': UUID,
+	'jobs.cancel': STOPPED,
+	'jobs.forceCancel': STOPPED,
 	'approvals.answer': BLANK,
 	'schedules.create': PATH,
 	'schedules.update': PATH,
@@ -418,14 +394,112 @@ function confirm(id: Id, reply: unknown) {
 	return reply;
 }
 
+/** The read that shows whether a change is there. The server also says yes to some that it did not make. */
+const AFTER: Partial<
+	Record<
+		Id,
+		(args: Loose) => [name: Id, at: Loose, holds: (now: unknown) => boolean]
+	>
+> = {
+	'sharing.add': ({ kind, path, owner, write }) => [
+		'sharing.get',
+		{ kind, path },
+		(now) => Object(now)[String(owner)] === write,
+	],
+	'sharing.remove': ({ kind, path, owner }) => [
+		'sharing.get',
+		{ kind, path },
+		(now) =>
+			typeof now === 'object' &&
+			now !== null &&
+			!Object.hasOwn(now, String(owner)),
+	],
+	'folders.addOwner': ({ name, owner }) => [
+		'folders.get',
+		{ name },
+		(now) => listed(now, 'owners', owner),
+	],
+	'folders.removeOwner': ({ name, owner }) => [
+		'folders.get',
+		{ name },
+		(now) => listed(now, 'owners', owner) === false,
+	],
+	'groups.addUser': ({ name, username }) => [
+		'groups.get',
+		{ name },
+		(now) => listed(now, 'members', username),
+	],
+	'groups.removeUser': ({ name, username }) => [
+		'groups.get',
+		{ name },
+		(now) => listed(now, 'members', username) === false,
+	],
+	'users.update': ({ username, role, disabled }) => [
+		'users.get',
+		{ username },
+		(now) =>
+			fits(now, {
+				username,
+				...ROLES[String(role)],
+				...(disabled !== undefined && { disabled }),
+			}),
+	],
+	'users.add': ({ email, role }) => [
+		'users.list',
+		{},
+		(now) => fits(byMail(now, email), ROLES[String(role)]),
+	],
+	'users.invite': ({ email, role }) => [
+		'users.listInvites',
+		{},
+		(now) => fits(byMail(now, email), ROLES[String(role)]),
+	],
+	'schedules.setEnabled': ({ path, enabled }) => [
+		'schedules.get',
+		{ path },
+		(now) => fits(now, { path, enabled }),
+	],
+	'flows.setArchived': ({ path, archived }) => [
+		'flows.get',
+		{ path },
+		(now) => fits(now, { path, archived }),
+	],
+	'scripts.archive': ({ path }) => [
+		'scripts.get',
+		{ path },
+		(now) => fits(now, { path, archived: true }),
+	],
+};
+// These read replies that have passed no schema yet.
+function listed(now: unknown, field: string, name: unknown) {
+	const all = Object(now)[field];
+	if (!Array.isArray(all)) throw new Error('not a list');
+	return all.includes(name);
+}
+const byMail = (all: unknown, email: unknown) =>
+	(Array.isArray(all) ? all : []).find(
+		(one) =>
+			String(Object(one).email).toLowerCase() === String(email).toLowerCase(),
+	);
+const fits = (now: unknown, wanted: Loose = {}) =>
+	Boolean(now) &&
+	Object.entries(wanted).every(([name, value]) =>
+		same(Object(now)[name], value),
+	);
+
+/** One earlier value of a resource. Its secrets are in it, so it is only looked at. */
+const VERSION: Route = {
+	method: 'GET',
+	path: '/w/{workspace}/resources/history/v/{id}',
+	riskLevel: 'read',
+	description: 'Gives one version of a resource.',
+};
+
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, workspace, key } = JSON.parse(resolved);
-	if (JSON.stringify(args).includes(HIDDEN))
-		throw new Error(
-			`${HIDDEN} stands for a value this plugin does not show, so it cannot be saved.`,
-		);
+	refuseMarks(args);
 	if (!/^[\w-]+$/.test(workspace))
 		throw new Error('The workspace is its id: letters, digits, _ and -.');
 	const target = {
@@ -433,15 +507,16 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		headers: { Authorization: `Bearer ${key}` },
 		secrets: [key, args.value].filter((value) => typeof value === 'string'),
 	};
-	const call = (name: Id, sent: Loose) => {
-		const route: Route = table[name];
+	const call = (name: Id | Route, sent: Loose) => {
+		const route: Route = typeof name === 'string' ? table[name] : name;
+		const fixed = typeof name === 'string' ? FIXED[name] : undefined;
 		return run(
 			id,
 			{
 				...route,
 				path: route.path.replace('{workspace}', workspace),
-				...(FIXED[name] && {
-					query: [...(route.query ?? []), ...Object.keys(FIXED[name])],
+				...(fixed && {
+					query: [...(route.query ?? []), ...Object.keys(fixed)],
 				}),
 			},
 			target,
@@ -449,13 +524,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				...(route.query?.includes('per_page') &&
 					name !== 'runnables.search' && { per_page: 100 }),
 				...sent,
-				...FIXED[name],
+				...fixed,
 			},
 			problem,
 		);
 	};
 	/** Reads the item that is about to change, and makes sure that it is the right one. */
-	const current = async (name: Id) => {
+	const current = async (name: Id): Promise<Loose> => {
 		const record = Object(await call(name, { path: args.path })) as Loose;
 		if (record.path !== args.path)
 			throw new Error('The item could not be read, so nothing was changed.');
@@ -468,7 +543,98 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			throw new Error(
 				'You have no token that starts like this. Nothing was deleted.',
 			);
-		return show(id, confirm(id, reply));
+		const shown = show(id, confirm(id, reply));
+		return id === 'variables.getSecret' || id === 'resources.getWithSecrets'
+			? shown
+			: hide(shown);
+	};
+	/** Reads again what was changed. */
+	const again = async (name: Id, at: Loose) =>
+		call(name, at).catch(() => {
+			throw new Error(
+				`Windmill ${id}: the server took the change, but it could not be read again. Check the outcome before retrying.`,
+			);
+		});
+	/** Makes sure that the item is now as it was asked for. */
+	const settled = async (name: Id, at: Loose, wanted: Loose, why = '') => {
+		const now = Object(await again(name, at)) as Loose;
+		for (const [field, value] of Object.entries(wanted))
+			if (!same(now[field], value))
+				throw new Error(
+					`Windmill ${id}: the server took the change, but ${field} is ${hide(JSON.stringify(now[field] ?? null))} now and not ${hide(JSON.stringify(value ?? null))}.${why} Look at it before you go on.`,
+				);
+		return now;
+	};
+	/** Who saves an item becomes the one it runs as. Only an admin or a deployer can keep someone else. */
+	const keep = async (runsAs: unknown) => {
+		const me = Object(await call('users.whoami', {})) as Loose;
+		if (typeof me.username !== 'string')
+			throw new Error(
+				'The user of this connection could not be read, so nothing was changed.',
+			);
+		const own = me.username.includes('@') ? me.username : `u/${me.username}`;
+		const other = Boolean(runsAs) && runsAs !== own && runsAs !== me.email;
+		const may =
+			me.is_admin === true ||
+			(Array.isArray(me.groups) && me.groups.includes('wm_deployers'));
+		if (other && !may)
+			throw new Error(
+				`This runs as ${runsAs}, and saved by this connection it would run as ${own}, so nothing was changed. An admin or a member of the group wm_deployers can change it.`,
+			);
+		return { own, other };
+	};
+	/** Gives a resource without its secrets, also those that only its type names. */
+	const resource = async (record: Loose): Promise<Loose> => {
+		const shown = Object(hide(record)) as Loose;
+		if (typeof record.value !== 'object' || record.value === null) return shown;
+		const type = await call('resources.getType', {
+			name: record.resource_type,
+		}).catch((error) => {
+			// Without its type, nobody can tell which fields are secret.
+			if ([403, 404].includes(Object(error).status)) return undefined;
+			throw error;
+		});
+		const { name, schema } = Object(type) as Loose;
+		return {
+			...shown,
+			value:
+				name === undefined
+					? sealed(record.value)
+					: byType(schema, record.value, shown.value),
+		};
+	};
+	/** An AI agent can run as one person for everyone. Windmill puts in the writer, unless told to keep the other. */
+	const agent = async (type: unknown, value: unknown) => {
+		const { run_on_behalf_of, on_behalf_of } = Object(value) as Loose;
+		if (type !== 'ai_agent' || run_on_behalf_of !== true) return undefined;
+		const { own } = await keep(on_behalf_of);
+		return { preserve_on_behalf_of: true, runsAs: on_behalf_of ?? own };
+	};
+	const saveResource = async (
+		sent: Loose,
+		runs: Awaited<ReturnType<typeof agent>>,
+	) => {
+		const { runsAs, ...flag } = runs ?? {};
+		const reply = await finish({ ...sent, ...flag });
+		if (runs) {
+			const { value } = Object(
+				await again('resources.get', { path: args.path }),
+			) as Loose;
+			if (Object(value).on_behalf_of !== runsAs)
+				throw new Error(
+					`Windmill ${id}: the agent was saved, but it runs as ${Object(value).on_behalf_of} now and not as ${runsAs}. Look at it before you go on.`,
+				);
+		}
+		return reply;
+	};
+	const job = async (at: unknown) => {
+		const run = Object(await call('jobs.get', { id: at })) as Loose;
+		if (
+			String(run.id).toLowerCase() !== String(at).toLowerCase() ||
+			typeof run.type !== 'string'
+		)
+			throw new Error('The run could not be read, so nothing was changed.');
+		return run;
 	};
 	/** Windmill gives rights to any name, also of nobody, so the name is looked up first. */
 	const known = async (owner: string) => {
@@ -492,7 +658,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				const answer = Object(await call(id, { id: args.id })) as Loose;
 				if (typeof answer.completed !== 'boolean')
 					throw new Error('The state of the run could not be read.');
-				if (answer.completed || Date.now() + wait > until) return clean(answer);
+				if (answer.completed || Date.now() + wait > until) return hide(answer);
 				await pause(wait);
 			}
 		}
@@ -515,7 +681,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 					'This script was built from a code base with the Windmill CLI, so nothing was changed. Deploy it from there.',
 				);
 			const renewed = args.content !== undefined || args.language !== undefined;
-			return finish({
+			const runsAs = now.on_behalf_of ?? now.on_behalf_of_email;
+			if (runsAs) await keep(runsAs);
+			const saved = await finish({
 				...pick(
 					now,
 					SCRIPT.filter((name) => !renewed || !FROM_CODE.includes(name)),
@@ -523,10 +691,15 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				...filled(args),
 				// When someone deploys in between, the server refuses this one.
 				parent_hash: now.hash,
-				...(Boolean(now.on_behalf_of || now.on_behalf_of_email) && {
-					preserve_on_behalf_of: true,
-				}),
+				...(Boolean(runsAs) && { preserve_on_behalf_of: true }),
 			});
+			const { hash } = Object(saved) as Loose;
+			await settled(
+				'scripts.getVersion',
+				{ hash },
+				{ path: args.path, on_behalf_of: now.on_behalf_of },
+			);
+			return saved;
 		}
 		case 'flows.update': {
 			const now = await current('flows.get');
@@ -539,29 +712,104 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'This flow is archived, so nothing was changed. Bring it back first with flows.setArchived.',
 				);
-			return finish({
+			const runsAs = now.on_behalf_of ?? now.on_behalf_of_email;
+			if (runsAs) await keep(runsAs);
+			const saved = await finish({
 				...pick(now, FLOW),
 				...filled(args),
 				value: { ...Object(now.value), ...Object(args.value) },
-				...(Boolean(now.on_behalf_of || now.on_behalf_of_email) && {
-					preserve_on_behalf_of: true,
-				}),
+				...(Boolean(runsAs) && { preserve_on_behalf_of: true }),
 			});
+			await settled(
+				'flows.get',
+				{ path: args.path },
+				{ on_behalf_of: now.on_behalf_of, archived: false },
+			);
+			return saved;
 		}
-		// The server says "archived" also when it brings the flow back.
-		case 'flows.setArchived':
-			await finish(args);
-			return { archived: args.archived };
-		case 'schedules.update':
-			return finish({
-				...pick(await current('schedules.get'), SCHEDULE),
+		case 'schedules.create': {
+			const { message } = Object(await finish(prepare(id, args))) as Loose;
+			const now = await settled(
+				'schedules.get',
+				{ path: args.path },
+				{ enabled: args.enabled },
+				FORK,
+			);
+			return {
+				message,
+				permissioned_as: now.permissioned_as,
+				enabled: now.enabled,
+			};
+		}
+		case 'schedules.update': {
+			const now = await current('schedules.get');
+			if (
+				typeof now.permissioned_as !== 'string' ||
+				typeof now.enabled !== 'boolean'
+			)
+				throw new Error(
+					'The schedule could not be read, so nothing was changed.',
+				);
+			await keep(now.permissioned_as);
+			const saved = await finish({
+				...pick(now, SCHEDULE),
 				...filled(args),
 				path: args.path,
 				preserve_permissioned_as: true,
 			});
+			await settled(
+				'schedules.get',
+				{ path: args.path },
+				{
+					...pick(now, ['permissioned_as', 'enabled']),
+					...pick(filled(args), ['schedule', 'timezone']),
+				},
+			);
+			return saved;
+		}
+		case 'httpRoutes.create': {
+			const { message } = Object(await finish(prepare(id, args))) as Loose;
+			const now = await settled(
+				'httpRoutes.get',
+				{ path: args.path },
+				pick(args, ['mode', ...CALLED]),
+				FORK,
+			);
+			return { message, permissioned_as: now.permissioned_as, mode: now.mode };
+		}
+		case 'httpRoutes.setMode': {
+			const now = await current('httpRoutes.get');
+			if (typeof now.permissioned_as !== 'string')
+				throw new Error('The route could not be read, so nothing was changed.');
+			const { other } = await keep(now.permissioned_as);
+			// The switch of the server always puts in the caller. An update can keep who it runs as.
+			if (other)
+				confirm(
+					'httpRoutes.update',
+					await call('httpRoutes.update', {
+						...pick(now, ROUTE),
+						mode: args.mode,
+						preserve_permissioned_as: true,
+					}),
+				);
+			else await finish(args);
+			await settled(
+				'httpRoutes.get',
+				{ path: args.path },
+				{ mode: args.mode, permissioned_as: now.permissioned_as },
+				FORK,
+			);
+			return { message: `The route is ${args.mode}` };
+		}
 		case 'httpRoutes.update': {
+			const now = await current('httpRoutes.get');
+			if (
+				typeof now.permissioned_as !== 'string' ||
+				typeof now.mode !== 'string'
+			)
+				throw new Error('The route could not be read, so nothing was changed.');
 			const sent = {
-				...pick(await current('httpRoutes.get'), ROUTE),
+				...pick(now, ROUTE),
 				...filled(args),
 				preserve_permissioned_as: true,
 			} as Loose;
@@ -572,12 +820,31 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'This authentication_method needs authentication_resource_path, so nothing was changed.',
 				);
-			return finish(sent);
+			if (
+				sent.authentication_method === 'custom_script' &&
+				sent.raw_string !== true
+			)
+				throw new Error(
+					'custom_script needs raw_string: true, so nothing was changed.',
+				);
+			await keep(now.permissioned_as);
+			const saved = await finish(sent);
+			await settled(
+				'httpRoutes.get',
+				{ path: args.path },
+				{
+					...pick(now, ['permissioned_as', 'mode']),
+					...pick(filled(args), CALLED),
+				},
+				' Only an admin can change the address of a route without the workspace in it.',
+			);
+			return saved;
 		}
 		case 'resources.update': {
 			const { set, remove, ...rest } = args;
 			if (set === undefined && remove === undefined) return finish(rest);
-			const { value } = await current('resources.get');
+			const now = await current('resources.get');
+			const { value } = now;
 			if (typeof value !== 'object' || value === null || Array.isArray(value))
 				throw new Error(
 					'This resource does not consist of fields, so nothing was changed.',
@@ -589,14 +856,143 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					`The resource has no field ${missing}, so nothing was changed.`,
 				);
-			return finish({
-				...rest,
-				value: Object.fromEntries(
-					Object.entries({ ...value, ...Object(set) }).filter(
-						([name]) => !gone.includes(name),
-					),
+			const next = Object.fromEntries(
+				Object.entries({ ...value, ...Object(set) }).filter(
+					([name]) => !gone.includes(name),
 				),
+			);
+			const { value: shown } = await resource(now);
+			const staying = Object.keys(next).filter(
+				(name) =>
+					!Object.hasOwn(Object(set), name) &&
+					!same(Object(shown)[name], Object(value)[name]),
+			);
+			if (staying.length && !same(servers(value), servers(next)))
+				throw new Error(
+					`The address would change while ${staying.join(', ')} stays, which this plugin does not show, so nothing was changed. Give ${staying.length > 1 ? 'them' : 'it'} again in set.`,
+				);
+			return saveResource(
+				{ ...rest, value: next },
+				await agent(now.resource_type, next),
+			);
+		}
+		case 'resources.create':
+			return saveResource(args, await agent(args.resource_type, args.value));
+		case 'resources.get':
+			return resource(await current(id));
+		case 'trash.get': {
+			const item = Object(await call(id, args)) as Loose;
+			const { item_kind, item_data } = item;
+			const data = { ...Object(item_data) } as Loose;
+			// A resource goes there with the variables that belonged to it.
+			if (Array.isArray(data.linked_variables))
+				data.linked_variables = data.linked_variables.map(variable);
+			if (item_kind === 'variable') data.row = variable(data.row);
+			const safe = { ...Object(hide({ ...item, item_data: data })) } as Loose;
+			if (item_kind === 'resource' && data.row)
+				safe.item_data = {
+					...Object(safe.item_data),
+					row: await resource(Object(data.row)),
+				};
+			return safe;
+		}
+		case 'resources.restoreVersion': {
+			const { value } = Object(await call(VERSION, args)) as Loose;
+			const { run_on_behalf_of, on_behalf_of } = Object(value) as Loose;
+			if (value === undefined)
+				throw new Error(
+					'The version could not be read, so nothing was changed.',
+				);
+			if (
+				run_on_behalf_of === true &&
+				on_behalf_of &&
+				(await keep(undefined)).own !== on_behalf_of
+			)
+				throw new Error(
+					`In this version the agent runs as ${on_behalf_of}. Windmill would make it run as you, so nothing was changed. Restore it in Windmill, or change it with resources.update.`,
+				);
+			break;
+		}
+		case 'jobs.rerun': {
+			const left_out: { id: string; reason: string }[] = [];
+			const ready: string[] = [];
+			const paths = new Set<string>();
+			const look = async (at: string) => {
+				const run = await job(at).catch((error) => {
+					if (Object(error).status === 404) return undefined;
+					throw error;
+				});
+				const reason = !run
+					? 'There is no such run that you can see.'
+					: run.type !== 'CompletedJob'
+						? 'It has not finished yet.'
+						: !/^(script|flow|singlestepflow)$/.test(String(run.job_kind)) ||
+								typeof run.script_path !== 'string'
+							? 'It is no run of a saved script or flow.'
+							: undefined;
+				if (reason) left_out.push({ id: at, reason });
+				else {
+					ready.push(at);
+					paths.add(String(run?.script_path));
+				}
+			};
+			// The input schema has checked the ids.
+			const ids = [
+				...new Set((args.job_ids as string[]).map((one) => one.toLowerCase())),
+			];
+			for (let n = 0; n < ids.length; n += 5)
+				await Promise.all(ids.slice(n, n + 5).map(look));
+			if (!ready.length)
+				throw new Error(
+					`Nothing was started. ${left_out.map(({ id: one, reason }) => `${one}: ${reason}`).join(' ')}`,
+				);
+			const reply = await call(id, {
+				job_ids: ready,
+				// Without this, a script runs again as it was then. A flow always runs as it is now.
+				script_options_by_path: Object.fromEntries(
+					[...paths].map((path) => [path, { use_latest_version: true }]),
+				),
+				flow_options_by_path: {},
 			});
+			const lines = String(reply)
+				.split('\n')
+				.map((line) => line.trim())
+				.filter(Boolean);
+			const jobIds = lines.filter((line) => UUID.test(line));
+			if (jobIds.length !== ready.length || jobIds.length < lines.length)
+				throw new Error(
+					`Windmill jobs.rerun: not every run was started. Started: ${jobIds.join(', ') || 'none that the server named'}. Check the outcome before retrying.`,
+				);
+			return { jobIds, left_out };
+		}
+		case 'jobs.cancelMany': {
+			const cancelled = await call(id, prepare(id, args));
+			if (
+				!Array.isArray(cancelled) ||
+				!cancelled.every((one) => UUID.test(String(one)))
+			)
+				throw new Error(
+					'Windmill jobs.cancelMany: the server did not say which runs it stopped. Check the outcome before retrying.',
+				);
+			// The input schema has checked the ids.
+			const asked = [...new Set(args.job_ids as string[])];
+			return {
+				cancelled,
+				left_out: asked.filter((one) => !cancelled.includes(one.toLowerCase())),
+			};
+		}
+		case 'jobs.forceCancel': {
+			let top = await job(args.id);
+			for (let n = 0; top.parent_job && n < 50; n += 1) {
+				const above = await job(top.parent_job);
+				if (above.type === 'CompletedJob') break;
+				top = above;
+			}
+			if (top.id !== String(args.id).toLowerCase())
+				throw new Error(
+					`This run is a step of the run ${top.id}, and Windmill would end all of that, so nothing was changed. To end the whole run, give its id. To stop only the step, use jobs.cancel.`,
+				);
+			break;
 		}
 		case 'groups.addUser':
 			await known(`u/${args.username}`);
@@ -697,8 +1093,38 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			return finish(pick(open, ['email', 'is_admin', 'operator']));
 		}
 	}
-	return finish(prepare(id, args));
+	const reply = await finish(prepare(id, args));
+	const look = AFTER[id]?.(args);
+	if (look) {
+		const [name, at, holds] = look;
+		const now = await again(name, at);
+		let done = false;
+		try {
+			done = holds(now);
+		} catch {
+			// What came back is no such record.
+		}
+		if (!done)
+			throw new Error(
+				`Windmill ${id}: the server says that it is done, but ${name} does not show it. Check the outcome before retrying.`,
+			);
+	}
+	// The server says "archived" also when it brings the flow back.
+	return id === 'flows.setArchived' ? { archived: args.archived } : reply;
 }
+
+// What decides who can call a route, and where.
+const CALLED = [
+	'route_path',
+	'workspaced_route',
+	'http_method',
+	'script_path',
+	'is_flow',
+	'authentication_method',
+	'authentication_resource_path',
+];
+const FORK =
+	' In a fork of a workspace, Windmill saves schedules and routes switched off.';
 
 const FIXED: Partial<Record<Id, Loose>> = {
 	// Without this the server gives a secret to everyone who may read it.
@@ -734,8 +1160,6 @@ function prepare(id: Id, args: Loose): Loose {
 			};
 		case 'schedules.preview':
 			return { ...args, cron_version: 'v2' };
-		case 'jobs.rerun':
-			return { ...args, script_options_by_path: {}, flow_options_by_path: {} };
 		case 'jobs.cancelMany':
 			return { body: args.job_ids };
 		case 'httpRoutes.create':

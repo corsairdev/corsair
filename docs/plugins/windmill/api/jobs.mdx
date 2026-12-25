@@ -13,7 +13,7 @@ Part of the [Windmill API reference](/plugins/windmill/api), which lists every o
 
 `jobs.cancel`
 
-Stops a waiting or running run. What it has done already stays done.
+Stops a waiting or running run. What it has done already stays done. changed is false when it had finished before. Stopping a step makes its flow fail.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -34,7 +34,8 @@ await corsair.windmill.api.jobs.cancel({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0ac
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string \| null` | No | — |
 
 
 
@@ -44,7 +45,7 @@ await corsair.windmill.api.jobs.cancel({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0ac
 
 `jobs.cancelMany`
 
-Stops several waiting or running runs, and gives the ids of those it stopped.
+Stops several waiting or running runs. cancelled holds the ids Windmill answered for; one that had finished before is among them. Runs a schedule started are never stopped here, and are named in left_out: use jobs.cancel for them.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -66,7 +67,8 @@ await corsair.windmill.api.jobs.cancelMany({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `cancelled` | `(string \| number)[]` | Yes | — |
+| `cancelled` | `(string \| number)[] \| null` | No | — |
+| `left_out` | `(string \| number)[] \| null` | No | — |
 
 
 
@@ -123,7 +125,7 @@ await corsair.windmill.api.jobs.countQueue({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `database_length` | `number \| string \| null` | No | — |
+| `database_length` | `number \| string` | Yes | — |
 | `suspended` | `number \| string \| null` | No | — |
 
 
@@ -134,7 +136,7 @@ await corsair.windmill.api.jobs.countQueue({});
 
 `jobs.deleteContent`
 
-Deletes the arguments, result and logs of a finished run, for admins. The run itself stays in the list.
+Deletes the arguments, result and logs of one finished run, for admins. The run itself stays in the list, the steps of a flow keep theirs, and log files on disk or in storage stay.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -164,7 +166,7 @@ await corsair.windmill.api.jobs.deleteContent({ id: '01a2ac95-ca6f-a37a-2759-f19
 | `success` | `boolean \| number \| string \| null` | No | — |
 | `script_hash` | `string \| number \| null` | No | — |
 | `script_path` | `string \| number \| null` | No | — |
-| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `deleted` | `boolean \| number \| string` | Yes | — |
 | `canceled` | `boolean \| number \| string \| null` | No | — |
 | `job_kind` | `string \| number \| null` | No | — |
 | `permissioned_as` | `string \| number \| null` | No | — |
@@ -193,7 +195,7 @@ await corsair.windmill.api.jobs.deleteContent({ id: '01a2ac95-ca6f-a37a-2759-f19
 
 `jobs.forceCancel`
 
-Ends a run that does not react to jobs.cancel. Its code can go on for a while on the worker.
+Ends a run that does not react to jobs.cancel. Its code can go on for a while on the worker. Windmill ends a whole flow this way, so a step of a flow that is still going is refused: give the flow run.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -214,7 +216,8 @@ await corsair.windmill.api.jobs.forceCancel({ id: '01a2ac95-ca6f-a37a-2759-f193f
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string \| null` | No | — |
 
 
 
@@ -253,7 +256,6 @@ await corsair.windmill.api.jobs.get({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7'
 | `completed_at` | `string \| number \| null` | No | — |
 | `duration_ms` | `number \| string \| null` | No | — |
 | `success` | `boolean \| number \| string \| null` | No | — |
-| `script_hash` | `string \| number \| null` | No | — |
 | `script_path` | `string \| number \| null` | No | — |
 | `args` | `JsonValue \| null` | No | — |
 | `result` | `JsonValue \| null` | No | — |
@@ -267,16 +269,13 @@ await corsair.windmill.api.jobs.get({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0aca7'
 | `visible_to_owner` | `boolean \| number \| string \| null` | No | — |
 | `tag` | `string \| number \| null` | No | — |
 | `priority` | `number \| string \| null` | No | — |
-| `labels` | `(string \| number)[] \| null` | No | — |
 | `is_retry` | `boolean \| number \| string \| null` | No | — |
 | `resolved` | `boolean \| number \| string \| null` | No | — |
-| `trigger_kind` | `string \| number \| null` | No | — |
 | `worker` | `string \| number \| null` | No | — |
-| `token_prefix` | `string \| number \| null` | No | — |
-| `token_label` | `string \| number \| null` | No | — |
-| `token_owner` | `string \| number \| null` | No | — |
-| `flow_status` | `JsonValue \| null` | No | — |
-| `raw_flow` | `JsonValue \| null` | No | — |
+| `parent_job` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `mem_peak` | `number \| string \| null` | No | — |
+| `raw_code` | `string \| number \| null` | No | — |
 
 
 
@@ -507,28 +506,28 @@ await corsair.windmill.api.jobs.list({});
   created_by?: string | number | null,
   created_at?: string | number | null,
   started_at?: string | number | null,
-  completed_at?: string | number | null,
-  duration_ms?: number | string | null,
-  success?: boolean | number | string | null,
-  script_hash?: string | number | null,
-  script_path?: string | number | null,
-  deleted?: boolean | number | string | null,
   canceled?: boolean | number | string | null,
   job_kind?: string | number | null,
   permissioned_as?: string | number | null,
   is_flow_step?: boolean | number | string | null,
-  language?: string | number | null,
-  is_skipped?: boolean | number | string | null,
   email?: string | number | null,
   visible_to_owner?: boolean | number | string | null,
-  mem_peak?: number | string | null,
   tag?: string | number | null,
   priority?: number | string | null,
-  labels?: (string | number)[] | null,
   is_retry?: boolean | number | string | null,
-  resolved?: boolean | number | string | null,
   trigger_kind?: string | number | null,
-  worker?: string | number | null
+  worker?: string | number | null,
+  script_path?: string | number | null,
+  script_hash?: string | number | null,
+  labels?: (string | number)[] | null,
+  completed_at?: string | number | null,
+  duration_ms?: number | string | null,
+  success?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  language?: string | number | null,
+  is_skipped?: boolean | number | string | null,
+  mem_peak?: number | string | null,
+  resolved?: boolean | number | string | null
 }[]
 ```
 </Accordion>
@@ -580,16 +579,16 @@ await corsair.windmill.api.jobs.listQueue({});
   created_by?: string | number | null,
   created_at?: string | number | null,
   scheduled_for?: string | number | null,
-  script_hash?: string | number | null,
-  script_path?: string | number | null,
   job_kind?: string | number | null,
   is_flow_step?: boolean | number | string | null,
-  language?: string | number | null,
   email?: string | number | null,
   suspend?: number | string | null,
   tag?: string | number | null,
   priority?: number | string | null,
-  workspace_id?: string | number | null
+  workspace_id?: string | number | null,
+  started_at?: string | number | null,
+  script_hash?: string | number | null,
+  script_path?: string | number | null
 }[]
 ```
 </Accordion>
@@ -628,7 +627,7 @@ await corsair.windmill.api.jobs.listRecent({});
 | `failed_runs` | `number \| string \| null` | No | — |
 | `failing_items` | `number \| string \| null` | No | — |
 | `running_items` | `number \| string \| null` | No | — |
-| `items` | `object[] \| null` | No | — |
+| `items` | `object[]` | Yes | — |
 | `hidden_items` | `JsonValue[] \| null` | No | — |
 
 <AccordionGroup>
@@ -647,7 +646,7 @@ await corsair.windmill.api.jobs.listRecent({});
     ran_at?: string | number | null,
     duration_ms?: number | string | null
   }[] | null
-}[] | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -660,7 +659,7 @@ await corsair.windmill.api.jobs.listRecent({});
 
 `jobs.rerun`
 
-Starts finished runs again with the same arguments and the current version of their script or flow. Gives the ids of the new runs.
+Starts finished runs again with the same arguments and the current version of their script or flow. Runs that wait or are under way, and runs of code that is not saved, are left out and named in left_out.
 
 **Risk:** `destructive`
 
@@ -674,7 +673,7 @@ await corsair.windmill.api.jobs.rerun({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `job_ids` | `string[]` | Yes | Finished runs to start again, up to 100 |
+| `job_ids` | `string[]` | Yes | Finished runs of scripts and flows to start again, up to 25 |
 
 
 
@@ -682,7 +681,20 @@ await corsair.windmill.api.jobs.rerun({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `jobIds` | `(string \| number)[]` | Yes | — |
+| `jobIds` | `(string \| number)[] \| null` | No | — |
+| `left_out` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="left_out full type">
+
+```text
+{
+  id?: string | number | null,
+  reason?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -707,7 +719,7 @@ await corsair.windmill.api.jobs.resolve({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `job_ids` | `string[]` | Yes | Failed or cancelled runs, up to 100 |
-| `note` | `string` | No | What was done about it |
+| `note` | `string` | No | What was done about it. The Community Edition does not keep it |
 
 
 
@@ -830,7 +842,7 @@ await corsair.windmill.api.jobs.runFlowSteps({
     id: string,
     summary?: string,
     value: {
-      type: script | rawscript | flow | identity | forloopflow | whileloopflow | branchone | branchall | aiagent
+      type: script | rawscript | flow | identity | forloopflow | whileloopflow | branchone | branchall | trycatch | aiagent | aidecision
     }
   }[]
 }

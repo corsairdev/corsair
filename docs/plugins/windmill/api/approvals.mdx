@@ -13,7 +13,7 @@ Part of the [Windmill API reference](/plugins/windmill/api), which lists every o
 
 `approvals.answer`
 
-Approves or refuses a waiting flow run. An approved flow goes on at once.
+Approves or refuses a waiting flow run. It goes on once it has all the approvals it needs, see required_approvals in approvals.list.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -26,7 +26,7 @@ await corsair.windmill.api.approvals.answer({ id: '01a2ac95-ca6f-a37a-2759-f193f
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | Run, from jobs.list |
-| `approved` | `boolean` | Yes | true lets the flow go on, false ends it |
+| `approved` | `boolean` | Yes | true gives this approval, false ends the flow |
 | `payload` | `Record<string, JsonValue>` | No | What to give to the next step, as the form of the approval asks |
 
 
@@ -65,7 +65,7 @@ await corsair.windmill.api.approvals.get({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `flow_id` | `string \| number \| null` | No | — |
+| `flow_id` | `string \| number` | Yes | — |
 | `form_schema` | `object \| null` | No | — |
 | `can_approve` | `boolean \| number \| string \| null` | No | — |
 | `user_auth_required` | `boolean \| number \| string \| null` | No | — |
@@ -95,7 +95,7 @@ await corsair.windmill.api.approvals.get({ id: '01a2ac95-ca6f-a37a-2759-f193f5c0
 
 `approvals.list`
 
-Lists flow runs that wait for an approval this person can give.
+Lists up to 100 flow runs that wait for an approval this person can give.
 
 **Risk:** `read`
 
