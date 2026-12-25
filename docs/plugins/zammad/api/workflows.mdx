@@ -1,0 +1,309 @@
+---
+title: "Zammad API: Workflows"
+sidebarTitle: "Workflows"
+description: "Zammad API reference for Workflows: 6 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflows.create`
+
+Add a core workflow. It is on at once unless active is false, and can stop people and connections from saving a form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.workflows.create({
+	name: 'Owner for high priority',
+	object: 'Ticket',
+	perform: {
+		'ticket.owner_id': { operator: 'set_mandatory', set_mandatory: 'true' },
+	},
+	condition_selected: {
+		'ticket.priority_id': {
+			operator: 'is',
+			value: ['3'],
+		},
+	},
+	active: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `object` | `Ticket \| User \| Group \| Organization \| Sla` | Yes | — |
+| `condition_saved` | `Record<string, JsonValue>` | No | Conditions on the saved record |
+| `condition_selected` | `Record<string, JsonValue>` | No | Conditions on what is chosen in the form |
+| `perform` | `Record<string, JsonValue>` | Yes | What happens to the fields of the form |
+| `priority` | `number` | No | Lower ones run first |
+| `stop_after_match` | `boolean` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `condition_saved` | `JsonValue \| null` | No | — |
+| `condition_selected` | `JsonValue \| null` | No | — |
+| `perform` | `JsonValue \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `stop_after_match` | `boolean \| number \| string \| null` | No | — |
+| `changeable` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Delete a core workflow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.workflows.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`workflows.get`
+
+Get one core workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.workflows.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `condition_saved` | `JsonValue \| null` | No | — |
+| `condition_selected` | `JsonValue \| null` | No | — |
+| `perform` | `JsonValue \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `stop_after_match` | `boolean \| number \| string \| null` | No | — |
+| `changeable` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List core workflows, the rules for fields in forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  object?: string | number | null,
+  condition_saved?: JsonValue | null,
+  condition_selected?: JsonValue | null,
+  perform?: JsonValue | null,
+  priority?: number | string | null,
+  stop_after_match?: boolean | number | string | null,
+  changeable?: boolean | number | string | null,
+  active?: boolean | number | string | null,
+  preferences?: JsonValue | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`workflows.search`
+
+Find core workflows by text, the rules for fields in forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.workflows.search({ query: 'welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text to look for |
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 50 without it, 200 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  object?: string | number | null,
+  condition_saved?: JsonValue | null,
+  condition_selected?: JsonValue | null,
+  perform?: JsonValue | null,
+  priority?: number | string | null,
+  stop_after_match?: boolean | number | string | null,
+  changeable?: boolean | number | string | null,
+  active?: boolean | number | string | null,
+  preferences?: JsonValue | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Change a core workflow. Fields you leave out keep their value. An object or list you give replaces the whole old one. It applies at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.workflows.update({ id: '5', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `object` | `Ticket \| User \| Group \| Organization \| Sla` | No | — |
+| `condition_saved` | `Record<string, JsonValue>` | No | Conditions on the saved record |
+| `condition_selected` | `Record<string, JsonValue>` | No | Conditions on what is chosen in the form |
+| `perform` | `Record<string, JsonValue>` | No | What happens to the fields of the form |
+| `priority` | `number` | No | Lower ones run first |
+| `stop_after_match` | `boolean` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `condition_saved` | `JsonValue \| null` | No | — |
+| `condition_selected` | `JsonValue \| null` | No | — |
+| `perform` | `JsonValue \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `stop_after_match` | `boolean \| number \| string \| null` | No | — |
+| `changeable` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,416 @@
+---
+title: "SlickText API: Lists"
+sidebarTitle: "Lists"
+description: "SlickText API reference for Lists: 9 `slicktext.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SlickText API reference](/plugins/slicktext/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContacts
+
+`lists.addContacts`
+
+Put contacts on lists. Campaigns to these lists text the subscribed ones. The account's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.slicktext.api.lists.addContacts({
+	contacts: [{
+		contact_id: '1111',
+		lists: ['1000'],
+	}, {
+		contact_id: '2222',
+		lists: ['1000', '1001'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `contacts` | `object[]` | Yes | Contacts, each with the lists meant for them |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  contact_id: string | number,
+  lists: (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## countContacts
+
+`lists.countContacts`
+
+Count the contacts of a list, whatever their opt-in status.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.lists.countContacts({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the list, from lists.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`lists.create`
+
+Create an empty list.
+
+**Risk:** `write`
+
+```ts
+await corsair.slicktext.api.lists.create({ name: 'Join' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Delete a list. Its contacts stay in the brand.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.slicktext.api.lists.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the list, from lists.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+
+
+
+**Output:** `never[] \| null`
+
+
+---
+
+## get
+
+`lists.get`
+
+Get one list.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.lists.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the list, from lists.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string \| number \| null` | No | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`lists.list`
+
+List the contact lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `name` | `string` | No | Exact match, capitals count |
+| `limit` | `number` | No | 50 without it |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagingData.hasMore is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagingData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contact_list_id?: string | number | null,
+  _brand_id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  created?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingData full type">
+
+```text
+{
+  prevPage?: string | number | null,
+  currentPage?: string | number | null,
+  nextPage?: string | number | null,
+  currentPageString?: string | number | null,
+  hasMore?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContacts
+
+`lists.listContacts`
+
+List the contacts of a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.lists.listContacts({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the list, from lists.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `limit` | `number` | No | 50 without it |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagingData.hasMore is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagingData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contact_id?: string | number | null,
+  _brand_id?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  mobile_number?: string | number | null,
+  mobile_number_carrier?: string | number | null,
+  email?: string | number | null,
+  birthdate?: string | number | null,
+  address?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  zip?: string | number | null,
+  country?: string | number | null,
+  source?: string | number | null,
+  _source_id?: string | number | null,
+  sub_source?: string | number | null,
+  _sub_source_id?: string | number | null,
+  custom_fields?: JsonValue | null,
+  timezone?: string | number | null,
+  language?: string | number | null,
+  opt_in_status?: string | number | null,
+  last_opt_in_status_change?: string | number | null,
+  created?: string | number | null,
+  last_updated?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingData full type">
+
+```text
+{
+  prevPage?: string | number | null,
+  currentPage?: string | number | null,
+  nextPage?: string | number | null,
+  currentPageString?: string | number | null,
+  hasMore?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeContacts
+
+`lists.removeContacts`
+
+Take contacts off lists. The contacts stay in the brand.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slicktext.api.lists.removeContacts({
+	contacts: [{
+		contact_id: '1111',
+		lists: ['1000'],
+	}, {
+		contact_id: '2222',
+		lists: ['1000', '1001'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `contacts` | `object[]` | Yes | Contacts, each with the lists meant for them |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  contact_id: string | number,
+  lists: (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Change the name or description of a list.
+
+**Risk:** `write`
+
+```ts
+await corsair.slicktext.api.lists.update({ id: '5', name: 'Join' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the list, from lists.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+
+
+
+---
+

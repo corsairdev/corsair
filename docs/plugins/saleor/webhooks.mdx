@@ -1,0 +1,257 @@
+---
+title: "Saleor webhooks"
+sidebarTitle: "Webhooks"
+description: "Saleor incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Saleor plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/saleor/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `account`
+  - [`confirmed`](/plugins/saleor/webhooks/account#confirmed) (`account.confirmed`)
+  - [`deleted`](/plugins/saleor/webhooks/account#deleted) (`account.deleted`)
+  - [`emailChanged`](/plugins/saleor/webhooks/account#email-changed) (`account.emailChanged`)
+- `address`
+  - [`created`](/plugins/saleor/webhooks/address#created) (`address.created`)
+  - [`deleted`](/plugins/saleor/webhooks/address#deleted) (`address.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/address#updated) (`address.updated`)
+- `app`
+  - [`deleted`](/plugins/saleor/webhooks/app#deleted) (`app.deleted`)
+  - [`installed`](/plugins/saleor/webhooks/app#installed) (`app.installed`)
+  - [`statusChanged`](/plugins/saleor/webhooks/app#status-changed) (`app.statusChanged`)
+  - [`updated`](/plugins/saleor/webhooks/app#updated) (`app.updated`)
+- `attribute`
+  - [`created`](/plugins/saleor/webhooks/attribute#created) (`attribute.created`)
+  - [`deleted`](/plugins/saleor/webhooks/attribute#deleted) (`attribute.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/attribute#updated) (`attribute.updated`)
+- `attributeValue`
+  - [`created`](/plugins/saleor/webhooks/attribute-value#created) (`attributeValue.created`)
+  - [`deleted`](/plugins/saleor/webhooks/attribute-value#deleted) (`attributeValue.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/attribute-value#updated) (`attributeValue.updated`)
+- `category`
+  - [`created`](/plugins/saleor/webhooks/category#created) (`category.created`)
+  - [`deleted`](/plugins/saleor/webhooks/category#deleted) (`category.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/category#updated) (`category.updated`)
+- `channel`
+  - [`created`](/plugins/saleor/webhooks/channel#created) (`channel.created`)
+  - [`deleted`](/plugins/saleor/webhooks/channel#deleted) (`channel.deleted`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/channel#metadata-updated) (`channel.metadataUpdated`)
+  - [`statusChanged`](/plugins/saleor/webhooks/channel#status-changed) (`channel.statusChanged`)
+  - [`updated`](/plugins/saleor/webhooks/channel#updated) (`channel.updated`)
+- `checkout`
+  - [`created`](/plugins/saleor/webhooks/checkout#created) (`checkout.created`)
+  - [`fullyAuthorized`](/plugins/saleor/webhooks/checkout#fully-authorized) (`checkout.fullyAuthorized`)
+  - [`fullyPaid`](/plugins/saleor/webhooks/checkout#fully-paid) (`checkout.fullyPaid`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/checkout#metadata-updated) (`checkout.metadataUpdated`)
+  - [`updated`](/plugins/saleor/webhooks/checkout#updated) (`checkout.updated`)
+- `collection`
+  - [`created`](/plugins/saleor/webhooks/collection#created) (`collection.created`)
+  - [`deleted`](/plugins/saleor/webhooks/collection#deleted) (`collection.deleted`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/collection#metadata-updated) (`collection.metadataUpdated`)
+  - [`updated`](/plugins/saleor/webhooks/collection#updated) (`collection.updated`)
+- `customer`
+  - [`created`](/plugins/saleor/webhooks/customer#created) (`customer.created`)
+  - [`deleted`](/plugins/saleor/webhooks/customer#deleted) (`customer.deleted`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/customer#metadata-updated) (`customer.metadataUpdated`)
+  - [`updated`](/plugins/saleor/webhooks/customer#updated) (`customer.updated`)
+- `customerType`
+  - [`created`](/plugins/saleor/webhooks/customer-type#created) (`customerType.created`)
+  - [`deleted`](/plugins/saleor/webhooks/customer-type#deleted) (`customerType.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/customer-type#updated) (`customerType.updated`)
+- `draftOrder`
+  - [`created`](/plugins/saleor/webhooks/draft-order#created) (`draftOrder.created`)
+  - [`deleted`](/plugins/saleor/webhooks/draft-order#deleted) (`draftOrder.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/draft-order#updated) (`draftOrder.updated`)
+- `fulfillment`
+  - [`approved`](/plugins/saleor/webhooks/fulfillment#approved) (`fulfillment.approved`)
+  - [`canceled`](/plugins/saleor/webhooks/fulfillment#canceled) (`fulfillment.canceled`)
+  - [`created`](/plugins/saleor/webhooks/fulfillment#created) (`fulfillment.created`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/fulfillment#metadata-updated) (`fulfillment.metadataUpdated`)
+  - [`trackingNumberUpdated`](/plugins/saleor/webhooks/fulfillment#tracking-number-updated) (`fulfillment.trackingNumberUpdated`)
+- `giftCard`
+  - [`created`](/plugins/saleor/webhooks/gift-card#created) (`giftCard.created`)
+  - [`deleted`](/plugins/saleor/webhooks/gift-card#deleted) (`giftCard.deleted`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/gift-card#metadata-updated) (`giftCard.metadataUpdated`)
+  - [`sent`](/plugins/saleor/webhooks/gift-card#sent) (`giftCard.sent`)
+  - [`statusChanged`](/plugins/saleor/webhooks/gift-card#status-changed) (`giftCard.statusChanged`)
+  - [`updated`](/plugins/saleor/webhooks/gift-card#updated) (`giftCard.updated`)
+- `invoice`
+  - [`deleted`](/plugins/saleor/webhooks/invoice#deleted) (`invoice.deleted`)
+  - [`requested`](/plugins/saleor/webhooks/invoice#requested) (`invoice.requested`)
+  - [`sent`](/plugins/saleor/webhooks/invoice#sent) (`invoice.sent`)
+- `menu`
+  - [`created`](/plugins/saleor/webhooks/menu#created) (`menu.created`)
+  - [`deleted`](/plugins/saleor/webhooks/menu#deleted) (`menu.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/menu#updated) (`menu.updated`)
+- `menuItem`
+  - [`created`](/plugins/saleor/webhooks/menu-item#created) (`menuItem.created`)
+  - [`deleted`](/plugins/saleor/webhooks/menu-item#deleted) (`menuItem.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/menu-item#updated) (`menuItem.updated`)
+- `order`
+  - [`bulkCreated`](/plugins/saleor/webhooks/order#bulk-created) (`order.bulkCreated`)
+  - [`cancelled`](/plugins/saleor/webhooks/order#cancelled) (`order.cancelled`)
+  - [`confirmed`](/plugins/saleor/webhooks/order#confirmed) (`order.confirmed`)
+  - [`created`](/plugins/saleor/webhooks/order#created) (`order.created`)
+  - [`expired`](/plugins/saleor/webhooks/order#expired) (`order.expired`)
+  - [`fulfilled`](/plugins/saleor/webhooks/order#fulfilled) (`order.fulfilled`)
+  - [`fullyPaid`](/plugins/saleor/webhooks/order#fully-paid) (`order.fullyPaid`)
+  - [`fullyRefunded`](/plugins/saleor/webhooks/order#fully-refunded) (`order.fullyRefunded`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/order#metadata-updated) (`order.metadataUpdated`)
+  - [`paid`](/plugins/saleor/webhooks/order#paid) (`order.paid`)
+  - [`refunded`](/plugins/saleor/webhooks/order#refunded) (`order.refunded`)
+  - [`updated`](/plugins/saleor/webhooks/order#updated) (`order.updated`)
+- `page`
+  - [`created`](/plugins/saleor/webhooks/page#created) (`page.created`)
+  - [`deleted`](/plugins/saleor/webhooks/page#deleted) (`page.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/page#updated) (`page.updated`)
+- `pageType`
+  - [`created`](/plugins/saleor/webhooks/page-type#created) (`pageType.created`)
+  - [`deleted`](/plugins/saleor/webhooks/page-type#deleted) (`pageType.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/page-type#updated) (`pageType.updated`)
+- `permissionGroup`
+  - [`created`](/plugins/saleor/webhooks/permission-group#created) (`permissionGroup.created`)
+  - [`deleted`](/plugins/saleor/webhooks/permission-group#deleted) (`permissionGroup.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/permission-group#updated) (`permissionGroup.updated`)
+- `product`
+  - [`created`](/plugins/saleor/webhooks/product#created) (`product.created`)
+  - [`deleted`](/plugins/saleor/webhooks/product#deleted) (`product.deleted`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/product#metadata-updated) (`product.metadataUpdated`)
+  - [`updated`](/plugins/saleor/webhooks/product#updated) (`product.updated`)
+- `productMedia`
+  - [`created`](/plugins/saleor/webhooks/product-media#created) (`productMedia.created`)
+  - [`deleted`](/plugins/saleor/webhooks/product-media#deleted) (`productMedia.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/product-media#updated) (`productMedia.updated`)
+- `productType`
+  - [`created`](/plugins/saleor/webhooks/product-type#created) (`productType.created`)
+  - [`deleted`](/plugins/saleor/webhooks/product-type#deleted) (`productType.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/product-type#updated) (`productType.updated`)
+- `productVariant`
+  - [`backInStock`](/plugins/saleor/webhooks/product-variant#back-in-stock) (`productVariant.backInStock`)
+  - [`backInStockForClickAndCollect`](/plugins/saleor/webhooks/product-variant#back-in-stock-for-click-and-collect) (`productVariant.backInStockForClickAndCollect`)
+  - [`backInStockInChannel`](/plugins/saleor/webhooks/product-variant#back-in-stock-in-channel) (`productVariant.backInStockInChannel`)
+  - [`created`](/plugins/saleor/webhooks/product-variant#created) (`productVariant.created`)
+  - [`deleted`](/plugins/saleor/webhooks/product-variant#deleted) (`productVariant.deleted`)
+  - [`discountedPriceUpdated`](/plugins/saleor/webhooks/product-variant#discounted-price-updated) (`productVariant.discountedPriceUpdated`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/product-variant#metadata-updated) (`productVariant.metadataUpdated`)
+  - [`outOfStock`](/plugins/saleor/webhooks/product-variant#out-of-stock) (`productVariant.outOfStock`)
+  - [`outOfStockForClickAndCollect`](/plugins/saleor/webhooks/product-variant#out-of-stock-for-click-and-collect) (`productVariant.outOfStockForClickAndCollect`)
+  - [`outOfStockInChannel`](/plugins/saleor/webhooks/product-variant#out-of-stock-in-channel) (`productVariant.outOfStockInChannel`)
+  - [`stockUpdated`](/plugins/saleor/webhooks/product-variant#stock-updated) (`productVariant.stockUpdated`)
+  - [`updated`](/plugins/saleor/webhooks/product-variant#updated) (`productVariant.updated`)
+- `promotion`
+  - [`created`](/plugins/saleor/webhooks/promotion#created) (`promotion.created`)
+  - [`deleted`](/plugins/saleor/webhooks/promotion#deleted) (`promotion.deleted`)
+  - [`ended`](/plugins/saleor/webhooks/promotion#ended) (`promotion.ended`)
+  - [`started`](/plugins/saleor/webhooks/promotion#started) (`promotion.started`)
+  - [`updated`](/plugins/saleor/webhooks/promotion#updated) (`promotion.updated`)
+- `promotionRule`
+  - [`created`](/plugins/saleor/webhooks/promotion-rule#created) (`promotionRule.created`)
+  - [`deleted`](/plugins/saleor/webhooks/promotion-rule#deleted) (`promotionRule.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/promotion-rule#updated) (`promotionRule.updated`)
+- `shippingPrice`
+  - [`created`](/plugins/saleor/webhooks/shipping-price#created) (`shippingPrice.created`)
+  - [`deleted`](/plugins/saleor/webhooks/shipping-price#deleted) (`shippingPrice.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/shipping-price#updated) (`shippingPrice.updated`)
+- `shippingZone`
+  - [`created`](/plugins/saleor/webhooks/shipping-zone#created) (`shippingZone.created`)
+  - [`deleted`](/plugins/saleor/webhooks/shipping-zone#deleted) (`shippingZone.deleted`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/shipping-zone#metadata-updated) (`shippingZone.metadataUpdated`)
+  - [`updated`](/plugins/saleor/webhooks/shipping-zone#updated) (`shippingZone.updated`)
+- `shop`
+  - [`metadataUpdated`](/plugins/saleor/webhooks/shop#metadata-updated) (`shop.metadataUpdated`)
+- `staff`
+  - [`created`](/plugins/saleor/webhooks/staff#created) (`staff.created`)
+  - [`deleted`](/plugins/saleor/webhooks/staff#deleted) (`staff.deleted`)
+  - [`updated`](/plugins/saleor/webhooks/staff#updated) (`staff.updated`)
+- `transactionItem`
+  - [`metadataUpdated`](/plugins/saleor/webhooks/transaction-item#metadata-updated) (`transactionItem.metadataUpdated`)
+- `translation`
+  - [`created`](/plugins/saleor/webhooks/translation#created) (`translation.created`)
+  - [`updated`](/plugins/saleor/webhooks/translation#updated) (`translation.updated`)
+- `voucher`
+  - [`codesCreated`](/plugins/saleor/webhooks/voucher#codes-created) (`voucher.codesCreated`)
+  - [`codesDeleted`](/plugins/saleor/webhooks/voucher#codes-deleted) (`voucher.codesDeleted`)
+  - [`created`](/plugins/saleor/webhooks/voucher#created) (`voucher.created`)
+  - [`deleted`](/plugins/saleor/webhooks/voucher#deleted) (`voucher.deleted`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/voucher#metadata-updated) (`voucher.metadataUpdated`)
+  - [`updated`](/plugins/saleor/webhooks/voucher#updated) (`voucher.updated`)
+- `warehouse`
+  - [`created`](/plugins/saleor/webhooks/warehouse#created) (`warehouse.created`)
+  - [`deleted`](/plugins/saleor/webhooks/warehouse#deleted) (`warehouse.deleted`)
+  - [`metadataUpdated`](/plugins/saleor/webhooks/warehouse#metadata-updated) (`warehouse.metadataUpdated`)
+  - [`updated`](/plugins/saleor/webhooks/warehouse#updated) (`warehouse.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Saleor has 138 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Account | 3 | [Account](/plugins/saleor/webhooks/account) |
+| Address | 3 | [Address](/plugins/saleor/webhooks/address) |
+| App | 4 | [App](/plugins/saleor/webhooks/app) |
+| Attribute | 3 | [Attribute](/plugins/saleor/webhooks/attribute) |
+| Attribute Value | 3 | [Attribute Value](/plugins/saleor/webhooks/attribute-value) |
+| Category | 3 | [Category](/plugins/saleor/webhooks/category) |
+| Channel | 5 | [Channel](/plugins/saleor/webhooks/channel) |
+| Checkout | 5 | [Checkout](/plugins/saleor/webhooks/checkout) |
+| Collection | 4 | [Collection](/plugins/saleor/webhooks/collection) |
+| Customer | 4 | [Customer](/plugins/saleor/webhooks/customer) |
+| Customer Type | 3 | [Customer Type](/plugins/saleor/webhooks/customer-type) |
+| Draft Order | 3 | [Draft Order](/plugins/saleor/webhooks/draft-order) |
+| Fulfillment | 5 | [Fulfillment](/plugins/saleor/webhooks/fulfillment) |
+| Gift Card | 6 | [Gift Card](/plugins/saleor/webhooks/gift-card) |
+| Invoice | 3 | [Invoice](/plugins/saleor/webhooks/invoice) |
+| Menu | 3 | [Menu](/plugins/saleor/webhooks/menu) |
+| Menu Item | 3 | [Menu Item](/plugins/saleor/webhooks/menu-item) |
+| Order | 12 | [Order](/plugins/saleor/webhooks/order) |
+| Page | 3 | [Page](/plugins/saleor/webhooks/page) |
+| Page Type | 3 | [Page Type](/plugins/saleor/webhooks/page-type) |
+| Permission Group | 3 | [Permission Group](/plugins/saleor/webhooks/permission-group) |
+| Product | 4 | [Product](/plugins/saleor/webhooks/product) |
+| Product Media | 3 | [Product Media](/plugins/saleor/webhooks/product-media) |
+| Product Type | 3 | [Product Type](/plugins/saleor/webhooks/product-type) |
+| Product Variant | 12 | [Product Variant](/plugins/saleor/webhooks/product-variant) |
+| Promotion | 5 | [Promotion](/plugins/saleor/webhooks/promotion) |
+| Promotion Rule | 3 | [Promotion Rule](/plugins/saleor/webhooks/promotion-rule) |
+| Shipping Price | 3 | [Shipping Price](/plugins/saleor/webhooks/shipping-price) |
+| Shipping Zone | 4 | [Shipping Zone](/plugins/saleor/webhooks/shipping-zone) |
+| Shop | 1 | [Shop](/plugins/saleor/webhooks/shop) |
+| Staff | 3 | [Staff](/plugins/saleor/webhooks/staff) |
+| Transaction Item | 1 | [Transaction Item](/plugins/saleor/webhooks/transaction-item) |
+| Translation | 2 | [Translation](/plugins/saleor/webhooks/translation) |
+| Voucher | 6 | [Voucher](/plugins/saleor/webhooks/voucher) |
+| Warehouse | 4 | [Warehouse](/plugins/saleor/webhooks/warehouse) |
