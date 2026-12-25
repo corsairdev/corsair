@@ -870,6 +870,7 @@ export const BaseProviders = [
 	'inboxkit',
 	'incidentio',
 	'infisical',
+	'inflow',
 	'influxdb',
 	'infobip',
 	'inkbox',
@@ -2738,6 +2739,7 @@ export const ProviderDisplayNames = {
 	inboxkit: 'InboxKit',
 	incidentio: 'incident.io',
 	infisical: 'Infisical',
+	inflow: 'inFlow Inventory',
 	influxdb: 'InfluxDB',
 	infobip: 'Infobip',
 	inkbox: 'Inkbox',
@@ -4613,6 +4615,7 @@ export type AllProviders =
 	| 'inboxkit'
 	| 'incidentio'
 	| 'infisical'
+	| 'inflow'
 	| 'influxdb'
 	| 'infobip'
 	| 'inkbox'
