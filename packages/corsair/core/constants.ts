@@ -759,6 +759,7 @@ export const BaseProviders = [
 	'learndash',
 	'lessannoyingcrm',
 	'lofty',
+	'matrix',
 	'mautic',
 	'memberful',
 	'memberpress',
@@ -2586,6 +2587,7 @@ export const ProviderDisplayNames = {
 	learndash: 'LearnDash',
 	lessannoyingcrm: 'Less Annoying CRM',
 	lofty: 'Lofty',
+	matrix: 'Matrix',
 	mautic: 'Mautic',
 	memberful: 'Memberful',
 	memberpress: 'MemberPress',
@@ -4420,6 +4422,7 @@ export type AllProviders =
 	| 'learndash'
 	| 'lessannoyingcrm'
 	| 'lofty'
+	| 'matrix'
 	| 'mautic'
 	| 'memberful'
 	| 'memberpress'

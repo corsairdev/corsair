@@ -1,0 +1,130 @@
+---
+title: "Matrix API: Account Data"
+sidebarTitle: "Account Data"
+description: "Matrix API reference for Account Data: 4 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`accountData.get`
+
+Read one of your account settings that apps share, such as m.direct.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.accountData.get({ userId: '@alice:example.com', type: 'm.direct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `type` | `string` | Yes | Name of the setting, such as m.direct |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getForRoom
+
+`accountData.getForRoom`
+
+Read one of your settings for a room.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.accountData.getForRoom({ userId: '@alice:example.com', roomId: '!636q39766251:example.com', type: 'org.example.custom.room.config' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `type` | `string` | Yes | Name of the setting, such as m.direct |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## set
+
+`accountData.set`
+
+Replace one of your account settings that apps share. Everything you leave out is lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.accountData.set({
+	userId: '@alice:example.com',
+	type: 'm.direct',
+	body: {
+		'@kim:example.com': ['!636q39766251:example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `type` | `string` | Yes | Name of the setting, such as m.direct |
+| `body` | `Record<string, JsonValue>` | Yes | The whole new setting |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setForRoom
+
+`accountData.setForRoom`
+
+Replace one of your settings for a room. Everything you leave out is lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.accountData.setForRoom({
+	userId: '@alice:example.com',
+	roomId: '!636q39766251:example.com',
+	type: 'org.example.custom.room.config',
+	body: { custom_account_data_key: 'custom_account_data_value' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `type` | `string` | Yes | Name of the setting, such as m.direct |
+| `body` | `Record<string, JsonValue>` | Yes | The whole new setting |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
