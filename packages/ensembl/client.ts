@@ -26,8 +26,8 @@ export function segment(value: string | number) {
 
 function retryDelay(value: string | null) {
 	if (!value) return undefined;
-	const ms = /^\d+$/.test(value)
-		? Number(value) * 1000
+	const ms = /^\d+(?:\.\d+)?$/.test(value)
+		? Math.ceil(Number(value) * 1000)
 		: Date.parse(value) - Date.now();
 	return Number.isSafeInteger(ms) ? Math.max(ms, 0) : undefined;
 }

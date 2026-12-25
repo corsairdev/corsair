@@ -1,7 +1,7 @@
 import { createCorsair } from 'corsair/core';
 import { ensembl } from './index';
 
-const { genes, variants, regions, sequences } = createCorsair({
+const { genes, variants, regions, sequences, ontologies } = createCorsair({
 	plugins: [ensembl()],
 }).ensembl.api;
 
@@ -12,6 +12,38 @@ function reply(body: string, status = 200) {
 }
 const url = () => new URL(String(jest.mocked(fetch).mock.lastCall?.[0]));
 afterEach(() => jest.restoreAllMocks());
+
+type Term = { accession: string };
+const wire: {
+	'ontologies.getTerm': { reply: { parents: Term[]; children: Term[] } };
+	'ontologies.listAncestors': { reply: Term[] };
+	'ontologies.listDescendants': { reply: Term[] };
+} = require('./wire.json');
+
+it('lists broader terms as ancestors and narrower ones as descendants', async () => {
+	const { parents, children } = wire['ontologies.getTerm'].reply;
+	const codes = (terms: Term[]) => terms.map((term) => term.accession);
+	const above = codes(wire['ontologies.listAncestors'].reply);
+	const below = codes(wire['ontologies.listDescendants'].reply);
+	expect(above).toEqual(expect.arrayContaining(codes(parents)));
+	expect(above).toContain('GO:0005575');
+	expect(below.some((code) => codes(children).includes(code))).toBe(true);
+	reply('[]');
+	await ontologies.listAncestors({ id: 'GO:0005667' });
+	expect(url().pathname).toBe('/ontology/descendants/GO%3A0005667');
+});
+
+it('waits as long as Ensembl asks, also when it sends a fraction', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () =>
+				new Response('{}', { status: 429, headers: { 'retry-after': '90.5' } }),
+		);
+	await expect(
+		ontologies.listAncestors({ id: 'GO:0005667' }),
+	).rejects.toMatchObject({ status: 429, retryAfter: 90_500 });
+});
 
 it('asks the older genome on its own server', async () => {
 	reply('{"id":"ENSG00000157764"}');

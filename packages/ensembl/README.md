@@ -24,7 +24,7 @@ pnpm add @corsair-dev/ensembl
 | `genes.listPhenotypes` | `ensembl.api.genes.listPhenotypes` | `read` | List phenotypes and diseases linked to a gene, with the source of each link. |
 | `genes.listReferences` | `ensembl.api.genes.listReferences` | `read` | List the records of other databases for a gene, transcript or protein, such as HGNC, UniProt or NCBI Gene. |
 | `genes.lookup` | `ensembl.api.genes.lookup` | `read` | Read what an Ensembl ID stands for: gene, transcript, exon or protein, with its name, place and biotype. |
-| `genes.lookupMany` | `ensembl.api.genes.lookupMany` | `read` | Read up to 1000 Ensembl IDs at once. The reply has one entry for each ID, and null for an unknown one. |
+| `genes.lookupMany` | `ensembl.api.genes.lookupMany` | `read` | Read up to 1000 Ensembl IDs at once. The reply has one entry for each ID, and null for an unknown one. An ID without an entry was not checked. |
 | `genes.searchReferences` | `ensembl.api.genes.searchReferences` | `read` | Read what other databases say about a gene name: their ID, description and synonyms. |
 | `geneTrees.get` | `ensembl.api.geneTrees.get` | `read` | Read the family tree of a gene across species, by the ID of the tree. |
 | `geneTrees.getByGene` | `ensembl.api.geneTrees.getByGene` | `read` | Read the family tree of a gene across species, by the ID of a gene in it. |
@@ -36,8 +36,8 @@ pnpm add @corsair-dev/ensembl
 | `linkage.listInRegion` | `ensembl.api.linkage.listInRegion` | `read` | List pairs of variants in a place in the genome that are inherited together. |
 | `ontologies.findTerms` | `ensembl.api.ontologies.findTerms` | `read` | Find ontology terms by name. |
 | `ontologies.getTerm` | `ensembl.api.ontologies.getTerm` | `read` | Read a term of an ontology such as GO, SO or EFO, with its definition and the terms around it. |
-| `ontologies.listAncestors` | `ensembl.api.ontologies.listAncestors` | `read` | List the broader terms above an ontology term. |
-| `ontologies.listDescendants` | `ensembl.api.ontologies.listDescendants` | `read` | List the narrower terms below an ontology term. |
+| `ontologies.listAncestors` | `ensembl.api.ontologies.listAncestors` | `read` | List all broader terms above an ontology term, up to the root. |
+| `ontologies.listDescendants` | `ensembl.api.ontologies.listDescendants` | `read` | List all narrower terms below an ontology term, at every level. ontologies.getTerm has only the ones right below. |
 | `phenotypes.listByAccession` | `ensembl.api.phenotypes.listByAccession` | `read` | List variants and genes linked to a phenotype or disease, by the ontology ID, such as EFO:0003900 or HP:0001943. |
 | `phenotypes.listByTerm` | `ensembl.api.phenotypes.listByTerm` | `read` | List variants and genes linked to a phenotype or disease, by the name of a phenotype or disease. |
 | `reference.getRelease` | `ensembl.api.reference.getRelease` | `read` | Read which Ensembl data release the service uses now. |

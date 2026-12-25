@@ -121,7 +121,7 @@ const operations = {
 		}),
 	),
 	'genes.lookupMany': operation(
-		'Read up to 1000 Ensembl IDs at once. The reply has one entry for each ID, and null for an unknown one.',
+		'Read up to 1000 Ensembl IDs at once. The reply has one entry for each ID, and null for an unknown one. An ID without an entry was not checked.',
 		z.strictObject({
 			ids: stableId.array().min(1).max(1000).describe('Ensembl IDs.'),
 			expand: z
@@ -1615,30 +1615,26 @@ const operations = {
 		}),
 	),
 	'ontologies.listAncestors': operation(
-		'List the broader terms above an ontology term.',
+		'List all broader terms above an ontology term, up to the root.',
 		z.strictObject({
 			id: term.describe('ID of the term, such as GO:0005667.'),
 			ontology: words.optional().describe('Only this ontology, such as GO.'),
 		}),
 		Term.array(),
 		({ id, ...query }) => ({
-			path: `/ontology/ancestors/${segment(id)}`,
+			/* Ensembl uses these two names the other way round. */ path: `/ontology/descendants/${segment(id)}`,
 			query,
 		}),
 	),
 	'ontologies.listDescendants': operation(
-		'List the narrower terms below an ontology term.',
+		'List all narrower terms below an ontology term, at every level. ontologies.getTerm has only the ones right below.',
 		z.strictObject({
 			id: term.describe('ID of the term, such as GO:0005667.'),
 			ontology: words.optional().describe('Only this ontology, such as GO.'),
-			closest_term: z
-				.boolean()
-				.optional()
-				.describe('Only the terms right below it.'),
 		}),
 		Term.array(),
 		({ id, ...query }) => ({
-			path: `/ontology/descendants/${segment(id)}`,
+			/* Ensembl uses these two names the other way round. */ path: `/ontology/ancestors/${segment(id)}`,
 			query,
 		}),
 	),
