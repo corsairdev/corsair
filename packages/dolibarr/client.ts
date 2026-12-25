@@ -12,6 +12,7 @@ import { run } from './transport';
 
 type Id = keyof typeof routes;
 /** One request to a server, signed in. The reply is checked by the operation's schema later. */
+// Each reply has its own shape, and Dolibarr also answers with plain numbers, texts and false.
 type Ask = (id: Id, route: Route, args: Loose) => Promise<unknown>;
 
 /** What Dolibarr says in the text of an error, in our words. */
@@ -173,7 +174,9 @@ const recordOf = async (ask: Ask, id: Id, args: Loose): Promise<Loose> =>
 			id: args.id,
 		}),
 	);
+// Read from a reply, which has passed no schema yet.
 const rowsOf = (reply: unknown): Loose[] => (Array.isArray(reply) ? reply : []);
+// Ids come as numbers and as texts, from arguments and from replies that have passed no schema yet.
 const same = (a: unknown, b: unknown) => String(a) === String(b);
 const given = (values: Loose) =>
 	Object.fromEntries(
@@ -245,14 +248,19 @@ const STATES: Record<string, { value: number; move: Move }> = {
 	ended: { value: 0, move: [[1], [0]] },
 	excluded: { value: -2, move: [[1], [-2]] },
 };
+/** Dolibarr saves any state a project is sent, also a closed one that never was open. */
+const PROJECT: Record<string, Move> = { 1: [[2], [1]], 2: [[1], [2]] };
 const moveOf = (id: Id, args: Loose): Move | undefined =>
-	id === 'proposals.close'
-		? [[1], [args.outcome === 'signed' ? 2 : 3]]
-		: id === 'members.setStatus'
-			? STATES[String(args.state)]?.move
-			: MOVES[id];
+	id === 'projects.update'
+		? PROJECT[String(args.status)]
+		: id === 'proposals.close'
+			? [[1], [args.outcome === 'signed' ? 2 : 3]]
+			: id === 'members.setStatus'
+				? STATES[String(args.state)]?.move
+				: MOVES[id];
 
 /** The state of a record or a line, if the reply gives it. */
+// Read from a reply, which has passed no schema yet.
 function stateOf(record: unknown) {
 	const { status, statut } = Object(record);
 	const state = String(status ?? statut);
@@ -281,7 +289,12 @@ async function begin(ask: Ask, id: Id, args: Loose) {
 	const starts = move[0].includes(state);
 	// Such as the second of two approvals, which starts where the first one ended.
 	const again = id === 'supplierOrders.approve' && starts;
-	if (!again && reached(id, move, record)) return { done: true, record };
+	if (!again && reached(id, move, record)) {
+		// A project can be as asked for and still have other fields to change.
+		const more =
+			id === 'projects.update' && Object.keys(given(args)).length > 2;
+		return { done: !more, record };
+	}
 	if (!starts)
 		throw refusal(
 			id,
@@ -300,6 +313,7 @@ const LATER: readonly Id[] = [
 ];
 
 /** Dolibarr confirms a change with the record, an id, a number of rows or a message with the code 200. */
+// A confirmation is a record, a number, a text or true.
 function confirmed(id: Id, reply: unknown) {
 	const { id: record, rowid, success } = Object(reply);
 	if (
@@ -348,6 +362,28 @@ function checked(ask: Ask, id: Id, args: Loose): Ask {
 	};
 }
 
+/** A number Dolibarr has to give. Nothing is not zero. */
+// Read from a reply, which has passed no schema yet.
+function figure(id: Id, value: unknown) {
+	const number =
+		typeof value === 'number' || (typeof value === 'string' && value.trim())
+			? Number(value)
+			: Number.NaN;
+	if (!Number.isFinite(number)) throw misshapen(id);
+	return number;
+}
+/** A table by id. PHP sends an empty one as an empty list. */
+// Read from a reply, which has passed no schema yet.
+function table(id: Id, value: unknown) {
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		(Array.isArray(value) && value.length)
+	)
+		throw misshapen(id);
+	return Object.entries(value);
+}
+
 /** Dolibarr says of these that they are deleted when another record kept them from it. */
 const GONE: readonly Id[] = [
 	'warehouses.delete',
@@ -363,6 +399,7 @@ const GONE: readonly Id[] = [
 
 // ---- What a reply becomes --------------------------------------------------
 
+// Read from a reply, which has passed no schema yet.
 function created(id: Id, reply: unknown) {
 	// Some give the new record, most only its id.
 	const number = Number(typeof reply === 'object' ? Object(reply).id : reply);
@@ -373,6 +410,7 @@ function created(id: Id, reply: unknown) {
 	return { id: number };
 }
 
+// Read from a reply, which has passed no schema yet.
 function changed(id: Id, route: Route, reply: unknown): Loose {
 	// Only gets here when the record is as asked for already.
 	if (reply === SAME) return { changed: false };
@@ -391,6 +429,7 @@ function changed(id: Id, route: Route, reply: unknown): Loose {
 	});
 }
 
+// Read from a reply, which has passed no schema yet.
 function listed(route: Route, reply: unknown) {
 	if (reply === EMPTY) return { items: [] };
 	const { data, pagination } = Object(reply);
@@ -407,6 +446,7 @@ function listed(route: Route, reply: unknown) {
 	});
 }
 
+// Takes any reply and gives what the operation returns, which its schema checks after this.
 function finish(id: Id, route: Route, reply: unknown): unknown {
 	switch (route.gives) {
 		case 'list':
@@ -439,7 +479,7 @@ function prepare(route: Route, args: Loose): Loose {
 		...rest,
 		// The input schema checked the conditions.
 		sqlfilters: filter && conditions(kind, filter as readonly Condition[]),
-		sortfield: sort && column(kind, sort),
+		sortfield: sort && column(kind, String(sort)),
 		sortorder: sort && (order === 'desc' ? 'DESC' : 'ASC'),
 		properties: wanted(kind),
 		pagination_data: true,
@@ -593,6 +633,7 @@ async function onLine(ask: Ask, id: Id, args: Loose) {
 // ---- Operations with steps of their own --------------------------------------
 
 /** Gets the record as it was read, when the operation starts from certain states only. */
+// Each operation returns its own shape, which its schema checks after this.
 type Step = (ask: Ask, args: Loose, id: Id, record: Loose) => Promise<unknown>;
 
 /** Where the people on a record are added and removed. */
@@ -639,6 +680,7 @@ const PEOPLE: Record<
 		named: true,
 	},
 };
+// Arguments are looked up by name here. The input schema allows only the names in the table.
 const peopleOf = (record: unknown) => {
 	const found = PEOPLE[String(record)];
 	if (!found) throw new Error('Invalid record');
@@ -683,6 +725,7 @@ const FILES: Record<
 	leave: { part: 'holiday', path: '/holidays' },
 	member: { part: 'member', path: '/members' },
 };
+// Arguments are looked up by name here. The input schema allows only the names in the table.
 const filesOf = (record: unknown) => {
 	const found = FILES[String(record)];
 	if (!found) throw new Error('Invalid record');
@@ -734,6 +777,7 @@ async function fileOf(ask: Ask, id: Id, args: Loose) {
 }
 
 /** Dolibarr gives a file as Base64 inside JSON. */
+// Read from a reply, which has passed no schema yet.
 function fileFrom(id: Id, reply: unknown) {
 	const { content, filename, 'content-type': type } = Object(reply);
 	const bytes = Buffer.from(
@@ -752,12 +796,6 @@ function fileFrom(id: Id, reply: unknown) {
 const endOf = (name: string) => /\.\w+$/.exec(name)?.[0].toLowerCase();
 const MB = 1024 * 1024;
 const MAX_FILE = 20 * MB;
-
-const pairs = (value: unknown) =>
-	Object.entries(Object(value)).map(([id, ref]) => ({
-		id: Number(id),
-		ref: String(ref),
-	}));
 
 /** The time of an entry in UTC, the way Dolibarr wants it. */
 const written = (seconds: number) =>
@@ -1012,20 +1050,28 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 	'thirdparties.getOutstanding': async (ask, args, id) => {
 		const reply = await ask(id, routes[id], args);
 		const { opened, refsopened } = Object(reply);
-		return { amount: Number(opened ?? 0), open: pairs(refsopened) };
+		return given({
+			amount: figure(id, opened),
+			// Dolibarr names the open ones for invoices only.
+			open:
+				refsopened === undefined && args.kind !== 'invoices'
+					? undefined
+					: table(id, refsopened).map(([record, ref]) => ({
+							id: Number(record),
+							ref: String(ref),
+						})),
+		});
 	},
 	'products.getStock': async (ask, args, id) => {
 		const reply = await ask(id, routes[id], args);
 		const { stock_reel, stock_theorique, stock_warehouses } = Object(reply);
 		return {
-			stock_reel: Number(stock_reel ?? 0),
-			stock_theorique: Number(stock_theorique ?? 0),
-			warehouses: Object.entries(Object(stock_warehouses)).map(
-				([warehouse, one]) => ({
-					warehouse_id: Number(warehouse),
-					stock: Number(Object(one).real ?? 0),
-				}),
-			),
+			stock_reel: figure(id, stock_reel),
+			stock_theorique: figure(id, stock_theorique),
+			warehouses: table(id, stock_warehouses).map(([warehouse, one]) => ({
+				warehouse_id: Number(warehouse),
+				stock: figure(id, Object(one).real),
+			})),
 		};
 	},
 	'thirdparties.removeRepresentative': async (ask, args, id) => {
@@ -1337,7 +1383,7 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 	'bankAccounts.getBalance': async (ask, args, id) => {
 		const reply = await ask(id, routes[id], args);
 		const { balance } = Object(reply);
-		return { balance: Number(typeof reply === 'object' ? balance : reply) };
+		return { balance: figure(id, typeof reply === 'object' ? balance : reply) };
 	},
 	'bankAccounts.addLine': async (ask, { date, value_date, ...rest }, id) =>
 		created(
@@ -1350,6 +1396,7 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 		),
 	'bankAccounts.transfer': async (ask, { date, ...rest }, id) => {
 		if (rest.amount_to !== undefined && !same(rest.amount_to, rest.amount)) {
+			// Read from a reply, which has passed no schema yet.
 			const currencies: unknown[] = [];
 			for (const account of [rest.bankaccount_from_id, rest.bankaccount_to_id])
 				currencies.push(
@@ -1486,7 +1533,25 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 };
 const MAX_UPLOAD = 10 * MB;
 
+/** The reply to a change is the record as it is now, so it shows whether the state was taken over. */
+// The record as the plugin returns it, before its schema checks it.
+function kept(id: Id, { status }: Loose, record: unknown) {
+	if (Object(record).status !== status)
+		throw refusal(
+			id,
+			409,
+			'the server answered, but the status is not the one asked for. Other fields may be saved. Check the outcome before retrying',
+		);
+}
+
 export async function send(resolved: string, id: Id, args: Loose) {
+	const result = await work(resolved, id, args);
+	if (args.status !== undefined && id.endsWith('.update'))
+		kept(id, args, result);
+	return result;
+}
+
+async function work(resolved: string, id: Id, args: Loose) {
 	const ask = checked(connect(resolved), id, args);
 	const route: Route = routes[id];
 	const { done, record } = await begin(ask, id, args);

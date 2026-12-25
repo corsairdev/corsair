@@ -43,16 +43,11 @@ const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
 );
 const options = { baseUrl: 'https://erp.example.org', key: 'fixture-key' };
 const plugin = dolibarr({ ...options, permissions: { mode: 'open' } });
-// The cases name operations as text, so the typed tree is read by name.
-const api = createCorsair({ plugins: [plugin] }).dolibarr
-	.api as unknown as Record<
-	string,
-	Record<string, (args: unknown) => Promise<unknown>>
->;
-// The cases name operations as text, so the typed tree is read by name.
-const call = (id: string, args: unknown) => {
-	const [group, verb] = id.split('.');
-	return api[group!]![verb!]!(args);
+const { api } = createCorsair({ plugins: [plugin] }).dolibarr;
+// The cases name operations as text, so each is looked up by name. Arguments and replies differ per operation.
+const call = (id: string, args: Case['args']): Promise<unknown> => {
+	const [group = '', verb = ''] = id.split('.');
+	return Reflect.get(Reflect.get(api, group), verb)(args);
 };
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {

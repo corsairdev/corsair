@@ -14,7 +14,7 @@ const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 const refused = (status: number, message: string) =>
 	json({ error: { code: status, message } }, status);
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async <T>(call: Promise<T>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -157,6 +157,7 @@ test.each<[Id, readonly number[], readonly number[], Record<string, unknown>?]>(
 	}
 });
 
+// The input of each operation is its own.
 test.each<[Id, Record<string, unknown>, readonly number[]]>([
 	[
 		'invoices.addPayment',
@@ -545,6 +546,7 @@ describe('payments', () => {
 			closepaidinvoices: 'no',
 		});
 	});
+	// The input and the replies of each operation are its own.
 	test.each<[string, Id, Record<string, unknown>, unknown[], string?]>([
 		[
 			'money open',
@@ -735,7 +737,7 @@ describe('files', () => {
 });
 
 test('clears with 0 what Dolibarr would skip with null', async () => {
-	replies = [json({ id: 7 }), json({ id: 7 })];
+	replies = [json({ id: 7, status: '0' }), json({ id: 7 })];
 	await act('warehouses.update', { id: 7, status: 0, fk_parent: null });
 	await act('categories.update', { id: 7, fk_parent: null });
 	expect(calls.map((one) => one.body)).toEqual([
@@ -1007,4 +1009,120 @@ test('reads the version, dictionaries and balances', async () => {
 	expect(await act('bankAccounts.getBalance', { id: 1 })).toEqual({
 		balance: 12.5,
 	});
+});
+
+describe('the state of a project', () => {
+	const act = (args: object) =>
+		send(options, 'projects.update', { id: 7, ...args });
+	test('is read first, and only an open one is closed', async () => {
+		replies = [inState(1), inState(2)];
+		expect(await act({ status: 2 })).toMatchObject({ status: 2 });
+		expect(calls.map(({ call }) => call)).toEqual([
+			'GET /projects/7',
+			'PUT /projects/7',
+		]);
+		calls = [];
+		replies = [inState(2), inState(1)];
+		expect(await act({ status: 1 })).toMatchObject({ status: 1 });
+	});
+	test('does not go from a draft to closed or open', async () => {
+		for (const status of [1, 2]) {
+			calls = [];
+			replies = [inState(0)];
+			expect((await failure(act({ status, title: 'x' }))).message).toContain(
+				'Nothing was changed',
+			);
+			expect(calls).toHaveLength(1);
+		}
+		replies = [json({ id: '7' })];
+		expect((await failure(act({ status: 2 }))).message).toContain(
+			'did not say',
+		);
+	});
+	test('sends nothing when it is as asked for, unless there is more to change', async () => {
+		replies = [inState(2)];
+		expect(await act({ status: 2 })).toMatchObject({ id: 7, status: 2 });
+		expect(calls).toHaveLength(1);
+		calls = [];
+		replies = [inState(2), inState(2)];
+		await act({ status: 2, title: 'x' });
+		expect(calls[1]).toMatchObject({
+			call: 'PUT /projects/7',
+			body: { title: 'x' },
+		});
+	});
+	test('is not read when it stays out of the change', async () => {
+		replies = [inState(0)];
+		await act({ title: 'x' });
+		expect(calls).toHaveLength(1);
+	});
+});
+
+test('says when an update did not take the status over', async () => {
+	replies = [inState(1), inState(1)];
+	expect(
+		(await failure(act('projects.update', { id: 7, status: 2 }))).message,
+	).toContain('not the one asked for');
+	for (const [id, status, kept] of [
+		['tickets.update', 8, 3],
+		['warehouses.update', 0, 1],
+		['products.update', false, 1],
+		['thirdparties.update', false, 1],
+	] as const) {
+		replies = [inState(kept)];
+		expect((await failure(act(id, { id: 7, status }))).message).toContain(
+			'not the one asked for',
+		);
+		replies = [inState(Number(status))];
+		expect(await act(id, { id: 7, status })).toMatchObject({ status });
+	}
+});
+
+test('never makes a zero of a number that is missing', async () => {
+	const at = { id: 7, kind: 'invoices' };
+	for (const reply of [
+		{},
+		[],
+		{ opened: null, refsopened: [] },
+		{ opened: '', refsopened: [] },
+		{ opened: 5 },
+	]) {
+		replies = [json(reply)];
+		expect(
+			(await failure(act('thirdparties.getOutstanding', at))).message,
+		).toContain('shape');
+	}
+	replies = [json({ opened: 0, refsopened: [] })];
+	expect(await act('thirdparties.getOutstanding', at)).toEqual({
+		amount: 0,
+		open: [],
+	});
+	// Orders and proposals come without the list of the open ones.
+	replies = [json({ opened: '12.50', refs: { 3: 'CO1' } })];
+	expect(
+		await act('thirdparties.getOutstanding', { id: 7, kind: 'orders' }),
+	).toEqual({ amount: 12.5 });
+	const stock = { stock_reel: 0, stock_theorique: 0, stock_warehouses: [] };
+	for (const reply of [
+		{},
+		{ ...stock, stock_reel: undefined },
+		{ ...stock, stock_theorique: null },
+		{ ...stock, stock_warehouses: undefined },
+		{ ...stock, stock_warehouses: { 1: { id: '4' } } },
+	]) {
+		replies = [json(reply)];
+		expect(
+			(await failure(act('products.getStock', { id: 7 }))).message,
+		).toContain('shape');
+	}
+	replies = [json(stock)];
+	expect(await act('products.getStock', { id: 7 })).toEqual({
+		stock_reel: 0,
+		stock_theorique: 0,
+		warehouses: [],
+	});
+	replies = [json({ balance: null })];
+	expect(
+		(await failure(act('bankAccounts.getBalance', { id: 1 }))).message,
+	).toContain('shape');
 });

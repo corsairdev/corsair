@@ -1,7 +1,12 @@
 import type { Listed } from './fields';
 import { COLUMNS, FIELDS } from './fields';
 
-export type Condition = { field: string; op: string; value?: unknown };
+type Value = string | number | boolean;
+export type Condition = {
+	field: string;
+	op: string;
+	value?: Value | readonly Value[];
+};
 const SIGNS: Record<string, string> = {
 	eq: '=',
 	ne: '!=',
@@ -13,7 +18,7 @@ const SIGNS: Record<string, string> = {
 const refuse = (words: string) =>
 	new Error(`Invalid filter: ${words}. Nothing was sent.`);
 
-function literal(value: unknown) {
+function literal(value: Condition['value']) {
 	if (typeof value === 'number') return String(value);
 	if (typeof value === 'boolean') return String(Number(value));
 	const text = String(value);
@@ -25,7 +30,7 @@ function literal(value: unknown) {
 	return `'${text}'`;
 }
 
-function pattern(value: unknown) {
+function pattern(value: Condition['value']) {
 	const text = String(value);
 	if (/[%\\\u0000-\u001f\u007f]/.test(text))
 		throw refuse(
@@ -80,5 +85,4 @@ function term(kind: Listed, { field, op, value }: Condition) {
 
 export const conditions = (kind: Listed, filter: readonly Condition[]) =>
 	filter.map((one) => term(kind, one)).join(' and ');
-export const column = (kind: Listed, field: unknown) =>
-	columnOf(kind, String(field));
+export const column = (kind: Listed, field: string) => columnOf(kind, field);

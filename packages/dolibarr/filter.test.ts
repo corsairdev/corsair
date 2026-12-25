@@ -1,6 +1,7 @@
+import type { Condition } from './filter';
 import { column, conditions } from './filter';
 
-const one = (field: string, op: string, value?: unknown) =>
+const one = (field: string, op: string, value?: Condition['value']) =>
 	conditions('order', [{ field, op, value }]);
 
 test('writes conditions in the language of Dolibarr', () => {

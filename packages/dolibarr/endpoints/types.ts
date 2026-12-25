@@ -31,6 +31,7 @@ const custom = z
 		(fields) => Object.keys(fields).length > 0,
 		'Name at least one field',
 	);
+// Gets the value of a condition before its kind is known.
 const VALUES: Record<string, (value: unknown) => boolean> = {
 	id: (value) => z.number().int().min(0).safeParse(value).success,
 	number: (value) => typeof value === 'number',
@@ -4826,7 +4827,9 @@ export const dolibarrEndpointInputSchemas = {
 			status: z
 				.literal([1, 2])
 				.optional()
-				.describe('1 open, 2 closed. projects.validate opens a draft'),
+				.describe(
+					'1 open, 2 closed. Only an open project can be closed, and only a closed one opened again. projects.validate opens a draft',
+				),
 		})
 		.refine(
 			({ id: _0, ...rest }) =>

@@ -15,6 +15,7 @@ const instant = (seconds: number) =>
  */
 const LATER = 13 * 60 * 60;
 
+// Dolibarr sends one field as a number, a text, a list or nothing. The type in the table says what comes out.
 function read(type: FieldType, value: unknown): unknown {
 	if (value === undefined || value === null || value === '') return undefined;
 	if (isKind(type)) {
@@ -68,10 +69,12 @@ export const SORTS = [
 	'ticket',
 	'article',
 ];
+// Read from a reply, which has passed no schema yet.
 const sortOf = (number: unknown) =>
 	SORTS[Number(number)] ?? read('text', number);
 
 /** The named fields of a record that hold something, with numbers and dates as such. */
+// Read from a reply, which has passed no schema yet.
 export function tidy(kind: Kind, record: unknown): Loose {
 	const raw: Loose = Object(record);
 	const found: Loose = {};
@@ -98,9 +101,12 @@ export const wanted = (kind: Kind) =>
 
 const seconds = (text: string) => Math.floor(Date.parse(text) / 1000);
 /** 10:30 in UTC is on the same day everywhere from UTC-10 to UTC+13. */
+// Values of arguments and replies, looked up by name. Anything but a date gives no number.
 export const dayOf = (day: unknown) => seconds(`${day}T10:30:00Z`);
+// Values of arguments and replies, looked up by name. Anything but a date gives no number.
 export const timeOf = (time: unknown) => seconds(String(time));
 
+// A value of the arguments, looked up by name. The input schema has checked it.
 function send(kind: Kind, name: string, value: unknown): unknown {
 	if (value === null || value === undefined) return value;
 	if (typeof value === 'boolean') return Number(value);
