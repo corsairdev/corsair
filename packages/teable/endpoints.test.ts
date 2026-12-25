@@ -28,6 +28,8 @@ type Case = {
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
 const cases: Case[] = load('wire.json');
+const examples: { requests: [string, Json][]; replies: [string, Value][] } =
+	load('examples.json');
 const key = 'mock-access';
 const reply = (body: Value, init?: ResponseInit) =>
 	body === null
@@ -45,6 +47,11 @@ function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
 }
 const mock = () => jest.spyOn(globalThis, 'fetch');
 const byId: Record<string, Route> = routes;
+const hash = 'hashed-share-password:v1:abc';
+const shared = (id: Value) => ({
+	id,
+	shareMeta: { password: hash, includeRecords: true, allowCopy: true },
+});
 const byRisk = (risk: string) =>
 	cases.find((c) => byId[c.id]!.riskLevel === risk)!;
 // Resolves with the refusal, so its fields can be checked.
@@ -64,14 +71,17 @@ it('has a request fixture for every route', () => {
 });
 
 it.each(cases)('$id sends $method and reads the reply', async (c) => {
-	const spy = mock().mockResolvedValueOnce(
+	const spy = mock();
+	const reads = c.id === 'views.updateShare' ? 1 : 0;
+	if (reads) spy.mockResolvedValueOnce(Response.json(shared(c.args.viewId!)));
+	spy.mockResolvedValueOnce(
 		reply(c.response, c.status ? { status: c.status } : undefined),
 	);
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(spy).toHaveBeenCalledTimes(1);
-	const [url, init] = spy.mock.calls[0]!;
+	expect(spy).toHaveBeenCalledTimes(reads + 1);
+	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -86,6 +96,14 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 		c.body,
 	);
+});
+
+it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
+	for (const [id, args] of examples.requests) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
+	}
 });
 
 it('refuses a malformed token before a request and never repeats it', async () => {
@@ -229,6 +247,8 @@ it.each([
 	'automations.setActive',
 	'routines.runNow',
 	'spaces.invite',
+	'views.updateShare',
+	'folders.delete',
 ] as const)('%s needs approval', (id) => {
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
@@ -290,6 +310,295 @@ it.each<[string, Json, string]>([
 		'automations.setActive',
 		{ baseId: 'bse1', workflowId: 'wfl1', body: { method: 'discard' } },
 		'body.method',
+	],
+	[
+		'records.list',
+		{
+			tableId: 'tblR8kT2pVqXyZ1aBcD',
+			filter: {
+				conjunction: 'and',
+				filterSet: [{ fieldId: 'fld1', operator: 'contains' }],
+			},
+		},
+		'filter.filterSet.0',
+	],
+	[
+		'records.list',
+		{
+			tableId: 'tblR8kT2pVqXyZ1aBcD',
+			filter: {
+				conjunction: 'and',
+				filterSet: [{ fieldId: 'fld1', operator: 'isGreater', value: null }],
+			},
+		},
+		'filter.filterSet.0',
+	],
+	[
+		'records.list',
+		{
+			tableId: 'tblR8kT2pVqXyZ1aBcD',
+			filter: {
+				conjunction: 'and',
+				filterSet: [{ fieldId: 'fld1', operator: 'isAnyOf', value: [] }],
+			},
+		},
+		'filter.filterSet.0',
+	],
+	[
+		'views.setFilter',
+		{
+			tableId: 'tblR8kT2pVqXyZ1aBcD',
+			viewId: 'viw1',
+			body: { filter: { conjunction: 'and', filterSet: [] } },
+		},
+		'body.filter.filterSet',
+	],
+	[
+		'fields.convert',
+		{
+			tableId: 'tblR8kT2pVqXyZ1aBcD',
+			fieldId: 'fld1',
+			body: { type: 'singleSelect' },
+		},
+		'body.options',
+	],
+	[
+		'nodes.move',
+		{ baseId: 'bse1', nodeId: 'bno1', body: { anchorId: 'bno2' } },
+		'body.anchorId',
+	],
+	[
+		'records.deleteMany',
+		{
+			tableId: 'tblR8kT2pVqXyZ1aBcD',
+			recordIds: [
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+				'rec1',
+			],
+		},
+		'recordIds',
+	],
+	[
+		'views.updateShare',
+		{
+			tableId: 'tblR8kT2pVqXyZ1aBcD',
+			viewId: 'viw1',
+			body: { password: 'short' },
+		},
+		'body.password',
+	],
+	[
+		'views.updateShare',
+		{
+			tableId: 'tblR8kT2pVqXyZ1aBcD',
+			viewId: 'viw1',
+			body: { password: 'hashed-share-password:v1:abc' },
+		},
+		'body.password',
+	],
+	[
+		'views.updateShare',
+		{ tableId: 'tblR8kT2pVqXyZ1aBcD', viewId: 'viw1', body: {} },
+		'body',
 	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
@@ -353,4 +662,59 @@ it('renews a refused write once and gives up on the second refusal', async () =>
 	expect(new Headers(spy.mock.calls[1]![1]?.headers).get('Authorization')).toBe(
 		'Bearer fresh',
 	);
+});
+describe('changing a public link', () => {
+	const ids = { tableId: 'tbl1', viewId: 'viw1' };
+	const change = async (body: Json, view: Value) => {
+		const spy = mock()
+			.mockResolvedValueOnce(Response.json(view))
+			.mockResolvedValueOnce(new Response(''));
+		const result = await call('views.updateShare', { ...ids, body });
+		return {
+			result,
+			sent: JSON.parse(String(spy.mock.calls.at(-1)![1]?.body)),
+		};
+	};
+	it('keeps the password and the other settings', async () => {
+		const { result, sent } = await change({ allowCopy: false }, shared('viw1'));
+		expect(sent).toEqual({
+			password: hash,
+			includeRecords: true,
+			allowCopy: false,
+		});
+		expect(result).toBeNull();
+	});
+	it('sets a new password, and removes it only for null', async () => {
+		const set = await change({ password: 'new-password' }, shared('viw1'));
+		expect(set.sent.password).toBe('new-password');
+		const { sent } = await change({ password: null }, shared('viw1'));
+		expect(sent).toEqual({ includeRecords: true, allowCopy: true });
+	});
+	it('takes a link without settings', async () => {
+		const { sent } = await change({ allowCopy: true }, { id: 'viw1' });
+		expect(sent).toEqual({ allowCopy: true });
+	});
+	it('changes nothing when the present settings cannot be read', async () => {
+		const spy = mock().mockImplementation(async () =>
+			Response.json({ id: 'viw2' }),
+		);
+		await expect(
+			call('views.updateShare', { ...ids, body: { allowCopy: true } }),
+		).rejects.toThrow('changed nothing');
+		expect(spy).toHaveBeenCalledTimes(1);
+	});
+});
+it('leaves the input of a step out of a run', async () => {
+	const step = { id: 's1', status: 'success', outputRaw: { ok: true } };
+	mock().mockResolvedValueOnce(
+		Response.json([
+			{
+				...step,
+				inputRaw: { headers: { Authorization: 'Bearer private' } },
+				inputVariables: { token: 'private' },
+			},
+		]),
+	);
+	const ids = { baseId: 'bse1', workflowId: 'wfl1', runId: 'wrn1' };
+	expect(await call('automations.getRun', ids)).toEqual([step]);
 });

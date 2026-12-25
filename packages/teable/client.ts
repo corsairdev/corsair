@@ -292,7 +292,34 @@ export async function withRenewal<T>(
 		return run(ctx.key);
 	}
 }
+// Teable replaces all the settings of a public link at once, and gives the password
+// back as a hash that keeps it. So this reads them, and changes only what was sent.
+async function keepShare(key: string, args: Fields) {
+	const { password, ...sent } = args.body as Fields;
+	const { hide: _, ...whole }: Route = routes['views.get'];
+	const view = await send(key, 'views.get', args, whole);
+	const saved =
+		view && typeof view === 'object' && 'id' in view && view.id === args.viewId
+			? 'shareMeta' in view
+				? (view.shareMeta ?? {})
+				: {}
+			: undefined;
+	if (!saved || typeof saved !== 'object')
+		throw new Error(
+			'Teable views.updateShare changed nothing: the present settings could not be read.',
+		);
+	const kept: Fields = { ...saved };
+	for (const [name, value] of Object.entries({ ...sent, password }))
+		if (value === null) delete kept[name];
+		else if (value !== undefined) kept[name] = value;
+	return { ...args, body: kept };
+}
 export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
-	withRenewal(ctx, routes[id].riskLevel, (key) =>
-		send(key, id, args, routes[id]),
+	withRenewal(ctx, routes[id].riskLevel, async (key) =>
+		send(
+			key,
+			id,
+			id === 'views.updateShare' ? await keepShare(key, args) : args,
+			routes[id],
+		),
 	);

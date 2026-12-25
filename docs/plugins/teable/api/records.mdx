@@ -66,7 +66,7 @@ await corsair.teable.api.records.clickButton({ tableId: 'tblR8kT2pVqXyZ1aBcD', r
 
 `records.create`
 
-Add up to 1,000 records. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it.
+Add up to 1,000 records. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.
 
 **Risk:** `write`
 
@@ -186,7 +186,7 @@ await corsair.teable.api.records.deleteMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tableId` | `number \| string` | Yes | — |
-| `recordIds` | `string[]` | Yes | — |
+| `recordIds` | `string[]` | Yes | Up to 200, because they go in the address of the request. |
 
 
 
@@ -199,7 +199,7 @@ await corsair.teable.api.records.deleteMany({
 
 `records.duplicate`
 
-Copy a record. Automations of the table can run on it.
+Copy a record. If a user field has notifications on, Teable tells each person in the copied record, by email too. Automations of the table can run on it.
 
 **Risk:** `write`
 
@@ -400,7 +400,7 @@ await corsair.teable.api.records.getHistory({
 
 `records.list`
 
-List records, filtered, sorted and searched. Page with skip, or with nextCursor from extra. A take of more than 100 is refused for personal access tokens made since September 10, 2026.
+List records, filtered, sorted and searched. A filter on a field that does not exist is ignored, so check the field ID before you change or delete what this returns. Page with skip, or with nextCursor from extra. A take of more than 100 is refused for personal access tokens made since September 10, 2026.
 
 **Risk:** `read`
 
@@ -428,7 +428,7 @@ await corsair.teable.api.records.list({
 | `cellFormat` | `json \| text` | No | — |
 | `fieldKeyType` | `name \| id \| dbFieldName` | No | How fields are named in the request and the reply. The default is name. |
 | `viewId` | `string` | No | Use the filter, sort and visible fields of this view. |
-| `filter` | `object` | No | Conditions on fields, such as &#123;"conjunction":"and","filterSet":[&#123;"fieldId":"fld…","operator":"is","value":"Done"&#125;]&#125;. Groups can be nested twice. |
+| `filter` | `object` | No | Conditions on fields, such as &#123;"conjunction":"and","filterSet":[&#123;"fieldId":"fld…","operator":"is","value":"Done"&#125;]&#125;. Groups can be nested twice. Teable ignores a condition on a field that does not exist. |
 | `filterByTql` | `string` | No | A filter written as text, such as &#123;Status&#125; = 'Done' AND &#123;Amount&#125; &gt; 5. |
 | `search` | `string[]` | No | Text to find, then optionally the field ID to look in, then "true" to return only the matches, such as ["mug","fld…","true"]. |
 | `ignoreViewQuery` | `boolean` | No | Ignore the filter and sort of the view. |
@@ -727,7 +727,7 @@ await corsair.teable.api.records.submitForm({
 
 `records.update`
 
-Change some fields of a record. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it.
+Change some fields of a record. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.
 
 **Risk:** `write`
 
@@ -795,7 +795,7 @@ await corsair.teable.api.records.update({
 
 `records.updateMany`
 
-Change some fields of several records at once. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it.
+Change some fields of several records at once. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.
 
 **Risk:** `write`
 
@@ -931,7 +931,7 @@ string | {
 
 `records.upsert`
 
-Sync records from another source by a unique field, such as an order number. Records without a match are created. For a match, update overwrites the fields you send, ignore skips it, and error refuses the whole request. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it.
+Sync records from another source by a unique field, such as an order number. Records without a match are created. For a match, update overwrites the fields you send, ignore skips it, and error refuses the whole request. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.
 
 **Risk:** `destructive`
 

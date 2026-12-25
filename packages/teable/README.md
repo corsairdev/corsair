@@ -15,7 +15,7 @@ pnpm add @corsair-dev/teable
 | `account.get` | `teable.api.account.get` | `read` | Read the user this connection acts as. |
 | `automations.delete` | `teable.api.automations.delete` | `destructive` | Delete an automation. |
 | `automations.get` | `teable.api.automations.get` | `read` | Read one automation with its steps. The settings of the steps are left out, because they can hold tokens and passwords. |
-| `automations.getRun` | `teable.api.automations.getRun` | `read` | Read the steps of one run with their input, output and error. |
+| `automations.getRun` | `teable.api.automations.getRun` | `read` | Read the steps of one run with their status, output and error. The input of each step is left out, because it can hold tokens and passwords. An output can hold one too, if the step fetched it. |
 | `automations.list` | `teable.api.automations.list` | `read` | List the automations of a project and whether they are on. The settings of the steps are left out, because they can hold tokens and passwords. |
 | `automations.listRuns` | `teable.api.automations.listRuns` | `read` | List the runs of an automation, newest first. |
 | `automations.rerun` | `teable.api.automations.rerun` | `destructive` | Run a failed automation run again. Steps such as emails are sent again, unless it starts after them. |
@@ -55,29 +55,29 @@ pnpm add @corsair-dev/teable
 | `fields.stopFill` | `teable.api.fields.stopFill` | `write` | Stop an AI fill that is running on a field. |
 | `fields.update` | `teable.api.fields.update` | `write` | Change the name or description of a field. A new name breaks requests that use the old one. |
 | `folders.create` | `teable.api.folders.create` | `write` | Create a folder in a project. |
-| `folders.delete` | `teable.api.folders.delete` | `destructive` | Delete a folder. What is in it moves up one level. |
+| `folders.delete` | `teable.api.folders.delete` | `destructive` | Delete a folder. It can move every table, dashboard and automation in it to the trash, also ones you cannot see. The reference of Teable says they move up one level, its server says they go to the trash. Move them out first with nodes.move. |
 | `folders.rename` | `teable.api.folders.rename` | `write` | Rename a folder. The folder ID is resourceId in nodes.list. |
 | `nodes.get` | `teable.api.nodes.get` | `read` | Read one item of the project tree. |
 | `nodes.list` | `teable.api.nodes.list` | `read` | List the tables, dashboards, automations, apps and folders of a project in one flat list. |
 | `nodes.move` | `teable.api.nodes.move` | `destructive` | Move an item into a folder, or place it before or after another one. In a folder that has a public link, it can become public too. |
 | `notifications.send` | `teable.api.notifications.send` | `destructive` | Send an in-app notification to the person who signed in. It works for OAuth apps only. |
 | `records.clickButton` | `teable.api.records.clickButton` | `destructive` | Press a button field. It starts the automation behind the button, which can send messages or change data. |
-| `records.create` | `teable.api.records.create` | `write` | Add up to 1,000 records. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it. |
+| `records.create` | `teable.api.records.create` | `write` | Add up to 1,000 records. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it. |
 | `records.delete` | `teable.api.records.delete` | `destructive` | Delete one record. The Teable reference calls this permanent. trash.listItems shows whether it can still be restored. |
 | `records.deleteMany` | `teable.api.records.deleteMany` | `destructive` | Delete the named records. The Teable reference calls this permanent. trash.listItems shows whether they can still be restored. |
-| `records.duplicate` | `teable.api.records.duplicate` | `write` | Copy a record. Automations of the table can run on it. |
+| `records.duplicate` | `teable.api.records.duplicate` | `write` | Copy a record. If a user field has notifications on, Teable tells each person in the copied record, by email too. Automations of the table can run on it. |
 | `records.fillWithAi` | `teable.api.records.fillWithAi` | `destructive` | Fill one cell of an AI field. It uses the AI credits of the space and replaces the value. |
 | `records.get` | `teable.api.records.get` | `read` | Read one record. |
 | `records.getHistory` | `teable.api.records.getHistory` | `read` | List the changes of one record with the values before and after. OAuth apps cannot ask for this right, so it needs a personal access token. |
-| `records.list` | `teable.api.records.list` | `read` | List records, filtered, sorted and searched. Page with skip, or with nextCursor from extra. A take of more than 100 is refused for personal access tokens made since September 10, 2026. |
+| `records.list` | `teable.api.records.list` | `read` | List records, filtered, sorted and searched. A filter on a field that does not exist is ignored, so check the field ID before you change or delete what this returns. Page with skip, or with nextCursor from extra. A take of more than 100 is refused for personal access tokens made since September 10, 2026. |
 | `records.listFieldUsers` | `teable.api.records.listFieldUsers` | `read` | List the people chosen in a user field across the table. |
 | `records.listHistory` | `teable.api.records.listHistory` | `read` | List the changes of all records in a table with the values before and after. OAuth apps cannot ask for this right, so it needs a personal access token. |
 | `records.resetButton` | `teable.api.records.resetButton` | `write` | Set the click count of a button field back to zero, so it can be pressed again. |
 | `records.submitForm` | `teable.api.records.submitForm` | `destructive` | Send in a form view as a person would. It adds a record and runs the automations that wait for the form, which can send messages. |
-| `records.update` | `teable.api.records.update` | `write` | Change some fields of a record. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it. |
-| `records.updateMany` | `teable.api.records.updateMany` | `write` | Change some fields of several records at once. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it. |
+| `records.update` | `teable.api.records.update` | `write` | Change some fields of a record. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it. |
+| `records.updateMany` | `teable.api.records.updateMany` | `write` | Change some fields of several records at once. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it. |
 | `records.uploadAttachment` | `teable.api.records.uploadAttachment` | `write` | Add a file to an attachment field of a record. It is added after the files that are already there. Automations of the table can run on it. |
-| `records.upsert` | `teable.api.records.upsert` | `destructive` | Sync records from another source by a unique field, such as an order number. Records without a match are created. For a match, update overwrites the fields you send, ignore skips it, and error refuses the whole request. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it. |
+| `records.upsert` | `teable.api.records.upsert` | `destructive` | Sync records from another source by a unique field, such as an order number. Records without a match are created. For a match, update overwrites the fields you send, ignore skips it, and error refuses the whole request. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it. |
 | `routines.activate` | `teable.api.routines.activate` | `destructive` | Turn on an AI routine. It then runs on its schedule, uses AI credits and can change data. |
 | `routines.get` | `teable.api.routines.get` | `read` | Read one AI routine. |
 | `routines.getRun` | `teable.api.routines.getRun` | `read` | Read one run of an AI routine. |
@@ -104,9 +104,9 @@ pnpm add @corsair-dev/teable
 | `tables.rename` | `teable.api.tables.rename` | `write` | Change the name of a table. |
 | `tables.setDescription` | `teable.api.tables.setDescription` | `write` | Change the description of a table. null removes it. |
 | `tables.setIcon` | `teable.api.tables.setIcon` | `write` | Change the icon of a table. null removes it. |
-| `totals.countByGroup` | `teable.api.totals.countByGroup` | `read` | Count records per group, such as per status. |
-| `totals.countRecords` | `teable.api.totals.countRecords` | `read` | Count the records of a table or view, with a filter if you send one. |
-| `totals.get` | `teable.api.totals.get` | `read` | Calculate sums, averages, counts and other totals of fields, for the whole table or per group. |
+| `totals.countByGroup` | `teable.api.totals.countByGroup` | `read` | Count records per group, such as per status. A filter on a field that does not exist is ignored, and every record counts. |
+| `totals.countRecords` | `teable.api.totals.countRecords` | `read` | Count the records of a table or view, with a filter if you send one. A filter on a field that does not exist is ignored, and every record counts. |
+| `totals.get` | `teable.api.totals.get` | `read` | Calculate sums, averages, counts and other totals of fields, for the whole table or per group. A filter on a field that does not exist is ignored, and every record counts. |
 | `trash.listItems` | `teable.api.trash.listItems` | `read` | List what is in the trash of a project (tables and more) or of a table (records, fields, views). |
 | `trash.listRecords` | `teable.api.trash.listRecords` | `read` | List the deleted records in one trash item. |
 | `trash.restore` | `teable.api.trash.restore` | `destructive` | Put something from the trash back where it was. Restoring brings back its records, links and automations. |
@@ -115,17 +115,17 @@ pnpm add @corsair-dev/teable
 | `views.duplicate` | `teable.api.views.duplicate` | `write` | Copy a view. The copy has no public link, even if the original has one. |
 | `views.get` | `teable.api.views.get` | `read` | Read one view with its filter, sort, grouping and columns. |
 | `views.list` | `teable.api.views.list` | `read` | List the views of a table. |
-| `views.refreshShare` | `teable.api.views.refreshShare` | `destructive` | Replace the public link of a view. The old link stops working. OAuth apps cannot ask for this right, so it needs a personal access token. |
+| `views.refreshShare` | `teable.api.views.refreshShare` | `destructive` | Give the public link of a view a new address. Everyone needs the new link, and the old one should stop working. Check that it does if that is why you change it. OAuth apps cannot ask for this right, so it needs a personal access token. |
 | `views.rename` | `teable.api.views.rename` | `write` | Change the name of a view. |
 | `views.setColumns` | `teable.api.views.setColumns` | `destructive` | Show, hide, order or resize fields in a view. A field you make visible also appears on a public link to the view. |
 | `views.setDescription` | `teable.api.views.setDescription` | `write` | Change the description of a view. |
 | `views.setFilter` | `teable.api.views.setFilter` | `destructive` | Replace the filter of a view. null removes it, which shows every record. People who use the view, and a public link to it, see the change at once. |
 | `views.setGrouping` | `teable.api.views.setGrouping` | `write` | Replace the grouping of a view. null removes it. |
-| `views.setLocked` | `teable.api.views.setLocked` | `write` | Lock a view so that others cannot change its setup, or unlock it. |
+| `views.setLocked` | `teable.api.views.setLocked` | `write` | Lock a view so that others cannot change its setup, or unlock one that someone locked on purpose. |
 | `views.setSort` | `teable.api.views.setSort` | `write` | Replace the sort of a view. null removes it. |
 | `views.share` | `teable.api.views.share` | `destructive` | Make a public link for a view. Anyone with the link can see its records. The page is https://app.teable.ai/share/ followed by the shareId and /view. OAuth apps cannot ask for this right, so it needs a personal access token. |
 | `views.unshare` | `teable.api.views.unshare` | `destructive` | Turn off the public link of a view. OAuth apps cannot ask for this right, so it needs a personal access token. |
-| `views.updateShare` | `teable.api.views.updateShare` | `destructive` | Replace what the public link of a view allows. Settings you leave out are cleared, the password too. includeHiddenField shows hidden fields to anyone with the link. OAuth apps cannot ask for this right, so it needs a personal access token. |
+| `views.updateShare` | `teable.api.views.updateShare` | `destructive` | Change what the public link of a view allows. Settings you leave out stay, the password too: the plugin reads them first, because Teable would clear them. includeHiddenField shows hidden fields to anyone with the link. Without a password, anyone with the link can open it. OAuth apps cannot ask for this right, so it needs a personal access token. |
 
 ## Auth
 

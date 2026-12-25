@@ -166,7 +166,8 @@ export const routes = {
 		path: '/base/{baseId}/node/folder/{folderId}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete a folder. What is in it moves up one level.',
+		description:
+			'Delete a folder. It can move every table, dashboard and automation in it to the trash, also ones you cannot see. The reference of Teable says they move up one level, its server says they go to the trash. Move them out first with nodes.move.',
 		empty: true,
 	},
 	'tables.list': {
@@ -410,7 +411,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Lock a view so that others cannot change its setup, or unlock it.',
+			'Lock a view so that others cannot change its setup, or unlock one that someone locked on purpose.',
 		empty: true,
 	},
 	'views.duplicate': {
@@ -436,7 +437,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace what the public link of a view allows. Settings you leave out are cleared, the password too. includeHiddenField shows hidden fields to anyone with the link. OAuth apps cannot ask for this right, so it needs a personal access token.',
+			'Change what the public link of a view allows. Settings you leave out stay, the password too: the plugin reads them first, because Teable would clear them. includeHiddenField shows hidden fields to anyone with the link. Without a password, anyone with the link can open it. OAuth apps cannot ask for this right, so it needs a personal access token.',
 		empty: true,
 	},
 	'views.refreshShare': {
@@ -445,7 +446,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace the public link of a view. The old link stops working. OAuth apps cannot ask for this right, so it needs a personal access token.',
+			'Give the public link of a view a new address. Everyone needs the new link, and the old one should stop working. Check that it does if that is why you change it. OAuth apps cannot ask for this right, so it needs a personal access token.',
 	},
 	'views.unshare': {
 		method: 'POST',
@@ -484,7 +485,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List records, filtered, sorted and searched. Page with skip, or with nextCursor from extra. A take of more than 100 is refused for personal access tokens made since September 10, 2026.',
+			'List records, filtered, sorted and searched. A filter on a field that does not exist is ignored, so check the field ID before you change or delete what this returns. Page with skip, or with nextCursor from extra. A take of more than 100 is refused for personal access tokens made since September 10, 2026.',
 		json: ['filter', 'orderBy'],
 		lists: 'brackets',
 	},
@@ -502,7 +503,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add up to 1,000 records. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it.',
+			'Add up to 1,000 records. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.',
 	},
 	'records.update': {
 		method: 'PATCH',
@@ -510,7 +511,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change some fields of a record. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it.',
+			'Change some fields of a record. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.',
 	},
 	'records.updateMany': {
 		method: 'PATCH',
@@ -518,7 +519,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change some fields of several records at once. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it.',
+			'Change some fields of several records at once. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.',
 	},
 	'records.upsert': {
 		method: 'POST',
@@ -526,14 +527,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Sync records from another source by a unique field, such as an order number. Records without a match are created. For a match, update overwrites the fields you send, ignore skips it, and error refuses the whole request. Teable notifies a person you put in a user field that has notifications on. Automations of the table can run on it.',
+			'Sync records from another source by a unique field, such as an order number. Records without a match are created. For a match, update overwrites the fields you send, ignore skips it, and error refuses the whole request. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.',
 	},
 	'records.duplicate': {
 		method: 'POST',
 		path: '/table/{tableId}/record/{recordId}/duplicate',
 		query: [],
 		riskLevel: 'write',
-		description: 'Copy a record. Automations of the table can run on it.',
+		description:
+			'Copy a record. If a user field has notifications on, Teable tells each person in the copied record, by email too. Automations of the table can run on it.',
 	},
 	'records.submitForm': {
 		method: 'POST',
@@ -625,7 +627,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Calculate sums, averages, counts and other totals of fields, for the whole table or per group.',
+			'Calculate sums, averages, counts and other totals of fields, for the whole table or per group. A filter on a field that does not exist is ignored, and every record counts.',
 		json: ['filter', 'groupBy', 'field'],
 		lists: 'brackets',
 	},
@@ -635,7 +637,7 @@ export const routes = {
 		query: ['viewId', 'filter', 'filterByTql', 'search', 'ignoreViewQuery'],
 		riskLevel: 'read',
 		description:
-			'Count the records of a table or view, with a filter if you send one.',
+			'Count the records of a table or view, with a filter if you send one. A filter on a field that does not exist is ignored, and every record counts.',
 		json: ['filter'],
 		lists: 'brackets',
 	},
@@ -644,7 +646,8 @@ export const routes = {
 		path: '/table/{tableId}/aggregation/group-points',
 		query: ['viewId', 'filter', 'search', 'ignoreViewQuery', 'groupBy'],
 		riskLevel: 'read',
-		description: 'Count records per group, such as per status.',
+		description:
+			'Count records per group, such as per status. A filter on a field that does not exist is ignored, and every record counts.',
 		json: ['filter', 'groupBy'],
 		lists: 'brackets',
 	},
@@ -828,7 +831,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read the steps of one run with their input, output and error.',
+			'Read the steps of one run with their status, output and error. The input of each step is left out, because it can hold tokens and passwords. An output can hold one too, if the step fetched it.',
+		hide: ['*.inputRaw', '*.inputVariables'],
 	},
 	'automations.rerun': {
 		method: 'POST',

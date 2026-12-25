@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// z.json() stands where the reference gives no shape, or where people choose the
+// names of the fields themselves.
+
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
@@ -27,7 +30,7 @@ const moment = z
 		'Use a date that exists',
 	);
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
-const email = z.string().regex(/^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/);
+const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 // What a cell holds depends on the type of its field, so its shape stays open.
 const cells = z
 	.record(z.string(), z.json())
@@ -79,37 +82,57 @@ const operator = z.enum([
 	'isOnOrAfter',
 ]);
 const conjunction = z.enum(['and', 'or']);
-const condition = z.strictObject({
-	fieldId: z.string().min(1).describe('Field ID, from fields.list.'),
-	operator,
-	value: z
-		.json()
-		.optional()
-		.describe(
-			'null or left out for isEmpty and isNotEmpty. A date takes {"mode":"exactDate","exactDate":"2026-12-01T00:00:00Z","timeZone":"UTC"} or a mode such as today.',
-		),
-	isSymbol: z.boolean().optional(),
-});
+const condition = z
+	.strictObject({
+		fieldId: z.string().min(1).describe('Field ID, from fields.list.'),
+		operator,
+		value: z
+			.json()
+			.optional()
+			.describe(
+				'null or left out for isEmpty and isNotEmpty. A date takes {"mode":"exactDate","exactDate":"2026-12-01T00:00:00Z","timeZone":"UTC"} or a mode such as today.',
+			),
+		isSymbol: z.boolean().optional(),
+	})
+	.refine(
+		(v) => {
+			// Teable drops a condition it can't read, and then returns or shows every record.
+			if (v.operator === 'isEmpty' || v.operator === 'isNotEmpty') return true;
+			if (v.value === null)
+				return v.operator === 'is' || v.operator === 'isNot';
+			return (
+				v.value !== undefined && !(Array.isArray(v.value) && !v.value.length)
+			);
+		},
+		{ path: ['value'], message: 'Send a value for this operator' },
+	);
 const filter = z
 	.strictObject({
 		conjunction,
-		filterSet: z.array(
-			z.union([
-				condition,
-				z.strictObject({
-					conjunction,
-					filterSet: z.array(
-						z.union([
-							condition,
-							z.strictObject({ conjunction, filterSet: z.array(condition) }),
-						]),
-					),
-				}),
-			]),
-		),
+		filterSet: z
+			.array(
+				z.union([
+					condition,
+					z.strictObject({
+						conjunction,
+						filterSet: z
+							.array(
+								z.union([
+									condition,
+									z.strictObject({
+										conjunction,
+										filterSet: z.array(condition).min(1),
+									}),
+								]),
+							)
+							.min(1),
+					}),
+				]),
+			)
+			.min(1),
 	})
 	.describe(
-		'Conditions on fields, such as {"conjunction":"and","filterSet":[{"fieldId":"fld…","operator":"is","value":"Done"}]}. Groups can be nested twice.',
+		'Conditions on fields, such as {"conjunction":"and","filterSet":[{"fieldId":"fld…","operator":"is","value":"Done"}]}. Groups can be nested twice. Teable ignores a condition on a field that does not exist.',
 	);
 const sortBy = z.array(
 	z.strictObject({
@@ -195,6 +218,15 @@ const fieldBody = {
 			'Settings for the type, such as {"choices":[{"name":"Todo"},{"name":"Done"}]} for a select, {"expression":"{fld…} * 2"} for a formula, or {"relationship":"manyOne","foreignTableId":"tbl…"} for a link.',
 		),
 };
+// Without them the options of a select disappear from every record, and the others lose their setup.
+const needsOptions = [
+	'singleSelect',
+	'multipleSelect',
+	'link',
+	'formula',
+	'rollup',
+	'conditionalRollup',
+];
 const viewType = z.enum(['grid', 'calendar', 'kanban', 'form', 'gallery']);
 const role = z.enum(['owner', 'creator', 'editor', 'commenter', 'viewer']);
 const name = z.string().min(1);
@@ -315,7 +347,10 @@ export const teableEndpointInputSchemas = {
 				.describe('The folder node. null is the top level.'),
 			anchorId: z.string().min(1).optional(),
 			position: z.enum(['before', 'after']).optional(),
-		}),
+		}).refine(
+			(v) => (v.anchorId === undefined) === (v.position === undefined),
+			{ path: ['anchorId'], message: 'Send anchorId and position together' },
+		),
 	}),
 	'folders.create': z.strictObject({
 		baseId: segment,
@@ -405,7 +440,15 @@ export const teableEndpointInputSchemas = {
 	'fields.convert': z.strictObject({
 		tableId: segment,
 		fieldId: segment,
-		body: z.strictObject(fieldBody),
+		body: z
+			.strictObject(fieldBody)
+			.refine(
+				(v) =>
+					v.isLookup ||
+					v.options !== undefined ||
+					!needsOptions.includes(v.type),
+				{ path: ['options'], message: 'Send the options of this type' },
+			),
 	}),
 	'fields.duplicate': z.strictObject({
 		tableId: segment,
@@ -507,7 +550,7 @@ export const teableEndpointInputSchemas = {
 	'views.updateShare': z.strictObject({
 		tableId: segment,
 		viewId: segment,
-		body: z.strictObject({
+		body: some({
 			allowCopy: z.boolean().optional(),
 			allowEdit: z
 				.boolean()
@@ -518,7 +561,15 @@ export const teableEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('Form view: show the records too.'),
-			password: z.string().min(3).optional(),
+			password: z
+				.string()
+				.min(6)
+				.regex(/^(?!hashed-share-password:)/)
+				.nullable()
+				.optional()
+				.describe(
+					'A new password of at least 6 characters. null removes it, and then anyone with the link can open the view.',
+				),
 			submit: z
 				.strictObject({ requireLogin: z.boolean().optional() })
 				.optional(),
@@ -681,7 +732,11 @@ export const teableEndpointInputSchemas = {
 	'records.delete': z.strictObject({ tableId: segment, recordId: segment }),
 	'records.deleteMany': z.strictObject({
 		tableId: segment,
-		recordIds: z.array(z.string().min(1)).min(1).max(1000),
+		recordIds: z
+			.array(z.string().min(1))
+			.min(1)
+			.max(200)
+			.describe('Up to 200, because they go in the address of the request.'),
 	}),
 	'totals.get': z.strictObject({
 		tableId: segment,
