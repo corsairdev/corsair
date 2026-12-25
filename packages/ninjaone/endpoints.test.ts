@@ -127,6 +127,81 @@ it.each(['', ' '])(
 	},
 );
 
+it.each([
+	[404, { resultCode: 'Client app not exist' }, 'Client app not exist'],
+	[400, { error: 'invalid_client' }, 'HTTP 400 (invalid_client)'],
+])(
+	'reports credentials refused with HTTP %i as a 401 that says what to check',
+	async (status, body, said) => {
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json(body, { status }));
+		const corsair = createCorsair({
+			plugins: [
+				ninjaone({ clientId: 'one', clientSecret: 'test', region: 'us2' }),
+			],
+		});
+		const reason = `${said}: check the client ID, the client secret and the region`;
+		await expect(corsair.ninjaone.api.devices.list({})).rejects.toMatchObject({
+			status: 401,
+			body: { reason },
+		});
+		// One exchange: a refusal is final, so nothing tries the pair again.
+		expect(fetcher).toHaveBeenCalledTimes(1);
+		fetcher.mockRestore();
+	},
+);
+
+it('reports a stored region NinjaOne does not have as refused, without a request', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createNinjaOneConnectionResolver().resolve(
+			'north',
+			{},
+			{
+				get_client_id: async () => 'one',
+				get_client_secret: async () => 'test',
+				get_region: async () => 'europe',
+			},
+		),
+	).rejects.toMatchObject({
+		status: 401,
+		body: { reason: 'Use the NinjaOne region us, us2, ca, eu, or oc' },
+	});
+	expect(fetcher).not.toHaveBeenCalled();
+	fetcher.mockRestore();
+});
+
+it('keeps the status of a token exchange that failed on the side of NinjaOne', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}, { status: 503 }));
+	await expect(
+		createNinjaOneConnectionResolver().resolve('default', {
+			clientId: 'one',
+			clientSecret: 'test',
+		}),
+	).rejects.toMatchObject({ status: 503 });
+});
+
+it('reads a region typed with capitals or spaces', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: key, expires_in: 3600 }),
+		);
+	await createNinjaOneConnectionResolver().resolve(
+		'north',
+		{},
+		{
+			get_client_id: async () => 'one',
+			get_client_secret: async () => 'test',
+			get_region: async () => ' EU ',
+		},
+	);
+	expect(String(fetcher.mock.calls[0]?.[0])).toBe(host + '/oauth/token');
+});
+
 it('acknowledges an empty successful inventory read', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
