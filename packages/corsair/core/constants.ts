@@ -785,6 +785,7 @@ export const BaseProviders = [
 	'bitrise',
 	'clinicaltrials',
 	'confluent',
+	'europepmc',
 	'gbif',
 	'hotmart',
 	'hyros',
@@ -2712,6 +2713,7 @@ export const ProviderDisplayNames = {
 	bitrise: 'Bitrise',
 	clinicaltrials: 'ClinicalTrials.gov',
 	confluent: 'Confluent Cloud',
+	europepmc: 'Europe PMC',
 	gbif: 'GBIF',
 	hotmart: 'Hotmart',
 	hyros: 'HYROS',
@@ -4646,6 +4648,7 @@ export type AllProviders =
 	| 'bitrise'
 	| 'clinicaltrials'
 	| 'confluent'
+	| 'europepmc'
 	| 'gbif'
 	| 'hotmart'
 	| 'hyros'
