@@ -187,7 +187,7 @@ function maskedText(text: string): string {
 		.replace(/\b(bearer|basic)\s+[\w.~+/=-]{6,}/gi, `$1 ${HIDDEN}`)
 		.replace(
 			// A quote is written twice inside a text in SQL, and with \ elsewhere. The end can be cut off.
-			/(?<![\w-])([\w-]{1,200})(["'`]?\s{0,9}(?:=|:)\s{0,9})("(?:[^"\\]|\\.|"")*"?|'(?:[^'\\]|\\.|'')*'?|[^\s&,;"'(){}]+)/g,
+			/(?<![\w-])([\w-]{1,200})(["'`]?\s*(?:=|:)\s*)("(?:[^"\\]|\\.|"")*"?|'(?:[^'\\]|\\.|'')*'?|[^\s&,;"'(){}]+)/g,
 			(all, name: string, sign: string) =>
 				SECRET.test(name) ? `${name}${sign}${HIDDEN}` : all,
 		);

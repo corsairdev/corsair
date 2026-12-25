@@ -1192,6 +1192,7 @@ test('hides what is called a password or token in a saved query', async () => {
 					sql: "select * from login('x') where password = 'secret 6' and city = 'Lyon'",
 					doubled: `where password = 'my''secret 10' and token = "my""secret 11" and note = 'x'`,
 					cut: "where password = 'secret 12",
+					wide: `where password =${' '.repeat(40)}'secret 13'`,
 					json: '{ "token": "secret7", "city": {{ city }} }',
 					authorization: 'secret8',
 					note: 'Bearer secret9.abc',
@@ -1202,7 +1203,7 @@ test('hides what is called a password or token in a saved query', async () => {
 	const found = JSON.stringify(await send(options, 'queries.search', W));
 	expect(found).not.toMatch(/secret ?\d/);
 	expect(found.match(/Lyon/g)).toHaveLength(4);
-	expect(found.match(/\[hidden\]/g)?.length).toBeGreaterThanOrEqual(9);
+	expect(found.match(/\[hidden\]/g)?.length).toBeGreaterThanOrEqual(10);
 });
 
 test.each<[string, Args, unknown]>([

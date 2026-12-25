@@ -253,7 +253,15 @@ export async function run(
 		const fields = (Array.isArray(found.fields) ? found.fields : [])
 			.filter((name) => typeof name === 'string' && safe(name))
 			.slice(0, 12);
-		return { code, fields, text: found.text, status: found.status };
+		const shows = target.secrets.some(
+			(secret) => secret && secret.length > 3 && found.text?.includes(secret),
+		);
+		return {
+			code,
+			fields,
+			text: shows ? undefined : found.text,
+			status: found.status,
+		};
 	};
 	if (!response.ok) {
 		const answered = response.status;

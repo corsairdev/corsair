@@ -112,7 +112,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes the name or main column of a table, or adds columns. Other columns, rows and views stay, but a view that someone adds at the same moment can be lost. On every change of a table, Budibase also lets views without a main column of their own show the main column of the table.',
+			'Changes the name or main column of a table, or adds columns. Other columns, rows and views stay, but a view or column, with its data, that someone else adds at the same moment can be lost: Budibase has no version check for this. On every change of a table, Budibase also lets views without a main column of their own show the main column of the table.',
 	},
 	'tables.updateColumn': {
 		method: 'PUT',
