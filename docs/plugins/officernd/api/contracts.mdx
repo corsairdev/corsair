@@ -1,0 +1,902 @@
+---
+title: "OfficeRnD Flex API: Contracts"
+sidebarTitle: "Contracts"
+description: "OfficeRnD Flex API reference for Contracts: 8 `officernd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`contracts.count`
+
+Count contracts.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.contracts.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Filter by the exact id of the contract. |
+| `company` | `string \| number` | No | Filter by the id of the company associated with the contract |
+| `location` | `string \| number` | No | Filter by the id of the location associated with the contract. |
+| `status` | `signed \| draft \| terminated \| not_signed \| canceled` | No | Filter by the status of the contract. |
+| `stage` | `terminated \| served_notice \| active \| up_for_renewal \| not_renewed \| expired \| rolling` | No | Filter by the stage of the contract. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtBefore` | `string` | No | Before this. |
+| `modifiedAtFrom` | `string` | No | At or after this. |
+| `modifiedAtBefore` | `string` | No | Before this. |
+| `countBy` | `status \| company \| location` | No | The field to count by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  key?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`contracts.create`
+
+Create a contract for a company or member, with plans, resources and prices. It has to be approved and signed after that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.contracts.create({
+	documentType: 'membershipagreement',
+	company: '6080186f490fcf6e0547ec50',
+	member: '6080186f490fcf6e0547ec51',
+	startDate: '2024-08-21T00:00:00.000Z',
+	plans: [],
+	oneOffPlans: [],
+	resources: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notice` | `object` | No | The number of months notice period for the contract. |
+| `properties` | `Record<string, JsonValue>` | No | An object that contains all custom properties that can be applied to the item. |
+| `documentType` | `string` | Yes | The type of the contract. Check "Settings"-&gt;"Platform"-&gt;"Contracts" to see what types are available. |
+| `company` | `string \| number` | Yes | The _id of the company associated with the contract. |
+| `member` | `string \| number` | Yes | The _id of the member associated with the contract. |
+| `location` | `string \| number` | No | The _id of the location associated with the contract. |
+| `deal` | `object` | No | External CRM deal information associated with the contract. |
+| `startDate` | `string` | Yes | The start date of the contract. |
+| `endDate` | `string` | No | The end date of the contract. |
+| `plans` | `object[]` | Yes | An array containing all recurring plans that will be associated with the contract. |
+| `oneOffPlans` | `object[]` | Yes | An array containing all one-off plans that will be associated with the contract. |
+| `resources` | `object[]` | Yes | An array containing all resources that will be associated with the contract. |
+| `legalDocuments` | `string[]` | No | An array with the ids of the legal documents attached to the contract. |
+| `addendum` | `string` | No | An addendum to the contract. |
+| `number` | `string` | No | The number/name of the contract. If not written it will be automatically generated using organization's settings |
+| `isRolling` | `boolean` | No | A true/false value that decides if the contract is rolling or not |
+| `percentagePriceIncrease` | `number` | No | Percentage price increase of the contract. |
+| `type` | `renewal \| expansion \| new` | No | The type of the contract. |
+
+<AccordionGroup>
+<Accordion title="notice full type">
+
+```text
+{
+  months?: number
+}
+```
+</Accordion>
+
+<Accordion title="deal full type">
+
+```text
+{
+  dealId: string | number,
+  dealName?: string,
+  crmLink?: string
+}
+```
+</Accordion>
+
+<Accordion title="plans full type">
+
+```text
+{
+  id: string | number,
+  steps: {
+    startDate: string,
+    price: number,
+    discount?: string,
+    endDate?: string
+  }[],
+  count: number,
+  deposit?: number,
+  increasePriceInRolling?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="oneOffPlans full type">
+
+```text
+{
+  id: string | number,
+  steps: {
+    startDate: string,
+    price: number,
+    discount?: string
+  }[],
+  count: number,
+  deposit?: number,
+  increasePriceInRolling?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  id: string | number,
+  steps: {
+    startDate: string,
+    price: number,
+    discount?: string,
+    endDate?: string
+  }[],
+  size: number,
+  deposit?: number,
+  increasePriceInRolling?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notice` | `object \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `deal` | `object \| null` | No | — |
+| `documentType` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `plans` | `object[] \| null` | No | — |
+| `oneOffPlans` | `object[] \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+| `legalDocuments` | `(string \| number)[] \| null` | No | — |
+| `addendum` | `string \| number \| null` | No | — |
+| `isRolling` | `boolean \| number \| string \| null` | No | — |
+| `stage` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `signatureStatus` | `string \| number \| null` | No | — |
+| `signDate` | `string \| number \| null` | No | — |
+| `signedBy` | `object \| null` | No | — |
+| `activationErrors` | `Record<string, JsonValue>[] \| null` | No | — |
+| `termination` | `object \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `baseTotal` | `number \| string \| null` | No | — |
+| `plansTotal` | `number \| string \| null` | No | — |
+| `oneOffsTotal` | `number \| string \| null` | No | — |
+| `resourcesTotal` | `number \| string \| null` | No | — |
+| `percentagePriceIncrease` | `number \| string \| null` | No | — |
+| `previousDepositHeld` | `number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `renewedContract` | `string \| number \| null` | No | — |
+| `renewalContract` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notice full type">
+
+```text
+{
+  months?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deal full type">
+
+```text
+{
+  dealId?: string | number | null,
+  dealName?: string | number | null,
+  crmLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plans full type">
+
+```text
+{
+  id?: string | number | null,
+  steps?: {
+    price?: number | string | null,
+    discount?: string | number | null,
+    discountedAmount?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  }[] | null,
+  count?: number | string | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  increasePriceInRolling?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="oneOffPlans full type">
+
+```text
+{
+  id?: string | number | null,
+  steps?: {
+    price?: number | string | null,
+    discount?: string | number | null,
+    discountedAmount?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  }[] | null,
+  count?: number | string | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  increasePriceInRolling?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  id?: string | number | null,
+  steps?: {
+    price?: number | string | null,
+    discount?: string | number | null,
+    discountedAmount?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  }[] | null,
+  size?: number | string | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  increasePriceInRolling?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signedBy full type">
+
+```text
+{
+  _id?: string | number | null,
+  displayName?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="termination full type">
+
+```text
+{
+  date?: string | number | null,
+  reasonKey?: string | number | null,
+  comments?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contracts.delete`
+
+Delete a contract.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.contracts.delete({ contractId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `string \| number` | Yes | contract id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`contracts.get`
+
+Get one contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.contracts.get({ contractId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `string \| number` | Yes | contract id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notice` | `object \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `deal` | `object \| null` | No | — |
+| `documentType` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `plans` | `object[] \| null` | No | — |
+| `oneOffPlans` | `object[] \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+| `legalDocuments` | `(string \| number)[] \| null` | No | — |
+| `addendum` | `string \| number \| null` | No | — |
+| `isRolling` | `boolean \| number \| string \| null` | No | — |
+| `stage` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `signatureStatus` | `string \| number \| null` | No | — |
+| `signDate` | `string \| number \| null` | No | — |
+| `signedBy` | `object \| null` | No | — |
+| `activationErrors` | `Record<string, JsonValue>[] \| null` | No | — |
+| `termination` | `object \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `baseTotal` | `number \| string \| null` | No | — |
+| `plansTotal` | `number \| string \| null` | No | — |
+| `oneOffsTotal` | `number \| string \| null` | No | — |
+| `resourcesTotal` | `number \| string \| null` | No | — |
+| `percentagePriceIncrease` | `number \| string \| null` | No | — |
+| `previousDepositHeld` | `number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `renewedContract` | `string \| number \| null` | No | — |
+| `renewalContract` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notice full type">
+
+```text
+{
+  months?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deal full type">
+
+```text
+{
+  dealId?: string | number | null,
+  dealName?: string | number | null,
+  crmLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plans full type">
+
+```text
+{
+  id?: string | number | null,
+  steps?: {
+    price?: number | string | null,
+    discount?: string | number | null,
+    discountedAmount?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  }[] | null,
+  count?: number | string | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  increasePriceInRolling?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="oneOffPlans full type">
+
+```text
+{
+  id?: string | number | null,
+  steps?: {
+    price?: number | string | null,
+    discount?: string | number | null,
+    discountedAmount?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  }[] | null,
+  count?: number | string | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  increasePriceInRolling?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  id?: string | number | null,
+  steps?: {
+    price?: number | string | null,
+    discount?: string | number | null,
+    discountedAmount?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  }[] | null,
+  size?: number | string | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  increasePriceInRolling?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signedBy full type">
+
+```text
+{
+  _id?: string | number | null,
+  displayName?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="termination full type">
+
+```text
+{
+  date?: string | number | null,
+  reasonKey?: string | number | null,
+  comments?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contracts.list`
+
+List contracts.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.contracts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Filter by the exact id of the contract. |
+| `company` | `string \| number` | No | Filter by the id of the company associated with the contract |
+| `location` | `string \| number` | No | Filter by the id of the location associated with the contract. |
+| `status` | `signed \| draft \| terminated \| not_signed \| canceled` | No | Filter by the status of the contract. |
+| `stage` | `terminated \| served_notice \| active \| up_for_renewal \| not_renewed \| expired \| rolling` | No | Filter by the stage of the contract. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtBefore` | `string` | No | Before this. |
+| `modifiedAtFrom` | `string` | No | At or after this. |
+| `modifiedAtBefore` | `string` | No | Before this. |
+| `select` | `string` | No | Fields to return, with commas between them. |
+| `cursorNext` | `string` | No | cursorNext of the page before. |
+| `cursorPrev` | `string` | No | cursorPrev of this page, to go one page back. |
+| `limit` | `number` | No | Records per page, at most 50. Default: 50. |
+| `sort` | `string` | No | Field and direction, such as createdAt:desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeStart` | `number \| string \| null` | No | — |
+| `rangeEnd` | `number \| string \| null` | No | — |
+| `cursorNext` | `string \| number \| null` | No | — |
+| `cursorPrev` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  notice?: {
+    months?: number | string | null
+  } | null,
+  properties?: Record<string, JsonValue> | null,
+  _id?: string | number | null,
+  number?: string | number | null,
+  company?: string | number | null,
+  member?: string | number | null,
+  location?: string | number | null,
+  deal?: {
+    dealId?: string | number | null,
+    dealName?: string | number | null,
+    crmLink?: string | number | null
+  } | null,
+  documentType?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  plans?: {
+    id?: string | number | null,
+    steps?: {
+      price?: number | string | null,
+      discount?: string | number | null,
+      discountedAmount?: number | string | null,
+      startDate?: string | number | null,
+      endDate?: string | number | null
+    }[] | null,
+    count?: number | string | null,
+    price?: number | string | null,
+    deposit?: number | string | null,
+    increasePriceInRolling?: boolean | number | string | null
+  }[] | null,
+  oneOffPlans?: {
+    id?: string | number | null,
+    steps?: {
+      price?: number | string | null,
+      discount?: string | number | null,
+      discountedAmount?: number | string | null,
+      startDate?: string | number | null,
+      endDate?: string | number | null
+    }[] | null,
+    count?: number | string | null,
+    price?: number | string | null,
+    deposit?: number | string | null,
+    increasePriceInRolling?: boolean | number | string | null
+  }[] | null,
+  resources?: {
+    id?: string | number | null,
+    steps?: {
+      price?: number | string | null,
+      discount?: string | number | null,
+      discountedAmount?: number | string | null,
+      startDate?: string | number | null,
+      endDate?: string | number | null
+    }[] | null,
+    size?: number | string | null,
+    price?: number | string | null,
+    deposit?: number | string | null,
+    increasePriceInRolling?: boolean | number | string | null
+  }[] | null,
+  legalDocuments?: (string | number)[] | null,
+  addendum?: string | number | null,
+  isRolling?: boolean | number | string | null,
+  stage?: string | number | null,
+  status?: string | number | null,
+  signatureStatus?: string | number | null,
+  signDate?: string | number | null,
+  signedBy?: {
+    _id?: string | number | null,
+    displayName?: string | number | null
+  } | null,
+  activationErrors?: Record<string, JsonValue>[] | null,
+  termination?: {
+    date?: string | number | null,
+    reasonKey?: string | number | null,
+    comments?: string | number | null
+  } | null,
+  total?: number | string | null,
+  baseTotal?: number | string | null,
+  plansTotal?: number | string | null,
+  oneOffsTotal?: number | string | null,
+  resourcesTotal?: number | string | null,
+  percentagePriceIncrease?: number | string | null,
+  previousDepositHeld?: number | string | null,
+  type?: string | number | null,
+  renewedContract?: string | number | null,
+  renewalContract?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sign
+
+`contracts.sign`
+
+Sign an approved contract. It becomes binding, and billing starts from it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.contracts.sign({ contractId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `string \| number` | Yes | contract id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## terminate
+
+`contracts.terminate`
+
+Terminate a signed contract.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.contracts.terminate({ contractId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `string \| number` | Yes | contract id |
+| `date` | `string` | No | The date of the termination. |
+| `reasonKey` | `string` | No | The reason for the termination. |
+| `comments` | `string` | No | Comments about the termination. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`contracts.update`
+
+Change the custom properties of a contract. Keys you leave out are kept.
+
+**Risk:** `write`
+
+```ts
+await corsair.officernd.api.contracts.update({
+	contractId: 'abc123',
+	properties: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `string \| number` | Yes | contract id |
+| `properties` | `Record<string, JsonValue>` | Yes | Custom properties to add or update on the contract. Keys not included in this object are preserved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notice` | `object \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `deal` | `object \| null` | No | — |
+| `documentType` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `plans` | `object[] \| null` | No | — |
+| `oneOffPlans` | `object[] \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+| `legalDocuments` | `(string \| number)[] \| null` | No | — |
+| `addendum` | `string \| number \| null` | No | — |
+| `isRolling` | `boolean \| number \| string \| null` | No | — |
+| `stage` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `signatureStatus` | `string \| number \| null` | No | — |
+| `signDate` | `string \| number \| null` | No | — |
+| `signedBy` | `object \| null` | No | — |
+| `activationErrors` | `Record<string, JsonValue>[] \| null` | No | — |
+| `termination` | `object \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `baseTotal` | `number \| string \| null` | No | — |
+| `plansTotal` | `number \| string \| null` | No | — |
+| `oneOffsTotal` | `number \| string \| null` | No | — |
+| `resourcesTotal` | `number \| string \| null` | No | — |
+| `percentagePriceIncrease` | `number \| string \| null` | No | — |
+| `previousDepositHeld` | `number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `renewedContract` | `string \| number \| null` | No | — |
+| `renewalContract` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notice full type">
+
+```text
+{
+  months?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deal full type">
+
+```text
+{
+  dealId?: string | number | null,
+  dealName?: string | number | null,
+  crmLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plans full type">
+
+```text
+{
+  id?: string | number | null,
+  steps?: {
+    price?: number | string | null,
+    discount?: string | number | null,
+    discountedAmount?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  }[] | null,
+  count?: number | string | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  increasePriceInRolling?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="oneOffPlans full type">
+
+```text
+{
+  id?: string | number | null,
+  steps?: {
+    price?: number | string | null,
+    discount?: string | number | null,
+    discountedAmount?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  }[] | null,
+  count?: number | string | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  increasePriceInRolling?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  id?: string | number | null,
+  steps?: {
+    price?: number | string | null,
+    discount?: string | number | null,
+    discountedAmount?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  }[] | null,
+  size?: number | string | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  increasePriceInRolling?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signedBy full type">
+
+```text
+{
+  _id?: string | number | null,
+  displayName?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="termination full type">
+
+```text
+{
+  date?: string | number | null,
+  reasonKey?: string | number | null,
+  comments?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

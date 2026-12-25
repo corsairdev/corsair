@@ -1,0 +1,268 @@
+---
+title: "CockroachDB API: Log Export"
+sidebarTitle: "Log Export"
+description: "CockroachDB API reference for Log Export: 3 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disable
+
+`logExport.disable`
+
+Stop sending a cluster's logs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.logExport.disable({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `delivery_status` | `string \| null` | No | — |
+| `delivery_status_message` | `string \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user_message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spec full type">
+
+```text
+{
+  auth_principal?: string | null,
+  aws_external_id?: string | number | null,
+  azure_client_id?: string | number | null,
+  azure_client_secret?: string | null,
+  azure_dce_endpoint?: string | null,
+  azure_dcr_immutable_id?: string | number | null,
+  azure_dcr_resource_id?: string | number | null,
+  azure_shared_key?: string | null,
+  azure_tenant_id?: string | number | null,
+  azure_workspace_resource_id?: string | number | null,
+  groups?: {
+    channels?: (string | null)[] | null,
+    enable_sending_queue?: boolean | null,
+    log_name?: string | null,
+    min_level?: string | null,
+    redact?: boolean | null
+  }[] | null,
+  log_name?: string | null,
+  omitted_channels?: (string | null)[] | null,
+  otlp_endpoint?: string | null,
+  otlp_header_names?: (string | null)[] | null,
+  redact?: boolean | null,
+  region?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`logExport.enable`
+
+Send a cluster's logs to your own cloud. The settings you send replace the old ones.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.logExport.enable({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		type: 'AWS_CLOUDWATCH',
+		log_name: 'orders',
+		auth_principal: 'arn:aws:iam::123456789012:role/crdb-logs',
+		region: 'us-east-1',
+		redact: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  auth_principal?: string,
+  aws_external_id?: string | number,
+  azure_client_id?: string | number,
+  azure_client_secret?: string,
+  azure_dce_endpoint?: string,
+  azure_dcr_immutable_id?: string | number,
+  azure_dcr_resource_id?: string | number,
+  azure_shared_key?: string,
+  azure_tenant_id?: string | number,
+  azure_workspace_resource_id?: string | number,
+  groups?: {
+    channels: string[],
+    enable_sending_queue?: boolean,
+    log_name: string,
+    min_level?: UNSPECIFIED | WARNING | ERROR | FATAL,
+    redact?: boolean
+  }[],
+  log_name: string,
+  omitted_channels?: string[],
+  otlp_endpoint?: string,
+  otlp_headers?: Record<string, string>,
+  redact?: boolean,
+  region?: string,
+  type: AWS_CLOUDWATCH | GCP_CLOUD_LOGGING | AZURE_LOG_ANALYTICS | AZURE_LOG_ANALYTICS_V2 | OTLP_HTTP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `delivery_status` | `string \| null` | No | — |
+| `delivery_status_message` | `string \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user_message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spec full type">
+
+```text
+{
+  auth_principal?: string | null,
+  aws_external_id?: string | number | null,
+  azure_client_id?: string | number | null,
+  azure_client_secret?: string | null,
+  azure_dce_endpoint?: string | null,
+  azure_dcr_immutable_id?: string | number | null,
+  azure_dcr_resource_id?: string | number | null,
+  azure_shared_key?: string | null,
+  azure_tenant_id?: string | number | null,
+  azure_workspace_resource_id?: string | number | null,
+  groups?: {
+    channels?: (string | null)[] | null,
+    enable_sending_queue?: boolean | null,
+    log_name?: string | null,
+    min_level?: string | null,
+    redact?: boolean | null
+  }[] | null,
+  log_name?: string | null,
+  omitted_channels?: (string | null)[] | null,
+  otlp_endpoint?: string | null,
+  otlp_header_names?: (string | null)[] | null,
+  redact?: boolean | null,
+  region?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`logExport.get`
+
+Read where a cluster sends its logs. Secrets are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.logExport.get({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `delivery_status` | `string \| null` | No | — |
+| `delivery_status_message` | `string \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user_message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spec full type">
+
+```text
+{
+  auth_principal?: string | null,
+  aws_external_id?: string | number | null,
+  azure_client_id?: string | number | null,
+  azure_client_secret?: string | null,
+  azure_dce_endpoint?: string | null,
+  azure_dcr_immutable_id?: string | number | null,
+  azure_dcr_resource_id?: string | number | null,
+  azure_shared_key?: string | null,
+  azure_tenant_id?: string | number | null,
+  azure_workspace_resource_id?: string | number | null,
+  groups?: {
+    channels?: (string | null)[] | null,
+    enable_sending_queue?: boolean | null,
+    log_name?: string | null,
+    min_level?: string | null,
+    redact?: boolean | null
+  }[] | null,
+  log_name?: string | null,
+  omitted_channels?: (string | null)[] | null,
+  otlp_endpoint?: string | null,
+  otlp_header_names?: (string | null)[] | null,
+  redact?: boolean | null,
+  region?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

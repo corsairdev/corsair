@@ -1,0 +1,1271 @@
+---
+title: "Nifty API: Files"
+sidebarTitle: "Files"
+description: "Nifty API reference for Files: 12 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLabels
+
+`files.addLabels`
+
+Add labels to a file. Those already there stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.files.addLabels({
+	id: 'KfS0ha8P',
+	ids: ['xbUMIqgS', 'rXYsOME8'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the File. |
+| `ids` | `(string \| number)[]` | Yes | Labels to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+| `missingIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  default?: boolean | number | string | null,
+  type?: string | number | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addSubscribers
+
+`files.addSubscribers`
+
+Add subscribers to a file. Those already there stay. They hear about changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.files.addSubscribers({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the File. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+| `missingIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Move a file to the trash. It is deleted for good after 30 days; until then files.restore brings it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.files.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the File. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`files.get`
+
+Get one file with a download link that works for a limited time.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.files.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the File. |
+| `expand` | `(uploader \| deletedBy \| project \| task \| document \| message \| annotationTask \| subscribers \| labels \| annotations)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `processed` | `boolean \| number \| string \| null` | No | — |
+| `download` | `string \| number \| null` | No | — |
+| `thumbnail` | `string \| number \| null` | No | — |
+| `folderStack` | `(string \| number)[] \| null` | No | — |
+| `subscribers` | `object[] \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `uploaderId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `documentId` | `string \| number \| null` | No | — |
+| `messageId` | `string \| number \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
+| `annotationTaskId` | `string \| number \| null` | No | — |
+| `uploader` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `message` | `object \| null` | No | — |
+| `annotationTask` | `object \| null` | No | — |
+| `annotations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="uploader full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="annotationTask full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="annotations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+List files with a download link that works for a limited time.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `name \| size \| createdAt \| updatedAt \| projectId \| taskId \| folderId \| messageId \| -name \| -size \| -createdAt \| -updatedAt \| -projectId \| -taskId \| -folderId \| -messageId` | No | Field to sort by. Put - in front for the opposite order. Default: -createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(uploader \| deletedBy \| project \| task \| document \| message \| annotationTask \| subscribers \| labels \| annotations)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `purgeAtIsSet` | `boolean` | No | true finds records that have it. |
+| `purgeAtFrom` | `string` | No | At or after this. |
+| `purgeAtTo` | `string` | No | At or before this. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `projectId` | `string \| number` | No | — |
+| `projectIdIn` | `string[]` | No | One or more of these. |
+| `taskId` | `string \| number` | No | — |
+| `taskIdIn` | `string[]` | No | One or more of these. |
+| `documentId` | `string \| number` | No | — |
+| `documentIdIn` | `string[]` | No | One or more of these. |
+| `messageId` | `string \| number` | No | — |
+| `messageIdIn` | `string[]` | No | One or more of these. |
+| `folderId` | `string \| number` | No | — |
+| `folderIdIn` | `string[]` | No | One or more of these. |
+| `annotationTaskId` | `string \| number` | No | — |
+| `annotationTaskIdIn` | `string[]` | No | One or more of these. |
+| `uploaderId` | `string \| number` | No | — |
+| `uploaderIdIn` | `string[]` | No | One or more of these. |
+| `processed` | `boolean` | No | — |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `updatedAtFrom` | `string` | No | At or after this. |
+| `updatedAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  name?: string | number | null,
+  size?: number | string | null,
+  url?: string | number | null,
+  processed?: boolean | number | string | null,
+  download?: string | number | null,
+  thumbnail?: string | number | null,
+  folderStack?: (string | number)[] | null,
+  subscribers?: {
+    id?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null
+  }[] | null,
+  uploaderId?: string | number | null,
+  projectId?: string | number | null,
+  taskId?: string | number | null,
+  documentId?: string | number | null,
+  messageId?: string | number | null,
+  folderId?: string | number | null,
+  annotationTaskId?: string | number | null,
+  uploader?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  deletedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  task?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  document?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  message?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  annotationTask?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  annotations?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeLabels
+
+`files.removeLabels`
+
+Remove labels from a file.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.files.removeLabels({
+	id: 'KfS0ha8P',
+	ids: ['xbUMIqgS', 'rXYsOME8'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the File. |
+| `ids` | `(string \| number)[]` | Yes | Labels to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  default?: boolean | number | string | null,
+  type?: string | number | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSubscribers
+
+`files.removeSubscribers`
+
+Remove subscribers from a file.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.files.removeSubscribers({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the File. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`files.restore`
+
+Bring a deleted file back from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.files.restore({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the File. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `processed` | `boolean \| number \| string \| null` | No | — |
+| `download` | `string \| number \| null` | No | — |
+| `thumbnail` | `string \| number \| null` | No | — |
+| `folderStack` | `(string \| number)[] \| null` | No | — |
+| `subscribers` | `object[] \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `uploaderId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `documentId` | `string \| number \| null` | No | — |
+| `messageId` | `string \| number \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
+| `annotationTaskId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`files.search`
+
+Search files by text of 3 to 200 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.files.search({ q: 'design' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Full-text search query. Trimmed before matching; URLs, e-mail addresses and HTML markup are rejected. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(uploader \| deletedBy \| project \| task \| document \| message \| annotationTask \| subscribers \| labels \| annotations)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `purgeAtIsSet` | `boolean` | No | true finds records that have it. |
+| `purgeAtFrom` | `string` | No | At or after this. |
+| `purgeAtTo` | `string` | No | At or before this. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `projectId` | `string \| number` | No | — |
+| `projectIdIn` | `string[]` | No | One or more of these. |
+| `taskId` | `string \| number` | No | — |
+| `taskIdIn` | `string[]` | No | One or more of these. |
+| `documentId` | `string \| number` | No | — |
+| `documentIdIn` | `string[]` | No | One or more of these. |
+| `messageId` | `string \| number` | No | — |
+| `messageIdIn` | `string[]` | No | One or more of these. |
+| `folderId` | `string \| number` | No | — |
+| `folderIdIn` | `string[]` | No | One or more of these. |
+| `annotationTaskId` | `string \| number` | No | — |
+| `annotationTaskIdIn` | `string[]` | No | One or more of these. |
+| `uploaderId` | `string \| number` | No | — |
+| `uploaderIdIn` | `string[]` | No | One or more of these. |
+| `processed` | `boolean` | No | — |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `updatedAtFrom` | `string` | No | At or after this. |
+| `updatedAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  name?: string | number | null,
+  size?: number | string | null,
+  url?: string | number | null,
+  processed?: boolean | number | string | null,
+  download?: string | number | null,
+  thumbnail?: string | number | null,
+  folderStack?: (string | number)[] | null,
+  subscribers?: {
+    id?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null
+  }[] | null,
+  uploaderId?: string | number | null,
+  projectId?: string | number | null,
+  taskId?: string | number | null,
+  documentId?: string | number | null,
+  messageId?: string | number | null,
+  folderId?: string | number | null,
+  annotationTaskId?: string | number | null,
+  uploader?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  deletedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  task?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  document?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  message?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  annotationTask?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  annotations?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`files.update`
+
+Rename a file or move it to another folder. Only what you send changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.files.update({ id: 'KfS0ha8P', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the File. |
+| `name` | `string` | No | File name, WITH its extension: there is no content-type field, so the extension is how a consumer tells a PDF from a PNG. |
+| `folderId` | `string \| number \| null` | No | Place the file in this folder. A file's project / task / document / message parent is fixed at upload; only its folder can be changed afterwards. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `processed` | `boolean \| number \| string \| null` | No | — |
+| `download` | `string \| number \| null` | No | — |
+| `thumbnail` | `string \| number \| null` | No | — |
+| `folderStack` | `(string \| number)[] \| null` | No | — |
+| `subscribers` | `object[] \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `uploaderId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `documentId` | `string \| number \| null` | No | — |
+| `messageId` | `string \| number \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
+| `annotationTaskId` | `string \| number \| null` | No | — |
+| `uploader` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `message` | `object \| null` | No | — |
+| `annotationTask` | `object \| null` | No | — |
+| `annotations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="uploader full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="annotationTask full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="annotations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file to a project, task, document, message or folder. On a task that clients can see (clientVisible), the file goes to the clients too, people outside the company: read the task first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.files.upload({
+	file: { url: 'https://example.com/plan.pdf' },
+	name: 'plan.pdf',
+	taskId: 'KfS0ha8P',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The file, up to 100 MB. |
+| `name` | `string` | No | File name with its extension. Left out, the name of the file is used. |
+| `projectId` | `string \| number \| null` | No | Attach the file to this project (one context per file). |
+| `taskId` | `string \| number \| null` | No | Attach the file to this task (one context per file). |
+| `documentId` | `string \| number \| null` | No | Attach the file to this document (one context per file). |
+| `messageId` | `string \| number \| null` | No | Attach the file to this message (one context per file). |
+| `folderId` | `string \| number \| null` | No | Place the file in this folder. A file's project / task / document / message parent is fixed at upload; only its folder can be changed afterwards. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `processed` | `boolean \| number \| string \| null` | No | — |
+| `download` | `string \| number \| null` | No | — |
+| `thumbnail` | `string \| number \| null` | No | — |
+| `folderStack` | `(string \| number)[] \| null` | No | — |
+| `subscribers` | `object[] \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `uploaderId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `documentId` | `string \| number \| null` | No | — |
+| `messageId` | `string \| number \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
+| `annotationTaskId` | `string \| number \| null` | No | — |
+| `uploader` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `message` | `object \| null` | No | — |
+| `annotationTask` | `object \| null` | No | — |
+| `annotations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="uploader full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="annotationTask full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="annotations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadFromUrl
+
+`files.uploadFromUrl`
+
+Save a file from a public web address. Nifty fetches it, up to 25 MB. Give at least one place to attach it to. On a task that clients can see (clientVisible), the file goes to the clients too, people outside the company: read the task first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.files.uploadFromUrl({ sourceUrl: 'https://example.com/plan.pdf', taskId: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceUrl` | `string` | Yes | Public http/https URL the SERVER fetches the bytes from. Up to 3 redirects are followed (every hop is re-validated); max 25 MB; default ports only. URLs with embedded credentials are refused, as are private/internal addresses. |
+| `name` | `string` | No | File name WITH extension. Omit to use the basename of the final URL path (after redirects). |
+| `contentType` | `string` | No | IANA media type to store, overriding the response Content-Type. Omit to use that header, then the name extension, then application/octet-stream. |
+| `projectId` | `string \| number` | No | Attach the file to this project. |
+| `taskId` | `string \| number` | No | Attach the file to this task (the project is derived from it). |
+| `documentId` | `string \| number` | No | Attach the file to this document. |
+| `messageId` | `string \| number` | No | Attach the file to this message. |
+| `folderId` | `string \| number` | No | Place the file in this folder. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `idempotentReplay` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

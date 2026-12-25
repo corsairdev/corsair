@@ -1,0 +1,254 @@
+---
+title: "Zilliz API: Imports"
+sidebarTitle: "Imports"
+description: "Zilliz API reference for Imports: 3 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`imports.create`
+
+Load files from a volume or your own cloud storage into a collection of the cluster you name. It doesn't check for primary keys that exist. Send idempotencyKey, so repeating the call within a day can't start a second job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.imports.create({
+	body: {
+		clusterId: 'in01-0123456789abcde',
+		collectionName: 'products',
+		volumeName: 'incoming',
+		dataPaths: [['samples/products.parquet']],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Send the same key when you repeat this call. For 24 hours, Zilliz then returns the first job for this collection instead of starting a second one. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clusterId?: string | number,
+  dbName?: string,
+  collectionName: string,
+  partitionName?: string,
+  volumeName?: string,
+  dataPaths?: string[][]
+} | {
+  projectId?: string | number,
+  regionId?: string | number,
+  dbName?: string,
+  collectionName: string,
+  partitionName?: string,
+  volumeName?: string,
+  dataPaths?: string[][]
+} | {
+  clusterId?: string | number,
+  dbName?: string,
+  collectionName: string,
+  partitionName?: string,
+  options?: Record<string, Record<string, JsonValue>>,
+  objectUrl?: string,
+  objectUrls?: string[][],
+  accessKey?: string,
+  secretKey?: string,
+  token?: string,
+  stageName?: string
+} | {
+  projectId?: string | number,
+  regionId?: string | number,
+  dbName?: string,
+  collectionName: string,
+  partitionName?: string,
+  options?: Record<string, Record<string, JsonValue>>,
+  objectUrl?: string,
+  objectUrls?: string[][],
+  accessKey?: string,
+  secretKey?: string,
+  token?: string,
+  stageName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`imports.get`
+
+See how far an import is and why it failed. Pass the clusterId it was started with.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.imports.get({
+	body: { jobId: 'job-0123456789abcdef', clusterId: 'in01-0123456789abcde' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  jobId: string | number,
+  clusterId?: string | number
+} | {
+  jobId: string | number,
+  projectId?: string | number,
+  regionId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null,
+  collectionName?: string | null,
+  fileName?: string | null,
+  fileSize?: number | string | null,
+  state?: string | null,
+  progress?: number | string | null,
+  completeTime?: string | null,
+  reason?: string | null,
+  totalRows?: number | string | null,
+  details?: {
+    fileName?: string | null,
+    fileSize?: number | string | null,
+    state?: string | null,
+    progress?: number | string | null,
+    completeTime?: string | null,
+    reason?: string | null,
+    totalRows?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`imports.list`
+
+List the import jobs of a cluster. Pass clusterId, or projectId with regionId for on-demand clusters.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.imports.list({
+	body: { clusterId: 'in01-0123456789abcde', pageSize: 20, currentPage: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clusterId?: string | number,
+  projectId?: string | number,
+  regionId?: string | number,
+  pageSize?: number,
+  currentPage?: number,
+  dbName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    collectionName?: string | null,
+    jobId?: string | number | null,
+    state?: string | null
+  }[] | null,
+  count?: number | string | null,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

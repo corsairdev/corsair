@@ -6,13 +6,19 @@ description: "Read Patreon campaigns, members, pledges and posts. Manage livestr
 
 Use **Patreon** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Register a v2 client on [Patreon’s Clients & API Keys page](https://www.patreon.com/portal/registration/register-clients). For your own campaign, paste the **Creator’s Access Token** as your API key. Replace this token when it expires. For other creators, use `oauth_2` with your client ID, client secret and registered redirect URI. Corsair refreshes OAuth tokens automatically. Patreon requires a verified email for sign-in.
+Three ways to connect:
+
+- **`managed`**: creators sign in with Patreon through Corsair Hub. There is no client to register, and Hub renews the token. It has no early access to Live.
+- **`api_key`** (the default): the **Creator’s Access Token** of a v2 client from [Patreon’s Clients & API Keys page](https://www.patreon.com/portal/registration/register-clients). It reads your own campaign. Replace it when it expires.
+- **`oauth_2`**: creators sign in through your own client. Set its redirect URI to `https://auth.corsair.dev/oauth/callback`, or to your `manual.redirectUri` if you run sign-in without Hub. Corsair renews the token.
+
+Patreon requires a verified email for sign-in.
 
 Start with `campaigns.list` and use the campaign ID for `members.list` or `posts.list`. A member ID identifies one membership and differs from a user ID. To page through a list, pass `meta.pagination.cursors.next` as `cursor` until that value is absent or null. Use `count` for the page size, up to 1,000. Requests that include pledge history can return at most 500 members per page.
 
 Patreon returns only the fields you request. Each read has a default selection. Supply `fields` to replace it with a mapping from resource type to attribute names, or `fields: {}` for IDs and types alone. Use `include` for relationships such as `currently_entitled_tiers` and request their attributes under `fields.tier`. Related resources appear in `included`. See [the v2 resource reference](https://docs.patreon.com/#apiv2-resources) for field names. Members can hide their identity, so names and contact information can be null.
 
-The default OAuth scopes cover identity, memberships, campaigns, member details, posts and webhook management. Set the plugin’s `scopes` option to request a smaller set. For the three [early-access Live calls](https://docs.patreon.com/#post-api-oauth2-v2-lives), eligible clients can add `campaigns.lives` and `w:campaigns.lives`. Use `pre_live` with a scheduled time or `live` to start immediately. The plugin omits stream keys and RTMP URLs from results.
+The default OAuth scopes cover identity, memberships, campaigns, member details, posts and webhook management. With your own client, set the plugin’s `scopes` option to request a smaller set. Hub sets the scopes for `managed`. For the three [early-access Live calls](https://docs.patreon.com/#post-api-oauth2-v2-lives), eligible clients can add `campaigns.lives` and `w:campaigns.lives`. Use `pre_live` with a scheduled time or `live` to start immediately. The plugin omits stream keys and RTMP URLs from results.
 
 When automatic subscriptions are enabled, Corsair registers all nine v2 triggers for an account with one campaign. A user token needs `campaigns` and `w:campaigns.webhook`, plus `campaigns.members` and `campaigns.posts` for the corresponding data. To configure delivery manually, use [the webhook portal](https://www.patreon.com/portal/registration/register-webhooks) or `webhooks.create`. Store the signing secret as `webhook_signature` on the account. Only creation can return this secret. Receiver URLs are omitted from results. For multiple tenants, give each tenant a separate URL with `?tenantId=` and a separate secret.
 
@@ -60,7 +66,7 @@ import { patreon } from '@corsair-dev/patreon';
 export const corsair = createCorsair({
 	plugins: [
 		patreon({
-			authType: 'api_key',
+			authType: 'managed',
 		}),
 	],
 	database: new Database('corsair.db'),
@@ -79,7 +85,20 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
+
+No setup required. Corsair hosts the OAuth app for **Patreon** — your tenants connect through Hub when they sign in.
+
+```ts
+patreon({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
 
 Before the first authenticated call, store the Patreon credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 

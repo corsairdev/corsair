@@ -1,0 +1,3402 @@
+{
+  "id": "temporal",
+  "displayName": "Temporal",
+  "description": "Administer Temporal Cloud: namespaces, regions, users, roles, API keys, Nexus endpoints, history exports and audit logs. It can't start or query workflows.",
+  "npmPackageName": "@corsair-dev/temporal",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 94,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "account.getIdentity"
+    }
+  },
+  "api": [
+    {
+      "path": "temporal.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the account with its settings and metrics endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": true,
+            "type": "{ asyncOperationId?: string | number | null, id?: string | number | null, metrics?: { uri?: string | null } | null, resourceVersion?: string | null, spec?: { authenticationSettings?: { restrictSessionLifetimes?: boolean | null } | null, metrics?: { acceptedClientCa?: string | null } | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.account.getIdentity",
+      "shortPath": "account.getIdentity",
+      "description": "See which user or service account the key belongs to, and its access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ user: { asyncOperationId?: string | number | null, createdTime?: string | null, groupMemberships?: { displayName?: string | null, groupId?: string | number | null }[] | null, id: string | number, invitation?: { createdTime?: string | null, expiredTime?: string | null } | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { access?: { accountAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectAccesses?: Record<string, { customRoles?: (string | null)[] | null, role?: string | null }> | null } | null, email?: string | null } | null, state?: string | null } } | { serviceAccount: { asyncOperationId?: string | number | null, createdTime?: string | null, id: string | number, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { access?: { accountAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectAccesses?: Record<string, { customRoles?: (string | null)[] | null, role?: string | null }> | null } | null, description?: string | null, name?: string | null, namespaceScopedAccess?: { access?: { permission?: string | null } | null, namespace?: string | null } | null, projectScopedAccess?: { access?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectId?: string | number | null } | null } | null, state?: string | null } }"
+      }
+    },
+    {
+      "path": "temporal.api.account.listAuditLogs",
+      "shortPath": "account.listAuditLogs",
+      "description": "List audit log events in a time range: who changed what.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          },
+          {
+            "key": "startTimeInclusive",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for UTC time >= (defaults to 30 days ago) - optional."
+          },
+          {
+            "key": "endTimeExclusive",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for UTC time < (defaults to current time) - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "logs",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number | null, emitTime?: string | null, logId?: string | number | null, operation?: string | null, principal?: { apiKeyId?: string | number | null, id?: string | number | null, name?: string | null, type?: string | null } | null, rawDetails?: Record<string, JsonValue> | null, status?: string | null, version?: number | string | null, xForwardedFor?: string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.account.update",
+      "shortPath": "account.update",
+      "description": "Change the account's settings. The spec replaces the old one, so send all of it. Without metrics, the metrics endpoint is turned off. A changed certificate can cut off metrics clients, and restricted sessions sign people out sooner. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { authenticationSettings: { restrictSessionLifetimes?: boolean } | null, metrics: { acceptedClientCa?: string } | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.apiKeys.create",
+      "shortPath": "apiKeys.create",
+      "description": "Create an API key for a user or service account. The reply holds the token once. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, spec: { description?: string, disabled?: boolean, displayName?: string, expiryTime?: string, ownerId?: string | number, ownerType?: OWNER_TYPE_UNSPECIFIED | OWNER_TYPE_USER | OWNER_TYPE_SERVICE_ACCOUNT } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          },
+          {
+            "key": "keyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.apiKeys.get",
+      "shortPath": "apiKeys.get",
+      "description": "Get one API key's settings. The key itself is never shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the api key to get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "apiKey",
+            "optional": true,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { description?: string | null, disabled?: boolean | null, displayName?: string | null, expiryTime?: string | null, ownerId?: string | number | null, ownerType?: string | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.apiKeys.list",
+      "shortPath": "apiKeys.list",
+      "description": "List API keys with their owner and expiry. The keys themselves are never shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          },
+          {
+            "key": "ownerId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter api keys by owner id - optional."
+          },
+          {
+            "key": "ownerType",
+            "optional": true,
+            "type": "OWNER_TYPE_UNSPECIFIED | OWNER_TYPE_USER | OWNER_TYPE_SERVICE_ACCOUNT",
+            "description": "Filter api keys by owner type - optional. - OWNER_TYPE_USER: The owner is a user. - OWNER_TYPE_SERVICE_ACCOUNT: The owner is a service account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "apiKeys",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { description?: string | null, disabled?: boolean | null, displayName?: string | null, expiryTime?: string | null, ownerId?: string | number | null, ownerType?: string | null } | null, state?: string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.apiKeys.remove",
+      "shortPath": "apiKeys.remove",
+      "description": "Delete an API key. Everything that uses it stops working. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the api key to delete."
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the api key for which this delete is intended for. The latest version can be found in the GetApiKey operation response."
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id to use for this async operation - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.apiKeys.update",
+      "shortPath": "apiKeys.update",
+      "description": "Rename, turn off or change the description of an API key. The spec replaces the old one, so send all of it. A key that is off stops working. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the api key to update."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { description?: string, disabled: boolean, displayName: string, expiryTime?: string, ownerId?: string | number, ownerType?: OWNER_TYPE_UNSPECIFIED | OWNER_TYPE_USER | OWNER_TYPE_SERVICE_ACCOUNT } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.auditSinks.create",
+      "shortPath": "auditSinks.create",
+      "description": "Start sending the account's audit logs to a Kinesis stream or Pub/Sub topic. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, spec: { enabled?: boolean, kinesisSink?: { destinationUri?: string, region?: string, roleName?: string }, name?: string, pubSubSink?: { gcpProjectId?: string | number, serviceAccountId?: string | number, topicName?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.auditSinks.get",
+      "shortPath": "auditSinks.get",
+      "description": "Get one audit log destination with its health.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the sink to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sink",
+            "optional": true,
+            "type": "{ errorMessage?: string | null, health?: string | null, lastSucceededTime?: string | null, name?: string | null, resourceVersion?: string | null, spec?: { enabled?: boolean | null, kinesisSink?: { destinationUri?: string | null, region?: string | null, roleName?: string | null } | null, name?: string | null, pubSubSink?: { gcpProjectId?: string | number | null, serviceAccountId?: string | number | null, topicName?: string | null } | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.auditSinks.list",
+      "shortPath": "auditSinks.list",
+      "description": "List where audit logs are sent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve. Cannot exceed 1000. Defaults to 100 if not specified."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sinks",
+            "optional": false,
+            "type": "{ errorMessage?: string | null, health?: string | null, lastSucceededTime?: string | null, name?: string | null, resourceVersion?: string | null, spec?: { enabled?: boolean | null, kinesisSink?: { destinationUri?: string | null, region?: string | null, roleName?: string | null } | null, name?: string | null, pubSubSink?: { gcpProjectId?: string | number | null, serviceAccountId?: string | number | null, topicName?: string | null } | null } | null, state?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.auditSinks.remove",
+      "shortPath": "auditSinks.remove",
+      "description": "Stop sending audit logs to a destination. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the sink to delete."
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the sink to delete. The latest version can be retrieved using the GetAccountAuditLogSink call."
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The ID to use for this async operation - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.auditSinks.update",
+      "shortPath": "auditSinks.update",
+      "description": "Change an audit log destination or turn it off. The spec replaces the old one, so send all of it. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name of the sink e.g. \"audit_log_01\""
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { enabled: boolean, kinesisSink?: { destinationUri?: string, region?: string, roleName?: string }, pubSubSink?: { gcpProjectId?: string | number, serviceAccountId?: string | number, topicName?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.auditSinks.validate",
+      "shortPath": "auditSinks.validate",
+      "description": "Test an audit log destination before you create it. It delivers an empty file there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ spec: { enabled?: boolean, kinesisSink?: { destinationUri?: string, region?: string, roleName?: string }, name?: string, pubSubSink?: { gcpProjectId?: string | number, serviceAccountId?: string | number, topicName?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "temporal.api.billingReports.create",
+      "shortPath": "billingReports.create",
+      "description": "Ask for a billing report over a period. billingReports.get has the download link when it is ready. Follow it with operations.get.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, spec: { description?: string, downloadUrlExpirationDuration?: string, endTimeExclusive?: string, granularity?: BILLING_REPORT_GRANULARITY_UNSPECIFIED | BILLING_REPORT_GRANULARITY_HOURLY | BILLING_REPORT_GRANULARITY_DAILY | BILLING_REPORT_GRANULARITY_MONTHLY, startTimeInclusive?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          },
+          {
+            "key": "billingReportId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.billingReports.get",
+      "shortPath": "billingReports.get",
+      "description": "Get a billing report's state and, when it is ready, its short-lived download link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "billingReportId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the billing report to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "billingReport",
+            "optional": true,
+            "type": "{ asyncOperationId?: string | number | null, downloadInfo?: { fileFormat?: string | null, fileSizeBytes?: string | null, url?: string | null, urlExpirationTime?: string | null }[] | null, generatedTime?: string | null, id?: string | number | null, requestedTime?: string | null, spec?: { description?: string | null, downloadUrlExpirationDuration?: string | null, endTimeExclusive?: string | null, granularity?: string | null, startTimeInclusive?: string | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.connectivityRules.create",
+      "shortPath": "connectivityRules.create",
+      "description": "Create a connectivity rule for public or private access. It takes effect once a namespace lists it. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, projectId?: string | number, spec: { privateRule?: { azurePeResourceId?: string | number, connectionId?: string | number, gcpProjectId?: string | number, region?: string }, publicRule?: { enableStableIps?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          },
+          {
+            "key": "connectivityRuleId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.connectivityRules.get",
+      "shortPath": "connectivityRules.get",
+      "description": "Get one connectivity rule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectivityRuleId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the connectivity rule to get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectivityRule",
+            "optional": true,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, projectId?: string | number | null, resourceVersion?: string | null, spec?: { privateRule?: { azurePeResourceId?: string | number | null, connectionId?: string | number | null, gcpProjectId?: string | number | null, region?: string | null } | null, publicRule?: { enableStableIps?: boolean | null } | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.connectivityRules.list",
+      "shortPath": "connectivityRules.list",
+      "description": "List rules that limit from where a namespace can be reached.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve. Optional, defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response. Optional, defaults to empty."
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Filter connectivity rule by the namespace id."
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter connectivity rules by project id - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectivityRules",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, projectId?: string | number | null, resourceVersion?: string | null, spec?: { privateRule?: { azurePeResourceId?: string | number | null, connectionId?: string | number | null, gcpProjectId?: string | number | null, region?: string | null } | null, publicRule?: { enableStableIps?: boolean | null } | null } | null, state?: string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.connectivityRules.remove",
+      "shortPath": "connectivityRules.remove",
+      "description": "Delete a connectivity rule. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectivityRuleId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the connectivity rule that need be deleted, required."
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The resource version which should be the same from the the db, required The latest version can be found in the GetConnectivityRule operation response"
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id to use for this async operation. Optional, if not provided a random id will be generated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.customRoles.create",
+      "shortPath": "customRoles.create",
+      "description": "Create a custom role from a list of permissions. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, spec: { description?: string, name?: string, permissions?: { actions?: string[], resources?: { allowAll?: boolean, resourceIds?: string[], resourceType?: string } }[], projectId?: string | number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          },
+          {
+            "key": "roleId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.customRoles.get",
+      "shortPath": "customRoles.get",
+      "description": "Get one custom role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the custom role to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customRole",
+            "optional": true,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { description?: string | null, name?: string | null, permissions?: { actions?: (string | null)[] | null, resources?: { allowAll?: boolean | null, resourceIds?: (string | null)[] | null, resourceType?: string | null } | null }[] | null, projectId?: string | number | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.customRoles.list",
+      "shortPath": "customRoles.list",
+      "description": "List custom roles with their permissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response."
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter to only the custom roles scoped to this project - optional. If unset, only account-scoped custom roles are returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customRoles",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { description?: string | null, name?: string | null, permissions?: { actions?: (string | null)[] | null, resources?: { allowAll?: boolean | null, resourceIds?: (string | null)[] | null, resourceType?: string | null } | null }[] | null, projectId?: string | number | null } | null, state?: string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.customRoles.remove",
+      "shortPath": "customRoles.remove",
+      "description": "Delete a custom role. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the custom role to delete."
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the custom role for which this delete is intended. The latest version can be found in the GetCustomRole operation response."
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The ID to use for this async operation. Optional, if not provided a random ID will be generated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.customRoles.update",
+      "shortPath": "customRoles.update",
+      "description": "Change a custom role. The spec replaces the old one, so send all of it. Everyone who has it gains or loses those permissions. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the custom role to update."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { description?: string, name: string, permissions: { actions?: string[], resources?: { allowAll?: boolean, resourceIds?: string[], resourceType?: string } }[], projectId?: string | number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.exportSinks.create",
+      "shortPath": "exportSinks.create",
+      "description": "Start exporting closed workflow histories to a storage bucket. Export is billed. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace under which the sink is configured."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, spec: { azureBlob?: { containerName?: string, region?: string, resourceGroup?: string, storageAccount?: string, subscriptionId?: string | number, tenantId?: string | number }, enabled?: boolean, filter?: { disableStandaloneActivityExport?: boolean }, gcs?: { bucketName?: string, gcpProjectId?: string | number, region?: string, saId?: string | number }, name?: string, s3?: { awsAccountId?: string | number, bucketName?: string, kmsArn?: string, region?: string, roleName?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.exportSinks.get",
+      "shortPath": "exportSinks.get",
+      "description": "Get one history export destination with its health.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to which the sink belongs."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the sink to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sink",
+            "optional": true,
+            "type": "{ errorMessage?: string | null, health?: string | null, lastHealthCheckTime?: string | null, latestDataExportTime?: string | null, name?: string | null, resourceVersion?: string | null, spec?: { azureBlob?: { containerName?: string | null, region?: string | null, resourceGroup?: string | null, storageAccount?: string | null, subscriptionId?: string | number | null, tenantId?: string | number | null } | null, enabled?: boolean | null, filter?: { disableStandaloneActivityExport?: boolean | null } | null, gcs?: { bucketName?: string | null, gcpProjectId?: string | number | null, region?: string | null, saId?: string | number | null } | null, name?: string | null, s3?: { awsAccountId?: string | number | null, bucketName?: string | null, kmsArn?: string | null, region?: string | null, roleName?: string | null } | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.exportSinks.list",
+      "shortPath": "exportSinks.list",
+      "description": "List where a namespace's workflow history is exported.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to which the sinks belong."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve. Cannot exceed 1000. Defaults to 100 if not specified."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sinks",
+            "optional": false,
+            "type": "{ errorMessage?: string | null, health?: string | null, lastHealthCheckTime?: string | null, latestDataExportTime?: string | null, name?: string | null, resourceVersion?: string | null, spec?: { azureBlob?: { containerName?: string | null, region?: string | null, resourceGroup?: string | null, storageAccount?: string | null, subscriptionId?: string | number | null, tenantId?: string | number | null } | null, enabled?: boolean | null, filter?: { disableStandaloneActivityExport?: boolean | null } | null, gcs?: { bucketName?: string | null, gcpProjectId?: string | number | null, region?: string | null, saId?: string | number | null } | null, name?: string | null, s3?: { awsAccountId?: string | number | null, bucketName?: string | null, kmsArn?: string | null, region?: string | null, roleName?: string | null } | null } | null, state?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.exportSinks.remove",
+      "shortPath": "exportSinks.remove",
+      "description": "Stop exporting workflow histories to a destination. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to which the sink belongs."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the sink to delete."
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the sink to delete. The latest version can be retrieved using the GetNamespaceExportSink call."
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The ID to use for this async operation - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.exportSinks.update",
+      "shortPath": "exportSinks.update",
+      "description": "Change a history export destination or turn it off. The spec replaces the old one, so send all of it. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to which the sink belongs."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique name of the export sink, it can't be changed once set."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { azureBlob?: { containerName?: string, region?: string, resourceGroup?: string, storageAccount?: string, subscriptionId?: string | number, tenantId?: string | number }, enabled: boolean, filter?: { disableStandaloneActivityExport?: boolean }, gcs?: { bucketName?: string, gcpProjectId?: string | number, region?: string, saId?: string | number }, s3?: { awsAccountId?: string | number, bucketName?: string, kmsArn?: string, region?: string, roleName?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.exportSinks.validate",
+      "shortPath": "exportSinks.validate",
+      "description": "Test a history export destination before you create it. It delivers a test file there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to which the sink belongs."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ spec: { azureBlob?: { containerName?: string, region?: string, resourceGroup?: string, storageAccount?: string, subscriptionId?: string | number, tenantId?: string | number }, enabled?: boolean, filter?: { disableStandaloneActivityExport?: boolean }, gcs?: { bucketName?: string, gcpProjectId?: string | number, region?: string, saId?: string | number }, name?: string, s3?: { awsAccountId?: string | number, bucketName?: string, kmsArn?: string, region?: string, roleName?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "temporal.api.groups.addMember",
+      "shortPath": "groups.addMember",
+      "description": "Add a person to a Cloud group, which gives them its access. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the group to add the member for."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, memberId: { userId?: string | number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create a user group with access for everyone in it. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, spec: { access?: { accountAccess?: { customRoles?: string[], role?: ROLE_UNSPECIFIED | ROLE_OWNER | ROLE_ADMIN | ROLE_DEVELOPER | ROLE_FINANCE_ADMIN | ROLE_READ | ROLE_METRICS_READ }, namespaceAccesses?: Record<string, { permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }>, projectAccesses?: Record<string, { customRoles?: string[], role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER }> }, cloudGroup?: Record<string, JsonValue>, displayName?: string, googleGroup?: { emailAddress?: string }, scimGroup?: { idpId?: string | number } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get one user group with its access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the group to get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": true,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { access?: { accountAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectAccesses?: Record<string, { customRoles?: (string | null)[] | null, role?: string | null }> | null } | null, cloudGroup?: Record<string, JsonValue> | null, displayName?: string | null, googleGroup?: { emailAddress?: string | null } | null, scimGroup?: { idpId?: string | number | null } | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List user groups with their access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Filter groups by the namespace they have access to - optional."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string",
+            "description": "Filter groups by the display name - optional."
+          },
+          {
+            "key": "googleGroup.emailAddress",
+            "optional": true,
+            "type": "string",
+            "description": "Filter groups by the google group email - optional."
+          },
+          {
+            "key": "scimGroup.idpId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter groups by the SCIM IDP id - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { access?: { accountAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectAccesses?: Record<string, { customRoles?: (string | null)[] | null, role?: string | null }> | null } | null, cloudGroup?: Record<string, JsonValue> | null, displayName?: string | null, googleGroup?: { emailAddress?: string | null } | null, scimGroup?: { idpId?: string | number | null } | null } | null, state?: string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.groups.listMembers",
+      "shortPath": "groups.listMembers",
+      "description": "List the people in a user group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The group id to list members of."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "members",
+            "optional": false,
+            "type": "{ createdTime?: string | null, memberId?: { userId?: string | number | null } | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.groups.remove",
+      "shortPath": "groups.remove",
+      "description": "Delete a user group. Its members lose the access it gave. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the group to delete."
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the group for which this delete is intended for. The latest version can be found in the GetGroup operation response."
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id to use for this async operation. Optional, if not provided a random id will be generated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.groups.removeMember",
+      "shortPath": "groups.removeMember",
+      "description": "Take a person out of a Cloud group. They lose its access. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the group to add the member for."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, memberId: { userId?: string | number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Change a user group's name or access. The spec replaces the old one, so send all of it. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the group to update."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { access: { accountAccess?: { customRoles?: string[], role?: ROLE_UNSPECIFIED | ROLE_OWNER | ROLE_ADMIN | ROLE_DEVELOPER | ROLE_FINANCE_ADMIN | ROLE_READ | ROLE_METRICS_READ }, namespaceAccesses?: Record<string, { permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }>, projectAccesses?: Record<string, { customRoles?: string[], role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER }> }, cloudGroup?: Record<string, JsonValue>, displayName: string, googleGroup?: { emailAddress?: string }, scimGroup?: { idpId?: string | number } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.addRegion",
+      "shortPath": "namespaces.addRegion",
+      "description": "Add a replica of a namespace in another region. Replication raises the bill. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to add the region to."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, region: string, resourceVersion: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.create",
+      "shortPath": "namespaces.create",
+      "description": "Create a namespace. It adds to the bill as it is used. Replicas or provisioned capacity cost more. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, projectId?: string | number, spec: { apiKeyAuth?: { enabled?: boolean }, capacitySpec?: { onDemand?: Record<string, JsonValue>, provisioned?: { value?: number } }, codecServer?: { customErrorMessage?: { default?: { link?: string, message?: string } }, endpoint?: string, includeCrossOriginCredentials?: boolean, passAccessToken?: boolean }, connectivityRuleIds?: string[], description?: string, encryptionValidation?: { inspectFailure?: boolean, inspectHeader?: boolean, metadataKey?: string, metadataValues?: string[], mode?: ENCRYPTION_VALIDATION_MODE_UNSPECIFIED | ENCRYPTION_VALIDATION_MODE_DISABLED | ENCRYPTION_VALIDATION_MODE_WARN | ENCRYPTION_VALIDATION_MODE_DENY }, fairness?: { taskQueueFairnessEnabled?: boolean }, highAvailability?: { disableManagedFailover?: boolean, disablePassivePollerForwarding?: boolean }, lifecycle?: { enableDeleteProtection?: boolean }, mtlsAuth?: { acceptedClientCa?: string, certificateFilters?: { commonName?: string, organization?: string, organizationalUnit?: string, subjectAlternativeName?: string }[], enabled?: boolean }, name?: string, regions?: string[], replicas?: { region?: string }[], retentionDays?: number, searchAttributes?: Record<string, SEARCH_ATTRIBUTE_TYPE_UNSPECIFIED | SEARCH_ATTRIBUTE_TYPE_TEXT | SEARCH_ATTRIBUTE_TYPE_KEYWORD | SEARCH_ATTRIBUTE_TYPE_INT | SEARCH_ATTRIBUTE_TYPE_DOUBLE | SEARCH_ATTRIBUTE_TYPE_BOOL | SEARCH_ATTRIBUTE_TYPE_DATETIME | SEARCH_ATTRIBUTE_TYPE_KEYWORD_LIST> }, tags?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.failover",
+      "shortPath": "namespaces.failover",
+      "description": "Make another region the active one for a namespace. The namespace's traffic moves there. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to failover."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, region: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.get",
+      "shortPath": "namespaces.get",
+      "description": "Get one namespace with its spec, regions, endpoints and state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "{ activeRegion?: string | null, asyncOperationId?: string | number | null, capacity?: { latestRequest?: { asyncOperationId?: string | number | null, endTime?: string | null, spec?: { onDemand?: Record<string, JsonValue> | null, provisioned?: { value?: number | string | null } | null } | null, startTime?: string | null, state?: string | null } | null, onDemand?: Record<string, JsonValue> | null, provisioned?: { currentValue?: number | string | null } | null } | null, connectivityRules?: { asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, projectId?: string | number | null, resourceVersion?: string | null, spec?: { privateRule?: { azurePeResourceId?: string | number | null, connectionId?: string | number | null, gcpProjectId?: string | number | null, region?: string | null } | null, publicRule?: { enableStableIps?: boolean | null } | null } | null, state?: string | null }[] | null, createdTime?: string | null, endpoints?: { grpcAddress?: string | null, mtlsGrpcAddress?: string | null, webAddress?: string | null } | null, lastModifiedTime?: string | null, limits?: { actionsPerSecondLimit?: number | string | null } | null, namespace?: string | null, privateConnectivities?: { awsPrivateLink?: { allowedPrincipalArns?: (string | null)[] | null, vpcEndpointServiceNames?: (string | null)[] | null } | null, region?: string | null }[] | null, projectId?: string | number | null, regionStatus?: Record<string, { asyncOperationId?: string | number | null, state?: string | null }> | null, replicas?: { id?: string | number | null, isPrimary?: boolean | null, region?: string | null, state?: string | null }[] | null, resourceVersion?: string | null, spec?: { apiKeyAuth?: { enabled?: boolean | null } | null, capacitySpec?: { onDemand?: Record<string, JsonValue> | null, provisioned?: { value?: number | string | null } | null } | null, codecServer?: { customErrorMessage?: { default?: { link?: string | null, message?: string | null } | null } | null, endpoint?: string | null, includeCrossOriginCredentials?: boolean | null, passAccessToken?: boolean | null } | null, connectivityRuleIds?: (string | null)[] | null, description?: string | null, encryptionValidation?: { inspectFailure?: boolean | null, inspectHeader?: boolean | null, metadataKey?: string | null, metadataValues?: (string | null)[] | null, mode?: string | null } | null, fairness?: { taskQueueFairnessEnabled?: boolean | null } | null, highAvailability?: { disableManagedFailover?: boolean | null, disablePassivePollerForwarding?: boolean | null } | null, lifecycle?: { enableDeleteProtection?: boolean | null } | null, mtlsAuth?: { acceptedClientCa?: string | null, certificateFilters?: { commonName?: string | null, organization?: string | null, organizationalUnit?: string | null, subjectAlternativeName?: string | null }[] | null, enabled?: boolean | null } | null, name?: string | null, regions?: (string | null)[] | null, replicas?: { region?: string | null }[] | null, retentionDays?: number | string | null, searchAttributes?: Record<string, string> | null } | null, state?: string | null, tags?: Record<string, string> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.getCapacity",
+      "shortPath": "namespaces.getCapacity",
+      "description": "Read a namespace's capacity mode, limits and recent use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace identifier. Required."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "capacityInfo",
+            "optional": true,
+            "type": "{ currentCapacity?: { latestRequest?: { asyncOperationId?: string | number | null, endTime?: string | null, spec?: { onDemand?: Record<string, JsonValue> | null, provisioned?: { value?: number | string | null } | null } | null, startTime?: string | null, state?: string | null } | null, onDemand?: Record<string, JsonValue> | null, provisioned?: { currentValue?: number | string | null } | null } | null, hasLegacyLimits?: boolean | null, modeOptions?: { onDemand?: { apsLimit?: number | string | null } | null, provisioned?: { maxAvailableTruValue?: number | string | null, validTruValues?: (number | string | null)[] | null } | null } | null, namespace?: string | null, stats?: { aps?: { mean?: number | string | null, p90?: number | string | null, p99?: number | string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.list",
+      "shortPath": "namespaces.list",
+      "description": "List namespaces with their settings, regions, endpoints and state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve. Cannot exceed 1000. Optional, defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response. Optional, defaults to empty."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter namespaces by their name. Optional, defaults to empty."
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter namespaces by project id - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespaces",
+            "optional": false,
+            "type": "{ activeRegion?: string | null, asyncOperationId?: string | number | null, capacity?: { latestRequest?: { asyncOperationId?: string | number | null, endTime?: string | null, spec?: { onDemand?: Record<string, JsonValue> | null, provisioned?: { value?: number | string | null } | null } | null, startTime?: string | null, state?: string | null } | null, onDemand?: Record<string, JsonValue> | null, provisioned?: { currentValue?: number | string | null } | null } | null, connectivityRules?: { asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, projectId?: string | number | null, resourceVersion?: string | null, spec?: { privateRule?: { azurePeResourceId?: string | number | null, connectionId?: string | number | null, gcpProjectId?: string | number | null, region?: string | null } | null, publicRule?: { enableStableIps?: boolean | null } | null } | null, state?: string | null }[] | null, createdTime?: string | null, endpoints?: { grpcAddress?: string | null, mtlsGrpcAddress?: string | null, webAddress?: string | null } | null, lastModifiedTime?: string | null, limits?: { actionsPerSecondLimit?: number | string | null } | null, namespace?: string | null, privateConnectivities?: { awsPrivateLink?: { allowedPrincipalArns?: (string | null)[] | null, vpcEndpointServiceNames?: (string | null)[] | null } | null, region?: string | null }[] | null, projectId?: string | number | null, regionStatus?: Record<string, { asyncOperationId?: string | number | null, state?: string | null }> | null, replicas?: { id?: string | number | null, isPrimary?: boolean | null, region?: string | null, state?: string | null }[] | null, resourceVersion?: string | null, spec?: { apiKeyAuth?: { enabled?: boolean | null } | null, capacitySpec?: { onDemand?: Record<string, JsonValue> | null, provisioned?: { value?: number | string | null } | null } | null, codecServer?: { customErrorMessage?: { default?: { link?: string | null, message?: string | null } | null } | null, endpoint?: string | null, includeCrossOriginCredentials?: boolean | null, passAccessToken?: boolean | null } | null, connectivityRuleIds?: (string | null)[] | null, description?: string | null, encryptionValidation?: { inspectFailure?: boolean | null, inspectHeader?: boolean | null, metadataKey?: string | null, metadataValues?: (string | null)[] | null, mode?: string | null } | null, fairness?: { taskQueueFairnessEnabled?: boolean | null } | null, highAvailability?: { disableManagedFailover?: boolean | null, disablePassivePollerForwarding?: boolean | null } | null, lifecycle?: { enableDeleteProtection?: boolean | null } | null, mtlsAuth?: { acceptedClientCa?: string | null, certificateFilters?: { commonName?: string | null, organization?: string | null, organizationalUnit?: string | null, subjectAlternativeName?: string | null }[] | null, enabled?: boolean | null } | null, name?: string | null, regions?: (string | null)[] | null, replicas?: { region?: string | null }[] | null, retentionDays?: number | string | null, searchAttributes?: Record<string, string> | null } | null, state?: string | null, tags?: Record<string, string> | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.listGroups",
+      "shortPath": "namespaces.listGroups",
+      "description": "List user groups that can reach a namespace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to get user groups for."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "{ displayName?: string | null, id?: string | number | null, inheritedAccess?: boolean | null, namespaceAccess?: { permission?: string | null } | null, resourceVersion?: string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.listServiceAccounts",
+      "shortPath": "namespaces.listServiceAccounts",
+      "description": "List service accounts that can reach a namespace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to get service accounts for."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceAccounts",
+            "optional": false,
+            "type": "{ id?: string | number | null, inheritedAccess?: boolean | null, name?: string | null, namespaceAccess?: { permission?: string | null } | null, resourceVersion?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.listUsers",
+      "shortPath": "namespaces.listUsers",
+      "description": "List people who can reach a namespace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to get users for."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ email?: string | null, id?: string | number | null, inheritedAccess?: boolean | null, namespaceAccess?: { permission?: string | null } | null, resourceVersion?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.move",
+      "shortPath": "namespaces.move",
+      "description": "Move a namespace to another project. Say which connectivity rules it keeps, or the move can open it to every network. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to move."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, destinationProjectId: string | number, expectedSourceProjectId?: string | number, resourceVersion: string, ruleIds?: { connectivityRuleIds?: string[] }, unrestricted?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.remove",
+      "shortPath": "namespaces.remove",
+      "description": "Delete a namespace with all its workflows and history. This can't be undone. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to delete."
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the namespace for which this delete is intended for. The latest version can be found in the namespace status."
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id to use for this async operation. Optional, if not provided a random id will be generated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.removeRegion",
+      "shortPath": "namespaces.removeRegion",
+      "description": "Remove a namespace's replica from a region. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to delete a region."
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the standby region to be deleted. The GetRegions API can be used to get the list of valid region ids. Example: \"aws-us-west-2\"."
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the namespace for which this delete region operation is intended for. The latest version can be found in the GetNamespace operation response."
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id to use for this async operation - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.renameSearchAttribute",
+      "shortPath": "namespaces.renameSearchAttribute",
+      "description": "Rename a custom search attribute. Code and queries that use the old name stop working. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to rename the custom search attribute for."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, existingCustomSearchAttributeName: string, newCustomSearchAttributeName: string, resourceVersion: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.setGroupAccess",
+      "shortPath": "namespaces.setGroupAccess",
+      "description": "Set what a user group can do in a namespace. access null takes it away. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to set permissions for."
+          },
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the group to set permissions for."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ access: { permission: PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ } | null, asyncOperationId?: string | number, resourceVersion: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.setServiceAccountAccess",
+      "shortPath": "namespaces.setServiceAccountAccess",
+      "description": "Set what a service account can do in a namespace. resourceVersion is the one of the service account, from serviceAccounts.get. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to set permissions for."
+          },
+          {
+            "key": "serviceAccountId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the service account to update."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ access: { permission: PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }, asyncOperationId?: string | number, resourceVersion: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.setUserAccess",
+      "shortPath": "namespaces.setUserAccess",
+      "description": "Set what a person can do in a namespace. resourceVersion is the one of the person, from users.get. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to set permissions for"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the user to set permissions for"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ access: { permission: PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }, asyncOperationId?: string | number, resourceVersion: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.update",
+      "shortPath": "namespaces.update",
+      "description": "Change a namespace. The spec replaces the old one, so send all of it. It can change retention, certificates, API key access and capacity, which can cut off workers or change the bill. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to update."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { apiKeyAuth: { enabled?: boolean } | null, capacitySpec: { onDemand?: Record<string, JsonValue>, provisioned?: { value?: number } } | null, codecServer?: { customErrorMessage?: { default?: { link?: string, message?: string } }, endpoint?: string, includeCrossOriginCredentials?: boolean, passAccessToken?: boolean }, connectivityRuleIds: string[] | null, description?: string, encryptionValidation?: { inspectFailure?: boolean, inspectHeader?: boolean, metadataKey?: string, metadataValues?: string[], mode?: ENCRYPTION_VALIDATION_MODE_UNSPECIFIED | ENCRYPTION_VALIDATION_MODE_DISABLED | ENCRYPTION_VALIDATION_MODE_WARN | ENCRYPTION_VALIDATION_MODE_DENY }, fairness?: { taskQueueFairnessEnabled?: boolean }, highAvailability?: { disableManagedFailover?: boolean, disablePassivePollerForwarding?: boolean }, lifecycle: { enableDeleteProtection?: boolean } | null, mtlsAuth: { acceptedClientCa?: string, certificateFilters?: { commonName?: string, organization?: string, organizationalUnit?: string, subjectAlternativeName?: string }[], enabled?: boolean } | null, name: string, regions?: string[], replicas?: { region?: string }[], retentionDays: number, searchAttributes?: Record<string, SEARCH_ATTRIBUTE_TYPE_UNSPECIFIED | SEARCH_ATTRIBUTE_TYPE_TEXT | SEARCH_ATTRIBUTE_TYPE_KEYWORD | SEARCH_ATTRIBUTE_TYPE_INT | SEARCH_ATTRIBUTE_TYPE_DOUBLE | SEARCH_ATTRIBUTE_TYPE_BOOL | SEARCH_ATTRIBUTE_TYPE_DATETIME | SEARCH_ATTRIBUTE_TYPE_KEYWORD_LIST> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.namespaces.updateTags",
+      "shortPath": "namespaces.updateTags",
+      "description": "Add, change or remove tags on a namespace. Follow it with operations.get.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The namespace to set tags for."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, tagsToRemove?: string[], tagsToUpsert?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.nexusEndpoints.create",
+      "shortPath": "nexusEndpoints.create",
+      "description": "Create a Nexus endpoint. The namespaces you allow can call its task queue. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, projectId?: string | number, spec: { description?: { data?: string, metadata?: Record<string, string> }, name?: string, policySpecs?: { allowedCloudNamespacePolicySpec?: { namespaceId?: string | number } }[], targetSpec?: { workerTargetSpec?: { namespaceId?: string | number, taskQueue?: string } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          },
+          {
+            "key": "endpointId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.nexusEndpoints.get",
+      "shortPath": "nexusEndpoints.get",
+      "description": "Get one Nexus endpoint with its target and who may call it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the nexus endpoint to get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, projectId?: string | number | null, resourceVersion?: string | null, spec?: { description?: { data?: string | null, metadata?: Record<string, string> | null } | null, name?: string | null, policySpecs?: { allowedCloudNamespacePolicySpec?: { namespaceId?: string | number | null } | null }[] | null, targetSpec?: { workerTargetSpec?: { namespaceId?: string | number | null, taskQueue?: string | null } | null } | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.nexusEndpoints.list",
+      "shortPath": "nexusEndpoints.list",
+      "description": "List Nexus endpoints, which let one namespace call another.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          },
+          {
+            "key": "targetNamespaceId",
+            "optional": true,
+            "type": "string | number",
+            "description": "optional, treated as an AND if specified"
+          },
+          {
+            "key": "targetTaskQueue",
+            "optional": true,
+            "type": "string",
+            "description": "optional, treated as an AND if specified"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter endpoints by their name - optional, treated as an AND if specified. Specifying this will result in zero or one results."
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter endpoints by their project id - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoints",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, projectId?: string | number | null, resourceVersion?: string | null, spec?: { description?: { data?: string | null, metadata?: Record<string, string> | null } | null, name?: string | null, policySpecs?: { allowedCloudNamespacePolicySpec?: { namespaceId?: string | number | null } | null }[] | null, targetSpec?: { workerTargetSpec?: { namespaceId?: string | number | null, taskQueue?: string | null } | null } | null } | null, state?: string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.nexusEndpoints.move",
+      "shortPath": "nexusEndpoints.move",
+      "description": "Move a Nexus endpoint to another project. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the nexus endpoint to move."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, destinationProjectId: string | number, expectedSourceProjectId?: string | number, resourceVersion: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.nexusEndpoints.remove",
+      "shortPath": "nexusEndpoints.remove",
+      "description": "Delete a Nexus endpoint. Workflows that call it fail. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the nexus endpoint to delete."
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the endpoint for which this delete is intended for. The latest version can be found in the GetNexusEndpoint operation response."
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id to use for this async operation - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.nexusEndpoints.update",
+      "shortPath": "nexusEndpoints.update",
+      "description": "Change a Nexus endpoint's target or who may call it. The spec replaces the old one, so send all of it. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the nexus endpoint to update."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { description?: { data?: string, metadata?: Record<string, string> }, name: string, policySpecs: { allowedCloudNamespacePolicySpec?: { namespaceId?: string | number } }[], targetSpec: { workerTargetSpec?: { namespaceId?: string | number, taskQueue?: string } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.operations.get",
+      "shortPath": "operations.get",
+      "description": "See how a change is going. failureReason explains one that failed or was rejected.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the async operation to get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create an empty project. Follow it with operations.get.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, spec: { description?: string, displayName?: string, lifecycle?: { enableDeleteProtection?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get one project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the project to get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { description?: string | null, displayName?: string | null, lifecycle?: { enableDeleteProtection?: boolean | null } | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          },
+          {
+            "key": "projectIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by project IDs - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "projects",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { description?: string | null, displayName?: string | null, lifecycle?: { enableDeleteProtection?: boolean | null } | null } | null, state?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.listGroups",
+      "shortPath": "projects.listGroups",
+      "description": "List user groups that can reach a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the project to get user groups for."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "{ displayName?: string | null, id?: string | number | null, inheritedAccess?: boolean | null, projectAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, resourceVersion?: string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.listServiceAccountAccess",
+      "shortPath": "projects.listServiceAccountAccess",
+      "description": "List service accounts that can reach a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the project to get service accounts for."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceAccounts",
+            "optional": false,
+            "type": "{ id?: string | number | null, inheritedAccess?: boolean | null, name?: string | null, projectAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, resourceVersion?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.listServiceAccounts",
+      "shortPath": "projects.listServiceAccounts",
+      "description": "List service accounts that belong to a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The project to list project scoped service accounts for."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceAccounts",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { access?: { accountAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectAccesses?: Record<string, { customRoles?: (string | null)[] | null, role?: string | null }> | null } | null, description?: string | null, name?: string | null, namespaceScopedAccess?: { access?: { permission?: string | null } | null, namespace?: string | null } | null, projectScopedAccess?: { access?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectId?: string | number | null } | null } | null, state?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.listUsers",
+      "shortPath": "projects.listUsers",
+      "description": "List people who can reach a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the project to get users for."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ email?: string | null, id?: string | number | null, inheritedAccess?: boolean | null, projectAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, resourceVersion?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.remove",
+      "shortPath": "projects.remove",
+      "description": "Delete a project. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the project to delete."
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the project for which this delete is intended for. The latest version can be found in the GetProject operation response."
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id to use for this async operation. Optional, if not provided a random id will be generated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.setGroupAccess",
+      "shortPath": "projects.setGroupAccess",
+      "description": "Set what a user group can do in a project. access null takes it away. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The project to set permissions for."
+          },
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the group to set permissions for."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ access: { customRoles?: string[], role?: PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER } | null, asyncOperationId?: string | number, resourceVersion: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.setServiceAccountAccess",
+      "shortPath": "projects.setServiceAccountAccess",
+      "description": "Set what a service account can do in a project. access null takes it away. resourceVersion is the one of the service account, from serviceAccounts.get. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The project to set permissions for."
+          },
+          {
+            "key": "serviceAccountId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the service account to set permissions for."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ access: { customRoles?: string[], role?: PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER } | null, asyncOperationId?: string | number, resourceVersion: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.setUserAccess",
+      "shortPath": "projects.setUserAccess",
+      "description": "Set what a person can do in a project. access null takes it away. resourceVersion is the one of the person, from users.get. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The project to set permissions for."
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the user to set permissions for."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ access: { customRoles?: string[], role?: PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER } | null, asyncOperationId?: string | number, resourceVersion: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Change a project's name, description or delete protection. The spec replaces the old one, so send all of it. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the project to update."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { description?: string, displayName: string, lifecycle: { enableDeleteProtection?: boolean } | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.rateLimits.create",
+      "shortPath": "rateLimits.create",
+      "description": "Limit how fast a caller can use a namespace. 0 blocks the caller. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The target namespace for this caller rate limit. Required."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, spec: { namespaceDefault?: { rps: number }, namespaceLimit?: { namespaceId: string | number, rps: number } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          },
+          {
+            "key": "callerRateLimitId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.rateLimits.get",
+      "shortPath": "rateLimits.get",
+      "description": "Get one caller rate limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The target namespace for the caller rate limit. Required."
+          },
+          {
+            "key": "callerRateLimitId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the caller rate limit. Required."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callerRateLimit",
+            "optional": true,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, namespace?: string | null, resourceVersion?: string | null, spec?: { namespaceDefault?: { rps?: number | string | null } | null, namespaceLimit?: { namespaceId?: string | number | null, rps?: number | string | null } | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.rateLimits.list",
+      "shortPath": "rateLimits.list",
+      "description": "List the limits on how fast callers can use a namespace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The target namespace for the caller rate limits. Required."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page to retrieve. Optional, defaults to 100. Cannot exceed 1000."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. The page token when continuing from another response."
+          },
+          {
+            "key": "callerFilter.callerType",
+            "optional": true,
+            "type": "string",
+            "description": "The type of caller to filter on. Required when caller_filter is set. Accepted values are \"namespace\"."
+          },
+          {
+            "key": "callerFilter.default",
+            "optional": true,
+            "type": "boolean",
+            "description": "Optional, list the default rate limit for the type."
+          },
+          {
+            "key": "callerFilter.caller",
+            "optional": true,
+            "type": "string",
+            "description": "Optional, list the rate limit for a specific caller."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callerRateLimits",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, namespace?: string | null, resourceVersion?: string | null, spec?: { namespaceDefault?: { rps?: number | string | null } | null, namespaceLimit?: { namespaceId?: string | number | null, rps?: number | string | null } | null } | null, state?: string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.rateLimits.remove",
+      "shortPath": "rateLimits.remove",
+      "description": "Delete a caller rate limit. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The target namespace for the caller rate limit. Required."
+          },
+          {
+            "key": "callerRateLimitId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the caller rate limit. Required."
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the caller rate limit spec being deleted. The latest version can be found in the GetCallerRateLimit operation response. Required."
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id to use for this async operation. Optional, if not provided a random id will be generated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.rateLimits.update",
+      "shortPath": "rateLimits.update",
+      "description": "Change a caller rate limit. The spec replaces the old one, so send all of it. 0 blocks the caller. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string | number",
+            "description": "The target namespace for the caller rate limit. Required."
+          },
+          {
+            "key": "callerRateLimitId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the caller rate limit. Required."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { namespaceDefault?: { rps: number }, namespaceLimit?: { namespaceId: string | number, rps: number } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.regions.get",
+      "shortPath": "regions.get",
+      "description": "Get one region.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "region",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the region to get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "region",
+            "optional": true,
+            "type": "{ cloudProvider?: string | null, cloudProviderRegion?: string | null, id?: string | number | null, location?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.regions.list",
+      "shortPath": "regions.list",
+      "description": "List the regions a namespace can run in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regions",
+            "optional": false,
+            "type": "{ cloudProvider?: string | null, cloudProviderRegion?: string | null, id?: string | number | null, location?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.serviceAccounts.create",
+      "shortPath": "serviceAccounts.create",
+      "description": "Create a service account with its access. Then make its key with apiKeys.create. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, spec: { access?: { accountAccess?: { customRoles?: string[], role?: ROLE_UNSPECIFIED | ROLE_OWNER | ROLE_ADMIN | ROLE_DEVELOPER | ROLE_FINANCE_ADMIN | ROLE_READ | ROLE_METRICS_READ }, namespaceAccesses?: Record<string, { permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }>, projectAccesses?: Record<string, { customRoles?: string[], role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER }> }, description?: string, name?: string, namespaceScopedAccess?: { access?: { permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }, namespace?: string }, projectScopedAccess?: { access?: { customRoles?: string[], role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER }, namespaceAccesses?: Record<string, { permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }>, projectId?: string | number } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          },
+          {
+            "key": "serviceAccountId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.serviceAccounts.get",
+      "shortPath": "serviceAccounts.get",
+      "description": "Get one service account with its access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceAccountId",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the service account to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceAccount",
+            "optional": true,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { access?: { accountAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectAccesses?: Record<string, { customRoles?: (string | null)[] | null, role?: string | null }> | null } | null, description?: string | null, name?: string | null, namespaceScopedAccess?: { access?: { permission?: string | null } | null, namespace?: string | null } | null, projectScopedAccess?: { access?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectId?: string | number | null } | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.serviceAccounts.list",
+      "shortPath": "serviceAccounts.list",
+      "description": "List service accounts with their access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceAccount",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, id?: string | number | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { access?: { accountAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectAccesses?: Record<string, { customRoles?: (string | null)[] | null, role?: string | null }> | null } | null, description?: string | null, name?: string | null, namespaceScopedAccess?: { access?: { permission?: string | null } | null, namespace?: string | null } | null, projectScopedAccess?: { access?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectId?: string | number | null } | null } | null, state?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.serviceAccounts.remove",
+      "shortPath": "serviceAccounts.remove",
+      "description": "Delete a service account. Everything that uses its keys stops working. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceAccountId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the service account to delete;"
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the service account for which this update is intended for. The latest version can be found in the GetServiceAccount response."
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The ID to use for this async operation - optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.serviceAccounts.update",
+      "shortPath": "serviceAccounts.update",
+      "description": "Change a service account's name or access. The spec replaces the old one, so send all of it. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceAccountId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the service account to update."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { access?: { accountAccess?: { customRoles?: string[], role?: ROLE_UNSPECIFIED | ROLE_OWNER | ROLE_ADMIN | ROLE_DEVELOPER | ROLE_FINANCE_ADMIN | ROLE_READ | ROLE_METRICS_READ }, namespaceAccesses?: Record<string, { permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }>, projectAccesses?: Record<string, { customRoles?: string[], role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER }> }, description?: string, name: string, namespaceScopedAccess?: { access?: { permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }, namespace?: string }, projectScopedAccess?: { access?: { customRoles?: string[], role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER }, namespaceAccesses?: Record<string, { permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }>, projectId?: string | number } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.users.create",
+      "shortPath": "users.create",
+      "description": "Invite a person to the account by email, with their access. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, spec: { access?: { accountAccess?: { customRoles?: string[], role?: ROLE_UNSPECIFIED | ROLE_OWNER | ROLE_ADMIN | ROLE_DEVELOPER | ROLE_FINANCE_ADMIN | ROLE_READ | ROLE_METRICS_READ }, namespaceAccesses?: Record<string, { permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }>, projectAccesses?: Record<string, { customRoles?: string[], role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER }> }, email?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get one person with their access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the user to get"
+          },
+          {
+            "key": "includeGroupMemberships",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include the user's group memberships in the response - optional. Defaults to false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, groupMemberships?: { displayName?: string | null, groupId?: string | number | null }[] | null, id?: string | number | null, invitation?: { createdTime?: string | null, expiredTime?: string | null } | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { access?: { accountAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectAccesses?: Record<string, { customRoles?: (string | null)[] | null, role?: string | null }> | null } | null, email?: string | null } | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.users.list",
+      "shortPath": "users.list",
+      "description": "List people in the account with their access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100."
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The page token if this is continuing from another response - optional."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter users by email address - optional."
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Filter users by the namespace they have access to - optional."
+          },
+          {
+            "key": "includeGroupMemberships",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include each user's group memberships in the response - optional. Defaults to false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number | null, createdTime?: string | null, groupMemberships?: { displayName?: string | null, groupId?: string | number | null }[] | null, id?: string | number | null, invitation?: { createdTime?: string | null, expiredTime?: string | null } | null, lastModifiedTime?: string | null, resourceVersion?: string | null, spec?: { access?: { accountAccess?: { customRoles?: (string | null)[] | null, role?: string | null } | null, namespaceAccesses?: Record<string, { permission?: string | null }> | null, projectAccesses?: Record<string, { customRoles?: (string | null)[] | null, role?: string | null }> | null } | null, email?: string | null } | null, state?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.users.remove",
+      "shortPath": "users.remove",
+      "description": "Remove a person from the account. Their API keys stop working. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the user to delete"
+          },
+          {
+            "key": "resourceVersion",
+            "optional": false,
+            "type": "string",
+            "description": "The version of the user for which this delete is intended for The latest version can be found in the GetUser operation response"
+          },
+          {
+            "key": "asyncOperationId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id to use for this async operation - optional"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "temporal.api.users.update",
+      "shortPath": "users.update",
+      "description": "Change a person's access. The spec replaces the old one, so send all of it. Follow it with operations.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the user to update"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ asyncOperationId?: string | number, resourceVersion: string, spec: { access: { accountAccess?: { customRoles?: string[], role?: ROLE_UNSPECIFIED | ROLE_OWNER | ROLE_ADMIN | ROLE_DEVELOPER | ROLE_FINANCE_ADMIN | ROLE_READ | ROLE_METRICS_READ }, namespaceAccesses?: Record<string, { permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ }>, projectAccesses?: Record<string, { customRoles?: string[], role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER }> }, email: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asyncOperation",
+            "optional": true,
+            "type": "{ checkDuration?: string | null, failureReason?: string | null, finishedTime?: string | null, id?: string | number | null, operationInput?: { @type?: string | null } | null, operationType?: string | null, startedTime?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
