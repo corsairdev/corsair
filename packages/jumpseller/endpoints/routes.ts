@@ -20,7 +20,8 @@ export const routes = {
 		method: 'GET',
 		path: '/hooks.json',
 		riskLevel: 'read',
-		description: 'List webhooks. Of their addresses only the server is shown.',
+		description:
+			'List up to 100 webhooks. Of their addresses only the server is shown.',
 	},
 	'webhooks.create': {
 		method: 'POST',
@@ -57,7 +58,8 @@ export const routes = {
 		method: 'GET',
 		path: '/jsapps.json',
 		riskLevel: 'read',
-		description: 'List the scripts apps have added to the store.',
+		description:
+			'List the scripts apps have added to the store. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'scripts.create': {
 		method: 'POST',
@@ -66,13 +68,14 @@ export const routes = {
 		wrap: 'app',
 		riskLevel: 'destructive',
 		description:
-			'Add a script to the pages of the store. It runs in the browser of every visitor, so it can read what they type.',
+			'Add a script to the pages of the store. It runs in the browser of every visitor, so it can read what they type. It belongs to an app, and takes the place of a script this app has on the same template and element.',
 	},
 	'scripts.listByApp': {
 		method: 'GET',
 		path: '/jsapps/{id}.json',
 		riskLevel: 'read',
-		description: 'List the scripts of one app, by the code of the app.',
+		description:
+			'List the scripts of one app, by the code of the app. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'scripts.delete': {
 		method: 'DELETE',
@@ -108,7 +111,7 @@ export const routes = {
 		fixed: { status: 'disabled' },
 		riskLevel: 'write',
 		description:
-			'Create a product with the status disabled, so the store does not show it. Publish it later with products.setSelling.',
+			'Create a product with the status disabled, so the store does not show it. Publish it later with products.setSelling. Scripts and frames are refused in its texts.',
 	},
 	'products.count': {
 		method: 'GET',
@@ -195,7 +198,7 @@ export const routes = {
 		wrap: 'product',
 		riskLevel: 'write',
 		description:
-			'Change the texts, codes, size, weight or cost of a product. They change in the store at once. For prices, stock, status, categories, variants and the web address use products.setSelling. Jumpseller does not say what happens to fields you leave out, and its own example sends only some: check the reply.',
+			'Change the texts, codes, size, weight or cost of a product. They change in the store at once. Scripts and frames are refused in them. For prices, stock, status, categories, variants and the web address use products.setSelling. The status the product has is read first and sent along. Jumpseller does not say what happens to other fields you leave out. Its reference names defaults for some, such as stock 100, weight 1 and shipping_required true, though its own example sends only a few: check the reply.',
 	},
 	'products.setSelling': {
 		method: 'PUT',
@@ -204,7 +207,7 @@ export const routes = {
 		wrap: 'product',
 		riskLevel: 'destructive',
 		description:
-			'Change the price, stock, status, categories, variants, type or web address of a product. Customers see it at once. categories replaces the whole list. New stock can email customers who asked for it. Jumpseller does not say what happens to fields you leave out: check the reply.',
+			'Change the price, stock, status, categories, variants, type or web address of a product. Customers see it at once. categories replaces the whole list. New stock can email customers who asked for it. Without a status the one the product has is sent along. Jumpseller does not say what happens to other fields you leave out. Its reference names defaults for some, such as stock 100 and shipping_required true: check the reply.',
 	},
 	'products.delete': {
 		method: 'DELETE',
@@ -233,7 +236,8 @@ export const routes = {
 		method: 'GET',
 		path: '/products/{product_id}/options.json',
 		riskLevel: 'read',
-		description: 'List the options of a product, such as size or color.',
+		description:
+			'List the options of a product, such as size or color. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'options.create': {
 		method: 'POST',
@@ -276,7 +280,8 @@ export const routes = {
 		method: 'GET',
 		path: '/products/{product_id}/options/{option_id}/values.json',
 		riskLevel: 'read',
-		description: 'List the values of an option, such as S, M and L.',
+		description:
+			'List the values of an option, such as S, M and L. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'optionValues.create': {
 		method: 'POST',
@@ -334,7 +339,8 @@ export const routes = {
 		path: '/products/{product_id}/variants.json',
 		query: ['fields'],
 		riskLevel: 'read',
-		description: 'List the variants of a product, with prices and stock.',
+		description:
+			'List the variants of a product, with prices and stock. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'variants.create': {
 		method: 'POST',
@@ -355,7 +361,8 @@ export const routes = {
 		method: 'GET',
 		path: '/products/{product_id}/images.json',
 		riskLevel: 'read',
-		description: 'List the images of a product.',
+		description:
+			'List the images of a product. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'images.create': {
 		method: 'POST',
@@ -397,7 +404,8 @@ export const routes = {
 		method: 'GET',
 		path: '/products/{product_id}/attachments.json',
 		riskLevel: 'read',
-		description: 'List the files attached to a product.',
+		description:
+			'List the files attached to a product. Whoever has the address of one can open it. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'attachments.create': {
 		method: 'POST',
@@ -432,7 +440,7 @@ export const routes = {
 		path: '/products/{product_id}/digital_products.json',
 		riskLevel: 'read',
 		description:
-			'List the files buyers of a digital product get. Of their private links only the server is shown.',
+			'List the files buyers of a digital product get. Of their private links only the server is shown. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'digitalFiles.create': {
 		method: 'POST',
@@ -464,7 +472,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a file of a digital product. For an outside link give external.',
+			'Delete a file or an outside link of a digital product. The two are numbered apart, so external has to say which of them the id belongs to.',
 	},
 	'productFields.list': {
 		method: 'GET',
@@ -492,7 +500,8 @@ export const routes = {
 		path: '/categories.json',
 		query: ['fields'],
 		riskLevel: 'read',
-		description: 'List all categories with the ids of their products.',
+		description:
+			'List all categories with the ids of their products. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'categories.create': {
 		method: 'POST',
@@ -523,7 +532,7 @@ export const routes = {
 		wrap: 'category',
 		riskLevel: 'write',
 		description:
-			'Change the name, description or search engine texts of a category. They change in the store at once.',
+			'Change the name, description or search engine texts of a category. They change in the store at once. Scripts and frames are refused in them.',
 	},
 	'categories.setDisplay': {
 		method: 'PUT',
@@ -539,7 +548,8 @@ export const routes = {
 		path: '/categories/{id}.json',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a category.',
+		description:
+			'Delete a category. A tax and a promotion can be tied to it, and Jumpseller does not say what becomes of them: a tax without a category can apply to every product. Look at taxes.list and promotions.list first.',
 	},
 	'orders.list': {
 		method: 'GET',
@@ -567,7 +577,7 @@ export const routes = {
 		wrap: 'order',
 		riskLevel: 'destructive',
 		description:
-			'Create an order for an existing customer, at the prices you give. Promotions are not applied. Paid counts as money received. After an unclear answer look for it with orders.getByPaymentNotification before you try again, because a second call makes a second order. Jumpseller does not say whether the customer gets an email.',
+			'Create an order for an existing customer, at the prices you give. Promotions are not applied. Paid counts as money received. After an unclear answer look for it with orders.getByPaymentNotification before you try again, because a second call makes a second order. Jumpseller emails the customer, and this call cannot prevent it: Created sends a link and a code to pay, Paid sends the receipt, with the download link of a digital product.',
 	},
 	'orders.count': {
 		method: 'GET',
@@ -613,7 +623,7 @@ export const routes = {
 		wrap: 'order',
 		riskLevel: 'destructive',
 		description:
-			'Set the payment status of an order. A new status emails the customer. Paid counts as money received.',
+			'Set the payment status of an order. It can email the customer. Paid counts as money received, and sends the download link of a digital product. Canceled puts the stock back, which can email customers who asked for it. No money goes back: this API has no refunds.',
 	},
 	'orders.setShipment': {
 		method: 'PUT',
@@ -622,7 +632,7 @@ export const routes = {
 		wrap: 'order',
 		riskLevel: 'destructive',
 		description:
-			'Set the shipment status and tracking of an order. requested and in_transit email the customer that the order was shipped.',
+			'Set the shipment status and tracking of an order. Every status can email the customer: that the order is in preparation, shipped or ready for pickup, and after delivered a request for a review.',
 	},
 	'appointments.list': {
 		method: 'GET',
@@ -655,7 +665,7 @@ export const routes = {
 		wrap: 'appointment',
 		riskLevel: 'destructive',
 		description:
-			'Confirm, cancel, complete or move an appointment, or answer a booking request. accepted emails the customer a link to pay, and rejected cancels the order. A new time needs an appointment that is booked, or becomes booked with this call.',
+			'Confirm, cancel, complete or move an appointment, or answer a booking request. accepted emails the customer a link to pay. rejected cancels the order and emails the customer too. A new time needs an appointment that is booked, or becomes booked with this call.',
 	},
 	'orders.search': {
 		method: 'GET',
@@ -688,7 +698,8 @@ export const routes = {
 		method: 'GET',
 		path: '/orders/{order_id}/history.json',
 		riskLevel: 'read',
-		description: 'List the history of an order.',
+		description:
+			'List the history of an order. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'orders.addHistory': {
 		method: 'POST',
@@ -702,7 +713,8 @@ export const routes = {
 		method: 'GET',
 		path: '/orders/{order_id}/documents.json',
 		riskLevel: 'read',
-		description: 'List the documents of one order.',
+		description:
+			'List the documents of one order. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'documents.create': {
 		method: 'POST',
@@ -758,7 +770,8 @@ export const routes = {
 		path: '/fulfillments.json',
 		query: ['limit', 'page'],
 		riskLevel: 'read',
-		description: 'List shipments with their orders.',
+		description:
+			'List shipments with their orders. Links to labels are hidden: fulfillments.getLabel gives one.',
 	},
 	'fulfillments.create': {
 		method: 'POST',
@@ -789,7 +802,7 @@ export const routes = {
 		wrap: 'fulfillment',
 		riskLevel: 'destructive',
 		description:
-			'Change the status or tracking of a shipment. Jumpseller does not say whether the customer gets an email.',
+			'Change the status or tracking of a shipment. It can email the customer that the order is in preparation, shipped or ready for pickup, and after delivered a request for a review.',
 	},
 	'fulfillments.listByOrder': {
 		method: 'GET',
@@ -832,7 +845,8 @@ export const routes = {
 		body: 'json',
 		wrap: 'page',
 		riskLevel: 'destructive',
-		description: 'Create a page. A public one is in the store at once.',
+		description:
+			'Create a page. A public one is in the store at once, and a script in its text runs in the browser of every visitor.',
 	},
 	'pages.createDraft': {
 		method: 'POST',
@@ -842,7 +856,7 @@ export const routes = {
 		fixed: { status: 'draft' },
 		riskLevel: 'write',
 		description:
-			'Create a page as a draft. Publish it later with pages.setDisplay.',
+			'Create a page as a draft. Publish it later with pages.setDisplay. Scripts and frames are refused here: pages.create takes them.',
 	},
 	'pages.count': {
 		method: 'GET',
@@ -861,9 +875,9 @@ export const routes = {
 		path: '/pages/{id}.json',
 		body: 'json',
 		wrap: 'page',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the title, text or search engine texts of a page. On a public page they change at once.',
+			'Change the title, text or search engine texts of a page. On a public page they change at once, and a script in the text runs in the browser of every visitor. The status the page has is read first and sent along.',
 	},
 	'pages.setDisplay': {
 		method: 'PUT',
@@ -872,7 +886,7 @@ export const routes = {
 		wrap: 'page',
 		riskLevel: 'destructive',
 		description:
-			'Publish or hide a page, or change its web address, template or categories. categories replaces the whole list.',
+			'Publish or hide a page, or change its web address, template or categories. categories replaces the whole list. Without a status the one the page has is sent along.',
 	},
 	'pages.delete': {
 		method: 'DELETE',
@@ -885,7 +899,8 @@ export const routes = {
 		method: 'GET',
 		path: '/pages/{page_id}/images.json',
 		riskLevel: 'read',
-		description: 'List the image of a page.',
+		description:
+			'List the image of a page. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'pageImages.create': {
 		method: 'POST',
@@ -995,7 +1010,8 @@ export const routes = {
 		path: '/customers/{id}.json',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a customer.',
+		description:
+			'Delete a customer for good. Jumpseller cannot bring them back.',
 	},
 	'customers.search': {
 		method: 'GET',
@@ -1039,7 +1055,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a customer category. Price lists and promotions can be tied to it.',
+			'Delete a customer category. A price list without a category applies to everyone, so the price lists and promotions are read first, and the category stays while one of them uses it.',
 	},
 	'customerCategories.listCustomers': {
 		method: 'GET',
@@ -1092,7 +1108,7 @@ export const routes = {
 		wrap: 'price_list',
 		riskLevel: 'destructive',
 		description:
-			'Change the name, status or customer category of a price list. It decides who pays which prices.',
+			'Change the name, status or customer category of a price list. It decides who pays which prices. Without a status the one the list has is sent along, because Jumpseller names public as the default.',
 	},
 	'priceLists.delete': {
 		method: 'DELETE',
@@ -1113,7 +1129,8 @@ export const routes = {
 		method: 'GET',
 		path: '/customers/{customer_id}/fields.json',
 		riskLevel: 'read',
-		description: 'List the extra field values of a customer.',
+		description:
+			'List the extra field values of a customer. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'customerFields.add': {
 		method: 'POST',
@@ -1189,7 +1206,8 @@ export const routes = {
 		method: 'GET',
 		path: '/payment_methods.json',
 		riskLevel: 'read',
-		description: 'List payment methods.',
+		description:
+			'List payment methods. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'paymentMethods.create': {
 		method: 'POST',
@@ -1221,7 +1239,7 @@ export const routes = {
 		query: ['enabled'],
 		riskLevel: 'read',
 		description:
-			'List shipping methods with their tables or services. Of their addresses only the server is shown, and their tokens are left out.',
+			'List shipping methods with their tables or services. Of their addresses only the server is shown, and their tokens are left out. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'shippingMethods.create': {
 		method: 'POST',
@@ -1259,7 +1277,8 @@ export const routes = {
 		method: 'GET',
 		path: '/locations.json',
 		riskLevel: 'read',
-		description: 'List the locations of the store.',
+		description:
+			'List the locations of the store. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'locations.create': {
 		method: 'POST',
@@ -1404,7 +1423,8 @@ export const routes = {
 		method: 'GET',
 		path: '/countries.json',
 		riskLevel: 'read',
-		description: 'List countries with their codes.',
+		description:
+			'List countries with their codes. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'countries.get': {
 		method: 'GET',
@@ -1416,13 +1436,15 @@ export const routes = {
 		method: 'GET',
 		path: '/countries/{country_code}/regions.json',
 		riskLevel: 'read',
-		description: 'List the regions of a country with their codes.',
+		description:
+			'List the regions of a country with their codes. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'countries.listMunicipalities': {
 		method: 'GET',
 		path: '/countries/{country_code}/regions/{region_code}/municipalities.json',
 		riskLevel: 'read',
-		description: 'List the municipalities of a region with their codes.',
+		description:
+			'List the municipalities of a region with their codes. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'countries.getRegion': {
 		method: 'GET',
@@ -1434,7 +1456,8 @@ export const routes = {
 		method: 'GET',
 		path: '/taxes.json',
 		riskLevel: 'read',
-		description: 'List taxes.',
+		description:
+			'List taxes. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'taxes.create': {
 		method: 'POST',
@@ -1489,7 +1512,7 @@ export const routes = {
 		comma: ['location_ids', 'product_ids', 'variant_ids'],
 		riskLevel: 'read',
 		description:
-			'Get the stock of products at locations. Combinations that do not exist are left out.',
+			'Get the stock of products at locations. Combinations that do not exist are left out. The reference names no paging for it, so exactly 50 records can mean that there are more.',
 	},
 	'stock.set': {
 		method: 'PUT',

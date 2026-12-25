@@ -33,15 +33,15 @@ await corsair.jumpseller.api.taxes.create({
 |------|------|----------|-------------|
 | `country` | `string` | Yes | Country code (ISO 3166-1 alpha-2) where the Tax applies |
 | `name` | `string` | No | Name that identifies tax |
-| `region` | `string` | No | FIPS region code where the Tax applies, or for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (). Ignored when region_iso is sent. A new tax needs region_iso or region. |
-| `region_iso` | `string` | No | ISO 3166-2 region code where the Tax applies, without the country prefix, or for every region. A new tax needs region_iso or region. |
+| `region` | `string` | No | FIPS region code where the Tax applies, or * for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (*). Ignored when region_iso is sent. A new tax needs region_iso or region. |
+| `region_iso` | `string` | No | ISO 3166-2 region code where the Tax applies, without the country prefix, or * for every region. A new tax needs region_iso or region. |
 | `category_id` | `string \| number` | No | Unique identifier of the category of the Tax |
 | `tax` | `number` | Yes | Tax value: a percentage, or an amount when fixed is true |
-| `fixed` | `boolean` | No | True if the tax has a fixed valued amount. Jumpseller sets false when you give none. |
-| `shipping` | `boolean` | No | True if the tax should be applied to shipping costs. Jumpseller sets false when you give none. |
+| `fixed` | `boolean` | No | True if the tax has a fixed valued amount. Left out, Jumpseller uses false. |
+| `shipping` | `boolean` | No | True if the tax should be applied to shipping costs. Left out, Jumpseller uses false. |
 | `product_type` | `physical \| digital \| gift_card \| null` | No | Product type the Tax applies to |
-| `kind` | `tax \| deposit` | No | tax, or a fee kind: fees are charged on their own order line apart from the order tax and added to the total. Fees require a name. Jumpseller sets tax when you give none. |
-| `municipality` | `string` | No | Municipality code where the Tax applies, or for every municipality. Jumpseller sets when you give none. |
+| `kind` | `tax \| deposit` | No | tax, or a fee kind: fees are charged on their own order line apart from the order tax and added to the total. Fees require a name. Left out, Jumpseller uses tax. |
+| `municipality` | `string` | No | Municipality code where the Tax applies, or * for every municipality. Left out, Jumpseller uses *. |
 
 
 
@@ -99,7 +99,7 @@ await corsair.jumpseller.api.taxes.delete({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string` | Yes | — |
 
 
 
@@ -187,7 +187,7 @@ await corsair.jumpseller.api.taxes.getSettings({});
 
 `taxes.list`
 
-List taxes.
+List taxes. The reference names no paging for it, so exactly 50 records can mean that there are more.
 
 **Risk:** `read`
 
@@ -244,15 +244,15 @@ await corsair.jumpseller.api.taxes.update({ id: 25, name: 'VAT', tax: 23 });
 | `id` | `string \| number` | Yes | Id of the Tax |
 | `country` | `string` | No | Country code (ISO 3166-1 alpha-2) where the Tax applies |
 | `name` | `string` | No | Name that identifies tax |
-| `region` | `string` | No | FIPS region code where the Tax applies, or for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (). Ignored when region_iso is sent. |
-| `region_iso` | `string` | No | ISO 3166-2 region code where the Tax applies, without the country prefix, or for every region. |
+| `region` | `string` | No | FIPS region code where the Tax applies, or * for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (*). Ignored when region_iso is sent. |
+| `region_iso` | `string` | No | ISO 3166-2 region code where the Tax applies, without the country prefix, or * for every region. |
 | `category_id` | `string \| number` | No | Unique identifier of the category of the Tax |
 | `tax` | `number` | No | Tax value: a percentage, or an amount when fixed is true |
-| `fixed` | `boolean` | No | True if the tax has a fixed valued amount |
-| `shipping` | `boolean` | No | True if the tax should be applied to shipping costs |
+| `fixed` | `boolean` | No | True if the tax has a fixed valued amount. The reference names false as the default, but does not say whether a change uses it. |
+| `shipping` | `boolean` | No | True if the tax should be applied to shipping costs. The reference names false as the default, but does not say whether a change uses it. |
 | `product_type` | `physical \| digital \| gift_card \| null` | No | Product type the Tax applies to |
-| `kind` | `tax \| deposit` | No | tax, or a fee kind: fees are charged on their own order line apart from the order tax and added to the total. Fees require a name. |
-| `municipality` | `string` | No | Municipality code where the Tax applies, or for every municipality |
+| `kind` | `tax \| deposit` | No | tax, or a fee kind: fees are charged on their own order line apart from the order tax and added to the total. Fees require a name. The reference names tax as the default, but does not say whether a change uses it. |
+| `municipality` | `string` | No | Municipality code where the Tax applies, or * for every municipality. The reference names * as the default, but does not say whether a change uses it. |
 
 
 

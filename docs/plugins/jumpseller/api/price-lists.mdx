@@ -80,7 +80,7 @@ await corsair.jumpseller.api.priceLists.delete({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string` | Yes | — |
 
 
 
@@ -148,7 +148,7 @@ await corsair.jumpseller.api.priceLists.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `limit` | `number` | No | Records per page, at most 100. Default: 50. |
-| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1. |
 
 
 
@@ -192,7 +192,7 @@ await corsair.jumpseller.api.priceLists.listPrices({ price_list_id: 25 });
 |------|------|----------|-------------|
 | `price_list_id` | `string \| number` | Yes | Id of the Price List |
 | `limit` | `number` | No | Records per page, at most 100. Default: 50. |
-| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1. |
 
 
 
@@ -220,12 +220,12 @@ await corsair.jumpseller.api.priceLists.listPrices({ price_list_id: 25 });
 
 `priceLists.update`
 
-Change the name, status or customer category of a price list. It decides who pays which prices.
+Change the name, status or customer category of a price list. It decides who pays which prices. Without a status the one the list has is sent along, because Jumpseller names public as the default.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.jumpseller.api.priceLists.update({ id: 25, name: 'Wholesale' });
+await corsair.jumpseller.api.priceLists.update({ id: 25, name: 'Wholesale', status: 'hidden' });
 ```
 
 **Input**
@@ -234,7 +234,7 @@ await corsair.jumpseller.api.priceLists.update({ id: 25, name: 'Wholesale' });
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id of the Price List |
 | `name` | `string` | No | Name of the Price List. Required on create. |
-| `status` | `public \| hidden` | No | public lists apply on the storefront, hidden ones do not. |
+| `status` | `public \| hidden` | No | A public list applies in the store, a hidden one does not. Left out, it stays as it is. |
 | `customer_category_id` | `string \| number \| null` | No | Customer Category whose customers get these prices. null applies the list to everyone. |
 
 

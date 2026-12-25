@@ -65,9 +65,9 @@ const subscription = {
 };
 
 test('accepts a signed delivery and names it', async () => {
-	const request = signed('order_paid', order);
+	const request = signed('order_pending_payment', order);
 	expect(await contract.verify(request, secret)).toBe(true);
-	expect(contract.eventName(request)).toBe('order.paid');
+	expect(contract.eventName(request)).toBe('order.pending');
 	expect(
 		await contract.verify(
 			{ ...request, rawBody: request.rawBody.replace('1026', '1027') },
@@ -99,6 +99,16 @@ test('refuses another secret, an old time, and a missing or doubled header', asy
 	expect(await contract.verify(signed('order_paid', order, ' '), ' ')).toBe(
 		false,
 	);
+});
+
+test('names a payment only when the signed body says so', () => {
+	const paid = (status?: string) =>
+		contract.eventName(
+			signed('order_paid', { order: { ...order.order, status } }),
+		);
+	expect(paid('Paid')).toBe('order.paid');
+	for (const status of ['Pending Payment', 'Canceled', undefined])
+		expect(paid(status)).toBeNull();
 });
 
 test('names no event whose body does not fit it', () => {
@@ -204,6 +214,7 @@ describe('setup', () => {
 	const ctx = {
 		key: JSON.stringify({ login: 'fixture-login', key: 'fixture-token' }),
 	} as never;
+	const app = { key: JSON.stringify({ token: 'fixture-oauth' }) } as never;
 	const mock = jest.spyOn(globalThis, 'fetch');
 	type Hook = { id: number; event: string; url: string; token?: string };
 	let hooks: Hook[];
@@ -219,7 +230,11 @@ describe('setup', () => {
 			const id = Number(/hooks\/(\d+)\.json/.exec(url.pathname)?.[1]);
 			const method = init!.method!;
 			if (method === 'GET')
-				return Response.json(hooks.map((hook) => ({ hook })));
+				return Response.json(
+					hooks
+						.slice(0, Number(url.searchParams.get('limit') ?? 50))
+						.map((hook) => ({ hook })),
+				);
 			sent.push(`${method} ${id || ''}`.trim());
 			if (method === 'DELETE') {
 				hooks = hooks.filter((hook) => hook.id !== id);
@@ -237,8 +252,12 @@ describe('setup', () => {
 	afterAll(() => {
 		mock.mockRestore();
 	});
-	const subscribe = (saved = 'made-by-hub', current?: { vendorId: string }) =>
-		contract.subscribe!(ctx, {
+	const subscribe = (
+		saved = 'made-by-hub',
+		current?: { vendorId: string },
+		by = ctx,
+	) =>
+		contract.subscribe!(by, {
 			target,
 			secret: saved,
 			resource: '',
@@ -270,12 +289,35 @@ describe('setup', () => {
 		hooks = [];
 		for (const value of [null, '*****abc']) {
 			shared = value;
-			const first = await subscribe();
+			const first = await subscribe(undefined, undefined, app);
 			expect(first.secret).toMatch(/^[0-9a-f]{32}$/);
 			expect(hooks.every(({ token }) => token === first.secret)).toBe(true);
-			const again = await subscribe(first.secret, { vendorId: target });
+			const again = await subscribe(first.secret, { vendorId: target }, app);
 			expect(again.secret).toBe(first.secret);
 		}
+	});
+	test('stops when a login cannot read the token that signs', async () => {
+		hooks = [];
+		for (const value of [null, '*****abc']) {
+			shared = value;
+			await expect(subscribe()).rejects.toMatchObject({
+				code: 'missing_scope',
+			});
+		}
+		expect(sent).toEqual([]);
+	});
+	test('finds its webhooks among more than 50', async () => {
+		hooks = [
+			...Array.from({ length: 55 }, (_, n) => ({
+				id: n + 1,
+				event: 'order_paid',
+				url: 'https://someone.example/hook',
+			})),
+			{ id: 60, event: 'order_paid', url: target },
+		];
+		await subscribe();
+		expect(sent.filter((line) => line === 'POST')).toHaveLength(18);
+		expect(sent).toContain('PUT 60');
 	});
 	test('takes back what it made when a first setup breaks off', async () => {
 		hooks = [

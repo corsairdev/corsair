@@ -75,6 +75,12 @@ async function signingToken(
 	const shared = info.hooks_token;
 	// A masked token could never match a signature.
 	if (shared && !shared.includes('*')) return { secret: shared };
+	// With a login, the token of the store always signs. Without it every event would be refused later.
+	if (!('token' in JSON.parse(ctx.key)))
+		throw new WebhookSubscribeError(
+			'missing_scope',
+			'the permission Settings, to read the signing token of the store',
+		);
 	const token =
 		current && /^[0-9a-f]{32}$/.test(secret)
 			? secret

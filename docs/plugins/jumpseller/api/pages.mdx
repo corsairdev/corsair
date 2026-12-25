@@ -38,12 +38,12 @@ await corsair.jumpseller.api.pages.count({});
 
 `pages.create`
 
-Create a page. A public one is in the store at once.
+Create a page. A public one is in the store at once, and a script in its text runs in the browser of every visitor.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.jumpseller.api.pages.create({ title: 'example', status: 'public' });
+await corsair.jumpseller.api.pages.create({ title: 'example', status: 'draft' });
 ```
 
 **Input**
@@ -105,7 +105,7 @@ await corsair.jumpseller.api.pages.create({ title: 'example', status: 'public' }
 
 `pages.createDraft`
 
-Create a page as a draft. Publish it later with pages.setDisplay.
+Create a page as a draft. Publish it later with pages.setDisplay. Scripts and frames are refused here: pages.create takes them.
 
 **Risk:** `write`
 
@@ -196,7 +196,7 @@ await corsair.jumpseller.api.pages.delete({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string` | Yes | — |
 
 
 
@@ -279,7 +279,7 @@ await corsair.jumpseller.api.pages.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `limit` | `number` | No | Records per page, at most 100. Default: 50. |
-| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1. |
 
 
 
@@ -324,12 +324,12 @@ await corsair.jumpseller.api.pages.list({});
 
 `pages.setDisplay`
 
-Publish or hide a page, or change its web address, template or categories. categories replaces the whole list.
+Publish or hide a page, or change its web address, template or categories. categories replaces the whole list. Without a status the one the page has is sent along.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.jumpseller.api.pages.setDisplay({ id: 25, status: 'public' });
+await corsair.jumpseller.api.pages.setDisplay({ id: 25, status: 'draft' });
 ```
 
 **Input**
@@ -337,7 +337,7 @@ await corsair.jumpseller.api.pages.setDisplay({ id: 25, status: 'public' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id of the Page |
-| `status` | `public \| draft \| hidden` | No | Status of the Page. Defaults to public. |
+| `status` | `public \| draft \| hidden` | No | public is in the store at once, draft and hidden are not. Left out, it stays as it is. |
 | `categories` | `number[]` | No | Ids of the Page Categories the Page belongs to |
 | `template` | `string \| number \| null` | No | Name of the page template. Use null for the blank layout. Supports a template integer id for backward compatibility. Uses the default template if omitted. |
 | `permalink` | `string` | No | URL of the Page |
@@ -388,9 +388,9 @@ await corsair.jumpseller.api.pages.setDisplay({ id: 25, status: 'public' });
 
 `pages.update`
 
-Change the title, text or search engine texts of a page. On a public page they change at once.
+Change the title, text or search engine texts of a page. On a public page they change at once, and a script in the text runs in the browser of every visitor. The status the page has is read first and sent along.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.jumpseller.api.pages.update({

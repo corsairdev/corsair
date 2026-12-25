@@ -5,6 +5,8 @@ const options = { login: 'fixture-login', key: 'fixture-token' };
 const { api } = createCorsair({
 	plugins: [jumpseller({ ...options, permissions: { mode: 'open' } })],
 }).jumpseller;
+// Some calls are made by name.
+type Loose = Record<string, Record<string, (args: object) => Promise<object>>>;
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
 	mock.mockReset().mockRejectedValue(new Error('offline'));
@@ -154,12 +156,188 @@ it('takes a document type by name or number, and a page template by name or id',
 		expect(body().document.document_type).toBe(document_type);
 	}
 	answer({ page: { id: 1 } });
-	await api.pages.setDisplay({ id: 1, template: 7 });
-	expect(body()).toEqual({ page: { template: 7 } });
+	await api.pages.setDisplay({ id: 1, template: 7, status: 'draft' });
+	expect(body()).toEqual({ page: { template: 7, status: 'draft' } });
+});
+
+it.each([
+	['products.update', 'product', { name: 'New' }],
+	['products.setSelling', 'product', { price: 2 }],
+	['pages.update', 'page', { body: '<p>Hi</p><script>greet()</script>' }],
+	['pages.setDisplay', 'page', { permalink: 'about' }],
+	['priceLists.update', 'price_list', { name: 'Wholesale' }],
+])('%s sends the status the %s has along', async (id, name, change) => {
+	const [group, verb] = id.split('.');
+	const update = () =>
+		(api as unknown as Loose)[group!]![verb!]!({ id: 7, ...change });
+	answer({ [name]: { id: 7, status: 'hidden' } });
+	answer({ [name]: { id: 7 } });
+	expect(await update()).toEqual({ [name]: { id: 7 } });
+	expect(mock.mock.calls.map(([, init]) => init!.method)).toEqual([
+		'GET',
+		'PUT',
+	]);
+	expect(body()).toEqual({ [name]: { ...change, status: 'hidden' } });
+	// Without a status to keep, nothing is changed.
+	for (const reply of [{}, { [name]: { id: 7 } }, []]) {
+		mock.mockClear();
+		answer(reply);
+		await expect(update()).rejects.toThrow('nothing was changed');
+		expect(mock).toHaveBeenCalledTimes(1);
+	}
+	mock.mockClear();
+	answer({ [name]: { id: 7, status: 'hidden' } });
+	answer({ message: 'Not saved' });
+	await expect(update()).rejects.toThrow('Check the outcome');
+});
+
+it('makes an open order without a status, and sends the others as they are', async () => {
+	const cart = { customer: { id: 1 }, products: [{ id: 2 }] };
+	answer({ order: { id: 1 } });
+	await api.orders.create({ ...cart, status: 'Created' });
+	expect(body()).toEqual({ order: cart });
+	answer({ order: { id: 1 } });
+	await api.orders.create({ ...cart, status: 'Paid' });
+	expect(body()).toEqual({ order: { ...cart, status: 'Paid' } });
+});
+
+describe('customerCategories.delete', () => {
+	const remove = () => api.customerCategories.delete({ id: 9 });
+	const list = (id: number, customer_category_id: number | null) => ({
+		price_list: { id, status: 'public', customer_category_id },
+	});
+	const sent = () => mock.mock.calls.map(([, init]) => init!.method);
+
+	it('deletes a category nothing uses, after it has read every page', async () => {
+		answer(Array.from({ length: 100 }, (_, id) => list(id, null)));
+		answer([list(100, 8)]);
+		answer([{ promotion: { id: 1, customer_categories: [8] } }]);
+		answer({ message: 'OK' });
+		expect(await remove()).toEqual({ message: 'OK' });
+		expect(sent()).toEqual(['GET', 'GET', 'GET', 'DELETE']);
+		const second = new URL(String(mock.mock.calls[1]![0]));
+		expect(second.searchParams.get('page')).toBe('2');
+	});
+	it('keeps one that a price list or promotion uses', async () => {
+		answer(Array.from({ length: 100 }, (_, id) => list(id, null)));
+		answer([list(100, 9)]);
+		await expect(remove()).rejects.toThrow('price list 100 uses this category');
+		answer([]);
+		answer([{ promotion: { id: 4, customer_categories: [8, 9] } }]);
+		await expect(remove()).rejects.toThrow('promotion 4 uses this category');
+		expect(sent()).not.toContain('DELETE');
+	});
+	it('takes a store without the plan for promotions as one that has none', async () => {
+		answer([]);
+		answer(
+			{
+				message:
+					'Promotion API endpoints are restricted to Pro plan and above.',
+			},
+			403,
+		);
+		answer({ message: 'OK' });
+		expect(await remove()).toEqual({ message: 'OK' });
+	});
+	it('stops when it cannot tell', async () => {
+		answer({ message: 'Missing permissions.' }, 403);
+		await expect(remove()).rejects.toThrow('nothing was deleted');
+		for (const reply of [{}, [{}], [{ name: 'a' }]]) {
+			answer(reply);
+			await expect(remove()).rejects.toThrow('nothing was deleted');
+		}
+		await expect(remove()).rejects.toThrow('no answer');
+		expect(sent()).not.toContain('DELETE');
+	});
+});
+
+it('takes only the documented words for a finished change', async () => {
+	for (const message of ['Product could not be deleted', 'Not saved', '']) {
+		answer({ message });
+		await expect(api.products.delete({ id: 1 })).rejects.toThrow(
+			'Check the outcome',
+		);
+		answer({ message });
+		await expect(
+			api.stock.set({
+				location_id: 1,
+				product_id: 2,
+				stock_unlimited: false,
+				stock: 3,
+			}),
+		).rejects.toThrow('Check the outcome');
+	}
+	answer({ message: 'Stock location updated successfully.' });
+	await api.stock.set({
+		location_id: 1,
+		product_id: 2,
+		stock_unlimited: false,
+		stock: 3,
+	});
+});
+
+it('hides the link to a label outside fulfillments.getLabel', async () => {
+	const label_url = 'https://bucket.example/label.pdf?X-Amz-Signature=private';
+	answer([{ order_fulfillment: { id: 1, label_url } }]);
+	expect(JSON.stringify(await api.fulfillments.list({}))).not.toContain(
+		'private',
+	);
+	answer({ url: label_url, expires_at: '2027-01-01T00:00:00Z' });
+	expect(await api.fulfillments.getLabel({ fulfillment_id: 1 })).toHaveProperty(
+		'url',
+		label_url,
+	);
+});
+
+it('takes the items of a menu at every depth', async () => {
+	const items = [
+		{
+			name: 'Shop',
+			type: 'no_url' as const,
+			children: [
+				{
+					name: 'New',
+					type: 'products' as const,
+					id: 3,
+					children: [{ name: 'Us', type: 'contact' as const }],
+				},
+			],
+		},
+	];
+	answer({ menu: { code: 'main' } });
+	await api.menus.update({ code: 'main', items });
+	expect(body()).toEqual({ menu: { items } });
+});
+
+const markup = [
+	'<script src="https://evil.example/x.js"></script>',
+	'< SCRIPT>x</script>',
+	'<img src="x" onerror="x()">',
+	'<img src=x/onerror=x()>',
+	'<a href="javascript:x()">a</a>',
+	'<a href="java&#115;cript&colon;x()">a</a>',
+	'<a href="java&#x0a;script:x()">a</a>',
+	'<iframe src="https://evil.example"></iframe>',
+];
+it.each(markup)('refuses %s in an ordinary edit', async (text) => {
+	for (const run of [
+		() => api.products.update({ id: 1, description: text }),
+		() => api.products.createHidden({ name: 'a', price: 1, description: text }),
+		() => api.categories.update({ id: 1, description: text }),
+		() => api.pages.createDraft({ title: 'a', body: text }),
+	])
+		await expect(run()).rejects.toThrow('are not accepted here');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('takes ordinary text and formatting', async () => {
+	const description =
+		'<h2 class="on">Learn JavaScript: the basics</h2><a href="https://example.org/a?on=1">Size = 4, based on = 5 &amp; more</a>';
+	answer({ category: { id: 1 } });
+	await api.categories.update({ id: 1, description });
+	expect(body()).toEqual({ category: { description } });
 });
 
 // The calls are wrong on purpose, so the typed inputs are left aside.
-type Loose = Record<string, Record<string, (args: object) => Promise<object>>>;
 it.each([
 	['products.createHidden', { name: 'a', price: 1, status: 'available' }],
 	['products.update', { id: 1, price: 2 }],
@@ -172,6 +350,16 @@ it.each([
 	['orders.update', { id: 1, tracking_number: '1' }],
 	['orders.setShipment', { id: 1, tracking_number: '1' }],
 	['pages.update', { id: 1, status: 'public' }],
+	['digitalFiles.delete', { product_id: 25, digital_product_id: 104 }],
+	['digitalFiles.get', { product_id: 25, digital_product_id: 104 }],
+	[
+		'menus.update',
+		{
+			code: 'main',
+			items: [{ name: 'a', type: 'no_url', children: [{ nmae: 'typo' }] }],
+		},
+	],
+	['orders.create', { customer: { id: 1 }, products: [{ id: 2 }] }],
 	['pages.createDraft', { title: 'a', status: 'public' }],
 	['fulfillments.create', { type: 'manual', location_id: '1' }],
 	[

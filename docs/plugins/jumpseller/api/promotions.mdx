@@ -20,7 +20,7 @@ Create a promotion. It is on at once unless enabled is false. The plan must be P
 ```ts
 await corsair.jumpseller.api.promotions.create({
 	name: 'Summer Sale',
-	enabled: true,
+	enabled: false,
 	discount_target: 'order',
 	type: 'percentage',
 	discount_amount_percent: 10,
@@ -51,7 +51,7 @@ await corsair.jumpseller.api.promotions.create({
 | `begins_at` | `string` | No | Start date, in the store's timezone (requires lasts 'date' or 'both', together with expires_at) |
 | `expires_at` | `string` | No | Expiration date, in the store's timezone (requires lasts 'date' or 'both', together with begins_at) |
 | `max_times_used` | `number` | No | Maximum amount of times the promotion can be used (requires lasts 'max_times_used' or 'both'; ignored when coupons are sent, use the coupon usage_limit) |
-| `cumulative` | `boolean` | No | True if the promotion can be combined with others. Jumpseller sets false when you give none. |
+| `cumulative` | `boolean` | No | True if the promotion can be combined with others. Left out, Jumpseller uses false. |
 | `customers` | `all \| loggedin \| categories \| nopurchases \| guests \| not_in_categories` | No | Customers the promotion applies to. Defaults to all. |
 | `categories` | `object[]` | No | Product Categories where the promotion will be applied ('categories' promotions) |
 | `categories_x` | `object[]` | No | Categories required to apply the promotion ('buy_x_get_y' promotions) |
@@ -225,7 +225,7 @@ await corsair.jumpseller.api.promotions.delete({ id: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string` | Yes | — |
 
 
 
@@ -336,7 +336,7 @@ await corsair.jumpseller.api.promotions.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `limit` | `number` | No | Records per page, at most 100. Default: 50. |
-| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1. |
 
 
 
@@ -436,7 +436,7 @@ await corsair.jumpseller.api.promotions.replace({
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id of the Promotion |
 | `name` | `string` | Yes | Name of the Promotion |
-| `enabled` | `boolean` | No | Set to false to temporarily disable the promotion |
+| `enabled` | `boolean` | No | Set to false to temporarily disable the promotion. The reference names true as the default, but does not say whether a change uses it. |
 | `discount_target` | `order \| shipping \| categories \| buy_x_get_y` | Yes | Where the promotion will be applied |
 | `buys_at_least` | `none \| price \| subtotal \| subtotal_exclude_selected \| qty \| single_item` | Yes | Controls the promotion's condition: price (amount of the order, or of each selected product in 'categories' promotions), subtotal (cart subtotal), subtotal_exclude_selected (cart subtotal without the selected products), qty (number of items, or of selected products in 'categories' promotions) or single_item (units of each selected product, 'categories' promotions) Give the one the promotion has: without it the… |
 | `condition_price` | `number` | No | Minimum amount to validate the promotion (requires buys_at_least 'price', 'subtotal' or 'subtotal_exclude_selected') |
@@ -449,7 +449,7 @@ await corsair.jumpseller.api.promotions.replace({
 | `begins_at` | `string` | No | Start date, in the store's timezone (requires lasts 'date' or 'both', together with expires_at) |
 | `expires_at` | `string` | No | Expiration date, in the store's timezone (requires lasts 'date' or 'both', together with begins_at) |
 | `max_times_used` | `number` | No | Maximum amount of times the promotion can be used (requires lasts 'max_times_used' or 'both'; ignored when coupons are sent, use the coupon usage_limit) |
-| `cumulative` | `boolean` | No | True if the promotion can be combined with others |
+| `cumulative` | `boolean` | No | True if the promotion can be combined with others. The reference names false as the default, but does not say whether a change uses it. |
 | `customers` | `all \| loggedin \| categories \| nopurchases \| guests \| not_in_categories` | No | Customers the promotion applies to. Defaults to all. |
 | `categories` | `object[]` | Yes | The whole new list of categories, or an empty list. |
 | `categories_x` | `object[]` | Yes | The whole new list of categories to buy from, or an empty list. |

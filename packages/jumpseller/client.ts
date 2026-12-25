@@ -1,3 +1,4 @@
+import { ApiError } from 'corsair/http';
 import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem, Target } from './transport';
@@ -18,6 +19,7 @@ const EMPTY = new Set<string>([
 	'variants.list',
 	'stock.list',
 ]);
+const NO_PLAN = 'the plan of the store does not include this';
 const REASONS: Record<number, string> = {
 	402: 'the subscription of the store is blocked or suspended',
 	403: 'the account or app lacks the permission for this, or the plan of the store does not include it',
@@ -31,6 +33,9 @@ function problem(status: number, body: unknown, id: string): Problem {
 			status: 401,
 			text: 'the login, auth token or sign-in was not accepted',
 		};
+	// The promotions say this. A missing permission comes in other words.
+	if (status === 403 && /restricted to .* plan/i.test(String(message)))
+		return { text: NO_PLAN };
 	if (status === 404 && EMPTY.has(id))
 		return { text: 'there is no such record, or it has none of these' };
 	if (status === 404 && routes[id as Id].method !== 'GET')
@@ -54,6 +59,7 @@ const ADDRESSES: Record<string, string[]> = {
 function masked(id: Id, reply: unknown) {
 	const group = id.split('.')[0]!;
 	const names = [
+		'label_url',
 		...(id === 'orders.getLinks' ? [] : LINKS),
 		...(ADDRESSES[group] ?? []),
 	];
@@ -84,6 +90,8 @@ export async function request(resolved: string, id: Id, args: Loose) {
 		...(id === 'orders.getLinks' && {
 			query: { fields: `id,${LINKS.join(',')}` },
 		}),
+		// This list documents no paging, and lists return 50 records unless told otherwise.
+		...(id === 'webhooks.list' && { query: { limit: '100' } }),
 		secrets:
 			'token' in account
 				? [account.token]
@@ -92,7 +100,74 @@ export async function request(resolved: string, id: Id, args: Loose) {
 	return run(id, routes[id], target, args, problem);
 }
 
+/** The reference names a default status for these changes, so the one the record has goes along. */
+const STATUS: Partial<Record<Id, readonly [Id, string]>> = {
+	'products.update': ['products.get', 'product'],
+	'products.setSelling': ['products.get', 'product'],
+	'pages.update': ['pages.get', 'page'],
+	'pages.setDisplay': ['pages.get', 'page'],
+	'priceLists.update': ['priceLists.get', 'price_list'],
+};
+
+async function withStatus(resolved: string, id: Id, args: Loose) {
+	const [read, name] = STATUS[id] ?? [];
+	if (!read || !name || args.status !== undefined) return args;
+	const reply = await request(resolved, read, { id: args.id });
+	const { status } = Object(Object(reply)[name]);
+	if (typeof status !== 'string' || !status)
+		throw new Error(
+			`Jumpseller ${id}: the status the record has could not be read, so nothing was changed.`,
+		);
+	return { ...args, status };
+}
+
+const PAGE = 100;
+/** Refuses to delete a customer category that is in use: a price list without one applies to everyone. */
+async function refuseUsed(resolved: string, category: unknown) {
+	const unclear = () =>
+		new Error(
+			'Jumpseller customerCategories.delete: whether a price list or promotion uses this category could not be read, so nothing was deleted. It takes read access to both.',
+		);
+	for (const [list, name] of [
+		['priceLists.list', 'price_list'],
+		['promotions.list', 'promotion'],
+	] as const)
+		for (let page = 1; ; page++) {
+			let rows: unknown;
+			try {
+				rows = await request(resolved, list, { limit: PAGE, page });
+			} catch (error) {
+				if (!(error instanceof ApiError && error.status === 403)) throw error;
+				// Without the plan for it, a store has none.
+				if (error.message.includes(NO_PLAN)) break;
+				throw unclear();
+			}
+			if (!Array.isArray(rows)) throw unclear();
+			for (const row of rows) {
+				const found = Object(row)[name];
+				if (typeof found !== 'object' || found === null) throw unclear();
+				const { id, customer_category_id, customer_categories } = found;
+				const used = [
+					customer_category_id,
+					...[customer_categories ?? []].flat(),
+				];
+				if (
+					used.some((one) => String(Object(one).id ?? one) === String(category))
+				)
+					throw new Error(
+						`Jumpseller customerCategories.delete: ${name === 'promotion' ? 'promotion' : 'price list'} ${id} uses this category, so it was not deleted. Without the category it could apply to everyone. Change or delete it first.`,
+					);
+			}
+			if (rows.length < PAGE) break;
+		}
+}
+
 export async function send(resolved: string, id: Id, args: Loose) {
 	if (/^(webhooks|shippingMethods|digitalFiles)\./.test(id)) refuseHidden(args);
-	return masked(id, await request(resolved, id, args));
+	if (id === 'customerCategories.delete') await refuseUsed(resolved, args.id);
+	let wanted = await withStatus(resolved, id, args);
+	// "Created" is refused by name. An order without a status becomes one: https://jumpseller.com/support/creating-orders-via-api/
+	if (id === 'orders.create' && wanted.status === 'Created')
+		wanted = { ...wanted, status: undefined };
+	return masked(id, await request(resolved, id, wanted));
 }

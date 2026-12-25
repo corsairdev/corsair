@@ -102,13 +102,28 @@ function parse(text: string) {
 	}
 }
 
+/** Whether a reply is a saved record: one with an id. The id of the call itself is not one. */
+// The reply has passed no schema yet.
+const isRecord = (data: unknown) =>
+	Object.entries(Object(data)).some(
+		([name, value]) =>
+			/^id$|_id$|[a-z]I[dD]$/.test(name) &&
+			!/(request|trace|correlation)_?id$/i.test(name) &&
+			['string', 'number'].includes(typeof value) &&
+			Boolean(value),
+	);
+
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
-	const { error, errors, success, ok } = Object(data);
+	const { error, errors, success, ok, status } = Object(data);
 	return (
 		success === false ||
 		ok === false ||
+		// Beside an id, or in a read, the status is that of the record: a payment can be saved as "failed".
+		(route.riskLevel !== 'read' &&
+			/^(error|fail(ed|ure)?)$/i.test(String(status)) &&
+			!isRecord(data)) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }
@@ -120,7 +135,7 @@ function segment(name: string, value: unknown) {
 	if (
 		(typeof value !== 'string' && typeof value !== 'number') ||
 		!text ||
-		/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(text)
+		/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(text)
 	)
 		throw new Error(`Invalid ${name}`);
 	return encodeURIComponent(text);

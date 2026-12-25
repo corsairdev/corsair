@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -15,11 +15,71 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // The API reference leaves these open: the log of a history entry, and times that differ per kind of product.
 const open = z.json();
+// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
+const done = z
+	.union([z.record(z.string(), z.json()), z.array(z.json()), z.literal(true)])
+	.refine(
+		(reply) =>
+			!/^(reject|refus|den(y|ied)|invalid)/i.test(String(Object(reply).status)),
+		'Its status says no',
+	);
 // Named values that differ per account.
 const map = z.record(z.string(), z.json());
 
 /** A calendar day, such as 2027-06-01. */
 const day = z.iso.date();
+/** Whether a text for the store holds something that runs in the browser of its visitors. */
+function runs(value: string) {
+	const plain = value
+		.replace(
+			/&#(?:x([0-9a-f]{1,6})|(\d{1,7}));?/gi,
+			(_, hex?: string, decimal?: string) =>
+				String.fromCharCode(hex ? Number.parseInt(hex, 16) : Number(decimal)),
+		)
+		.replace(/&(tab|newline);/gi, ' ')
+		.replace(/&colon;/gi, ':');
+	return (
+		/<\s*(script|iframe|frame|object|embed|applet|svg|math|base|meta|link|form)\b/i.test(
+			plain,
+		) ||
+		/<[^>]*[\s/"']on[a-z]+\s*=/i.test(plain) ||
+		/=["']?(java|vb)script:|=["']?data:text\/html/i.test(
+			plain.replace(/[\s\u0000-\u001f]/g, ''),
+		)
+	);
+}
+/** Text the store shows. Scripts, frames and the like need an operation with approval. */
+const markup = z
+	.string()
+	.refine(
+		(value) => !runs(value),
+		'Scripts, frames, forms and event handlers are not accepted here',
+	);
+/** What Jumpseller answers to a change without a record of its own. Any other words do not say that it is done. */
+const finished = z.looseObject({
+	message: z
+		.string()
+		.regex(/^(OK|JsApp deleted|Stock location updated successfully\.?)$/i),
+});
+export interface MenuChild {
+	id?: string | number;
+	name: string;
+	type:
+		| 'home'
+		| 'contact'
+		| 'cart'
+		| 'categories'
+		| 'products'
+		| 'pages'
+		| 'external_url'
+		| 'legal_pages'
+		| 'no_url'
+		| 'page_categories';
+	url?: string | null;
+	name_lock?: boolean | null;
+	target_blank?: boolean | null;
+	children?: MenuChild[];
+}
 /** 16 random bytes as text. The masked token of a reply does not fit, so it cannot be saved back. */
 const signing = z.string().regex(/^[0-9a-f]{32}$/);
 
@@ -66,7 +126,9 @@ const productOptionVariantEditInput = z.strictObject({
 	option_type: z
 		.enum(['option', 'color'])
 		.optional()
-		.describe('Type of the product option that generates variants'),
+		.describe(
+			'Type of the product option that generates variants. Left out, Jumpseller uses option.',
+		),
 	value: z
 		.string()
 		.describe(
@@ -105,7 +167,7 @@ const variantEditFieldsInput = z.strictObject({
 		.int()
 		.min(0)
 		.optional()
-		.describe('Low stock threshold quantity.'),
+		.describe('Low stock threshold quantity. Left out, Jumpseller uses 0.'),
 	stock_notification: z
 		.boolean()
 		.optional()
@@ -335,7 +397,7 @@ const orderProductOrderCreateInput = z.strictObject({
 		.int()
 		.min(1)
 		.optional()
-		.describe('Quantity of the Order Product'),
+		.describe('Quantity of the Order Product. Left out, Jumpseller uses 1.'),
 	price: z
 		.number()
 		.min(0)
@@ -395,7 +457,7 @@ const menuItemInput = z.strictObject({
 		.optional()
 		.describe('Open an external URL in a new tab. Defaults to false.'),
 	children: z
-		.array(open)
+		.array(z.lazy((): z.ZodType<MenuChild, MenuChild> => menuItemInput))
 		.optional()
 		.describe(
 			'Child items, in order. Omit it for a leaf. It must be an array when supplied.',
@@ -1478,7 +1540,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 		locale: z
 			.string()
@@ -1524,7 +1586,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.int()
 			.optional()
 			.describe(
-				'Number of days after the purchase date that the gift card will remain valid. Only used when type is gift_card. Jumpseller sets 365 when you give none.',
+				'Number of days after the purchase date that the gift card will remain valid. Only used when type is gift_card. Left out, Jumpseller uses 365.',
 			),
 		price: z.number().min(0).describe('Price of the product'),
 		appointment_settings: z
@@ -1608,14 +1670,14 @@ export const jumpsellerEndpointInputSchemas = {
 			.number()
 			.min(0)
 			.optional()
-			.describe('Weight of the product. Jumpseller sets 1 when you give none.'),
+			.describe('Weight of the product. Left out, Jumpseller uses 1.'),
 		stock: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
 			.describe(
-				'Quantity in stock for the product. Jumpseller sets 100 when you give none.',
+				'Quantity in stock for the product. Left out, Jumpseller uses 100.',
 			),
 		stock_unlimited: z
 			.boolean()
@@ -1627,7 +1689,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'Low stock threshold quantity. Ignored when the product has variants. Jumpseller sets 0 when you give none.',
+				'Low stock threshold quantity. Ignored when the product has variants. Left out, Jumpseller uses 0.',
 			),
 		stock_notification: z
 			.boolean()
@@ -1677,32 +1739,30 @@ export const jumpsellerEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'True if the product can be quoted. Jumpseller sets false when you give none.',
+				'True if the product can be quoted. Left out, Jumpseller uses false.',
 			),
 		featured: z
 			.boolean()
 			.optional()
 			.describe(
-				'True if the product is featured. Jumpseller sets false when you give none.',
+				'True if the product is featured. Left out, Jumpseller uses false.',
 			),
 		shipping_required: z
 			.boolean()
 			.optional()
 			.describe(
-				'False if the product is digital. Jumpseller sets true when you give none.',
+				'False if the product is digital. Left out, Jumpseller uses true.',
 			),
 		status: z
 			.enum(['available', 'not-available', 'disabled'])
 			.optional()
 			.describe(
-				'available is for sale, not-available is not, and disabled is hidden. Jumpseller sets available when you give none.',
+				'available is for sale, not-available is not, and disabled is hidden. Left out, Jumpseller uses available.',
 			),
 		package_format: z
 			.enum(['box', 'cylinder'])
 			.optional()
-			.describe(
-				'Format the product package. Jumpseller sets box when you give none.',
-			),
+			.describe('Format the product package. Left out, Jumpseller uses box.'),
 		length: z.number().min(0).optional().describe('Length of the product'),
 		width: z.number().min(0).optional().describe('Width of the product'),
 		height: z.number().min(0).optional().describe('Height of the product'),
@@ -1733,11 +1793,10 @@ export const jumpsellerEndpointInputSchemas = {
 			.describe(
 				"Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language.",
 			),
-		name: z.string().describe('Name of the product'),
-		description: z.string().optional().describe('Description of the product'),
-		page_title: z.string().optional().describe('SEO title of the product'),
-		meta_description: z
-			.string()
+		name: markup.describe('Name of the product'),
+		description: markup.optional().describe('Description of the product'),
+		page_title: markup.optional().describe('SEO title of the product'),
+		meta_description: markup
 			.optional()
 			.describe('SEO meta description of the product'),
 		type: z
@@ -1751,7 +1810,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.int()
 			.optional()
 			.describe(
-				'Number of days after the purchase date that the gift card will remain valid. Only used when type is gift_card. Jumpseller sets 365 when you give none.',
+				'Number of days after the purchase date that the gift card will remain valid. Only used when type is gift_card. Left out, Jumpseller uses 365.',
 			),
 		price: z.number().min(0).describe('Price of the product'),
 		appointment_settings: z
@@ -1835,14 +1894,14 @@ export const jumpsellerEndpointInputSchemas = {
 			.number()
 			.min(0)
 			.optional()
-			.describe('Weight of the product. Jumpseller sets 1 when you give none.'),
+			.describe('Weight of the product. Left out, Jumpseller uses 1.'),
 		stock: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
 			.describe(
-				'Quantity in stock for the product. Jumpseller sets 100 when you give none.',
+				'Quantity in stock for the product. Left out, Jumpseller uses 100.',
 			),
 		stock_unlimited: z
 			.boolean()
@@ -1854,7 +1913,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'Low stock threshold quantity. Ignored when the product has variants. Jumpseller sets 0 when you give none.',
+				'Low stock threshold quantity. Ignored when the product has variants. Left out, Jumpseller uses 0.',
 			),
 		stock_notification: z
 			.boolean()
@@ -1904,26 +1963,24 @@ export const jumpsellerEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'True if the product can be quoted. Jumpseller sets false when you give none.',
+				'True if the product can be quoted. Left out, Jumpseller uses false.',
 			),
 		featured: z
 			.boolean()
 			.optional()
 			.describe(
-				'True if the product is featured. Jumpseller sets false when you give none.',
+				'True if the product is featured. Left out, Jumpseller uses false.',
 			),
 		shipping_required: z
 			.boolean()
 			.optional()
 			.describe(
-				'False if the product is digital. Jumpseller sets true when you give none.',
+				'False if the product is digital. Left out, Jumpseller uses true.',
 			),
 		package_format: z
 			.enum(['box', 'cylinder'])
 			.optional()
-			.describe(
-				'Format the product package. Jumpseller sets box when you give none.',
-			),
+			.describe('Format the product package. Left out, Jumpseller uses box.'),
 		length: z.number().min(0).optional().describe('Length of the product'),
 		width: z.number().min(0).optional().describe('Width of the product'),
 		height: z.number().min(0).optional().describe('Height of the product'),
@@ -1977,7 +2034,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'products.listByStatus': z.strictObject({
@@ -2009,7 +2066,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'products.listByCategory': z.strictObject({
@@ -2039,7 +2096,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'products.countByStatus': z.strictObject({
@@ -2077,7 +2134,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'products.listTimeslots': z.strictObject({
@@ -2104,7 +2161,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'products.get': z.strictObject({
@@ -2131,21 +2188,26 @@ export const jumpsellerEndpointInputSchemas = {
 				.describe(
 					"Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language.",
 				),
-			name: z.string().optional().describe('Name of the product'),
-			description: z.string().optional().describe('Description of the product'),
-			page_title: z.string().optional().describe('SEO title of the product'),
-			meta_description: z
-				.string()
+			name: markup.optional().describe('Name of the product'),
+			description: markup.optional().describe('Description of the product'),
+			page_title: markup.optional().describe('SEO title of the product'),
+			meta_description: markup
 				.optional()
 				.describe('SEO meta description of the product'),
-			weight: z.number().min(0).optional().describe('Weight of the product'),
+			weight: z
+				.number()
+				.min(0)
+				.optional()
+				.describe(
+					'Weight of the product. The reference names 1 as the default, but does not say whether a change uses it.',
+				),
 			stock_threshold: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
 				.describe(
-					'Low stock threshold quantity. Ignored when the product has variants.',
+					'Low stock threshold quantity. Ignored when the product has variants. The reference names 0 as the default, but does not say whether a change uses it.',
 				),
 			stock_notification: z
 				.boolean()
@@ -2169,7 +2231,9 @@ export const jumpsellerEndpointInputSchemas = {
 			package_format: z
 				.enum(['box', 'cylinder'])
 				.optional()
-				.describe('Format the product package'),
+				.describe(
+					'Format the product package. The reference names box as the default, but does not say whether a change uses it.',
+				),
 			length: z.number().min(0).optional().describe('Length of the product'),
 			width: z.number().min(0).optional().describe('Width of the product'),
 			height: z.number().min(0).optional().describe('Height of the product'),
@@ -2205,7 +2269,7 @@ export const jumpsellerEndpointInputSchemas = {
 				.int()
 				.optional()
 				.describe(
-					'Number of days after the purchase date that the gift card will remain valid. Only used when type is gift_card.',
+					'Number of days after the purchase date that the gift card will remain valid. Only used when type is gift_card. The reference names 365 as the default, but does not say whether a change uses it.',
 				),
 			price: z.number().min(0).optional().describe('Price of the product'),
 			appointment_settings: z
@@ -2290,7 +2354,9 @@ export const jumpsellerEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.optional()
-				.describe('Quantity in stock for the product'),
+				.describe(
+					'Quantity in stock for the product. The reference names 100 as the default, but does not say whether a change uses it.',
+				),
 			stock_unlimited: z
 				.boolean()
 				.optional()
@@ -2325,19 +2391,27 @@ export const jumpsellerEndpointInputSchemas = {
 			quotable: z
 				.boolean()
 				.optional()
-				.describe('True if the product can be quoted'),
+				.describe(
+					'True if the product can be quoted. The reference names false as the default, but does not say whether a change uses it.',
+				),
 			featured: z
 				.boolean()
 				.optional()
-				.describe('True if the product is featured'),
+				.describe(
+					'True if the product is featured. The reference names false as the default, but does not say whether a change uses it.',
+				),
 			shipping_required: z
 				.boolean()
 				.optional()
-				.describe('False if the product is digital'),
+				.describe(
+					'False if the product is digital. The reference names true as the default, but does not say whether a change uses it.',
+				),
 			status: z
 				.enum(['available', 'not-available', 'disabled'])
 				.optional()
-				.describe('Status of the product'),
+				.describe(
+					'available is for sale, not-available is not, and disabled is hidden. Left out, it stays as it is.',
+				),
 			permalink: z.string().optional().describe('Product unique URL path'),
 			categories: z
 				.array(productCategoryRefInput)
@@ -2419,7 +2493,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'options.list': z.strictObject({
@@ -2592,7 +2666,9 @@ export const jumpsellerEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.optional()
-				.describe('Low stock threshold quantity.'),
+				.describe(
+					'Low stock threshold quantity. The reference names 0 as the default, but does not say whether a change uses it.',
+				),
 			stock_notification: z
 				.boolean()
 				.optional()
@@ -2671,9 +2747,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.optional()
-			.describe(
-				'Low stock threshold quantity. Jumpseller sets 0 when you give none.',
-			),
+			.describe('Low stock threshold quantity. Left out, Jumpseller uses 0.'),
 		stock_notification: z
 			.boolean()
 			.optional()
@@ -2794,7 +2868,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				"true if it's an external link. If not present or false, it's a file. Jumpseller sets false when you give none.",
+				"true if it's an external link. If not present or false, it's a file. Left out, Jumpseller uses false.",
 			),
 	}),
 	'digitalFiles.count': z.strictObject({
@@ -2803,17 +2877,13 @@ export const jumpsellerEndpointInputSchemas = {
 	'digitalFiles.get': z.strictObject({
 		product_id: segment.describe('Id of the Product'),
 		digital_product_id: segment.describe('Id of the Product DigitalProduct'),
-		external: z
-			.string()
-			.optional()
-			.describe('true if searching for an external link'),
+		external: z.string().describe('true if searching for an external link'),
 	}),
 	'digitalFiles.delete': z.strictObject({
 		product_id: segment.describe('Id of the Product'),
 		digital_product_id: segment.describe('Id of the Product DigitalProduct'),
 		external: z
 			.boolean()
-			.optional()
 			.describe(
 				"true if it's an external link. If not present or false, it's a file",
 			),
@@ -2870,19 +2940,14 @@ export const jumpsellerEndpointInputSchemas = {
 	'categories.update': z
 		.strictObject({
 			id: segment.describe('Id of the Category'),
-			name: z.string().optional().describe('Name of the Category'),
-			description: z
-				.string()
-				.optional()
-				.describe('Description of the Category'),
-			page_title: z
-				.string()
+			name: markup.optional().describe('Name of the Category'),
+			description: markup.optional().describe('Description of the Category'),
+			page_title: markup
 				.optional()
 				.describe(
 					'SEO Page title for the category page. If not set, category name will be used as page title.',
 				),
-			meta_description: z
-				.string()
+			meta_description: markup
 				.optional()
 				.describe(
 					'SEO Meta description for the category page. If not set, category description will be used as meta description.',
@@ -2910,11 +2975,15 @@ export const jumpsellerEndpointInputSchemas = {
 			filters_visibility: z
 				.boolean()
 				.optional()
-				.describe('Indicates if the filters are visible in the category page'),
+				.describe(
+					'Indicates if the filters are visible in the category page. The reference names true as the default, but does not say whether a change uses it.',
+				),
 			not_recommendable: z
 				.boolean()
 				.optional()
-				.describe('Indicates if the category is recommendable or not'),
+				.describe(
+					'Indicates if the category is recommendable or not. The reference names false as the default, but does not say whether a change uses it.',
+				),
 			parent_id: id
 				.optional()
 				.describe('Unique identifier of the Parent Category'),
@@ -2998,7 +3067,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'orders.create': z.strictObject({
@@ -3011,14 +3080,12 @@ export const jumpsellerEndpointInputSchemas = {
 		status: z
 			.enum(['Created', 'Abandoned', 'Canceled', 'Pending Payment', 'Paid'])
 			.describe(
-				'Created is an open cart, and Paid counts as money received. Pending Payment waits for the payment.',
+				'Created is an open cart: it goes out as no status, the way Jumpseller asks for it, and the customer gets a link to pay. Paid counts as money received. Pending Payment waits for the payment.',
 			),
 		source: z
 			.enum(['api', 'pos'])
 			.optional()
-			.describe(
-				'Where the Order was created. Jumpseller sets api when you give none.',
-			),
+			.describe('Where the Order was created. Left out, Jumpseller uses api.'),
 		coupons: z.string().optional().describe('Coupon code to apply.'),
 		shipping_method_id: id.optional().describe('Shipping method id'),
 		shipping_method_name: z
@@ -3042,7 +3109,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Allows adding products whose status is not available. Jumpseller sets false when you give none.',
+				'Allows adding products whose status is not available. Left out, Jumpseller uses false.',
 			),
 		payment_method_id: id
 			.optional()
@@ -3076,9 +3143,11 @@ export const jumpsellerEndpointInputSchemas = {
 	}),
 	'orders.count': z.strictObject({}),
 	'orders.listByStatus': z.strictObject({
-		status: segment.describe(
-			'Status of the Order used as filter. Titleized values (e.g. Pending Payment) are also accepted.',
-		),
+		status: z
+			.enum(['abandoned', 'canceled', 'pending_payment', 'paid'])
+			.describe(
+				'Status of the Order used as filter. Titleized values (e.g. Pending Payment) are also accepted.',
+			),
 		fields: z
 			.string()
 			.optional()
@@ -3098,7 +3167,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'orders.get': z.strictObject({
@@ -3142,7 +3211,9 @@ export const jumpsellerEndpointInputSchemas = {
 		id: segment.describe('Id of the Order'),
 		status: z
 			.enum(['Abandoned', 'Canceled', 'Pending Payment', 'Paid'])
-			.describe('Paid counts as money received. Canceled cancels the order.'),
+			.describe(
+				'Paid counts as money received. Canceled cancels the order and puts its stock back. No money goes back.',
+			),
 		customer: z
 			.strictObject({
 				email: z
@@ -3167,7 +3238,7 @@ export const jumpsellerEndpointInputSchemas = {
 				'in_preparation',
 			])
 			.describe(
-				'requested and in_transit email the customer that the order was shipped.',
+				'Each of them can email the customer. delivered can send a request for a review.',
 			),
 		tracking_number: z
 			.string()
@@ -3202,7 +3273,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 		fields: z
 			.string()
@@ -3338,7 +3409,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'orders.listAfter': z.strictObject({
@@ -3362,7 +3433,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'orders.listHistory': z.strictObject({
@@ -3547,7 +3618,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'fulfillments.create': z.strictObject({
@@ -3748,7 +3819,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'menus.list': z.strictObject({}),
@@ -3790,7 +3861,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'pages.create': z.strictObject({
@@ -3824,17 +3895,12 @@ export const jumpsellerEndpointInputSchemas = {
 		permalink: z.string().optional().describe('URL of the Page'),
 	}),
 	'pages.createDraft': z.strictObject({
-		title: z
-			.string()
-			.max(255)
-			.describe('Title of the Page. Required when creating a Page.'),
-		body: z.string().optional().describe('Body of the Page'),
-		page_title: z
-			.string()
+		title: markup.describe('Title of the Page. Required when creating a Page.'),
+		body: markup.optional().describe('Body of the Page'),
+		page_title: markup
 			.optional()
 			.describe('Meta title of the Page. Defaults to the title.'),
-		meta_description: z
-			.string()
+		meta_description: markup
 			.optional()
 			.describe('Meta description of the Page. Defaults to the body.'),
 		categories: z
@@ -3881,7 +3947,9 @@ export const jumpsellerEndpointInputSchemas = {
 			status: z
 				.enum(['public', 'draft', 'hidden'])
 				.optional()
-				.describe('Status of the Page. Defaults to public.'),
+				.describe(
+					'public is in the store at once, draft and hidden are not. Left out, it stays as it is.',
+				),
 			categories: z
 				.array(z.number().int())
 				.optional()
@@ -3938,7 +4006,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'customers.create': z.strictObject({
@@ -4008,14 +4076,16 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'orders.listByCustomerAndStatus': z.strictObject({
 		customer_id: segment.describe('ID of the Customer'),
-		status: segment.describe(
-			'Status of the Order used as filter (case insensitive, spaces or underscores).',
-		),
+		status: z
+			.enum(['Abandoned', 'Canceled', 'Pending Payment', 'Paid'])
+			.describe(
+				'Status of the Order used as filter (case insensitive, spaces or underscores).',
+			),
 		fields: z
 			.string()
 			.optional()
@@ -4035,7 +4105,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'customers.get': z.strictObject({
@@ -4111,7 +4181,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.enum(['asc', 'desc'])
 			.optional()
 			.describe(
-				"Sort Customers by id: 'asc' for ascending order or 'desc' for descending order.",
+				"Sort Customers by id: 'asc' for ascending order or 'desc' for descending order. Left out, Jumpseller uses asc.",
 			),
 		limit: z
 			.number()
@@ -4126,7 +4196,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'customerCategories.list': z.strictObject({
@@ -4143,7 +4213,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'customerCategories.create': z.strictObject({
@@ -4174,7 +4244,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'customerCategories.addCustomers': z
@@ -4207,7 +4277,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'priceLists.create': z.strictObject({
@@ -4235,7 +4305,9 @@ export const jumpsellerEndpointInputSchemas = {
 			status: z
 				.enum(['public', 'hidden'])
 				.optional()
-				.describe('public lists apply on the storefront, hidden ones do not.'),
+				.describe(
+					'A public list applies in the store, a hidden one does not. Left out, it stays as it is.',
+				),
 			customer_category_id: id
 				.nullable()
 				.optional()
@@ -4266,7 +4338,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'customerFields.list': z.strictObject({
@@ -4306,7 +4378,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'promotions.create': z.strictObject({
@@ -4393,7 +4465,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'True if the promotion can be combined with others. Jumpseller sets false when you give none.',
+				'True if the promotion can be combined with others. Left out, Jumpseller uses false.',
 			),
 		customers: z
 			.enum([
@@ -4443,9 +4515,23 @@ export const jumpsellerEndpointInputSchemas = {
 		locations: z
 			.array(
 				z.strictObject({
-					country: z.string(),
-					region: z.string().optional(),
-					municipality: z.string().optional(),
+					country: z
+						.string()
+						.describe(
+							'ISO 3166-1 alpha-2 country code, or * for all countries (then region and municipality are * too).',
+						),
+					region: z
+						.string()
+						.optional()
+						.describe(
+							"ISO 3166-2 region code without the country prefix (e.g. RM for Chile's Región Metropolitana), or * for all regions of the country. Left out, empty or null is *.",
+						),
+					municipality: z
+						.string()
+						.optional()
+						.describe(
+							'Code of a municipality of the region, or * for all of them. Left out, empty or null is *. Countries without municipalities only take *.',
+						),
 				}),
 			)
 			.optional()
@@ -4462,7 +4548,9 @@ export const jumpsellerEndpointInputSchemas = {
 		enabled: z
 			.boolean()
 			.optional()
-			.describe('Set to false to temporarily disable the promotion'),
+			.describe(
+				'Set to false to temporarily disable the promotion. The reference names true as the default, but does not say whether a change uses it.',
+			),
 		discount_target: z
 			.enum(['order', 'shipping', 'categories', 'buy_x_get_y'])
 			.describe('Where the promotion will be applied'),
@@ -4541,7 +4629,9 @@ export const jumpsellerEndpointInputSchemas = {
 		cumulative: z
 			.boolean()
 			.optional()
-			.describe('True if the promotion can be combined with others'),
+			.describe(
+				'True if the promotion can be combined with others. The reference names false as the default, but does not say whether a change uses it.',
+			),
 		customers: z
 			.enum([
 				'all',
@@ -4578,9 +4668,23 @@ export const jumpsellerEndpointInputSchemas = {
 		locations: z
 			.array(
 				z.strictObject({
-					country: z.string(),
-					region: z.string().optional(),
-					municipality: z.string().optional(),
+					country: z
+						.string()
+						.describe(
+							'ISO 3166-1 alpha-2 country code, or * for all countries (then region and municipality are * too).',
+						),
+					region: z
+						.string()
+						.optional()
+						.describe(
+							"ISO 3166-2 region code without the country prefix (e.g. RM for Chile's Región Metropolitana), or * for all regions of the country. Left out, empty or null is *.",
+						),
+					municipality: z
+						.string()
+						.optional()
+						.describe(
+							'Code of a municipality of the region, or * for all of them. Left out, empty or null is *. Countries without municipalities only take *.',
+						),
 				}),
 			)
 			.optional()
@@ -4722,28 +4826,75 @@ export const jumpsellerEndpointInputSchemas = {
 			tables: z
 				.array(
 					z.strictObject({
-						basedon: z.enum(['weight', 'price', 'items', 'radius']).optional(),
-						address: z.number().int().optional(),
+						basedon: z
+							.enum(['weight', 'price', 'items', 'radius'])
+							.optional()
+							.describe(
+								'What the table rates are based on. Defaults to weight.',
+							),
+						address: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'For radius tables: id of the store location address the distance is measured from. Defaults to the first pickup address.',
+							),
 						values: z
 							.array(
 								z.strictObject({
-									amount: z.number().min(0).optional(),
-									price: z.number().min(0).optional(),
+									amount: z
+										.number()
+										.min(0)
+										.optional()
+										.describe(
+											'Upper bound of the range (weight, price, items or distance)',
+										),
+									price: z
+										.number()
+										.min(0)
+										.optional()
+										.describe('Shipping price for this range'),
 								}),
 							)
-							.optional(),
+							.optional()
+							.describe(
+								'Pricing rules for each range. When empty, a single free rule is created.',
+							),
 						locations: z
 							.array(
 								z.strictObject({
-									country: z.string().optional(),
-									region: z.string().optional(),
-									region_iso: z.string().optional(),
-									municipality: z.string().optional(),
-									postal_code_range_start: z.string().optional(),
-									postal_code_range_end: z.string().optional(),
+									country: z
+										.string()
+										.optional()
+										.describe('Country code (ISO 3166-1 alpha-2)'),
+									region: z
+										.string()
+										.optional()
+										.describe(
+											'FIPS region code (* for all). Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (*). Ignored when region_iso is sent.',
+										),
+									region_iso: z
+										.string()
+										.optional()
+										.describe(
+											'ISO 3166-2 region code, without the country prefix (* for all).',
+										),
+									municipality: z
+										.string()
+										.optional()
+										.describe('Municipality code (* for all)'),
+									postal_code_range_start: z
+										.string()
+										.optional()
+										.describe('Start of a postal code range (Portugal only)'),
+									postal_code_range_end: z
+										.string()
+										.optional()
+										.describe('End of a postal code range (Portugal only)'),
 								}),
 							)
-							.optional(),
+							.optional()
+							.describe('Geographic zones where this table applies'),
 					}),
 				)
 				.optional()
@@ -4807,28 +4958,75 @@ export const jumpsellerEndpointInputSchemas = {
 			tables: z
 				.array(
 					z.strictObject({
-						basedon: z.enum(['weight', 'price', 'items', 'radius']).optional(),
-						address: z.number().int().optional(),
+						basedon: z
+							.enum(['weight', 'price', 'items', 'radius'])
+							.optional()
+							.describe(
+								'What the table rates are based on. Defaults to weight.',
+							),
+						address: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'For radius tables: id of the store location address the distance is measured from. Defaults to the first pickup address.',
+							),
 						values: z
 							.array(
 								z.strictObject({
-									amount: z.number().min(0).optional(),
-									price: z.number().min(0).optional(),
+									amount: z
+										.number()
+										.min(0)
+										.optional()
+										.describe(
+											'Upper bound of the range (weight, price, items or distance)',
+										),
+									price: z
+										.number()
+										.min(0)
+										.optional()
+										.describe('Shipping price for this range'),
 								}),
 							)
-							.optional(),
+							.optional()
+							.describe(
+								'Pricing rules for each range. When empty, a single free rule is created.',
+							),
 						locations: z
 							.array(
 								z.strictObject({
-									country: z.string().optional(),
-									region: z.string().optional(),
-									region_iso: z.string().optional(),
-									municipality: z.string().optional(),
-									postal_code_range_start: z.string().optional(),
-									postal_code_range_end: z.string().optional(),
+									country: z
+										.string()
+										.optional()
+										.describe('Country code (ISO 3166-1 alpha-2)'),
+									region: z
+										.string()
+										.optional()
+										.describe(
+											'FIPS region code (* for all). Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (*). Ignored when region_iso is sent.',
+										),
+									region_iso: z
+										.string()
+										.optional()
+										.describe(
+											'ISO 3166-2 region code, without the country prefix (* for all).',
+										),
+									municipality: z
+										.string()
+										.optional()
+										.describe('Municipality code (* for all)'),
+									postal_code_range_start: z
+										.string()
+										.optional()
+										.describe('Start of a postal code range (Portugal only)'),
+									postal_code_range_end: z
+										.string()
+										.optional()
+										.describe('End of a postal code range (Portugal only)'),
 								}),
 							)
-							.optional(),
+							.optional()
+							.describe('Geographic zones where this table applies'),
 					}),
 				)
 				.optional()
@@ -5010,7 +5208,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'checkoutFields.create': z.strictObject({
@@ -5029,19 +5227,19 @@ export const jumpsellerEndpointInputSchemas = {
 			.int()
 			.optional()
 			.describe(
-				'Position of the CheckoutCustomField. Jumpseller sets 1 when you give none.',
+				'Position of the CheckoutCustomField. Left out, Jumpseller uses 1.',
 			),
 		deletable: z
 			.boolean()
 			.optional()
 			.describe(
-				'True if the CheckoutCustomField can be removed from the store. Jumpseller sets true when you give none.',
+				'True if the CheckoutCustomField can be removed from the store. Left out, Jumpseller uses true.',
 			),
 		is_date_restricted: z
 			.boolean()
 			.optional()
 			.describe(
-				"For 'date' fields: only allow today or future dates. Jumpseller sets false when you give none.",
+				"For 'date' fields: only allow today or future dates. Left out, Jumpseller uses false.",
 			),
 		custom_field_select_options: z
 			.array(z.string())
@@ -5071,22 +5269,28 @@ export const jumpsellerEndpointInputSchemas = {
 			required: z
 				.boolean()
 				.optional()
-				.describe('True if the CheckoutCustomField is mandatory'),
+				.describe(
+					'True if the CheckoutCustomField is mandatory. The reference names true as the default, but does not say whether a change uses it.',
+				),
 			position: z
 				.number()
 				.int()
 				.optional()
-				.describe('Position of the CheckoutCustomField'),
+				.describe(
+					'Position of the CheckoutCustomField. The reference names 1 as the default, but does not say whether a change uses it.',
+				),
 			deletable: z
 				.boolean()
 				.optional()
 				.describe(
-					'True if the CheckoutCustomField can be removed from the store',
+					'True if the CheckoutCustomField can be removed from the store. The reference names true as the default, but does not say whether a change uses it.',
 				),
 			is_date_restricted: z
 				.boolean()
 				.optional()
-				.describe("For 'date' fields: only allow today or future dates"),
+				.describe(
+					"For 'date' fields: only allow today or future dates. The reference names false as the default, but does not say whether a change uses it.",
+				),
 			custom_field_select_options: z
 				.array(z.string())
 				.optional()
@@ -5126,13 +5330,13 @@ export const jumpsellerEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'FIPS region code where the Tax applies, or for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (). Ignored when region_iso is sent. A new tax needs region_iso or region.',
+					'FIPS region code where the Tax applies, or * for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (*). Ignored when region_iso is sent. A new tax needs region_iso or region.',
 				),
 			region_iso: z
 				.string()
 				.optional()
 				.describe(
-					'ISO 3166-2 region code where the Tax applies, without the country prefix, or for every region. A new tax needs region_iso or region.',
+					'ISO 3166-2 region code where the Tax applies, without the country prefix, or * for every region. A new tax needs region_iso or region.',
 				),
 			category_id: id
 				.optional()
@@ -5145,13 +5349,13 @@ export const jumpsellerEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'True if the tax has a fixed valued amount. Jumpseller sets false when you give none.',
+					'True if the tax has a fixed valued amount. Left out, Jumpseller uses false.',
 				),
 			shipping: z
 				.boolean()
 				.optional()
 				.describe(
-					'True if the tax should be applied to shipping costs. Jumpseller sets false when you give none.',
+					'True if the tax should be applied to shipping costs. Left out, Jumpseller uses false.',
 				),
 			product_type: z
 				.enum(['physical', 'digital', 'gift_card'])
@@ -5162,13 +5366,13 @@ export const jumpsellerEndpointInputSchemas = {
 				.enum(['tax', 'deposit'])
 				.optional()
 				.describe(
-					'tax, or a fee kind: fees are charged on their own order line apart from the order tax and added to the total. Fees require a name. Jumpseller sets tax when you give none.',
+					'tax, or a fee kind: fees are charged on their own order line apart from the order tax and added to the total. Fees require a name. Left out, Jumpseller uses tax.',
 				),
 			municipality: z
 				.string()
 				.optional()
 				.describe(
-					'Municipality code where the Tax applies, or for every municipality. Jumpseller sets when you give none.',
+					'Municipality code where the Tax applies, or * for every municipality. Left out, Jumpseller uses *.',
 				),
 		})
 		.refine(
@@ -5188,13 +5392,13 @@ export const jumpsellerEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'FIPS region code where the Tax applies, or for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (). Ignored when region_iso is sent.',
+					'FIPS region code where the Tax applies, or * for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (*). Ignored when region_iso is sent.',
 				),
 			region_iso: z
 				.string()
 				.optional()
 				.describe(
-					'ISO 3166-2 region code where the Tax applies, without the country prefix, or for every region.',
+					'ISO 3166-2 region code where the Tax applies, without the country prefix, or * for every region.',
 				),
 			category_id: id
 				.optional()
@@ -5207,11 +5411,15 @@ export const jumpsellerEndpointInputSchemas = {
 			fixed: z
 				.boolean()
 				.optional()
-				.describe('True if the tax has a fixed valued amount'),
+				.describe(
+					'True if the tax has a fixed valued amount. The reference names false as the default, but does not say whether a change uses it.',
+				),
 			shipping: z
 				.boolean()
 				.optional()
-				.describe('True if the tax should be applied to shipping costs'),
+				.describe(
+					'True if the tax should be applied to shipping costs. The reference names false as the default, but does not say whether a change uses it.',
+				),
 			product_type: z
 				.enum(['physical', 'digital', 'gift_card'])
 				.nullable()
@@ -5221,13 +5429,13 @@ export const jumpsellerEndpointInputSchemas = {
 				.enum(['tax', 'deposit'])
 				.optional()
 				.describe(
-					'tax, or a fee kind: fees are charged on their own order line apart from the order tax and added to the total. Fees require a name.',
+					'tax, or a fee kind: fees are charged on their own order line apart from the order tax and added to the total. Fees require a name. The reference names tax as the default, but does not say whether a change uses it.',
 				),
 			municipality: z
 				.string()
 				.optional()
 				.describe(
-					'Municipality code where the Tax applies, or for every municipality',
+					'Municipality code where the Tax applies, or * for every municipality. The reference names * as the default, but does not say whether a change uses it.',
 				),
 		})
 		.refine(
@@ -5259,7 +5467,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'stock.list': z.strictObject({
@@ -5365,7 +5573,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'When true, only fulfillments whose Order has a shipping address are returned.',
+				'When true, only fulfillments whose Order has a shipping address are returned. Left out, Jumpseller uses false.',
 			),
 		limit: z
 			.number()
@@ -5380,7 +5588,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Page number, from 1. A page with fewer records than limit is the last one.',
+				'Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1.',
 			),
 	}),
 	'taxes.getSettings': z.strictObject({}),
@@ -5415,11 +5623,11 @@ export const jumpsellerEndpointOutputSchemas = {
 	'webhooks.create': z.looseObject({ hook: hookFieldsReply }),
 	'webhooks.get': z.looseObject({ hook: hookFieldsReply }),
 	'webhooks.update': z.looseObject({ hook: hookFieldsReply }),
-	'webhooks.delete': z.looseObject({ message: text }),
+	'webhooks.delete': finished,
 	'scripts.list': z.array(jsAppResponseReply),
 	'scripts.create': z.looseObject({ js_app: jsAppReply }),
 	'scripts.listByApp': z.array(jsAppResponseReply),
-	'scripts.delete': z.looseObject({ message: text }),
+	'scripts.delete': finished,
 	'products.list': z.array(productReply),
 	'products.create': z.looseObject({ product: productFieldsReply }),
 	'products.createHidden': z.looseObject({ product: productFieldsReply }),
@@ -5448,14 +5656,14 @@ export const jumpsellerEndpointOutputSchemas = {
 	'products.get': z.looseObject({ product: productFieldsReply }),
 	'products.update': z.looseObject({ product: productFieldsReply }),
 	'products.setSelling': z.looseObject({ product: productFieldsReply }),
-	'products.delete': z.looseObject({ message: text }),
+	'products.delete': finished,
 	'products.search': z.array(productReply),
 	'options.list': z.array(productOptionReply),
 	'options.create': z.looseObject({ option: productOptionFieldsReply }),
 	'options.count': z.looseObject({ count: count }),
 	'options.get': z.looseObject({ option: productOptionFieldsReply }),
 	'options.update': z.looseObject({ option: productOptionFieldsReply }),
-	'options.delete': z.looseObject({ message: text }),
+	'options.delete': finished,
 	'optionValues.list': z.array(productOptionValueReply),
 	'optionValues.create': z.looseObject({
 		value: productOptionValueFieldsReply,
@@ -5465,7 +5673,7 @@ export const jumpsellerEndpointOutputSchemas = {
 	'optionValues.update': z.looseObject({
 		value: productOptionValueFieldsReply,
 	}),
-	'optionValues.delete': z.looseObject({ message: text }),
+	'optionValues.delete': finished,
 	'variants.get': z.looseObject({ variant: variantFieldsReply }),
 	'variants.update': z.looseObject({ variant: variantFieldsReply }),
 	'variants.list': z.array(variantReply),
@@ -5475,13 +5683,13 @@ export const jumpsellerEndpointOutputSchemas = {
 	'images.create': z.looseObject({ image: imageFieldsReply }),
 	'images.count': z.looseObject({ count: count }),
 	'images.get': z.looseObject({ image: imageFieldsReply }),
-	'images.setPosition': z.looseObject({ message: text }),
-	'images.delete': z.looseObject({ message: text }),
+	'images.setPosition': finished,
+	'images.delete': finished,
 	'attachments.list': z.array(attachmentReply),
 	'attachments.create': z.looseObject({ attachment: attachmentFieldsReply }),
 	'attachments.count': z.looseObject({ count: count }),
 	'attachments.get': z.looseObject({ attachment: attachmentFieldsReply }),
-	'attachments.delete': z.looseObject({ message: text }),
+	'attachments.delete': finished,
 	'digitalFiles.list': z.array(digitalProductReply),
 	'digitalFiles.create': z.looseObject({
 		digital_product: digitalProductFieldsReply,
@@ -5490,7 +5698,7 @@ export const jumpsellerEndpointOutputSchemas = {
 	'digitalFiles.get': z.looseObject({
 		digital_product: digitalProductFieldsReply,
 	}),
-	'digitalFiles.delete': z.looseObject({ message: text }),
+	'digitalFiles.delete': finished,
 	'productFields.list': z.looseObject({
 		fields: z.array(productCustomFieldReply),
 	}),
@@ -5502,7 +5710,7 @@ export const jumpsellerEndpointOutputSchemas = {
 	'categories.get': z.looseObject({ category: categoryFieldsReply }),
 	'categories.update': z.looseObject({ category: categoryFieldsReply }),
 	'categories.setDisplay': z.looseObject({ category: categoryFieldsReply }),
-	'categories.delete': z.looseObject({ message: text }),
+	'categories.delete': finished,
 	'orders.list': z.array(orderReply),
 	'orders.create': z.looseObject({ order: orderFieldsReply }),
 	'orders.count': z.looseObject({ count: count }),
@@ -5527,7 +5735,7 @@ export const jumpsellerEndpointOutputSchemas = {
 	'documents.listByOrder': z.array(documentFieldsReply),
 	'documents.create': z.looseObject({ order_document: documentFieldsReply }),
 	'documents.update': z.looseObject({ order_document: documentFieldsReply }),
-	'documents.delete': z.looseObject({ message: text }),
+	'documents.delete': finished,
 	'fulfillments.count': z.looseObject({ count: count }),
 	'fulfillments.getRates': z.union([
 		z.array(rateReply),
@@ -5566,13 +5774,13 @@ export const jumpsellerEndpointOutputSchemas = {
 	'pages.get': z.looseObject({ page: pageFieldsReply }),
 	'pages.update': z.looseObject({ page: pageFieldsReply }),
 	'pages.setDisplay': z.looseObject({ page: pageFieldsReply }),
-	'pages.delete': z.looseObject({ message: text }),
+	'pages.delete': finished,
 	'pageImages.list': z.array(pageImageReply),
 	'pageImages.create': z.looseObject({ image: pageImageFieldsReply }),
 	'pageImages.count': z.looseObject({ count: count }),
 	'pageImages.get': z.looseObject({ image: pageImageFieldsReply }),
 	'pageImages.update': z.looseObject({ image: pageImageFieldsReply }),
-	'pageImages.delete': z.looseObject({ message: text }),
+	'pageImages.delete': finished,
 	'customers.list': z.array(customerReply),
 	'customers.create': z.looseObject({ customer: customerFieldsReply }),
 	'customers.count': z.looseObject({ count: count }),
@@ -5582,7 +5790,7 @@ export const jumpsellerEndpointOutputSchemas = {
 	'customers.get': z.looseObject({ customer: customerFieldsReply }),
 	'customers.update': z.looseObject({ customer: customerFieldsReply }),
 	'customers.setAccount': z.looseObject({ customer: customerFieldsReply }),
-	'customers.delete': z.looseObject({ message: text }),
+	'customers.delete': finished,
 	'customers.search': z.looseObject({
 		count: count.nullish(),
 		customers: z.array(customerFieldsReply),
@@ -5597,15 +5805,15 @@ export const jumpsellerEndpointOutputSchemas = {
 	'customerCategories.rename': z.looseObject({
 		customer_category: customerCategoryFieldsReply,
 	}),
-	'customerCategories.delete': z.looseObject({ message: text }),
+	'customerCategories.delete': finished,
 	'customerCategories.listCustomers': z.array(customerReply),
-	'customerCategories.addCustomers': z.looseObject({ message: text }),
-	'customerCategories.removeCustomer': z.looseObject({ message: text }),
+	'customerCategories.addCustomers': finished,
+	'customerCategories.removeCustomer': finished,
 	'priceLists.list': z.array(priceListReply),
 	'priceLists.create': z.looseObject({ price_list: priceListFieldsReply }),
 	'priceLists.get': z.looseObject({ price_list: priceListFieldsReply }),
 	'priceLists.update': z.looseObject({ price_list: priceListFieldsReply }),
-	'priceLists.delete': z.looseObject({ message: text }),
+	'priceLists.delete': finished,
 	'priceLists.listPrices': z.array(productPriceReply),
 	'customerFields.list': z.array(customerAdditionalFieldReply),
 	'customerFields.add': z.looseObject({
@@ -5617,12 +5825,12 @@ export const jumpsellerEndpointOutputSchemas = {
 	'customerFields.update': z.looseObject({
 		customer_additional_field: customerAdditionalFieldFieldsReply,
 	}),
-	'customerFields.delete': z.looseObject({ message: text }),
+	'customerFields.delete': finished,
 	'promotions.list': z.array(promotionReply),
 	'promotions.create': z.looseObject({ promotion: promotionFieldsReply }),
 	'promotions.get': z.looseObject({ promotion: promotionFieldsReply }),
 	'promotions.replace': z.looseObject({ promotion: promotionFieldsReply }),
-	'promotions.delete': z.looseObject({ message: text }),
+	'promotions.delete': finished,
 	'paymentMethods.list': z.array(paymentMethodReply),
 	'paymentMethods.create': z.looseObject({
 		payment_method: paymentMethodFieldsReply,
@@ -5643,12 +5851,12 @@ export const jumpsellerEndpointOutputSchemas = {
 	'shippingMethods.update': z.looseObject({
 		shipping_method: shippingMethodFieldsReply,
 	}),
-	'shippingMethods.delete': z.looseObject({ message: text }),
+	'shippingMethods.delete': finished,
 	'locations.list': z.array(pickupLocationReply),
 	'locations.create': z.looseObject({ location: pickupLocationFieldsReply }),
 	'locations.get': z.looseObject({ location: pickupLocationFieldsReply }),
 	'locations.replace': z.looseObject({ location: pickupLocationFieldsReply }),
-	'locations.delete': z.looseObject({ message: text }),
+	'locations.delete': finished,
 	'customFields.list': z.looseObject({
 		custom_fields: z.array(customFieldFieldsReply),
 	}),
@@ -5659,7 +5867,7 @@ export const jumpsellerEndpointOutputSchemas = {
 	'customFields.replace': z.looseObject({
 		custom_field: customFieldFieldsReply,
 	}),
-	'customFields.delete': z.looseObject({ message: text }),
+	'customFields.delete': finished,
 	'customFieldOptions.list': z.looseObject({
 		custom_field_select_options: z.array(customFieldSelectOptionFieldsReply),
 	}),
@@ -5672,7 +5880,7 @@ export const jumpsellerEndpointOutputSchemas = {
 	'customFieldOptions.rename': z.looseObject({
 		custom_field_select_option: customFieldSelectOptionFieldsReply,
 	}),
-	'customFieldOptions.delete': z.looseObject({ message: text }),
+	'customFieldOptions.delete': finished,
 	'checkoutFields.list': z.array(checkoutCustomFieldReply),
 	'checkoutFields.create': z.looseObject({
 		checkout_custom_field: checkoutCustomFieldFieldsReply,
@@ -5683,7 +5891,7 @@ export const jumpsellerEndpointOutputSchemas = {
 	'checkoutFields.update': z.looseObject({
 		checkout_custom_field: checkoutCustomFieldFieldsReply,
 	}),
-	'checkoutFields.delete': z.looseObject({ message: text }),
+	'checkoutFields.delete': finished,
 	'countries.list': z.array(countryReply),
 	'countries.get': countryReply,
 	'countries.listRegions': z.array(regionReply),
@@ -5693,11 +5901,11 @@ export const jumpsellerEndpointOutputSchemas = {
 	'taxes.create': z.looseObject({ tax: taxFieldsReply }),
 	'taxes.get': z.looseObject({ tax: taxFieldsReply }),
 	'taxes.update': z.looseObject({ tax: taxFieldsReply }),
-	'taxes.delete': z.looseObject({ message: text }),
+	'taxes.delete': finished,
 	'carts.get': z.looseObject({ order: orderFieldsReply }),
 	'documents.list': z.array(documentFieldsReply),
 	'stock.list': z.array(productsLocationsWithoutStockUnlimitedReply),
-	'stock.set': z.looseObject({ message: text }),
+	'stock.set': finished,
 	'orders.getByPaymentNotification': z.looseObject({ order: orderFieldsReply }),
 	'fulfillments.search': z.looseObject({
 		count: count.nullish(),
@@ -5707,7 +5915,7 @@ export const jumpsellerEndpointOutputSchemas = {
 	'productFields.update': z.looseObject({
 		field: productCustomFieldFieldsReply,
 	}),
-	'productFields.delete': z.looseObject({ message: text }),
+	'productFields.delete': finished,
 	'customerFields.count': z.looseObject({ count: count }),
 	'orders.listShippingRates': z.looseObject({
 		rates: z.array(

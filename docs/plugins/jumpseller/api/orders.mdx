@@ -83,13 +83,13 @@ await corsair.jumpseller.api.orders.count({});
 
 `orders.create`
 
-Create an order for an existing customer, at the prices you give. Promotions are not applied. Paid counts as money received. After an unclear answer look for it with orders.getByPaymentNotification before you try again, because a second call makes a second order. Jumpseller does not say whether the customer gets an email.
+Create an order for an existing customer, at the prices you give. Promotions are not applied. Paid counts as money received. After an unclear answer look for it with orders.getByPaymentNotification before you try again, because a second call makes a second order. Jumpseller emails the customer, and this call cannot prevent it: Created sends a link and a code to pay, Paid sends the receipt, with the download link of a digital product.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.jumpseller.api.orders.create({
-	status: 'Paid',
+	status: 'Pending Payment',
 	customer: { id: 123 },
 	products: [{ id: 456, qty: 1, price: 19.9 }],
 });
@@ -100,14 +100,14 @@ await corsair.jumpseller.api.orders.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `locale` | `string` | No | Language of the translatable fields, one of the store's languages (e.g. es). Defaults to the store's default language. |
-| `status` | `Created \| Abandoned \| Canceled \| Pending Payment \| Paid` | Yes | Created is an open cart, and Paid counts as money received. Pending Payment waits for the payment. |
-| `source` | `api \| pos` | No | Where the Order was created. Jumpseller sets api when you give none. |
+| `status` | `Created \| Abandoned \| Canceled \| Pending Payment \| Paid` | Yes | Created is an open cart: it goes out as no status, the way Jumpseller asks for it, and the customer gets a link to pay. Paid counts as money received. Pending Payment waits for the payment. |
+| `source` | `api \| pos` | No | Where the Order was created. Left out, Jumpseller uses api. |
 | `coupons` | `string` | No | Coupon code to apply. |
 | `shipping_method_id` | `string \| number` | No | Shipping method id |
 | `shipping_method_name` | `string` | No | Shipping method name e.g. Royal Mail |
 | `shipping_price` | `number` | No | Shipping method's price (applicable if shipping_method_name is provided instead of a shipping_method_id) |
 | `shipping_required` | `boolean` | No | Whether the Order requires shipping. Defaults to whether its products require shipping. |
-| `allow_missing_products` | `boolean` | No | Allows adding products whose status is not available. Jumpseller sets false when you give none. |
+| `allow_missing_products` | `boolean` | No | Allows adding products whose status is not available. Left out, Jumpseller uses false. |
 | `payment_method_id` | `string \| number` | No | Id of a Payment Method of the store. When missing, the Order uses an external payment method named payment_method_name. |
 | `payment_method_name` | `string` | No | Payment method name, used when payment_method_id is not given. |
 | `payment_notification_id` | `string \| number` | No | Payment notification identifier, e.g. the payment provider transaction id. |
@@ -1125,7 +1125,7 @@ await corsair.jumpseller.api.orders.list({});
 | `finalDate` | `string` | No | End date (inclusive) in the format YYYY-MM-DD. Only used with dateFilter=customDate and initialDate. |
 | `fields` | `string` | No | Comma-separated list of fields to include in each Order. All fields except cart_id are returned when omitted. |
 | `limit` | `number` | No | Records per page, at most 100. Default: 50. |
-| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1. |
 
 
 
@@ -1356,7 +1356,7 @@ await corsair.jumpseller.api.orders.listAfter({ id: 25 });
 | `id` | `string \| number` | Yes | Id of the Order |
 | `fields` | `string` | No | Comma-separated list of fields to include in each Order. All fields except cart_id are returned when omitted. |
 | `limit` | `number` | No | Records per page, at most 100. Default: 50. |
-| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1. |
 
 
 
@@ -1587,7 +1587,7 @@ await corsair.jumpseller.api.orders.listByCustomer({ customer_id: 25 });
 | `customer_id` | `string \| number` | Yes | ID of the Customer |
 | `fields` | `string` | No | Comma separated list of Order fields to include in the response (e.g. id,status,total). All fields are returned when omitted. |
 | `limit` | `number` | No | Records per page, at most 100. Default: 50. |
-| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1. |
 
 
 
@@ -1816,10 +1816,10 @@ await corsair.jumpseller.api.orders.listByCustomerAndStatus({ customer_id: 25, s
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `customer_id` | `string \| number` | Yes | ID of the Customer |
-| `status` | `string \| number` | Yes | Status of the Order used as filter (case insensitive, spaces or underscores). |
+| `status` | `Abandoned \| Canceled \| Pending Payment \| Paid` | Yes | Status of the Order used as filter (case insensitive, spaces or underscores). |
 | `fields` | `string` | No | Comma separated list of Order fields to include in the response (e.g. id,status,total). All fields are returned when omitted. |
 | `limit` | `number` | No | Records per page, at most 100. Default: 50. |
-| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1. |
 
 
 
@@ -2047,10 +2047,10 @@ await corsair.jumpseller.api.orders.listByStatus({ status: 'abandoned' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `string \| number` | Yes | Status of the Order used as filter. Titleized values (e.g. Pending Payment) are also accepted. |
+| `status` | `abandoned \| canceled \| pending_payment \| paid` | Yes | Status of the Order used as filter. Titleized values (e.g. Pending Payment) are also accepted. |
 | `fields` | `string` | No | Comma-separated list of fields to include in each Order. All fields except cart_id are returned when omitted. |
 | `limit` | `number` | No | Records per page, at most 100. Default: 50. |
-| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1. |
 
 
 
@@ -2266,7 +2266,7 @@ await corsair.jumpseller.api.orders.listByStatus({ status: 'abandoned' });
 
 `orders.listHistory`
 
-List the history of an order.
+List the history of an order. The reference names no paging for it, so exactly 50 records can mean that there are more.
 
 **Risk:** `read`
 
@@ -2376,7 +2376,7 @@ await corsair.jumpseller.api.orders.search({});
 | `finalDate` | `string` | No | End date (inclusive) in the format YYYY-MM-DD. Only used with dateFilter=customDate and initialDate. |
 | `fields` | `string` | No | Comma-separated list of fields to include in each Order. All fields except cart_id are returned when omitted. |
 | `limit` | `number` | No | Records per page, at most 100. Default: 50. |
-| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. |
+| `page` | `number` | No | Page number, from 1. A page with fewer records than limit is the last one. Left out, Jumpseller uses 1. |
 
 
 
@@ -2596,14 +2596,14 @@ await corsair.jumpseller.api.orders.search({});
 
 `orders.setShipment`
 
-Set the shipment status and tracking of an order. requested and in_transit email the customer that the order was shipped.
+Set the shipment status and tracking of an order. Every status can email the customer: that the order is in preparation, shipped or ready for pickup, and after delivered a request for a review.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.jumpseller.api.orders.setShipment({
 	id: 25,
-	shipment_status: 'requested',
+	shipment_status: 'failed',
 	tracking_number: 'example',
 	tracking_company: 'example',
 	tracking_url: 'https://example.com',
@@ -2615,7 +2615,7 @@ await corsair.jumpseller.api.orders.setShipment({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id of the Order |
-| `shipment_status` | `requested \| in_transit \| delivered \| failed \| pickup_available \| in_preparation` | Yes | requested and in_transit email the customer that the order was shipped. |
+| `shipment_status` | `requested \| in_transit \| delivered \| failed \| pickup_available \| in_preparation` | Yes | Each of them can email the customer. delivered can send a request for a review. |
 | `tracking_number` | `string` | No | Shipping Tracking Number used for the given Order |
 | `tracking_company` | `string` | No | Shipping Company used for the given Order |
 | `tracking_url` | `string` | No | URL to check delivery information for the given Order |
@@ -2839,12 +2839,12 @@ await corsair.jumpseller.api.orders.setShipment({
 
 `orders.setStatus`
 
-Set the payment status of an order. A new status emails the customer. Paid counts as money received.
+Set the payment status of an order. It can email the customer. Paid counts as money received, and sends the download link of a digital product. Canceled puts the stock back, which can email customers who asked for it. No money goes back: this API has no refunds.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.jumpseller.api.orders.setStatus({ id: 25, status: 'Abandoned' });
+await corsair.jumpseller.api.orders.setStatus({ id: 25, status: 'Pending Payment' });
 ```
 
 **Input**
@@ -2852,7 +2852,7 @@ await corsair.jumpseller.api.orders.setStatus({ id: 25, status: 'Abandoned' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id of the Order |
-| `status` | `Abandoned \| Canceled \| Pending Payment \| Paid` | Yes | Paid counts as money received. Canceled cancels the order. |
+| `status` | `Abandoned \| Canceled \| Pending Payment \| Paid` | Yes | Paid counts as money received. Canceled cancels the order and puts its stock back. No money goes back. |
 | `customer` | `object` | No | Email address for an order that has none. An address that is there is kept. |
 
 <AccordionGroup>

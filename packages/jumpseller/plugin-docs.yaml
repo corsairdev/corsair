@@ -37,15 +37,16 @@ overviewNote: 'In the Jumpseller Admin Panel, open Account > Preferences. The ca
   products.createHidden and pages.createDraft make something nobody sees yet.
 
 
-  A new order status emails the customer. orders.getLinks gives the checkout and cart recovery links of an order,
-  which other reads hide.
+  A new order emails the customer, and so does a new order status. orders.getLinks gives the checkout and cart recovery
+  links of an order, which other reads hide.
 
 
   Money is in the currency of the store, in whole units: 19.9 is 19.90. Times are in the timezone of the store.
 
 
   Events are signed. Corsair sets up one webhook for each of 19 events. Events carry ids: read the record for the
-  rest. Only a contact message comes whole, because the API cannot read it later.
+  rest. Only a contact message comes whole, because the API cannot read it later. Jumpseller can deliver an event
+  more than once, each time with another deliveryId, so tell repeats by event, id and status.
 
 
   [Jumpseller API reference](https://jumpseller.com/support/api/)'
@@ -74,7 +75,7 @@ apiExamples:
   webhooks.create:
     args:
       event: order_updated
-      url: https://example.com
+      url: https://events.your-shop.example/hook
   webhooks.get:
     args:
       id: 25
@@ -82,7 +83,8 @@ apiExamples:
     args:
       id: 25
       event: order_updated
-      url: https://example.com
+      url: https://events.your-shop.example/hook
+      enabled: false
   webhooks.delete:
     args:
       id: 25
@@ -90,7 +92,7 @@ apiExamples:
     args: {}
   scripts.create:
     args:
-      url: https://test.url.com/
+      url: https://scripts.your-shop.example/hello.js
       template: layout
       element: body
   scripts.listByApp:
@@ -107,6 +109,7 @@ apiExamples:
       price: 99.99
       description: example
       page_title: example
+      status: disabled
   products.createHidden:
     args:
       name: My Example
@@ -301,10 +304,12 @@ apiExamples:
     args:
       product_id: 25
       digital_product_id: 25
+      external: example
   digitalFiles.delete:
     args:
       product_id: 25
       digital_product_id: 25
+      external: true
   productFields.list:
     args:
       product_id: 25
@@ -343,7 +348,7 @@ apiExamples:
     args: {}
   orders.create:
     args:
-      status: Paid
+      status: Pending Payment
       customer:
         id: 123
       products:
@@ -368,11 +373,11 @@ apiExamples:
   orders.setStatus:
     args:
       id: 25
-      status: Abandoned
+      status: Pending Payment
   orders.setShipment:
     args:
       id: 25
-      shipment_status: requested
+      shipment_status: failed
       tracking_number: example
       tracking_company: example
       tracking_url: https://example.com
@@ -454,18 +459,13 @@ apiExamples:
   menus.update:
     args:
       code: main
-      items:
-      - id: 101
-        name: Home
-        type: home
-      - name: Contact
-        type: contact
+      name: Main menu
   pages.list:
     args: {}
   pages.create:
     args:
       title: example
-      status: public
+      status: draft
   pages.createDraft:
     args:
       title: example
@@ -487,7 +487,7 @@ apiExamples:
   pages.setDisplay:
     args:
       id: 25
-      status: public
+      status: draft
   pages.delete:
     args:
       id: 25
@@ -593,6 +593,7 @@ apiExamples:
     args:
       id: 25
       name: Wholesale
+      status: hidden
   priceLists.delete:
     args:
       id: 25
@@ -625,7 +626,7 @@ apiExamples:
   promotions.create:
     args:
       name: Summer Sale
-      enabled: true
+      enabled: false
       discount_target: order
       type: percentage
       discount_amount_percent: 10
@@ -664,7 +665,7 @@ apiExamples:
   paymentMethods.create:
     args:
       name: My Example
-      payment_method_url: https://example.com
+      payment_method_url: https://pay.your-shop.example
   paymentMethods.get:
     args:
       id: 25
@@ -673,16 +674,16 @@ apiExamples:
       id: 25
       name: My Updated Example
       description: updated
-      payment_method_url: https://example.com
+      payment_method_url: https://pay.your-shop.example
   shippingMethods.list:
     args: {}
   shippingMethods.create:
     args:
       type: external
       name: My Carrier
-      callback_url: https://example.com/rates
-      fetch_services_url: https://example.com/services
-      token: secret-token
+      callback_url: https://rates.your-shop.example/rates
+      fetch_services_url: https://rates.your-shop.example/services
+      token: your-token
       state: '12'
       city: Santiago
       postal: '8320000'
@@ -716,8 +717,8 @@ apiExamples:
       id: 25
       name: Main Store
       email: store@example.com
-      description: ''
-      instructions: ''
+      description: Our shop in the old town.
+      instructions: Ring the bell at the side door.
       pickup_point: true
       address: Av. Example 123
       city: Santiago
@@ -843,8 +844,8 @@ apiExamples:
     args:
       location_id: 123
       product_id: 123
-      stock_unlimited: true
-      stock: 1
+      stock_unlimited: false
+      stock: 10
       variant_id: 123
   orders.getByPaymentNotification:
     args:

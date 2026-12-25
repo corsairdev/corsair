@@ -58,7 +58,7 @@ await corsair.jumpseller.api.digitalFiles.create({ product_id: 25, url: 'https:/
 | `product_id` | `string \| number` | Yes | Id of the Product |
 | `filename` | `string` | No | Filename of the digital product (with file extension). Required unless it is an external link |
 | `url` | `string` | Yes | Public accessible URL with the desired file contents (LIMIT: 100MB), or the link itself when external is true |
-| `external` | `boolean` | No | true if it's an external link. If not present or false, it's a file. Jumpseller sets false when you give none. |
+| `external` | `boolean` | No | true if it's an external link. If not present or false, it's a file. Left out, Jumpseller uses false. |
 
 
 
@@ -90,12 +90,12 @@ await corsair.jumpseller.api.digitalFiles.create({ product_id: 25, url: 'https:/
 
 `digitalFiles.delete`
 
-Delete a file of a digital product. For an outside link give external.
+Delete a file or an outside link of a digital product. The two are numbered apart, so external has to say which of them the id belongs to.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.jumpseller.api.digitalFiles.delete({ product_id: 25, digital_product_id: 25 });
+await corsair.jumpseller.api.digitalFiles.delete({ product_id: 25, digital_product_id: 25, external: true });
 ```
 
 **Input**
@@ -104,7 +104,7 @@ await corsair.jumpseller.api.digitalFiles.delete({ product_id: 25, digital_produ
 |------|------|----------|-------------|
 | `product_id` | `string \| number` | Yes | Id of the Product |
 | `digital_product_id` | `string \| number` | Yes | Id of the Product DigitalProduct |
-| `external` | `boolean` | No | true if it's an external link. If not present or false, it's a file |
+| `external` | `boolean` | Yes | true if it's an external link. If not present or false, it's a file |
 
 
 
@@ -112,7 +112,7 @@ await corsair.jumpseller.api.digitalFiles.delete({ product_id: 25, digital_produ
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string \| number` | Yes | — |
+| `message` | `string` | Yes | — |
 
 
 
@@ -127,7 +127,7 @@ Get one file of a digital product. Of its private link only the server is shown.
 **Risk:** `read`
 
 ```ts
-await corsair.jumpseller.api.digitalFiles.get({ product_id: 25, digital_product_id: 25 });
+await corsair.jumpseller.api.digitalFiles.get({ product_id: 25, digital_product_id: 25, external: 'example' });
 ```
 
 **Input**
@@ -136,7 +136,7 @@ await corsair.jumpseller.api.digitalFiles.get({ product_id: 25, digital_product_
 |------|------|----------|-------------|
 | `product_id` | `string \| number` | Yes | Id of the Product |
 | `digital_product_id` | `string \| number` | Yes | Id of the Product DigitalProduct |
-| `external` | `string` | No | true if searching for an external link |
+| `external` | `string` | Yes | true if searching for an external link |
 
 
 
@@ -168,7 +168,7 @@ await corsair.jumpseller.api.digitalFiles.get({ product_id: 25, digital_product_
 
 `digitalFiles.list`
 
-List the files buyers of a digital product get. Of their private links only the server is shown.
+List the files buyers of a digital product get. Of their private links only the server is shown. The reference names no paging for it, so exactly 50 records can mean that there are more.
 
 **Risk:** `read`
 

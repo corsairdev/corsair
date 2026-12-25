@@ -111,6 +111,9 @@ function read(
 	const found = record.safeParse(loose ? (inner ?? value) : inner);
 	if (!fits || !found.success) return undefined;
 	const about = found.data;
+	// Nobody should ship on a name that anyone can write, so a payment has to stand in the signed body.
+	if (event === 'order_paid' && !/^paid$/i.test(about.status ?? ''))
+		return undefined;
 	return normalized.parse({
 		event,
 		deliveryId,
