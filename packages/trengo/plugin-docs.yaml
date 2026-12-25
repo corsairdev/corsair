@@ -1,0 +1,220 @@
+displayName: Trengo
+domain: trengo.com
+description: 'Work in the Trengo shared inbox: tickets, messages, internal notes, contacts, WhatsApp templates,
+  sales boards, journeys and reports.'
+category: support
+readmeAuthLine: In Trengo, open Settings > Integrations > Rest API and create an API key. A service account key
+  (starts with trsa_) is best for an integration. A personal key (trpat_) acts as you, with your permissions. Older
+  keys without such a start stop working after January 31, 2027.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: trsa_abc123
+  check:
+    op: users.list
+    args:
+      take: 1
+overviewNote: 'In Trengo, open Settings > Integrations > Rest API and create an API key. A service account key (starts
+  with trsa_) is best for an integration. A personal key (trpat_) acts as you, with your permissions. Older keys
+  without such a start stop working after January 31, 2027.
+
+
+  Trengo allows 120 requests a minute. Lists come in pages: give page, and stop when links.next is empty.
+
+
+  A reply goes out through the channel of its ticket, for example email or WhatsApp. WhatsApp only takes an approved
+  template once the customer has been silent for a day: use whatsapp.sendTemplate. Notes stay inside the team.
+
+
+  Journeys and rules of the account may message a customer after a ticket is created, assigned or closed.
+
+
+  ### Events
+
+
+  Create a webhook in Trengo under Settings > Apps & Integrations > Webhooks, one for each type you want, and save
+  its signing secret with this connection. Trengo signs every delivery, but most deliveries don''t say which type
+  they are. So this plugin names an event by what is in it:
+
+
+  | Event | Trengo types |
+
+  | --- | --- |
+
+  | message.posted | INBOUND, OUTBOUND (userId is set when a person in the account sent it) |
+
+  | message.noteAdded | NOTE |
+
+  | message.readOnWhatsApp, message.failedOnWhatsApp | WHATSAPP_MESSAGE_READ, WHATSAPP_MESSAGE_DELIVERY_FAILED |
+
+  | ticket.changed | TICKET_CREATED, TICKET_CLOSED, TICKET_MARKED_AS_SPAM, TICKET_UNMARKED_AS_SPAM |
+
+  | ticket.assigned, ticket.merged, ticket.reopened | the type of the same name |
+
+  | ticket.labelChanged | TICKET_LABEL_ADDED, TICKET_LABEL_DELETED |
+
+  | ticket.firstReplyTimed | FIRST_HUMAN_REPLY_TIME_CALCULATED |
+
+  | call.changed | VOICE_CALL_STARTED, VOICE_CALL_ENDED, VOICE_CALL_RECORDED |
+
+  | call.missed, call.routed | VOICE_CALL_MISSED, VOICE_CALL_ROUTE_NUMBER |
+
+  | contact.changed | CONTACT_CREATED, CONTACT_UPDATED, CONTACT_DELETED |
+
+
+  To react to one type only, such as new incoming messages, create only that webhook in Trengo.
+
+
+  Trengo posts forms, not JSON. If you receive the webhooks on your own server, check the raw body with webhookContract.verify,
+  then give processWebhook the fields of the form.
+
+
+  [Trengo API reference](https://developers.trengo.com/reference/list-all-tickets)'
+examples:
+  read:
+    path: tickets.list
+    title: List open tickets
+    args:
+      status: OPEN
+  write:
+    path: messages.addNote
+    title: Leave a note for the team
+    args:
+      ticket_id: 2501567
+      message: Customer called, wants a refund.
+apiExamples:
+  reports.listAgents:
+    args: {}
+  tickets.assign:
+    args:
+      ticket_id: 25
+      type: user
+      user_id: 12
+  journeys.abortRun:
+    args:
+      journey_id: abc123
+      journey_run_id: abc123
+  tickets.close:
+    args:
+      ticket_id: 25
+  boards.createCard:
+    args:
+      boardId: 25
+      name: Example
+      stage_id: 25
+  profiles.create:
+    args:
+      name: profile 01
+  tickets.list:
+    args: {}
+  tickets.create:
+    args:
+      channel_id: 25
+      contact_id: abc123
+  whatsapp.listTemplates:
+    args: {}
+  whatsapp.createTemplate:
+    args:
+      title: Order shipped
+      slug: order_shipped
+      channel_id: 123
+      language: en
+      category: UTILITY
+  contacts.create:
+    args:
+      channel_id: 25
+      identifier: example
+  contacts.get:
+    args:
+      id: 25
+  contacts.update:
+    args:
+      id: 25
+      name: Ann Lee
+      contact_group_ids:
+      - 4
+  contacts.delete:
+    args:
+      id: 25
+  messages.getEmail:
+    args:
+      ticket_id: 25
+      message_id: 25
+  tickets.get:
+    args:
+      ticket_id: 25
+  journeys.run:
+    args:
+      journey_id: Yh3kT9
+      contact:
+        identifier:
+          type: PHONE
+          value: '+31620000000'
+        attributes:
+          name: Ann Lee
+      variables:
+      - key: order_id
+        value: A-1042
+  contacts.list:
+    args: {}
+  messages.list:
+    args:
+      ticket_id: 25
+  messages.send:
+    args:
+      ticket_id: 25
+      message: Your order has shipped.
+  messages.addNote:
+    args:
+      ticket_id: 25
+      message: Your order has shipped.
+  channels.listVoice:
+    args: {}
+  reports.getHistogram:
+    args:
+      metric: created_tickets
+      start_date: '2027-06-01T00:00:00+01:00'
+      end_date: '2027-06-01T00:00:00+01:00'
+  reports.getMetrics:
+    args:
+      metric:
+      - new_tickets
+  whatsapp.sendTemplate:
+    args:
+      hsm_id: 123
+      recipient_phone_number: '+31620000000'
+  reports.listTickets:
+    args: {}
+  boards.updateCard:
+    args:
+      boardId: 25
+      cardId: 25
+      name: Renewal
+  boards.setCardPeople:
+    args:
+      boardId: 25
+      cardId: 25
+      user_ids:
+      - 12
+  boards.deleteCard:
+    args:
+      boardId: 25
+      cardId: abc123
+  journeys.setRunVariables:
+    args:
+      journey_id: abc123
+      journey_run_id: abc123
+      variables:
+        key: status
+        value: shipped
+  files.upload:
+    args:
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  users.list:
+    args: {}

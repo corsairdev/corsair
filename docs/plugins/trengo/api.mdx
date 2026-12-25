@@ -1,0 +1,1684 @@
+---
+title: "Trengo API reference"
+sidebarTitle: "API"
+description: "API reference for the Trengo plugin in Corsair: every `trengo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Boards
+
+### createCard
+
+`boards.createCard`
+
+Add a card to a board.
+
+**Risk:** `write`
+
+```ts
+await corsair.trengo.api.boards.createCard({ boardId: 25, name: 'Example', stage_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string \| number` | Yes | The board ID. You can find it in the URL while viewing the board in Trengo. |
+| `name` | `string` | Yes | The name of the card |
+| `description` | `string` | No | The description of the card |
+| `stage_id` | `string \| number` | Yes | The stage that belongs to this card. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+### deleteCard
+
+`boards.deleteCard`
+
+Delete a card from a board.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.trengo.api.boards.deleteCard({ boardId: 25, cardId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string \| number` | Yes | The board ID. You can find it in the URL while viewing the board in Trengo. |
+| `cardId` | `string \| number` | Yes | The ID of the card which needs to be deleted. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### setCardPeople
+
+`boards.setCardPeople`
+
+Set the owners or the contacts of a card. The list you send takes the place of the one there. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trengo.api.boards.setCardPeople({
+	boardId: 25,
+	cardId: 25,
+	user_ids: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string \| number` | Yes | The board ID. You can find it in the URL while viewing the board in Trengo. |
+| `cardId` | `string \| number` | Yes | The ID of the card that should be updated. |
+| `user_ids` | `(string \| number)[]` | No | The Trengo user IDs which belong to this card (e.g. deal owners) |
+| `contact_ids` | `(string \| number)[]` | No | The Trengo contact IDs which belong to this card (e.g. leads) |
+
+
+
+**Output:** `null`
+
+
+---
+
+### updateCard
+
+`boards.updateCard`
+
+Rename a card or move it to another stage. What you leave out stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.trengo.api.boards.updateCard({ boardId: 25, cardId: 25, name: 'Renewal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string \| number` | Yes | The board ID. You can find it in the URL while viewing the board in Trengo. |
+| `cardId` | `string \| number` | Yes | The ID of the card that should be updated. |
+| `name` | `string` | No | The new name ID of the card |
+| `stage_id` | `string \| number` | No | The new stage ID of the card |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Channels
+
+### listVoice
+
+`channels.listVoice`
+
+List the voice channels. Their passwords are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.channels.listVoice({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  phone?: string | number | null,
+  password?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Contacts
+
+### create
+
+`contacts.create`
+
+Add a contact to a channel. Trengo does not say what happens when the email or phone number is there already, so search with contacts.list first. Journeys and rules of the account may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.trengo.api.contacts.create({ channel_id: 25, identifier: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string \| number` | Yes | The channel ID active for this contact |
+| `identifier` | `string` | Yes | The contact identifier (email or phone, depending on the channel) |
+| `name` | `string` | No | The full name of the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`contacts.delete`
+
+Delete a contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.trengo.api.contacts.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The contact id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`contacts.get`
+
+Get one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.contacts.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The contact id |
+| `include` | `notes` | No | Eager load relations (available: notes) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `custom_field_data` | `Record<string, JsonValue> \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`contacts.list`
+
+List contacts, or search them by email, phone number or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page, from 1. |
+| `term` | `string` | No | Search term to find a contact (works on email, phone number and name) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  custom_field_data?: Record<string, JsonValue> | null,
+  updated_at?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`contacts.update`
+
+Change the name or the groups of a contact. The groups you send take the place of those there. Trengo does not say what happens to a value you leave out, so send both.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trengo.api.contacts.update({
+	id: 25,
+	name: 'Ann Lee',
+	contact_group_ids: [4],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The contact id |
+| `name` | `string` | No | The contact name |
+| `contact_group_ids` | `(string \| number)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Files
+
+### upload
+
+`files.upload`
+
+Upload an image (JPEG or PNG, 5 MB), video (MP4, 16 MB) or document (PDF or DOCX, 5 MB) for a WhatsApp template. The reply has the ID and the web address of the file.
+
+**Risk:** `write`
+
+```ts
+await corsair.trengo.api.files.upload({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The file to upload. Allowed formats and size limits are: - image: jpeg/png (5 MB) - video: mp4 (16 MB) - document: pdf/docx (5 MB) |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Journeys
+
+### abortRun
+
+`journeys.abortRun`
+
+Stop a run. It cannot go on afterwards.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.trengo.api.journeys.abortRun({ journey_id: 'abc123', journey_run_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journey_id` | `string \| number` | Yes | — |
+| `journey_run_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### run
+
+`journeys.run`
+
+Start a journey for a contact. The journey can send messages. An unknown phone number or email becomes a new contact, and attributes change a contact that exists.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.trengo.api.journeys.run({
+	journey_id: 'Yh3kT9',
+	contact: {
+		identifier: { type: 'PHONE', value: '+31620000000' },
+		attributes: { name: 'Ann Lee' },
+	},
+	variables: [{ key: 'order_id', value: 'A-1042' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journey_id` | `string \| number` | Yes | — |
+| `contact` | `object` | Yes | The contact associated with the current journey, such as the recipient of messages sent during this journey. |
+| `variables` | `object[]` | No | An optional field to send custom data to your webhook, such as a status_url or order_id, with a maximum of 32 variables. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  identifier?: {
+    type: ID | PHONE | EMAIL,
+    value: string
+  },
+  attributes?: {
+    name?: string,
+    phone?: string,
+    email?: string,
+    groups?: number[],
+    custom_fields?: {
+      id: string | number,
+      value: string
+    }[] | {
+      id: string | number,
+      value: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `journey_id` | `string \| number \| null` | No | — |
+| `journey_run_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### setRunVariables
+
+`journeys.setRunVariables`
+
+Change variables of a run that is under way. Later messages of the run can use them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trengo.api.journeys.setRunVariables({
+	journey_id: 'abc123',
+	journey_run_id: 'abc123',
+	variables: { key: 'status', value: 'shipped' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journey_id` | `string \| number` | Yes | — |
+| `journey_run_id` | `string \| number` | Yes | — |
+| `variables` | `object[] \| object` | Yes | One variable as &#123;key, value&#125;, which is what the API reference shows, or a list of up to 32. Others keep their value. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key: string,
+  value: string
+}[] | {
+  key: string,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Messages
+
+### addNote
+
+`messages.addNote`
+
+Add an internal note to a ticket. The customer does not get it.
+
+**Risk:** `write`
+
+```ts
+await corsair.trengo.api.messages.addNote({ ticket_id: 25, message: 'Your order has shipped.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | The ticket id |
+| `message` | `string` | Yes | The message. May contain HTML when sending emails. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id: string | number,
+  message?: string | number | null,
+  ticket?: {
+    id?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getEmail
+
+`messages.getEmail`
+
+Get the full email behind a message, with its original HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.messages.getEmail({ ticket_id: 25, message_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | The id of the ticket. |
+| `message_id` | `string \| number` | Yes | The id of the message. The message must be an email message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `message_id` | `string \| number \| null` | No | — |
+| `html` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `message_identifier` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`messages.list`
+
+List the messages and notes of a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.messages.list({ ticket_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | The ticket id |
+| `page` | `number` | No | The page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  ticket_id?: string | number | null,
+  type?: string | number | null,
+  body_type?: string | number | null,
+  message?: string | number | null,
+  file_name?: string | number | null,
+  file_caption?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  contact?: {
+    id?: string | number | null,
+    full_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null
+  } | null,
+  agent?: {
+    id?: string | number | null,
+    full_name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  referral?: {
+    source_url?: string | number | null,
+    source_id?: string | number | null,
+    source_type?: string | number | null,
+    headline?: string | number | null,
+    body?: string | number | null,
+    media_type?: string | number | null,
+    image_url?: string | number | null,
+    ctwa_clid?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### send
+
+`messages.send`
+
+Send a message to the customer of a ticket, through the channel of the ticket.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.trengo.api.messages.send({ ticket_id: 25, message: 'Your order has shipped.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | The ticket id |
+| `message` | `string` | Yes | The message. May contain HTML when sending emails. |
+| `subject` | `string` | No | Only applicable when sending emails. The subject is prepended with Re: when replying to a ticket. |
+| `attachment_ids` | `(string \| number)[]` | No | Only applicable when sending emails. Check the File uploads resource for uploading files and receiving attachment_ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id: string | number,
+  message?: string | number | null,
+  ticket?: {
+    id?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Profiles
+
+### create
+
+`profiles.create`
+
+Create a profile, which joins the contacts of one person or company.
+
+**Risk:** `write`
+
+```ts
+await corsair.trengo.api.profiles.create({ name: 'profile 01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The profile name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Reports
+
+### getHistogram
+
+`reports.getHistogram`
+
+Get one ticket metric over time, by hour, day, week, month or year.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.reports.getHistogram({ metric: 'created_tickets', start_date: '2027-06-01T00:00:00+01:00', end_date: '2027-06-01T00:00:00+01:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric` | `average_tickets_created \| average_tickets_created_same_day \| created_tickets \| assigned_tickets \| closed_tickets` | Yes | This specifies the metric that you're trying to get the histogram for. Accepted metrics are 'average_tickets_created', 'average_tickets_created_same_day', 'created_tickets', 'assigned_tickets', or 'closed_tickets'. |
+| `interval` | `hour \| day \| week \| month \| year` | No | It returns the data based on the interval you set, it could be either 'hour', 'day', 'week', 'month', or 'year'. |
+| `start_date` | `string` | Yes | Start of the period, with time zone. Give end_date too. |
+| `end_date` | `string` | Yes | End of the period, with time zone. Give start_date too. |
+| `team_ids` | `(string \| number)[]` | No | You can filter the result based on the provided team ids. |
+| `channel_ids` | `(string \| number)[]` | No | You can filter the result based on the provided channel ids. |
+| `label_ids` | `(string \| number)[]` | No | You can filter the result based on the provided label ids. |
+| `direction` | `INBOUND \| OUTBOUND` | No | You can filter the result based on the provided direction which could be either 'INBOUND' or 'OUTBOUND'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  timestamp?: number | string | null,
+  datetime?: string | number | null,
+  value?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMetrics
+
+`reports.getMetrics`
+
+Get totals for a period, such as new tickets and first response time.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.reports.getMetrics({
+	metric: ['new_tickets'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric` | `(new_tickets \| assigned_tickets \| average_total_resolution_time \| average_first_response_time \| created_tickets \| closed_tickets \| reopened_tickets)[]` | Yes | The metrics that you'd like to receive in the response. The available metrics are 'new_tickets', 'assigned_tickets', 'average_total_resolution_time', 'average_first_response_time', 'created_tickets', 'closed_tickets', or 'reopened_tickets'. |
+| `start_date` | `string` | No | Start of the period, with time zone. Give end_date too. |
+| `end_date` | `string` | No | End of the period, with time zone. Give start_date too. |
+| `team_ids` | `(string \| number)[]` | No | You can filter the result based on the provided team ids. |
+| `channel_ids` | `(string \| number)[]` | No | You can filter the result based on the provided channel ids. |
+| `label_ids` | `(string \| number)[]` | No | You can filter the result based on the provided label ids. |
+| `direction` | `INBOUND \| OUTBOUND` | No | You can filter the result based on the provided direction which could be either 'INBOUND' or 'OUTBOUND'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregates` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="aggregates full type">
+
+```text
+{
+  new_tickets?: number | string | null,
+  assigned_tickets?: number | string | null,
+  average_first_response_time?: number | string | null,
+  average_total_resolution_time?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAgents
+
+`reports.listAgents`
+
+List the performance of each person: replies, assigned and closed tickets, and response times.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.reports.listAgents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page, from 1. |
+| `start_date` | `string` | No | Start of the period, with time zone. Give end_date too. |
+| `end_date` | `string` | No | End of the period, with time zone. Give start_date too. |
+| `team_ids` | `(string \| number)[]` | No | You can filter the result based on the provided team ids. |
+| `channel_ids` | `(string \| number)[]` | No | You can filter the result based on the provided channel ids. |
+| `label_ids` | `(string \| number)[]` | No | You can filter the result based on the provided label ids. |
+| `user_ids` | `(string \| number)[]` | No | You can filter the result based on the provided user ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agent?: {
+    id?: string | number | null,
+    full_name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  total_outbound?: number | string | null,
+  total_note?: number | string | null,
+  average_total_resolution_without_business_hours?: number | string | null,
+  average_first_response_without_business_hours?: number | string | null,
+  total_assigned?: number | string | null,
+  average_total_resolution?: number | string | null,
+  total_closed?: number | string | null,
+  average_first_response?: number | string | null,
+  average_first_resolution?: number | string | null,
+  average_first_resolution_without_business_hours?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  from?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null,
+  per_page?: number | string | null,
+  current_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTickets
+
+`reports.listTickets`
+
+List tickets with their resolution and response times.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.reports.listTickets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page, from 1. |
+| `sort_by` | `string` | No | You can sort the result based on one of the following metrics, 'first_resolution_time_opening_hours', 'first_resolution_time', 'first_response_time_opening_hours', 'first_response_time', 'total_resolution_time_opening_hours', 'total_resolution_time', 'created_at', 'assigned_at', or 'closed_at'. |
+| `sort_order` | `asc \| desc` | No | The order of the sorting could be set by either 'asc', or 'desc'. |
+| `team_ids` | `(string \| number)[]` | No | You can filter the result based on the provided team ids. |
+| `channel_ids` | `(string \| number)[]` | No | You can filter the result based on the provided channel ids. |
+| `label_ids` | `(string \| number)[]` | No | Only tickets with these labels. |
+| `direction` | `INBOUND \| OUTBOUND` | No | You can filter the result based on the provided direction which could be either 'INBOUND', or 'OUTBOUND'.. |
+| `statuses` | `(OPEN \| ASSIGNED \| CLOSED \| INVALID)[]` | No | You can filter the result based on the provided statuses which could be 'OPEN', 'ASSIGNED', 'CLOSED', or 'INVALID'. |
+| `created_start_date` | `string` | No | Start of the period, with time zone. Give created_end_date too. |
+| `created_end_date` | `string` | No | End of the period, with time zone. Give created_start_date too. |
+| `closed_start_date` | `string` | No | Start of the period, with time zone. Give closed_end_date too. |
+| `closed_end_date` | `string` | No | End of the period, with time zone. Give closed_start_date too. |
+| `assigned_start_date` | `string` | No | Start of the period, with time zone. Give assigned_end_date too. |
+| `assigned_end_date` | `string` | No | End of the period, with time zone. Give assigned_start_date too. |
+| `start_after_ticket_id` | `string \| number` | No | This parameter could be used to replace the page query param, that would solve the limitation for customers with huge amount of tickets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ticket_id?: string | number | null,
+  assignee?: JsonValue | null,
+  ticket_status?: string | number | null,
+  attached_labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  first_resolution_time_with_business_hours?: JsonValue | null,
+  first_resolution_time_without_business_hours?: JsonValue | null,
+  first_reply_time_with_business_hours?: JsonValue | null,
+  first_reply_time_without_business_hours?: JsonValue | null,
+  total_resolution_time_with_business_hours?: JsonValue | null,
+  total_resolution_time_without_business_hours?: JsonValue | null,
+  created_at?: string | number | null,
+  assigned_at?: string | number | null,
+  closed_at?: string | number | null,
+  messages_sent?: number | string | null,
+  channel?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    type?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  total?: number | string | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  from?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tickets
+
+### assign
+
+`tickets.assign`
+
+Assign a ticket to a person or a team. Journeys and rules of the account may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.trengo.api.tickets.assign({ ticket_id: 25, type: 'user', user_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | The ticket id |
+| `type` | `user \| team` | Yes | Assignment type: team or user |
+| `user_id` | `string \| number` | No | The user id, required if type is user |
+| `team_id` | `string \| number` | No | The team id, required if type is team |
+| `note` | `string` | No | Optional assignment note |
+
+
+
+**Output:** `null`
+
+
+---
+
+### close
+
+`tickets.close`
+
+Close a ticket. The API has no call to open it again. Journeys and rules of the account may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.trengo.api.tickets.close({ ticket_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | The ticket id |
+| `ticket_result_id` | `string \| number` | No | Apply an optional ticket result |
+
+
+
+**Output:** `null`
+
+
+---
+
+### create
+
+`tickets.create`
+
+Open a ticket for a contact in a channel. Write to the customer with messages.send. Journeys and rules of the account may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.trengo.api.tickets.create({ channel_id: 25, contact_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string \| number` | Yes | The channel id |
+| `contact_id` | `string \| number` | Yes | The contact id |
+| `subject` | `string` | No | Optional subject |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`tickets.get`
+
+Get one ticket with its custom field values.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.tickets.get({ ticket_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | The ticket id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `contact_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `custom_field_values` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `closed_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_field_values full type">
+
+```text
+{
+  custom_field_id?: string | number | null,
+  field_name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`tickets.list`
+
+List the tickets this key can see, newest activity first. Filter by status, contact, person, channel or label.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.tickets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page, from 1. |
+| `status` | `OPEN \| ASSIGNED \| CLOSED \| INVALID` | No | Filter by status (OPEN, ASSIGNED,CLOSED,INVALID) |
+| `contact_id` | `string \| number` | No | Filter by a contact id |
+| `users` | `number[]` | No | Filter by one or more user ids |
+| `channels` | `number[]` | No | Filter by one or more channels ids |
+| `labels` | `number[]` | No | Filter by one or more label ids |
+| `last_message_type` | `INBOUND \| OUTBOUND` | No | Filter by the last message type (INBOUND,OUTBOUND) |
+| `sort` | `date \| -date` | No | Orders by last messages at, 'date' orders at oldest first |
+| `updated_at_gt` | `string` | No | Filter by updated at (greater than) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  subject?: string | number | null,
+  closed_at?: string | number | null,
+  custom_data?: Record<string, JsonValue> | null,
+  assigned_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  signature?: string | number | null,
+  user_id?: string | number | null,
+  contact_id?: string | number | null,
+  channel?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    title?: string | number | null,
+    type?: string | number | null,
+    status?: string | number | null,
+    display_name?: string | number | null,
+    text?: string | number | null
+  } | null,
+  latest_message?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    body_type?: string | number | null,
+    message?: string | number | null,
+    file_name?: string | number | null,
+    file_caption?: string | number | null,
+    location_data?: Record<string, JsonValue> | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### list
+
+`users.list`
+
+List the people of the account and who is online.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_online` | `boolean` | No | By setting this parameter to true (or 1), the response would only include online users. |
+| `take` | `number` | No | This parameter would limit the amount of the users to whatever you set, the maximum is 25. |
+| `random` | `boolean` | No | If you'd like to receive the users in random order, you can set this parameter to true (or 1). |
+| `page` | `number` | No | The page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `aggregates` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  profile_image?: string | number | null,
+  email?: string | number | null,
+  voip_status?: string | number | null,
+  chat_status?: string | number | null,
+  is_online?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="aggregates full type">
+
+```text
+{
+  online_users?: number | string | null,
+  offline_users?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Whatsapp
+
+### createTemplate
+
+`whatsapp.createTemplate`
+
+Create a WhatsApp template and submit it to Meta for review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trengo.api.whatsapp.createTemplate({
+	title: 'Order shipped',
+	slug: 'order_shipped',
+	channel_id: 123,
+	language: 'en',
+	category: 'UTILITY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | The name of the template in Trengo. |
+| `slug` | `string` | Yes | The name of the template at Meta. Lowercase letters, digits and underscores only, for example order_shipped. Meta refuses a name that already exists in the same language for the same WhatsApp Business Account. |
+| `channel_id` | `string \| number` | Yes | The ID of the WhatsApp Business channel. Required, also when you send channel_ids. |
+| `language` | `string` | Yes | The language code, for example en, nl, en_US or pt_BR. |
+| `category` | `UTILITY \| MARKETING \| AUTHENTICATION` | Yes | UTILITY for a message about an order or an account, MARKETING for promotions, AUTHENTICATION for one-time codes. Meta can change the category during review. |
+| `message` | `string` | No | The body text, up to 1024 characters. Required, except for AUTHENTICATION. Use numbered placeholders &#123;&#123;1&#125;&#125;, &#123;&#123;2&#125;&#125; and so on: start at &#123;&#123;1&#125;&#125;, do not skip a number, and do not start or end the text with a placeholder. Formatting: bold, _italic_, ~strikethrough~. |
+| `variable_examples` | `string[]` | No | One example value for each placeholder in message, in order: the first item is the example for &#123;&#123;1&#125;&#125;. Meta uses the examples to review the template. Do not use real customer data. |
+| `button_url_examples` | `string[]` | No | One example for each URL button that ends in &#123;&#123;1&#125;&#125;, in the order of those buttons. The example replaces &#123;&#123;1&#125;&#125;, up to 200 characters. |
+| `components` | `object[]` | No | The header, the footer and the buttons. At most 1 HEADER, 1 FOOTER, 3 QUICK_REPLY buttons, 2 URL buttons and 1 PHONE_NUMBER button. Send the URL and PHONE_NUMBER buttons before the QUICK_REPLY buttons. |
+| `channel_ids` | `(string \| number)[]` | No | All WhatsApp Business channels that get the template. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  type: HEADER | FOOTER | BUTTONS,
+  sub_type?: string,
+  value: string,
+  details?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### listTemplates
+
+`whatsapp.listTemplates`
+
+List WhatsApp templates with their status and parts. Only ACCEPTED ones can be sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.trengo.api.whatsapp.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string \| number` | No | Only the templates of this WhatsApp Business channel. |
+| `status` | `ACCEPTED \| PENDING \| UNDER_REVIEW \| DECLINED` | No | Only the templates with this status. Only ACCEPTED templates can be sent. |
+| `search` | `string` | No | Matches the title or the body text of the template. |
+| `language` | `string` | No | Only the templates in this language. Use the code exactly as stored, for example en or nl. |
+| `label_id` | `string \| number` | No | Only the templates with this label. |
+| `limit` | `number` | No | Templates per page, 1 to 2000. Without limit, one page holds 2000 templates. |
+| `page` | `number` | No | The page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  message?: string | number | null,
+  title?: string | number | null,
+  slug?: string | number | null,
+  channel_id?: string | number | null,
+  channels?: (number | string)[] | null,
+  status?: string | number | null,
+  category?: string | number | null,
+  language?: string | number | null,
+  labels?: JsonValue | null,
+  components?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    sub_type?: string | number | null,
+    value?: string | number | null,
+    details?: string | number | null
+  }[] | null,
+  is_starred?: boolean | number | string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendTemplate
+
+`whatsapp.sendTemplate`
+
+Send an approved WhatsApp template to a phone number or to the customer of a ticket. WhatsApp charges for some templates. Give recipient_phone_number or ticket_id, not both.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.trengo.api.whatsapp.sendTemplate({ hsm_id: 123, recipient_phone_number: '+31620000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_phone_number` | `string` | No | Only required if ticket_id is not set. This should be a valid phone number and must be a valid WhatsApp number. Example: "+31620000000 |
+| `hsm_id` | `string \| number` | Yes | The WhatsApp template ID. How to find the WhatsApp template ID; navigate to the template in the Trengo settings -&gt; ID is in the URL |
+| `params` | `object[]` | No | Message params. This is an array of parameter objects that replace placeholders in the template. Each object must contain type, key, and value. |
+| `ticket_id` | `string \| number` | No | The ticket ID. Only required if recipient_phone_number is not set. The ticket must belong to your agency. |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  type: body | header | button | otp,
+  key: string | number,
+  value: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number | null,
+  message?: string | number | null,
+  file_name?: string | number | null,
+  file_url?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  meta?: {
+    hsm_id?: string | number | null,
+    source?: string | number | null,
+    buttons?: {
+      text?: string | number | null,
+      url?: string | number | null
+    }[] | null,
+    footer?: {
+      text?: string | number | null
+    } | null,
+    header?: {
+      image?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

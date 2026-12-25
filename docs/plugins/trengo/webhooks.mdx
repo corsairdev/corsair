@@ -1,0 +1,1289 @@
+---
+title: "Trengo webhooks"
+sidebarTitle: "Webhooks"
+description: "Trengo incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Trengo plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/trengo/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `call`
+  - `changed` (`call.changed`)
+  - `missed` (`call.missed`)
+  - `routed` (`call.routed`)
+- `contact`
+  - `changed` (`contact.changed`)
+- `message`
+  - `failedOnWhatsApp` (`message.failedOnWhatsApp`)
+  - `noteAdded` (`message.noteAdded`)
+  - `posted` (`message.posted`)
+  - `readOnWhatsApp` (`message.readOnWhatsApp`)
+- `ticket`
+  - `assigned` (`ticket.assigned`)
+  - `changed` (`ticket.changed`)
+  - `firstReplyTimed` (`ticket.firstReplyTimed`)
+  - `labelChanged` (`ticket.labelChanged`)
+  - `merged` (`ticket.merged`)
+  - `reopened` (`ticket.reopened`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Call
+
+### Changed
+
+`call.changed`
+
+A call started, ended or was recorded. duration is set once it ended.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `CALL` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        call: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Missed
+
+`call.missed`
+
+A call was missed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `CALL_MISSED` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        call: {
+            missed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Routed
+
+`call.routed`
+
+A caller chose an option in the phone menu.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `CALL_ROUTED` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        call: {
+            routed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact
+
+### Changed
+
+`contact.changed`
+
+A contact was created, changed or deleted. Read it with contacts.get.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `CONTACT` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        contact: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message
+
+### Failed On Whats App
+
+`message.failedOnWhatsApp`
+
+A WhatsApp message could not be delivered.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `WHATSAPP_MESSAGE_DELIVERY_FAILED` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        message: {
+            failedOnWhatsApp: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Note Added
+
+`message.noteAdded`
+
+An internal note was added to a ticket.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `NOTE` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        message: {
+            noteAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Posted
+
+`message.posted`
+
+A message came in or went out. userId is set when a person in the account sent it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `POSTED` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        message: {
+            posted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Read On Whats App
+
+`message.readOnWhatsApp`
+
+A WhatsApp message was read.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `WHATSAPP_MESSAGE_READ` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        message: {
+            readOnWhatsApp: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Ticket
+
+### Assigned
+
+`ticket.assigned`
+
+A ticket was assigned to a person or a team.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ASSIGNED` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        ticket: {
+            assigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Changed
+
+`ticket.changed`
+
+A ticket was created, closed, or marked or unmarked as spam. Read it with tickets.get to see its status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `TICKET` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        ticket: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### First Reply Timed
+
+`ticket.firstReplyTimed`
+
+The time until the first reply by a person is known.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `FIRST_REPLY` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        ticket: {
+            firstReplyTimed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Label Changed
+
+`ticket.labelChanged`
+
+A label was added to a ticket or taken off it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `LABEL` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        ticket: {
+            labelChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Merged
+
+`ticket.merged`
+
+A ticket was merged into this one and deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `MERGED` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        ticket: {
+            merged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reopened
+
+`ticket.reopened`
+
+A ticket was opened again.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `REOPENED` | Yes | — |
+| `ticketId` | `string` | No | — |
+| `messageId` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `channelId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `labelId` | `string` | No | — |
+| `message` | `string` | No | — |
+| `parentMessageId` | `string` | No | — |
+| `parentTicketId` | `string` | No | — |
+| `mergedTicketId` | `string` | No | — |
+| `whatsappMessageId` | `string` | No | — |
+| `readAt` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `status` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `menuId` | `string` | No | — |
+| `menuRouteId` | `string` | No | — |
+| `targetMenuId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT,
+  ticketId?: string,
+  messageId?: string,
+  contactId?: string,
+  channelId?: string,
+  userId?: string,
+  teamId?: string,
+  labelId?: string,
+  message?: string,
+  parentMessageId?: string,
+  parentTicketId?: string,
+  mergedTicketId?: string,
+  whatsappMessageId?: string,
+  readAt?: string,
+  assignedTo?: string,
+  status?: string,
+  direction?: string,
+  duration?: string,
+  failureReason?: string,
+  menuId?: string,
+  menuRouteId?: string,
+  targetMenuId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+trengo({
+    webhookHooks: {
+        ticket: {
+            reopened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
