@@ -1,0 +1,97 @@
+displayName: MemberSpace
+domain: memberspace.com
+description: Look up members, plans, memberships, coupons and activity of a MemberSpace site.
+category: crm
+docsUrl: https://developers.memberspace.com/admin-api/overview
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Admin API key
+      placeholder: ms_admin_…
+  check:
+    op: sites.list
+overviewNote: 'Create an Admin API key in the MemberSpace backend. It starts with `ms_admin_`. The Admin API is part of the higher MemberSpace plans. When you make the key,
+  choose what it may read: plans, memberships, members, member events, content views. A call that needs a scope the key lacks answers "not found".
+
+
+  members.list finds a person by their exact email address, and the ID it returns works in memberships.list, memberEvents.list and contentViews.list. The only thing the API
+  can change is the metadata you store on a member.
+
+
+  Lists return up to 100 records. Pass `nextCursor` back as `cursor` until it is missing.'
+examples:
+  read:
+    path: sites.list
+    title: Read the site this key belongs to, with its domain, currency and totals
+    args: {}
+  write:
+    path: memberMetadata.update
+    title: Change your own data on a member
+    args:
+      memberId: 1234
+      body:
+        metadata:
+          favoriteColor: green
+          old: null
+apiExamples:
+  plans.list:
+    args:
+      type: subscription
+      status: enabled
+      cursor: eyJpZCI6MTIzfQ
+      limit: 50
+  plans.get:
+    args:
+      id: 42
+  members.list:
+    args:
+      email: sam@example.org
+      status: approved
+      cursor: eyJpZCI6MTIzfQ
+      limit: 50
+  memberMetadata.get:
+    args:
+      memberId: 1234
+  memberMetadata.update:
+    args:
+      memberId: 1234
+      body:
+        metadata:
+          favoriteColor: green
+          old: null
+  memberships.list:
+    args:
+      planId: 42
+      status: active
+      renewsAfter: '2026-01-01T00:00:00Z'
+      renewsBefore: '2027-01-01T00:00:00Z'
+      cursor: eyJpZCI6MTIzfQ
+      limit: 50
+  memberEvents.list:
+    args:
+      memberId: 1234
+      eventType:
+      - planUpgraded
+      - planAdded
+      createdAfter: '2026-01-01T00:00:00Z'
+      createdBefore: '2027-01-01T00:00:00Z'
+      cursor: eyJpZCI6MTIzfQ
+      limit: 50
+  coupons.list:
+    args:
+      code: SUMMER
+      cursor: eyJpZCI6MTIzfQ
+      limit: 50
+  coupons.listRedemptions:
+    args:
+      couponId: 7
+      cursor: eyJpZCI6MTIzfQ
+      limit: 50
+  contentViews.list:
+    args:
+      memberId: 1234
+      viewedAfter: '2026-01-01T00:00:00Z'
+      cursor: eyJpZCI6MTIzfQ
+      limit: 50
