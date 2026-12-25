@@ -60,7 +60,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change an unsent campaign. A scheduled one goes out with the new text to the new audience. Lists and segments given here replace the ones it had.',
+			'Change an unsent campaign. A scheduled one goes out with the new text to the new audience. Lists and segments given here replace the ones it had. SlickText does not say whether values you leave out stay, so compare the reply before it goes out.',
 	},
 	'campaigns.schedule': {
 		method: 'PUT',
@@ -68,7 +68,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Set the time an unsent campaign goes out to its audience. This uses credits then. campaigns.moveToDraft stops it before that.',
+			'Set the time an unsent campaign goes out to its audience, which is read first and must not be empty. One with all_contacts 1 goes to every contact. This uses credits then. campaigns.moveToDraft stops it before that.',
 	},
 	'campaigns.send': {
 		method: 'PUT',
@@ -77,7 +77,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send an unsent campaign to its whole audience right away. This uses credits and cannot be stopped or taken back. Check it with campaigns.get first.',
+			'Send an unsent campaign to its whole audience right away. The audience is read first and must not be empty. One with all_contacts 1 goes to every contact. This uses credits and cannot be stopped or taken back. Check it with campaigns.get first.',
 	},
 	'campaigns.moveToDraft': {
 		method: 'PUT',
@@ -122,7 +122,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			"Add a contact who is not subscribed, so campaigns do not text them. The account's automations may message the contact.",
+			"Add a contact who is not subscribed, so campaigns do not text them. SlickText does not say what happens to a number that is already saved, so look it up with contacts.list first. The account's automations may message the contact.",
 	},
 	'contacts.createWithOptInText': {
 		method: 'POST',
@@ -131,7 +131,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Add a contact and text them the double opt-in message of the brand. They are subscribed when they agree. This uses credits. The account's automations may message the contact.",
+			"Add a contact and text them the double opt-in message of the brand. They are subscribed when they agree. This uses credits. SlickText does not say what happens to a number that is already saved, so look it up with contacts.list first. The account's automations may message the contact.",
 	},
 	'contacts.createSubscribed': {
 		method: 'POST',
@@ -139,7 +139,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Add a contact as subscribed, so campaigns text them. Only for people who gave explicit permission to be texted. They get no confirmation. The account's automations may message the contact.",
+			"Add a contact as subscribed, so campaigns text them. Only for people who gave explicit permission to be texted, and never for someone who opted out, unless they asked for it again. They get no confirmation. SlickText does not say what happens to a number that is already saved, so look it up with contacts.list first. The account's automations may message the contact.",
 	},
 	'contacts.get': {
 		method: 'GET',
@@ -153,7 +153,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			"Change the details of a contact. The account's automations may message the contact.",
+			"Change the details of a contact. SlickText does not say whether values you leave out stay, so compare the reply. The account's automations may message the contact.",
 	},
 	'contacts.setMobileNumber': {
 		method: 'PUT',
@@ -169,7 +169,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Subscribe, unsubscribe or block a contact. Subscribe only people who gave explicit permission to be texted. The account's automations may message the contact.",
+			"Subscribe, unsubscribe or block a contact. Subscribe only people who gave explicit permission to be texted, and never someone who opted out, unless they asked for it again. The account's automations may message the contact.",
 	},
 	'contacts.delete': {
 		method: 'DELETE',

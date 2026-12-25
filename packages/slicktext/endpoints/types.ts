@@ -908,7 +908,7 @@ export const slicktextEndpointInputSchemas = {
 			.describe(
 				'Id of the brand. Without it, the brand of the key is looked up',
 			),
-		active: z.number().int().optional(),
+		active: z.literal([0, 1]).optional(),
 		word: z.string().optional().describe('Exact match, capitals count'),
 		limit: z
 			.number()
@@ -1047,10 +1047,7 @@ export const slicktextEndpointInputSchemas = {
 			),
 		contacts: z
 			.array(
-				z.strictObject({
-					contact_id: id,
-					lists: z.array(z.string()).min(1).max(100),
-				}),
+				z.strictObject({ contact_id: id, lists: z.array(id).min(1).max(100) }),
 			)
 			.min(1)
 			.max(250)
@@ -1064,10 +1061,7 @@ export const slicktextEndpointInputSchemas = {
 			),
 		contacts: z
 			.array(
-				z.strictObject({
-					contact_id: id,
-					lists: z.array(z.string()).min(1).max(100),
-				}),
+				z.strictObject({ contact_id: id, lists: z.array(id).min(1).max(100) }),
 			)
 			.min(1)
 			.max(250)
@@ -1201,7 +1195,7 @@ export const slicktextEndpointInputSchemas = {
 			.describe(
 				'Id of the brand. Without it, the brand of the key is looked up',
 			),
-		active: z.number().int().optional(),
+		active: z.literal([0, 1]).optional(),
 		name: z.string().optional().describe('Exact match, capitals count'),
 		limit: z
 			.number()
@@ -1228,8 +1222,7 @@ export const slicktextEndpointInputSchemas = {
 		name: z.string(),
 		url: z.url({ protocol: /^https?$/ }).describe('Where the link leads'),
 		active: z
-			.number()
-			.int()
+			.literal([0, 1])
 			.optional()
 			.describe('1 when it works, 0 when it is off'),
 	}),
@@ -1255,8 +1248,7 @@ export const slicktextEndpointInputSchemas = {
 				.optional()
 				.describe('Where the link leads'),
 			active: z
-				.number()
-				.int()
+				.literal([0, 1])
 				.optional()
 				.describe('1 when it works, 0 when it is off'),
 		})
@@ -1281,7 +1273,7 @@ export const slicktextEndpointInputSchemas = {
 			.describe(
 				'Id of the brand. Without it, the brand of the key is looked up',
 			),
-		active: z.number().int().optional(),
+		active: z.literal([0, 1]).optional(),
 		name: z.string().optional().describe('Exact match, capitals count'),
 		limit: z
 			.number()
@@ -1332,7 +1324,7 @@ export const slicktextEndpointInputSchemas = {
 			.describe(
 				'Id of the brand. Without it, the brand of the key is looked up',
 			),
-		active: z.number().int().describe('1 to show it, 0 to stop'),
+		active: z.literal([0, 1]).describe('1 to show it, 0 to stop'),
 	}),
 	'popups.delete': z.strictObject({
 		id: segment.describe('Id of the popup, from popups.list'),
@@ -1348,7 +1340,7 @@ export const slicktextEndpointInputSchemas = {
 			.describe(
 				'Id of the brand. Without it, the brand of the key is looked up',
 			),
-		active: z.number().int().optional(),
+		active: z.literal([0, 1]).optional(),
 		name: z.string().optional().describe('Exact match, capitals count'),
 		limit: z
 			.number()
@@ -1431,7 +1423,7 @@ export const slicktextEndpointInputSchemas = {
 			.describe(
 				'Id of the brand. Without it, the brand of the key is looked up',
 			),
-		active: z.number().int().describe('1 to turn it on, 0 to turn it off'),
+		active: z.literal([0, 1]).describe('1 to turn it on, 0 to turn it off'),
 	}),
 	'workflows.delete': z.strictObject({
 		id: segment.describe('Id of the workflow, from workflows.list'),
@@ -1492,7 +1484,7 @@ export const slicktextEndpointInputSchemas = {
 					'Ids from inboxTags.list. List all tags the conversation should have',
 				),
 			status: z.enum(['open', 'pending', 'closed']).optional(),
-			unread: z.number().int().optional().describe('1 for unread, 0 for read'),
+			unread: z.literal([0, 1]).optional().describe('1 for unread, 0 for read'),
 		})
 		.refine(
 			(value) =>
@@ -1508,7 +1500,7 @@ export const slicktextEndpointInputSchemas = {
 				'Id of the brand. Without it, the brand of the key is looked up',
 			),
 		name: z.string().optional().describe('Exact match, capitals count'),
-		untag_on_thread_close: z.number().int().optional(),
+		untag_on_thread_close: z.literal([0, 1]).optional(),
 		limit: z
 			.number()
 			.int()
@@ -1545,8 +1537,7 @@ export const slicktextEndpointInputSchemas = {
 			description: z.string().optional(),
 			color: z.string().optional(),
 			untag_on_thread_close: z
-				.number()
-				.int()
+				.literal([0, 1])
 				.optional()
 				.describe('1 to take the tag off when a conversation is closed'),
 		})

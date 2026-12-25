@@ -87,7 +87,6 @@ it.each<[Id, object, object]>([
 	],
 	// An edit leaves the status and the audience alone.
 	['campaigns.update', { id: '5', body: 'Hi' }, { body: 'Hi' }],
-	['campaigns.send', { id: '5' }, { status: 'send' }],
 	['campaigns.moveToDraft', { id: '5' }, { status: 'draft' }],
 	[
 		'contacts.create',
@@ -141,6 +140,8 @@ it.each([
 	'Mobile_Number',
 	'_brand_id',
 	'contact_id',
+	'brand_id',
+	'id',
 	'source',
 	'',
 	'a b',
@@ -159,6 +160,57 @@ it.each([
 			}),
 		).rejects.toThrow('custom_fields only takes your own fields');
 	expect(calls).toHaveLength(0);
+});
+
+it('takes own fields that hold the id of another system', async () => {
+	const custom_fields = { customer_id: 'a1', order_id: 7 };
+	const { body } = await sent('contacts.update', { id: '5', custom_fields });
+	expect(body).toEqual(custom_fields);
+});
+
+it('filters the contacts only, not the brands', async () => {
+	replies = [json(brand), json({ data: [] })];
+	await send(options, 'contacts.list', {
+		custom_fields: { favorite_color: 'blue' },
+	});
+	expect(calls.map(({ url }) => url)).toEqual([
+		'brands',
+		'brands/7/contacts?favorite_color=blue',
+	]);
+});
+
+it.each<[Id, object, object]>([
+	['campaigns.send', {}, { status: 'send' }],
+	[
+		'campaigns.schedule',
+		{ scheduled: '2027-01-15 10:00:00' },
+		{ scheduled: '2027-01-15 10:00:00', status: 'scheduled' },
+	],
+])('%s needs an audience', async (id, args, body) => {
+	const run = () => send(options, id, { brand_id: 7, id: '5', ...args });
+	for (const entry of [
+		{ all_contacts: 0, _contact_list_id: 21, _segment_id: null },
+		{ all_contacts: '0', _contact_list_id: null, _segment_id: 25 },
+		{ all_contacts: 1, _contact_list_id: null, _segment_id: null },
+	]) {
+		calls = [];
+		replies = [json({ campaign_id: 5, audience: [entry] })];
+		await run();
+		expect(calls).toMatchObject([
+			{ method: 'GET', url: 'brands/7/campaigns/5' },
+			{ method: 'PUT', url: 'brands/7/campaigns/5', body },
+		]);
+	}
+	calls = [];
+	for (const audience of [
+		[],
+		undefined,
+		[{ all_contacts: 0, _contact_list_id: null, _segment_id: null }],
+	]) {
+		replies = [json({ campaign_id: 5, audience })];
+		await expect(run()).rejects.toThrow('has no list or segment');
+	}
+	expect(calls.map(({ method }) => method)).toEqual(['GET', 'GET', 'GET']);
 });
 
 it('filters on own fields', async () => {
@@ -202,6 +254,8 @@ it('tells what went wrong without repeating the answer', async () => {
 	await expect(call()).rejects.toThrow(/reports an error\.$/);
 	replies = [new Response('<html>', { status: 200 })];
 	await expect(
-		send(options, 'campaigns.send', { brand_id: 7, id: '5' }),
-	).rejects.toThrow('accepted campaigns.send, but its reply could not be read');
+		send(options, 'campaigns.moveToDraft', { brand_id: 7, id: '5' }),
+	).rejects.toThrow(
+		'accepted campaigns.moveToDraft, but its reply could not be read',
+	);
 });

@@ -18,6 +18,16 @@ test.each([
 	['campaigns.update', { id: '5', body: 'a' }],
 	['contacts.create', { mobile_number: '(615) 555-3338' }],
 	['contacts.list', { custom_fields: { member: true } }],
+	['workflows.setActive', { id: '5', active: 0 }],
+	// Ids come as numbers from SlickText.
+	[
+		'lists.addContacts',
+		{ contacts: [{ contact_id: 1111, lists: [1000, '1001'] }] },
+	],
+	[
+		'lists.removeContacts',
+		{ contacts: [{ contact_id: '1111', lists: [1000] }] },
+	],
 	['workflows.setEntryRule', { id: '5', entry_rule: 'once' }],
 	[
 		'workflows.setEntryRule',
@@ -74,6 +84,11 @@ test.each([
 		'workflows.setEntryRule',
 		{ id: '5', entry_rule: 'once', entry_rule_time_unit: 'day' },
 	],
+	['workflows.setActive', { id: '5', active: 2 }],
+	['popups.setActive', { id: '5', active: -1 }],
+	['links.update', { id: '5', active: 2 }],
+	['conversations.update', { id: '5', unread: 2 }],
+	['inboxTags.update', { id: '5', untag_on_thread_close: 2 }],
 	['contacts.delete', { id: '..' }],
 	['contacts.delete', { id: '5/../6' }],
 ] as const)('%s refuses %j', (id, value) => {

@@ -402,4 +402,4 @@ const LISTS: readonly Id[] = [
 	'analytics.getInboxTags',
 ];
 // Checked in their own test file.
-const UNSENT: readonly string[] = [];
+const UNSENT: readonly string[] = ['campaigns.send', 'campaigns.schedule'];

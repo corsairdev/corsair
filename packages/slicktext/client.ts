@@ -35,7 +35,7 @@ const CONSENT: Record<string, Loose> = {
 // SlickText takes own fields beside its own ones, so a built-in name among them
 // would do what another operation is there for.
 const BUILT_IN =
-	/^(_.*|.*_id|id|mobile_number.*|first_name|last_name|email|birthdate|address|city|state|zip|country|timezone|language|source|sub_source|custom_fields|opt_in_status|last_opt_in_status_change|force_double_opt_in|created|last_updated|deleted|limit|offset|page|pagesize|sort|order)$/i;
+	/^(_.*|id|brand_id|contact_id|mobile_number.*|first_name|last_name|email|birthdate|address|city|state|zip|country|timezone|language|source|sub_source|custom_fields|opt_in_status|last_opt_in_status_change|force_double_opt_in|created|last_updated|deleted|limit|offset|page|pagesize|sort|order)$/i;
 function own(id: string, value: unknown): Loose {
 	// The input schema holds an object of own fields here.
 	const fields = Object(value) as Loose;
@@ -98,6 +98,12 @@ function prepare(id: string, args: Loose): Loose {
 	return args;
 }
 
+/** An entry of an audience names a list, a segment or all contacts. */
+function reaches(entry: unknown) {
+	const { _contact_list_id, _segment_id, all_contacts } = Object(entry);
+	return Boolean(_contact_list_id || _segment_id || Number(all_contacts) === 1);
+}
+
 /** One record comes bare or as a list of one, depending on the operation. */
 function single(id: string, reply: unknown) {
 	const { data, count } = Object(reply);
@@ -123,15 +129,8 @@ export async function send(
 	};
 	const route: Route = routes[id];
 	let args = prepare(id, given);
-	if (id === 'contacts.list') {
-		const { custom_fields } = given;
-		target.query = Object.fromEntries(
-			Object.entries(own(id, custom_fields)).map(([name, value]) => [
-				name,
-				String(value),
-			]),
-		);
-	}
+	const filter =
+		id === 'contacts.list' ? Object.entries(own(id, given.custom_fields)) : [];
 	if (route.path.includes('{brand_id}') && args.brand_id === undefined) {
 		// A key belongs to one brand.
 		const brand = await run(
@@ -145,5 +144,25 @@ export async function send(
 		if (!brand_id) throw new Error(`SlickText ${id}: this key has no brand.`);
 		args = { ...args, brand_id };
 	}
+	if (id === 'campaigns.send' || id === 'campaigns.schedule') {
+		const read = await run(
+			'campaigns.get',
+			routes['campaigns.get'],
+			target,
+			args,
+			problem,
+		);
+		const { audience } = Object(single('campaigns.get', read));
+		if (!Array.isArray(audience) || !audience.some(reaches))
+			throw refusal(
+				id,
+				'this campaign has no list or segment, so give it one with campaigns.update.',
+			);
+	}
+	// Only the contacts are filtered, not the requests before.
+	if (filter.length)
+		target.query = Object.fromEntries(
+			filter.map(([name, value]) => [name, String(value)]),
+		);
 	return single(id, await run(id, route, target, args, problem));
 }
