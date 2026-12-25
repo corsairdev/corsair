@@ -4,6 +4,7 @@ import {
 	makeAuthenticatedSheetsRequest,
 } from '../client';
 import type { GoogleSheetsEndpoints } from '../index';
+import { sheetRecordId } from './sheets';
 import type {
 	GoogleSheetsEndpointOutputs,
 	ListSpreadsheetsResponse,
@@ -48,13 +49,16 @@ export const create: GoogleSheetsEndpoints['spreadsheetsCreate'] = async (
 			const properties = sheet.properties;
 			if (properties?.sheetId === undefined) continue;
 			try {
-				await ctx.db.sheets.upsertByEntityId(String(properties.sheetId), {
-					sheetId: String(properties.sheetId),
-					spreadsheetId: result.spreadsheetId,
-					title: properties.title || 'Sheet1',
-					index: properties.index,
-					createdAt: new Date(),
-				});
+				await ctx.db.sheets.upsertByEntityId(
+					sheetRecordId(result.spreadsheetId, properties.sheetId),
+					{
+						sheetId: String(properties.sheetId),
+						spreadsheetId: result.spreadsheetId,
+						title: properties.title || 'Sheet1',
+						index: properties.index,
+						createdAt: new Date(),
+					},
+				);
 			} catch (error) {
 				console.warn('Failed to save sheet to database:', error);
 			}

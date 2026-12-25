@@ -1,4 +1,5 @@
 import { request } from 'corsair/http';
+import { deleteSheet } from './sheets';
 import { batchUpdate, create } from './spreadsheets';
 import { GoogleSheetsEndpointInputSchemas } from './types';
 
@@ -20,9 +21,11 @@ const ID = 'sheet-123';
 function ctx() {
 	const logged: unknown[] = [];
 	const savedSheets: unknown[] = [];
+	const deletedSheets: string[] = [];
 	return {
 		logged,
 		savedSheets,
+		deletedSheets,
 		ctx: {
 			key: 'test-token',
 			$getAccountId: async () => 'account-1',
@@ -30,6 +33,9 @@ function ctx() {
 				sheets: {
 					upsertByEntityId: async (id: string, row: unknown) => {
 						savedSheets.push({ id, row });
+					},
+					deleteByEntityId: async (id: string) => {
+						deletedSheets.push(id);
 					},
 				},
 			},
@@ -98,7 +104,7 @@ describe('spreadsheets.create', () => {
 
 		expect(savedSheets).toEqual([
 			{
-				id: '0',
+				id: `${ID}:0`,
 				row: expect.objectContaining({
 					sheetId: '0',
 					title: 'Payroll',
@@ -106,7 +112,7 @@ describe('spreadsheets.create', () => {
 				}),
 			},
 			{
-				id: '7',
+				id: `${ID}:7`,
 				row: expect.objectContaining({
 					sheetId: '7',
 					title: 'Notes',
@@ -259,5 +265,36 @@ describe('spreadsheets.batchUpdate', () => {
 				requests: [],
 			}).success,
 		).toBe(false);
+	});
+});
+
+describe('sheet records', () => {
+	it('keys a tab by its spreadsheet, so two first tabs (sheetId 0) do not collide', async () => {
+		mockRequest.mockResolvedValue({
+			spreadsheetId: 'a',
+			sheets: [{ properties: { sheetId: 0, title: 'A' } }],
+		});
+		const { ctx: c, savedSheets } = ctx();
+
+		await create(c, { properties: { title: 'A' } });
+		mockRequest.mockResolvedValue({
+			spreadsheetId: 'b',
+			sheets: [{ properties: { sheetId: 0, title: 'B' } }],
+		});
+		await create(c, { properties: { title: 'B' } });
+
+		expect(savedSheets.map((saved) => (saved as { id: string }).id)).toEqual([
+			'a:0',
+			'b:0',
+		]);
+	});
+
+	it('deleteSheet removes the record under the new key and the old bare one', async () => {
+		mockRequest.mockResolvedValueOnce({ spreadsheetId: ID });
+		const { ctx: c, deletedSheets } = ctx();
+
+		await deleteSheet(c, { spreadsheetId: ID, sheetId: 7 });
+
+		expect(deletedSheets).toEqual([`${ID}:7`, '7']);
 	});
 });
