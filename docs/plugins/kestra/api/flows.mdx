@@ -149,7 +149,7 @@ await corsair.kestra.api.flows.deleteRevisions({
 |------|------|----------|-------------|
 | `namespace` | `string` | Yes | Namespace |
 | `flow_id` | `string` | Yes | Flow, from flows.search |
-| `revisions` | `JsonValue[]` | Yes | The old revisions, from flows.listRevisions |
+| `revisions` | `number[]` | Yes | The old revisions, from flows.listRevisions |
 
 
 
@@ -432,7 +432,7 @@ await corsair.kestra.api.flows.listRevisions({ namespace: 'shop.orders', flow_id
 
 `flows.restoreRevision`
 
-Saves the source of an older revision again as the newest one. Triggers use it right away.
+Saves the source of an older revision again as the newest one. Triggers use it right away. For a flow that is off, a revision in which it was on is refused.
 
 **Risk:** `destructive`
 
@@ -535,9 +535,21 @@ await corsair.kestra.api.flows.search({});
 | `namespace` | `string` | No | Only this namespace |
 | `include_children` | `boolean` | No | true also looks in the namespaces below it |
 | `q` | `string` | No | Text in the id or namespace |
-| `labels` | `JsonValue[]` | No | Only flows with all of these labels |
+| `labels` | `object[]` | No | Only flows with all of these labels |
 | `page` | `number` | No | Page, from 1. Left out, 1 |
 | `size` | `number` | No | Rows per page, up to 1000. Left out, 25 |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -594,7 +606,7 @@ await corsair.kestra.api.flows.search({});
 
 `flows.searchSource`
 
-Finds text in the source of flows and gives the lines.
+Finds text in the source of flows and gives the lines, with secrets hidden. It reads each flow it finds.
 
 **Risk:** `read`
 
@@ -613,7 +625,7 @@ await corsair.kestra.api.flows.searchSource({ q: 'kv(' });
 | `regex` | `boolean` | No | true reads q as a regular expression |
 | `scope` | `ALL \| TASKS \| TRIGGERS \| INPUTS` | No | Part of the flow to look in. Left out, all of it |
 | `page` | `number` | No | Page, from 1. Left out, 1 |
-| `size` | `number` | No | Rows per page, up to 1000. Left out, 25 |
+| `size` | `number` | No | Flows on one page, up to 25. Left out, 10 |
 
 
 
@@ -681,7 +693,7 @@ await corsair.kestra.api.flows.setEnabled({ namespace: 'shop.orders', flow_id: '
 
 `flows.update`
 
-Saves a new revision of a flow from its whole source. What is left out of the source is gone from the flow. Triggers use it right away.
+Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away. A flow that is off stays off.
 
 **Risk:** `destructive`
 

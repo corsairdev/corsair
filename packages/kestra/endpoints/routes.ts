@@ -149,7 +149,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Adds, changes or takes off labels of an execution that ended. Other labels stay.',
+			'Adds, changes or takes off labels of an execution that ended. Other labels stay as they were a moment before: a change someone else makes at the same time can be lost.',
 	},
 	'executions.pause': {
 		method: 'POST',
@@ -289,7 +289,8 @@ export const routes = {
 			'size',
 		],
 		riskLevel: 'read',
-		description: 'Finds text in the source of flows and gives the lines.',
+		description:
+			'Finds text in the source of flows and gives the lines, with secrets hidden. It reads each flow it finds.',
 	},
 	'flows.validate': {
 		method: 'POST',
@@ -313,7 +314,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Saves a new revision of a flow from its whole source. What is left out of the source is gone from the flow. Triggers use it right away.',
+			'Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away. A flow that is off stays off.',
 	},
 	'flows.restoreRevision': {
 		method: 'PUT',
@@ -321,7 +322,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Saves the source of an older revision again as the newest one. Triggers use it right away.',
+			'Saves the source of an older revision again as the newest one. Triggers use it right away. For a flow that is off, a revision in which it was on is refused.',
 	},
 	'flows.delete': {
 		method: 'DELETE',
@@ -596,7 +597,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Runs a schedule for past dates: one execution for every time it would have started. A long range starts many.',
+			'Runs a schedule for past dates: one execution for every time it would have started. A long range starts many. While the trigger is off, they wait until it is on.',
 	},
 	'triggers.deleteBackfill': {
 		method: 'POST',

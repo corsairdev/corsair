@@ -133,7 +133,11 @@ export const kestraEndpointInputSchemas = {
 		flow_id: flowId.describe('Flow, from flows.search'),
 	}),
 	'executions.listLatest': z.strictObject({
-		flows: z.array(open).describe('The flows'),
+		flows: z
+			.array(z.strictObject({ namespace, flow_id: flowId }))
+			.min(1)
+			.max(100)
+			.describe('The flows'),
 	}),
 	'executions.getAverageDuration': z.strictObject({
 		namespace: namespace.describe('Namespace'),
@@ -174,7 +178,9 @@ export const kestraEndpointInputSchemas = {
 				.optional()
 				.describe('Only executions in one of these states'),
 			labels: z
-				.array(open)
+				.array(label)
+				.min(1)
+				.max(50)
 				.optional()
 				.describe('Only executions with all of these labels'),
 			q: z
@@ -261,7 +267,9 @@ export const kestraEndpointInputSchemas = {
 		.strictObject({
 			execution_id: runId.describe('Execution, from executions.search'),
 			set: z
-				.array(open)
+				.array(label)
+				.min(1)
+				.max(50)
 				.optional()
 				.describe('Labels to add, or to give another value'),
 			remove: z
@@ -290,12 +298,17 @@ export const kestraEndpointInputSchemas = {
 			.describe(
 				'Revision of the flow to run. Left out, the one of the old execution',
 			),
-		inputs: map
+		inputs: inputs
 			.optional()
 			.describe(
 				'New values by name. When this is given, every input that is left out takes the default of the flow and not its old value',
 			),
-		files: z.array(open).optional().describe('Files for inputs of type FILE'),
+		files: z
+			.array(inputFile)
+			.min(1)
+			.max(20)
+			.optional()
+			.describe('Files for inputs of type FILE'),
 	}),
 	'executions.reschedule': z.strictObject({
 		execution_id: runId.describe('Execution, from executions.search'),
@@ -306,7 +319,9 @@ export const kestraEndpointInputSchemas = {
 	}),
 	'executions.resume': z.strictObject({
 		execution_id: runId.describe('Execution, from executions.search'),
-		inputs: map.optional().describe('Values by name for what the pause asks'),
+		inputs: inputs
+			.optional()
+			.describe('Values by name for what the pause asks'),
 	}),
 	'executions.review': z.strictObject({
 		execution_id: runId.describe('Execution, from executions.search'),
@@ -319,7 +334,7 @@ export const kestraEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe('Comment that is kept with the decision'),
-		inputs: map
+		inputs: inputs
 			.optional()
 			.describe('Values by name for what the approval asks'),
 	}),
@@ -368,11 +383,21 @@ export const kestraEndpointInputSchemas = {
 	'executions.start': z.strictObject({
 		namespace: namespace.describe('Namespace'),
 		flow_id: flowId.describe('Flow, from flows.search'),
-		inputs: map
+		inputs: inputs
 			.optional()
 			.describe('Values by name. Inputs that are left out take their default'),
-		files: z.array(open).optional().describe('Files for inputs of type FILE'),
-		labels: z.array(open).optional().describe('Labels for this execution'),
+		files: z
+			.array(inputFile)
+			.min(1)
+			.max(20)
+			.optional()
+			.describe('Files for inputs of type FILE'),
+		labels: z
+			.array(label)
+			.min(1)
+			.max(50)
+			.optional()
+			.describe('Labels for this execution'),
 		revision: z
 			.number()
 			.int()
@@ -392,7 +417,7 @@ export const kestraEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe('Revision of the flow. Left out, the newest'),
-		inputs: map
+		inputs: inputs
 			.optional()
 			.describe(
 				'Values by name. Left out, only the list of inputs with their defaults',
@@ -428,7 +453,9 @@ export const kestraEndpointInputSchemas = {
 				.describe('true also looks in the namespaces below it'),
 			q: z.string().min(1).optional().describe('Text in the id or namespace'),
 			labels: z
-				.array(open)
+				.array(label)
+				.min(1)
+				.max(50)
 				.optional()
 				.describe('Only flows with all of these labels'),
 			page: z
@@ -477,9 +504,9 @@ export const kestraEndpointInputSchemas = {
 			.number()
 			.int()
 			.min(1)
-			.max(1000)
+			.max(25)
 			.optional()
-			.describe('Rows per page, up to 1000. Left out, 25'),
+			.describe('Flows on one page, up to 25. Left out, 10'),
 	}),
 	'flows.validate': z.strictObject({
 		source: z.string().min(1).max(1000000).describe('The YAML to check'),
@@ -551,7 +578,9 @@ export const kestraEndpointInputSchemas = {
 		namespace: namespace.describe('Namespace'),
 		flow_id: flowId.describe('Flow, from flows.search'),
 		revisions: z
-			.array(open)
+			.array(z.number().int().min(1))
+			.min(1)
+			.max(100)
 			.describe('The old revisions, from flows.listRevisions'),
 	}),
 	'keyValues.list': z
@@ -885,8 +914,13 @@ export const kestraEndpointInputSchemas = {
 			trigger_id: itemName.describe('Trigger, from triggers.search'),
 			start: moment.describe('First time to run it for'),
 			end: moment.describe('Last time to run it for'),
-			inputs: map.optional().describe('Values by name for every execution'),
-			labels: z.array(open).optional().describe('Labels for every execution'),
+			inputs: inputs.optional().describe('Values by name for every execution'),
+			labels: z
+				.array(label)
+				.min(1)
+				.max(50)
+				.optional()
+				.describe('Labels for every execution'),
 		})
 		.refine(
 			(v) => !v.start || !v.end || Date.parse(v.start) < Date.parse(v.end),
@@ -1397,6 +1431,7 @@ export const kestraEndpointOutputSchemas = {
 					})
 					.nullish(),
 				inputs: open.nullish(),
+				parentId: text.nullish(),
 			}),
 		),
 		total: count.nullish(),
@@ -1523,31 +1558,9 @@ export const kestraEndpointOutputSchemas = {
 		originalId: text.nullish(),
 		scheduleDate: text.nullish(),
 		state: z
-			.looseObject({
-				current: text.nullish(),
-				startDate: text.nullish(),
-				duration: text.nullish(),
-				endDate: text.nullish(),
-			})
+			.looseObject({ current: text.nullish(), startDate: text.nullish() })
 			.nullish(),
 		inputs: open.nullish(),
-		taskRunList: z
-			.array(
-				z.looseObject({
-					id: text.nullish(),
-					taskId: text.nullish(),
-					state: z
-						.looseObject({
-							current: text.nullish(),
-							duration: text.nullish(),
-							endDate: text.nullish(),
-							startDate: text.nullish(),
-						})
-						.nullish(),
-					attempts: count.nullish(),
-				}),
-			)
-			.nullish(),
 	}),
 	'executions.interruptTask': z.looseObject({ message: text }).nullable(),
 	'executions.kill': z.looseObject({
@@ -1746,12 +1759,7 @@ export const kestraEndpointOutputSchemas = {
 			.nullish(),
 		originalId: text.nullish(),
 		state: z
-			.looseObject({
-				current: text.nullish(),
-				startDate: text.nullish(),
-				duration: text.nullish(),
-				endDate: text.nullish(),
-			})
+			.looseObject({ current: text.nullish(), startDate: text.nullish() })
 			.nullish(),
 		inputs: open.nullish(),
 		taskRunList: z
@@ -1792,12 +1800,7 @@ export const kestraEndpointOutputSchemas = {
 					id: text.nullish(),
 					taskId: text.nullish(),
 					state: z
-						.looseObject({
-							current: text.nullish(),
-							startDate: text.nullish(),
-							duration: text.nullish(),
-							endDate: text.nullish(),
-						})
+						.looseObject({ current: text.nullish(), startDate: text.nullish() })
 						.nullish(),
 					attempts: count.nullish(),
 				}),
@@ -2132,8 +2135,6 @@ export const kestraEndpointOutputSchemas = {
 				revision: count.nullish(),
 				creationDate: text.nullish(),
 				updateDate: text.nullish(),
-				description: text.nullish(),
-				expirationDate: text.nullish(),
 			}),
 		),
 		total: count.nullish(),

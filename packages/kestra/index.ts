@@ -108,12 +108,6 @@ export function kestra<const T extends KestraPluginOptions>(
 			// A key belongs to one server, so options count only when nothing is stored.
 			const inline = fallback && Object.values(stored).every((value) => !value);
 			const { baseUrl, tenant, username, key } = inline ? options : stored;
-			// A stored key without an address goes to the hosted service, so another address has to be stored with it.
-			if (stored.key && !stored.tenant && options.tenant)
-				throw new AuthMissingError('kestra', 'tenant');
-			// A stored key without an address goes to the hosted service, so another address has to be stored with it.
-			if (stored.key && !stored.username && options.username)
-				throw new AuthMissingError('kestra', 'username');
 			if (!baseUrl || /[^!-~]/.test(baseUrl))
 				throw new AuthMissingError('kestra', 'base_url');
 			if (tenant && /[^!-~]/.test(tenant))

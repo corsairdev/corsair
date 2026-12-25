@@ -104,6 +104,15 @@ const execution = {
 		{ key: 'system.correlationId', value: E1 },
 	],
 };
+const trigger = {
+	namespace: 'shop.orders',
+	flowId: 'release',
+	triggerId: 'nightly',
+	disabled: false,
+	locked: false,
+};
+const copy = { ...execution, id: T1, parentId: E1 };
+const state = (current: string) => ({ ...execution, state: { current } });
 const checks = {
 	inputs: [
 		{ input: { id: 'city', type: 'STRING' }, value: 'Lyon', errors: [] },
@@ -272,6 +281,174 @@ test('leaves the source out when a secret in it cannot be hidden', async () => {
 	expect(shown.source_left_out).toContain('cannot be hidden');
 });
 
+test.each([
+	[
+		'folded over two lines',
+		'id: x\npassword: "db\\\n  secret1"\nother: dbsecret1',
+	],
+	['written with an escape as well', 'a: dbsecret1\nb: "dbsecret\\x31"'],
+	['written twice and found once', 'password: dbsecret1'],
+])('leaves the source out when a secret is %s', async (how, source) => {
+	const twice = how.includes('twice')
+		? [{ id: 'b', type: 'x', password: 'dbsecret1' }]
+		: [];
+	replies = [
+		json({
+			...flow,
+			source,
+			tasks: [{ id: 'a', type: 'x', password: 'dbsecret1' }, ...twice],
+		}),
+	];
+	const shown = Object(await send(options, 'flows.get', FL));
+	expect(shown.source).toBeUndefined();
+	expect(JSON.stringify(shown)).not.toContain('dbsecret');
+});
+
+test('hides the default of an input that is called a token, whatever its type', async () => {
+	const named = {
+		...flow,
+		inputs: [
+			{ id: 'api_token', type: 'STRING', defaults: 'plainsecret1' },
+			{ id: 'city', type: 'STRING', defaults: 'Paris' },
+			{ id: 'db', type: 'JSON', defaults: { password: 'plainsecret2' } },
+		],
+		source:
+			'inputs:\n  - id: api_token\n    type: STRING\n    defaults: plainsecret1\n  - id: city\n    type: STRING\n    defaults: Paris\n  - id: db\n    type: JSON\n    defaults: {password: plainsecret2}\n',
+	};
+	replies = [json(named)];
+	const shown = Object(await send(options, 'flows.get', FL));
+	expect(JSON.stringify(shown)).not.toContain('plainsecret');
+	expect(shown.source).toContain('defaults: Paris');
+	expect(shown.inputs).toMatchObject([
+		{ defaults: '[hidden]' },
+		{ defaults: 'Paris' },
+		{ defaults: { password: '[hidden]' } },
+	]);
+	replies = [
+		json({
+			inputs: [{ input: named.inputs[0], value: 'plainsecret1', errors: [] }],
+			checks: [],
+		}),
+	];
+	const checked = await send(options, 'executions.checkInputs', FL);
+	expect(JSON.stringify(checked)).not.toContain('plainsecret');
+});
+
+test('puts a secret back only on the line where it stood', async () => {
+	replies = [json(secretFlow)];
+	const { source } = Object(await send(options, 'flows.get', FL));
+	const mark = /password: "(__hidden_3_\d__)"/.exec(source)?.[1] ?? '';
+	expect(mark).not.toBe('');
+	for (const moved of [
+		source.replace('jdbc:x', mark),
+		source.replace(`password: "${mark}"`, `description: "${mark}"`),
+		source.replace('  - id: say\n', `  - id: say\n    password: "${mark}"\n`),
+		`${source}# ${mark}\n`,
+	]) {
+		expect(moved).not.toBe(source);
+		calls = [];
+		replies = [json(secretFlow)];
+		await expect(
+			send(options, 'flows.update', { ...FL, revision: 3, source: moved }),
+		).rejects.toThrow('where flows.get showed it');
+		expect(paths()).toEqual(['GET main/flows/shop.orders/release?source=true']);
+	}
+});
+
+test('takes the lines it found from the source without its secrets', async () => {
+	const found = (id: string, line: number) => ({
+		namespace: 'shop.orders',
+		id,
+		matches: [
+			{ line, column: 4, snippet: '    [mark]password[/mark]: "dbsecret1"' },
+		],
+	});
+	const line =
+		secretFlow.source
+			.split('\n')
+			.findIndex((one) => one.includes('dbsecret1')) + 1;
+	replies = [
+		json({ results: [found('release', line), found('odd', 1)], total: 2 }),
+		json(secretFlow),
+		json({ ...secretFlow, id: 'odd', source: 'password: "db\\u0073ecret1"' }),
+	];
+	const args = { q: 'password' };
+	const reply = Object(await send(options, 'flows.searchSource', args));
+	expect(reply).toMatchObject({
+		total: 2,
+		results: [
+			{ id: 'release', matches: [{ line }] },
+			{
+				id: 'odd',
+				matches: [{ line: 1 }],
+				source_left_out: expect.any(String),
+			},
+		],
+	});
+	expect(reply.results[0].matches[0].text).toMatch(
+		/^    password: "__hidden_3_\d__"$/,
+	);
+	expect(JSON.stringify(reply)).not.toContain('secret1');
+	expect(paths().slice(1)).toEqual([
+		'GET main/flows/shop.orders/release?source=true',
+		'GET main/flows/shop.orders/odd?source=true',
+	]);
+});
+
+test.each<[Id, Record<string, unknown>, unknown]>([
+	['executions.kill', { execution_id: E1 }, execution],
+	['executions.pause', { execution_id: E1 }, execution],
+	[
+		'executions.changeStatus',
+		{ execution_id: E1, status: 'WARNING' },
+		execution,
+	],
+	[
+		'executions.changeTaskStatus',
+		{ execution_id: E1, task_run_id: T1, status: 'FAILED' },
+		execution,
+	],
+	[
+		'executions.reschedule',
+		{ execution_id: E1, schedule_date: '2027-01-15T08:00:00Z' },
+		{ ...execution, scheduleDate: null },
+	],
+	['executions.replay', { execution_id: E1 }, execution],
+	['executions.restart', { execution_id: E1 }, copy],
+	['triggers.setEnabled', { ...TR, enabled: false }, trigger],
+	['triggers.unlock', TR, { ...trigger, locked: true }],
+	['triggers.restart', TR, { ...trigger, triggerId: 'other' }],
+])(
+	'%s is not done when the reply says something else',
+	async (id, args, reply) => {
+		replies = [json(reply)];
+		await expect(send(options, id, args)).rejects.toThrow(
+			'did not say that it is done',
+		);
+	},
+);
+
+test('does not switch a flow on by accident', async () => {
+	const off = { ...flow, disabled: true, source: `${SOURCE}disabled: true\n` };
+	replies = [json(off)];
+	await expect(
+		send(options, 'flows.update', { ...FL, revision: 3, source: SOURCE }),
+	).rejects.toThrow('would switch it on');
+	replies = [json(off), json({ ...flow, revision: 1 })];
+	await expect(
+		send(options, 'flows.restoreRevision', { ...FL, revision: 1 }),
+	).rejects.toThrow('would switch it on');
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	replies = [json(off), json({ ...off, revision: 4 })];
+	expect(
+		await send(options, 'flows.update', {
+			...FL,
+			revision: 3,
+			source: off.source,
+		}),
+	).toMatchObject({ disabled: true, revision: 4 });
+});
+
 test('refuses a mark that stands for nothing', async () => {
 	replies = [json(flow)];
 	await expect(
@@ -417,13 +594,13 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 	[
 		'executions.replay',
 		{ execution_id: E1, task_run_id: T1 },
-		[execution],
+		[copy],
 		`POST main/executions/${E1}/actions/replay?taskRunId=${T1}`,
 	],
 	[
 		'executions.replay',
 		{ execution_id: E1, inputs: { city: 'Nice' } },
-		[execution, checks, execution],
+		[execution, checks, copy],
 		`POST main/executions/${E1}/actions/replay-with-inputs`,
 		[['city', 'Nice']],
 	],
@@ -450,7 +627,7 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 	[
 		'executions.pause',
 		{ execution_id: E1 },
-		[execution],
+		[state('PAUSED')],
 		`POST main/executions/${E1}/actions/pause`,
 	],
 	[
@@ -458,6 +635,12 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 		{ execution_id: E1 },
 		[execution],
 		`POST main/executions/${E1}/actions/unqueue`,
+	],
+	[
+		'executions.forceRun',
+		{ execution_id: E1 },
+		[execution],
+		`POST main/executions/${E1}/actions/force-run`,
 	],
 	[
 		'flows.search',
@@ -469,19 +652,19 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 	[
 		'triggers.restart',
 		TR,
-		[{}],
+		[trigger],
 		'POST main/triggers/shop.orders/release/nightly/restart',
 	],
 	[
 		'executions.kill',
 		{ execution_id: E1 },
-		[execution],
+		[state('KILLING')],
 		`DELETE main/executions/${E1}/actions/kill?isOnKillCascade=true`,
 	],
 	[
 		'executions.kill',
 		{ execution_id: E1, include_subflows: false },
-		[execution],
+		[state('KILLED')],
 		`DELETE main/executions/${E1}/actions/kill?isOnKillCascade=false`,
 	],
 	[
@@ -500,20 +683,27 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 	[
 		'executions.changeTaskStatus',
 		{ execution_id: E1, task_run_id: T1, status: 'SUCCESS' },
-		[execution],
+		[
+			{
+				...execution,
+				taskRunList: [
+					{ id: T1, taskId: 'tell', state: { current: 'SUCCESS' } },
+				],
+			},
+		],
 		`POST main/executions/${E1}/actions/state`,
 		{ taskRunId: T1, state: 'SUCCESS' },
 	],
 	[
 		'executions.changeStatus',
 		{ execution_id: E1, status: 'WARNING' },
-		[execution],
+		[state('WARNING')],
 		`POST main/executions/${E1}/actions/change-status?status=WARNING`,
 	],
 	[
 		'executions.reschedule',
 		{ execution_id: E1, schedule_date: '2027-01-15T08:00:00Z' },
-		[execution],
+		[{ ...execution, scheduleDate: '2027-01-15T08:00:00.000Z' }],
 		`POST main/executions/${E1}/actions/reschedule?scheduleDate=2027-01-15T08:00:00Z`,
 	],
 	[
@@ -523,14 +713,20 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 			set: [{ key: 'team', value: 'nice' }],
 			remove: ['draft'],
 		},
-		[execution, execution],
+		[execution, { ...execution, labels: [{ key: 'team', value: 'nice' }] }],
 		`POST main/executions/${E1}/actions/labels`,
 		[{ key: 'team', value: 'nice' }],
 	],
 	[
 		'executions.updateLabels',
 		{ execution_id: E1, set: [{ key: 'run', value: '2' }] },
-		[execution, execution],
+		[
+			execution,
+			{
+				...execution,
+				labels: [...execution.labels, { key: 'run', value: '2' }],
+			},
+		],
 		`POST main/executions/${E1}/actions/labels`,
 		[
 			{ key: 'team', value: 'lyon' },
@@ -615,7 +811,7 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 		'flows.searchSource',
 		{ q: 'kv(', namespace: 'shop', whole_word: false },
 		[{ results: [], total: 0 }],
-		'GET main/flows/source?q=kv(&namespace=shop&wholeWord=false&page=1&size=25',
+		'GET main/flows/source?q=kv(&namespace=shop&wholeWord=false&page=1&size=10',
 	],
 	[
 		'flows.validate',
@@ -685,7 +881,7 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 	[
 		'triggers.setEnabled',
 		{ ...TR, enabled: false },
-		[{}],
+		[{ ...trigger, disabled: true }],
 		'PUT main/triggers/set-disabled',
 		{
 			namespace: 'shop.orders',
@@ -698,7 +894,7 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 	[
 		'triggers.createBackfill',
 		{ ...TR, start: '2026-12-01T00:00:00Z', end: '2026-12-02T00:00:00Z' },
-		[{}],
+		[{ ...trigger, backfill: { paused: false } }],
 		'PUT main/triggers/backfill/create',
 		{
 			namespace: 'shop.orders',
@@ -716,7 +912,10 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 					results: [{ triggerId: 'nightly', backfill: { start: 'x' } }],
 					total: 1,
 				},
-				{},
+				{
+					...trigger,
+					backfill: how === 'delete' ? null : { paused: how === 'pause' },
+				},
 			],
 			how === 'delete'
 				? 'POST main/triggers/backfill/delete'
@@ -1084,7 +1283,7 @@ const examples: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 	[
 		'triggers.setEnabled',
 		{ ...VENDOR, trigger_id: 'webhook', enabled: false },
-		[{}],
+		[{ flowId: 'test-flow', triggerId: 'webhook', disabled: true }],
 		'PUT main/triggers/set-disabled',
 		{
 			namespace: 'io.kestra.unittest',
@@ -1097,7 +1296,7 @@ const examples: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 	[
 		'triggers.unlock',
 		{ ...VENDOR, trigger_id: 'trigger' },
-		[{}],
+		[{ flowId: 'test-flow', triggerId: 'trigger', locked: false }],
 		'POST main/triggers/io.kestra.unittest/test-flow/trigger/unlock',
 	],
 	[
@@ -1108,7 +1307,13 @@ const examples: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 			start: '2026-06-10T00:00:00Z',
 			end: '2026-06-11T00:00:00Z',
 		},
-		[{}],
+		[
+			{
+				flowId: 'test-flow',
+				triggerId: 'trigger',
+				backfill: { paused: false },
+			},
+		],
 		'PUT main/triggers/backfill/create',
 		{
 			namespace: 'io.kestra.unittest',

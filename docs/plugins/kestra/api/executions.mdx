@@ -268,7 +268,7 @@ await corsair.kestra.api.executions.checkInputs({ namespace: 'shop.orders', flow
 | `namespace` | `string` | Yes | Namespace |
 | `flow_id` | `string` | Yes | Flow, from flows.search |
 | `revision` | `number` | No | Revision of the flow. Left out, the newest |
-| `inputs` | `Record<string, JsonValue>` | No | Values by name. Left out, only the list of inputs with their defaults |
+| `inputs` | `Record<string, string \| number \| boolean \| JsonValue[] \| Record<string, JsonValue>>` | No | Values by name. Left out, only the list of inputs with their defaults |
 
 
 
@@ -347,7 +347,6 @@ await corsair.kestra.api.executions.forceRun({ execution_id: '3eg6pakJZDG3rBrVVE
 | `scheduleDate` | `string \| number \| null` | No | — |
 | `state` | `object \| null` | No | — |
 | `inputs` | `JsonValue \| null` | No | — |
-| `taskRunList` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="labels full type">
@@ -365,27 +364,8 @@ await corsair.kestra.api.executions.forceRun({ execution_id: '3eg6pakJZDG3rBrVVE
 ```text
 {
   current?: string | number | null,
-  startDate?: string | number | null,
-  duration?: string | number | null,
-  endDate?: string | number | null
+  startDate?: string | number | null
 } | null
-```
-</Accordion>
-
-<Accordion title="taskRunList full type">
-
-```text
-{
-  id?: string | number | null,
-  taskId?: string | number | null,
-  state?: {
-    current?: string | number | null,
-    duration?: string | number | null,
-    endDate?: string | number | null,
-    startDate?: string | number | null
-  } | null,
-  attempts?: number | string | null
-}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -648,7 +628,19 @@ await corsair.kestra.api.executions.listLatest({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `flows` | `JsonValue[]` | Yes | The flows |
+| `flows` | `object[]` | Yes | The flows |
+
+<AccordionGroup>
+<Accordion title="flows full type">
+
+```text
+{
+  namespace: string,
+  flow_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -770,8 +762,28 @@ await corsair.kestra.api.executions.replay({ execution_id: '3eg6pakJZDG3rBrVVEO2
 | `execution_id` | `string` | Yes | Execution, from executions.search |
 | `task_run_id` | `string` | No | Start from this task run, from executions.get. Tasks before it keep their result. Left out, from the first task |
 | `revision` | `number` | No | Revision of the flow to run. Left out, the one of the old execution |
-| `inputs` | `Record<string, JsonValue>` | No | New values by name. When this is given, every input that is left out takes the default of the flow and not its old value |
-| `files` | `JsonValue[]` | No | Files for inputs of type FILE |
+| `inputs` | `Record<string, string \| number \| boolean \| JsonValue[] \| Record<string, JsonValue>>` | No | New values by name. When this is given, every input that is left out takes the default of the flow and not its old value |
+| `files` | `object[]` | No | Files for inputs of type FILE |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  input: string,
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -986,7 +998,7 @@ await corsair.kestra.api.executions.resume({ execution_id: '3eg6pakJZDG3rBrVVEO2
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `execution_id` | `string` | Yes | Execution, from executions.search |
-| `inputs` | `Record<string, JsonValue>` | No | Values by name for what the pause asks |
+| `inputs` | `Record<string, string \| number \| boolean \| JsonValue[] \| Record<string, JsonValue>>` | No | Values by name for what the pause asks |
 
 
 
@@ -1020,9 +1032,7 @@ await corsair.kestra.api.executions.resume({ execution_id: '3eg6pakJZDG3rBrVVEO2
 ```text
 {
   current?: string | number | null,
-  startDate?: string | number | null,
-  duration?: string | number | null,
-  endDate?: string | number | null
+  startDate?: string | number | null
 } | null
 ```
 </Accordion>
@@ -1069,7 +1079,7 @@ await corsair.kestra.api.executions.review({ execution_id: '3eg6pakJZDG3rBrVVEO2
 | `task_run_id` | `string` | Yes | Task run of the approval: the paused one in taskRunList of executions.get |
 | `decision` | `approve \| deny` | Yes | The decision |
 | `comment` | `string` | No | Comment that is kept with the decision |
-| `inputs` | `Record<string, JsonValue>` | No | Values by name for what the approval asks |
+| `inputs` | `Record<string, string \| number \| boolean \| JsonValue[] \| Record<string, JsonValue>>` | No | Values by name for what the approval asks |
 
 
 
@@ -1117,9 +1127,7 @@ await corsair.kestra.api.executions.review({ execution_id: '3eg6pakJZDG3rBrVVEO2
   taskId?: string | number | null,
   state?: {
     current?: string | number | null,
-    startDate?: string | number | null,
-    duration?: string | number | null,
-    endDate?: string | number | null
+    startDate?: string | number | null
   } | null,
   attempts?: number | string | null
 }[] | null
@@ -1151,7 +1159,7 @@ await corsair.kestra.api.executions.search({});
 | `include_children` | `boolean` | No | true also looks in the namespaces below it |
 | `flow_id` | `string` | No | Only this flow |
 | `states` | `(CREATED \| SUBMITTED \| RUNNING \| PAUSING \| PAUSED \| QUEUED \| RESTARTED \| RETRYING \| KILLING \| BREAKPOINT \| SUCCESS \| WARNING \| FAILED \| KILLED \| CANCELLED \| SKIPPED \| RETRIED \| RESUBMITTED)[]` | No | Only executions in one of these states |
-| `labels` | `JsonValue[]` | No | Only executions with all of these labels |
+| `labels` | `object[]` | No | Only executions with all of these labels |
 | `q` | `string` | No | Text in the id, namespace or flow |
 | `started_after` | `string` | No | Only executions that started at this time or later |
 | `started_before` | `string` | No | Only executions that started before this time |
@@ -1159,6 +1167,18 @@ await corsair.kestra.api.executions.search({});
 | `sort` | `newest \| oldest` | No | Left out, newest |
 | `page` | `number` | No | Page, from 1. Left out, 1 |
 | `size` | `number` | No | Rows per page, up to 1000. Left out, 25 |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1193,7 +1213,8 @@ await corsair.kestra.api.executions.search({});
     startDate?: string | number | null,
     endDate?: string | number | null
   } | null,
-  inputs?: JsonValue | null
+  inputs?: JsonValue | null,
+  parentId?: string | number | null
 }[]
 ```
 </Accordion>
@@ -1221,11 +1242,41 @@ await corsair.kestra.api.executions.start({ namespace: 'shop.orders', flow_id: '
 |------|------|----------|-------------|
 | `namespace` | `string` | Yes | Namespace |
 | `flow_id` | `string` | Yes | Flow, from flows.search |
-| `inputs` | `Record<string, JsonValue>` | No | Values by name. Inputs that are left out take their default |
-| `files` | `JsonValue[]` | No | Files for inputs of type FILE |
-| `labels` | `JsonValue[]` | No | Labels for this execution |
+| `inputs` | `Record<string, string \| number \| boolean \| JsonValue[] \| Record<string, JsonValue>>` | No | Values by name. Inputs that are left out take their default |
+| `files` | `object[]` | No | Files for inputs of type FILE |
+| `labels` | `object[]` | No | Labels for this execution |
 | `revision` | `number` | No | Revision of the flow to run. Left out, the newest |
 | `schedule_date` | `string` | No | Start it at this time instead of now |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  input: string,
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1354,7 +1405,7 @@ await corsair.kestra.api.executions.unqueue({ execution_id: '3eg6pakJZDG3rBrVVEO
 
 `executions.updateLabels`
 
-Adds, changes or takes off labels of an execution that ended. Other labels stay.
+Adds, changes or takes off labels of an execution that ended. Other labels stay as they were a moment before: a change someone else makes at the same time can be lost.
 
 **Risk:** `write`
 
@@ -1370,8 +1421,20 @@ await corsair.kestra.api.executions.updateLabels({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `execution_id` | `string` | Yes | Execution, from executions.search |
-| `set` | `JsonValue[]` | No | Labels to add, or to give another value |
+| `set` | `object[]` | No | Labels to add, or to give another value |
 | `remove` | `string[]` | No | Names of labels to take off |
+
+<AccordionGroup>
+<Accordion title="set full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 

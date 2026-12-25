@@ -147,6 +147,8 @@ function problem(status: number, body: unknown): Problem {
 }
 
 const HIDDEN = '[hidden]';
+const LEFT_OUT =
+	'A password or key stands in the source in a form that cannot be hidden';
 const MARK = /__hidden_(\d+)_(\d+)__/g;
 /** What a value is called when it is a secret. */
 const SECRET =
@@ -203,38 +205,57 @@ const list = (value: unknown, what: string): Loose[] => {
 	return value.map((item) => Object(item));
 };
 
+/** An input that is called a password or token is one, whatever its type says. */
+const secretInput = (item: Loose) =>
+	item.type === 'SECRET' || SECRET.test(String(item.id ?? ''));
+
 /** Secrets written in a flow: keys of webhooks, defaults of secret inputs, and what is called a password or token. */
 // A flow has passed no schema yet, and each plugin has settings of its own.
 function secretsOf(flow: unknown) {
-	const found: { name: string; value: string }[] = [];
+	const found: { name: string; value: string; times: number }[] = [];
+	const add = (name: string, value: unknown) => {
+		if (
+			(typeof value !== 'string' && typeof value !== 'number') ||
+			String(value).includes('{{')
+		)
+			return;
+		// A long key can go over several lines.
+		for (const line of String(value)
+			.split('\n')
+			.map((one) => one.trim())) {
+			if (!line) continue;
+			const known = found.find(
+				(one) => one.name === name && one.value === line,
+			);
+			if (known) known.times += 1;
+			else found.push({ name, value: line, times: 1 });
+		}
+	};
+	const addAll = (name: string, value: unknown): void => {
+		if (value && typeof value === 'object')
+			for (const item of Object.values(value)) addAll(name, item);
+		else add(name, value);
+	};
 	const walk = (item: unknown) => {
 		if (Array.isArray(item)) return item.forEach(walk);
 		// Some plugins get their settings as JSON in a text.
 		if (typeof item === 'string') return walk(parseJson(item));
 		if (!item || typeof item !== 'object') return;
 		const type = String(Object(item).type);
+		const hidden = secretInput(item as Loose);
 		for (const [name, value] of Object.entries(item)) {
-			if (
+			if (hidden && (name === 'defaults' || name === 'values'))
+				addAll(name, value);
+			else if (
 				(typeof value !== 'string' && typeof value !== 'number') ||
-				value === '' ||
-				String(value).includes('{{') ||
 				(!SECRET.test(name) && parseJson(String(value)))
-			) {
-				walk(value);
-				continue;
-			}
-			if (
-				SECRET.test(name) ||
-				(name === 'key' && type.endsWith('.Webhook')) ||
-				(name === 'defaults' && type === 'SECRET')
 			)
-				// A long key can go over several lines.
-				for (const line of String(value).split('\n'))
-					if (
-						line.trim() &&
-						!found.some((one) => one.name === name && one.value === line.trim())
-					)
-						found.push({ name, value: line.trim() });
+				walk(value);
+			else if (
+				SECRET.test(name) ||
+				(name === 'key' && type.endsWith('.Webhook'))
+			)
+				add(name, value);
 		}
 	};
 	const { source: _, ...parts } = Object(flow);
@@ -244,23 +265,77 @@ function secretsOf(flow: unknown) {
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** The source with a mark in place of each secret, or nothing when one of them could not be found in it. */
+/** The text as YAML reads it, without spaces: escapes and folded lines come out the same. */
+const plain = (text: string) =>
+	text
+		.replace(/\\\r?\n/g, '')
+		.replace(
+			/\\(?:x([\da-fA-F]{2})|u([\da-fA-F]{4})|U([\da-fA-F]{8})|(["\\/]))/g,
+			(all, x, u, big, char) => {
+				if (char) return char;
+				const code = Number.parseInt(x ?? u ?? big, 16);
+				return code <= 0x10ffff ? String.fromCodePoint(code) : all;
+			},
+		)
+		.replace(/''/g, "'")
+		.replace(/\s+/g, '');
+
+/** The source with a mark in place of each secret, or nothing when one of them can still be in it. */
 function hideSource(flow: Loose) {
 	let text = String(flow.source);
-	for (const [n, { name, value }] of secretsOf(flow).entries()) {
+	const secrets = secretsOf(flow);
+	for (const [n, { name, value, times }] of secrets.entries()) {
 		const mark = `__hidden_${flow.revision}_${n + 1}__`;
-		const before = text;
+		let hidden = 0;
 		text = text.replace(
 			new RegExp(
 				`(\\b${escaped(name)}["']?\\s*:\\s*["']?)${escaped(value)}(?=["']?\\s*(?:[,}#\\r\\n]|$))`,
 				'g',
 			),
-			(_, start: string) => start + mark,
+			(_, start: string) => {
+				hidden += 1;
+				return start + mark;
+			},
 		);
-		if (value.length >= 6) text = text.split(value).join(mark);
-		if (text === before) return undefined;
+		if (value.length >= 6) {
+			const parts = text.split(value);
+			hidden += parts.length - 1;
+			text = parts.join(mark);
+		}
+		// Each place where Kestra reads it has to be found in the text.
+		if (hidden < times) return undefined;
 	}
-	return text;
+	const rest = plain(text);
+	const left = ({ name, value }: { name: string; value: string }) =>
+		value.length >= 6
+			? rest.includes(plain(value))
+			: new RegExp(
+					`\\b${escaped(name)}["']?:["']?${escaped(plain(value))}["']?(?:[,}#]|$)`,
+				).test(rest);
+	return secrets.some(left) ? undefined : text;
+}
+
+const depth = (line: string) => line.length - line.trimStart().length;
+/** Where each mark stands: its line, and the lines it belongs to, up to the top of the flow. */
+function placesOf(text: string) {
+	const lines = text.split(/\r?\n/);
+	const places: { mark: string; place: string }[] = [];
+	for (const [n, line] of lines.entries())
+		for (const [mark] of line.matchAll(MARK)) {
+			const above = [line.trim()];
+			let at = line;
+			for (let i = n - 1; i >= 0; i -= 1) {
+				const one = lines[i]!;
+				if (!one.trim() || one.trim().startsWith('#')) continue;
+				const list = at.trim().startsWith('-') && !one.trim().startsWith('-');
+				if (depth(one) < depth(at) || (list && depth(one) === depth(at))) {
+					above.push(one.trim());
+					at = one;
+				}
+			}
+			places.push({ mark, place: above.join('\n') });
+		}
+	return places;
 }
 
 const INPUT = [
@@ -277,11 +352,12 @@ const INPUT = [
 ];
 
 function input(value: unknown): Loose {
-	const { defaults, inputs, type } = Object(value);
+	const { defaults, inputs } = Object(value);
+	const secret = secretInput(Object(value));
 	return {
-		...pick(value, INPUT),
+		...pick(value, secret ? INPUT.filter((name) => name !== 'values') : INPUT),
 		...(defaults !== undefined &&
-			defaults !== null && { defaults: type === 'SECRET' ? HIDDEN : defaults }),
+			defaults !== null && { defaults: secret ? HIDDEN : masked(defaults) }),
 		...(Array.isArray(inputs) && { inputs: inputs.map(input) }),
 	};
 }
@@ -391,32 +467,18 @@ const LOG = [
 	'message',
 ];
 
-/** A line of a flow that was found; what looks like a secret in it is hidden. */
-const lineOf = (snippet: unknown) =>
-	String(snippet ?? '')
-		.replace(/\[\/?mark\]/g, '')
-		.replace(/^\s*[A-Za-z0-9+/=]{40,}\s*$/, HIDDEN)
-		.replace(
-			/((?:^|[\s{,"'-])([\w-]+)["']?\s*:\s*)("[^"]*"|'[^']*'|[^\s,}]+)/g,
-			(all, start: string, name: string, value: string) =>
-				(SECRET.test(name) || name === 'key' || name === 'defaults') &&
-				!value.includes('{{')
-					? start + HIDDEN
-					: all,
-		);
-
 const checksOf = (reply: unknown, given: string[]) => {
 	const { inputs, checks } = Object(reply);
 	const all = list(inputs, 'inputs');
 	const known = all.map((item) => Object(item.input).id);
 	return {
-		inputs: all.map(({ input: about, value, isDefault, errors }) => ({
+		inputs: all.map(({ input: about, value, errors, ...more }) => ({
 			...input(about),
 			...(value !== undefined &&
 				value !== null && {
-					value: Object(about).type === 'SECRET' ? HIDDEN : masked(value),
+					value: secretInput(Object(about)) ? HIDDEN : masked(value),
 				}),
-			isDefault,
+			...pick(more, ['isDefault']),
 			errors: list(errors ?? [], 'errors').map(
 				(item) => item.message ?? item.detail ?? 'not right',
 			),
@@ -452,6 +514,103 @@ const rows = (reply: unknown, what: string, show: (row: Loose) => unknown) => ({
 	results: list(Object(reply).results, what).map(show),
 	...pick(reply, ['total']),
 });
+
+// These say nothing at all when they are done.
+const SILENT: readonly Id[] = [
+	'executions.delete',
+	'executions.interruptTask',
+	'flows.delete',
+	'flows.deleteRevisions',
+	'logs.deleteForExecution',
+	'logs.deleteForFlow',
+	'files.write',
+	'files.move',
+	'files.delete',
+	'files.deleteFolder',
+	'files.createFolder',
+	'keyValues.set',
+];
+
+/** Whether the reply shows that the change was made. */
+// The reply has passed no schema yet.
+function done(id: Id, args: Loose, reply: unknown): boolean {
+	if (SILENT.includes(id)) return reply === null || reply === undefined;
+	// show() tells these two apart from a key that is not there.
+	if (id === 'keyValues.delete') return typeof reply === 'boolean';
+	const answer = Object(reply) as Loose;
+	if (id.startsWith('flows.'))
+		return (
+			typeof answer.revision === 'number' &&
+			(id === 'flows.create'
+				? typeof answer.id === 'string'
+				: answer.id === args.flow_id && answer.namespace === args.namespace)
+		);
+	if (id.startsWith('triggers.')) {
+		if (answer.triggerId !== args.trigger_id || answer.flowId !== args.flow_id)
+			return false;
+		const paused = Object(answer.backfill).paused;
+		switch (id) {
+			case 'triggers.setEnabled':
+				return answer.disabled === !args.enabled;
+			case 'triggers.unlock':
+				return !answer.locked;
+			case 'triggers.createBackfill':
+				return Boolean(answer.backfill);
+			case 'triggers.deleteBackfill':
+				return !answer.backfill;
+			case 'triggers.pauseBackfill':
+				return paused === true;
+			case 'triggers.resumeBackfill':
+				// It can be through already.
+				return paused !== true;
+		}
+		return true;
+	}
+	const state = String(Object(answer.state).current ?? '');
+	if (!state || typeof answer.id !== 'string') return false;
+	if (id === 'executions.start')
+		return (
+			answer.flowId === args.flow_id && answer.namespace === args.namespace
+		);
+	if (id === 'executions.replay')
+		return (
+			answer.id !== args.execution_id && answer.parentId === args.execution_id
+		);
+	if (answer.id !== args.execution_id) return false;
+	const rows = (value: unknown) =>
+		(Array.isArray(value) ? value : []).map((item) => Object(item) as Loose);
+	switch (id) {
+		case 'executions.kill':
+			return state.startsWith('KILL');
+		case 'executions.pause':
+			return state.startsWith('PAUS');
+		case 'executions.changeStatus':
+			return state === args.status;
+		case 'executions.changeTaskStatus':
+			return rows(answer.taskRunList).some(
+				(item) =>
+					item.id === args.task_run_id &&
+					Object(item.state).current === args.status,
+			);
+		case 'executions.reschedule':
+			return (
+				Date.parse(String(answer.scheduleDate)) ===
+				Date.parse(String(args.schedule_date))
+			);
+		case 'executions.updateLabels': {
+			const now = rows(answer.labels);
+			return (
+				rows(args.set).every((one) =>
+					now.some((item) => item.key === one.key && item.value === one.value),
+				) &&
+				!now.some((item) =>
+					((args.remove ?? []) as unknown[]).includes(item.key),
+				)
+			);
+		}
+	}
+	return true;
+}
 
 // The reply has passed no schema yet.
 function show(id: Id, reply: unknown): unknown {
@@ -514,12 +673,7 @@ function show(id: Id, reply: unknown): unknown {
 			const source = hideSource(Object(reply));
 			return {
 				...flowOf(reply),
-				...(source === undefined
-					? {
-							source_left_out:
-								'A password or key stands in the source in a form that cannot be hidden',
-						}
-					: { source }),
+				...(source === undefined ? { source_left_out: LEFT_OUT } : { source }),
 			};
 		}
 		case 'flows.listRevisions':
@@ -533,14 +687,6 @@ function show(id: Id, reply: unknown): unknown {
 					'deleted',
 				]),
 			);
-		case 'flows.searchSource':
-			return rows(reply, 'flows', ({ matches, ...flow }) => ({
-				...pick(flow, ['namespace', 'id']),
-				matches: list(matches, 'lines').map(({ line, snippet }) => ({
-					line,
-					text: lineOf(snippet),
-				})),
-			}));
 		case 'flows.validate':
 			return list(reply, 'outcome').map(({ constraints: _, ...item }) => ({
 				...item,
@@ -700,8 +846,14 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		);
 	};
 	type Rest = Parameters<typeof call>[2];
-	const finish = async (inPath: Loose, rest?: Rest) =>
-		show(id, await call(id, inPath, rest));
+	const finish = async (inPath: Loose, rest?: Rest) => {
+		const reply = await call(id, inPath, rest);
+		if (table[id].riskLevel !== 'read' && !done(id, args, reply))
+			throw new Error(
+				`Kestra ${id}: the server did not say that it is done. Check the outcome before retrying.`,
+			);
+		return show(id, reply);
+	};
 	const { execution_id, namespace, flow_id, trigger_id } = args;
 	const flow = { namespace, flow_id };
 	const form = { body: 'multipart' as const };
@@ -746,6 +898,44 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		if (unknown.length)
 			throw new Error(
 				`There is no input called ${unknown.join(', ')}, so nothing was started. It takes ${inputs.map((item) => Object(item).id).join(', ') || 'no inputs'}.`,
+			);
+	};
+	/** A line alone does not show whether it is a secret, so the lines come from the source as flows.get gives it. */
+	const searchSource = async (reply: unknown) => {
+		const results: Loose[] = [];
+		for (const { matches, ...found } of list(Object(reply).results, 'flows')) {
+			const one = Object(
+				await call(
+					'flows.get',
+					{ namespace: found.namespace, flow_id: found.id },
+					{ query: { source: true } },
+				),
+			) as Loose;
+			const lines =
+				one.id === found.id ? hideSource(one)?.split(/\r?\n/) : undefined;
+			results.push({
+				...pick(found, ['namespace', 'id']),
+				matches: list(matches, 'lines').map(({ line }) => ({
+					line,
+					// Kestra counts from 1.
+					...(lines?.[Number(line) - 1] !== undefined && {
+						text: lines[Number(line) - 1],
+					}),
+				})),
+				...(!lines && { source_left_out: LEFT_OUT }),
+			});
+		}
+		return { results, ...pick(reply, ['total']) };
+	};
+	/** A flow that is off has that in its source, so another source can start its triggers again. */
+	const staysOff = (now: Loose, source: string) => {
+		if (
+			now.disabled === true &&
+			now.draft !== true &&
+			!/^disabled\s*:\s*true\s*(?:#.*)?$/m.test(source)
+		)
+			throw new Error(
+				'The flow is switched off, and this source would switch it on, so nothing was changed. Keep the line disabled: true, or switch it on with flows.setEnabled first.',
 			);
 	};
 	const names = () => [
@@ -1063,19 +1253,22 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				},
 			});
 		case 'flows.searchSource':
-			return finish(
-				{},
-				{
-					query: {
-						q: args.q as string,
-						namespace: namespace as string,
-						caseSensitive: args.case_sensitive as boolean,
-						wholeWord: args.whole_word as boolean,
-						regex: args.regex as boolean,
-						scope: args.scope as string,
-						...paging(args),
+			return searchSource(
+				await call(
+					id,
+					{},
+					{
+						query: {
+							q: args.q as string,
+							namespace: namespace as string,
+							caseSensitive: args.case_sensitive as boolean,
+							wholeWord: args.whole_word as boolean,
+							regex: args.regex as boolean,
+							scope: args.scope as string,
+							...paging(args, 10),
+						},
 					},
-				},
+				),
 			);
 		case 'flows.validate':
 			return finish({}, { body: args.source, more: yaml });
@@ -1094,27 +1287,43 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					`The flow is at revision ${now.revision} by now, so nothing was changed. Read it again with flows.get.`,
 				);
-			const marks = [...String(args.source).matchAll(MARK)];
-			const secrets = new Map([[now.revision, secretsOf(now)]]);
-			for (const revision of new Set(marks.map((mark) => Number(mark[1]))))
-				if (!secrets.has(revision))
-					secrets.set(
-						revision,
-						secretsOf(
-							await flowNow({ source: true, revision, allowDeleted: true }),
-						),
+			const marks = placesOf(String(args.source));
+			const secrets = new Map<string, { value: string; places: string[] }>();
+			for (const revision of new Set(
+				marks.map(({ mark }) => Number(mark.split('_')[3])),
+			)) {
+				const then =
+					revision === now.revision
+						? now
+						: await flowNow({ source: true, revision, allowDeleted: true });
+				const places = placesOf(hideSource(then) ?? '');
+				for (const [n, { value }] of secretsOf(then).entries()) {
+					const mark = `__hidden_${revision}_${n + 1}__`;
+					secrets.set(mark, {
+						value,
+						places: places
+							.filter((one) => one.mark === mark)
+							.map(({ place }) => place),
+					});
+				}
+			}
+			for (const { mark, place } of marks) {
+				const secret = secrets.get(mark);
+				if (!secret?.places.length)
+					throw new Error(
+						`${mark} does not stand for a value of this flow, so nothing was changed.`,
 					);
+				// Somewhere else, such as in a log message, the value would be open to everyone.
+				if (!secret.places.includes(place))
+					throw new Error(
+						`${mark} is not on the line where flows.get showed it, so nothing was changed. Put that line back in its place, or write a new value.`,
+					);
+			}
 			const source = String(args.source).replace(
 				MARK,
-				(mark, revision: string, n: string) => {
-					const value = secrets.get(Number(revision))?.[Number(n) - 1]?.value;
-					if (value === undefined)
-						throw new Error(
-							`${mark} does not stand for a value of this flow, so nothing was changed.`,
-						);
-					return value;
-				},
+				(mark) => secrets.get(mark)?.value ?? mark,
 			);
+			staysOff(now, source);
 			return finish(flow, {
 				query: { draft: args.draft === true },
 				body: source,
@@ -1135,6 +1344,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'The old revision could not be read, so nothing was changed.',
 				);
+			staysOff(now, old.source);
 			return finish(flow, {
 				query: { draft: old.draft === true },
 				body: old.source,

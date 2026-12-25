@@ -15,6 +15,8 @@ type Case = {
 	args: Record<string, unknown>;
 	method: string;
 	path: string;
+	/** The whole address, as the server gets it. */
+	url: string;
 	query: string[][];
 	// Request and reply bodies differ per operation.
 	body: unknown;
@@ -27,10 +29,22 @@ type Case = {
 	expected?: unknown;
 	risk: string;
 };
+/** An operation that looks at the server first. The last look answers the change itself. */
+type Followed = Pick<
+	Case,
+	'id' | 'args' | 'method' | 'url' | 'body' | 'risk'
+> & {
+	// Replies differ per operation.
+	looks: { status?: number; json?: unknown; text?: string }[];
+	/** The place of the look that answers the request named here. */
+	at: number;
+};
 // wire.json is made from the API reference, not from the plugin's routes.
-const wire: Case[] = JSON.parse(
+const requests: (Case | Followed)[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
 );
+const wire = requests.filter((c): c is Case => !('looks' in c));
+const followed = requests.filter((c): c is Followed => 'looks' in c);
 // Request and reply bodies differ per operation.
 const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
@@ -60,10 +74,26 @@ afterAll(() => {
 	mock.mockRestore();
 });
 
+function answer(c: Followed) {
+	for (const { status = 200, json, text } of c.looks)
+		mock.mockResolvedValueOnce(
+			json === undefined
+				? new Response(text ?? null, { status })
+				: Response.json(json, { status }),
+		);
+}
+
 async function sent(init: RequestInit | undefined) {
 	const body = init?.body;
 	if (body === undefined || body === null) return null;
-	if (typeof body === 'string') return JSON.parse(body);
+	if (typeof body === 'string') {
+		try {
+			return JSON.parse(body);
+		} catch {
+			// Some bodies are plain text.
+			return body;
+		}
+	}
 	if (body instanceof URLSearchParams) return [...body];
 	if (body instanceof FormData)
 		return Promise.all(
@@ -142,12 +172,51 @@ it.each(wire)('$id sends $method $path', async (c) => {
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 });
 
+if (followed.length)
+	it.each(followed)('$id looks first, then sends $method $url', async (c) => {
+		answer(c);
+		await expect(call(c.id, c.args)).resolves.toBeDefined();
+		expect(mock).toHaveBeenCalledTimes(c.looks.length);
+		const [address, init] = mock.mock.calls[c.at]!;
+		expect(String(address)).toBe(c.url);
+		expect(init?.method).toBe(c.method);
+		if (c.body !== undefined) expect(await sent(init)).toEqual(c.body);
+		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	});
+
 it('covers every operation', () => {
-	expect(wire.map((c) => c.id).sort()).toEqual(
-		Object.keys(kestraEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
-			.sort(),
+	expect(requests.map((c) => c.id).sort()).toEqual(
+		Object.keys(kestraEndpointSchemas).sort(),
 	);
+});
+
+it('never takes an odd answer to a change for a done one', async () => {
+	const changes = requests.filter(
+		(c) =>
+			c.risk !== 'read' &&
+			!ANY_VALUE.includes(c.id) &&
+			!('looks' in c && c.at < c.looks.length - 1),
+	);
+	const taken: string[] = [];
+	for (const c of changes)
+		for (const odd of [
+			false,
+			0,
+			'Failed',
+			{ status: 'rejected' },
+			{ message: 'Not saved' },
+		]) {
+			mock.mockReset().mockRejectedValue(new Error('offline'));
+			if ('looks' in c)
+				answer({ ...c, looks: [...c.looks.slice(0, -1), { json: odd }] });
+			else mock.mockResolvedValueOnce(Response.json(odd));
+			await call(c.id, c.args).then(
+				() => taken.push(`${c.id} ${JSON.stringify(odd)}`),
+				(e) => expect(String(e)).not.toContain('offline'),
+			);
+		}
+	expect(changes.length).toBeGreaterThan(0);
+	expect(taken).toEqual([]);
 });
 
 it('accepts every example in the API reference', () => {
@@ -197,17 +266,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of [
-			'',
-			' \n',
-			'{}',
-			'{"id":1}',
-			'[]',
-			'["done"]',
-			'true',
-			'"done"',
-			'null',
-		]) {
+		for (const body of ['', ' \n', '{}']) {
 			mock.mockResolvedValueOnce(new Response(body));
 			await expect(call(c.id, c.args)).resolves.toBeDefined();
 		}
@@ -348,69 +407,5 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'triggers.restart': ['namespace', 'flow_id', 'trigger_id'],
 	'triggers.unlock': ['namespace', 'flow_id', 'trigger_id'],
 };
-// Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'outputs.downloadFile',
-	'files.read',
-	'executions.kill',
-	'executions.updateLabels',
-	'files.write',
-	'executions.search',
-	'logs.search',
-	'flows.search',
-	'triggers.search',
-	'keyValues.list',
-	'secrets.list',
-	'triggers.createBackfill',
-	'metrics.aggregate',
-	'executions.listLatest',
-	'executions.checkInputs',
-	'executions.start',
-	'executions.replay',
-	'executions.resume',
-	'executions.review',
-	'executions.cancelApproval',
-	'executions.interruptTask',
-	'executions.changeStatus',
-	'executions.changeTaskStatus',
-	'executions.reschedule',
-	'outputs.previewFile',
-	'logs.listForExecution',
-	'logs.deleteForExecution',
-	'logs.deleteForFlow',
-	'metrics.listForExecution',
-	'flows.get',
-	'flows.searchSource',
-	'flows.validate',
-	'flows.create',
-	'flows.update',
-	'flows.restoreRevision',
-	'flows.deleteRevisions',
-	'flows.setEnabled',
-	'flows.listDependencies',
-	'triggers.listForFlow',
-	'triggers.setEnabled',
-	'triggers.pauseBackfill',
-	'triggers.resumeBackfill',
-	'triggers.deleteBackfill',
-	'namespaces.search',
-	'files.listFolder',
-	'files.search',
-	'files.getInfo',
-	'files.listRevisions',
-	'files.createFolder',
-	'files.move',
-	'files.delete',
-	'files.deleteFolder',
-	'keyValues.set',
-	'concurrencyLimits.list',
-	'plugins.list',
-	'server.getUsage',
-	'keyValues.delete',
-	'executions.delete',
-	'executions.restart',
-	'executions.pause',
-	'executions.unqueue',
-	'flows.listNamespaceDependencies',
-	'triggers.restart',
-];
+// These show a value of the customer, which can be anything.
+const ANY_VALUE: readonly string[] = [];
