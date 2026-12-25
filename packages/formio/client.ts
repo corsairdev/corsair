@@ -213,7 +213,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			let inside: Fields | undefined = keys;
 			for (const part of name.split('.')) {
 				if (!inside) break;
-				if (/^\d+$/.test(part) && !inside.has(part)) continue;
+				// Only the rows of a grid have numbers.
+				if (/^\d+$/.test(part) && ROWS.has(inside)) continue;
 				if (!inside.has(part))
 					throw new Error(
 						`Form.io ${id}: the form has no field ${name}. Its fields are ${[...keys.keys()].join(', ')}.`,
@@ -333,11 +334,20 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			// Every form in a template loses the actions it has. Only those in the template come back.
 			const bare = Object.keys(Object(forms)).filter(
 				(name) =>
-					!found.some((one) => one.name === 'save' && one.form === name),
+					!found.some(
+						(one) =>
+							one.name === 'save' &&
+							one.form === name &&
+							// The server reads a missing list as an empty one, and then never runs it.
+							[one.method]
+								.flat()
+								.includes('create') &&
+							[one.handler].flat().includes('before'),
+					),
 			);
 			if (bare.length && withoutSaving !== true)
 				refuse(
-					`${bare.map((name) => (/^[\w./-]{1,64}$/.test(name) ? name : 'a form')).join(', ')} would no longer store entries, as actions has no Save Submission for it. Add one, or set withoutSaving to true if that is meant.`,
+					`${bare.map((name) => (/^[\w./-]{1,64}$/.test(name) ? name : 'a form')).join(', ')} would no longer store entries, as actions has no Save Submission for it with create in method and before in handler. Add one, or set withoutSaving to true if that is meant.`,
 				);
 			return call({ template });
 		}
@@ -419,6 +429,8 @@ const HOLDERS = new Set([
 ]);
 /** The names of the fields. A container or grid has the fields inside it too. */
 type Fields = Map<string, Fields | undefined>;
+/** The fields of a grid, which has a list of rows. */
+const ROWS = new WeakSet<Fields>();
 const NESTED = new Set(['container', 'datagrid', 'editgrid']);
 function fields(components: unknown[]) {
 	const keys: Fields = new Map();
@@ -459,6 +471,7 @@ function fields(components: unknown[]) {
 			let nested: Fields | undefined = NESTED.has(String(type))
 				? new Map()
 				: undefined;
+			if (nested && type !== 'container') ROWS.add(nested);
 			if (to && typeof key === 'string' && key) {
 				const inner = place(to, key.split('.'), nested);
 				if (nested) nested = inner;

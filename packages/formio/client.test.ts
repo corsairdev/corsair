@@ -64,6 +64,7 @@ const store = {
 	title: 'Save',
 	name: 'save',
 	form: 'contact',
+	handler: ['before'],
 	method: ['create', 'update'],
 };
 const mail = {
@@ -550,6 +551,8 @@ test('an ordinary write leaves forms inside a form alone, whatever is given', as
 test('finds nothing by a name the form does not have, and says so', async () => {
 	for (const id of ['submissions.list', 'submissions.export'] as const)
 		for (const name of [
+			'data.0.name__ne',
+			'data.address.0.city',
 			'data.nmae__ne',
 			'data.address.zip',
 			'data.items.0.cuont',
@@ -619,11 +622,20 @@ test('imports no form that would lose its entries unless that is said', async ()
 		{},
 		{ a: saved('feedback') },
 		{ a: saved('feedback'), b: { ...mail, form: 'two/b' } },
+		...[
+			{ method: ['update'] },
+			{ method: undefined },
+			{ handler: ['after'] },
+			{ handler: undefined },
+		].map((odd) => ({
+			a: saved('feedback'),
+			b: { ...saved('two/b'), ...odd },
+		})),
 	]) {
 		await expect(
 			send(options, 'project.import', { template: { ...template, actions } }),
 		).rejects.toThrow(
-			'two/b would no longer store entries, as actions has no Save Submission for it',
+			'two/b would no longer store entries, as actions has no Save Submission for it with create in method and before in handler',
 		);
 		await expect(
 			send(options, 'project.import', {
