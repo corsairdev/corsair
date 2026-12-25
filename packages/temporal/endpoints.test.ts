@@ -173,6 +173,27 @@ it('sends a whole spec back, with fields this plugin does not know', async () =>
 		resourceVersion: 'v1',
 	});
 });
+it('takes a sink spec back with its name', async () => {
+	const spec = {
+		name: 'archive',
+		enabled: false,
+		s3: { bucketName: 'histories' },
+	};
+	const mock = intercept();
+	mock.mockImplementation(async () =>
+		Response.json({ asyncOperation: { id: 'op1', state: 'STATE_PENDING' } }),
+	);
+	await call('exportSinks.update', {
+		namespace: 'orders.a1b2c',
+		name: 'archive',
+		body: { spec, resourceVersion: 'v1' },
+	});
+	await call('auditSinks.update', {
+		name: 'archive',
+		body: { spec: { name: 'archive', enabled: false }, resourceVersion: 'v1' },
+	});
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body)).spec).toEqual(spec);
+});
 it('says what to do when the resource changed meanwhile', async () => {
 	const mock = intercept();
 	mock.mockResolvedValueOnce(

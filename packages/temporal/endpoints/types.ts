@@ -7,6 +7,8 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// Vendors send an empty ID where there is none.
+const anyId = z.union([z.string(), z.number()]);
 const dateTime = z.iso.datetime({ offset: true, local: true });
 // A spec is read, edited and sent back whole, so the parts of it accept fields Temporal adds later.
 const v1ApiKeySpecRecord = z.looseObject({
@@ -14,13 +16,13 @@ const v1ApiKeySpecRecord = z.looseObject({
 	disabled: z.boolean().nullish(),
 	displayName: z.string().nullish(),
 	expiryTime: z.string().nullish(),
-	ownerId: identifier.nullish(),
+	ownerId: anyId.nullish(),
 	ownerType: z.string().nullish(),
 });
 const v1ApiKeyRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	createdTime: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	lastModifiedTime: z.string().nullish(),
 	resourceVersion: z.string().nullish(),
 	spec: v1ApiKeySpecRecord.nullish(),
@@ -49,7 +51,7 @@ const v1NamespaceScopedAccessRecord = z.looseObject({
 const v1ProjectScopedAccessRecord = z.looseObject({
 	access: v1ProjectAccessRecord.nullish(),
 	namespaceAccesses: z.record(z.string(), v1NamespaceAccessRecord).nullish(),
-	projectId: identifier.nullish(),
+	projectId: anyId.nullish(),
 });
 const v1ServiceAccountSpecRecord = z.looseObject({
 	access: v1AccessRecord.nullish(),
@@ -59,9 +61,9 @@ const v1ServiceAccountSpecRecord = z.looseObject({
 	projectScopedAccess: v1ProjectScopedAccessRecord.nullish(),
 });
 const v1ServiceAccountRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	createdTime: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	lastModifiedTime: z.string().nullish(),
 	resourceVersion: z.string().nullish(),
 	spec: v1ServiceAccountSpecRecord.nullish(),
@@ -69,7 +71,7 @@ const v1ServiceAccountRecord = z.looseObject({
 });
 const v1UserGroupMembershipRecord = z.looseObject({
 	displayName: z.string().nullish(),
-	groupId: identifier.nullish(),
+	groupId: anyId.nullish(),
 });
 const v1InvitationRecord = z.looseObject({
 	createdTime: z.string().nullish(),
@@ -80,10 +82,10 @@ const v1UserSpecRecord = z.looseObject({
 	email: z.string().nullish(),
 });
 const v1UserRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	createdTime: z.string().nullish(),
 	groupMemberships: z.array(v1UserGroupMembershipRecord).nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	invitation: v1InvitationRecord.nullish(),
 	lastModifiedTime: z.string().nullish(),
 	resourceVersion: z.string().nullish(),
@@ -102,8 +104,8 @@ const v1AccountSpecRecord = z.looseObject({
 	metrics: v1MetricsSpecRecord.nullish(),
 });
 const v1AccountRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
-	id: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
+	id: anyId.nullish(),
 	metrics: v1MetricsRecord.nullish(),
 	resourceVersion: z.string().nullish(),
 	spec: v1AccountSpecRecord.nullish(),
@@ -134,22 +136,23 @@ const v1AsyncOperationRecord = z.looseObject({
 	checkDuration: z.string().nullish(),
 	failureReason: z.string().nullish(),
 	finishedTime: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	operationInput: protobufAnyRecord.nullish(),
 	operationType: z.string().nullish(),
 	startedTime: z.string().nullish(),
 	state: z.string().nullish(),
 });
 const v1PrincipalRecord = z.looseObject({
-	apiKeyId: identifier.nullish(),
-	id: identifier.nullish(),
+	apiKeyId: anyId.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
 });
+// Open JSON in rawDetails: the API leaves the shape to the customer or does not document it.
 const v1LogRecordRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	emitTime: z.string().nullish(),
-	logId: identifier.nullish(),
+	logId: anyId.nullish(),
 	operation: z.string().nullish(),
 	principal: v1PrincipalRecord.nullish(),
 	rawDetails: z.record(z.string(), z.json()).nullish(),
@@ -163,8 +166,8 @@ const v1KinesisSpecRecord = z.looseObject({
 	roleName: z.string().nullish(),
 });
 const v1PubSubSpecRecord = z.looseObject({
-	gcpProjectId: identifier.nullish(),
-	serviceAccountId: identifier.nullish(),
+	gcpProjectId: anyId.nullish(),
+	serviceAccountId: anyId.nullish(),
 	topicName: z.string().nullish(),
 });
 const v1AuditLogSinkSpecRecord = z.looseObject({
@@ -207,12 +210,13 @@ const v1AuditLogSinkSpecInput = z.looseObject({
 const v1CapacitySpecProvisionedRecord = z.looseObject({
 	value: z.union([z.number(), z.string()]).nullish(),
 });
+// Open JSON in onDemand: the API leaves the shape to the customer or does not document it.
 const v1CapacitySpecRecord = z.looseObject({
 	onDemand: z.record(z.string(), z.json()).nullish(),
 	provisioned: v1CapacitySpecProvisionedRecord.nullish(),
 });
 const capacityRequestRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	endTime: z.string().nullish(),
 	spec: v1CapacitySpecRecord.nullish(),
 	startTime: z.string().nullish(),
@@ -221,15 +225,16 @@ const capacityRequestRecord = z.looseObject({
 const v1CapacityProvisionedRecord = z.looseObject({
 	currentValue: z.union([z.number(), z.string()]).nullish(),
 });
+// Open JSON in onDemand: the API leaves the shape to the customer or does not document it.
 const v1CapacityRecord = z.looseObject({
 	latestRequest: capacityRequestRecord.nullish(),
 	onDemand: z.record(z.string(), z.json()).nullish(),
 	provisioned: v1CapacityProvisionedRecord.nullish(),
 });
 const v1PrivateConnectivityRuleRecord = z.looseObject({
-	azurePeResourceId: identifier.nullish(),
-	connectionId: identifier.nullish(),
-	gcpProjectId: identifier.nullish(),
+	azurePeResourceId: anyId.nullish(),
+	connectionId: anyId.nullish(),
+	gcpProjectId: anyId.nullish(),
 	region: z.string().nullish(),
 });
 const v1PublicConnectivityRuleRecord = z.looseObject({
@@ -240,10 +245,10 @@ const v1ConnectivityRuleSpecRecord = z.looseObject({
 	publicRule: v1PublicConnectivityRuleRecord.nullish(),
 });
 const v1ConnectivityRuleRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	createdTime: z.string().nullish(),
-	id: identifier.nullish(),
-	projectId: identifier.nullish(),
+	id: anyId.nullish(),
+	projectId: anyId.nullish(),
 	resourceVersion: z.string().nullish(),
 	spec: v1ConnectivityRuleSpecRecord.nullish(),
 	state: z.string().nullish(),
@@ -265,11 +270,11 @@ const v1PrivateConnectivityRecord = z.looseObject({
 	region: z.string().nullish(),
 });
 const v1NamespaceRegionStatusRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	state: z.string().nullish(),
 });
 const v1ReplicaRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	isPrimary: z.boolean().nullish(),
 	region: z.string().nullish(),
 	state: z.string().nullish(),
@@ -338,7 +343,7 @@ const v1NamespaceSpecRecord = z.looseObject({
 });
 const v1NamespaceRecord = z.looseObject({
 	activeRegion: z.string().nullish(),
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	capacity: v1CapacityRecord.nullish(),
 	connectivityRules: z.array(v1ConnectivityRuleRecord).nullish(),
 	createdTime: z.string().nullish(),
@@ -347,7 +352,7 @@ const v1NamespaceRecord = z.looseObject({
 	limits: v1LimitsRecord.nullish(),
 	namespace: z.string().nullish(),
 	privateConnectivities: z.array(v1PrivateConnectivityRecord).nullish(),
-	projectId: identifier.nullish(),
+	projectId: anyId.nullish(),
 	regionStatus: z.record(z.string(), v1NamespaceRegionStatusRecord).nullish(),
 	replicas: z.array(v1ReplicaRecord).nullish(),
 	resourceVersion: z.string().nullish(),
@@ -371,6 +376,7 @@ const v1CapacitySpecProvisionedInput = z.looseObject({
 			'The units of provisioned capacity in TRU (Temporal Resource Units). Each TRU unit assigned to the namespace will entitle it with additional APS limits as specified in the documentation.',
 		),
 });
+// Open JSON in onDemand: the API leaves the shape to the customer or does not document it.
 const v1CapacitySpecInput = z.looseObject({
 	onDemand: z.record(z.string(), z.json()).optional(),
 	provisioned: v1CapacitySpecProvisionedInput.optional(),
@@ -580,13 +586,13 @@ const v1ConnectivityRuleIDsInput = z.looseObject({
 });
 const v1UserNamespaceAssignmentRecord = z.looseObject({
 	email: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	inheritedAccess: z.boolean().nullish(),
 	namespaceAccess: v1NamespaceAccessRecord.nullish(),
 	resourceVersion: z.string().nullish(),
 });
 const v1ServiceAccountNamespaceAssignmentRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	inheritedAccess: z.boolean().nullish(),
 	name: z.string().nullish(),
 	namespaceAccess: v1NamespaceAccessRecord.nullish(),
@@ -594,7 +600,7 @@ const v1ServiceAccountNamespaceAssignmentRecord = z.looseObject({
 });
 const v1UserGroupNamespaceAssignmentRecord = z.looseObject({
 	displayName: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	inheritedAccess: z.boolean().nullish(),
 	namespaceAccess: v1NamespaceAccessRecord.nullish(),
 	resourceVersion: z.string().nullish(),
@@ -616,7 +622,7 @@ const v1NamespaceDefaultCallerRateLimitRecord = z.looseObject({
 	rps: z.union([z.number(), z.string()]).nullish(),
 });
 const v1NamespaceCallerRateLimitRecord = z.looseObject({
-	namespaceId: identifier.nullish(),
+	namespaceId: anyId.nullish(),
 	rps: z.union([z.number(), z.string()]).nullish(),
 });
 const v1CallerRateLimitSpecRecord = z.looseObject({
@@ -624,9 +630,9 @@ const v1CallerRateLimitSpecRecord = z.looseObject({
 	namespaceLimit: v1NamespaceCallerRateLimitRecord.nullish(),
 });
 const v1CallerRateLimitRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	createdTime: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	lastModifiedTime: z.string().nullish(),
 	namespace: z.string().nullish(),
 	resourceVersion: z.string().nullish(),
@@ -665,20 +671,20 @@ const v1AzureBlobSpecRecord = z.looseObject({
 	region: z.string().nullish(),
 	resourceGroup: z.string().nullish(),
 	storageAccount: z.string().nullish(),
-	subscriptionId: identifier.nullish(),
-	tenantId: identifier.nullish(),
+	subscriptionId: anyId.nullish(),
+	tenantId: anyId.nullish(),
 });
 const exportSinkSpecSinkFilterRecord = z.looseObject({
 	disableStandaloneActivityExport: z.boolean().nullish(),
 });
 const v1GCSSpecRecord = z.looseObject({
 	bucketName: z.string().nullish(),
-	gcpProjectId: identifier.nullish(),
+	gcpProjectId: anyId.nullish(),
 	region: z.string().nullish(),
-	saId: identifier.nullish(),
+	saId: anyId.nullish(),
 });
 const v1S3SpecRecord = z.looseObject({
-	awsAccountId: identifier.nullish(),
+	awsAccountId: anyId.nullish(),
 	bucketName: z.string().nullish(),
 	kmsArn: z.string().nullish(),
 	region: z.string().nullish(),
@@ -834,14 +840,14 @@ const v1PayloadRecord = z.looseObject({
 	metadata: z.record(z.string(), z.string()).nullish(),
 });
 const v1AllowedCloudNamespacePolicySpecRecord = z.looseObject({
-	namespaceId: identifier.nullish(),
+	namespaceId: anyId.nullish(),
 });
 const v1EndpointPolicySpecRecord = z.looseObject({
 	allowedCloudNamespacePolicySpec:
 		v1AllowedCloudNamespacePolicySpecRecord.nullish(),
 });
 const v1WorkerTargetSpecRecord = z.looseObject({
-	namespaceId: identifier.nullish(),
+	namespaceId: anyId.nullish(),
 	taskQueue: z.string().nullish(),
 });
 const v1EndpointTargetSpecRecord = z.looseObject({
@@ -854,11 +860,11 @@ const v1EndpointSpecRecord = z.looseObject({
 	targetSpec: v1EndpointTargetSpecRecord.nullish(),
 });
 const v1EndpointRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	createdTime: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	lastModifiedTime: z.string().nullish(),
-	projectId: identifier.nullish(),
+	projectId: anyId.nullish(),
 	resourceVersion: z.string().nullish(),
 	spec: v1EndpointSpecRecord.nullish(),
 	state: z.string().nullish(),
@@ -961,7 +967,8 @@ const v1UserSpecInput = z.looseObject({
 const v1GoogleGroupSpecRecord = z.looseObject({
 	emailAddress: z.string().nullish(),
 });
-const v1SCIMGroupSpecRecord = z.looseObject({ idpId: identifier.nullish() });
+const v1SCIMGroupSpecRecord = z.looseObject({ idpId: anyId.nullish() });
+// Open JSON in cloudGroup: the API leaves the shape to the customer or does not document it.
 const v1UserGroupSpecRecord = z.looseObject({
 	access: v1AccessRecord.nullish(),
 	cloudGroup: z.record(z.string(), z.json()).nullish(),
@@ -970,17 +977,15 @@ const v1UserGroupSpecRecord = z.looseObject({
 	scimGroup: v1SCIMGroupSpecRecord.nullish(),
 });
 const v1UserGroupRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	createdTime: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	lastModifiedTime: z.string().nullish(),
 	resourceVersion: z.string().nullish(),
 	spec: v1UserGroupSpecRecord.nullish(),
 	state: z.string().nullish(),
 });
-const v1UserGroupMemberIdRecord = z.looseObject({
-	userId: identifier.nullish(),
-});
+const v1UserGroupMemberIdRecord = z.looseObject({ userId: anyId.nullish() });
 const v1UserGroupMemberRecord = z.looseObject({
 	createdTime: z.string().nullish(),
 	memberId: v1UserGroupMemberIdRecord.nullish(),
@@ -998,6 +1003,7 @@ const v1SCIMGroupSpecInput = z.looseObject({
 		.optional()
 		.describe('The id used in the upstream identity provider.'),
 });
+// Open JSON in cloudGroup: the API leaves the shape to the customer or does not document it.
 const v1UserGroupSpecInput = z.looseObject({
 	access: v1AccessInput.optional(),
 	cloudGroup: z.record(z.string(), z.json()).optional(),
@@ -1086,12 +1092,12 @@ const v1CustomRoleSpecRecord = z.looseObject({
 	description: z.string().nullish(),
 	name: z.string().nullish(),
 	permissions: z.array(v1CustomRoleSpecPermissionRecord).nullish(),
-	projectId: identifier.nullish(),
+	projectId: anyId.nullish(),
 });
 const v1CustomRoleRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	createdTime: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	lastModifiedTime: z.string().nullish(),
 	resourceVersion: z.string().nullish(),
 	spec: v1CustomRoleSpecRecord.nullish(),
@@ -1143,9 +1149,9 @@ const v1ProjectSpecRecord = z.looseObject({
 	lifecycle: cloudprojectv1LifecycleSpecRecord.nullish(),
 });
 const v1ProjectRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	createdTime: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	lastModifiedTime: z.string().nullish(),
 	resourceVersion: z.string().nullish(),
 	spec: v1ProjectSpecRecord.nullish(),
@@ -1167,13 +1173,13 @@ const v1ProjectSpecInput = z.looseObject({
 });
 const v1UserProjectAssignmentRecord = z.looseObject({
 	email: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	inheritedAccess: z.boolean().nullish(),
 	projectAccess: v1ProjectAccessRecord.nullish(),
 	resourceVersion: z.string().nullish(),
 });
 const v1ServiceAccountProjectAssignmentRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	inheritedAccess: z.boolean().nullish(),
 	name: z.string().nullish(),
 	projectAccess: v1ProjectAccessRecord.nullish(),
@@ -1181,7 +1187,7 @@ const v1ServiceAccountProjectAssignmentRecord = z.looseObject({
 });
 const v1UserGroupProjectAssignmentRecord = z.looseObject({
 	displayName: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	inheritedAccess: z.boolean().nullish(),
 	projectAccess: v1ProjectAccessRecord.nullish(),
 	resourceVersion: z.string().nullish(),
@@ -1189,7 +1195,7 @@ const v1UserGroupProjectAssignmentRecord = z.looseObject({
 const v1RegionRecord = z.looseObject({
 	cloudProvider: z.string().nullish(),
 	cloudProviderRegion: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	location: z.string().nullish(),
 });
 const v1BillingReportSpecInput = z.looseObject({
@@ -1234,10 +1240,10 @@ const v1BillingReportSpecRecord = z.looseObject({
 	startTimeInclusive: z.string().nullish(),
 });
 const v1BillingReportRecord = z.looseObject({
-	asyncOperationId: identifier.nullish(),
+	asyncOperationId: anyId.nullish(),
 	downloadInfo: z.array(billingReportDownloadRecord).nullish(),
 	generatedTime: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	requestedTime: z.string().nullish(),
 	spec: v1BillingReportSpecRecord.nullish(),
 	state: z.string().nullish(),
@@ -1319,7 +1325,7 @@ export const temporalEndpointInputSchemas = {
 					'The version of the audit log sink to update. The latest version can be retrieved using the GetAuditLogSink call.',
 				),
 			spec: z
-				.strictObject({
+				.looseObject({
 					enabled: z
 						.boolean()
 						.optional()
@@ -1519,6 +1525,7 @@ export const temporalEndpointInputSchemas = {
 				),
 		}),
 	}),
+	// Open JSON in unrestricted: the API leaves the shape to the customer or does not document it.
 	'namespaces.move': z.strictObject({
 		namespace: segment.describe('The namespace to move.'),
 		body: z.strictObject({
@@ -1779,7 +1786,7 @@ export const temporalEndpointInputSchemas = {
 					'The version of the sink to update. The latest version can be retrieved using the GetNamespaceExportSink call.',
 				),
 			spec: z
-				.strictObject({
+				.looseObject({
 					azureBlob: v1AzureBlobSpecInput.optional(),
 					enabled: z
 						.boolean()
@@ -2549,6 +2556,7 @@ export const temporalEndpointOutputSchemas = {
 	'auditSinks.remove': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'auditSinks.validate': z.record(z.string(), z.json()),
 	'namespaces.list': z.looseObject({
 		namespaces: z.array(v1NamespaceRecord),
@@ -2616,7 +2624,7 @@ export const temporalEndpointOutputSchemas = {
 	}),
 	'rateLimits.create': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
-		callerRateLimitId: identifier.nullish(),
+		callerRateLimitId: anyId.nullish(),
 		namespace: z.string().nullish(),
 	}),
 	'rateLimits.update': z.looseObject({
@@ -2639,6 +2647,7 @@ export const temporalEndpointOutputSchemas = {
 	'exportSinks.remove': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'exportSinks.validate': z.record(z.string(), z.json()),
 	'connectivityRules.list': z.looseObject({
 		connectivityRules: z.array(v1ConnectivityRuleRecord),
@@ -2649,7 +2658,7 @@ export const temporalEndpointOutputSchemas = {
 	}),
 	'connectivityRules.create': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
-		connectivityRuleId: identifier.nullish(),
+		connectivityRuleId: anyId.nullish(),
 	}),
 	'connectivityRules.remove': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
@@ -2661,7 +2670,7 @@ export const temporalEndpointOutputSchemas = {
 	'nexusEndpoints.get': z.looseObject({ endpoint: v1EndpointRecord.nullish() }),
 	'nexusEndpoints.create': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
-		endpointId: identifier.nullish(),
+		endpointId: anyId.nullish(),
 	}),
 	'nexusEndpoints.update': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
@@ -2679,7 +2688,7 @@ export const temporalEndpointOutputSchemas = {
 	'users.get': z.looseObject({ user: v1UserRecord.nullish() }),
 	'users.create': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
-		userId: identifier.nullish(),
+		userId: anyId.nullish(),
 	}),
 	'users.update': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
@@ -2698,7 +2707,7 @@ export const temporalEndpointOutputSchemas = {
 	}),
 	'groups.create': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
-		groupId: identifier.nullish(),
+		groupId: anyId.nullish(),
 	}),
 	'groups.update': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
@@ -2721,7 +2730,7 @@ export const temporalEndpointOutputSchemas = {
 	}),
 	'serviceAccounts.create': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
-		serviceAccountId: identifier.nullish(),
+		serviceAccountId: anyId.nullish(),
 	}),
 	'serviceAccounts.update': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
@@ -2736,7 +2745,7 @@ export const temporalEndpointOutputSchemas = {
 	'apiKeys.get': z.looseObject({ apiKey: v1ApiKeyRecord.nullish() }),
 	'apiKeys.create': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
-		keyId: identifier.nullish(),
+		keyId: anyId.nullish(),
 		token: z.string().nullish(),
 	}),
 	'apiKeys.update': z.looseObject({
@@ -2754,7 +2763,7 @@ export const temporalEndpointOutputSchemas = {
 	}),
 	'customRoles.create': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
-		roleId: identifier.nullish(),
+		roleId: anyId.nullish(),
 	}),
 	'customRoles.update': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
@@ -2769,7 +2778,7 @@ export const temporalEndpointOutputSchemas = {
 	'projects.get': z.looseObject({ project: v1ProjectRecord.nullish() }),
 	'projects.create': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
-		projectId: identifier.nullish(),
+		projectId: anyId.nullish(),
 	}),
 	'projects.update': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
@@ -2809,7 +2818,7 @@ export const temporalEndpointOutputSchemas = {
 	}),
 	'billingReports.create': z.looseObject({
 		asyncOperation: v1AsyncOperationRecord.nullish(),
-		billingReportId: identifier.nullish(),
+		billingReportId: anyId.nullish(),
 	}),
 	'billingReports.get': z.looseObject({
 		billingReport: v1BillingReportRecord.nullish(),
