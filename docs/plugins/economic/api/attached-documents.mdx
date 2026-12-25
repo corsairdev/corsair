@@ -1,0 +1,264 @@
+---
+title: "e-conomic API: Attached Documents"
+sidebarTitle: "Attached Documents"
+description: "e-conomic API reference for Attached Documents: 7 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`attachedDocuments.count`
+
+Count documents attached to vouchers. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.attachedDocuments.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as number$gt:10. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, voucherNumber, accountingYear |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## delete
+
+`attachedDocuments.delete`
+
+Delete a document attached to a voucher.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.attachedDocuments.delete({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the document attached to a voucher, from the list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMany
+
+`attachedDocuments.deleteMany`
+
+Delete up to 500 attached documents by their numbers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.attachedDocuments.deleteMany({
+	documentNumbers: [25],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentNumbers` | `number[]` | Yes | List of document numbers for bulk delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`attachedDocuments.download`
+
+Download a document attached to a voucher, as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.attachedDocuments.download({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`attachedDocuments.get`
+
+Get a document attached to a voucher.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.attachedDocuments.get({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the document attached to a voucher, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `pageCount` | `number \| string \| null` | No | — |
+| `voucherNumber` | `number \| string \| null` | No | — |
+| `accountingYear` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`attachedDocuments.list`
+
+List documents attached to vouchers.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.attachedDocuments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as number$gt:10. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, voucherNumber, accountingYear |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number?: number | string | null,
+  note?: string | number | null,
+  pageCount?: number | string | null,
+  voucherNumber?: number | string | null,
+  accountingYear?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`attachedDocuments.upload`
+
+Attach a PDF, JPG or PNG to a voucher. If the voucher has a document already, the file is added to it, unless onConflict is 1.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.attachedDocuments.upload({
+	voucherNumber: 25,
+	accountingYear: 'example',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | No | The unique number of the attached document |
+| `note` | `string` | No | The note of the attached document |
+| `pageCount` | `number` | No | The number of pages of the attached document |
+| `voucherNumber` | `number` | Yes | The number of the voucher that the document is attached to |
+| `accountingYear` | `string` | Yes | The accounting year of the voucher that the document is attached to |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `onConflict` | `number` | No | Action when the voucher already has a document attached. 0 = Merge (default), 1 = Fail. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+

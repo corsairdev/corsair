@@ -1,0 +1,1065 @@
+---
+title: "e-conomic API: Draft Invoices"
+sidebarTitle: "Draft Invoices"
+description: "e-conomic API reference for Draft Invoices: 14 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## book
+
+`draftInvoices.book`
+
+Book a draft invoice in the ledger. It gets its final number and can no longer be changed. With sendBy it also goes to the customer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.draftInvoices.book({
+	draftInvoice: { draftInvoiceNumber: 25 },
+	sendBy: 'none',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftInvoice` | `object` | Yes | The draft invoice to book |
+| `sendBy` | `none \| EAN \| Email` | Yes | none only books it. EAN and Email also send it to the customer |
+
+<AccordionGroup>
+<Accordion title="draftInvoice full type">
+
+```text
+{
+  draftInvoiceNumber: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookedInvoiceNumber` | `number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `exchangeRate` | `number \| string \| null` | No | — |
+| `netAmount` | `number \| string \| null` | No | — |
+| `netAmountInBaseCurrency` | `number \| string \| null` | No | — |
+| `grossAmount` | `number \| string \| null` | No | — |
+| `grossAmountInBaseCurrency` | `number \| string \| null` | No | — |
+| `vatAmount` | `number \| string \| null` | No | — |
+| `roundingAmount` | `number \| string \| null` | No | — |
+| `remainder` | `number \| string \| null` | No | — |
+| `remainderInBaseCurrency` | `number \| string \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `paymentTerms` | `object \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `recipient` | `object \| null` | No | — |
+| `deliveryLocation` | `object \| null` | No | — |
+| `delivery` | `object \| null` | No | — |
+| `notes` | `object \| null` | No | — |
+| `references` | `object \| null` | No | — |
+| `pdf` | `object \| null` | No | — |
+| `layout` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `sent` | `string \| number \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paymentTerms full type">
+
+```text
+{
+  paymentTermsNumber?: number | string | null,
+  daysOfCredit?: number | string | null,
+  name?: string | number | null,
+  paymentTermsType?: string | number | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  customerNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  name?: string | number | null,
+  address?: string | number | null,
+  zip?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  ean?: string | number | null,
+  publicEntryNumber?: string | number | null,
+  attention?: {
+    customerContactNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  vatZone?: {
+    vatZoneNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  cvr?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliveryLocation full type">
+
+```text
+{
+  deliveryLocationNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery full type">
+
+```text
+{
+  address?: string | number | null,
+  zip?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  deliveryTerms?: string | number | null,
+  deliveryDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  heading?: string | number | null,
+  textLine1?: string | number | null,
+  textLine2?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  customerContact?: {
+    customerContactNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  salesPerson?: {
+    employeeNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  vendorReference?: {
+    employeeNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  other?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pdf full type">
+
+```text
+{
+  download?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  layoutNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  projectNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  lineNumber?: number | string | null,
+  sortKey?: number | string | null,
+  description?: string | number | null,
+  deliveryDate?: string | number | null,
+  quantity?: number | string | null,
+  unitNetPrice?: number | string | null,
+  discountPercentage?: number | string | null,
+  unitCostPrice?: number | string | null,
+  vatRate?: number | string | null,
+  vatAmount?: number | string | null,
+  totalNetAmount?: number | string | null,
+  unit?: {
+    unitNumber?: number | string | null,
+    name?: string | number | null,
+    self?: string | number | null
+  } | null,
+  product?: {
+    productNumber?: string | number | null,
+    self?: string | number | null
+  } | null,
+  departmentalDistribution?: {
+    departmentalDistributionNumber?: number | string | null,
+    self?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bookWithNumber
+
+`draftInvoices.bookWithNumber`
+
+Book a draft invoice in the ledger under an invoice number you choose. It can no longer be changed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.draftInvoices.bookWithNumber({
+	bookWithNumber: 1,
+	draftInvoice: { draftInvoiceNumber: 25 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookWithNumber` | `string \| number` | Yes | The invoice number to book with. It must be free |
+| `draftInvoice` | `object` | Yes | The draft invoice to book |
+
+<AccordionGroup>
+<Accordion title="draftInvoice full type">
+
+```text
+{
+  draftInvoiceNumber: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookedInvoiceNumber` | `number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `exchangeRate` | `number \| string \| null` | No | — |
+| `netAmount` | `number \| string \| null` | No | — |
+| `netAmountInBaseCurrency` | `number \| string \| null` | No | — |
+| `grossAmount` | `number \| string \| null` | No | — |
+| `grossAmountInBaseCurrency` | `number \| string \| null` | No | — |
+| `vatAmount` | `number \| string \| null` | No | — |
+| `roundingAmount` | `number \| string \| null` | No | — |
+| `remainder` | `number \| string \| null` | No | — |
+| `remainderInBaseCurrency` | `number \| string \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `paymentTerms` | `object \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `recipient` | `object \| null` | No | — |
+| `deliveryLocation` | `object \| null` | No | — |
+| `delivery` | `object \| null` | No | — |
+| `notes` | `object \| null` | No | — |
+| `references` | `object \| null` | No | — |
+| `pdf` | `object \| null` | No | — |
+| `layout` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `sent` | `string \| number \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paymentTerms full type">
+
+```text
+{
+  paymentTermsNumber?: number | string | null,
+  daysOfCredit?: number | string | null,
+  name?: string | number | null,
+  paymentTermsType?: string | number | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  customerNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  name?: string | number | null,
+  address?: string | number | null,
+  zip?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  ean?: string | number | null,
+  publicEntryNumber?: string | number | null,
+  attention?: {
+    customerContactNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  vatZone?: {
+    vatZoneNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  cvr?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliveryLocation full type">
+
+```text
+{
+  deliveryLocationNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery full type">
+
+```text
+{
+  address?: string | number | null,
+  zip?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  deliveryTerms?: string | number | null,
+  deliveryDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  heading?: string | number | null,
+  textLine1?: string | number | null,
+  textLine2?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  customerContact?: {
+    customerContactNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  salesPerson?: {
+    employeeNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  vendorReference?: {
+    employeeNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  other?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pdf full type">
+
+```text
+{
+  download?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  layoutNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  projectNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  lineNumber?: number | string | null,
+  sortKey?: number | string | null,
+  description?: string | number | null,
+  deliveryDate?: string | number | null,
+  quantity?: number | string | null,
+  unitNetPrice?: number | string | null,
+  discountPercentage?: number | string | null,
+  unitCostPrice?: number | string | null,
+  vatRate?: number | string | null,
+  vatAmount?: number | string | null,
+  totalNetAmount?: number | string | null,
+  unit?: {
+    unitNumber?: number | string | null,
+    name?: string | number | null,
+    self?: string | number | null
+  } | null,
+  product?: {
+    productNumber?: string | number | null,
+    self?: string | number | null
+  } | null,
+  departmentalDistribution?: {
+    departmentalDistributionNumber?: number | string | null,
+    self?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`draftInvoices.count`
+
+Count draft invoices. Archived ones and those without a customer are left out. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftInvoices.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as lastUpdated$gt:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`draftInvoices.create`
+
+Create a draft invoice. It has no lines yet: add them with draftInvoiceLines.createMany. It is not booked or sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.draftInvoices.create({
+	customerNumber: 25,
+	customerName: 'example',
+	date: '2026-12-01T10:00:00Z',
+	currencyCode: 'exa',
+	layoutNumber: 25,
+	termOfPaymentNumber: 25,
+	vatZoneNumber: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerNumber` | `number` | Yes | Identifier for the customer the draft invoice belongs to. Must reference an existing customer that is not barred. |
+| `customerName` | `string` | Yes | The name of the customer as it will appear on the draft invoice. |
+| `date` | `string` | Yes | The date of the draft invoice. Used when calculating the due date and when looking up the exchange rate for the currency of the draft invoice. |
+| `currencyCode` | `string` | Yes | ISO 4217 currency code of the draft invoice, e.g. DKK or EUR. |
+| `layoutNumber` | `number` | Yes | Identifier for the layout group the draft invoice is using. Must reference a layout that exists on the agreement. |
+| `termOfPaymentNumber` | `number` | Yes | Identifier for the payment term the draft invoice is using. The due date is calculated from the type of the payment term and the date of the draft invoice. |
+| `vatZoneNumber` | `number` | Yes | Identifier for the VAT zone the draft invoice is using. Must reference an existing VAT zone. Determines whether the amounts include VAT (isVatIncluded) when the draft invoice is created. |
+| `projectNumber` | `number` | No | The number of the project to which the Draft Invoice belongs. Access to Project Module required to use this property. |
+| `customerAddress` | `string` | No | The street address of the customer as it will appear on the draft invoice. |
+| `customerPostalCode` | `string` | No | The postal code of the customer as it will appear on the draft invoice. |
+| `customerCity` | `string` | No | The city of the customer as it will appear on the draft invoice. |
+| `customerCountry` | `string` | No | The country of the customer as it will appear on the draft invoice. |
+| `otherReference` | `string` | No | An additional reference text displayed on the draft invoice, e.g. the customer's purchase order number. |
+| `heading` | `string` | No | An optional heading displayed on the draft invoice. |
+| `textLine1` | `string` | No | The first free-form text block displayed on the draft invoice. |
+| `textLine2` | `string` | No | The second free-form text block displayed on the draft invoice. |
+| `ourReferenceNumber` | `number` | No | The employee number of the employee who is the reference for the draft invoice ('our reference'). Must reference an existing employee that is not barred. |
+| `deliveryLocationNumber` | `number` | No | The number of the customer's delivery location used on the draft invoice. Must reference an existing delivery location for the customer. |
+| `deliveryAddress` | `string` | No | The street address of the place of delivery. |
+| `deliveryPostalCode` | `string` | No | The postal code of the place of delivery. |
+| `deliveryCity` | `string` | No | The city of the place of delivery. |
+| `deliveryCountry` | `string` | No | The country of the place of delivery. |
+| `deliveryTerms` | `string` | No | The delivery terms displayed on the draft invoice, e.g. 'FOB'. |
+| `deliveryDate` | `string` | No | The date of delivery displayed on the draft invoice. |
+| `attentionNumber` | `number` | No | The customer contact number of the person the draft invoice is addressed to (attention). Must reference an active contact for the customer. |
+| `yourReferenceNumber` | `number` | No | The customer contact number of the customer's reference person ('your reference'). Must reference an active contact for the customer. |
+| `ourReference2Number` | `number` | No | The employee number of the secondary employee reference on the draft invoice ('our reference 2'). Must reference an existing employee that is not barred. |
+| `debtorEan` | `string` | No | The EAN/GLN number used when sending the invoice electronically to the customer (NemHandel). |
+| `publicEntryNumber` | `string` | No | The order or requisition reference required by some public-sector customers when the invoice is sent electronically. |
+| `exchangeRate` | `number` | No | The exchange rate between the currency of the draft invoice and the base currency of the agreement, scaled by 100 (100 = 1:1). When omitted at creation, the rate registered for the currency on the date of the draft invoice is used. Used when deriving the base currency amounts. |
+| `cvr` | `string` | No | The CVR (company registration) number of the customer on the draft invoice. When omitted at creation, it is copied from the customer. |
+| `pNr` | `string` | No | The P-number (production unit number) of the customer on the draft invoice. When omitted at creation, it is copied from the customer. |
+| `nemHandelReceiverType` | `number` | No | How the customer receives electronic invoices (NemHandel): 0 = EAN number, 1 = CVR number, 2 = P-number, 3 = MobilePay, 4 = Peppol. |
+| `debitorMobilePhone` | `string` | No | The mobile phone number of the customer. |
+| `externalId` | `string` | No | An optional free-text identifier of your own choosing, e.g. an id from an external system. It is stored as-is, is not required to be unique, and is preserved on the booked invoice when the draft is booked. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`draftInvoices.delete`
+
+Delete a draft invoice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.draftInvoices.delete({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the draft invoice, from the list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAttachment
+
+`draftInvoices.deleteAttachment`
+
+Delete the document attached to a draft invoice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.draftInvoices.deleteAttachment({ draftInvoiceNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftInvoiceNumber` | `string \| number` | Yes | The draftInvoiceNumber of the invoice, from draftInvoices.list. Not its number |
+
+
+
+**Output:** `null`
+
+
+---
+
+## downloadAttachment
+
+`draftInvoices.downloadAttachment`
+
+Download the document attached to a draft invoice. It is a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftInvoices.downloadAttachment({ draftInvoiceNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftInvoiceNumber` | `string \| number` | Yes | The draftInvoiceNumber of the invoice, from draftInvoices.list. Not its number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## downloadPdf
+
+`draftInvoices.downloadPdf`
+
+Download a draft invoice as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftInvoices.downloadPdf({ draftInvoiceNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftInvoiceNumber` | `string \| number` | Yes | The draftInvoiceNumber of the invoice, from draftInvoices.list. Not its number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`draftInvoices.get`
+
+Get a draft invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftInvoices.get({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the draft invoice, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `draftInvoiceNumber` | `number \| string \| null` | No | — |
+| `customerNumber` | `number \| string \| null` | No | — |
+| `customerName` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `currencyCode` | `string \| number \| null` | No | — |
+| `lastUpdated` | `string \| number \| null` | No | — |
+| `layoutNumber` | `number \| string \| null` | No | — |
+| `termOfPaymentNumber` | `number \| string \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `vatZoneNumber` | `number \| string \| null` | No | — |
+| `isVatIncluded` | `boolean \| number \| string \| null` | No | — |
+| `amountInBaseCurrency` | `number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `vatAmount` | `number \| string \| null` | No | — |
+| `roundingAmount` | `number \| string \| null` | No | — |
+| `projectNumber` | `number \| string \| null` | No | — |
+| `customerAddress` | `string \| number \| null` | No | — |
+| `customerPostalCode` | `string \| number \| null` | No | — |
+| `customerCity` | `string \| number \| null` | No | — |
+| `customerCountry` | `string \| number \| null` | No | — |
+| `otherReference` | `string \| number \| null` | No | — |
+| `heading` | `string \| number \| null` | No | — |
+| `textLine1` | `string \| number \| null` | No | — |
+| `textLine2` | `string \| number \| null` | No | — |
+| `ourReferenceNumber` | `number \| string \| null` | No | — |
+| `deliveryLocationNumber` | `number \| string \| null` | No | — |
+| `deliveryAddress` | `string \| number \| null` | No | — |
+| `deliveryPostalCode` | `string \| number \| null` | No | — |
+| `deliveryCity` | `string \| number \| null` | No | — |
+| `deliveryCountry` | `string \| number \| null` | No | — |
+| `deliveryTerms` | `string \| number \| null` | No | — |
+| `deliveryDate` | `string \| number \| null` | No | — |
+| `attentionNumber` | `number \| string \| null` | No | — |
+| `yourReferenceNumber` | `number \| string \| null` | No | — |
+| `ourReference2Number` | `number \| string \| null` | No | — |
+| `debtorEan` | `string \| number \| null` | No | — |
+| `publicEntryNumber` | `string \| number \| null` | No | — |
+| `totalCostPriceInBaseCurrency` | `number \| string \| null` | No | — |
+| `exchangeRate` | `number \| string \| null` | No | — |
+| `cvr` | `string \| number \| null` | No | — |
+| `pNr` | `string \| number \| null` | No | — |
+| `nemHandelReceiverType` | `number \| string \| null` | No | — |
+| `debitorMobilePhone` | `string \| number \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getBookingTemplate
+
+`draftInvoices.getBookingTemplate`
+
+Get the data for booking a draft invoice. It books nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftInvoices.getBookingTemplate({ draftInvoiceNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftInvoiceNumber` | `string \| number` | Yes | The draftInvoiceNumber of the invoice, from draftInvoices.list. Not its number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftInvoice` | `object \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="draftInvoice full type">
+
+```text
+{
+  draftInvoiceNumber?: number | string | null,
+  self?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`draftInvoices.list`
+
+List draft invoices. Archived ones and those without a customer are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftInvoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as lastUpdated$gt:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number?: number | string | null,
+  draftInvoiceNumber?: number | string | null,
+  customerNumber?: number | string | null,
+  customerName?: string | number | null,
+  date?: string | number | null,
+  currencyCode?: string | number | null,
+  lastUpdated?: string | number | null,
+  layoutNumber?: number | string | null,
+  termOfPaymentNumber?: number | string | null,
+  dueDate?: string | number | null,
+  vatZoneNumber?: number | string | null,
+  isVatIncluded?: boolean | number | string | null,
+  amountInBaseCurrency?: number | string | null,
+  amount?: number | string | null,
+  vatAmount?: number | string | null,
+  roundingAmount?: number | string | null,
+  projectNumber?: number | string | null,
+  customerAddress?: string | number | null,
+  customerPostalCode?: string | number | null,
+  customerCity?: string | number | null,
+  customerCountry?: string | number | null,
+  otherReference?: string | number | null,
+  heading?: string | number | null,
+  textLine1?: string | number | null,
+  textLine2?: string | number | null,
+  ourReferenceNumber?: number | string | null,
+  deliveryLocationNumber?: number | string | null,
+  deliveryAddress?: string | number | null,
+  deliveryPostalCode?: string | number | null,
+  deliveryCity?: string | number | null,
+  deliveryCountry?: string | number | null,
+  deliveryTerms?: string | number | null,
+  deliveryDate?: string | number | null,
+  attentionNumber?: number | string | null,
+  yourReferenceNumber?: number | string | null,
+  ourReference2Number?: number | string | null,
+  debtorEan?: string | number | null,
+  publicEntryNumber?: string | number | null,
+  totalCostPriceInBaseCurrency?: number | string | null,
+  exchangeRate?: number | string | null,
+  cvr?: string | number | null,
+  pNr?: string | number | null,
+  nemHandelReceiverType?: number | string | null,
+  debitorMobilePhone?: string | number | null,
+  externalId?: string | number | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSensitiveData
+
+`draftInvoices.setSensitiveData`
+
+Set the sensitivity level and the CPR number (Danish personal ID) of the person who got the service, for electronic invoicing. Both are replaced: what you leave out is erased. They can never be read back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.draftInvoices.setSensitiveData({ draftInvoiceNumber: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftInvoiceNumber` | `string \| number` | Yes | Draft invoice number |
+| `sensitivityLevel` | `number` | No | Sensitivity level for electronic invoicing: 0 = None, 1 = Common information, 2 = Sensitive information. Write-only; never returned by the API. The request replaces the stored values: omitting this property clears the stored sensitivity level. |
+| `serviceRecipientCpr` | `string` | No | CPR number of the service recipient (NemHandel). Allowed formats: 1234567890 or 123456-1234. Write-only; never returned by the API. Encrypted at rest. The request replaces the stored values: omitting this property erases the stored CPR number. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`draftInvoices.update`
+
+Update a draft invoice. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.draftInvoices.update({
+	number: 25,
+	customerNumber: 25,
+	customerName: 'example',
+	date: '2026-12-01T10:00:00Z',
+	currencyCode: 'exa',
+	layoutNumber: 25,
+	termOfPaymentNumber: 25,
+	vatZoneNumber: 25,
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the draft invoice, from the list |
+| `draftInvoiceNumber` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `customerNumber` | `number` | Yes | Identifier for the customer the draft invoice belongs to. Must reference an existing customer that is not barred. |
+| `customerName` | `string` | Yes | The name of the customer as it will appear on the draft invoice. |
+| `date` | `string` | Yes | The date of the draft invoice. Used when calculating the due date and when looking up the exchange rate for the currency of the draft invoice. |
+| `currencyCode` | `string` | Yes | ISO 4217 currency code of the draft invoice, e.g. DKK or EUR. |
+| `lastUpdated` | `string` | No | Set by e-conomic. It can be sent back as it was read |
+| `layoutNumber` | `number` | Yes | Identifier for the layout group the draft invoice is using. Must reference a layout that exists on the agreement. |
+| `termOfPaymentNumber` | `number` | Yes | Identifier for the payment term the draft invoice is using. The due date is calculated from the type of the payment term and the date of the draft invoice. |
+| `dueDate` | `string` | No | Set by e-conomic. It can be sent back as it was read |
+| `vatZoneNumber` | `number` | Yes | Identifier for the VAT zone the draft invoice is using. Must reference an existing VAT zone. Determines whether the amounts include VAT (isVatIncluded) when the draft invoice is created. |
+| `isVatIncluded` | `boolean` | No | Set by e-conomic. It can be sent back as it was read |
+| `amountInBaseCurrency` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `amount` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `vatAmount` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `roundingAmount` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `projectNumber` | `number` | No | The number of the project to which the Draft Invoice belongs. Access to Project Module required to use this property. |
+| `customerAddress` | `string` | No | The street address of the customer as it will appear on the draft invoice. |
+| `customerPostalCode` | `string` | No | The postal code of the customer as it will appear on the draft invoice. |
+| `customerCity` | `string` | No | The city of the customer as it will appear on the draft invoice. |
+| `customerCountry` | `string` | No | The country of the customer as it will appear on the draft invoice. |
+| `otherReference` | `string` | No | An additional reference text displayed on the draft invoice, e.g. the customer's purchase order number. |
+| `heading` | `string` | No | An optional heading displayed on the draft invoice. |
+| `textLine1` | `string` | No | The first free-form text block displayed on the draft invoice. |
+| `textLine2` | `string` | No | The second free-form text block displayed on the draft invoice. |
+| `ourReferenceNumber` | `number` | No | The employee number of the employee who is the reference for the draft invoice ('our reference'). Must reference an existing employee that is not barred. |
+| `deliveryLocationNumber` | `number` | No | The number of the customer's delivery location used on the draft invoice. Must reference an existing delivery location for the customer. |
+| `deliveryAddress` | `string` | No | The street address of the place of delivery. |
+| `deliveryPostalCode` | `string` | No | The postal code of the place of delivery. |
+| `deliveryCity` | `string` | No | The city of the place of delivery. |
+| `deliveryCountry` | `string` | No | The country of the place of delivery. |
+| `deliveryTerms` | `string` | No | The delivery terms displayed on the draft invoice, e.g. 'FOB'. |
+| `deliveryDate` | `string` | No | The date of delivery displayed on the draft invoice. |
+| `attentionNumber` | `number` | No | The customer contact number of the person the draft invoice is addressed to (attention). Must reference an active contact for the customer. |
+| `yourReferenceNumber` | `number` | No | The customer contact number of the customer's reference person ('your reference'). Must reference an active contact for the customer. |
+| `ourReference2Number` | `number` | No | The employee number of the secondary employee reference on the draft invoice ('our reference 2'). Must reference an existing employee that is not barred. |
+| `debtorEan` | `string` | No | The EAN/GLN number used when sending the invoice electronically to the customer (NemHandel). |
+| `publicEntryNumber` | `string` | No | The order or requisition reference required by some public-sector customers when the invoice is sent electronically. |
+| `totalCostPriceInBaseCurrency` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `exchangeRate` | `number` | No | The exchange rate between the currency of the draft invoice and the base currency of the agreement, scaled by 100 (100 = 1:1). When omitted at creation, the rate registered for the currency on the date of the draft invoice is used. Used when deriving the base currency amounts. |
+| `cvr` | `string` | No | The CVR (company registration) number of the customer on the draft invoice. When omitted at creation, it is copied from the customer. |
+| `pNr` | `string` | No | The P-number (production unit number) of the customer on the draft invoice. When omitted at creation, it is copied from the customer. |
+| `nemHandelReceiverType` | `number` | No | How the customer receives electronic invoices (NemHandel): 0 = EAN number, 1 = CVR number, 2 = P-number, 3 = MobilePay, 4 = Peppol. |
+| `debitorMobilePhone` | `string` | No | The mobile phone number of the customer. |
+| `externalId` | `string` | No | An optional free-text identifier of your own choosing, e.g. an id from an external system. It is stored as-is, is not required to be unique, and is preserved on the booked invoice when the draft is booked. |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+
+## uploadAttachment
+
+`draftInvoices.uploadAttachment`
+
+Attach a document to a draft invoice. Only PDF.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.draftInvoices.uploadAttachment({
+	draftInvoiceNumber: 1,
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftInvoiceNumber` | `string \| number` | Yes | The draftInvoiceNumber of the invoice, from draftInvoices.list. Not its number |
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,309 @@
+---
+title: "e-conomic API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "e-conomic API reference for Webhooks: 7 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`webhooks.count`
+
+Count webhooks of this app. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.webhooks.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: eventType, name, url, isDisabled, lastDisabledDate, lastUpdated |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`webhooks.create`
+
+Make a webhook: e-conomic then sends data to the URL at every such event. There is one webhook per event for each app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.webhooks.create({
+	eventType: 'INVOICE_BOOKED',
+	name: 'Example',
+	url: 'https://example.org/page',
+	contentType: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventType` | `string` | Yes | The unique event type name triggering the webhook (INVOICE_BOOKED, CUSTOMER_UPDATED, etc). Note: only one webhook per event type per agreement is allowed. |
+| `name` | `string` | Yes | The webhook name. This field is intended for e-conomic UI display only and has no functional impact on webhook execution. |
+| `url` | `string` | Yes | The webhook URL to be called when the event is triggered. |
+| `contentType` | `string` | Yes | The Content-Type header of the request sent to the Url. |
+| `postData` | `string` | No | The payload of the request sent to the Url. |
+| `customHeaders` | `object[]` | No | A maximum of 5 custom headers to be sent to the Url. List of key-value pairs, e.g. [&#123;"key": "X-Custom-Header", "value": "value"&#125;]. |
+| `isDisabled` | `boolean` | No | Indicates if the webhook is disabled. |
+
+<AccordionGroup>
+<Accordion title="customHeaders full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventType` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete the webhook of an event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.webhooks.delete({ eventType: 'INVOICE_BOOKED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventType` | `string \| number` | Yes | Name of the event, from webhooks.listEventTypes |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.webhooks.get({ eventType: 'INVOICE_BOOKED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventType` | `string \| number` | Yes | Name of the event, from webhooks.listEventTypes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `contentType` | `string \| number \| null` | No | — |
+| `postData` | `string \| number \| null` | No | — |
+| `customHeaders` | `object[] \| null` | No | — |
+| `isDisabled` | `boolean \| number \| string \| null` | No | — |
+| `lastDisabledDate` | `string \| number \| null` | No | — |
+| `lastUpdated` | `string \| number \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customHeaders full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks of this app.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: eventType, name, url, isDisabled, lastDisabledDate, lastUpdated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  eventType?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  contentType?: string | number | null,
+  postData?: string | number | null,
+  customHeaders?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  isDisabled?: boolean | number | string | null,
+  lastDisabledDate?: string | number | null,
+  lastUpdated?: string | number | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventTypes
+
+`webhooks.listEventTypes`
+
+List the events a webhook can have, with the fields its text can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.webhooks.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  mergeFields?: {
+    fieldName?: string | number | null,
+    description?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Replace a webhook, found by its eventType. Read it first and send every field back with your changes: a field that is left out is emptied. A read hides the path of the url and the values of customHeaders, so give the real ones.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.webhooks.update({
+	eventType: 'INVOICE_BOOKED',
+	name: 'Example',
+	url: 'https://example.org/page',
+	contentType: 'example',
+	customHeaders: [{ key: 'example', value: 'example' }],
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventType` | `string` | Yes | The unique event type name triggering the webhook (INVOICE_BOOKED, CUSTOMER_UPDATED, etc). Note: only one webhook per event type per agreement is allowed. |
+| `name` | `string` | Yes | The webhook name. This field is intended for e-conomic UI display only and has no functional impact on webhook execution. |
+| `url` | `string` | Yes | The webhook URL to be called when the event is triggered. |
+| `contentType` | `string` | Yes | The Content-Type header of the request sent to the Url. |
+| `postData` | `string` | No | The payload of the request sent to the Url. |
+| `customHeaders` | `object[]` | Yes | At most 5 headers that e-conomic sends to the URL. Give all of them with their values, or an empty list for none |
+| `isDisabled` | `boolean` | No | Indicates if the webhook is disabled. |
+| `lastDisabledDate` | `string` | No | Set by e-conomic. It can be sent back as it was read |
+| `lastUpdated` | `string` | No | Set by e-conomic. It can be sent back as it was read |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+<AccordionGroup>
+<Accordion title="customHeaders full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

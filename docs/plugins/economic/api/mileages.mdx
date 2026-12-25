@@ -1,0 +1,257 @@
+---
+title: "e-conomic API: Mileages"
+sidebarTitle: "Mileages"
+description: "e-conomic API reference for Mileages: 7 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`mileages.approve`
+
+Approve mileage entries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.mileages.approve({
+	numbers: [25],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numbers` | `number[]` | Yes | The numbers of the mileage entries that are to be approved. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## count
+
+`mileages.count`
+
+Count mileage entries. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.mileages.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as date$gte:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, projectNumber, employeeNumber, date, isApproved |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`mileages.create`
+
+Create a mileage entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.mileages.create({
+	projectNumber: 25,
+	employeeNumber: 25,
+	date: '2026-12-01T10:00:00Z',
+	distance: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectNumber` | `number` | Yes | he number of the project that the mileage entry is to be registered on. |
+| `employeeNumber` | `number` | Yes | The number of the employee that the mileage entry is to be registered for. |
+| `date` | `string` | Yes | The date of the travel for which the mileage entry is created. |
+| `distance` | `number` | Yes | The distance of the travel for which the mileage entry is created. |
+| `from` | `string` | No | The starting place of the travel for which the mileage entry is created. |
+| `to` | `string` | No | The destination of the travel for which the mileage entry is created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`mileages.delete`
+
+Delete a mileage entry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.mileages.delete({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the mileage entry, from the list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`mileages.get`
+
+Get a mileage entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.mileages.get({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the mileage entry, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `projectNumber` | `number \| string \| null` | No | — |
+| `employeeNumber` | `number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `distance` | `number \| string \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `isApproved` | `boolean \| number \| string \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`mileages.list`
+
+List mileage entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.mileages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as date$gte:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, projectNumber, employeeNumber, date, isApproved |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number?: number | string | null,
+  projectNumber?: number | string | null,
+  employeeNumber?: number | string | null,
+  date?: string | number | null,
+  distance?: number | string | null,
+  from?: string | number | null,
+  to?: string | number | null,
+  isApproved?: boolean | number | string | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`mileages.update`
+
+Update a mileage entry. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.mileages.update({
+	number: 25,
+	projectNumber: 25,
+	employeeNumber: 25,
+	date: '2026-12-01T10:00:00Z',
+	distance: 25,
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | The unique number of the project mileage entry |
+| `projectNumber` | `number` | Yes | he number of the project that the mileage entry is to be registered on. |
+| `employeeNumber` | `number` | Yes | The number of the employee that the mileage entry is to be registered for. |
+| `date` | `string` | Yes | The date of the travel for which the mileage entry is created. |
+| `distance` | `number` | Yes | The distance of the travel for which the mileage entry is created. |
+| `from` | `string` | No | The starting place of the travel for which the mileage entry is created. |
+| `to` | `string` | No | The destination of the travel for which the mileage entry is created. |
+| `isApproved` | `boolean` | No | Set by e-conomic. It can be sent back as it was read |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+

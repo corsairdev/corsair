@@ -1,0 +1,319 @@
+---
+title: "e-conomic API: Booked Entry Dimensions"
+sidebarTitle: "Booked Entry Dimensions"
+description: "e-conomic API reference for Booked Entry Dimensions: 8 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`bookedEntryDimensions.count`
+
+Count dimensions set on booked entries. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.bookedEntryDimensions.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as dimensionNumber$eq:1. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: dimensionNumber, dimensionKey, entryNumber |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`bookedEntryDimensions.create`
+
+Set a dimension on a booked entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.bookedEntryDimensions.create({ dimensionNumber: 3, dimensionKey: 25, entryNumber: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionNumber` | `number` | Yes | The unique number of the dimension associated with the sales document, journal entry or budget figure. |
+| `dimensionKey` | `number` | Yes | The unique number of the value or distribution corresponding to the dimension that the sales document, journal entry or budget figure is linked to. |
+| `isDistribution` | `boolean` | No | Flag indicating whether the selected entity is a dimension value or a dimension distribution. |
+| `entryNumber` | `number` | Yes | The number of the booked entry associated with the dimension. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionNumber` | `number \| string` | Yes | — |
+
+
+
+---
+
+## createMany
+
+`bookedEntryDimensions.createMany`
+
+Set up to 500 dimensions on booked entries. A dimension that is set already needs updateMany.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.bookedEntryDimensions.createMany({
+	items: [{
+		dimensionNumber: 3,
+		dimensionKey: 25,
+		isDistribution: true,
+		entryNumber: 25,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | List of booked entries |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  dimensionNumber: number,
+  dimensionKey: number,
+  isDistribution?: boolean,
+  entryNumber: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionNumbers` | `(number \| string)[]` | Yes | — |
+
+
+
+---
+
+## delete
+
+`bookedEntryDimensions.delete`
+
+Remove a dimension from a booked entry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.bookedEntryDimensions.delete({ dimensionNumber: 3, dimensionKey: 25, entryNumber: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionNumber` | `number` | Yes | The unique number of the dimension associated with the sales document, journal entry or budget figure. |
+| `dimensionKey` | `number` | Yes | The unique number of the value or distribution corresponding to the dimension that the sales document, journal entry or budget figure is linked to. |
+| `entryNumber` | `number` | Yes | The number of the booked entry associated with the dimension. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`bookedEntryDimensions.list`
+
+List dimensions set on booked entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.bookedEntryDimensions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as dimensionNumber$eq:1. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: dimensionNumber, dimensionKey, entryNumber |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  dimensionNumber?: number | string | null,
+  dimensionKey?: number | string | null,
+  isDistribution?: boolean | number | string | null,
+  objectVersion?: string | number | null,
+  entryNumber?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChanges
+
+`bookedEntryDimensions.listChanges`
+
+List the changes made to dimensions on booked entries, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.bookedEntryDimensions.listChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as entryNumber$eq:1. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: entryNumber, dimension, dimensionKeyFrom, dimensionKeyTo, timestamp |
+| `sort` | `string` | No | Field to sort by, with - in front for descending |
+| `pageSize` | `number` | No | Rows on a page, 20 if left out and 100 at most |
+| `skipPages` | `number` | No | Pages to skip, 0 for the first |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entryNumber?: number | string | null,
+  dimension?: number | string | null,
+  dimensionKeyFrom?: number | string | null,
+  dimensionKeyTo?: number | string | null,
+  timestamp?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`bookedEntryDimensions.update`
+
+Update a dimension on a booked entry. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.bookedEntryDimensions.update({
+	dimensionNumber: 3,
+	dimensionKey: 25,
+	objectVersion: 'example',
+	entryNumber: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionNumber` | `number` | Yes | The unique number of the dimension associated with the sales document, journal entry or budget figure. |
+| `dimensionKey` | `number` | Yes | The unique number of the value or distribution corresponding to the dimension that the sales document, journal entry or budget figure is linked to. |
+| `isDistribution` | `boolean` | No | Flag indicating whether the selected entity is a dimension value or a dimension distribution. |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+| `entryNumber` | `number` | Yes | The number of the booked entry associated with the dimension. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateMany
+
+`bookedEntryDimensions.updateMany`
+
+Change up to 500 dimensions on booked entries. Read them first: each needs its objectVersion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.bookedEntryDimensions.updateMany({
+	items: [{
+		dimensionNumber: 3,
+		dimensionKey: 25,
+		isDistribution: true,
+		objectVersion: 'example',
+		entryNumber: 25,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | List of booked entries |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  dimensionNumber: number,
+  dimensionKey: number,
+  isDistribution?: boolean,
+  objectVersion: string,
+  entryNumber: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

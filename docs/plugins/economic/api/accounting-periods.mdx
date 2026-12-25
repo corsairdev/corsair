@@ -1,0 +1,285 @@
+---
+title: "e-conomic API: Accounting Periods"
+sidebarTitle: "Accounting Periods"
+description: "e-conomic API reference for Accounting Periods: 5 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`accountingPeriods.count`
+
+Count accounting periods. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accountingPeriods.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as periodNumber$eq:1. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: periodNumber, year, dateFrom, dateTo |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## get
+
+`accountingPeriods.get`
+
+Get an accounting period.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accountingPeriods.get({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the accounting period, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodNumber` | `number \| string \| null` | No | — |
+| `year` | `string \| number \| null` | No | — |
+| `dateFrom` | `string \| number \| null` | No | — |
+| `dateTo` | `string \| number \| null` | No | — |
+| `isClosed` | `boolean \| number \| string \| null` | No | — |
+| `isBarred` | `boolean \| number \| string \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`accountingPeriods.list`
+
+List accounting periods.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accountingPeriods.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as periodNumber$eq:1. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: periodNumber, year, dateFrom, dateTo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  periodNumber?: number | string | null,
+  year?: string | number | null,
+  dateFrom?: string | number | null,
+  dateTo?: string | number | null,
+  isClosed?: boolean | number | string | null,
+  isBarred?: boolean | number | string | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntries
+
+`accountingPeriods.listEntries`
+
+List the booked entries of an accounting period.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accountingPeriods.listEntries({ accountingYear: '2026', accountingYearPeriod: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+| `accountingYearPeriod` | `string \| number` | Yes | Number of the period, from accountingPeriods.list |
+| `filter` | `string` | No | Only rows that match, such as date$gte:2026-11-01. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. |
+| `sort` | `string` | No | Field to sort by, with - in front for descending. Fields: amount, supplierInvoiceNumber, amountInBaseCurrency, currency, date, dueDate, costType.costTypeNumber, entryNumber, text, entryType, customer.customerNumber, supplier.supplierNumber, unit1.unitNumber, unit2.unitNumber, quantity1, quantity2, voucherNumber, remainder, remainderInBaseCurrency |
+| `pagesize` | `number` | No | Rows on a page, 20 if left out |
+| `skippages` | `number` | No | Pages to skip, 0 for the first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `object[]` | Yes | — |
+| `metaData` | `Record<string, JsonValue> \| null` | No | — |
+| `pagination` | `Record<string, JsonValue> \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  account?: {
+    accountNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  amount?: number | string | null,
+  supplierInvoiceNumber?: string | number | null,
+  amountInBaseCurrency?: number | string | null,
+  currency?: string | number | null,
+  date?: string | number | null,
+  dueDate?: string | number | null,
+  departmentalDistribution?: {
+    departmentalDistributionNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  project?: {
+    projectNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  costType?: {
+    costTypeNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  entryNumber?: number | string | null,
+  text?: string | number | null,
+  entryType?: string | number | null,
+  vatAccount?: {
+    vatCode?: string | number | null,
+    self?: string | number | null
+  } | null,
+  customer?: {
+    customerNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  supplier?: {
+    supplierNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  unit1?: {
+    unitNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  unit2?: {
+    unitNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  quantity1?: number | string | null,
+  quantity2?: number | string | null,
+  voucherNumber?: number | string | null,
+  bookedInvoice?: {
+    bookedInvoiceNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  invoiceNumber?: string | number | null,
+  remainder?: number | string | null,
+  remainderInBaseCurrency?: number | string | null,
+  paymentDetails?: {
+    paymentType?: {
+      paymentTypeNumber?: number | string | null,
+      self?: string | number | null
+    } | null
+  } | null,
+  self?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTotals
+
+`accountingPeriods.listTotals`
+
+List the total of each account in an accounting period.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.accountingPeriods.listTotals({ accountingYear: '2026', accountingYearPeriod: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountingYear` | `string` | Yes | The accounting year. such as 2026 or 2025/2026 |
+| `accountingYearPeriod` | `string \| number` | Yes | Number of the period, from accountingPeriods.list |
+| `pagesize` | `number` | No | Rows on a page, 20 if left out |
+| `skippages` | `number` | No | Pages to skip, 0 for the first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `object[]` | Yes | — |
+| `metaData` | `Record<string, JsonValue> \| null` | No | — |
+| `pagination` | `Record<string, JsonValue> \| null` | No | — |
+| `self` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  totalInBaseCurrency?: number | string | null,
+  account?: {
+    accountNumber?: number | string | null,
+    self?: string | number | null
+  } | null,
+  fromDate?: string | number | null,
+  toDate?: string | number | null,
+  self?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

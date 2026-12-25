@@ -1,0 +1,374 @@
+---
+title: "e-conomic API: Journals"
+sidebarTitle: "Journals"
+description: "e-conomic API reference for Journals: 9 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## book
+
+`journals.book`
+
+Book all draft entries of a journal in the ledger. The API has no route to undo it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.journals.book({ journalNumber: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Journal number |
+
+
+
+**Output:** `null`
+
+
+---
+
+## bookDates
+
+`journals.bookDates`
+
+Book the draft entries of a journal that are dated in a period. The API has no route to undo it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.journals.bookDates({ journalNumber: 25, fromDate: '2026-12-01T10:00:00Z', toDate: '2026-12-01T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Journal number |
+| `fromDate` | `string` | Yes | Start date of the booking interval |
+| `toDate` | `string` | Yes | End date of the booking interval |
+
+
+
+**Output:** `null`
+
+
+---
+
+## bookEntries
+
+`journals.bookEntries`
+
+Book some draft entries of a journal. The API has no route to undo it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.journals.bookEntries({
+	journalNumber: 25,
+	entryNumbers: [25],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalNumber` | `string \| number` | Yes | Journal number |
+| `entryNumbers` | `number[]` | Yes | The numbers of the journal entries to be booked. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## count
+
+`journals.count`
+
+Count journals. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.journals.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as number$gt:10. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, balancingBehavior, isStandingJournal |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`journals.create`
+
+Create a journal.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.journals.create({
+	balancingBehavior: true,
+	autoApprove: true,
+	isStandingJournal: true,
+	requireAdminApproval: true,
+	lockVatCodes: true,
+	name: 'Example',
+	allowPartialBooking: true,
+	requireBalancePerVoucherId: true,
+	repeatText: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balancingBehavior` | `boolean` | Yes | If set to true the balance is summed by month. If set to false the balance is summed by date. |
+| `autoApprove` | `boolean` | Yes | Auto approve entries created by an admin |
+| `isStandingJournal` | `boolean` | Yes | Controls if the entries in the journal will stay after booking |
+| `requireAdminApproval` | `boolean` | Yes | Controls if the entries requires approval from an admin |
+| `lockVatCodes` | `boolean` | Yes | Controls if VAT codes are locked (only affects e-conomic UI) |
+| `nextVoucherNumber` | `number` | No | Defined the next voucher number used by journal entries |
+| `minimumVoucherNumber` | `number` | No | Defines the miminum voucher number used by journal entries |
+| `maximumVoucherNumber` | `number` | No | Defines the maximum voucher number used by journal entries |
+| `customerContraAccount` | `number` | No | Defines a contra account automatically set when creating customer entries |
+| `supplierContraAccount` | `number` | No | Defines a contra account automatically set when creating supplier entries |
+| `customerPaymentText` | `string` | No | Defines a payment text automatically set when creating customer entries |
+| `supplierPaymentText` | `string` | No | Defines a payment text automatically set when creating supplier entries |
+| `name` | `string` | Yes | The name of the journal |
+| `priority` | `number` | No | Defines the UI order of all journals in e-conomic |
+| `allowPartialBooking` | `boolean` | Yes | When booking multiple entries with both approved and unapproved entries this controls whether to allow booking of the approved entries or none at all |
+| `requireBalancePerVoucherId` | `boolean` | Yes | When booking multiple entries with both balanced and unbalanced entries this controls whether to allow booking of the balanced entries or none at all |
+| `repeatText` | `boolean` | Yes | Controls whether to repeat text when creating multi legged entries |
+| `paymentMessageText` | `string` | No | Defines a text that is automatically applied to the message on payments |
+| `defaultDepartment` | `number` | No | Defines a default department for entries |
+| `allowedEntryType` | `number` | No | Restricts entries within the journal to a specific entry type. It has 6 options: - 0: All types - 2: Customer Payment - 3: Supplier Invoice - 4: Supplier Payment - 5: Finance Voucher - 10: Manual Customer Invoice |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`journals.delete`
+
+Delete a journal. Look in draftEntries.list first: it can still have entries.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.journals.delete({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the journal, from the list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`journals.get`
+
+Get a journal.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.journals.get({ number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| number` | Yes | Number of the journal, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `balancingBehavior` | `boolean \| number \| string \| null` | No | — |
+| `autoApprove` | `boolean \| number \| string \| null` | No | — |
+| `isStandingJournal` | `boolean \| number \| string \| null` | No | — |
+| `requireAdminApproval` | `boolean \| number \| string \| null` | No | — |
+| `lockVatCodes` | `boolean \| number \| string \| null` | No | — |
+| `nextVoucherNumber` | `number \| string \| null` | No | — |
+| `minimumVoucherNumber` | `number \| string \| null` | No | — |
+| `maximumVoucherNumber` | `number \| string \| null` | No | — |
+| `customerContraAccount` | `number \| string \| null` | No | — |
+| `supplierContraAccount` | `number \| string \| null` | No | — |
+| `customerPaymentText` | `string \| number \| null` | No | — |
+| `supplierPaymentText` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `allowPartialBooking` | `boolean \| number \| string \| null` | No | — |
+| `requireBalancePerVoucherId` | `boolean \| number \| string \| null` | No | — |
+| `repeatText` | `boolean \| number \| string \| null` | No | — |
+| `paymentMessageText` | `string \| number \| null` | No | — |
+| `defaultDepartment` | `number \| string \| null` | No | — |
+| `allowedEntryType` | `number \| string \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`journals.list`
+
+List journals.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.journals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as number$gt:10. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: number, balancingBehavior, isStandingJournal |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number?: number | string | null,
+  balancingBehavior?: boolean | number | string | null,
+  autoApprove?: boolean | number | string | null,
+  isStandingJournal?: boolean | number | string | null,
+  requireAdminApproval?: boolean | number | string | null,
+  lockVatCodes?: boolean | number | string | null,
+  nextVoucherNumber?: number | string | null,
+  minimumVoucherNumber?: number | string | null,
+  maximumVoucherNumber?: number | string | null,
+  customerContraAccount?: number | string | null,
+  supplierContraAccount?: number | string | null,
+  customerPaymentText?: string | number | null,
+  supplierPaymentText?: string | number | null,
+  name?: string | number | null,
+  priority?: number | string | null,
+  allowPartialBooking?: boolean | number | string | null,
+  requireBalancePerVoucherId?: boolean | number | string | null,
+  repeatText?: boolean | number | string | null,
+  paymentMessageText?: string | number | null,
+  defaultDepartment?: number | string | null,
+  allowedEntryType?: number | string | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`journals.update`
+
+Update a journal. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.journals.update({
+	number: 25,
+	balancingBehavior: true,
+	autoApprove: true,
+	isStandingJournal: true,
+	requireAdminApproval: true,
+	lockVatCodes: true,
+	name: 'Example',
+	allowPartialBooking: true,
+	requireBalancePerVoucherId: true,
+	repeatText: true,
+	objectVersion: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | The unique number of the journal. |
+| `balancingBehavior` | `boolean` | Yes | If set to true the balance is summed by month. If set to false the balance is summed by date. |
+| `autoApprove` | `boolean` | Yes | Auto approve entries created by an admin |
+| `isStandingJournal` | `boolean` | Yes | Controls if the entries in the journal will stay after booking |
+| `requireAdminApproval` | `boolean` | Yes | Controls if the entries requires approval from an admin |
+| `lockVatCodes` | `boolean` | Yes | Controls if VAT codes are locked (only affects e-conomic UI) |
+| `nextVoucherNumber` | `number` | No | Defined the next voucher number used by journal entries |
+| `minimumVoucherNumber` | `number` | No | Defines the miminum voucher number used by journal entries |
+| `maximumVoucherNumber` | `number` | No | Defines the maximum voucher number used by journal entries |
+| `customerContraAccount` | `number` | No | Defines a contra account automatically set when creating customer entries |
+| `supplierContraAccount` | `number` | No | Defines a contra account automatically set when creating supplier entries |
+| `customerPaymentText` | `string` | No | Defines a payment text automatically set when creating customer entries |
+| `supplierPaymentText` | `string` | No | Defines a payment text automatically set when creating supplier entries |
+| `name` | `string` | Yes | The name of the journal |
+| `priority` | `number` | No | Defines the UI order of all journals in e-conomic |
+| `allowPartialBooking` | `boolean` | Yes | When booking multiple entries with both approved and unapproved entries this controls whether to allow booking of the approved entries or none at all |
+| `requireBalancePerVoucherId` | `boolean` | Yes | When booking multiple entries with both balanced and unbalanced entries this controls whether to allow booking of the balanced entries or none at all |
+| `repeatText` | `boolean` | Yes | Controls whether to repeat text when creating multi legged entries |
+| `paymentMessageText` | `string` | No | Defines a text that is automatically applied to the message on payments |
+| `defaultDepartment` | `number` | No | Defines a default department for entries |
+| `allowedEntryType` | `number` | No | Restricts entries within the journal to a specific entry type. It has 6 options: - 0: All types - 2: Customer Payment - 3: Supplier Invoice - 4: Supplier Payment - 5: Finance Voucher - 10: Manual Customer Invoice |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+

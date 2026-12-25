@@ -1,0 +1,400 @@
+---
+title: "e-conomic API: Draft Invoice Lines"
+sidebarTitle: "Draft Invoice Lines"
+description: "e-conomic API reference for Draft Invoice Lines: 8 `economic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [e-conomic API reference](/plugins/economic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`draftInvoiceLines.count`
+
+Count lines of all draft invoices. A filter works as in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftInvoiceLines.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only rows that match, such as number$gt:10. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: documentId, draftInvoiceNumber, number, userInterfaceNumber, productNumber, quantity, unitNetPrice, discountPercentage, departmentNumber, accrueStartDate, accrueEndDate |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`draftInvoiceLines.create`
+
+Create a line of a draft invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.draftInvoiceLines.create({ documentId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| number` | Yes | The number from draftInvoices.list. Not the draftInvoiceNumber, which e-conomic shows |
+| `productNumber` | `string` | No | The unique number of the product that will appear on the draft invoice line. |
+| `description` | `string` | No | A descriptive text associated with the draft invoice line. It can include the actual product name or any relevant note related to the specific line. The description is required when a product number is provided. In this case it should consist of the product name as you want it to be displayed on the invoice line. |
+| `quantity` | `number` | No | The quantity of the product or service on the draft invoice line. Quantity and product number must be provided together: the property is required if the product number is set, and cannot be set without one. |
+| `unitNumber` | `number` | No | The unique identifier of the unit of measure applied to the draft invoice line. |
+| `unitNetPrice` | `number` | No | The price of 1 unit of the product or service on the draft invoice line, expressed in the currency of the draft invoice. Can only be set when a product number is provided. |
+| `unitCostPrice` | `number` | No | The cost price of 1 unit of the goods or services on the draft invoice line, expressed in the currency specified on the draft invoice. Can only be set when a product number is provided. On bulk creation, an omitted or zero value is populated from the cost price of the product; on single creation and update the value is used as-is. |
+| `discountPercentage` | `number` | No | The discount applied to the draft invoice line, expressed as a percentage. |
+| `recommendedPrice` | `number` | No | The recommended cost price for 1 unit of the product or service on the draft invoice line, expressed in the currency specified on the draft invoice. For lines with a product number the value is recalculated on update (quantity multiplied by the recommended price of the product), overwriting any supplied value; for lines without a product it is set to 0. |
+| `departmentNumber` | `number` | No | The number of a department which can be set on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `quantity2` | `number` | No | The secondary quantity of the product on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `unit2Number` | `number` | No | The unique identifier of the second unit. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `accrue` | `boolean` | No | Accrual is used to allocate costs and/or revenues over several periods. If true, the invoice is to be booked on the accruals account. It requires the Accruals module to be installed. agreement.get lists the modules. |
+| `accrueStartDate` | `string` | No | The start date for the accrual. Required when accrue is true, and must be before the accrual end date. It requires the Accruals module to be installed. agreement.get lists the modules. |
+| `accrueEndDate` | `string` | No | The end date for the accrual. Required when accrue is true. It requires the Accruals module to be installed. agreement.get lists the modules. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string` | Yes | — |
+
+
+
+---
+
+## createMany
+
+`draftInvoiceLines.createMany`
+
+Add up to 100 lines to a draft invoice. If one line is wrong, none is added.
+
+**Risk:** `write`
+
+```ts
+await corsair.economic.api.draftInvoiceLines.createMany({
+	documentId: 25,
+	lines: [{
+		productNumber: 'example',
+		description: 'example',
+		quantity: 25,
+		unitNumber: 25,
+		unitNetPrice: 25,
+		unitCostPrice: 25,
+		discountPercentage: 25,
+		recommendedPrice: 25,
+		departmentNumber: 25,
+		quantity2: 25,
+		unit2Number: 25,
+		accrue: true,
+		accrueStartDate: '2026-12-01T10:00:00Z',
+		accrueEndDate: '2026-12-01T10:00:00Z',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| number` | Yes | The number from draftInvoices.list. Not the draftInvoiceNumber, which e-conomic shows |
+| `lines` | `object[]` | Yes | The draft invoice lines to create, at most 100 per request. The lines are created atomically: if any line fails validation, no lines are created. The response contains the assigned line numbers in the same order as the request. |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  productNumber?: string,
+  description?: string,
+  quantity?: number,
+  unitNumber?: number,
+  unitNetPrice?: number,
+  unitCostPrice?: number,
+  discountPercentage?: number,
+  recommendedPrice?: number,
+  departmentNumber?: number,
+  quantity2?: number,
+  unit2Number?: number,
+  accrue?: boolean,
+  accrueStartDate?: string,
+  accrueEndDate?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numbers` | `(number \| string)[]` | Yes | — |
+
+
+
+---
+
+## delete
+
+`draftInvoiceLines.delete`
+
+Delete a line of a draft invoice. The remaining lines get new numbers on the page.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.economic.api.draftInvoiceLines.delete({ documentId: 25, number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| number` | Yes | The number from draftInvoices.list. Not the draftInvoiceNumber, which e-conomic shows |
+| `number` | `string \| number` | Yes | Number of the line of a draft invoice, from the list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`draftInvoiceLines.get`
+
+Get a line of a draft invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftInvoiceLines.get({ documentId: 25, number: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| number` | Yes | The number from draftInvoices.list. Not the draftInvoiceNumber, which e-conomic shows |
+| `number` | `string \| number` | Yes | Number of the line of a draft invoice, from the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string \| null` | No | — |
+| `draftInvoiceNumber` | `number \| string \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+| `userInterfaceNumber` | `number \| string \| null` | No | — |
+| `productNumber` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `unitNumber` | `number \| string \| null` | No | — |
+| `unitNetPrice` | `number \| string \| null` | No | — |
+| `unitCostPrice` | `number \| string \| null` | No | — |
+| `discountPercentage` | `number \| string \| null` | No | — |
+| `recommendedPrice` | `number \| string \| null` | No | — |
+| `departmentNumber` | `number \| string \| null` | No | — |
+| `quantity2` | `number \| string \| null` | No | — |
+| `unit2Number` | `number \| string \| null` | No | — |
+| `accrue` | `boolean \| number \| string \| null` | No | — |
+| `accrueStartDate` | `string \| number \| null` | No | — |
+| `accrueEndDate` | `string \| number \| null` | No | — |
+| `marginInBaseCurrency` | `number \| string \| null` | No | — |
+| `marginPercentage` | `number \| string \| null` | No | — |
+| `totalNetAmount` | `number \| string \| null` | No | — |
+| `objectVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`draftInvoiceLines.list`
+
+List lines of all draft invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftInvoiceLines.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the page before, for the next one. No cursor in the answer means it was the last page |
+| `filter` | `string` | No | Only rows that match, such as number$gt:10. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: documentId, draftInvoiceNumber, number, userInterfaceNumber, productNumber, quantity, unitNetPrice, discountPercentage, departmentNumber, accrueStartDate, accrueEndDate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  documentId?: number | string | null,
+  draftInvoiceNumber?: number | string | null,
+  number?: number | string | null,
+  userInterfaceNumber?: number | string | null,
+  productNumber?: string | number | null,
+  description?: string | number | null,
+  quantity?: number | string | null,
+  unitNumber?: number | string | null,
+  unitNetPrice?: number | string | null,
+  unitCostPrice?: number | string | null,
+  discountPercentage?: number | string | null,
+  recommendedPrice?: number | string | null,
+  departmentNumber?: number | string | null,
+  quantity2?: number | string | null,
+  unit2Number?: number | string | null,
+  accrue?: boolean | number | string | null,
+  accrueStartDate?: string | number | null,
+  accrueEndDate?: string | number | null,
+  marginInBaseCurrency?: number | string | null,
+  marginPercentage?: number | string | null,
+  totalNetAmount?: number | string | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOfInvoice
+
+`draftInvoiceLines.listOfInvoice`
+
+List the lines of one draft invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.economic.api.draftInvoiceLines.listOfInvoice({ documentId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| number` | Yes | The number from draftInvoices.list. Not the draftInvoiceNumber, which e-conomic shows |
+| `filter` | `string` | No | Only rows that match, such as number$gt:10. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: documentId, draftInvoiceNumber, number, userInterfaceNumber, productNumber, quantity, unitNetPrice, discountPercentage, departmentNumber, accrueStartDate, accrueEndDate |
+| `sort` | `string` | No | Field to sort by, with - in front for descending |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  documentId?: number | string | null,
+  draftInvoiceNumber?: number | string | null,
+  number?: number | string | null,
+  userInterfaceNumber?: number | string | null,
+  productNumber?: string | number | null,
+  description?: string | number | null,
+  quantity?: number | string | null,
+  unitNumber?: number | string | null,
+  unitNetPrice?: number | string | null,
+  unitCostPrice?: number | string | null,
+  discountPercentage?: number | string | null,
+  recommendedPrice?: number | string | null,
+  departmentNumber?: number | string | null,
+  quantity2?: number | string | null,
+  unit2Number?: number | string | null,
+  accrue?: boolean | number | string | null,
+  accrueStartDate?: string | number | null,
+  accrueEndDate?: string | number | null,
+  marginInBaseCurrency?: number | string | null,
+  marginPercentage?: number | string | null,
+  totalNetAmount?: number | string | null,
+  objectVersion?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`draftInvoiceLines.update`
+
+Update a line of a draft invoice. Read it first and send every field back with your changes: a field that is left out is emptied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.economic.api.draftInvoiceLines.update({ documentId: 25, number: 25, objectVersion: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| number` | Yes | The number from draftInvoices.list. Not the draftInvoiceNumber, which e-conomic shows |
+| `draftInvoiceNumber` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `number` | `number` | Yes | The unique number of the draft invoice line. Ignored for POST requests. For PUT requests it identifies the line to update and must match an existing line. |
+| `userInterfaceNumber` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `productNumber` | `string` | No | The unique number of the product that will appear on the draft invoice line. |
+| `description` | `string` | No | A descriptive text associated with the draft invoice line. It can include the actual product name or any relevant note related to the specific line. The description is required when a product number is provided. In this case it should consist of the product name as you want it to be displayed on the invoice line. |
+| `quantity` | `number` | No | The quantity of the product or service on the draft invoice line. Quantity and product number must be provided together: the property is required if the product number is set, and cannot be set without one. |
+| `unitNumber` | `number` | No | The unique identifier of the unit of measure applied to the draft invoice line. |
+| `unitNetPrice` | `number` | No | The price of 1 unit of the product or service on the draft invoice line, expressed in the currency of the draft invoice. Can only be set when a product number is provided. |
+| `unitCostPrice` | `number` | No | The cost price of 1 unit of the goods or services on the draft invoice line, expressed in the currency specified on the draft invoice. Can only be set when a product number is provided. On bulk creation, an omitted or zero value is populated from the cost price of the product; on single creation and update the value is used as-is. |
+| `discountPercentage` | `number` | No | The discount applied to the draft invoice line, expressed as a percentage. |
+| `recommendedPrice` | `number` | No | The recommended cost price for 1 unit of the product or service on the draft invoice line, expressed in the currency specified on the draft invoice. For lines with a product number the value is recalculated on update (quantity multiplied by the recommended price of the product), overwriting any supplied value; for lines without a product it is set to 0. |
+| `departmentNumber` | `number` | No | The number of a department which can be set on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `quantity2` | `number` | No | The secondary quantity of the product on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `unit2Number` | `number` | No | The unique identifier of the second unit. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `accrue` | `boolean` | No | Accrual is used to allocate costs and/or revenues over several periods. If true, the invoice is to be booked on the accruals account. It requires the Accruals module to be installed. agreement.get lists the modules. |
+| `accrueStartDate` | `string` | No | The start date for the accrual. Required when accrue is true, and must be before the accrual end date. It requires the Accruals module to be installed. agreement.get lists the modules. |
+| `accrueEndDate` | `string` | No | The end date for the accrual. Required when accrue is true. It requires the Accruals module to be installed. agreement.get lists the modules. |
+| `marginInBaseCurrency` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `marginPercentage` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `totalNetAmount` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
+
+
+
+**Output:** `null`
+
+
+---
+
