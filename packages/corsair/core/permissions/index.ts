@@ -427,6 +427,8 @@ export type EnforcePermissionOptions = {
 		| 'synchronous'
 		| 'asynchronous'
 		| (() => 'synchronous' | 'asynchronous');
+	/** Prints the approval token to the console. Set only when no approval link or message carries it. */
+	logToken?: boolean;
 };
 
 export type EnforcePermissionResult = {
@@ -547,6 +549,9 @@ export async function enforcePermission(
 		return { result: 'blocked', reason: 'policy' };
 	}
 
+	const howToDecide = opts.logToken
+		? 'Use the token to approve or deny this request.'
+		: 'Use the approval link, or look the request up by its permission ID.';
 	const argsJson = JSON.stringify(opts.args);
 	const now = new Date().toISOString();
 	const tenantId = opts.tenantId ?? 'default';
@@ -593,7 +598,7 @@ export async function enforcePermission(
 			`[corsair/${opts.pluginId}] '${opts.endpointPath}' blocked — approval already pending.`,
 			`\n  Action: ${description}`,
 			`\n  Permission ID: ${existing.id}`,
-			`\n  Use the token to approve or deny this request.`,
+			`\n  ${howToDecide}`,
 		);
 		const resolvedMode =
 			typeof opts.approvalMode === 'function'
@@ -651,9 +656,9 @@ export async function enforcePermission(
 		`[corsair/${opts.pluginId}] '${opts.endpointPath}' blocked — approval required.`,
 		`\n  Action: ${description}`,
 		`\n  Permission ID:    ${id}`,
-		`\n  Permission token: ${token}`,
+		...(opts.logToken ? [`\n  Permission token: ${token}`] : []),
 		`\n  Expires at:       ${expiresAt}`,
-		`\n  Use the token to approve or deny this request.`,
+		`\n  ${howToDecide}`,
 	);
 
 	const resolvedMode =
@@ -679,6 +684,7 @@ export type {
 } from './approval-message';
 export {
 	APPROVAL_SETUP_HINT,
+	approvalTokenIsDelivered,
 	buildManualApprovalUrl,
 	enrichPermissionWithApprovalUrl,
 	formatDefaultApprovalMessage,
