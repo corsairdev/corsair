@@ -537,7 +537,7 @@ function authTypeCredentialInstructions(
 				const stored = [fields([authType, ...beside])]
 					.concat(alternatives?.length ? fields(alternatives) : [])
 					.join(' or ');
-				return `Public reads run without a key. For ${primary.needed_for}, store ${stored} for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. ${link}`;
+				return `Public reads run without a key. For ${escapeMdxText(primary.needed_for)}, store ${stored} for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. ${link}`;
 			}
 			const usePrimary = !primary?.optional && !primary?.needed_for;
 			const credentials = alternatives?.length

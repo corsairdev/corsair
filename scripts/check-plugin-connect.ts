@@ -229,10 +229,17 @@ export type Run = {
 	blockProblems: string[];
 	/** Why the declared check can't run, if it can't. */
 	checkProblem?: string;
-	/** Beside `bare`: which operations are reads. */
-	reads?: string[];
-	/** With nothing stored: the operations that sent a request, and what the plugin said for those that didn't. */
-	bare?: { runs: string[]; refused: Record<string, string> };
+	/**
+	 * With nothing stored: the operations that sent a request, what the plugin said for those that didn't, those with no
+	 * example to try them with, and which are reads. A request sent is as far as this goes: whether the app answers it
+	 * without a key is for whoever writes `needs_key` to try.
+	 */
+	bare?: {
+		runs: string[];
+		refused: Record<string, string>;
+		untried: string[];
+		reads: string[];
+	};
 };
 
 /** What a plugin that takes a key can't run without, or null when it takes none. */
@@ -382,14 +389,22 @@ export async function runPlugin(id: string): Promise<Run | null> {
 			break;
 		}
 	}
-	if (connect?.without_key) {
-		run.bare = { runs: [], refused: {} };
-		for (const op of Object.keys(plugin.endpointMeta ?? {})) {
-			const tried = await call(make, id, authType, {}, op, argsOf(op));
+	// A list that isn't one is connectProblems' to refuse.
+	if (connect?.without_key && Array.isArray(connect.needs_key ?? [])) {
+		run.bare = { runs: [], refused: {}, untried: [], reads: [] };
+		for (const [op, meta] of Object.entries(plugin.endpointMeta ?? {})) {
+			if (meta.riskLevel === 'read') run.bare.reads.push(op);
+			const args = argsOf(op) ?? {};
+			// Refused for its input, an operation says nothing about the key.
+			const input = plugin.endpointSchemas?.[op]?.input;
+			if (input && !input.safeParse(args).success) {
+				run.bare.untried.push(op);
+				continue;
+			}
+			const tried = await call(make, id, authType, {}, op, args);
 			if (tried.reached) run.bare.runs.push(op);
 			else run.bare.refused[op] = tried.said;
 		}
-		run.reads = reads;
 	}
 	if (fields.length === 0) return run;
 
@@ -501,10 +516,14 @@ export async function problemsWith(id: string): Promise<string[]> {
 		for (const [op, words] of Object.entries(run.bare.refused))
 			if (!needsKey(run.connect, op))
 				problems.push(
-					`${op} sends nothing without a key ("${words.slice(0, 100)}"): add it to connect.needs_key, or give it an example under apiExamples if its input was refused`,
+					`${op} sends nothing without a key ("${words.slice(0, 100)}"): add it to connect.needs_key`,
 				);
-		const reads = run.reads ?? [];
-		const open = reads.filter((op) => run.bare?.runs.includes(op)).length;
+		for (const op of run.bare.untried)
+			problems.push(
+				`${op} can't be tried without a key: give it an example under apiExamples`,
+			);
+		const { reads, runs } = run.bare;
+		const open = reads.filter((op) => runs.includes(op)).length;
 		// Half for an app added with no form, and a quarter where the form still asks for the key.
 		const share = run.connect?.without_key === 'ready' ? 2 : 4;
 		if (open === 0 || open * share < reads.length)
