@@ -301,7 +301,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/v1/contact-fields/{id}',
 		description:
-			'Rename a contact field. That also renames its tag in templates and its key in values.',
+			'Rename a contact field. Its tag and its key in values change too. Templates that use the old tag send a blank until you change them.',
 		riskLevel: 'write',
 		type: 'application/json',
 		empty: true,

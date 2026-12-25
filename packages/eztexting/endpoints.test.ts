@@ -116,11 +116,20 @@ it('prefers stored credentials and keeps options to the default connection', asy
 		keys: Object.fromEntries(getters),
 	});
 	expect(JSON.parse(saved)).toEqual({ keyId: 'stored', key: 'stored' });
-	// Half of a stored sign-in is never completed from the options.
-	for (const getter of getters)
-		await expect(
-			build({ hasExplicitAccount: false, keys: Object.fromEntries([getter]) }),
-		).rejects.toThrow();
+	const fieldOf: Record<string, string> = {
+		get_key_id: 'keyId',
+		get_api_key: 'key',
+	};
+	// Each field falls back on its own, and only on the default connection.
+	for (const [name, getter] of getters) {
+		const keys = { [name]: getter };
+		const mixed = JSON.parse(await build({ hasExplicitAccount: false, keys }));
+		expect(mixed).toMatchObject({
+			...options,
+			[fieldOf[name]!]: await getter(),
+		});
+		await expect(build({ hasExplicitAccount: true, keys })).rejects.toThrow();
+	}
 	for (const scope of [
 		{},
 		{ hasExplicitAccount: true },
@@ -243,12 +252,16 @@ it('hides keys in saved addresses and never saves a hidden one', async () => {
 	expect(reply).toContain('https://***@example.com/hook?token=***&***#part');
 	expect(reply).not.toMatch(/private|pass|other/);
 	mock.mockReset();
-	const kept = {
+	const kept = JSON.stringify({
 		type: 'contact.created',
 		callbackUrl: 'https://example.com/a?token=***',
 		secret: 'a-long-random-string',
-	};
-	await expect(call('webhooks.create', kept)).rejects.toThrow('whole address');
+	});
+	// Also when a client wrote the stars in their encoded form.
+	for (const hidden of ['***', '%2A%2A%2A', '%2a**'])
+		await expect(
+			call('webhooks.create', JSON.parse(kept.replaceAll('***', hidden))),
+		).rejects.toThrow('whole address');
 	expect(mock).not.toHaveBeenCalled();
 });
 

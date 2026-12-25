@@ -91,3 +91,29 @@ it('cannot mark messages as read by reading them', async () => {
 	await expect(api.conversations.listMessages(args)).rejects.toThrow('read');
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it('takes a purchase as done when the reply leaves fields out', async () => {
+	const bought = { boughtCredits: 500, amount: 20 };
+	mock.mockResolvedValueOnce(Response.json(bought));
+	expect(
+		await api.credits.buy({ credits: 500, creditCardLastFour: '4242' }),
+	).toEqual(bought);
+	for (const run of [api.keywords.acquire, api.keywords.buy]) {
+		mock.mockResolvedValueOnce(Response.json({ keyword: 'PIZZA' }));
+		expect(await run({ keyword: 'PIZZA', creditCardLastFour: '4242' })).toEqual(
+			{ keyword: 'PIZZA' },
+		);
+	}
+});
+
+it('refuses hidden parts in an address, not stars in a message', async () => {
+	const joinMessage = '***See https://example.com***';
+	mock.mockResolvedValueOnce(Response.json({ keyword: 'JOIN' }));
+	await api.keywords.update({ keyword: 'JOIN', joinMessage });
+	expect(mock).toHaveBeenCalledTimes(1);
+	const forwardUrl = 'https://example.com/a?token=***';
+	await expect(
+		api.keywords.update({ keyword: 'JOIN', forwardUrl }),
+	).rejects.toThrow('whole address');
+	expect(mock).toHaveBeenCalledTimes(1);
+});

@@ -51,6 +51,10 @@ const mediaFileRecord = z.looseObject({
 	url: z.string().nullish(),
 	uploadAt: z.string().nullish(),
 });
+const keywordNameRecord = z.looseObject({
+	id: z.number().nullish(),
+	keyword: z.string().nullish(),
+});
 
 export const eztextingEndpointInputSchemas = {
 	'messages.send': z.strictObject({
@@ -1044,12 +1048,7 @@ export const eztextingEndpointOutputSchemas = {
 	}),
 	'media.remove': z.null().nullable(),
 	'keywords.list': z.looseObject({
-		content: z.array(
-			z.looseObject({
-				id: z.number().nullish(),
-				keyword: z.string().nullish(),
-			}),
-		),
+		content: z.array(keywordNameRecord),
 		number: z.number().nullish(),
 		size: z.number().nullish(),
 		totalElements: z.number().nullish(),
@@ -1072,11 +1071,11 @@ export const eztextingEndpointOutputSchemas = {
 	}),
 	'keywords.update': z.null().nullable(),
 	'keywords.acquire': z.looseObject({
-		id: z.number(),
+		id: z.number().nullish(),
 		keyword: z.string().nullish(),
 	}),
 	'keywords.buy': z.looseObject({
-		id: z.number(),
+		id: z.number().nullish(),
 		keyword: z.string().nullish(),
 	}),
 	'keywords.release': z.null().nullable(),
@@ -1091,7 +1090,7 @@ export const eztextingEndpointOutputSchemas = {
 		boughtCredits: z.number().nullish(),
 		amount: z.number().nullish(),
 		startingBalance: z.number().nullish(),
-		totalCredits: z.number(),
+		totalCredits: z.number().nullish(),
 	}),
 	'webhooks.list': z.looseObject({
 		content: z.array(
