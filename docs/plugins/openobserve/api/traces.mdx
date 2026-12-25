@@ -1,0 +1,102 @@
+---
+title: "OpenObserve API: Traces"
+sidebarTitle: "Traces"
+description: "OpenObserve API reference for Traces: 2 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`traces.get`
+
+Gives the spans of one trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.traces.get({
+	stream_name: 'shop',
+	trace_id: '5b8efff798038103d269b633813fc60c',
+	start_time: '2026-12-24T08:00:00Z',
+	end_time: '2026-12-24T09:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Stream, from streams.list |
+| `trace_id` | `string` | Yes | Trace, from traces.list |
+| `start_time` | `string` | Yes | Look from this time |
+| `end_time` | `string` | Yes | Look up to this time |
+| `size` | `number` | No | Most to give, up to 5000. Left out, 200 |
+| `after_start_time` | `string` | No | start_time of the last span you have, for the next page |
+| `after_span_id` | `string` | No | span_id of the last span you have, for the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `took` | `number \| string \| null` | No | — |
+| `hits` | `JsonValue \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `scan_records` | `number \| string \| null` | No | — |
+| `is_partial` | `boolean \| number \| string \| null` | No | — |
+| `new_start_time` | `number \| string \| null` | No | — |
+| `new_end_time` | `number \| string \| null` | No | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`traces.list`
+
+Lists traces in a time range with their services, length and errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.traces.list({ stream_name: 'shop', start_time: '2026-12-24T08:00:00Z', end_time: '2026-12-24T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Stream, from streams.list |
+| `start_time` | `string` | Yes | Look from this time |
+| `end_time` | `string` | Yes | Look up to this time |
+| `filter` | `string` | No | Only spans that match, as in the WHERE of SQL |
+| `from` | `number` | No | How many to leave out from the start, for the next page |
+| `size` | `number` | No | Most to give, up to 1000. Left out, 20 |
+| `sort_by` | `start_time \| duration` | No | What to sort by. Left out, start_time |
+| `sort_order` | `desc \| asc` | No | Newest first or oldest first. Left out, desc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `took` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `hits` | `JsonValue \| null` | No | — |
+
+
+
+---
+

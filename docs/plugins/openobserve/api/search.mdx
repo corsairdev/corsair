@@ -1,0 +1,254 @@
+---
+title: "OpenObserve API: Search"
+sidebarTitle: "Search"
+description: "OpenObserve API reference for Search: 6 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## around
+
+`search.around`
+
+Gives the records right before and after one record.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.search.around({ stream_name: 'shop', key: 1798194369881754 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Stream, from streams.list |
+| `key` | `number` | Yes | _timestamp of the record, in microseconds, from search.run |
+| `size` | `number` | No | Most to give, up to 1000. Left out, 10 |
+| `type` | `logs \| metrics \| traces` | No | Kind of stream. Left out, logs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `took` | `number \| string \| null` | No | — |
+| `hits` | `JsonValue \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `scan_records` | `number \| string \| null` | No | — |
+| `is_partial` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## describe
+
+`search.describe`
+
+Gives the columns a query would have, split in groups, times and numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.search.describe({ sql: 'SELECT service, count(*) AS errors FROM shop WHERE level = \'error\' GROUP BY service ORDER BY errors DESC', start_time: '2026-12-24T08:00:00Z', end_time: '2026-12-24T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sql` | `string` | Yes | The query, a SELECT in SQL. The stream is the table; histogram(_timestamp, '5 minutes') groups by time |
+| `start_time` | `string` | Yes | Look from this time |
+| `end_time` | `string` | Yes | Look up to this time |
+| `type` | `logs \| metrics \| traces` | No | Kind of stream. Left out, logs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projections` | `(string \| number)[] \| null` | No | — |
+| `group_by` | `(string \| number)[] \| null` | No | — |
+| `timeseries_field` | `string \| number \| null` | No | — |
+| `where_clause` | `string \| number \| null` | No | — |
+| `where_by_stream` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listFunctions
+
+`search.listFunctions`
+
+Lists the SQL functions a query can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.search.listFunctions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  name?: string | number | null,
+  signature?: string | number | null,
+  doc?: string | number | null,
+  kind?: string | number | null,
+  deprecated?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`search.listHistory`
+
+Lists the queries this user ran in the pages of OpenObserve, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.search.listHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `(logs \| traces \| metrics)[]` | No | Which queries. Left out, logs, traces and metrics |
+| `status` | `ok \| error` | No | How the query ended |
+| `stream` | `string` | No | Stream it ran on |
+| `q` | `string` | No | Text in the query |
+| `starred` | `boolean` | No | true for the starred ones only |
+| `ran_from` | `string` | No | Last run after this time |
+| `ran_to` | `string` | No | Last run before this time |
+| `limit` | `number` | No | Most to give, up to 200. Left out, 50 |
+| `offset` | `number` | No | How many to leave out from the start, for the next page |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listValues
+
+`search.listValues`
+
+Lists the most common values of fields in a time range, with how often they occur.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.search.listValues({
+	stream_name: 'shop',
+	fields: ['level', 'service'],
+	start_time: '2026-12-24T08:00:00Z',
+	end_time: '2026-12-24T09:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Stream, from streams.list |
+| `fields` | `string[]` | Yes | Fields to list the values of |
+| `start_time` | `string` | Yes | Look from this time |
+| `end_time` | `string` | Yes | Look up to this time |
+| `type` | `logs \| metrics \| traces` | No | Kind of stream. Left out, logs |
+| `keyword` | `string` | No | Only values with this text |
+| `filter` | `string` | No | Only records that match, as field=value |
+| `from` | `number` | No | How many to leave out from the start, for the next page |
+| `size` | `number` | No | Most to give, up to 1000. Left out, 10 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `took` | `number \| string \| null` | No | — |
+| `hits` | `JsonValue \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `scan_records` | `number \| string \| null` | No | — |
+| `is_partial` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## run
+
+`search.run`
+
+Searches logs, metrics or traces with SQL in a time range. total counts the rows of this answer, not all that match: as many rows as size means there can be more. A stream can have a longest time range. The server then searches a shorter one, and says so in function_error, new_start_time and new_end_time. Passwords, tokens and the like in the rows come back as [hidden] where a name or a form gives them away. A query that gives such a field another name shows it.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.search.run({ sql: 'SELECT service, count(*) AS errors FROM shop WHERE level = \'error\' GROUP BY service ORDER BY errors DESC', start_time: '2026-12-24T08:00:00Z', end_time: '2026-12-24T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sql` | `string` | Yes | The query, a SELECT in SQL. The stream is the table; histogram(_timestamp, '5 minutes') groups by time |
+| `start_time` | `string` | Yes | Look from this time |
+| `end_time` | `string` | Yes | Look up to this time |
+| `type` | `logs \| metrics \| traces` | No | Kind of stream. Left out, logs |
+| `size` | `number` | No | Most to give, up to 10000. Left out, 100 |
+| `from` | `number` | No | How many to leave out from the start, for the next page |
+| `track_total_hits` | `boolean` | No | true counts the records that match instead of giving them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `took` | `number \| string \| null` | No | — |
+| `hits` | `JsonValue` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `scan_records` | `number \| string \| null` | No | — |
+| `is_partial` | `boolean \| number \| string \| null` | No | — |
+| `function_error` | `(string \| number)[] \| null` | No | — |
+| `new_start_time` | `number \| string \| null` | No | — |
+| `new_end_time` | `number \| string \| null` | No | — |
+
+
+
+---
+

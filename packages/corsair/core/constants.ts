@@ -830,6 +830,7 @@ export const BaseProviders = [
 	'onepagecrm',
 	'onfleet',
 	'ontraport',
+	'openobserve',
 	'ovhcloud',
 	'ownerrez',
 	'paperlessngx',
@@ -2786,6 +2787,7 @@ export const ProviderDisplayNames = {
 	onepagecrm: 'OnePageCRM',
 	onfleet: 'Onfleet',
 	ontraport: 'Ontraport',
+	openobserve: 'OpenObserve',
 	ovhcloud: 'OVHcloud',
 	ownerrez: 'OwnerRez',
 	paperlessngx: 'Paperless-ngx',
@@ -4749,6 +4751,7 @@ export type AllProviders =
 	| 'onepagecrm'
 	| 'onfleet'
 	| 'ontraport'
+	| 'openobserve'
 	| 'ovhcloud'
 	| 'ownerrez'
 	| 'paperlessngx'

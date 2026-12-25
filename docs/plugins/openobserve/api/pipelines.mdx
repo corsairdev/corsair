@@ -1,0 +1,461 @@
+---
+title: "OpenObserve API: Pipelines"
+sidebarTitle: "Pipelines"
+description: "OpenObserve API reference for Pipelines: 8 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pipelines.create`
+
+Makes a pipeline and starts it. New data of a realtime source then goes only where the pipeline sends it: without an output node for the source stream, that stream gets nothing any more. The name is saved in small letters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.pipelines.create({
+	name: 'Mark errors',
+	source: { source_type: 'realtime', stream_name: 'shop', stream_type: 'logs' },
+	nodes: [{
+		id: 'in',
+		io_type: 'input',
+		position: { x: 0, y: 0 },
+		data: { node_type: 'stream', stream_name: 'shop', stream_type: 'logs' },
+	}, {
+		id: 'out',
+		io_type: 'output',
+		position: { x: 0, y: 200 },
+		data: { node_type: 'stream', stream_name: 'shop', stream_type: 'logs' },
+	}],
+	edges: [{ id: 'e1', source: 'in', target: 'out' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | More about it |
+| `source` | `object` | Yes | Where the data comes from. For realtime: source_type, stream_name and stream_type. For scheduled: source_type, and a node of kind query |
+| `nodes` | `object[]` | Yes | All the nodes. To keep the data in the source stream as well, one output has to be that stream |
+| `edges` | `object[]` | Yes | How data flows from node to node |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  source_type: realtime | scheduled
+}
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  io_type: input | output | default,
+  type?: input | output | default,
+  position: {
+    x: number,
+    y: number
+  },
+  data: {
+    node_type: stream | query | function | condition
+  },
+  is_disabled?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  id: string,
+  source: string,
+  target: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`pipelines.delete`
+
+Deletes a pipeline for good. Data it wrote stays, and new data goes to the source stream as it is, with nothing filtered or masked any more.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.pipelines.delete({ pipeline_id: '7542173895365754880' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline_id` | `string` | Yes | Pipeline, from pipelines.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`pipelines.get`
+
+Gives one pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.pipelines.get({ pipeline_id: '7542173895365754880' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline_id` | `string` | Yes | Pipeline, from pipelines.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline_id` | `string \| number \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `org` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `nodes` | `object[] \| null` | No | — |
+| `edges` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  source_type?: string | number | null,
+  org_id?: string | number | null,
+  stream_name?: string | number | null,
+  stream_type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  data?: JsonValue | null,
+  position?: {
+    x?: number | string | null,
+    y?: number | string | null
+  } | null,
+  io_type?: string | number | null,
+  is_disabled?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  id?: string | number | null,
+  source?: string | number | null,
+  target?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pipelines.list`
+
+Lists pipelines with their nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.pipelines.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  pipeline_id?: string | number | null,
+  version?: number | string | null,
+  enabled?: boolean | number | string | null,
+  org?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  source?: {
+    source_type?: string | number | null,
+    org_id?: string | number | null,
+    stream_name?: string | number | null,
+    stream_type?: string | number | null
+  } | null,
+  nodes?: {
+    id?: string | number | null,
+    data?: JsonValue | null,
+    position?: {
+      x?: number | string | null,
+      y?: number | string | null
+    } | null,
+    io_type?: string | number | null,
+    is_disabled?: boolean | number | string | null
+  }[] | null,
+  edges?: {
+    id?: string | number | null,
+    source?: string | number | null,
+    target?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`pipelines.listHistory`
+
+Lists the runs of pipelines on a schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.pipelines.listHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline_id` | `string` | No | Only this pipeline, from pipelines.list |
+| `start_time` | `string` | No | Only after this time. Left out, 7 days ago |
+| `end_time` | `string` | No | Only before this time. Left out, now |
+| `from` | `number` | No | How many to leave out from the start, for the next page |
+| `size` | `number` | No | Most to give, up to 1000. Left out, 100 |
+| `sort_order` | `desc \| asc` | No | Newest first or oldest first. Left out, desc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `hits` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## listStreams
+
+`pipelines.listStreams`
+
+Lists the streams that have a pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.pipelines.listStreams({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  org_id?: string | number | null,
+  stream_name?: string | number | null,
+  stream_type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEnabled
+
+`pipelines.setEnabled`
+
+Switches a pipeline on or off. While it is off, new data goes to the source stream as it is, with nothing filtered or masked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.pipelines.setEnabled({ pipeline_id: '7542173895365754880', enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline_id` | `string` | Yes | Pipeline, from pipelines.list |
+| `enabled` | `boolean` | Yes | true switches it on, false off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`pipelines.update`
+
+Changes a pipeline and keeps what is left out. It works on new data at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.pipelines.update({ pipeline_id: '7542173895365754880', name: 'Mark errors' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline_id` | `string` | Yes | Pipeline, from pipelines.list |
+| `name` | `string` | No | Name |
+| `description` | `string` | No | More about it |
+| `source` | `object` | No | Where the data comes from. For realtime: source_type, stream_name and stream_type. For scheduled: source_type, and a node of kind query |
+| `nodes` | `object[]` | No | All the nodes. To keep the data in the source stream as well, one output has to be that stream |
+| `edges` | `object[]` | No | How data flows from node to node |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  source_type: realtime | scheduled
+}
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  io_type: input | output | default,
+  type?: input | output | default,
+  position: {
+    x: number,
+    y: number
+  },
+  data: {
+    node_type: stream | query | function | condition
+  },
+  is_disabled?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  id: string,
+  source: string,
+  target: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

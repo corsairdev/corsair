@@ -1,0 +1,293 @@
+---
+title: "OpenObserve API: Metrics"
+sidebarTitle: "Metrics"
+description: "OpenObserve API reference for Metrics: 8 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`metrics.add`
+
+Adds values to metrics. They cannot be taken out one by one, and alerts act on them. A label cannot be called value, which is the number itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.metrics.add({
+	points: [{
+		name: 'orders_total',
+		type: 'counter',
+		value: 12,
+		labels: { shop: 'paris' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `points` | `object[]` | Yes | The values |
+
+<AccordionGroup>
+<Accordion title="points full type">
+
+```text
+{
+  name: string,
+  type: counter | gauge | histogram | summary,
+  value: number,
+  time?: string,
+  labels?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successful` | `number \| string` | Yes | — |
+
+
+
+---
+
+## getUsage
+
+`metrics.getUsage`
+
+Counts for each metric the dashboards, alerts and pipelines that use it.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.metrics.getUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## list
+
+`metrics.list`
+
+Lists metrics with their type, unit and help text.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.metrics.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric` | `string` | No | Only this metric |
+| `limit` | `number` | No | Most to give, up to 10000. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `data` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## listLabels
+
+`metrics.listLabels`
+
+Lists the names of labels.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.metrics.listLabels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `match` | `string` | No | Which series, as a PromQL selector |
+| `start` | `string` | No | From this time |
+| `end` | `string` | No | Up to this time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `data` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## listLabelValues
+
+`metrics.listLabelValues`
+
+Lists the values of one label.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.metrics.listLabelValues({ label_name: 'shop', match: 'orders_total{shop="paris"}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_name` | `string` | Yes | Label, from metrics.listLabels |
+| `match` | `string` | Yes | Which series, as a PromQL selector |
+| `start` | `string` | No | From this time. Left out, a day before end |
+| `end` | `string` | No | Up to this time. Left out, now |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `data` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## listSeries
+
+`metrics.listSeries`
+
+Lists the series that match a selector.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.metrics.listSeries({ match: 'orders_total{shop="paris"}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `match` | `string` | Yes | Which series, as a PromQL selector |
+| `start` | `string` | No | From this time. Left out, a day before end |
+| `end` | `string` | No | Up to this time. Left out, now |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `data` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## query
+
+`metrics.query`
+
+Runs a PromQL query for one moment.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.metrics.query({ query: 'sum(rate(orders_total[5m])) by (shop)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Query in PromQL |
+| `time` | `string` | No | Values at this time. Left out, now |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `data` | `JsonValue \| null` | No | — |
+| `trace_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## queryRange
+
+`metrics.queryRange`
+
+Runs a PromQL query over a time range, with a value for every step.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.metrics.queryRange({
+	query: 'sum(rate(orders_total[5m])) by (shop)',
+	start: '2026-12-24T08:00:00Z',
+	end: '2026-12-24T09:00:00Z',
+	step: '5m',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Query in PromQL |
+| `start` | `string` | Yes | From this time |
+| `end` | `string` | Yes | Up to this time |
+| `step` | `string` | Yes | Time between the points, such as 60s or 5m |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `data` | `JsonValue \| null` | No | — |
+| `trace_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
