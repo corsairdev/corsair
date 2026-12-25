@@ -310,7 +310,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			"Change fields of a client, the company's own fields included. Take the field ids from clients.listFields.",
+			"Change fields of a client, the company's own fields included. Always send name and email too, since SimplyBook.me requires them here, and phone when the company requires it. Take the field ids from clients.listFields.",
 	},
 	'clients.createWithFields': {
 		method: 'POST',
@@ -589,16 +589,6 @@ export const routes = {
 		irreversible: true,
 		description:
 			'Mark an order as paid, for money received outside SimplyBook.me. It confirms the bookings on it, and SimplyBook.me can send messages.',
-	},
-	'invoices.chargeSavedMethod': {
-		method: 'PUT',
-		path: '/admin/invoices/{id}/rebill',
-		body: 'json',
-		empty: true,
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Charge a payment method the client has saved. The order counts as paid once the payment system confirms: check with invoices.get.',
 	},
 	'invoices.getPaymentLink': {
 		method: 'GET',

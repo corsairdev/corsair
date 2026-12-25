@@ -122,9 +122,15 @@ describe('setup', () => {
 		stuck = undefined;
 		let next = 100;
 		mock.mockReset().mockImplementation(async (input, init) => {
-			const { pathname } = new URL(String(input));
+			const { pathname, searchParams } = new URL(String(input));
 			if (pathname === '/admin/auth') return Response.json({ token: 'one' });
-			if (init?.method === 'GET') return Response.json(hooks);
+			if (init?.method === 'GET')
+				// Without is_active the list has the active ones only.
+				return Response.json(
+					hooks.filter(
+						(h) => h.is_active === (searchParams.get('is_active') !== '0'),
+					),
+				);
 			if (init?.method === 'DELETE') {
 				const id = Number(pathname.split('/').at(-1));
 				if (id === stuck) return Response.json({}, { status: 503 });
@@ -143,11 +149,13 @@ describe('setup', () => {
 	afterAll(() => {
 		mock.mockRestore();
 	});
+	const ids = (...list: number[]) =>
+		JSON.stringify(Object.fromEntries(list.map((id) => [id, target])));
 	const events = () => hooks.map((h) => `${h.id} ${h.event}`);
 
 	test('makes one webhook for each event and answers the key of the company', async () => {
 		expect(await contract.subscribe!(ctx(), request)).toEqual({
-			vendorId: '100,101,102',
+			vendorId: ids(100, 101, 102),
 			secret,
 		});
 		expect(events()).toEqual([
@@ -157,10 +165,10 @@ describe('setup', () => {
 		]);
 		// A second run changes nothing.
 		expect(await contract.subscribe!(ctx(), request)).toMatchObject({
-			vendorId: '100,101,102',
+			vendorId: ids(100, 101, 102),
 		});
 		await contract.unsubscribe!(ctx(), {
-			vendorId: '100,101,99',
+			vendorId: ids(100, 101, 99),
 			resource: '',
 		});
 		expect(events()).toEqual(['102 cancel_booking']);
@@ -176,9 +184,15 @@ describe('setup', () => {
 		expect(
 			await contract.subscribe!(ctx(), {
 				...request,
-				current: { vendorId: '1,3,4' },
+				current: {
+					vendorId: JSON.stringify({
+						1: target,
+						3: target,
+						4: 'https://hooks.example.org/old',
+					}),
+				},
 			}),
-		).toMatchObject({ vendorId: '1,100,101' });
+		).toMatchObject({ vendorId: ids(1, 100, 101) });
 		expect(events()).toEqual([
 			'1 new_booking',
 			'2 new_booking',
@@ -193,9 +207,36 @@ describe('setup', () => {
 		expect(
 			await contract.subscribe!(ctx(), {
 				...request,
-				current: { vendorId: '4' },
+				current: { vendorId: '{"4":"https://hooks.example.org/old"}' },
 			}),
-		).toMatchObject({ vendorId: '100,101,102,4' });
+		).toMatchObject({
+			vendorId: JSON.stringify({
+				...JSON.parse(ids(100, 101, 102)),
+				4: 'https://hooks.example.org/old',
+			}),
+		});
+	});
+
+	test('leaves a webhook with a saved id alone when its address is not ours', async () => {
+		// After a new sign-in the ids can belong to another company.
+		const theirs = [
+			hook(1, 'new_booking', 'https://example.org/theirs'),
+			hook(2, 'cancel_booking', 'https://example.org/theirs', false),
+		];
+		hooks = [...theirs];
+		const current = { vendorId: ids(1, 2) };
+		await contract.subscribe!(ctx(), { ...request, current });
+		expect(hooks.slice(0, 2)).toEqual(theirs);
+		await contract.unsubscribe!(ctx(), { ...current, resource: '' });
+		expect(hooks.slice(0, 2)).toEqual(theirs);
+		await contract.unsubscribe!(ctx(), {
+			vendorId: ids(100, 101, 102),
+			resource: '',
+		});
+		expect(hooks).toEqual(theirs);
+		// An id saved without its address proves nothing.
+		await contract.unsubscribe!(ctx(), { vendorId: '1,2', resource: '' });
+		expect(hooks).toEqual(theirs);
 	});
 
 	test('does not push out the webhook of someone else', async () => {

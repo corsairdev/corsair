@@ -1585,10 +1585,6 @@ export const simplybookEndpointInputSchemas = {
 		id: segment.describe('Invoice id'),
 		payment_processor: z.string().describe('Payment processor'),
 	}),
-	'invoices.chargeSavedMethod': z.strictObject({
-		id: segment.describe('Invoice id'),
-		payment_method_id: id.describe('Payment method id'),
-	}),
 	'invoices.getPaymentLink': z.strictObject({
 		id: segment.describe('Invoice id'),
 	}),
@@ -2620,7 +2616,6 @@ export const simplybookEndpointOutputSchemas = {
 		require_recurring_payment: flag.nullish(),
 		recurring_profile_id: text.nullish(),
 	}),
-	'invoices.chargeSavedMethod': z.null(),
 	'invoices.getPaymentLink': open.nullable(),
 	'invoices.sendPaymentLink': z.null(),
 	'invoices.applyPromoCode': z.looseObject({

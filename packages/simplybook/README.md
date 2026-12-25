@@ -38,7 +38,7 @@ pnpm add @corsair-dev/simplybook
 | `clients.listFields` | `simplybook.api.clients.listFields` | `read` | List the client fields of the company, built in and its own, and which are optional. |
 | `clients.listMemberships` | `simplybook.api.clients.listMemberships` | `read` | List the memberships clients have, with how many bookings are left. Use the id as client_membership_id in bookings.create and in memberships.cancel. |
 | `clients.listPaymentMethods` | `simplybook.api.clients.listPaymentMethods` | `read` | List the saved payment methods of a client. |
-| `clients.setFields` | `simplybook.api.clients.setFields` | `write` | Change fields of a client, the company's own fields included. Take the field ids from clients.listFields. |
+| `clients.setFields` | `simplybook.api.clients.setFields` | `write` | Change fields of a client, the company's own fields included. Always send name and email too, since SimplyBook.me requires them here, and phone when the company requires it. Take the field ids from clients.listFields. |
 | `clients.unblock` | `simplybook.api.clients.unblock` | `destructive` | Let a blocked client book again. |
 | `clients.update` | `simplybook.api.clients.update` | `write` | Change the name, contacts or address of a client. Send the values that must stay too: the vendor does not say what happens to values that are left out. |
 | `company.get` | `simplybook.api.company.get` | `read` | Get the company behind this key: name, contacts, address and time zone. |
@@ -50,7 +50,6 @@ pnpm add @corsair-dev/simplybook
 | `invoices.addTip` | `simplybook.api.invoices.addTip` | `destructive` | Add a tip to an order that is new or pending, as a percentage or an amount. It raises what the client pays. |
 | `invoices.applyPackage` | `simplybook.api.invoices.applyPackage` | `destructive` | Use a package the client bought on an invoice. It takes credits from the package. |
 | `invoices.applyPromoCode` | `simplybook.api.invoices.applyPromoCode` | `destructive` | Use a coupon or gift card on an order that is new or pending. It lowers what the client pays. |
-| `invoices.chargeSavedMethod` | `simplybook.api.invoices.chargeSavedMethod` | `destructive` | Charge a payment method the client has saved. The order counts as paid once the payment system confirms: check with invoices.get. |
 | `invoices.chargeTerminal` | `simplybook.api.invoices.chargeTerminal` | `destructive` | Start a payment on a card reader. The invoice becomes pending: check with invoices.get whether it was paid. |
 | `invoices.get` | `simplybook.api.invoices.get` | `read` | Get one order or invoice with its lines, taxes, applied codes and packages. |
 | `invoices.getLink` | `simplybook.api.invoices.getLink` | `read` | Get the address of the printable invoice. |

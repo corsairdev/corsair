@@ -165,7 +165,6 @@ export const endpoints = {
 		get: operation('invoices.get'),
 		getLink: operation('invoices.getLink'),
 		acceptPayment: operation('invoices.acceptPayment'),
-		chargeSavedMethod: operation('invoices.chargeSavedMethod'),
 		getPaymentLink: operation('invoices.getPaymentLink'),
 		sendPaymentLink: operation('invoices.sendPaymentLink'),
 		applyPromoCode: operation('invoices.applyPromoCode'),

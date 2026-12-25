@@ -348,7 +348,6 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'invoices.get': ['id'],
 	'invoices.getLink': ['id'],
 	'invoices.acceptPayment': ['id'],
-	'invoices.chargeSavedMethod': ['id'],
 	'invoices.getPaymentLink': ['id'],
 	'invoices.sendPaymentLink': ['id'],
 	'invoices.applyPromoCode': ['id'],

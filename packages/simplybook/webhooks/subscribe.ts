@@ -19,7 +19,7 @@ const PER_EVENT = 5;
 async function call<K extends Operation>(
 	ctx: Context,
 	id: K,
-	args: Record<string, string> = {},
+	args: Record<string, string | number> = {},
 ): Promise<z.output<(typeof outputs)[K]>> {
 	try {
 		const reply = outputs[id].safeParse(await request(ctx.key, id, args));
@@ -33,6 +33,23 @@ async function call<K extends Operation>(
 		if (error instanceof ApiError && error.status === 403)
 			throw new WebhookSubscribeError('missing_scope', 'API settings');
 		throw error;
+	}
+}
+
+/** All webhooks of the company. The list holds only the active ones unless it is asked for the others. */
+async function every(ctx: Context) {
+	const lists = await Promise.all(
+		[1, 0].map((is_active) => call(ctx, 'webhooks.list', { is_active })),
+	);
+	return lists.flat();
+}
+
+/** The webhooks a connection made: their address by id. */
+function saved(vendorId = ''): Record<string, unknown> {
+	try {
+		return Object(JSON.parse(vendorId));
+	} catch {
+		return {};
 	}
 }
 
@@ -56,7 +73,7 @@ export async function subscribe(
 			'missing_scope',
 			'secret key (Custom Features > API)',
 		);
-	const all = await call(ctx, 'webhooks.list');
+	const all = await every(ctx);
 	const active = all.filter((hook) => hook.is_active);
 	// Hub gives each connection its own address, so a webhook with this one is ours.
 	const kept = EVENTS.map((event) =>
@@ -70,7 +87,9 @@ export async function subscribe(
 		)
 	)
 		throw new WebhookSubscribeError('limit');
-	const ids = kept.flatMap((hook) => (hook ? [String(hook.id)] : []));
+	const ours = Object.fromEntries(
+		kept.flatMap((hook) => (hook ? [[String(hook.id), target]] : [])),
+	);
 	const made: string[] = [];
 	try {
 		for (const event of missing)
@@ -81,21 +100,28 @@ export async function subscribe(
 		await Promise.allSettled(made.map((id) => remove(ctx, id)));
 		throw error;
 	}
-	ids.push(...made);
+	for (const id of made) ours[id] = target;
 	// What is left at this address was switched off or is there twice, and the old address no longer counts.
-	const old = new Set([
-		...all.filter((hook) => hook.url === target).map((hook) => String(hook.id)),
-		...(current?.vendorId ?? '').split(',').filter(Boolean),
-	]);
-	for (const id of ids) old.delete(id);
-	// One that could not be deleted stays in the list, so the next setup or the removal of the connection tries again.
-	for (const id of old) await remove(ctx, id).catch(() => ids.push(id));
-	return { vendorId: ids.join(','), secret };
+	// After a new sign-in the company can be another one, where a saved id belongs to someone else. So its address has to match too.
+	const before = saved(current?.vendorId);
+	for (const { id, url } of all) {
+		const name = String(id);
+		if (ours[name] || !url || (url !== target && before[name] !== url))
+			continue;
+		// One that could not be deleted stays saved, so the next setup or the removal of the connection tries again.
+		await remove(ctx, name).catch(() => {
+			ours[name] = String(url);
+		});
+	}
+	return { vendorId: JSON.stringify(ours), secret };
 }
 
 export async function unsubscribe(
 	ctx: Context,
 	{ vendorId }: { vendorId: string },
 ) {
-	for (const id of vendorId.split(',').filter(Boolean)) await remove(ctx, id);
+	const before = saved(vendorId);
+	if (!Object.keys(before).length) return;
+	for (const { id, url } of await every(ctx))
+		if (url && before[String(id)] === url) await remove(ctx, String(id));
 }
