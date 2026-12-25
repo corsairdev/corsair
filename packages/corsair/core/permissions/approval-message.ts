@@ -46,11 +46,11 @@ export function approvalTokenIsDelivered(input: {
 	manual?: CorsairManualConfig;
 	hub?: HubConfig;
 }): boolean {
-	return Boolean(
-		input.hub ||
-			input.manual?.approvalBaseUrl?.trim() ||
-			input.permissionsOptions?.formatAsyncMessage,
-	);
+	// The same order as resolveAsyncApprovalMessage: a manual config wins over Hub, even without an address.
+	if (input.permissionsOptions?.formatAsyncMessage) return true;
+	if (usesManualApprovalConfig(input.manual))
+		return Boolean(input.manual?.approvalBaseUrl?.trim());
+	return Boolean(input.hub);
 }
 
 export function buildManualApprovalUrl(

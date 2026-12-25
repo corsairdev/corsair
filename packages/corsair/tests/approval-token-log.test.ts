@@ -111,17 +111,38 @@ describe('the approval token in the console', () => {
 		expect(output.split(row.id)).toHaveLength(3);
 	});
 
-	it('keeps it out of a synchronous call with Hub', async () => {
-		const permissionsOptions = {
-			timeout: '1s',
-			onTimeout: 'deny',
-			mode: 'synchronous',
-		} as const;
-		const { row, output } = await block(
-			{ hubConfig: hub, permissionsOptions },
-			1,
-		);
-		expect(output).toContain(row.id);
-		expect(output).not.toContain(row.token);
+	it.each<[string, Options]>([
+		[
+			'only a callback is set',
+			{ manualConfig: { onApprovalRequired: () => 'ask Sam' } },
+		],
+		[
+			'an empty review page wins over Hub',
+			{ hubConfig: hub, manualConfig: { approvalBaseUrl: ' ' } },
+		],
+	])('prints it when %s, so no link is made', async (_name, options) => {
+		const { row, messages, output } = await block(options);
+		expect(messages.join()).not.toContain(row.token);
+		expect(output).toContain(`Permission token: ${row.token}`);
 	});
+
+	it.each([
+		['set', 'synchronous' as const],
+		['chosen per call', () => 'synchronous' as const],
+	])(
+		'prints it in synchronous mode (%s), which waits before a link is made',
+		async (_name, mode) => {
+			const { row, output } = await block(
+				{
+					hubConfig: hub,
+					permissionsOptions: { timeout: '1s', onTimeout: 'deny', mode },
+				},
+				1,
+			);
+			expect(output).toContain(`Permission token: ${row.token}`);
+			expect(output).toContain(
+				'Use the token to approve or deny this request.',
+			);
+		},
+	);
 });
