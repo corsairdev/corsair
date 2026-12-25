@@ -1,0 +1,127 @@
+---
+title: "Karbon API: Time Entries"
+sidebarTitle: "Time Entries"
+description: "Karbon API reference for Time Entries: 2 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`timeEntries.get`
+
+Get one logged time entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.timeEntries.get({ IndividualTimeEntryKey: 'a1b2c3d4e5f67890abcdef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IndividualTimeEntryKey` | `string \| number` | Yes | The Karbon-generated GUID key for the individual time entry (32-character hex string, no hyphens) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IndividualTimeEntryKey` | `string \| null` | No | — |
+| `TimesheetKey` | `string \| null` | No | — |
+| `EntityKey` | `string \| null` | No | — |
+| `WorkItemKey` | `string \| null` | No | — |
+| `ClientKey` | `string \| null` | No | — |
+| `ClientType` | `string \| null` | No | — |
+| `UserKey` | `string \| null` | No | — |
+| `RoleName` | `string \| null` | No | — |
+| `TaskTypeName` | `string \| null` | No | — |
+| `TaskTypeIsBillable` | `boolean \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `Minutes` | `number \| string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `HourlyRate` | `number \| string \| null` | No | — |
+| `TotalCost` | `number \| string \| null` | No | — |
+| `BilledStatus` | `string \| null` | No | — |
+| `CreatedDate` | `string \| null` | No | — |
+| `ModifiedDate` | `string \| null` | No | — |
+| `FeeType` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`timeEntries.list`
+
+List logged time, one entry for each person, day and task. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.timeEntries.list({ filter: 'WorkItemKey eq \'3cC1vkWmhGb1\'', top: 100, count: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Fields: Date (eq, gt, ge, lt, le), TimesheetKey, EntityKey, WorkItemKey, ClientKey, UserKey, RoleName, TaskTypeName (eq). Join with and. Example: WorkItemKey eq '3cC1vkWmhGb1' and Date ge 2026-12-01T00:00:00Z |
+| `orderBy` | `Date \| Date desc` | No | Property to sort by. Add " desc" for newest or highest first. |
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 1000. |
+| `count` | `boolean` | No | Default is `false` (`false` is recommended). When set to `true`, the response will include the total count of matching entries in `@odata.count`. |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.count` | `number \| string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  IndividualTimeEntryKey?: string | null,
+  TimesheetKey?: string | null,
+  EntityKey?: string | null,
+  WorkItemKey?: string | null,
+  ClientKey?: string | null,
+  ClientType?: string | null,
+  UserKey?: string | null,
+  RoleName?: string | null,
+  TaskTypeName?: string | null,
+  TaskTypeIsBillable?: boolean | null,
+  Date?: string | null,
+  Minutes?: number | string | null,
+  Description?: string | null,
+  HourlyRate?: number | string | null,
+  TotalCost?: number | string | null,
+  BilledStatus?: string | null,
+  CreatedDate?: string | null,
+  ModifiedDate?: string | null,
+  FeeType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
