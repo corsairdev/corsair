@@ -1,0 +1,672 @@
+---
+title: "Zammad API: Articles"
+sidebarTitle: "Articles"
+description: "Zammad API reference for Articles: 10 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`articles.addNote`
+
+Add an internal note, or the record of a phone call, that only agents see. When the user of the token may not change tickets of that group, or is a customer, Zammad makes it an entry of the customer that they can read. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.articles.addNote({ ticket_id: 'abc123', body: 'Sam called, the address is right.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | Id of the ticket, not its number |
+| `subject` | `string` | No | — |
+| `body` | `string` | Yes | — |
+| `content_type` | `text/plain \| text/html` | No | Kind of text in body. text/plain without it |
+| `attachments` | `object[]` | No | Files to attach, 20 MB in total at most |
+| `time_unit` | `number` | No | Time spent, in the unit of the account |
+| `type` | `note \| phone` | No | note without it |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ticket_id` | `string \| number \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `sender_id` | `string \| number \| null` | No | — |
+| `sender` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `cc` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `content_type` | `string \| number \| null` | No | — |
+| `reply_to` | `string \| number \| null` | No | — |
+| `in_reply_to` | `string \| number \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+| `internal` | `boolean \| number \| string \| null` | No | — |
+| `origin_by_id` | `string \| number \| null` | No | — |
+| `time_unit` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  filename?: string | number | null,
+  size?: string | number | null,
+  store_file_id?: string | number | null,
+  preferences?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addPublic
+
+`articles.addPublic`
+
+Add an entry the customer can read in the customer portal. It is not emailed by itself: articles.sendEmail does that. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.articles.addPublic({ ticket_id: 'abc123', body: 'We are looking into it.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | Id of the ticket, not its number |
+| `subject` | `string` | No | — |
+| `body` | `string` | Yes | — |
+| `content_type` | `text/plain \| text/html` | No | Kind of text in body. text/plain without it |
+| `attachments` | `object[]` | No | Files to attach, 20 MB in total at most |
+| `time_unit` | `number` | No | Time spent, in the unit of the account |
+| `type` | `note \| phone \| web` | No | note without it |
+| `sender` | `Agent \| Customer` | No | Who wrote it. Agent without it |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ticket_id` | `string \| number \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `sender_id` | `string \| number \| null` | No | — |
+| `sender` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `cc` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `content_type` | `string \| number \| null` | No | — |
+| `reply_to` | `string \| number \| null` | No | — |
+| `in_reply_to` | `string \| number \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+| `internal` | `boolean \| number \| string \| null` | No | — |
+| `origin_by_id` | `string \| number \| null` | No | — |
+| `time_unit` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  filename?: string | number | null,
+  size?: string | number | null,
+  store_file_id?: string | number | null,
+  preferences?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`articles.delete`
+
+Delete a note. Zammad only allows this for a short time, for your own notes that were not sent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.articles.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`articles.get`
+
+Get one message or note.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.articles.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ticket_id` | `string \| number \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `sender_id` | `string \| number \| null` | No | — |
+| `sender` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `cc` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `content_type` | `string \| number \| null` | No | — |
+| `reply_to` | `string \| number \| null` | No | — |
+| `in_reply_to` | `string \| number \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+| `internal` | `boolean \| number \| string \| null` | No | — |
+| `origin_by_id` | `string \| number \| null` | No | — |
+| `time_unit` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  filename?: string | number | null,
+  size?: string | number | null,
+  store_file_id?: string | number | null,
+  preferences?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`articles.getAttachment`
+
+Download a file from a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.articles.getAttachment({ ticket_id: '5', article_id: '9', id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | — |
+| `article_id` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | Id of the attachment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getRawEmail
+
+`articles.getRawEmail`
+
+Download the original email of a message, with its headers.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.articles.getRawEmail({ id: '9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the message |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## listByTicket
+
+`articles.listByTicket`
+
+List the messages and notes of a ticket with their attachments, oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.articles.listByTicket({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the ticket, not its number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  ticket_id?: string | number | null,
+  type_id?: string | number | null,
+  type?: string | number | null,
+  sender_id?: string | number | null,
+  sender?: string | number | null,
+  from?: string | number | null,
+  to?: string | number | null,
+  cc?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  content_type?: string | number | null,
+  reply_to?: string | number | null,
+  in_reply_to?: string | number | null,
+  message_id?: string | number | null,
+  internal?: boolean | number | string | null,
+  origin_by_id?: string | number | null,
+  time_unit?: number | string | null,
+  attachments?: {
+    id?: string | number | null,
+    filename?: string | number | null,
+    size?: string | number | null,
+    store_file_id?: string | number | null,
+    preferences?: JsonValue | null
+  }[] | null,
+  preferences?: JsonValue | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendEmail
+
+`articles.sendEmail`
+
+Send an email from a ticket at once, such as a reply to the customer. The account's automations may message the customer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.articles.sendEmail({
+	ticket_id: 'abc123',
+	body: 'Hi Sam, your order leaves tomorrow.',
+	to: ['sam@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | Id of the ticket, not its number |
+| `subject` | `string` | No | — |
+| `body` | `string` | Yes | — |
+| `content_type` | `text/plain \| text/html` | No | Kind of text in body. text/plain without it |
+| `attachments` | `object[]` | No | Files to attach, 20 MB in total at most |
+| `time_unit` | `number` | No | Time spent, in the unit of the account |
+| `to` | `string[]` | Yes | Addresses |
+| `cc` | `string[]` | No | — |
+| `in_reply_to` | `string` | No | message_id of the email it answers |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ticket_id` | `string \| number \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `sender_id` | `string \| number \| null` | No | — |
+| `sender` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `cc` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `content_type` | `string \| number \| null` | No | — |
+| `reply_to` | `string \| number \| null` | No | — |
+| `in_reply_to` | `string \| number \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+| `internal` | `boolean \| number \| string \| null` | No | — |
+| `origin_by_id` | `string \| number \| null` | No | — |
+| `time_unit` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  filename?: string | number | null,
+  size?: string | number | null,
+  store_file_id?: string | number | null,
+  preferences?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`articles.sendMessage`
+
+Send an SMS, or a WhatsApp or Telegram message, in a ticket that came in that way. In any other ticket the entry is saved, but nothing is sent. An SMS has 160 characters at most, because Zammad cuts off the rest. The account's automations may message the customer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.articles.sendMessage({
+	ticket_id: 'abc123',
+	type: 'sms',
+	body: 'Your order leaves tomorrow.',
+	to: '+14155550100',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | Id of the ticket, not its number |
+| `type` | `sms \| whatsapp message \| telegram personal-message` | Yes | — |
+| `body` | `string` | Yes | — |
+| `to` | `string` | No | Phone number, for sms |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ticket_id` | `string \| number \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `sender_id` | `string \| number \| null` | No | — |
+| `sender` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `cc` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `content_type` | `string \| number \| null` | No | — |
+| `reply_to` | `string \| number \| null` | No | — |
+| `in_reply_to` | `string \| number \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+| `internal` | `boolean \| number \| string \| null` | No | — |
+| `origin_by_id` | `string \| number \| null` | No | — |
+| `time_unit` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  filename?: string | number | null,
+  size?: string | number | null,
+  store_file_id?: string | number | null,
+  preferences?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setVisibility
+
+`articles.setVisibility`
+
+Show a message or note to the customer, or hide it from them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.articles.setVisibility({ id: '5', internal: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `internal` | `boolean` | Yes | true hides it from the customer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ticket_id` | `string \| number \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `sender_id` | `string \| number \| null` | No | — |
+| `sender` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `cc` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `content_type` | `string \| number \| null` | No | — |
+| `reply_to` | `string \| number \| null` | No | — |
+| `in_reply_to` | `string \| number \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+| `internal` | `boolean \| number \| string \| null` | No | — |
+| `origin_by_id` | `string \| number \| null` | No | — |
+| `time_unit` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  filename?: string | number | null,
+  size?: string | number | null,
+  store_file_id?: string | number | null,
+  preferences?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
