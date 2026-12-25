@@ -1,0 +1,285 @@
+---
+title: "Prefect API: Rate Limits"
+sidebarTitle: "Rate Limits"
+description: "Prefect API reference for Rate Limits: 6 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getApiUsage
+
+`rateLimits.getApiUsage`
+
+Break down orchestration API usage by workspace, key or actor.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.rateLimits.getApiUsage({ since: '2026-12-01T10:00:00Z', until: '2026-12-01T10:00:00Z', group_by: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | Yes | Start time of the usage period (inclusive) |
+| `until` | `string` | Yes | End time of the usage period (inclusive) |
+| `group_by` | `string` | Yes | The dimension to group usage by (e.g., workspace_id, api_key_name) |
+| `workspace_id` | `string \| number \| null` | No | Filter by workspace ID |
+| `api_key_name` | `string \| null` | No | Filter by API key name |
+| `actor_name` | `string \| null` | No | Filter by actor name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | — |
+| `since` | `string \| null` | No | — |
+| `until` | `string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `minutes` | `(string \| null)[] \| null` | No | — |
+| `groups` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+Record<string, {
+  requested?: (number | string | null)[] | null,
+  granted?: (number | string | null)[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEventUsage
+
+`rateLimits.getEventUsage`
+
+Break down event usage by workspace, key or actor.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.rateLimits.getEventUsage({ since: '2026-12-01T10:00:00Z', until: '2026-12-01T10:00:00Z', group_by: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | Yes | Start time of the usage period (inclusive) |
+| `until` | `string` | Yes | End time of the usage period (inclusive) |
+| `group_by` | `string` | Yes | The dimension to group usage by (e.g., workspace_id, event_name) |
+| `workspace_id` | `string \| number \| null` | No | Filter by workspace ID |
+| `api_key_name` | `string \| null` | No | Filter by API key name |
+| `actor_name` | `string \| null` | No | Filter by actor name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | — |
+| `since` | `string \| null` | No | — |
+| `until` | `string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `minutes` | `(string \| null)[] \| null` | No | — |
+| `groups` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+Record<string, {
+  requested?: (number | string | null)[] | null,
+  granted?: (number | string | null)[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`rateLimits.getStatus`
+
+See whether the account is close to its API rate limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.rateLimits.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exceeded_buckets` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## getUsage
+
+`rateLimits.getUsage`
+
+Read API usage against the rate limits over a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.rateLimits.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | The start date of the usage period |
+| `until` | `string` | No | The end date of the usage period |
+| `keys` | `string[]` | No | The keys to query usage for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | — |
+| `since` | `string \| null` | No | — |
+| `until` | `string \| null` | No | — |
+| `minutes` | `(string \| null)[] \| null` | No | — |
+| `keys` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+Record<string, {
+  limit?: (number | string | null)[] | null,
+  usage?: (number | string | null)[] | null,
+  requested?: (number | string | null)[] | null,
+  granted?: (number | string | null)[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllocations
+
+`rateLimits.listAllocations`
+
+List how the account's rate limit is shared between workspaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.rateLimits.listAllocations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  account_id?: string | number | null,
+  workspace_id?: string | number | null,
+  rate_limit_percentage?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## saveAllocations
+
+`rateLimits.saveAllocations`
+
+Share the account's rate limit between workspaces. A workspace with a small share can have its runs refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.rateLimits.saveAllocations({
+	body: {
+		allocations: [{ workspace_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', rate_limit_percentage: 40 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allocations?: {
+    workspace_id: string | number,
+    rate_limit_percentage: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  account_id?: string | number | null,
+  workspace_id?: string | number | null,
+  rate_limit_percentage?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

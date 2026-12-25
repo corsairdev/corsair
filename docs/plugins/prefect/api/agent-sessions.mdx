@@ -1,0 +1,315 @@
+---
+title: "Prefect API: Agent Sessions"
+sidebarTitle: "Agent Sessions"
+description: "Prefect API reference for Agent Sessions: 4 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`agentSessions.getStatus`
+
+See whether an agent session is still going.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.agentSessions.getStatus({ session_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `execution` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  status?: string | null,
+  details?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="execution full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`agentSessions.getSummary`
+
+Get the outcome, tokens and tool calls of an agent session.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.agentSessions.getSummary({ session_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: {
+    reported?: number | string | null | null,
+    coverage?: string | null,
+    finality?: string | null,
+    issues?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null
+  } | null,
+  output_tokens?: {
+    reported?: number | string | null | null,
+    coverage?: string | null,
+    finality?: string | null,
+    issues?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null
+  } | null,
+  tool_call_count?: {
+    reported?: number | string | null | null,
+    coverage?: string | null,
+    finality?: string | null,
+    issues?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null
+  } | null,
+  additional_quantities?: {
+    cache_read_input_tokens?: {
+      reported?: number | string | null | null,
+      coverage?: string | null,
+      finality?: string | null,
+      issues?: {
+        code?: string | null,
+        message?: string | null
+      }[] | null
+    } | null,
+    cache_creation_input_tokens?: {
+      reported?: number | string | null | null,
+      coverage?: string | null,
+      finality?: string | null,
+      issues?: {
+        code?: string | null,
+        message?: string | null
+      }[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agentSessions.list`
+
+List the AI agent sessions recorded in the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.agentSessions.list({
+	body: { limit: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter?: {
+    session_ids?: string[] | null,
+    flow_ids?: string[] | null,
+    flow_run_ids?: string[] | null,
+    execution_plan_version_ids?: string[] | null,
+    activation_ids?: string[] | null,
+    execution_ids?: string[] | null,
+    node_ids?: string[] | null,
+    created_after?: string | null,
+    created_before?: string | null
+  } | null,
+  limit?: number | null,
+  cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessions` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null,
+  origin?: string | null,
+  execution?: {
+    id?: string | number | null,
+    attempt_ordinal?: number | string | null,
+    invocation?: {
+      flow_id?: string | number | null,
+      flow_run_id?: string | number | null,
+      node_id?: string | number | null,
+      activation_id?: string | number | null,
+      task_run_id?: string | number | null,
+      execution_plan_version_id?: string | number | null,
+      snapshot_id?: string | number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivity
+
+`agentSessions.listActivity`
+
+List what happened in an agent session.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.agentSessions.listActivity({ session_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `operation` | `string` | No | At most 16 operation names, separated by commas, each of 1 to 128 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number \| null` | No | — |
+| `activity` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activity full type">
+
+```text
+(
+  {
+    id?: string | number | null,
+    source_id?: string | number | null,
+    content?: string | null,
+    kind?: string | null,
+    resource?: Record<string, JsonValue> | null,
+    resource_schema_url?: string | null | null,
+    scope?: Record<string, JsonValue> | null,
+    scope_schema_url?: string | null | null,
+    context_source?: {
+      record_id?: string | number | null,
+      revision_id?: string | number | null
+    } | null,
+    sources?: {
+      start?: {
+        record_id?: string | number | null,
+        revision_id?: string | number | null
+      } | null,
+      completion?: {
+        record_id?: string | number | null,
+        revision_id?: string | number | null
+      } | null
+    } | null,
+    operation?: Record<string, JsonValue> | null
+  } | {
+    id?: string | number | null,
+    source_id?: string | number | null,
+    content?: string | null,
+    kind?: string | null,
+    record?: {
+      record_id?: string | number | null,
+      revision_id?: string | number | null
+    } | null,
+    observation?: Record<string, JsonValue> | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,164 @@
+---
+title: "Prefect API: Flow Run Inputs"
+sidebarTitle: "Flow Run Inputs"
+description: "Prefect API reference for Flow Run Inputs: 4 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`flowRunInputs.create`
+
+Send an input to a flow run that waits for one. A running flow can act on it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.flowRunInputs.create({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { key: 'approval', value: '{"approved":true}' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The flow run id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  value: string,
+  sender?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## get
+
+`flowRunInputs.get`
+
+Read one input of a flow run.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.flowRunInputs.get({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', key: 'approval' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The flow run id |
+| `key` | `string \| number` | Yes | The input key |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## list
+
+`flowRunInputs.list`
+
+List the inputs sent to a flow run, by key prefix.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.flowRunInputs.list({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { prefix: 'approval', limit: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The flow run id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prefix: string,
+  limit?: number,
+  exclude_keys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  flow_run_id?: string | number | null,
+  key?: string | null,
+  value?: string | null,
+  sender?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`flowRunInputs.remove`
+
+Delete one input of a flow run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.flowRunInputs.remove({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', key: 'approval' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The flow run id |
+| `key` | `string \| number` | Yes | The input key |
+
+
+
+**Output:** `null`
+
+
+---
+

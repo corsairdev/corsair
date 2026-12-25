@@ -1,0 +1,209 @@
+---
+title: "Prefect API: Invitations"
+sidebarTitle: "Invitations"
+description: "Prefect API reference for Invitations: 4 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invitations.create`
+
+Invite people to the account by email, each with a role. Prefect emails them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.invitations.create({
+	body: [{ email: 'sam@example.org', account_role_id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  account_role_id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  email?: string | null,
+  account_id?: string | number | null,
+  account_role_id?: string | number | null,
+  status?: string | null,
+  expiration?: string | null
+}[] | {
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  email?: string | null,
+  account_id?: string | number | null,
+  account_role_id?: string | number | null,
+  status?: string | null,
+  expiration?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`invitations.get`
+
+Get one invitation.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.invitations.get({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `account_role_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `expiration` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`invitations.list`
+
+List invitations to the account. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.invitations.list({
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  invitations?: {
+    status?: {
+      any_?: (ACCEPTED | PENDING | REJECTED | REVOKED)[] | null
+    } | null,
+    expiration?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    email?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null
+  } | null,
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  email?: string | null,
+  account_id?: string | number | null,
+  account_role_id?: string | number | null,
+  status?: string | null,
+  expiration?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revoke
+
+`invitations.revoke`
+
+Take back an invitation, so its link stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.invitations.revoke({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

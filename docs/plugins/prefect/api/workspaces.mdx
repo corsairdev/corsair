@@ -1,0 +1,269 @@
+---
+title: "Prefect API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Prefect API reference for Workspaces: 6 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaces.create`
+
+Create a workspace. It counts towards the plan. This connection keeps using its own workspace, so connect the new one separately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.workspaces.create({
+	body: { name: 'Staging', handle: 'staging', description: 'Tests before production' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  handle: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `handle` | `string \| null` | No | — |
+| `default_workspace_role_id` | `string \| number \| null \| null` | No | — |
+| `is_public` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`workspaces.get`
+
+Get the connected workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.workspaces.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `handle` | `string \| null` | No | — |
+| `default_workspace_role_id` | `string \| number \| null \| null` | No | — |
+| `is_public` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getSettings
+
+`workspaces.getSettings`
+
+Read the connected workspace's settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.workspaces.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inherit_default_result_storage` | `boolean \| null` | No | — |
+| `default_result_storage_block_id` | `string \| number \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+List the workspaces in the account. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.workspaces.list({
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  offset?: number,
+  workspaces?: {
+    id?: {
+      any_?: string[] | null
+    } | null,
+    handle?: {
+      any_?: string[] | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  account_id?: string | number | null,
+  name?: string | null,
+  description?: string | null | null,
+  handle?: string | null,
+  default_workspace_role_id?: string | number | null | null,
+  is_public?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Change the connected workspace's name, handle, description or default role. A new handle changes its address, and the default role decides what new members can do.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.workspaces.update({
+	body: { description: 'Production pipelines' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  handle?: string | null,
+  description?: string | null,
+  default_workspace_role_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateSettings
+
+`workspaces.updateSettings`
+
+Change where the connected workspace stores results by default.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.workspaces.updateSettings({
+	body: { default_result_storage_block_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  inherit_default_result_storage?: boolean | null,
+  default_result_storage_block_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

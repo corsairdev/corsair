@@ -1,0 +1,2563 @@
+---
+title: "Prefect API: Deployments"
+sidebarTitle: "Deployments"
+description: "Prefect API reference for Deployments: 17 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## branch
+
+`deployments.branch`
+
+Copy a deployment for a code branch. The copy can carry active schedules that start runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.deployments.branch({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		branch: 'new-source',
+		options: { schedule_handling: 'remove' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  branch: string,
+  options?: {
+    schedule_handling?: keep | remove | inactive
+  },
+  overrides?: {
+    infra_overrides?: Record<string, JsonValue> | null,
+    version?: string | null,
+    version_info?: {
+      type: string,
+      version: string
+    } | null,
+    schedule?: {
+      interval: number | string,
+      anchor_date?: string,
+      timezone?: string | null
+    } | {
+      cron: string,
+      timezone?: string | null,
+      day_or?: boolean
+    } | {
+      rrule: string,
+      timezone?: string
+    } | null,
+    description?: string | null,
+    is_schedule_active?: boolean,
+    paused?: boolean,
+    pending_claim?: {
+      mode?: auto | enabled | disabled | null,
+      timeout?: number | null,
+      max_timeouts?: number | null
+    } | null,
+    schedules?: {
+      active?: boolean | null,
+      schedule?: {
+        interval: number | string,
+        anchor_date?: string,
+        timezone?: string | null
+      } | {
+        cron: string,
+        timezone?: string | null,
+        day_or?: boolean
+      } | {
+        rrule: string,
+        timezone?: string
+      } | null,
+      max_active_runs?: number | null,
+      max_scheduled_runs?: number | null,
+      catchup?: boolean | null,
+      parameters?: Record<string, JsonValue> | null,
+      slug?: string | null,
+      replaces?: string | null
+    }[],
+    concurrency_limit?: number | null,
+    concurrency_options?: {
+      collision_strategy: ENQUEUE | CANCEL_NEW,
+      grace_period_seconds?: number
+    } | null,
+    global_concurrency_limit_id?: string | number | null,
+    parameters?: Record<string, JsonValue> | null,
+    parameter_openapi_schema?: Record<string, JsonValue> | null,
+    tags?: string[],
+    labels?: Record<string, boolean | number | number | string> | null,
+    pull_steps?: Record<string, JsonValue>[] | null,
+    work_queue_name?: string | null,
+    work_pool_name?: string | null,
+    path?: string | null,
+    job_variables?: Record<string, JsonValue> | null,
+    entrypoint?: string | null,
+    manifest_path?: string | null,
+    storage_document_id?: string | number | null,
+    infrastructure_document_id?: string | number | null,
+    enforce_parameter_schema?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## count
+
+`deployments.count`
+
+Count deployments that match the filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.deployments.count({
+	body: {
+		deployments: {
+			id: {
+				any_: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+			},
+		},
+		flow_runs: {
+			state: {
+				type: {
+					any_: ['FAILED'],
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  flows?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    deployment?: {
+      operator?: and_ | or_,
+      is_null_?: boolean | null
+    } | null,
+    execution_plan?: {
+      is_null_?: boolean | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    archived?: {
+      eq_?: boolean | null
+    } | null,
+    flow_group?: {
+      id?: {
+        any_?: string[] | null
+      } | null
+    } | null
+  } | null,
+  flow_runs?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    flow_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    deployment_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    deployment_version_id?: {
+      operator?: and_ | or_,
+      deployment_id: string | number,
+      any_?: string[] | null
+    } | null,
+    deployment_version_info?: {
+      operator?: and_ | or_,
+      deployment_id: string | number,
+      any_?: {
+        type: string,
+        version: string
+      }[] | null
+    } | null,
+    work_queue_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_name?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_pool_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    state?: {
+      operator?: and_ | or_,
+      type?: {
+        any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null,
+        not_any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null
+      } | null,
+      name?: {
+        any_?: string[] | null,
+        not_any_?: string[] | null
+      } | null
+    } | null,
+    flow_version?: {
+      any_?: string[] | null
+    } | null,
+    start_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    expected_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    next_scheduled_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    end_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    parent_flow_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    parent_task_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    idempotency_key?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    estimated_run_time?: {
+      ge_?: string | null,
+      lt_?: string | null
+    } | null
+  } | null,
+  task_runs?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    state?: {
+      operator?: and_ | or_,
+      type?: {
+        any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null
+      } | null,
+      name?: {
+        any_?: string[] | null
+      } | null
+    } | null,
+    start_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    end_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    expected_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    subflow_runs?: {
+      exists_?: boolean | null
+    } | null,
+    flow_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  deployments?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    branch?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    base?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    root?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    is_schedule_active?: {
+      eq_?: boolean | null
+    } | null,
+    paused?: {
+      eq_?: boolean | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_name?: {
+      any_?: string[] | null
+    } | null,
+    concurrency_limit?: {
+      ge_?: number | null,
+      le_?: number | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_id?: {
+      any_?: string[] | null
+    } | null,
+    status?: {
+      any_?: (READY | NOT_READY | DISABLED)[] | null
+    } | null,
+    flow_or_deployment_name?: {
+      like_?: string | null
+    } | null,
+    flow_id?: {
+      any_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  work_pools?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    type?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    paused?: {
+      eq_?: boolean | null
+    } | null,
+    status?: {
+      any_?: (READY | NOT_READY | PAUSED)[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  work_pool_queues?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      startswith_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`deployments.create`
+
+Create a deployment for a flow. If the flow already has one with this name, it is updated and its scheduled runs are deleted. An active schedule starts creating runs at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.deployments.create({
+	body: {
+		name: 'production',
+		flow_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+		work_pool_name: 'my-pool',
+		entrypoint: 'flows/etl.py:daily_etl',
+		parameters: { full: false },
+		schedules: [{
+			active: true,
+			schedule: { cron: '0 6 * * *', timezone: 'America/New_York' },
+		}],
+		tags: ['etl'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  branch?: string | null,
+  base?: string | null,
+  root?: string | null,
+  version?: string | null,
+  version_info?: {
+    type: string,
+    version: string
+  } | null,
+  flow_id: string | number,
+  paused?: boolean,
+  disabled?: boolean,
+  pending_claim?: {
+    mode?: auto | enabled | disabled | null,
+    timeout?: number | null,
+    max_timeouts?: number | null
+  } | null,
+  schedules?: {
+    active?: boolean,
+    max_active_runs?: number | null,
+    max_scheduled_runs?: number | null,
+    catchup?: boolean,
+    schedule: {
+      interval: number | string,
+      anchor_date?: string,
+      timezone?: string | null
+    } | {
+      cron: string,
+      timezone?: string | null,
+      day_or?: boolean
+    } | {
+      rrule: string,
+      timezone?: string
+    },
+    parameters?: Record<string, JsonValue>,
+    slug?: string | null,
+    replaces?: string | null
+  }[],
+  concurrency_limit?: number | null,
+  concurrency_options?: {
+    collision_strategy: ENQUEUE | CANCEL_NEW,
+    grace_period_seconds?: number
+  } | null,
+  global_concurrency_limit_id?: string | number | null,
+  enforce_parameter_schema?: boolean,
+  parameter_openapi_schema?: Record<string, JsonValue> | null,
+  parameters?: Record<string, JsonValue>,
+  tags?: string[],
+  labels?: Record<string, boolean | number | number | string> | null,
+  pull_steps?: Record<string, JsonValue>[] | null,
+  manifest_path?: string | null,
+  work_queue_name?: string | null,
+  work_pool_name?: string | null,
+  storage_document_id?: string | number | null,
+  infrastructure_document_id?: string | number | null,
+  description?: string | null,
+  path?: string | null,
+  entrypoint?: string | null,
+  job_variables?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `infra_overrides` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `version_id` | `string \| number \| null \| null` | No | — |
+| `version` | `string \| null \| null` | No | — |
+| `version_info` | `object \| null` | No | — |
+| `branch` | `string \| null \| null` | No | — |
+| `root` | `string \| null \| null` | No | — |
+| `base` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `is_schedule_active` | `boolean \| null` | No | — |
+| `paused` | `boolean \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `pending_claim` | `object \| null` | No | — |
+| `schedules` | `object[] \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null \| null` | No | — |
+| `global_concurrency_limit` | `object \| null` | No | — |
+| `concurrency_options` | `object \| null` | No | — |
+| `job_variables` | `Record<string, JsonValue> \| null` | No | — |
+| `parameters` | `Record<string, JsonValue> \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `labels` | `Record<string, boolean \| number \| string \| string> \| null \| null` | No | — |
+| `work_queue_name` | `string \| null \| null` | No | — |
+| `work_queue_id` | `string \| number \| null \| null` | No | — |
+| `last_polled` | `string \| null \| null` | No | — |
+| `parameter_openapi_schema` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `path` | `string \| null \| null` | No | — |
+| `pull_steps` | `Record<string, JsonValue>[] \| null \| null` | No | — |
+| `entrypoint` | `string \| null \| null` | No | — |
+| `manifest_path` | `string \| null \| null` | No | — |
+| `storage_document_id` | `string \| number \| null \| null` | No | — |
+| `infrastructure_document_id` | `string \| number \| null \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `work_pool_name` | `string \| null \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `enforce_parameter_schema` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="version_info full type">
+
+```text
+{
+  type?: string | null,
+  version?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  interval?: number | string | string | null,
+  anchor_date?: string | null,
+  timezone?: string | null | null
+} | {
+  cron?: string | null,
+  timezone?: string | null | null,
+  day_or?: boolean | null
+} | {
+  rrule?: string | null,
+  timezone?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pending_claim full type">
+
+```text
+{
+  mode?: string | null | null,
+  timeout?: number | string | null | null,
+  max_timeouts?: number | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="schedules full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  deployment_id?: string | number | null | null,
+  schedule?: {
+    interval?: number | string | string | null,
+    anchor_date?: string | null,
+    timezone?: string | null | null
+  } | {
+    cron?: string | null,
+    timezone?: string | null | null,
+    day_or?: boolean | null
+  } | {
+    rrule?: string | null,
+    timezone?: string | null
+  } | null,
+  active?: boolean | null,
+  last_scheduled_at?: string | null | null,
+  soonest_scheduled_run?: string | null | null,
+  latest_scheduled_run?: string | null | null,
+  max_active_runs?: number | string | null | null,
+  max_scheduled_runs?: number | string | null | null,
+  catchup?: boolean | null,
+  parameters?: Record<string, JsonValue> | null,
+  slug?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="global_concurrency_limit full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  active?: boolean | null,
+  name?: string | null,
+  limit?: number | string | null,
+  active_slots?: number | string | null,
+  slot_decay_per_second?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="concurrency_options full type">
+
+```text
+{
+  collision_strategy?: string | null,
+  grace_period_seconds?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`deployments.get`
+
+Get one deployment with its schedules, parameters and work pool.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.deployments.get({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `infra_overrides` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `version_id` | `string \| number \| null \| null` | No | — |
+| `version` | `string \| null \| null` | No | — |
+| `version_info` | `object \| null` | No | — |
+| `branch` | `string \| null \| null` | No | — |
+| `root` | `string \| null \| null` | No | — |
+| `base` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `is_schedule_active` | `boolean \| null` | No | — |
+| `paused` | `boolean \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `pending_claim` | `object \| null` | No | — |
+| `schedules` | `object[] \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null \| null` | No | — |
+| `global_concurrency_limit` | `object \| null` | No | — |
+| `concurrency_options` | `object \| null` | No | — |
+| `job_variables` | `Record<string, JsonValue> \| null` | No | — |
+| `parameters` | `Record<string, JsonValue> \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `labels` | `Record<string, boolean \| number \| string \| string> \| null \| null` | No | — |
+| `work_queue_name` | `string \| null \| null` | No | — |
+| `work_queue_id` | `string \| number \| null \| null` | No | — |
+| `last_polled` | `string \| null \| null` | No | — |
+| `parameter_openapi_schema` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `path` | `string \| null \| null` | No | — |
+| `pull_steps` | `Record<string, JsonValue>[] \| null \| null` | No | — |
+| `entrypoint` | `string \| null \| null` | No | — |
+| `manifest_path` | `string \| null \| null` | No | — |
+| `storage_document_id` | `string \| number \| null \| null` | No | — |
+| `infrastructure_document_id` | `string \| number \| null \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `work_pool_name` | `string \| null \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `enforce_parameter_schema` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="version_info full type">
+
+```text
+{
+  type?: string | null,
+  version?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  interval?: number | string | string | null,
+  anchor_date?: string | null,
+  timezone?: string | null | null
+} | {
+  cron?: string | null,
+  timezone?: string | null | null,
+  day_or?: boolean | null
+} | {
+  rrule?: string | null,
+  timezone?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pending_claim full type">
+
+```text
+{
+  mode?: string | null | null,
+  timeout?: number | string | null | null,
+  max_timeouts?: number | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="schedules full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  deployment_id?: string | number | null | null,
+  schedule?: {
+    interval?: number | string | string | null,
+    anchor_date?: string | null,
+    timezone?: string | null | null
+  } | {
+    cron?: string | null,
+    timezone?: string | null | null,
+    day_or?: boolean | null
+  } | {
+    rrule?: string | null,
+    timezone?: string | null
+  } | null,
+  active?: boolean | null,
+  last_scheduled_at?: string | null | null,
+  soonest_scheduled_run?: string | null | null,
+  latest_scheduled_run?: string | null | null,
+  max_active_runs?: number | string | null | null,
+  max_scheduled_runs?: number | string | null | null,
+  catchup?: boolean | null,
+  parameters?: Record<string, JsonValue> | null,
+  slug?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="global_concurrency_limit full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  active?: boolean | null,
+  name?: string | null,
+  limit?: number | string | null,
+  active_slots?: number | string | null,
+  slot_decay_per_second?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="concurrency_options full type">
+
+```text
+{
+  collision_strategy?: string | null,
+  grace_period_seconds?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccess
+
+`deployments.getAccess`
+
+See who can view, run and manage a deployment.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.deployments.getAccess({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manage_actors` | `object[] \| null` | No | — |
+| `run_actors` | `object[] \| null` | No | — |
+| `view_actors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="manage_actors full type">
+
+```text
+{
+  id?: string | number | string | null,
+  name?: string | null,
+  email?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="run_actors full type">
+
+```text
+{
+  id?: string | number | string | null,
+  name?: string | null,
+  email?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="view_actors full type">
+
+```text
+{
+  id?: string | number | string | null,
+  name?: string | null,
+  email?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByName
+
+`deployments.getByName`
+
+Get one deployment by flow name and deployment name.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.deployments.getByName({ flow_name: 'daily-etl', deployment_name: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_name` | `string \| number` | Yes | The name of the flow |
+| `deployment_name` | `string \| number` | Yes | The name of the deployment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `infra_overrides` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `version_id` | `string \| number \| null \| null` | No | — |
+| `version` | `string \| null \| null` | No | — |
+| `version_info` | `object \| null` | No | — |
+| `branch` | `string \| null \| null` | No | — |
+| `root` | `string \| null \| null` | No | — |
+| `base` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `is_schedule_active` | `boolean \| null` | No | — |
+| `paused` | `boolean \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `pending_claim` | `object \| null` | No | — |
+| `schedules` | `object[] \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null \| null` | No | — |
+| `global_concurrency_limit` | `object \| null` | No | — |
+| `concurrency_options` | `object \| null` | No | — |
+| `job_variables` | `Record<string, JsonValue> \| null` | No | — |
+| `parameters` | `Record<string, JsonValue> \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `labels` | `Record<string, boolean \| number \| string \| string> \| null \| null` | No | — |
+| `work_queue_name` | `string \| null \| null` | No | — |
+| `work_queue_id` | `string \| number \| null \| null` | No | — |
+| `last_polled` | `string \| null \| null` | No | — |
+| `parameter_openapi_schema` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `path` | `string \| null \| null` | No | — |
+| `pull_steps` | `Record<string, JsonValue>[] \| null \| null` | No | — |
+| `entrypoint` | `string \| null \| null` | No | — |
+| `manifest_path` | `string \| null \| null` | No | — |
+| `storage_document_id` | `string \| number \| null \| null` | No | — |
+| `infrastructure_document_id` | `string \| number \| null \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `work_pool_name` | `string \| null \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `enforce_parameter_schema` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="version_info full type">
+
+```text
+{
+  type?: string | null,
+  version?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  interval?: number | string | string | null,
+  anchor_date?: string | null,
+  timezone?: string | null | null
+} | {
+  cron?: string | null,
+  timezone?: string | null | null,
+  day_or?: boolean | null
+} | {
+  rrule?: string | null,
+  timezone?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pending_claim full type">
+
+```text
+{
+  mode?: string | null | null,
+  timeout?: number | string | null | null,
+  max_timeouts?: number | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="schedules full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  deployment_id?: string | number | null | null,
+  schedule?: {
+    interval?: number | string | string | null,
+    anchor_date?: string | null,
+    timezone?: string | null | null
+  } | {
+    cron?: string | null,
+    timezone?: string | null | null,
+    day_or?: boolean | null
+  } | {
+    rrule?: string | null,
+    timezone?: string | null
+  } | null,
+  active?: boolean | null,
+  last_scheduled_at?: string | null | null,
+  soonest_scheduled_run?: string | null | null,
+  latest_scheduled_run?: string | null | null,
+  max_active_runs?: number | string | null | null,
+  max_scheduled_runs?: number | string | null | null,
+  catchup?: boolean | null,
+  parameters?: Record<string, JsonValue> | null,
+  slug?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="global_concurrency_limit full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  active?: boolean | null,
+  name?: string | null,
+  limit?: number | string | null,
+  active_slots?: number | string | null,
+  slot_decay_per_second?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="concurrency_options full type">
+
+```text
+{
+  collision_strategy?: string | null,
+  grace_period_seconds?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deployments.list`
+
+List deployments, with filters for flows, runs, deployments and work pools. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.deployments.list({
+	body: {
+		deployments: {
+			id: {
+				any_: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+			},
+		},
+		flow_runs: {
+			state: {
+				type: {
+					any_: ['FAILED'],
+				},
+			},
+		},
+		sort: 'CREATED_DESC',
+		limit: 50,
+		offset: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  offset?: number,
+  flows?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    deployment?: {
+      operator?: and_ | or_,
+      is_null_?: boolean | null
+    } | null,
+    execution_plan?: {
+      is_null_?: boolean | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    archived?: {
+      eq_?: boolean | null
+    } | null,
+    flow_group?: {
+      id?: {
+        any_?: string[] | null
+      } | null
+    } | null
+  } | null,
+  flow_runs?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    flow_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    deployment_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    deployment_version_id?: {
+      operator?: and_ | or_,
+      deployment_id: string | number,
+      any_?: string[] | null
+    } | null,
+    deployment_version_info?: {
+      operator?: and_ | or_,
+      deployment_id: string | number,
+      any_?: {
+        type: string,
+        version: string
+      }[] | null
+    } | null,
+    work_queue_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_name?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_pool_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    state?: {
+      operator?: and_ | or_,
+      type?: {
+        any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null,
+        not_any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null
+      } | null,
+      name?: {
+        any_?: string[] | null,
+        not_any_?: string[] | null
+      } | null
+    } | null,
+    flow_version?: {
+      any_?: string[] | null
+    } | null,
+    start_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    expected_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    next_scheduled_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    end_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    parent_flow_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    parent_task_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    idempotency_key?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    estimated_run_time?: {
+      ge_?: string | null,
+      lt_?: string | null
+    } | null
+  } | null,
+  task_runs?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    state?: {
+      operator?: and_ | or_,
+      type?: {
+        any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null
+      } | null,
+      name?: {
+        any_?: string[] | null
+      } | null
+    } | null,
+    start_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    end_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    expected_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    subflow_runs?: {
+      exists_?: boolean | null
+    } | null,
+    flow_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  deployments?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    branch?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    base?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    root?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    is_schedule_active?: {
+      eq_?: boolean | null
+    } | null,
+    paused?: {
+      eq_?: boolean | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_name?: {
+      any_?: string[] | null
+    } | null,
+    concurrency_limit?: {
+      ge_?: number | null,
+      le_?: number | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_id?: {
+      any_?: string[] | null
+    } | null,
+    status?: {
+      any_?: (READY | NOT_READY | DISABLED)[] | null
+    } | null,
+    flow_or_deployment_name?: {
+      like_?: string | null
+    } | null,
+    flow_id?: {
+      any_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  work_pools?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    type?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    paused?: {
+      eq_?: boolean | null
+    } | null,
+    status?: {
+      any_?: (READY | NOT_READY | PAUSED)[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  work_pool_queues?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      startswith_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  sort?: ID_DESC | CREATED_DESC | CREATED_ASC | UPDATED_DESC | UPDATED_ASC | NAME_ASC | NAME_DESC,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  infra_overrides?: Record<string, JsonValue> | null | null,
+  name?: string | null,
+  version_id?: string | number | null | null,
+  version?: string | null | null,
+  version_info?: {
+    type?: string | null,
+    version?: string | null
+  } | null | null,
+  branch?: string | null | null,
+  root?: string | null | null,
+  base?: string | null | null,
+  description?: string | null | null,
+  flow_id?: string | number | null,
+  schedule?: {
+    interval?: number | string | string | null,
+    anchor_date?: string | null,
+    timezone?: string | null | null
+  } | {
+    cron?: string | null,
+    timezone?: string | null | null,
+    day_or?: boolean | null
+  } | {
+    rrule?: string | null,
+    timezone?: string | null
+  } | null | null,
+  is_schedule_active?: boolean | null,
+  paused?: boolean | null,
+  disabled?: boolean | null,
+  pending_claim?: {
+    mode?: string | null | null,
+    timeout?: number | string | null | null,
+    max_timeouts?: number | string | null | null
+  } | null | null,
+  schedules?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    deployment_id?: string | number | null | null,
+    schedule?: {
+      interval?: number | string | string | null,
+      anchor_date?: string | null,
+      timezone?: string | null | null
+    } | {
+      cron?: string | null,
+      timezone?: string | null | null,
+      day_or?: boolean | null
+    } | {
+      rrule?: string | null,
+      timezone?: string | null
+    } | null,
+    active?: boolean | null,
+    last_scheduled_at?: string | null | null,
+    soonest_scheduled_run?: string | null | null,
+    latest_scheduled_run?: string | null | null,
+    max_active_runs?: number | string | null | null,
+    max_scheduled_runs?: number | string | null | null,
+    catchup?: boolean | null,
+    parameters?: Record<string, JsonValue> | null,
+    slug?: string | null | null
+  }[] | null,
+  concurrency_limit?: number | string | null | null,
+  global_concurrency_limit?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    active?: boolean | null,
+    name?: string | null,
+    limit?: number | string | null,
+    active_slots?: number | string | null,
+    slot_decay_per_second?: number | string | null
+  } | null | null,
+  concurrency_options?: {
+    collision_strategy?: string | null,
+    grace_period_seconds?: number | string | null
+  } | null | null,
+  job_variables?: Record<string, JsonValue> | null,
+  parameters?: Record<string, JsonValue> | null,
+  tags?: (string | null)[] | null,
+  labels?: Record<string, boolean | number | string | string> | null | null,
+  work_queue_name?: string | null | null,
+  work_queue_id?: string | number | null | null,
+  last_polled?: string | null | null,
+  parameter_openapi_schema?: Record<string, JsonValue> | null | null,
+  path?: string | null | null,
+  pull_steps?: Record<string, JsonValue>[] | null | null,
+  entrypoint?: string | null | null,
+  manifest_path?: string | null | null,
+  storage_document_id?: string | number | null | null,
+  infrastructure_document_id?: string | number | null | null,
+  created_by?: {
+    id?: string | number | null | null,
+    type?: string | null | null,
+    display_value?: string | null | null
+  } | null | null,
+  updated_by?: {
+    id?: string | number | null | null,
+    type?: string | null | null,
+    display_value?: string | null | null
+  } | null | null,
+  work_pool_name?: string | null | null,
+  status?: string | null | null,
+  enforce_parameter_schema?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pause
+
+`deployments.pause`
+
+Pause a deployment. Its schedules stop and scheduled runs that have not started are deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.deployments.pause({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## remove
+
+`deployments.remove`
+
+Delete a deployment. Its schedules stop. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.deployments.remove({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeMany
+
+`deployments.removeMany`
+
+Delete every deployment that matches a filter, up to limit. This can't be undone. Check the match with deployments.count first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.deployments.removeMany({
+	body: {
+		deployments: {
+			name: {
+				any_: ['old-etl'],
+			},
+		},
+		limit: 20,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  deployments: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    branch?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    base?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    root?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    is_schedule_active?: {
+      eq_?: boolean | null
+    } | null,
+    paused?: {
+      eq_?: boolean | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_name?: {
+      any_?: string[] | null
+    } | null,
+    concurrency_limit?: {
+      ge_?: number | null,
+      le_?: number | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_id?: {
+      any_?: string[] | null
+    } | null,
+    status?: {
+      any_?: (READY | NOT_READY | DISABLED)[] | null
+    } | null,
+    flow_or_deployment_name?: {
+      like_?: string | null
+    } | null,
+    flow_id?: {
+      any_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  },
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## replaceAccess
+
+`deployments.replaceAccess`
+
+Set who can view, run and manage a deployment. Anyone you leave out loses that access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.deployments.replaceAccess({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		access_control: {
+			manage_actor_ids: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+			run_actor_ids: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+			view_actor_ids: ['*'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access_control: {
+    manage_actor_ids: (string | *)[],
+    run_actor_ids: (string | *)[],
+    view_actor_ids: (string | *)[],
+    manage_team_ids?: string[],
+    run_team_ids?: string[],
+    view_team_ids?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## resume
+
+`deployments.resume`
+
+Resume a paused deployment. Its active schedules create runs again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.deployments.resume({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## run
+
+`deployments.run`
+
+Start a run of a deployment. It is scheduled for now unless you pass a state with a later scheduled_time. Parameters you leave out come from the deployment. Send idempotency_key so a repeated call can't start a second run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.deployments.run({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		parameters: { date: '2026-12-01' },
+		tags: ['manual'],
+		idempotency_key: 'etl-2026-12-01',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state?: {
+    type: SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING,
+    name?: string | null,
+    message?: string | null,
+    data?: JsonValue | null,
+    state_details?: {
+      flow_run_id?: string | number | null,
+      task_run_id?: string | number | null,
+      child_flow_run_id?: string | number | null,
+      scheduled_time?: string | null,
+      cache_key?: string | null,
+      cache_expiration?: string | null,
+      deferred?: boolean | null,
+      untrackable_result?: boolean,
+      pause_timeout?: string | null,
+      pause_reschedule?: boolean,
+      pause_key?: string | null,
+      run_input_keyset?: Record<string, string> | null,
+      refresh_cache?: boolean | null,
+      retriable?: boolean | null,
+      transition_id?: string | number | null,
+      task_parameters_id?: string | number | null,
+      traceparent?: string | null,
+      deployment_concurrency_lease_id?: string | number | null,
+      failure_code?: string | null
+    }
+  } | null,
+  name?: string,
+  parameters?: Record<string, JsonValue>,
+  enforce_parameter_schema?: boolean | null,
+  context?: Record<string, JsonValue>,
+  infrastructure_document_id?: string | number | null,
+  empirical_policy?: {
+    max_retries?: number,
+    retry_delay_seconds?: number,
+    retries?: number | null,
+    retry_delay?: number | null,
+    pause_keys?: JsonValue[] | null,
+    resuming?: boolean | null,
+    retry_type?: in_process | reschedule | null
+  },
+  tags?: string[],
+  labels?: Record<string, boolean | number | number | string> | null,
+  idempotency_key?: string | null,
+  parent_task_run_id?: string | number | null,
+  work_queue_name?: string | null,
+  job_variables?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `flow_name` | `string \| null \| null` | No | — |
+| `flow_version` | `string \| null \| null` | No | — |
+| `state_id` | `string \| number \| null \| null` | No | — |
+| `deployment_id` | `string \| number \| null \| null` | No | — |
+| `deployment_version_id` | `string \| number \| null \| null` | No | — |
+| `deployment_version_info` | `object \| null` | No | — |
+| `deployment_version` | `string \| null \| null` | No | — |
+| `work_queue_id` | `string \| number \| null \| null` | No | — |
+| `work_queue_name` | `string \| null \| null` | No | — |
+| `parameters` | `Record<string, JsonValue> \| null` | No | — |
+| `idempotency_key` | `string \| null \| null` | No | — |
+| `context` | `Record<string, JsonValue> \| null` | No | — |
+| `empirical_policy` | `object \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `labels` | `Record<string, boolean \| number \| string \| string> \| null \| null` | No | — |
+| `parent_task_run_id` | `string \| number \| null \| null` | No | — |
+| `state_type` | `string \| null \| null` | No | — |
+| `state_name` | `string \| null \| null` | No | — |
+| `run_count` | `number \| string \| null` | No | — |
+| `expected_start_time` | `string \| null \| null` | No | — |
+| `next_scheduled_start_time` | `string \| null \| null` | No | — |
+| `start_time` | `string \| null \| null` | No | — |
+| `end_time` | `string \| null \| null` | No | — |
+| `total_run_time` | `number \| string \| null` | No | — |
+| `estimated_run_time` | `number \| string \| null` | No | — |
+| `estimated_start_time_delta` | `number \| string \| null` | No | — |
+| `auto_scheduled` | `boolean \| null` | No | — |
+| `infrastructure_document_id` | `string \| number \| null \| null` | No | — |
+| `infrastructure_pid` | `string \| null \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `work_pool_id` | `string \| number \| null \| null` | No | — |
+| `work_pool_name` | `string \| null \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `job_variables` | `Record<string, JsonValue> \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deployment_version_info full type">
+
+```text
+{
+  type?: string | null,
+  version?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="empirical_policy full type">
+
+```text
+{
+  max_retries?: number | string | null,
+  retry_delay_seconds?: number | string | null,
+  retries?: number | string | null | null,
+  retry_delay?: number | string | null | null,
+  pause_keys?: JsonValue[] | null | null,
+  resuming?: boolean | null | null,
+  retry_type?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  name?: string | null | null,
+  timestamp?: string | null,
+  message?: string | null | null,
+  data?: JsonValue | null | null,
+  state_details?: {
+    flow_run_id?: string | number | null | null,
+    task_run_id?: string | number | null | null,
+    child_flow_run_id?: string | number | null | null,
+    scheduled_time?: string | null | null,
+    cache_key?: string | null | null,
+    cache_expiration?: string | null | null,
+    deferred?: boolean | null | null,
+    untrackable_result?: boolean | null,
+    pause_timeout?: string | null | null,
+    pause_reschedule?: boolean | null,
+    pause_key?: string | null | null,
+    run_input_keyset?: Record<string, string> | null | null,
+    refresh_cache?: boolean | null | null,
+    retriable?: boolean | null | null,
+    transition_id?: string | number | null | null,
+    task_parameters_id?: string | number | null | null,
+    traceparent?: string | null | null,
+    deployment_concurrency_lease_id?: string | number | null | null,
+    failure_code?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runMany
+
+`deployments.runMany`
+
+Start several runs of one deployment in one call. Each entry takes the same fields as deployments.run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.deployments.runMany({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: [{
+		parameters: { date: '2026-12-01' },
+		idempotency_key: 'etl-2026-12-01',
+	}, {
+		parameters: { date: '2026-12-02' },
+		idempotency_key: 'etl-2026-12-02',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state?: {
+    type: SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING,
+    name?: string | null,
+    message?: string | null,
+    data?: JsonValue | null,
+    state_details?: {
+      flow_run_id?: string | number | null,
+      task_run_id?: string | number | null,
+      child_flow_run_id?: string | number | null,
+      scheduled_time?: string | null,
+      cache_key?: string | null,
+      cache_expiration?: string | null,
+      deferred?: boolean | null,
+      untrackable_result?: boolean,
+      pause_timeout?: string | null,
+      pause_reschedule?: boolean,
+      pause_key?: string | null,
+      run_input_keyset?: Record<string, string> | null,
+      refresh_cache?: boolean | null,
+      retriable?: boolean | null,
+      transition_id?: string | number | null,
+      task_parameters_id?: string | number | null,
+      traceparent?: string | null,
+      deployment_concurrency_lease_id?: string | number | null,
+      failure_code?: string | null
+    }
+  } | null,
+  name?: string,
+  parameters?: Record<string, JsonValue>,
+  enforce_parameter_schema?: boolean | null,
+  context?: Record<string, JsonValue>,
+  infrastructure_document_id?: string | number | null,
+  empirical_policy?: {
+    max_retries?: number,
+    retry_delay_seconds?: number,
+    retries?: number | null,
+    retry_delay?: number | null,
+    pause_keys?: JsonValue[] | null,
+    resuming?: boolean | null,
+    retry_type?: in_process | reschedule | null
+  },
+  tags?: string[],
+  labels?: Record<string, boolean | number | number | string> | null,
+  idempotency_key?: string | null,
+  parent_task_run_id?: string | number | null,
+  work_queue_name?: string | null,
+  job_variables?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  flow_run_id?: string | number | null | null,
+  status?: string | null,
+  flow_run?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    name?: string | null,
+    flow_id?: string | number | null,
+    flow_name?: string | null | null,
+    flow_version?: string | null | null,
+    state_id?: string | number | null | null,
+    deployment_id?: string | number | null | null,
+    deployment_version_id?: string | number | null | null,
+    deployment_version_info?: {
+      type?: string | null,
+      version?: string | null
+    } | null | null,
+    deployment_version?: string | null | null,
+    work_queue_id?: string | number | null | null,
+    work_queue_name?: string | null | null,
+    parameters?: Record<string, JsonValue> | null,
+    idempotency_key?: string | null | null,
+    context?: Record<string, JsonValue> | null,
+    empirical_policy?: {
+      max_retries?: number | string | null,
+      retry_delay_seconds?: number | string | null,
+      retries?: number | string | null | null,
+      retry_delay?: number | string | null | null,
+      pause_keys?: JsonValue[] | null | null,
+      resuming?: boolean | null | null,
+      retry_type?: string | null | null
+    } | null,
+    tags?: (string | null)[] | null,
+    labels?: Record<string, boolean | number | string | string> | null | null,
+    parent_task_run_id?: string | number | null | null,
+    state_type?: string | null | null,
+    state_name?: string | null | null,
+    run_count?: number | string | null,
+    expected_start_time?: string | null | null,
+    next_scheduled_start_time?: string | null | null,
+    start_time?: string | null | null,
+    end_time?: string | null | null,
+    total_run_time?: number | string | null,
+    estimated_run_time?: number | string | null,
+    estimated_start_time_delta?: number | string | null,
+    auto_scheduled?: boolean | null,
+    infrastructure_document_id?: string | number | null | null,
+    infrastructure_pid?: string | null | null,
+    created_by?: {
+      id?: string | number | null | null,
+      type?: string | null | null,
+      display_value?: string | null | null
+    } | null | null,
+    work_pool_id?: string | number | null | null,
+    work_pool_name?: string | null | null,
+    state?: {
+      id?: string | number | null,
+      type?: string | null,
+      name?: string | null | null,
+      timestamp?: string | null,
+      message?: string | null | null,
+      data?: JsonValue | null | null,
+      state_details?: {
+        flow_run_id?: string | number | null | null,
+        task_run_id?: string | number | null | null,
+        child_flow_run_id?: string | number | null | null,
+        scheduled_time?: string | null | null,
+        cache_key?: string | null | null,
+        cache_expiration?: string | null | null,
+        deferred?: boolean | null | null,
+        untrackable_result?: boolean | null,
+        pause_timeout?: string | null | null,
+        pause_reschedule?: boolean | null,
+        pause_key?: string | null | null,
+        run_input_keyset?: Record<string, string> | null | null,
+        refresh_cache?: boolean | null | null,
+        retriable?: boolean | null | null,
+        transition_id?: string | number | null | null,
+        task_parameters_id?: string | number | null | null,
+        traceparent?: string | null | null,
+        deployment_concurrency_lease_id?: string | number | null | null,
+        failure_code?: string | null | null
+      } | null
+    } | null | null,
+    job_variables?: Record<string, JsonValue> | null | null
+  } | null | null,
+  error?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scheduleRuns
+
+`deployments.scheduleRuns`
+
+Create the runs a deployment's schedules call for between two times. Times in the past make a backfill, which can start many runs at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.deployments.scheduleRuns({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { start_time: '2026-12-01T00:00:00Z', end_time: '2026-12-03T00:00:00Z', max_runs: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start_time?: string,
+  end_time?: string,
+  min_time?: number,
+  min_runs?: number,
+  max_runs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## update
+
+`deployments.update`
+
+Change a deployment: parameters, schedules, work pool, concurrency or whether it is paused. Prefect deletes its future scheduled runs and makes them again. A list of schedules replaces the old ones, and so do parameters and job_variables.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.deployments.update({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		parameters: { full: true },
+		concurrency_limit: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  version?: string | null,
+  version_info?: {
+    type: string,
+    version: string
+  } | null,
+  description?: string | null,
+  paused?: boolean,
+  pending_claim?: {
+    mode?: auto | enabled | disabled | null,
+    timeout?: number | null,
+    max_timeouts?: number | null
+  } | null,
+  schedules?: {
+    active?: boolean | null,
+    schedule?: {
+      interval: number | string,
+      anchor_date?: string,
+      timezone?: string | null
+    } | {
+      cron: string,
+      timezone?: string | null,
+      day_or?: boolean
+    } | {
+      rrule: string,
+      timezone?: string
+    } | null,
+    max_active_runs?: number | null,
+    max_scheduled_runs?: number | null,
+    catchup?: boolean | null,
+    parameters?: Record<string, JsonValue> | null,
+    slug?: string | null,
+    replaces?: string | null
+  }[],
+  concurrency_limit?: number | null,
+  concurrency_options?: {
+    collision_strategy: ENQUEUE | CANCEL_NEW,
+    grace_period_seconds?: number
+  } | null,
+  global_concurrency_limit_id?: string | number | null,
+  parameters?: Record<string, JsonValue> | null,
+  parameter_openapi_schema?: Record<string, JsonValue> | null,
+  tags?: string[],
+  labels?: Record<string, boolean | number | number | string> | null,
+  pull_steps?: Record<string, JsonValue>[] | null,
+  work_queue_name?: string | null,
+  work_pool_name?: string | null,
+  path?: string | null,
+  job_variables?: Record<string, JsonValue> | null,
+  entrypoint?: string | null,
+  manifest_path?: string | null,
+  storage_document_id?: string | number | null,
+  infrastructure_document_id?: string | number | null,
+  enforce_parameter_schema?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateDetails
+
+`deployments.updateDetails`
+
+Change a deployment's description or tags. The tags you send replace the old ones. Runs that are already scheduled are made again with the change.
+
+**Risk:** `write`
+
+```ts
+await corsair.prefect.api.deployments.updateDetails({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		description: 'Loads the warehouse every morning',
+		tags: ['etl', 'daily'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string | null,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

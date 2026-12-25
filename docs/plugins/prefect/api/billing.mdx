@@ -1,0 +1,214 @@
+---
+title: "Prefect API: Billing"
+sidebarTitle: "Billing"
+description: "Prefect API reference for Billing: 5 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`billing.get`
+
+Read the subscription and billing details.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.billing.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stripe_customer_id` | `string \| number \| null \| null` | No | — |
+| `self_serve` | `boolean \| null` | No | — |
+| `has_payment_method` | `boolean \| null` | No | — |
+| `plan_type` | `string \| null` | No | — |
+| `plan_tier` | `string \| null \| null` | No | — |
+| `users` | `object \| null` | No | — |
+| `workspaces` | `object \| null` | No | — |
+| `annual_billing` | `boolean \| null` | No | — |
+| `cancel_at_period_end` | `boolean \| null` | No | — |
+| `trial_start` | `string \| null \| null` | No | — |
+| `trial_end` | `string \| null \| null` | No | — |
+| `billing_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  free_slots?: number | string | null,
+  minimum_slots?: number | string | null,
+  used_slots?: number | string | null,
+  slots?: number | string | null | null,
+  price?: number | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspaces full type">
+
+```text
+{
+  free_slots?: number | string | null,
+  minimum_slots?: number | string | null,
+  used_slots?: number | string | null,
+  slots?: number | string | null | null,
+  price?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAlertThresholds
+
+`billing.getAlertThresholds`
+
+Read when Prefect warns about credits or cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.billing.getAlertThresholds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_kind` | `credit_balance \| subscription_cost` | No | Which alert's thresholds to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_kind` | `string \| null` | No | — |
+| `thresholds` | `(number \| string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## getRestrictions
+
+`billing.getRestrictions`
+
+See what the subscription does not allow.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.billing.getRestrictions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_upgrade` | `boolean \| null` | No | — |
+| `can_cancel` | `boolean \| null` | No | — |
+| `available_tiers` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## saveAlertThresholds
+
+`billing.saveAlertThresholds`
+
+Set when Prefect warns about credits or cost. The list you send replaces the old one for that kind of alert.
+
+**Risk:** `write`
+
+```ts
+await corsair.prefect.api.billing.saveAlertThresholds({
+	body: {
+		alert_kind: 'credit_balance',
+		thresholds: [50, 10],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alert_kind?: credit_balance | subscription_cost,
+  thresholds: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## updateSlots
+
+`billing.updateSlots`
+
+Change how many extra users and workspaces the account pays for. This changes the bill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.billing.updateSlots({
+	body: { additional_user_slots: 2, additional_workspace_slots: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  additional_workspace_slots?: number | null,
+  additional_user_slots?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

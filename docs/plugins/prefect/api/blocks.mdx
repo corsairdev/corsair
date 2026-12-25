@@ -1,0 +1,695 @@
+---
+title: "Prefect API: Blocks"
+sidebarTitle: "Blocks"
+description: "Prefect API reference for Blocks: 9 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`blocks.count`
+
+Count saved blocks.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.blocks.count({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  block_documents?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    is_anonymous?: {
+      eq_?: boolean | null
+    } | null,
+    block_type_id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null
+  } | null,
+  block_types?: {
+    name?: {
+      like_?: string | null
+    } | null,
+    slug?: {
+      any_?: string[] | null
+    } | null
+  } | null,
+  block_schemas?: {
+    operator?: and_ | or_,
+    block_type_id?: {
+      any_?: string[] | null
+    } | null,
+    block_capabilities?: {
+      all_?: string[] | null
+    } | null,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    version?: {
+      any_?: string[] | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`blocks.create`
+
+Save a block, such as credentials or a storage location. Get the type and schema IDs from blockTypes.list and blockTypes.listSchemas.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.blocks.create({
+	body: {
+		name: 'alerts',
+		block_type_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+		block_schema_id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911',
+		data: { url: 'https://hooks.example.org/T0/B0' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  data?: Record<string, JsonValue>,
+  block_schema_id: string | number,
+  block_type_id: string | number,
+  is_anonymous?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+| `block_schema_id` | `string \| number \| null` | No | — |
+| `block_schema` | `object \| null` | No | — |
+| `block_type_id` | `string \| number \| null` | No | — |
+| `block_type_name` | `string \| null \| null` | No | — |
+| `block_type` | `object \| null` | No | — |
+| `block_document_references` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
+| `is_anonymous` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="block_schema full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  checksum?: string | null,
+  fields?: Record<string, JsonValue> | null,
+  block_type_id?: string | number | null | null,
+  block_type?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    name?: string | null,
+    slug?: string | null,
+    logo_url?: string | null | null,
+    documentation_url?: string | null | null,
+    description?: string | null | null,
+    code_example?: string | null | null,
+    is_protected?: boolean | null
+  } | null | null,
+  capabilities?: (string | null)[] | null,
+  version?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="block_type full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null,
+  slug?: string | null,
+  logo_url?: string | null | null,
+  documentation_url?: string | null | null,
+  description?: string | null | null,
+  code_example?: string | null | null,
+  is_protected?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`blocks.get`
+
+Get one block. Secret fields come back as asterisks.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.blocks.get({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The block document id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+| `block_schema_id` | `string \| number \| null` | No | — |
+| `block_schema` | `object \| null` | No | — |
+| `block_type_id` | `string \| number \| null` | No | — |
+| `block_type_name` | `string \| null \| null` | No | — |
+| `block_type` | `object \| null` | No | — |
+| `block_document_references` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
+| `is_anonymous` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="block_schema full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  checksum?: string | null,
+  fields?: Record<string, JsonValue> | null,
+  block_type_id?: string | number | null | null,
+  block_type?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    name?: string | null,
+    slug?: string | null,
+    logo_url?: string | null | null,
+    documentation_url?: string | null | null,
+    description?: string | null | null,
+    code_example?: string | null | null,
+    is_protected?: boolean | null
+  } | null | null,
+  capabilities?: (string | null)[] | null,
+  version?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="block_type full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null,
+  slug?: string | null,
+  logo_url?: string | null | null,
+  documentation_url?: string | null | null,
+  description?: string | null | null,
+  code_example?: string | null | null,
+  is_protected?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccess
+
+`blocks.getAccess`
+
+See who can view and manage a block.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.blocks.getAccess({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The block_document id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manage_actors` | `object[] \| null` | No | — |
+| `view_actors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="manage_actors full type">
+
+```text
+{
+  id?: string | number | string | null,
+  name?: string | null,
+  email?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="view_actors full type">
+
+```text
+{
+  id?: string | number | string | null,
+  name?: string | null,
+  email?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByName
+
+`blocks.getByName`
+
+Get one block by its type's slug and its name. Secret fields come back as asterisks.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.blocks.getByName({ slug: 'slack-webhook', block_document_name: 'alerts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| number` | Yes | The block type name |
+| `block_document_name` | `string \| number` | Yes | The block type name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+| `block_schema_id` | `string \| number \| null` | No | — |
+| `block_schema` | `object \| null` | No | — |
+| `block_type_id` | `string \| number \| null` | No | — |
+| `block_type_name` | `string \| null \| null` | No | — |
+| `block_type` | `object \| null` | No | — |
+| `block_document_references` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
+| `is_anonymous` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="block_schema full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  checksum?: string | null,
+  fields?: Record<string, JsonValue> | null,
+  block_type_id?: string | number | null | null,
+  block_type?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    name?: string | null,
+    slug?: string | null,
+    logo_url?: string | null | null,
+    documentation_url?: string | null | null,
+    description?: string | null | null,
+    code_example?: string | null | null,
+    is_protected?: boolean | null
+  } | null | null,
+  capabilities?: (string | null)[] | null,
+  version?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="block_type full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null,
+  slug?: string | null,
+  logo_url?: string | null | null,
+  documentation_url?: string | null | null,
+  description?: string | null | null,
+  code_example?: string | null | null,
+  is_protected?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`blocks.list`
+
+List saved blocks. Secret fields come back as asterisks. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.blocks.list({
+	body: {
+		block_types: {
+			slug: {
+				any_: ['slack-webhook'],
+			},
+		},
+		limit: 50,
+		offset: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  block_documents?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    is_anonymous?: {
+      eq_?: boolean | null
+    } | null,
+    block_type_id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null
+  } | null,
+  block_types?: {
+    name?: {
+      like_?: string | null
+    } | null,
+    slug?: {
+      any_?: string[] | null
+    } | null
+  } | null,
+  block_schemas?: {
+    operator?: and_ | or_,
+    block_type_id?: {
+      any_?: string[] | null
+    } | null,
+    block_capabilities?: {
+      all_?: string[] | null
+    } | null,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    version?: {
+      any_?: string[] | null
+    } | null
+  } | null,
+  sort?: NAME_DESC | NAME_ASC | BLOCK_TYPE_AND_NAME_ASC | null,
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null | null,
+  data?: Record<string, JsonValue> | null,
+  block_schema_id?: string | number | null,
+  block_schema?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    checksum?: string | null,
+    fields?: Record<string, JsonValue> | null,
+    block_type_id?: string | number | null | null,
+    block_type?: {
+      id?: string | number | null,
+      created?: string | null | null,
+      updated?: string | null | null,
+      name?: string | null,
+      slug?: string | null,
+      logo_url?: string | null | null,
+      documentation_url?: string | null | null,
+      description?: string | null | null,
+      code_example?: string | null | null,
+      is_protected?: boolean | null
+    } | null | null,
+    capabilities?: (string | null)[] | null,
+    version?: string | null
+  } | null | null,
+  block_type_id?: string | number | null,
+  block_type_name?: string | null | null,
+  block_type?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    name?: string | null,
+    slug?: string | null,
+    logo_url?: string | null | null,
+    documentation_url?: string | null | null,
+    description?: string | null | null,
+    code_example?: string | null | null,
+    is_protected?: boolean | null
+  } | null | null,
+  block_document_references?: Record<string, Record<string, JsonValue>> | null,
+  is_anonymous?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`blocks.remove`
+
+Delete a block. Flows and automations that use it fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.blocks.remove({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The block document id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replaceAccess
+
+`blocks.replaceAccess`
+
+Set who can view and manage a block. Anyone you leave out loses that access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.blocks.replaceAccess({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		access_control: {
+			manage_actor_ids: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+			view_actor_ids: ['*'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The block_document id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access_control: {
+    manage_actor_ids: (string | *)[],
+    view_actor_ids: (string | *)[],
+    manage_team_ids?: string[],
+    view_team_ids?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`blocks.update`
+
+Change the fields of a block. Fields you leave out stay, unless merge_existing_data is false, which removes them. Flows use the new values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.blocks.update({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		data: { url: 'https://hooks.example.org/T0/B1' },
+		merge_existing_data: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The block document id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  block_schema_id?: string | number | null,
+  data?: Record<string, JsonValue>,
+  merge_existing_data?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

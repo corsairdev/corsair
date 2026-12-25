@@ -1,0 +1,243 @@
+---
+title: "Prefect API: Schedules"
+sidebarTitle: "Schedules"
+description: "Prefect API reference for Schedules: 4 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`schedules.create`
+
+Add schedules to a deployment. An active one starts creating runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.schedules.create({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: [{
+		active: true,
+		schedule: { cron: '0 6 * * *', timezone: 'America/New_York' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active?: boolean,
+  max_active_runs?: number | null,
+  max_scheduled_runs?: number | null,
+  catchup?: boolean,
+  schedule: {
+    interval: number | string,
+    anchor_date?: string,
+    timezone?: string | null
+  } | {
+    cron: string,
+    timezone?: string | null,
+    day_or?: boolean
+  } | {
+    rrule: string,
+    timezone?: string
+  },
+  parameters?: Record<string, JsonValue>,
+  slug?: string | null,
+  replaces?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  deployment_id?: string | number | null | null,
+  schedule?: {
+    interval?: number | string | string | null,
+    anchor_date?: string | null,
+    timezone?: string | null | null
+  } | {
+    cron?: string | null,
+    timezone?: string | null | null,
+    day_or?: boolean | null
+  } | {
+    rrule?: string | null,
+    timezone?: string | null
+  } | null,
+  active?: boolean | null,
+  max_active_runs?: number | string | null | null,
+  catchup?: boolean | null,
+  slug?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`schedules.list`
+
+List a deployment's schedules.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.schedules.list({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  deployment_id?: string | number | null | null,
+  schedule?: {
+    interval?: number | string | string | null,
+    anchor_date?: string | null,
+    timezone?: string | null | null
+  } | {
+    cron?: string | null,
+    timezone?: string | null | null,
+    day_or?: boolean | null
+  } | {
+    rrule?: string | null,
+    timezone?: string | null
+  } | null,
+  active?: boolean | null,
+  max_active_runs?: number | string | null | null,
+  catchup?: boolean | null,
+  slug?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`schedules.remove`
+
+Delete a schedule and its runs that have not started.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.schedules.remove({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', schedule_id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+| `schedule_id` | `string \| number` | Yes | The schedule id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`schedules.update`
+
+Change a schedule or turn it on or off. Runs already scheduled from it are deleted and made again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.schedules.update({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	schedule_id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911',
+	body: { active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The deployment id |
+| `schedule_id` | `string \| number` | Yes | The schedule id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active?: boolean | null,
+  schedule?: {
+    interval: number | string,
+    anchor_date?: string,
+    timezone?: string | null
+  } | {
+    cron: string,
+    timezone?: string | null,
+    day_or?: boolean
+  } | {
+    rrule: string,
+    timezone?: string
+  } | null,
+  max_active_runs?: number | null,
+  max_scheduled_runs?: number | null,
+  catchup?: boolean | null,
+  parameters?: Record<string, JsonValue> | null,
+  slug?: string | null,
+  replaces?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

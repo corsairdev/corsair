@@ -1,0 +1,535 @@
+---
+title: "Prefect API: Events"
+sidebarTitle: "Events"
+description: "Prefect API reference for Events: 6 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`events.count`
+
+Count the workspace's events over time or by event or resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.events.count({
+	countable: 'day',
+	body: {
+		time_unit: 'day',
+		time_interval: 1,
+		filter: {
+			occurred: { since: '2026-12-01T00:00:00Z', until: '2026-12-02T00:00:00Z' },
+			event: {
+				prefix: ['prefect.flow-run.'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countable` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  time_unit?: week | day | hour | minute | second,
+  time_interval?: number,
+  filter?: {
+    occurred?: {
+      since?: string,
+      until?: string
+    },
+    event?: {
+      prefix?: string[] | null,
+      exclude_prefix?: string[] | null,
+      name?: string[] | null,
+      exclude_name?: string[] | null
+    } | null,
+    resource?: {
+      id?: (string | number)[] | null,
+      id_prefix?: string[] | null,
+      labels?: Record<string, string | string[]> | null,
+      distinct?: boolean
+    } | null,
+    related?: {
+      id?: (string | number)[] | null,
+      role?: string[] | null,
+      resources_in_roles?: JsonValue[][] | null,
+      labels?: Record<string, string | string[]> | null,
+      exclude_id?: (string | number)[] | null
+    } | {
+      id?: (string | number)[] | null,
+      role?: string[] | null,
+      resources_in_roles?: JsonValue[][] | null,
+      labels?: Record<string, string | string[]> | null,
+      exclude_id?: (string | number)[] | null
+    }[] | null,
+    any_resource?: {
+      id?: (string | number)[] | null,
+      id_prefix?: string[] | null,
+      labels?: Record<string, string | string[]> | null
+    } | {
+      id?: (string | number)[] | null,
+      id_prefix?: string[] | null,
+      labels?: Record<string, string | string[]> | null
+    }[] | null,
+    scope?: {
+      account?: string | null,
+      workspace?: string[] | null
+    },
+    id?: {
+      id?: (string | number)[] | null
+    },
+    text?: {
+      query: string
+    } | null,
+    order?: ASC | DESC,
+    limit?: number | null,
+    offset?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null,
+  count?: number | string | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`events.create`
+
+Send events to the workspace. They can start automations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.events.create({
+	body: [{
+		id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+		occurred: '2026-12-01T10:00:00Z',
+		event: 'orders.loaded',
+		resource: { 'prefect.resource.id': 'orders.2026-12-01' },
+		payload: { rows: 14 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  occurred: string,
+  event: string,
+  resource: Record<string, string>,
+  related?: Record<string, string>[],
+  payload?: Record<string, JsonValue>,
+  id: string | number,
+  follows?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`events.list`
+
+List the workspace's events in a period, by event name and resource. next_page leads to more.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.events.list({
+	body: {
+		filter: {
+			occurred: { since: '2026-12-01T00:00:00Z', until: '2026-12-02T00:00:00Z' },
+			event: {
+				prefix: ['prefect.flow-run.'],
+			},
+		},
+		limit: 50,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  filter?: {
+    occurred?: {
+      since?: string,
+      until?: string
+    },
+    event?: {
+      prefix?: string[] | null,
+      exclude_prefix?: string[] | null,
+      name?: string[] | null,
+      exclude_name?: string[] | null
+    } | null,
+    resource?: {
+      id?: (string | number)[] | null,
+      id_prefix?: string[] | null,
+      labels?: Record<string, string | string[]> | null,
+      distinct?: boolean
+    } | null,
+    related?: {
+      id?: (string | number)[] | null,
+      role?: string[] | null,
+      resources_in_roles?: JsonValue[][] | null,
+      labels?: Record<string, string | string[]> | null,
+      exclude_id?: (string | number)[] | null
+    } | {
+      id?: (string | number)[] | null,
+      role?: string[] | null,
+      resources_in_roles?: JsonValue[][] | null,
+      labels?: Record<string, string | string[]> | null,
+      exclude_id?: (string | number)[] | null
+    }[] | null,
+    any_resource?: {
+      id?: (string | number)[] | null,
+      id_prefix?: string[] | null,
+      labels?: Record<string, string | string[]> | null
+    } | {
+      id?: (string | number)[] | null,
+      id_prefix?: string[] | null,
+      labels?: Record<string, string | string[]> | null
+    }[] | null,
+    scope?: {
+      account?: string | null,
+      workspace?: string[] | null
+    },
+    id?: {
+      id?: (string | number)[] | null
+    },
+    text?: {
+      query: string
+    } | null,
+    order?: ASC | DESC,
+    limit?: number | null,
+    offset?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `next_page` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  occurred?: string | null,
+  event?: string | null,
+  resource?: Record<string, string> | null,
+  related?: Record<string, string>[] | null,
+  payload?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  follows?: string | null | null,
+  account?: string | null,
+  workspace?: string | null | null,
+  received?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccount
+
+`events.listAccount`
+
+List the account's audit events: sign-ins, access changes and keys. next_page leads to more.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.events.listAccount({
+	body: {
+		filter: {
+			occurred: { since: '2026-12-01T00:00:00Z', until: '2026-12-02T00:00:00Z' },
+			event: {
+				prefix: ['prefect.flow-run.'],
+			},
+		},
+		limit: 50,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  filter?: {
+    occurred?: {
+      since?: string,
+      until?: string
+    },
+    event?: {
+      prefix?: string[] | null,
+      exclude_prefix?: string[] | null,
+      name?: string[] | null,
+      exclude_name?: string[] | null
+    } | null,
+    resource?: {
+      id?: (string | number)[] | null,
+      id_prefix?: string[] | null,
+      labels?: Record<string, string | string[]> | null,
+      distinct?: boolean
+    } | null,
+    related?: {
+      id?: (string | number)[] | null,
+      role?: string[] | null,
+      resources_in_roles?: JsonValue[][] | null,
+      labels?: Record<string, string | string[]> | null,
+      exclude_id?: (string | number)[] | null
+    } | {
+      id?: (string | number)[] | null,
+      role?: string[] | null,
+      resources_in_roles?: JsonValue[][] | null,
+      labels?: Record<string, string | string[]> | null,
+      exclude_id?: (string | number)[] | null
+    }[] | null,
+    any_resource?: {
+      id?: (string | number)[] | null,
+      id_prefix?: string[] | null,
+      labels?: Record<string, string | string[]> | null
+    } | {
+      id?: (string | number)[] | null,
+      id_prefix?: string[] | null,
+      labels?: Record<string, string | string[]> | null
+    }[] | null,
+    scope?: {
+      account?: string | null,
+      workspace?: string[] | null
+    },
+    id?: {
+      id?: (string | number)[] | null
+    },
+    text?: {
+      query: string
+    } | null,
+    order?: ASC | DESC,
+    limit?: number | null,
+    offset?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `next_page` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  occurred?: string | null,
+  event?: string | null,
+  resource?: Record<string, string> | null,
+  related?: Record<string, string>[] | null,
+  payload?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  follows?: string | null | null,
+  account?: string | null,
+  workspace?: string | null | null,
+  received?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nextAccountPage
+
+`events.nextAccountPage`
+
+Get the next page of events.listAccount. Pass next_page from the page before.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.events.nextAccountPage({ pageToken: 'eyJwYWdlIjoyfQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | Yes | next_page from the page before, as it is. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `next_page` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  occurred?: string | null,
+  event?: string | null,
+  resource?: Record<string, string> | null,
+  related?: Record<string, string>[] | null,
+  payload?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  follows?: string | null | null,
+  account?: string | null,
+  workspace?: string | null | null,
+  received?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nextPage
+
+`events.nextPage`
+
+Get the next page of events.list. Pass next_page from the page before.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.events.nextPage({ pageToken: 'eyJwYWdlIjoyfQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | Yes | next_page from the page before, as it is. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `next_page` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  occurred?: string | null,
+  event?: string | null,
+  resource?: Record<string, string> | null,
+  related?: Record<string, string>[] | null,
+  payload?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  follows?: string | null | null,
+  account?: string | null,
+  workspace?: string | null | null,
+  received?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
