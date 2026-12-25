@@ -1,0 +1,364 @@
+---
+title: "Axonaut API: Events"
+sidebarTitle: "Events"
+description: "Axonaut API reference for Events: 4 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Record a meeting, email, call, letter, text or note with a customer. It sends nothing. events.send does that.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.events.create({
+	body: {
+		company_id: 33,
+		employee_email: 'claire.rousseau@axonaut.com',
+		date: '2022-05-28T18:05:35+02:00',
+		nature: 1,
+		title: 'Meet with Tom',
+		duration: 58,
+		opportunity_id: 10,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id?: string | number,
+  employee_email?: string,
+  date?: string,
+  content?: string,
+  nature?: number,
+  title?: string,
+  duration?: number,
+  is_done?: boolean,
+  opportunity_id?: string | number,
+  users?: string[],
+  attachments?: {
+    invoices_ids?: number[],
+    quotations_ids?: number[],
+    documents_ids?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `ticket_id` | `string \| number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `nature` | `string \| null` | No | — |
+| `flow` | `number \| string \| null` | No | — |
+| `is_done` | `boolean \| null` | No | — |
+| `opportunity_id` | `string \| number \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `attachments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | null,
+  fullname?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | null,
+  fullname?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  invoices?: {
+    id?: string | number | null,
+    number?: number | string | null
+  }[] | null,
+  quotations?: {
+    id?: string | number | null,
+    number?: number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List what happened with customers: meetings, emails, calls, texts and notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.events.list({ nature: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `object` | No | Date or value range. Send at least one bound. |
+| `ticket_id` | `string \| number` | No | Filters the Events (ticket exchanges) by Ticket id |
+| `nature` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | Filters the Events by nature: 1 = Meeting, 2 = Email, 3 = Phone Call, 4 = Mail, 5 = Text Message, 6 = Note |
+| `user_id` | `string \| number` | No | Filters the Events having this User among their users |
+| `orders` | `object` | No | Sort order. Send asc or desc for date or creationDate. |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+<AccordionGroup>
+<Accordion title="date full type">
+
+```text
+{
+  inf?: string,
+  sup?: string,
+  eq?: string,
+  neq?: string
+}
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  date?: string,
+  creationDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  ticket_id?: string | number | null,
+  title?: string | null,
+  date?: string | null,
+  timestamp?: number | string | null,
+  duration?: number | string | null,
+  content?: string | null,
+  nature?: string | null,
+  flow?: number | string | null,
+  is_done?: boolean | null,
+  opportunity_id?: string | number | null,
+  users?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  employees?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  attachments?: {
+    invoices?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    quotations?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null
+    }[] | null
+  } | null
+}[] | {
+  id: string | number,
+  company_id?: string | number | null,
+  ticket_id?: string | number | null,
+  title?: string | null,
+  date?: string | null,
+  timestamp?: number | string | null,
+  duration?: number | string | null,
+  content?: string | null,
+  nature?: string | null,
+  flow?: number | string | null,
+  is_done?: boolean | null,
+  opportunity_id?: string | number | null,
+  users?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  employees?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  attachments?: {
+    invoices?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    quotations?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCompany
+
+`events.listByCompany`
+
+List the events of one company.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.events.listByCompany({ companyId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string \| number` | Yes | — |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  ticket_id?: string | number | null,
+  title?: string | null,
+  date?: string | null,
+  timestamp?: number | string | null,
+  duration?: number | string | null,
+  content?: string | null,
+  nature?: string | null,
+  flow?: number | string | null,
+  is_done?: boolean | null,
+  opportunity_id?: string | number | null,
+  users?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  employees?: {
+    id?: string | number | null,
+    email?: string | null,
+    fullname?: string | null
+  }[] | null,
+  attachments?: {
+    invoices?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    quotations?: {
+      id?: string | number | null,
+      number?: number | string | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`events.send`
+
+Send a recorded event to its people by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.events.send({ eventId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
