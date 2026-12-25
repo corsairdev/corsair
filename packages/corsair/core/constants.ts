@@ -639,6 +639,7 @@ export const BaseProviders = [
 	'geoapify',
 	'geocodio',
 	'geokeo',
+	'getaccept',
 	'getdpd',
 	'getleadsio',
 	'getprospect',
@@ -2439,6 +2440,7 @@ export const ProviderDisplayNames = {
 	geoapify: 'Geoapify',
 	geocodio: 'Geocodio',
 	geokeo: 'Geokeo',
+	getaccept: 'GetAccept',
 	getdpd: 'DPD',
 	getleadsio: 'GetLeads.io',
 	getprospect: 'GetProspect',
@@ -4246,6 +4248,7 @@ export type AllProviders =
 	| 'geoapify'
 	| 'geocodio'
 	| 'geokeo'
+	| 'getaccept'
 	| 'getdpd'
 	| 'getleadsio'
 	| 'getprospect'

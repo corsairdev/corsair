@@ -1,0 +1,371 @@
+---
+title: "GetAccept API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "GetAccept API reference for Subscriptions: 8 `getaccept.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetAccept API reference](/plugins/getaccept/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Send one kind of document event to an https address. Events carry names and email addresses. GetAccept does not sign events, so put a secret of yours in payload and check it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.subscriptions.create({
+	body: { event: 'document.signed', target_url: 'https://webhooks.example.com/getaccept/signed', payload: 'a-secret-of-yours' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event: document.created | document.sent | document.viewed | document.reviewed | document.opened | document.signed | document.approved | document.expired | document.rejected | document.partially_rejected | document.downloaded | document.printed | document.forwarded | document.partially_signed | document.recalled | document.new_version_published | document.lost | document.page_tracked | document.commented | document.hardbounced | envelope.signed | comment.created | comment.resolved | comment.reply_created,
+  target_url: string,
+  global?: boolean,
+  host?: string,
+  payload?: string,
+  notification_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  subscription_id?: number | string | null,
+  status?: number | string | null,
+  event?: string | null,
+  host?: string | null,
+  target_url?: string | null,
+  payload?: string | null,
+  global?: boolean | null,
+  notification_email?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Delete a webhook, so its address stops getting events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.subscriptions.delete({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Read one webhook. The payload you added is hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.subscriptions.get({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  subscription_id?: number | string | null,
+  status?: number | string | null,
+  event?: string | null,
+  host?: string | null,
+  target_url?: string | null,
+  payload?: string | null,
+  global?: boolean | null,
+  notification_email?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List webhooks. The payload you added to one is hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | — |
+| `event` | `document.created \| document.sent \| document.viewed \| document.reviewed \| document.opened \| document.signed \| document.approved \| document.expired \| document.rejected \| document.partially_rejected \| document.downloaded \| document.printed \| document.forwarded \| document.partially_signed \| document.recalled \| document.new_version_published \| document.lost \| document.page_tracked \| document.commented \| document.hardbounced \| envelope.signed \| comment.created \| comment.resolved \| comment.reply_created` | No | — |
+| `host` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  subscription_id?: number | string | null,
+  status?: number | string | null,
+  event?: string | null,
+  host?: string | null,
+  target_url?: string | null,
+  payload?: string | null,
+  global?: boolean | null,
+  notification_email?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listErrors
+
+`subscriptions.listErrors`
+
+List the newest failed webhook deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.subscriptions.listErrors({ offset: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  event?: string | null,
+  status?: string | null,
+  target_url?: string | null,
+  result?: string | null,
+  retry?: string | null,
+  payload?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`subscriptions.listEvents`
+
+List the document events a webhook can get.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.subscriptions.listEvents({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`subscriptions.replace`
+
+Replace a webhook. Send every setting again, including the payload, which reads hide.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.subscriptions.replace({
+	id: 'xy45za9',
+	body: { event: 'document.signed', target_url: 'https://webhooks.example.com/getaccept/signed', payload: 'a-secret-of-yours' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event: document.created | document.sent | document.viewed | document.reviewed | document.opened | document.signed | document.approved | document.expired | document.rejected | document.partially_rejected | document.downloaded | document.printed | document.forwarded | document.partially_signed | document.recalled | document.new_version_published | document.lost | document.page_tracked | document.commented | document.hardbounced | envelope.signed | comment.created | comment.resolved | comment.reply_created,
+  target_url: string,
+  global?: boolean,
+  host?: string,
+  payload?: string,
+  notification_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  subscription_id?: number | string | null,
+  status?: number | string | null,
+  event?: string | null,
+  host?: string | null,
+  target_url?: string | null,
+  payload?: string | null,
+  global?: boolean | null,
+  notification_email?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendTest
+
+`subscriptions.sendTest`
+
+Send a test event about a document to every active webhook for that event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.subscriptions.sendTest({
+	body: { event: 'document.signed', document_id: 'xy45za9' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event: document.created | document.sent | document.viewed | document.reviewed | document.opened | document.signed | document.approved | document.expired | document.rejected | document.partially_rejected | document.downloaded | document.printed | document.forwarded | document.partially_signed | document.recalled | document.new_version_published | document.lost | document.page_tracked | document.commented | document.hardbounced | envelope.signed | comment.created | comment.resolved | comment.reply_created,
+  document_id: number | string,
+  recipient_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
