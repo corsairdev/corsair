@@ -1,5 +1,6 @@
 import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
+import { pictureType } from './pictures';
 
 export type Route = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -159,7 +160,7 @@ async function encode(
 			maxBytes: 20 * MB,
 			httpsOnly: true,
 		});
-		headers['Content-Type'] = file.contentType;
+		headers['Content-Type'] = pictureType(file.bytes, file.contentType);
 		return Buffer.from(file.bytes).toString('base64');
 	}
 	if (route.body === 'form') {

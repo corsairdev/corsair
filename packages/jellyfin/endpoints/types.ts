@@ -1886,7 +1886,7 @@ export const jellyfinEndpointInputSchemas = {
 		sortOrder: z
 			.enum(['Ascending', 'Descending'])
 			.optional()
-			.describe('Ascending or Descending, one for each sortBy'),
+			.describe('Ascending or Descending'),
 	}),
 	'liveTv.recordSeries': z.strictObject({
 		ProgramId: id.describe(
@@ -2910,7 +2910,10 @@ export const jellyfinEndpointInputSchemas = {
 			),
 	}),
 	'users.list': z.strictObject({
-		isHidden: z.boolean().optional().describe('true gives only hidden tasks'),
+		isHidden: z
+			.boolean()
+			.optional()
+			.describe('true gives only hidden users, false only the others'),
 		isDisabled: z
 			.boolean()
 			.optional()
@@ -3022,9 +3025,7 @@ export const jellyfinEndpointInputSchemas = {
 			),
 	}),
 	'users.setPassword': z.strictObject({
-		userId: guid.describe(
-			'User to look with, from users.list. Their rights and watched items count',
-		),
+		userId: guid.describe('User who gets the new password, from users.list'),
 		NewPw: z.string().min(8).describe('The new password'),
 	}),
 	'items.listSpecialFeatures': z.strictObject({
@@ -3179,7 +3180,7 @@ export const jellyfinEndpointInputSchemas = {
 			.array(z.enum(['Ascending', 'Descending']))
 			.min(1)
 			.optional()
-			.describe('Ascending or Descending, one for each sortBy'),
+			.describe('Ascending or Descending'),
 		parentId: guid
 			.optional()
 			.describe(

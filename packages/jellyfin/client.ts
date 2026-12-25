@@ -1,6 +1,7 @@
 import { routes } from './endpoints/routes';
 import type { Problem, Route, Target } from './transport';
 import { run } from './transport';
+import { inTurn } from './turns';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
 export function server(raw: string) {
@@ -302,8 +303,9 @@ export async function send(
 		...(id === 'metadata.refresh' && { query: REFRESH }),
 		...(id === 'metadata.replace' && { query: REPLACE }),
 	};
-	const sent = await prepare(id, target, args);
-	const reply = await run(id, routes[id], target, sent, problem);
+	const reply = await inTurn(target.base, id, routes[id], args, async () =>
+		run(id, routes[id], target, await prepare(id, target, args), problem),
+	);
 	return id === 'devices.list' ? withoutTokens(reply) : reply;
 }
 

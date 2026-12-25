@@ -292,3 +292,52 @@ test.each([
 	expect(error.message).toContain(words);
 	expect(error.message).not.toContain('private');
 });
+
+test('finds the type of a picture that comes without one, and refuses anything else', async () => {
+	replies = [done()];
+	const at = { itemId: ID, imageType: 'Primary' };
+	await run('images.upload', {
+		...at,
+		image: {
+			base64:
+				'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOonmcPAALwAVlPd+gmAAAAAElFTkSuQmCC',
+			filename: 'cover.png',
+		},
+	});
+	const [, init] = jest.mocked(fetch).mock.calls[0]!;
+	expect(new Headers(init?.headers).get('Content-Type')).toBe('image/png');
+	const error = await failure(
+		run('images.upload', {
+			...at,
+			image: { base64: 'SGVsbG8=', filename: 'note.txt' },
+		}),
+	);
+	expect(error.message).toContain('Nothing was changed');
+	expect(calls).toHaveLength(1);
+});
+
+test('two changes of one user wait for each other, also after a failure', async () => {
+	const Policy = { IsAdministrator: false };
+	replies = [
+		json({ Id: ID }),
+		json({ Id: ID, Policy }),
+		done(),
+		json({ Id: ID, Policy }),
+		done(),
+	];
+	const change = (more: object) =>
+		run('users.setAccess', { userId: ID, ...more });
+	const first = failure(change({ IsHidden: true }));
+	await Promise.all([
+		first,
+		change({ IsHidden: true }),
+		change({ IsDisabled: true }),
+	]);
+	expect(calls.map(({ method }) => method)).toEqual([
+		'GET',
+		'GET',
+		'POST',
+		'GET',
+		'POST',
+	]);
+});
