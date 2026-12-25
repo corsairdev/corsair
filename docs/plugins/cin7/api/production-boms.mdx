@@ -13,7 +13,7 @@ Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every oper
 
 `productionBoms.create`
 
-Write down how a product is made.
+Write down how a product or a product family is made. This does not replace what is there. With IsDefault, new production orders use this one.
 
 **Risk:** `write`
 
@@ -33,8 +33,95 @@ await corsair.cin7.api.productionBoms.create({});
 ```text
 {
   ProductID?: string | null,
+  ProductFamilyID?: string | null,
   SetParentHasProductionBom?: boolean | null,
-  ProductionBOMs?: Record<string, JsonValue>[]
+  ProductionBOMs: {
+    BOMID?: string | null,
+    OutputQuantity?: number | null,
+    BufferPercent?: number | null,
+    InstructionUrl?: string | null,
+    IgnoreCumulativeLeadTime?: boolean | null,
+    ComponentProductionLeadTime?: number | null,
+    Version?: number | null,
+    Name?: string | null,
+    IsDefault?: boolean | null,
+    IsTracing?: boolean | null,
+    DeliveryToID?: string | null,
+    DeliveryToName?: string | null,
+    Operations?: {
+      VariationComponents?: {
+        BOMVariationComponentID?: string | null,
+        ProductFamilyID?: string | null,
+        ProductFamilySKU?: string | null,
+        QuantitySettingsJSON?: string | null,
+        MapVariationsJSON?: string | null,
+        QuantityOptionName?: string | null,
+        Position?: number | null,
+        SalePriceTier?: number | null
+      }[],
+      OperationID?: string | null,
+      Order?: number | null,
+      Name?: string | null,
+      CycleTime?: number | null,
+      CycleTimeString?: string | null,
+      UnitsPerCycle?: number | null,
+      WorkCenterID?: string | null,
+      OperationType?: number | string | null,
+      TotalCost?: number | null,
+      IsDropShip?: boolean | null,
+      IsBackflush?: boolean | null,
+      Resources?: {
+        BOMResourceID?: string | null,
+        ResourceID?: string | null,
+        ResourceName?: string | null,
+        ResourceCode?: string | null,
+        Quantity?: number | null,
+        CycleTime?: number | null,
+        Cost?: number | null,
+        Position?: number | null,
+        CostCalculationType?: string | null
+      }[],
+      Components?: {
+        BOMComponentID?: string | null,
+        ProductID?: string | null,
+        ProductName?: string | null,
+        ProductSKU?: string | null,
+        Quantity?: number | null,
+        WastageQty?: number | null,
+        WastagePercent?: number | null,
+        Cost?: number | null,
+        CostingMethod?: string | null,
+        Position?: number | null,
+        Unit?: string | null,
+        SalePriceTier?: JsonValue,
+        IsBackflush?: boolean | null
+      }[],
+      Attachments?: {
+        FileName?: string | null,
+        ContentType?: string | null,
+        Position?: number | null,
+        Content?: string | null
+      }[],
+      Notes?: JsonValue[],
+      OperationLinks?: JsonValue[],
+      InputProducts?: JsonValue[],
+      OutputProducts?: JsonValue[],
+      FinishedProducts?: JsonValue[],
+      WorkCenterName?: string | null,
+      IsTracing?: boolean | null,
+      WorkCenterCoManProcurementType?: JsonValue
+    }[],
+    IssueMethodComponent?: string | number | null,
+    IssueMethodParameter?: string | number | null,
+    MinQuantity?: number | null,
+    MaxQuantity?: number | null,
+    DeviationPercent?: number | null,
+    RunSize?: number | null,
+    ProductID?: string | null,
+    CreatedDate?: string | null,
+    CreatedBy?: string | null,
+    DeliveryTo?: string | null
+  }[]
 }
 ```
 </Accordion>
@@ -145,7 +232,7 @@ await corsair.cin7.api.productionBoms.create({});
 
 `productionBoms.delete`
 
-Delete how a product is made.
+Delete how a product is made. Cin7 asks for both the product and the product family.
 
 **Risk:** `destructive`
 
@@ -172,7 +259,7 @@ await corsair.cin7.api.productionBoms.delete({ BomID: '0bd90aa9-72f9-4f9c-bb0d-9
 
 `productionBoms.get`
 
-Read how a product is made: operations, materials and times.
+Read how a product is made: operations, materials and times. Cin7 asks for both the product and the product family.
 
 **Risk:** `read`
 
@@ -375,13 +462,89 @@ await corsair.cin7.api.productionBoms.update({
 
 ```text
 {
-  BOMID?: string | null,
   ProductID?: string | null,
+  ProductFamilyID?: string | null,
+  BOMID: string,
   OutputQuantity?: number | null,
+  BufferPercent?: number | null,
+  InstructionUrl?: string | null,
+  IgnoreCumulativeLeadTime?: boolean | null,
+  ComponentProductionLeadTime?: number | null,
   Version?: number | null,
-  IssueMethodComponent?: number | null,
-  IssueMethodParameter?: number | null,
-  Operations?: Record<string, JsonValue>[]
+  Name?: string | null,
+  IsDefault?: boolean | null,
+  IsTracing?: boolean | null,
+  DeliveryToID?: string | null,
+  DeliveryToName?: string | null,
+  Operations?: {
+    VariationComponents?: {
+      BOMVariationComponentID?: string | null,
+      ProductFamilyID?: string | null,
+      ProductFamilySKU?: string | null,
+      QuantitySettingsJSON?: string | null,
+      MapVariationsJSON?: string | null,
+      QuantityOptionName?: string | null,
+      Position?: number | null,
+      SalePriceTier?: number | null
+    }[],
+    OperationID?: string | null,
+    Order?: number | null,
+    Name?: string | null,
+    CycleTime?: number | null,
+    CycleTimeString?: string | null,
+    UnitsPerCycle?: number | null,
+    WorkCenterID?: string | null,
+    OperationType?: number | string | null,
+    TotalCost?: number | null,
+    IsDropShip?: boolean | null,
+    IsBackflush?: boolean | null,
+    Resources?: {
+      BOMResourceID?: string | null,
+      ResourceID?: string | null,
+      ResourceName?: string | null,
+      ResourceCode?: string | null,
+      Quantity?: number | null,
+      CycleTime?: number | null,
+      Cost?: number | null,
+      Position?: number | null,
+      CostCalculationType?: string | null
+    }[],
+    Components?: {
+      BOMComponentID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductSKU?: string | null,
+      Quantity?: number | null,
+      WastageQty?: number | null,
+      WastagePercent?: number | null,
+      Cost?: number | null,
+      CostingMethod?: string | null,
+      Position?: number | null,
+      Unit?: string | null,
+      SalePriceTier?: JsonValue,
+      IsBackflush?: boolean | null
+    }[],
+    Attachments?: {
+      FileName?: string | null,
+      ContentType?: string | null,
+      Position?: number | null,
+      Content?: string | null
+    }[],
+    Notes?: JsonValue[],
+    OperationLinks?: JsonValue[],
+    InputProducts?: JsonValue[],
+    OutputProducts?: JsonValue[],
+    FinishedProducts?: JsonValue[],
+    WorkCenterName?: string | null,
+    IsTracing?: boolean | null,
+    WorkCenterCoManProcurementType?: JsonValue
+  }[],
+  IssueMethodComponent?: string | number | null,
+  IssueMethodParameter?: string | number | null,
+  MinQuantity?: number | null,
+  MaxQuantity?: number | null,
+  DeviationPercent?: number | null,
+  RunSize?: number | null
 }
 ```
 </Accordion>

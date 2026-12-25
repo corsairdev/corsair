@@ -20,7 +20,6 @@ Write an inventory write-off. With the status COMPLETED, the goods leave stock.
 ```ts
 await corsair.cin7.api.writeOffs.create({
 	body: {
-		InventoryWriteOffNumber: 'FG-00034',
 		Status: 'DRAFT',
 		LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
 		Location: 'Main Warehouse',
@@ -28,38 +27,36 @@ await corsair.cin7.api.writeOffs.create({
 		EffectiveDate: '2018-01-12T00:00:00',
 		Notes: 'Test',
 		Lines: [{
-			ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
-			ProductCode: 'Bread',
-			BinID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
-			Bin: 'Main Warehouse',
-			BatchSN: 'FG-00014',
-			ExpiryDate: '2018-01-10T00:00:00',
-			ExpenseAccount: null,
-			Quantity: 2,
-			Cost: 0,
-		}, {
-			ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
-			ProductCode: 'Bread',
-			BinID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
-			Bin: 'Main Warehouse',
-			BatchSN: 'FG-00014',
-			ExpiryDate: '2018-01-10T00:00:00',
-			ExpenseAccount: null,
-			Quantity: 2,
-			Cost: 0,
-		}, {
 			ProductID: '5c6a9204-275f-4a8b-8a90-317d674a4504',
 			ProductCode: 'Train-MS',
-			BinID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
-			Bin: 'Main Warehouse',
+			BinID: null,
+			Bin: null,
 			BatchSN: null,
 			ExpiryDate: null,
 			ExpenseAccount: '404',
 			Quantity: 1,
 			Cost: -1,
+		}, {
+			ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
+			ProductCode: 'Bread',
+			BinID: null,
+			Bin: null,
+			BatchSN: 'FG-00014',
+			ExpiryDate: '2018-01-10T00:00:00',
+			ExpenseAccount: '',
+			Quantity: 2,
+			Cost: 24,
+		}, {
+			ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
+			ProductCode: 'Bread',
+			BinID: null,
+			Bin: null,
+			BatchSN: 'FG-00014',
+			ExpiryDate: '2018-01-10T00:00:00',
+			ExpenseAccount: '',
+			Quantity: 2,
+			Cost: 24,
 		}],
-		Transactions: [],
-		Errors: [],
 	},
 });
 ```
@@ -75,10 +72,10 @@ await corsair.cin7.api.writeOffs.create({
 
 ```text
 {
-  Status?: DRAFT | COMPLETED | null,
+  Status: DRAFT | COMPLETED,
   LocationID?: string | null,
   Location?: number | string | null,
-  Account?: string | null,
+  Account: string | null,
   EffectiveDate?: string | null,
   Notes?: string | null,
   Lines?: {
@@ -207,7 +204,7 @@ await corsair.cin7.api.writeOffs.createDraft({
 {
   LocationID?: string | null,
   Location?: number | string | null,
-  Account?: string | null,
+  Account: string | null,
   EffectiveDate?: string | null,
   Notes?: string | null,
   Lines?: {
@@ -386,7 +383,7 @@ await corsair.cin7.api.writeOffs.list({});
 
 `writeOffs.undo`
 
-Undo an inventory write-off. Cin7 does not say what happens to stock and accounts, so read it again afterwards.
+Undo an inventory write-off. It goes back to a draft with its lines, and its stock movements are reversed.
 
 **Risk:** `destructive`
 
@@ -426,7 +423,7 @@ await corsair.cin7.api.writeOffs.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07
 
 `writeOffs.update`
 
-Change an inventory write-off, or complete it, and then the goods leave stock. Lines you send replace the lines it has.
+Change an inventory write-off, or complete it, and then the goods leave stock. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `destructive`
 
@@ -487,10 +484,10 @@ await corsair.cin7.api.writeOffs.update({
 ```text
 {
   TaskID: string,
-  Status?: DRAFT | COMPLETED | null,
+  Status: DRAFT | COMPLETED,
   LocationID?: string | null,
   Location?: number | string | null,
-  Account?: string | null,
+  Account: string | null,
   EffectiveDate?: string | null,
   Notes?: string | null,
   Lines?: {
@@ -572,7 +569,7 @@ await corsair.cin7.api.writeOffs.update({
 
 `writeOffs.void`
 
-Void an inventory write-off. Cin7 does not say what happens to stock and accounts, so read it again afterwards.
+Void an inventory write-off for good. Its stock movements are reversed, and it cannot be opened again.
 
 **Risk:** `destructive`
 

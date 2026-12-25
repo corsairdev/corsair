@@ -13,7 +13,7 @@ Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every oper
 
 `stockTakes.create`
 
-Write a stock take. With the status COMPLETED, stock is set to what was counted.
+Write a stock take. Cin7 starts it with the status IN PROGRESS. With the status COMPLETED, stock is set to what was counted.
 
 **Risk:** `destructive`
 
@@ -21,34 +21,12 @@ Write a stock take. With the status COMPLETED, stock is set to what was counted.
 await corsair.cin7.api.stockTakes.create({
 	body: {
 		EffectiveDate: '2018-04-27T00:00:00',
-		StocktakeNumber: 'ST-00024',
-		Status: 'IN PROGRESS',
 		Account: '403',
 		LocationID: '9558f49c-ba8c-484a-8a14-5e83048cce90',
 		Location: 'Main Warehouse',
 		Tags: ['bread', 'AutoCost', 'beaded'],
-		PickZones: [],
-		StockLocators: [],
 		Categories: [{ ID: 'ae180bfb-802f-4d5a-9a04-af3aebfc3d4a', Name: 'Other' }],
-		Brands: [],
-		Bins: [],
-		NonZeroStockOnHandProducts: [{
-			ProductID: '3bfdf57a-bbc7-4f09-ba28-9768a09e0a60',
-			SKU: 'Bread',
-			ProductName: 'Baked Bread',
-			QuantityOnHand: 500,
-			Available: 496,
-			Adjustment: 0,
-			LocationID: '9558f49c-ba8c-484a-8a14-5e83048cce90',
-			Location: 'Main Warehouse',
-			BatchSN: null,
-			ExpiryDate: null,
-			Comments: null,
-			WeightUnits: 'g',
-			DimensionsUnits: 'mi',
-		}],
-		ZeroStockOnHandProducts: [],
-		Transactions: [],
+		Reference: '',
 	},
 });
 ```
@@ -64,10 +42,10 @@ await corsair.cin7.api.stockTakes.create({
 
 ```text
 {
-  EffectiveDate?: string | null,
+  EffectiveDate: string | null,
   StocktakeNumber?: string | null,
   Status?: DRAFT | IN PROGRESS | COMPLETED | VOIDED | null,
-  Account?: string | null,
+  Account: string | null,
   LocationID?: string | null,
   Location?: string | null,
   Tags?: string[],
@@ -137,7 +115,7 @@ await corsair.cin7.api.stockTakes.create({
     Amount?: number | null,
     EffectiveDate?: string | null
   }[],
-  UseRelativeQuantity?: boolean | null
+  UseRelativeQuantity?: boolean | number | null
 }
 ```
 </Accordion>
@@ -232,7 +210,7 @@ await corsair.cin7.api.stockTakes.create({
 
 `stockTakes.createDraft`
 
-Write a stock take as a draft.
+Start a stock take. Cin7 says that a new one gets the status IN PROGRESS, so it may not stay a draft. Stock stays as it is until the stock take is completed.
 
 **Risk:** `write`
 
@@ -261,9 +239,9 @@ await corsair.cin7.api.stockTakes.createDraft({
 
 ```text
 {
-  EffectiveDate?: string | null,
+  EffectiveDate: string | null,
   StocktakeNumber?: string | null,
-  Account?: string | null,
+  Account: string | null,
   LocationID?: string | null,
   Location?: string | null,
   Tags?: string[],
@@ -333,7 +311,7 @@ await corsair.cin7.api.stockTakes.createDraft({
     Amount?: number | null,
     EffectiveDate?: string | null
   }[],
-  UseRelativeQuantity?: boolean | null
+  UseRelativeQuantity?: boolean | number | null
 }
 ```
 </Accordion>
@@ -709,7 +687,7 @@ await corsair.cin7.api.stockTakes.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b0
 
 `stockTakes.update`
 
-Change a stock take, or complete it, and then stock is set to what was counted. Lines you send replace the lines it has.
+Change a stock take, or complete it, and then stock is set to what was counted. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `destructive`
 
@@ -767,10 +745,10 @@ await corsair.cin7.api.stockTakes.update({
 ```text
 {
   TaskID: string,
-  EffectiveDate?: string | null,
+  EffectiveDate: string | null,
   StocktakeNumber?: string | null,
-  Status?: DRAFT | IN PROGRESS | COMPLETED | VOIDED | null,
-  Account?: string | null,
+  Status: DRAFT | IN PROGRESS | COMPLETED | VOIDED,
+  Account: string | null,
   LocationID?: string | null,
   Location?: string | null,
   Tags?: string[],

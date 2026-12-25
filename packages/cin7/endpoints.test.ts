@@ -28,7 +28,8 @@ type Case = {
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
 const cases: Case[] = load('wire.json');
-const examples: { replies: [string, Value][] } = load('examples.json');
+const examples: { requests: [string, Json][]; replies: [string, Value][] } =
+	load('examples.json');
 const key = 'mock-access';
 const credential = (key: string) =>
 	JSON.stringify({ key, accountId: 'mock-account' });
@@ -88,7 +89,7 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(headers.get('Authorization')).toBeNull();
 	expect(headers.get('Accept')).toBe('application/json');
 	expect(headers.get('Content-Type')).toBe(
-		c.method === 'GET' ? null : 'application/json',
+		c.body === undefined ? null : 'application/json',
 	);
 	for (const [name, value] of Object.entries(c.headers ?? {}))
 		expect(headers.get(name)).toBe(value);
@@ -97,6 +98,19 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	);
 });
 
+it.each(examples.requests)(
+	'%s takes the request in the reference',
+	async (id, args) => {
+		const spy = mock().mockImplementation(async () => Response.json({}));
+		// Only the request counts here. What comes back is not what a real call returns.
+		const error = await call(id, args).then(
+			() => '',
+			(e: Error) => e.message,
+		);
+		expect(error).not.toContain('Invalid Cin7 Core ' + id + ' input');
+		expect(spy).toHaveBeenCalledTimes(1);
+	},
+);
 it('takes the reply examples in the reference', () => {
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
@@ -220,6 +234,61 @@ it.each([
 });
 it.each<[string, Json, string]>([
 	[
+		'sales.saveOrderDraft',
+		{ body: { SaleID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a', Memo: 'note' } },
+		'body.Lines',
+	],
+	['sales.saveOrderDraft', { body: {} }, 'body.SaleID'],
+	['sales.void', { ID: '' }, 'ID'],
+	[
+		'salePayments.create',
+		{ body: { SaleID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' } },
+		'body.TaskID',
+	],
+	[
+		'webhooks.create',
+		{
+			body: {
+				Type: 'Sale/Created',
+				IsActive: true,
+				ExternalURL: 'http://example.org/hook',
+				ExternalAuthorizationType: 'noauth',
+			},
+		},
+		'body.ExternalURL',
+	],
+	[
+		'webhooks.update',
+		{ body: { ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' } },
+		'body.Type',
+	],
+	[
+		'productionBoms.create',
+		{
+			body: {
+				ProductID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a',
+				ProductionBOMs: [{ OverwriteExistingProductionBOM: true }],
+			},
+		},
+		'body.ProductionBOMs.0',
+	],
+	[
+		'productionBoms.create',
+		{
+			body: {
+				ProductID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a',
+				OverwriteExistingProductionBOM: true,
+				ProductionBOMs: [],
+			},
+		},
+		'body',
+	],
+	[
+		'customers.update',
+		{ body: { ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' } },
+		'body',
+	],
+	[
 		'advancedPurchases.saveReceiptDraft',
 		{
 			body: {
@@ -227,7 +296,7 @@ it.each<[string, Json, string]>([
 				StockReceiving: [{ Status: 'AUTHORISED' }],
 			},
 		},
-		'body',
+		'body (StockReceiving)',
 	],
 	[
 		'stockTransfers.createDraft',
@@ -247,7 +316,14 @@ it.each<[string, Json, string]>([
 	['stockAdjustments.createDraft', { body: { Status: 'COMPLETED' } }, 'body'],
 	[
 		'webhooks.create',
-		{ body: { ExternalURL: 'https://example.org/***' } },
+		{
+			body: {
+				Type: 'Sale/Created',
+				IsActive: true,
+				ExternalURL: 'https://example.org/***',
+				ExternalAuthorizationType: 'noauth',
+			},
+		},
 		'body.ExternalURL',
 	],
 	['customers.update', { body: { Name: 'A' } }, 'body.ID'],
@@ -264,11 +340,18 @@ it.each<[string, Json, string]>([
 	expect(spy).not.toHaveBeenCalled();
 });
 
-it('takes any readable answer where the reply says nothing', async () => {
+it('takes only the answer of a finished change where the reply says nothing', async () => {
 	const change = cases.find((c) => byId[c.id]!.empty)!;
 	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
+	}
+	// Readable, but not the answer of a finished change.
+	for (const body of ['false', '0', '"Failed"', '[]', '{"status":"error"}']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'accepted ' + change.id + ', but its reply was unexpected',
+		);
 	}
 	for (const body of ['<html>', '{"id":']) {
 		mock().mockResolvedValueOnce(new Response(body));
@@ -317,7 +400,11 @@ it('always saves a draft as a draft', async () => {
 	expect(drafts.length).toBeGreaterThan(20);
 	for (const [name, route] of drafts) {
 		expect([name, route.fixed]).toEqual([name, { Status: 'DRAFT' }]);
-		expect([name, route.riskLevel]).toEqual([name, 'write']);
+		// Manual journals can be replaced even when they are booked.
+		expect([name, route.riskLevel]).toEqual([
+			name,
+			/Journals\.saveDraft$/.test(name) ? 'destructive' : 'write',
+		]);
 	}
 });
 it('voids and undoes with different calls', async () => {
@@ -333,7 +420,7 @@ it('leaves what a webhook signs in with out of every reply', async () => {
 	const hook = {
 		ID: id,
 		Type: 'Sale/Created',
-		ExternalURL: 'https://example.org/hook/private?key=private',
+		ExternalURL: 'https://bob:private@example.org/hook/private?key=private',
 		ExternalUserName: 'me',
 		ExternalPassword: 'private',
 		ExternalBearerToken: 'private',
@@ -345,6 +432,8 @@ it('leaves what a webhook signs in with out of every reply', async () => {
 	const body = {
 		ExternalURL: 'https://example.org/hook',
 		Type: 'Sale/Created',
+		IsActive: true,
+		ExternalAuthorizationType: 'noauth',
 	};
 	for (const [name, args] of [
 		['webhooks.list', {}],
@@ -370,4 +459,44 @@ it('reads an empty account', async () => {
 	const empty = { Total: 0, Page: 1, SaleList: [] };
 	mock().mockResolvedValueOnce(Response.json(empty));
 	expect(await call('sales.list', {})).toEqual(empty);
+});
+it('sends back a record that was read, without what Cin7 Core works out itself', async () => {
+	const spy = mock().mockImplementation(async () => Response.json({}));
+	const sale = { ID: id, CustomerID: id, Location: 'Main', Customer: 'Acme' };
+	await call('sales.update', {
+		body: { ...sale, Status: 'ORDERED', Order: { Lines: [] } },
+	});
+	const sent = () => JSON.parse(String(spy.mock.calls.at(-1)![1]?.body));
+	expect(sent()).toEqual(sale);
+	// A shipment is read with Boxes and written with Box.
+	const line = { Carrier: 'DHL', TrackingNumber: 'T-1' };
+	await call('fulfilments.saveShipmentDraft', {
+		body: { TaskID: id, Lines: [{ ...line, Boxes: 'Box 1' }] },
+	});
+	expect(sent().Lines[0]).toMatchObject({ Box: 'Box 1' });
+	expect(sent().Lines[0]).not.toHaveProperty('Boxes');
+});
+it("names a refused field of Cin7 Core's, and no other key", async () => {
+	const refused = (key: string) =>
+		call('categories.update', { body: { ID: id, Name: 'A', [key]: 1 } }).then(
+			() => '',
+			(error: Error) => error.message,
+		);
+	expect(await refused('Quantity')).toContain('input at body (Quantity).');
+	expect(await refused('+15550100')).toContain('input at body.');
+	expect(await refused('+15550100')).not.toContain('15550100');
+});
+it('takes all ten extra fields of a customer', async () => {
+	const spy = mock().mockImplementation(async () => Response.json({}));
+	const { args } = cases.find((c) => c.id === 'customers.update')!;
+	const body = {
+		...(args.body as Json),
+		AdditionalAttribute1: 'a',
+		AdditionalAttribute10: 'b',
+	};
+	await call('customers.update', { body });
+	expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toMatchObject({
+		AdditionalAttribute1: 'a',
+		AdditionalAttribute10: 'b',
+	});
 });

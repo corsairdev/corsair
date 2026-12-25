@@ -89,13 +89,25 @@ await corsair.cin7.api.advancedPurchaseJournals.get({ PurchaseID: '0bd90aa9-72f9
 
 `advancedPurchaseJournals.save`
 
-Write the manual journals of an advanced purchase and authorise them if you like. Authorised ones are booked. Lines you send replace the lines it has.
+Write the manual journals of an advanced purchase and authorise them if you like. Authorised ones are booked. It takes the place of the journals that are there, booked ones included. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.cin7.api.advancedPurchaseJournals.save({
-	body: {},
+	body: {
+		PurchaseID: '5a7fb526-527a-4229-b331-90b6f5535aab',
+		TaskID: '807c3266-157b-4c0d-8131-a3b8e06c0d97',
+		Status: 'DRAFT',
+		Lines: [{
+			Reference: '',
+			Amount: 20,
+			Date: '2018-04-23T00:00:00',
+			Debit: '715',
+			Credit: '860',
+			IsSystem: false,
+		}],
+	},
 });
 ```
 
@@ -110,6 +122,17 @@ await corsair.cin7.api.advancedPurchaseJournals.save({
 
 ```text
 {
+  PurchaseID: string,
+  TaskID: string,
+  Status: NOT AVAILABLE | DRAFT | AUTHORISED,
+  Lines: {
+    Reference?: string | null,
+    Amount?: number | null,
+    Date?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    IsSystem?: boolean | null
+  }[]
 }
 ```
 </Accordion>
@@ -152,9 +175,9 @@ await corsair.cin7.api.advancedPurchaseJournals.save({
 
 `advancedPurchaseJournals.saveDraft`
 
-Write the manual journals of an advanced purchase as a draft. Lines you send replace the lines it has.
+Write the manual journals of an advanced purchase as a draft. It takes the place of the journals that are there, booked ones included. Lines you send replace the lines it has, so send all of them.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.cin7.api.advancedPurchaseJournals.saveDraft({
@@ -184,9 +207,16 @@ await corsair.cin7.api.advancedPurchaseJournals.saveDraft({
 
 ```text
 {
-  PurchaseID?: string | null,
-  TaskID?: string | null,
-  Lines?: Record<string, JsonValue>[]
+  PurchaseID: string,
+  TaskID: string,
+  Lines: {
+    Reference?: string | null,
+    Amount?: number | null,
+    Date?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    IsSystem?: boolean | null
+  }[]
 }
 ```
 </Accordion>

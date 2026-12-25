@@ -82,7 +82,7 @@ await corsair.cin7.api.advancedPurchases.create({
   Contact?: string | null,
   Phone?: string | null,
   BlindReceipt?: boolean | null,
-  Approach?: string | null,
+  Approach: string | null,
   BillingAddress?: {
     ID?: string | null,
     DisplayAddressLine1?: string | null,
@@ -110,7 +110,7 @@ await corsair.cin7.api.advancedPurchases.create({
   TaxCalculation?: string | null,
   Terms?: string | null,
   RequiredBy?: string | null,
-  Location?: string | null,
+  Location: string | null,
   PurchaseType?: string | null,
   Note?: string | null,
   IsServiceOnly?: boolean | null,
@@ -1029,13 +1029,61 @@ await corsair.cin7.api.advancedPurchases.getReceipts({ PurchaseID: '0bd90aa9-72f
 
 `advancedPurchases.saveCreditNote`
 
-Write the credit note of an advanced purchase and authorise it if you like. An authorised credit note is booked and can take goods out of stock. Lines you send replace the lines it has.
+Write the credit note of an advanced purchase and authorise it if you like. An authorised credit note is booked and can take goods out of stock. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.cin7.api.advancedPurchases.saveCreditNote({
-	body: {},
+	body: {
+		PurchaseID: '5a7fb526-527a-4229-b331-90b6f5535aab',
+		TaskID: '00000000-0000-0000-0000-000000000000',
+		CombineAdditionalCharges: false,
+		CreditNoteNumber: 'CR-00103/1',
+		CreditNoteInvoiceNumber: 'INV-00103/2',
+		CreditNoteDate: '2018-04-15T00:00:00',
+		Status: 'AUTHORISED',
+		Lines: [{
+			ProductID: '11510572-0f9e-4d7c-a203-7e0563c3388f',
+			SKU: 'Bread',
+			Name: 'Baked Bread',
+			Quantity: 5,
+			Price: 15,
+			Discount: 0,
+			Tax: 0,
+			TaxRule: 'Tax on Purchases',
+			Account: '715',
+			Comment: '',
+			Total: 75,
+		}, {
+			ProductID: '34d4edc5-d366-4251-82b2-d75e27fe5e9d',
+			SKU: 'GB3-White',
+			Name: 'Golf balls white 3-pack',
+			Quantity: 5,
+			Price: 30,
+			Discount: 0,
+			Tax: 0,
+			TaxRule: 'Tax on Purchases',
+			Account: '715',
+			Comment: '',
+			Total: 150,
+		}],
+		AdditionalCharges: [{
+			Description: 'Rounding',
+			Reference: '',
+			Quantity: 1,
+			Price: 0.5,
+			Discount: 0,
+			Tax: 0,
+			TaxRule: 'Tax on Purchases',
+			Account: '715',
+			Total: 0.5,
+		}],
+		Unstock: [{ CardID: 'ebb1c602-d247-4ea2-a78d-6706f9e386a8', Date: '2018-04-15T00:00:00', Quantity: 5 }, { CardID: '0c6555ab-2cf1-4939-871d-8060b9bbfa38', Date: '2018-04-15T00:00:00', Quantity: 5 }],
+		TotalBeforeTax: 225.5,
+		Tax: 0,
+		Total: 225.5,
+	},
 });
 ```
 
@@ -1050,6 +1098,61 @@ await corsair.cin7.api.advancedPurchases.saveCreditNote({
 
 ```text
 {
+  PurchaseID: string,
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  CreditNoteNumber: string | null,
+  CreditNoteDate: string | null,
+  CreditNoteInvoiceNumber: string | null,
+  Status: string,
+  Lines: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    Name?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Comment?: string | null,
+    Total?: number | null,
+    ProductLength?: number,
+    ProductWidth?: number,
+    ProductHeight?: number,
+    ProductWeight?: number,
+    WeightUnits?: string,
+    DimensionsUnits?: string,
+    ProductCustomField1?: JsonValue,
+    ProductCustomField2?: JsonValue,
+    ProductCustomField3?: JsonValue,
+    ProductCustomField4?: JsonValue,
+    ProductCustomField5?: JsonValue,
+    ProductCustomField6?: JsonValue,
+    ProductCustomField7?: JsonValue,
+    ProductCustomField8?: JsonValue,
+    ProductCustomField9?: JsonValue,
+    ProductCustomField10?: JsonValue
+  }[],
+  AdditionalCharges?: {
+    Description?: string | null,
+    Reference?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Total?: number | null
+  }[],
+  Unstock: {
+    CardID?: string | null,
+    Date?: string | null,
+    Quantity?: number | null
+  }[],
+  TotalBeforeTax?: number | null,
+  Tax?: number | null,
+  Total?: number | null
 }
 ```
 </Accordion>
@@ -1126,7 +1229,7 @@ await corsair.cin7.api.advancedPurchases.saveCreditNote({
 
 `advancedPurchases.saveCreditNoteDraft`
 
-Write the credit note of an advanced purchase as a draft. Lines you send replace the lines it has.
+Write the credit note of an advanced purchase as a draft. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `write`
 
@@ -1175,27 +1278,7 @@ await corsair.cin7.api.advancedPurchases.saveCreditNoteDraft({
 			Account: '715',
 			Total: 0.5,
 		}],
-		Unstock: [{
-			CardID: 'ebb1c602-d247-4ea2-a78d-6706f9e386a8',
-			Date: '2018-04-15T00:00:00',
-			Quantity: 5,
-			ProductID: '34d4edc5-d366-4251-82b2-d75e27fe5e9d',
-			SKU: 'GB3-White',
-			Name: 'Golf balls white 3-pack',
-			Location: 'Main Warehouse',
-			BatchSN: null,
-			ExpiryDate: null,
-		}, {
-			CardID: '0c6555ab-2cf1-4939-871d-8060b9bbfa38',
-			Date: '2018-04-15T00:00:00',
-			Quantity: 5,
-			ProductID: '11510572-0f9e-4d7c-a203-7e0563c3388f',
-			SKU: 'Bread',
-			Name: 'Baked Bread',
-			Location: 'Main Warehouse',
-			BatchSN: '658487',
-			ExpiryDate: '2018-06-01T00:00:00',
-		}],
+		Unstock: [{ CardID: 'ebb1c602-d247-4ea2-a78d-6706f9e386a8', Date: '2018-04-15T00:00:00', Quantity: 5 }, { CardID: '0c6555ab-2cf1-4939-871d-8060b9bbfa38', Date: '2018-04-15T00:00:00', Quantity: 5 }],
 		TotalBeforeTax: 225.5,
 		Tax: 0,
 		Total: 225.5,
@@ -1214,15 +1297,57 @@ await corsair.cin7.api.advancedPurchases.saveCreditNoteDraft({
 
 ```text
 {
-  PurchaseID?: string | null,
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  CreditNoteNumber?: string | null,
-  CreditNoteInvoiceNumber?: string | null,
-  CreditNoteDate?: string | null,
-  Lines?: Record<string, JsonValue>[],
-  AdditionalCharges?: Record<string, JsonValue>[],
-  Unstock?: Record<string, JsonValue>[],
+  PurchaseID: string,
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  CreditNoteNumber: string | null,
+  CreditNoteDate: string | null,
+  CreditNoteInvoiceNumber: string | null,
+  Lines: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    Name?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Comment?: string | null,
+    Total?: number | null,
+    ProductLength?: number,
+    ProductWidth?: number,
+    ProductHeight?: number,
+    ProductWeight?: number,
+    WeightUnits?: string,
+    DimensionsUnits?: string,
+    ProductCustomField1?: JsonValue,
+    ProductCustomField2?: JsonValue,
+    ProductCustomField3?: JsonValue,
+    ProductCustomField4?: JsonValue,
+    ProductCustomField5?: JsonValue,
+    ProductCustomField6?: JsonValue,
+    ProductCustomField7?: JsonValue,
+    ProductCustomField8?: JsonValue,
+    ProductCustomField9?: JsonValue,
+    ProductCustomField10?: JsonValue
+  }[],
+  AdditionalCharges?: {
+    Description?: string | null,
+    Reference?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Total?: number | null
+  }[],
+  Unstock: {
+    CardID?: string | null,
+    Date?: string | null,
+    Quantity?: number | null
+  }[],
   TotalBeforeTax?: number | null,
   Tax?: number | null,
   Total?: number | null
@@ -1302,13 +1427,52 @@ await corsair.cin7.api.advancedPurchases.saveCreditNoteDraft({
 
 `advancedPurchases.saveInvoice`
 
-Write the invoice of an advanced purchase and authorise it if you like. An authorised invoice is booked and due. Lines you send replace the lines it has.
+Write the invoice of an advanced purchase and authorise it if you like. An authorised invoice is booked and due. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.cin7.api.advancedPurchases.saveInvoice({
-	body: {},
+	body: {
+		PurchaseID: '5a7fb526-527a-4229-b331-90b6f5535aab',
+		TaskID: '3320ef94-a7e8-4d81-9588-2a3e14cfca6f',
+		CombineAdditionalCharges: false,
+		InvoiceDate: '2018-04-23T00:00:00',
+		InvoiceDueDate: '2018-05-23T00:00:00',
+		InvoiceNumber: 'INV-00103',
+		Status: 'AUTHORISED',
+		Lines: [{
+			ProductID: '34d4edc5-d366-4251-82b2-d75e27fe5e9d',
+			SKU: 'GB3-White',
+			Name: 'Golf balls white 3-pack',
+			Quantity: 11,
+			Price: 30,
+			Discount: 0,
+			Tax: 0,
+			TaxRule: 'Tax on Purchases',
+			Account: '715',
+			Comment: '',
+			Total: 330,
+		}, {
+			ProductID: '11510572-0f9e-4d7c-a203-7e0563c3388f',
+			SKU: 'Bread',
+			Name: 'Baked Bread',
+			Quantity: 6,
+			Price: 15,
+			Discount: 0,
+			Tax: 0,
+			TaxRule: 'Tax on Purchases',
+			Account: '715',
+			Comment: '',
+			Total: 90,
+		}],
+		AdditionalCharges: [],
+		TotalBeforeTax: 420,
+		Tax: 0,
+		Total: 420,
+		InvoiceTotalAmount: 420,
+		InvoiceTotalTaxAmount: 0,
+	},
 });
 ```
 
@@ -1323,6 +1487,58 @@ await corsair.cin7.api.advancedPurchases.saveInvoice({
 
 ```text
 {
+  PurchaseID: string,
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  InvoiceDate: string | null,
+  InvoiceDueDate: string | null,
+  InvoiceNumber?: string | null,
+  Status: string,
+  Lines: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    Name?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Comment?: string | null,
+    Total?: number | null,
+    ProductLength?: number,
+    ProductWidth?: number,
+    ProductHeight?: number,
+    ProductWeight?: number,
+    WeightUnits?: string,
+    DimensionsUnits?: string,
+    ProductCustomField1?: JsonValue,
+    ProductCustomField2?: JsonValue,
+    ProductCustomField3?: JsonValue,
+    ProductCustomField4?: JsonValue,
+    ProductCustomField5?: JsonValue,
+    ProductCustomField6?: JsonValue,
+    ProductCustomField7?: JsonValue,
+    ProductCustomField8?: JsonValue,
+    ProductCustomField9?: JsonValue,
+    ProductCustomField10?: JsonValue
+  }[],
+  AdditionalCharges?: {
+    Description?: string | null,
+    Reference?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Total?: number | null
+  }[],
+  TotalBeforeTax?: number | null,
+  Tax?: number | null,
+  Total?: number | null,
+  InvoiceTotalAmount?: number | null,
+  InvoiceTotalTaxAmount?: number | null
 }
 ```
 </Accordion>
@@ -1380,7 +1596,7 @@ await corsair.cin7.api.advancedPurchases.saveInvoice({
 
 `advancedPurchases.saveInvoiceDraft`
 
-Write the invoice of an advanced purchase as a draft. Lines you send replace the lines it has.
+Write the invoice of an advanced purchase as a draft. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `write`
 
@@ -1439,14 +1655,52 @@ await corsair.cin7.api.advancedPurchases.saveInvoiceDraft({
 
 ```text
 {
-  PurchaseID?: string | null,
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  InvoiceDate?: string | null,
-  InvoiceDueDate?: string | null,
+  PurchaseID: string,
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  InvoiceDate: string | null,
+  InvoiceDueDate: string | null,
   InvoiceNumber?: string | null,
-  Lines?: Record<string, JsonValue>[],
-  AdditionalCharges?: JsonValue,
+  Lines: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    Name?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Comment?: string | null,
+    Total?: number | null,
+    ProductLength?: number,
+    ProductWidth?: number,
+    ProductHeight?: number,
+    ProductWeight?: number,
+    WeightUnits?: string,
+    DimensionsUnits?: string,
+    ProductCustomField1?: JsonValue,
+    ProductCustomField2?: JsonValue,
+    ProductCustomField3?: JsonValue,
+    ProductCustomField4?: JsonValue,
+    ProductCustomField5?: JsonValue,
+    ProductCustomField6?: JsonValue,
+    ProductCustomField7?: JsonValue,
+    ProductCustomField8?: JsonValue,
+    ProductCustomField9?: JsonValue,
+    ProductCustomField10?: JsonValue
+  }[],
+  AdditionalCharges?: {
+    Description?: string | null,
+    Reference?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Total?: number | null
+  }[],
   TotalBeforeTax?: number | null,
   Tax?: number | null,
   Total?: number | null,
@@ -1509,13 +1763,38 @@ await corsair.cin7.api.advancedPurchases.saveInvoiceDraft({
 
 `advancedPurchases.savePutAway`
 
-Write where received goods go and authorise it if you like, which moves the stock. Lines you send replace the lines it has.
+Write where received goods go and authorise it if you like, which moves the stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.cin7.api.advancedPurchases.savePutAway({
-	body: { PurchaseID: '5a7fb526-527a-4229-b331-90b6f5535aab' },
+	body: {
+		PurchaseID: '5a7fb526-527a-4229-b331-90b6f5535aab',
+		TaskID: '807c3266-157b-4c0d-8131-a3b8e06c0d97',
+		Status: 'DRAFT',
+		Lines: [{
+			Date: '2018-04-20T00:00:00',
+			Quantity: 4,
+			ProductID: '11510572-0f9e-4d7c-a203-7e0563c3388f',
+			SKU: 'Bread',
+			LocationID: 'ccb7d97b-a638-4b34-833e-4c348b81f40d',
+			Location: 'Main Warehouse',
+			BatchSN: '6318846844',
+			SupplierSKU: '2121632',
+			ExpiryDate: '2018-05-31T00:00:00',
+		}, {
+			Date: '2018-04-20T00:00:00',
+			Quantity: 9,
+			ProductID: '34d4edc5-d366-4251-82b2-d75e27fe5e9d',
+			SKU: 'GB3-White',
+			LocationID: 'ccb7d97b-a638-4b34-833e-4c348b81f40d',
+			Location: 'Main Warehouse',
+			BatchSN: null,
+			SupplierSKU: '5484153',
+			ExpiryDate: null,
+		}],
+	},
 });
 ```
 
@@ -1530,9 +1809,9 @@ await corsair.cin7.api.advancedPurchases.savePutAway({
 
 ```text
 {
-  PurchaseID?: string | null,
+  PurchaseID: string,
   TaskID?: string | null,
-  Status?: string | null,
+  Status: string,
   Lines?: {
     Date?: string | null,
     Quantity?: number | null,
@@ -1592,7 +1871,7 @@ await corsair.cin7.api.advancedPurchases.savePutAway({
 
 `advancedPurchases.savePutAwayDraft`
 
-Write where received goods go as a draft. Lines you send replace the lines it has.
+Write where received goods go as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.
 
 **Risk:** `write`
 
@@ -1637,7 +1916,7 @@ await corsair.cin7.api.advancedPurchases.savePutAwayDraft({
 
 ```text
 {
-  PurchaseID?: string | null,
+  PurchaseID: string,
   TaskID?: string | null,
   Lines?: {
     Date?: string | null,
@@ -1698,7 +1977,7 @@ await corsair.cin7.api.advancedPurchases.savePutAwayDraft({
 
 `advancedPurchases.saveReceipt`
 
-Write the goods received for an advanced purchase and authorise it if you like. Authorised goods are added to stock. Lines you send replace the lines it has.
+Write the goods received for an advanced purchase and authorise it if you like. Authorised goods are added to stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines. advancedPurchases.updateReceipt changes lines.
 
 **Risk:** `destructive`
 
@@ -1706,62 +1985,28 @@ Write the goods received for an advanced purchase and authorise it if you like. 
 await corsair.cin7.api.advancedPurchases.saveReceipt({
 	body: {
 		PurchaseID: '5a7fb526-527a-4229-b331-90b6f5535aab',
-		StockReceiving: [{
-			TaskID: '3320ef94-a7e8-4d81-9588-2a3e14cfca6f',
-			Status: 'AUTHORISED',
-			Lines: [{
-				Date: '2018-04-23T00:00:00',
-				Quantity: 11,
-				ProductID: '34d4edc5-d366-4251-82b2-d75e27fe5e9d',
-				SKU: 'GB3-White',
-				Name: 'Golf balls white 3-pack',
-				LocationID: null,
-				Location: null,
-				Received: true,
-				BatchSN: '',
-				SupplierSKU: '5484153',
-				ExpiryDate: null,
-			}, {
-				Date: '2018-04-23T00:00:00',
-				Quantity: 6,
-				ProductID: '11510572-0f9e-4d7c-a203-7e0563c3388f',
-				SKU: 'Bread',
-				Name: 'Baked Bread',
-				LocationID: null,
-				Location: null,
-				Received: true,
-				BatchSN: '632154845354',
-				SupplierSKU: '2121632',
-				ExpiryDate: '2018-05-23T00:00:00',
-			}],
+		TaskID: '3320ef94-a7e8-4d81-9588-2a3e14cfca6f',
+		Status: 'AUTHORISED',
+		Lines: [{
+			Date: '2018-04-23T00:00:00',
+			Quantity: 6,
+			ProductID: '11510572-0f9e-4d7c-a203-7e0563c3388f',
+			SKU: 'Bread',
+			LocationID: null,
+			Location: null,
+			BatchSN: '632154845354',
+			SupplierSKU: '2121632',
+			ExpiryDate: '2018-05-23T00:00:00',
 		}, {
-			TaskID: '807c3266-157b-4c0d-8131-a3b8e06c0d97',
-			Status: 'AUTHORISED',
-			Lines: [{
-				Date: '2018-04-20T00:00:00',
-				Quantity: 4,
-				ProductID: '11510572-0f9e-4d7c-a203-7e0563c3388f',
-				SKU: 'Bread',
-				Name: 'Baked Bread',
-				LocationID: null,
-				Location: null,
-				Received: true,
-				BatchSN: '6318846844',
-				SupplierSKU: '2121632',
-				ExpiryDate: '2018-05-31T00:00:00',
-			}, {
-				Date: '2018-04-20T00:00:00',
-				Quantity: 9,
-				ProductID: '34d4edc5-d366-4251-82b2-d75e27fe5e9d',
-				SKU: 'GB3-White',
-				Name: 'Golf balls white 3-pack',
-				LocationID: null,
-				Location: null,
-				Received: true,
-				BatchSN: '',
-				SupplierSKU: '5484153',
-				ExpiryDate: null,
-			}],
+			Date: '2018-04-23T00:00:00',
+			Quantity: 11,
+			ProductID: '34d4edc5-d366-4251-82b2-d75e27fe5e9d',
+			SKU: 'GB3-White',
+			LocationID: null,
+			Location: null,
+			BatchSN: '',
+			SupplierSKU: '5484153',
+			ExpiryDate: null,
 		}],
 	},
 });
@@ -1778,9 +2023,9 @@ await corsair.cin7.api.advancedPurchases.saveReceipt({
 
 ```text
 {
-  PurchaseID?: string | null,
+  PurchaseID: string,
   TaskID?: string | null,
-  Status?: string | null,
+  Status: string,
   Lines?: {
     Date?: string | null,
     Quantity?: number | null,
@@ -1873,7 +2118,7 @@ await corsair.cin7.api.advancedPurchases.saveReceipt({
 
 `advancedPurchases.saveReceiptDraft`
 
-Write the goods received for an advanced purchase as a draft. Lines you send replace the lines it has.
+Write the goods received for an advanced purchase as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines. advancedPurchases.updateReceipt changes lines.
 
 **Risk:** `write`
 
@@ -1918,7 +2163,7 @@ await corsair.cin7.api.advancedPurchases.saveReceiptDraft({
 
 ```text
 {
-  PurchaseID?: string | null,
+  PurchaseID: string,
   TaskID?: string | null,
   Lines?: {
     Date?: string | null,
@@ -2208,7 +2453,7 @@ await corsair.cin7.api.advancedPurchases.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7
 
 `advancedPurchases.update`
 
-Change the supplier, terms, address or location of an advanced purchase. Cin7 does not say whether fields you leave out stay, so read the record first.
+Change the supplier, terms, address or location of an advanced purchase. Cin7 does not say whether fields you leave out stay, so read the record first. Its status, lines, documents and payments have operations of their own, and are left out if you send them here.
 
 **Risk:** `destructive`
 
@@ -2305,7 +2550,7 @@ await corsair.cin7.api.advancedPurchases.update({
   TaxCalculation?: string | null,
   Terms?: string | null,
   RequiredBy?: string | null,
-  Location?: string | null,
+  Location: string | null,
   PurchaseType?: string | null,
   Note?: string | null,
   IsServiceOnly?: boolean | null,
@@ -2643,10 +2888,10 @@ await corsair.cin7.api.advancedPurchases.updateReceipt({
 
 ```text
 {
-  PurchaseID?: string | null,
+  PurchaseID: string,
   TaskID?: string | null,
-  Status?: string | null,
-  Lines?: {
+  Status: string,
+  Lines: {
     Date?: string | null,
     Quantity?: number | null,
     ProductID?: string | null,

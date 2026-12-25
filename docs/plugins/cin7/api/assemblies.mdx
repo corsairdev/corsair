@@ -20,21 +20,22 @@ Write an assembly of finished goods. With the status COMPLETED, materials leave 
 ```ts
 await corsair.cin7.api.assemblies.create({
 	body: {
-		AssemblyNumber: 'FG-00016',
 		Status: 'COMPLETED',
 		ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
 		ProductCode: 'Bread',
 		ProductName: 'Baked Bread',
 		LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
 		Location: 'Main Warehouse',
+		BinID: '',
+		Bin: '',
 		WIPAccount: '715',
 		WIPDate: '2018-01-03T00:00:00',
 		Account: '715',
 		Quantity: 1,
-		AssemblyInstructionURL: '',
 		CompletionDate: '2018-01-03T00:00:00',
 		BatchSN: 'FG-00001',
 		ExpiryDate: '2018-01-11T00:00:00',
+		Notes: '',
 		CustomField1: 'Low',
 		CustomField2: 'false',
 		CustomField3: 'test',
@@ -45,32 +46,6 @@ await corsair.cin7.api.assemblies.create({
 		CustomField8: '',
 		CustomField9: '',
 		CustomField10: '',
-		OrderLines: [{
-			ProductID: '8879b7f5-3aa7-4c7c-ba2c-d0bcc48ba7c3',
-			ProductCode: 'GB3-White',
-			Name: 'Golf balls white 3-pack',
-			ExpenseAccount: null,
-			Quantity: 1,
-			Unit: '',
-			WastagePercent: 0,
-			WastageQuantity: 1,
-			TotalQuantity: 2,
-			TotalCost: 24,
-		}],
-		PickLines: [{
-			ProductID: '8879b7f5-3aa7-4c7c-ba2c-d0bcc48ba7c3',
-			ProductCode: 'GB3-White',
-			Name: 'Golf balls white 3-pack',
-			BinID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
-			Bin: 'Main Warehouse',
-			BatchSN: null,
-			ExpiryDate: null,
-			Quantity: 2,
-			Unit: 'Item',
-			Cost: 12,
-		}],
-		Transactions: [],
-		Errors: [],
 	},
 });
 ```
@@ -86,17 +61,17 @@ await corsair.cin7.api.assemblies.create({
 
 ```text
 {
-  Status?: DRAFT | AUTHORISED | IN PROGRESS | COMPLETED | null,
+  Status: DRAFT | AUTHORISED | IN PROGRESS | COMPLETED,
   ProductID?: string | null,
   ProductCode?: string | null,
   LocationID?: string | null,
   Location?: number | string | null,
   BinID?: string | null,
   Bin?: number | string | null,
-  WIPAccount?: string | null,
+  WIPAccount: string | null,
   WIPDate?: string | null,
-  Account?: string | null,
-  Quantity?: number | null,
+  Account: string | null,
+  Quantity: number,
   CompletionDate?: string | null,
   BatchSN?: string | null,
   ExpiryDate?: string | null,
@@ -111,8 +86,8 @@ await corsair.cin7.api.assemblies.create({
   CustomField8?: string | null,
   CustomField9?: string | null,
   CustomField10?: string | null,
+  ProductName?: string | null,
   AssemblyNumber?: string,
-  ProductName?: string,
   AssemblyInstructionURL?: string,
   OrderLines?: {
     ProductID?: string,
@@ -240,6 +215,7 @@ await corsair.cin7.api.assemblies.createDraft({
 	body: {
 		ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
 		ProductCode: 'Bread',
+		ProductName: 'Baked Bread',
 		LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
 		Location: 'Main Warehouse',
 		BinID: '',
@@ -283,10 +259,10 @@ await corsair.cin7.api.assemblies.createDraft({
   Location?: number | string | null,
   BinID?: string | null,
   Bin?: number | string | null,
-  WIPAccount?: string | null,
+  WIPAccount: string | null,
   WIPDate?: string | null,
-  Account?: string | null,
-  Quantity?: number | null,
+  Account: string | null,
+  Quantity: number,
   CompletionDate?: string | null,
   BatchSN?: string | null,
   ExpiryDate?: string | null,
@@ -300,7 +276,8 @@ await corsair.cin7.api.assemblies.createDraft({
   CustomField7?: string | null,
   CustomField8?: string | null,
   CustomField9?: string | null,
-  CustomField10?: string | null
+  CustomField10?: string | null,
+  ProductName?: string | null
 }
 ```
 </Accordion>
@@ -670,7 +647,7 @@ await corsair.cin7.api.assemblies.list({});
 
 `assemblies.saveOrder`
 
-Write the material list of an assembly and authorise it if you like. Lines you send replace the lines it has.
+Write the material list of an assembly and authorise it if you like. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `destructive`
 
@@ -703,9 +680,9 @@ await corsair.cin7.api.assemblies.saveOrder({
 
 ```text
 {
-  TaskID?: string | null,
-  Status?: DRAFT | AUTHORISED | IN PROGRESS | COMPLETED | VOIDED | null,
-  OrderLines?: {
+  TaskID: string,
+  Status: DRAFT | AUTHORISED | IN PROGRESS | COMPLETED | VOIDED,
+  OrderLines: {
     ProductID?: string | null,
     ProductCode?: string | null,
     ExpenseAccount?: string | null,
@@ -757,7 +734,7 @@ await corsair.cin7.api.assemblies.saveOrder({
 
 `assemblies.saveOrderDraft`
 
-Write the material list of an assembly as a draft. Lines you send replace the lines it has.
+Write the material list of an assembly as a draft. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `write`
 
@@ -789,8 +766,8 @@ await corsair.cin7.api.assemblies.saveOrderDraft({
 
 ```text
 {
-  TaskID?: string | null,
-  OrderLines?: {
+  TaskID: string,
+  OrderLines: {
     ProductID?: string | null,
     ProductCode?: string | null,
     ExpenseAccount?: string | null,
@@ -842,7 +819,7 @@ await corsair.cin7.api.assemblies.saveOrderDraft({
 
 `assemblies.savePick`
 
-Pick the materials of an assembly or complete it, which changes stock. Lines you send replace the lines it has.
+Pick the materials of an assembly or complete it, which changes stock. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `destructive`
 
@@ -851,6 +828,10 @@ await corsair.cin7.api.assemblies.savePick({
 	body: {
 		TaskID: 'dcede9f5-58ba-4236-81fe-b3d43890b2dc',
 		Status: 'COMPLETED',
+		WIPAccount: '715',
+		WIPDate: '2019-02-15T00:00:00',
+		Account: '714',
+		CompletionDate: '2019-02-16T00:00:00',
 		PickLines: [{
 			ProductID: 'e1cb8393-349d-41e6-b317-c42f21c543c6',
 			ProductCode: 'Assembly 01',
@@ -875,9 +856,13 @@ await corsair.cin7.api.assemblies.savePick({
 
 ```text
 {
-  TaskID?: string | null,
-  Status?: DRAFT | AUTHORISED | IN PROGRESS | COMPLETED | VOIDED | null,
-  PickLines?: {
+  TaskID: string,
+  Status: DRAFT | AUTHORISED | IN PROGRESS | COMPLETED | VOIDED,
+  WIPAccount?: string | null,
+  WIPDate?: string | null,
+  Account?: string | null,
+  CompletionDate: string | null,
+  PickLines: {
     ProductID?: string | null,
     ProductCode?: string | null,
     BinID?: string | null,
@@ -995,7 +980,7 @@ await corsair.cin7.api.assemblies.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b0
 
 `assemblies.update`
 
-Change an assembly of finished goods, or complete it, and then materials leave stock and the finished goods come in. Lines you send replace the lines it has.
+Change an assembly before it is authorised: its product, location, quantity, accounts and dates. ID is its TaskID. assemblies.saveOrder writes its materials and assemblies.savePick completes it.
 
 **Risk:** `destructive`
 
@@ -1005,6 +990,7 @@ await corsair.cin7.api.assemblies.update({
 		ID: '6e56b9fe-4105-4c9e-8eab-170e9486000c',
 		ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
 		ProductCode: 'Bread',
+		ProductName: 'Baked Bread',
 		LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
 		Location: 'Main Warehouse',
 		BinID: '',
@@ -1042,7 +1028,7 @@ await corsair.cin7.api.assemblies.update({
 
 ```text
 {
-  ID?: string | null,
+  ID: string,
   ProductID?: string | null,
   ProductCode?: string | null,
   LocationID?: string | null,
@@ -1066,7 +1052,8 @@ await corsair.cin7.api.assemblies.update({
   CustomField7?: string | null,
   CustomField8?: string | null,
   CustomField9?: string | null,
-  CustomField10?: string | null
+  CustomField10?: string | null,
+  ProductName?: string | null
 }
 ```
 </Accordion>

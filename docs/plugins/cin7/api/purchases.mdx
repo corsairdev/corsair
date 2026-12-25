@@ -138,7 +138,7 @@ await corsair.cin7.api.purchases.create({
   Contact?: string | null,
   Phone?: string | null,
   BlindReceipt?: boolean | null,
-  Approach?: string | null,
+  Approach: string | null,
   BillingAddress?: {
     ID?: string | null,
     DisplayAddressLine1?: string | null,
@@ -166,7 +166,7 @@ await corsair.cin7.api.purchases.create({
   TaxCalculation?: string | null,
   Terms?: string | null,
   RequiredBy?: string | null,
-  Location?: string | null,
+  Location: string | null,
   Note?: string | null,
   CurrencyRate?: number | null,
   AdditionalAttributes?: {
@@ -1272,7 +1272,7 @@ await corsair.cin7.api.purchases.listAttachments({ TaskID: '0bd90aa9-72f9-4f9c-b
 
 `purchases.saveCreditNote`
 
-Write the credit note of a purchase and authorise it if you like. An authorised credit note is booked and can take goods out of stock. Lines you send replace the lines it has.
+Write the credit note of a purchase and authorise it if you like. An authorised credit note is booked and can take goods out of stock. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `destructive`
 
@@ -1320,10 +1320,7 @@ await corsair.cin7.api.purchases.saveCreditNote({
 			Account: '715',
 			Total: 3,
 		}],
-		Unstock: [{ CardID: 'a2db08f1-32cd-48e3-b558-a74af15ee53f', Date: '2017-12-08T00:00:00', Quantity: 3 }],
-		TotalBeforeTax: 9,
-		Tax: 0,
-		Total: 9,
+		Unstock: [{ CardID: 'a2db08f1-32cd-48e3-b558-a74af15ee53f', Date: '2017-12-11T00:00:00', Quantity: 3 }],
 	},
 });
 ```
@@ -1339,12 +1336,12 @@ await corsair.cin7.api.purchases.saveCreditNote({
 
 ```text
 {
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  CreditNoteNumber?: string | null,
-  CreditNoteDate?: string | null,
-  Status?: string | null,
-  Lines?: {
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  CreditNoteNumber: string | null,
+  CreditNoteDate: string | null,
+  Status: string,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -1384,7 +1381,7 @@ await corsair.cin7.api.purchases.saveCreditNote({
     Account?: string | null,
     Total?: number | null
   }[],
-  Unstock?: {
+  Unstock: {
     CardID?: string | null,
     Date?: string | null,
     Quantity?: number | null
@@ -1478,7 +1475,7 @@ await corsair.cin7.api.purchases.saveCreditNote({
 
 `purchases.saveCreditNoteDraft`
 
-Write the credit note of a purchase as a draft. Lines you send replace the lines it has.
+Write the credit note of a purchase as a draft. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `write`
 
@@ -1541,11 +1538,11 @@ await corsair.cin7.api.purchases.saveCreditNoteDraft({
 
 ```text
 {
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  CreditNoteNumber?: string | null,
-  CreditNoteDate?: string | null,
-  Lines?: {
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  CreditNoteNumber: string | null,
+  CreditNoteDate: string | null,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -1585,7 +1582,7 @@ await corsair.cin7.api.purchases.saveCreditNoteDraft({
     Account?: string | null,
     Total?: number | null
   }[],
-  Unstock?: {
+  Unstock: {
     CardID?: string | null,
     Date?: string | null,
     Quantity?: number | null
@@ -1679,7 +1676,7 @@ await corsair.cin7.api.purchases.saveCreditNoteDraft({
 
 `purchases.saveInvoice`
 
-Write the invoice of a purchase and authorise it if you like. An authorised invoice is booked and due. Lines you send replace the lines it has.
+Write the invoice of a purchase and authorise it if you like. An authorised invoice is booked and due. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `destructive`
 
@@ -1696,18 +1693,6 @@ await corsair.cin7.api.purchases.saveInvoice({
 			ProductID: 'c08b3876-89cc-46c4-af52-b77f058fdf81',
 			SKU: 'Bread',
 			Name: 'Baked Bread',
-			Quantity: 1,
-			Price: 2,
-			Discount: 0,
-			Tax: 0,
-			TaxRule: 'Sales Tax on Imports',
-			Account: '715',
-			Comment: '',
-			Total: 2,
-		}, {
-			ProductID: 'c08b3876-89cc-46c4-af52-b77f058fdf81',
-			SKU: 'Bread',
-			Name: 'Baked Bread',
 			Quantity: 2,
 			Price: 2,
 			Discount: 0,
@@ -1716,6 +1701,18 @@ await corsair.cin7.api.purchases.saveInvoice({
 			Account: '715',
 			Comment: '',
 			Total: 4,
+		}, {
+			ProductID: 'c08b3876-89cc-46c4-af52-b77f058fdf81',
+			SKU: 'Bread',
+			Name: 'Baked Bread',
+			Quantity: 1,
+			Price: 2,
+			Discount: 0,
+			Tax: 0,
+			TaxRule: 'Sales Tax on Imports',
+			Account: '715',
+			Comment: '',
+			Total: 2,
 		}],
 		AdditionalCharges: [{
 			Description: 'Half day training - Microsoft Office',
@@ -1728,11 +1725,6 @@ await corsair.cin7.api.purchases.saveInvoice({
 			Account: '715',
 			Total: 3,
 		}],
-		TotalBeforeTax: 9,
-		Tax: 0,
-		Total: 9,
-		InvoiceTotalAmount: 9,
-		InvoiceTotalTaxAmount: 0,
 	},
 });
 ```
@@ -1748,13 +1740,13 @@ await corsair.cin7.api.purchases.saveInvoice({
 
 ```text
 {
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  InvoiceDate?: string | null,
-  InvoiceDueDate?: string | null,
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  InvoiceDate: string | null,
+  InvoiceDueDate: string | null,
   InvoiceNumber?: string | null,
-  Status?: string | null,
-  Lines?: {
+  Status: string,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -1870,7 +1862,7 @@ await corsair.cin7.api.purchases.saveInvoice({
 
 `purchases.saveInvoiceDraft`
 
-Write the invoice of a purchase as a draft. Lines you send replace the lines it has.
+Write the invoice of a purchase as a draft. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `write`
 
@@ -1933,12 +1925,12 @@ await corsair.cin7.api.purchases.saveInvoiceDraft({
 
 ```text
 {
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  InvoiceDate?: string | null,
-  InvoiceDueDate?: string | null,
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  InvoiceDate: string | null,
+  InvoiceDueDate: string | null,
   InvoiceNumber?: string | null,
-  Lines?: {
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -2054,7 +2046,7 @@ await corsair.cin7.api.purchases.saveInvoiceDraft({
 
 `purchases.saveOrder`
 
-Write the order of a purchase and authorise it if you like. It then counts as on order. Lines you send replace the lines it has.
+Write the order of a purchase and authorise it if you like. It then counts as on order. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `destructive`
 
@@ -2069,18 +2061,6 @@ await corsair.cin7.api.purchases.saveOrder({
 			ProductID: 'c08b3876-89cc-46c4-af52-b77f058fdf81',
 			SKU: 'Bread',
 			Name: 'Baked Bread',
-			Quantity: 1,
-			Price: 2,
-			Discount: 0,
-			Tax: 0,
-			TaxRule: 'Sales Tax on Imports',
-			SupplierSKU: '',
-			Comment: '',
-			Total: 2,
-		}, {
-			ProductID: 'c08b3876-89cc-46c4-af52-b77f058fdf81',
-			SKU: 'Bread',
-			Name: 'Baked Bread',
 			Quantity: 2,
 			Price: 2,
 			Discount: 0,
@@ -2089,6 +2069,18 @@ await corsair.cin7.api.purchases.saveOrder({
 			SupplierSKU: '',
 			Comment: '',
 			Total: 4,
+		}, {
+			ProductID: 'c08b3876-89cc-46c4-af52-b77f058fdf81',
+			SKU: 'Bread',
+			Name: 'Baked Bread',
+			Quantity: 1,
+			Price: 2,
+			Discount: 0,
+			Tax: 0,
+			TaxRule: 'Sales Tax on Imports',
+			SupplierSKU: '',
+			Comment: '',
+			Total: 2,
 		}],
 		AdditionalCharges: [{
 			Description: 'Half day training - Microsoft Office',
@@ -2100,9 +2092,6 @@ await corsair.cin7.api.purchases.saveOrder({
 			Total: 3,
 			TaxRule: 'Sales Tax on Imports',
 		}],
-		TotalBeforeTax: 9,
-		Tax: 0,
-		Total: 9,
 	},
 });
 ```
@@ -2118,11 +2107,11 @@ await corsair.cin7.api.purchases.saveOrder({
 
 ```text
 {
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  Memo?: string | null,
-  Status?: string | null,
-  Lines?: {
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  Memo: string | null,
+  Status: string,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -2230,7 +2219,7 @@ await corsair.cin7.api.purchases.saveOrder({
 
 `purchases.saveOrderDraft`
 
-Write the order of a purchase as a draft. Lines you send replace the lines it has.
+Write the order of a purchase as a draft. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `write`
 
@@ -2290,10 +2279,10 @@ await corsair.cin7.api.purchases.saveOrderDraft({
 
 ```text
 {
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  Memo?: string | null,
-  Lines?: {
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  Memo: string | null,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -2401,7 +2390,7 @@ await corsair.cin7.api.purchases.saveOrderDraft({
 
 `purchases.saveReceipt`
 
-Write the goods received for a purchase and authorise it if you like. Authorised goods are added to stock. Lines you send replace the lines it has.
+Write the goods received for a purchase and authorise it if you like. Authorised goods are added to stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.
 
 **Risk:** `destructive`
 
@@ -2420,7 +2409,7 @@ await corsair.cin7.api.purchases.saveReceipt({
 			BatchSN: 'PO-00001-1',
 			SupplierSKU: '',
 			ExpiryDate: '2017-11-28T00:00:00',
-			CardID: 'a2db08f1-32cd-48e3-b558-a74af15ee53f',
+			CardID: '3bc7212b-5ff1-4970-9471-1e6d626065c3',
 		}],
 	},
 });
@@ -2437,8 +2426,8 @@ await corsair.cin7.api.purchases.saveReceipt({
 
 ```text
 {
-  TaskID?: string | null,
-  Status?: string | null,
+  TaskID: string,
+  Status: string,
   Lines?: {
     Date?: string | null,
     Quantity?: number | null,
@@ -2512,7 +2501,7 @@ await corsair.cin7.api.purchases.saveReceipt({
 
 `purchases.saveReceiptDraft`
 
-Write the goods received for a purchase as a draft. Lines you send replace the lines it has.
+Write the goods received for a purchase as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.
 
 **Risk:** `write`
 
@@ -2547,7 +2536,7 @@ await corsair.cin7.api.purchases.saveReceiptDraft({
 
 ```text
 {
-  TaskID?: string | null,
+  TaskID: string,
   Lines?: {
     Date?: string | null,
     Quantity?: number | null,
@@ -2811,7 +2800,7 @@ await corsair.cin7.api.purchases.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07
 
 `purchases.update`
 
-Change the supplier, terms, address or location of a purchase. Cin7 does not say whether fields you leave out stay, so read the record first.
+Change the supplier, terms, address or location of a purchase. Cin7 does not say whether fields you leave out stay, so read the record first. Its status, lines, documents and payments have operations of their own, and are left out if you send them here.
 
 **Risk:** `destructive`
 
@@ -2881,7 +2870,7 @@ await corsair.cin7.api.purchases.update({
   Contact?: string | null,
   Phone?: string | null,
   BlindReceipt?: boolean | null,
-  Approach?: string | null,
+  Approach: string | null,
   BillingAddress?: {
     ID?: string | null,
     DisplayAddressLine1?: string | null,
@@ -2909,7 +2898,7 @@ await corsair.cin7.api.purchases.update({
   TaxCalculation?: string | null,
   Terms?: string | null,
   RequiredBy?: string | null,
-  Location?: string | null,
+  Location: string | null,
   Note?: string | null,
   CurrencyRate?: number | null,
   AdditionalAttributes?: {

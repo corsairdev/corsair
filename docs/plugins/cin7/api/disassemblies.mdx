@@ -20,7 +20,6 @@ Write a disassembly of a product into its parts. With the status COMPLETED, the 
 ```ts
 await corsair.cin7.api.disassemblies.create({
 	body: {
-		DisassemblyNumber: 'FG-00027',
 		Status: 'COMPLETED',
 		ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
 		ProductCode: 'Bread',
@@ -30,46 +29,6 @@ await corsair.cin7.api.disassemblies.create({
 		CompletionDate: '2017-12-21T00:00:00',
 		WIPAccount: '715',
 		Quantity: 1,
-		AssemblyInstructionURL: '',
-		PickLines: [{
-			BinID: null,
-			Bin: null,
-			Date: '2017-12-27T00:00:00',
-			BatchSN: '3',
-			ExpiryDate: '2017-12-21T00:00:00',
-			Available: 49,
-			UnitCost: 5,
-			Quantity: 1,
-			TotalCost: 5,
-		}],
-		OrderLines: [{
-			ProductID: '8879b7f5-3aa7-4c7c-ba2c-d0bcc48ba7c3',
-			ProductCode: 'GB3-White',
-			Name: 'Golf balls white 3-pack',
-			BinID: null,
-			Bin: null,
-			Unit: 'Item',
-			BatchSN: null,
-			ExpiryDate: null,
-			Account: '715',
-			Quantity: 1,
-			Cost: 5,
-		}],
-		OrderServiceLines: [{
-			ProductID: '5c6a9204-275f-4a8b-8a90-317d674a4504',
-			Name: 'Half day training - Microsoft Office',
-			Account: '416',
-			Comments: '',
-			Amount: 600,
-		}],
-		Transactions: [{
-			ID: '81140682-6504-4799-b54e-368d8fae2253',
-			EffectiveDate: '2018-01-12T00:00:00',
-			Debit: '715',
-			Credit: '416',
-			Amount: 600,
-		}],
-		Errors: [],
 	},
 });
 ```
@@ -85,16 +44,16 @@ await corsair.cin7.api.disassemblies.create({
 
 ```text
 {
-  Status?: DRAFT | AUTHORISED | IN PROGRESS | COMPLETED | null,
+  Status: DRAFT | AUTHORISED | IN PROGRESS | COMPLETED,
   ProductID?: string | null,
   ProductCode?: string | null,
   LocationID?: string | null,
   Location?: number | string | null,
-  WIPAccount?: string | null,
-  Quantity?: number | null,
+  WIPAccount: string | null,
+  Quantity: number,
+  ProductName?: string | null,
+  CompletionDate?: string | null,
   DisassemblyNumber?: string,
-  ProductName?: string,
-  CompletionDate?: string,
   AssemblyInstructionURL?: string,
   PickLines?: {
     BinID?: JsonValue,
@@ -245,8 +204,10 @@ await corsair.cin7.api.disassemblies.createDraft({
 	body: {
 		ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
 		ProductCode: 'Bread',
+		ProductName: 'Baked Bread',
 		LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
 		Location: 'Main Warehouse',
+		CompletionDate: '2017-12-21T00:00:00',
 		WIPAccount: '715',
 		Quantity: 1,
 	},
@@ -268,8 +229,10 @@ await corsair.cin7.api.disassemblies.createDraft({
   ProductCode?: string | null,
   LocationID?: string | null,
   Location?: number | string | null,
-  WIPAccount?: string | null,
-  Quantity?: number | null
+  WIPAccount: string | null,
+  Quantity: number,
+  ProductName?: string | null,
+  CompletionDate?: string | null
 }
 ```
 </Accordion>
@@ -604,7 +567,7 @@ await corsair.cin7.api.disassemblies.list({});
 
 `disassemblies.saveOrder`
 
-Write the parts of a disassembly, start it or complete it, which changes stock. Lines you send replace the lines it has.
+Write the parts of a disassembly, start it or complete it, which changes stock. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `destructive`
 
@@ -647,9 +610,9 @@ await corsair.cin7.api.disassemblies.saveOrder({
 
 ```text
 {
-  TaskID?: string | null,
-  Status?: DRAFT | WORK IN PROGRESS | COMPLETED | VOIDED | null,
-  OrderLines?: {
+  TaskID: string,
+  Status: DRAFT | WORK IN PROGRESS | COMPLETED | VOIDED,
+  OrderLines: {
     ProductID?: string | null,
     ProductCode?: string | null,
     BinID?: string | null,
@@ -660,13 +623,13 @@ await corsair.cin7.api.disassemblies.saveOrder({
     Quantity?: number | null,
     Cost?: number | null
   }[],
-  CompletionDate?: string,
+  CompletionDate?: string | null,
   OrderServiceLines?: {
-    ProductID?: string,
-    Name?: string,
-    Account?: string,
-    Comments?: string,
-    Amount?: number
+    ProductID?: string | null,
+    Name?: string | null,
+    Account?: string | null,
+    Comments?: string | null,
+    Amount?: number | null
   }[]
 }
 ```

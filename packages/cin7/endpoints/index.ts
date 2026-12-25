@@ -11,6 +11,7 @@ import {
 	fileMeta,
 	fileSchemas,
 } from './files';
+import { writable } from './read-only';
 import { routes } from './routes';
 import {
 	cin7EndpointInputSchemas as inputs,
@@ -38,17 +39,35 @@ const place = (schema: z.ZodType, issue?: { path: PropertyKey[] }) => {
 	);
 };
 
+// Cin7's own field names are safe to show. Any other key is the caller's text.
+let known: Set<string> | undefined;
+function refusedName(issue?: z.core.$ZodIssue) {
+	if (issue?.code !== 'unrecognized_keys') return '';
+	known ??= new Set(
+		JSON.stringify(
+			[inputs, outputs].map((schemas) =>
+				Object.values(schemas).map((schema) =>
+					z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }),
+				),
+			),
+		).match(/[A-Za-z]\w*(?=":)/g),
+	);
+	const names = issue.keys.filter((key) => known?.has(key));
+	return names.length ? ' (' + names.slice(0, 5).join(', ') + ')' : '';
+}
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<Cin7Context, Input<K>, Output<K>> {
 	return async (ctx, args) => {
-		const input = inputs[id].safeParse(args);
+		const input = inputs[id].safeParse(writable(id, args));
 		if (!input.success)
 			throw new Error(
 				'Invalid Cin7 Core ' +
 					id +
 					' input at ' +
 					place(inputs[id], input.error.issues[0]) +
+					refusedName(input.error.issues[0]) +
 					'.',
 			);
 		const raw = await sendAuthorized(
@@ -143,8 +162,6 @@ const products = {
 	listAvailability: operation('products.listAvailability'),
 	listAttachments: operation('products.listAttachments'),
 	deleteAttachment: operation('products.deleteAttachment'),
-	getMarkupPrices: operation('products.getMarkupPrices'),
-	setMarkupPrices: operation('products.setMarkupPrices'),
 	attachFile: attachToProduct,
 };
 const productSuppliers = {

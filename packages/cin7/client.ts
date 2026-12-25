@@ -61,6 +61,20 @@ function saysNo(value: Unchecked) {
 	);
 }
 
+// What a change with nothing to report may answer: nothing, true, or a record that
+// shows no failure. Anything else is not taken for success.
+function isDone(value: Unchecked) {
+	if (value === null || value === true) return true;
+	if (typeof value !== 'object' || Array.isArray(value)) return false;
+	return !['status', 'state', 'result', 'ok', 'success'].some((name) => {
+		const said: Unchecked = Reflect.get(value, name);
+		return (
+			said === false ||
+			Number(said) >= 400 ||
+			/^false$|err|fail|denied|refus|reject|invalid/i.test(String(said))
+		);
+	});
+}
 async function readBody(response: Response) {
 	const reader = response.body?.getReader();
 	if (!reader) return Buffer.alloc(0);
@@ -130,8 +144,10 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
-		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
+		if (content !== undefined) {
+			body = JSON.stringify(content);
+			headers.set('Content-Type', 'application/json');
+		}
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
@@ -208,7 +224,16 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) return null;
+	if (route.empty) {
+		if (!isDone(value))
+			throw new Error(
+				'Cin7 Core accepted ' +
+					id +
+					', but its reply was unexpected.' +
+					warning,
+			);
+		return null;
+	}
 	return value;
 }
 
@@ -238,11 +263,15 @@ function hideSecrets(value: Unchecked) {
 	}
 }
 
-// The path and the query of a saved address can hold a key, so replies show only
-// its host. Every input refuses that form.
+// The login, the path and the query of a saved address can hold a key, so replies
+// show only its host. Every input refuses that form.
 function hideAddress(record: object, field: string) {
 	const address: Unchecked = Reflect.get(record, field);
 	if (typeof address !== 'string' || !address) return;
-	const host = /^\w+:\/\/[^/?#@]+/.exec(address)?.[0] ?? '';
-	Reflect.set(record, field, host + '/***');
+	const url = URL.canParse(address) ? new URL(address) : undefined;
+	Reflect.set(
+		record,
+		field,
+		(url?.host ? url.protocol + '//' + url.host : '') + '/***',
+	);
 }

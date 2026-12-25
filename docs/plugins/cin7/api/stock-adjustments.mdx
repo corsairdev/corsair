@@ -21,40 +21,26 @@ Write a stock adjustment. With the status COMPLETED, stock changes.
 await corsair.cin7.api.stockAdjustments.create({
 	body: {
 		EffectiveDate: '2017-12-01T00:00:00',
-		StocktakeNumber: 'ST-00024',
+		StocktakeNumber: 'ST-00022',
 		Status: 'DRAFT',
 		Account: '403',
 		Reference: '',
 		Comment: 'Test Comment',
-		ExistingStockLines: [{
+		Lines: [{
 			ProductID: '1845a9cd-e523-4a69-993b-d35f5ec31fb8',
 			SKU: 'AF308',
 			ProductName: 'AF308 Ombré Tide Pool to Navy',
-			QuantityOnHand: 601,
-			Available: 601,
-			Adjustment: 600,
+			Quantity: 600,
+			UnitCost: 1,
 			LocationID: 'cd3ed3bb-673a-4d48-b47b-5f92a973ae8c',
 			Location: 'Main Warehouse',
 			BatchSN: null,
 			ExpiryDate: null,
+			ReceivedDate: '2017-12-01T00:00:00',
 			Comments: '',
-			ProductLength: 4,
-			ProductWidth: 4,
-			ProductHeight: 0.75,
-			ProductWeight: 2.128,
-			ProductCustomField1: null,
-			ProductCustomField2: null,
-			ProductCustomField3: null,
-			ProductCustomField4: null,
-			ProductCustomField5: null,
-			ProductCustomField6: null,
-			ProductCustomField7: null,
-			ProductCustomField8: null,
-			ProductCustomField9: null,
-			ProductCustomField10: null,
+			WeightUnits: '',
+			DimensionsUnits: '',
 		}],
-		NewStockLines: [],
-		Transactions: [],
 	},
 });
 ```
@@ -70,13 +56,13 @@ await corsair.cin7.api.stockAdjustments.create({
 
 ```text
 {
-  EffectiveDate?: string | null,
-  Status?: DRAFT | COMPLETED | null,
+  EffectiveDate: string | null,
+  Status: DRAFT | COMPLETED,
   Account?: string | null,
   Reference?: string | null,
   Comment?: string | null,
   UpdateOnHand?: boolean | null,
-  Lines?: {
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     ProductName?: string | null,
@@ -98,7 +84,7 @@ await corsair.cin7.api.stockAdjustments.create({
       DownloadUrl?: string | null
     }
   }[],
-  StocktakeNumber?: string,
+  StocktakeNumber?: string | null,
   ExistingStockLines?: {
     ProductID?: string,
     SKU?: string,
@@ -201,6 +187,7 @@ Write a stock adjustment as a draft.
 await corsair.cin7.api.stockAdjustments.createDraft({
 	body: {
 		EffectiveDate: '2017-12-01T00:00:00',
+		StocktakeNumber: 'ST-00022',
 		Account: '403',
 		Reference: '',
 		Comment: 'Test Comment',
@@ -234,12 +221,12 @@ await corsair.cin7.api.stockAdjustments.createDraft({
 
 ```text
 {
-  EffectiveDate?: string | null,
+  EffectiveDate: string | null,
   Account?: string | null,
   Reference?: string | null,
   Comment?: string | null,
   UpdateOnHand?: boolean | null,
-  Lines?: {
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     ProductName?: string | null,
@@ -260,7 +247,8 @@ await corsair.cin7.api.stockAdjustments.createDraft({
       FileName?: string | null,
       DownloadUrl?: string | null
     }
-  }[]
+  }[],
+  StocktakeNumber?: string | null
 }
 ```
 </Accordion>
@@ -505,7 +493,7 @@ await corsair.cin7.api.stockAdjustments.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7c
 
 `stockAdjustments.update`
 
-Change a stock adjustment, or complete it, and then stock changes. Lines you send replace the lines it has.
+Change a stock adjustment, or complete it, and then stock changes. Lines you send replace the lines it has, so send all of them. stockAdjustments.get shows its lines as ExistingStockLines and NewStockLines. Send them as Lines.
 
 **Risk:** `destructive`
 
@@ -550,13 +538,13 @@ await corsair.cin7.api.stockAdjustments.update({
 ```text
 {
   TaskID: string,
-  EffectiveDate?: string | null,
-  Status?: DRAFT | COMPLETED | null,
+  EffectiveDate: string | null,
+  Status: DRAFT | COMPLETED,
   Account?: string | null,
   Reference?: string | null,
   Comment?: string | null,
   UpdateOnHand?: boolean | null,
-  Lines?: {
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     ProductName?: string | null,
@@ -578,7 +566,7 @@ await corsair.cin7.api.stockAdjustments.update({
       DownloadUrl?: string | null
     }
   }[],
-  StocktakeNumber?: string,
+  StocktakeNumber?: string | null,
   ExistingStockLines?: {
     ProductID?: string,
     SKU?: string,

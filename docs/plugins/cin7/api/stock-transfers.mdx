@@ -13,7 +13,7 @@ Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every oper
 
 `stockTransfers.create`
 
-Write a stock transfer between locations. With the status COMPLETED, the goods move.
+Write a stock transfer between locations. With the status IN TRANSIT the goods leave the first location, and with COMPLETED they are in the second.
 
 **Risk:** `destructive`
 
@@ -25,7 +25,6 @@ await corsair.cin7.api.stockTransfers.create({
 		FromLocation: 'Main Warehouse',
 		To: '284a6935-d54a-40f6-b91d-c707604d5bec',
 		ToLocation: 'Main Warehouse: Bin 1',
-		Number: 'TR-00006',
 		CostDistributionType: 'Cost',
 		InTransitAccount: '715',
 		DepartureDate: '2018-03-12T00:00:00',
@@ -36,21 +35,13 @@ await corsair.cin7.api.stockTransfers.create({
 			ProductID: 'c08b3876-89cc-46c4-af52-b77f058fdf81',
 			SKU: 'Bread',
 			ProductName: 'Baked Bread',
-			QuantityOnHand: 800,
-			QuantityAvailable: 800,
 			TransferQuantity: 100,
 			BatchSN: '1',
 			ExpiryDate: '2017-12-13T00:00:00',
 			Comments: '',
-			WeightUnits: 'g',
-			DimensionsUnits: 'mm',
 		}],
 		ManualJournals: [],
 		SkipOrder: true,
-		Order: {
-			Status: 'NOT AVAILABLE',
-			Lines: [],
-		},
 	},
 });
 ```
@@ -70,16 +61,16 @@ await corsair.cin7.api.stockTransfers.create({
   FromLocation?: string | null,
   To?: string | null,
   ToLocation?: string | null,
-  Status?: DRAFT | IN TRANSIT | COMPLETED | VOIDED | null,
+  Status: DRAFT | IN TRANSIT | COMPLETED | VOIDED,
   Number?: string | null,
   CostDistributionType?: string | null,
   InTransitAccount?: string | null,
   DepartureDate?: string | null,
-  CompletionDate?: string | null,
+  CompletionDate: string | null,
   RequiredByDate?: string | null,
   Reference?: string | null,
   SkipOrder?: boolean | null,
-  Lines?: {
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     ProductName?: string | null,
@@ -241,11 +232,11 @@ await corsair.cin7.api.stockTransfers.createDraft({
   CostDistributionType?: string | null,
   InTransitAccount?: string | null,
   DepartureDate?: string | null,
-  CompletionDate?: string | null,
+  CompletionDate: string | null,
   RequiredByDate?: string | null,
   Reference?: string | null,
   SkipOrder?: boolean | null,
-  Lines?: {
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     ProductName?: string | null,
@@ -582,7 +573,7 @@ await corsair.cin7.api.stockTransfers.list({});
 
 `stockTransfers.saveOrder`
 
-Write the order of a stock transfer and authorise it if you like. Lines you send replace the lines it has.
+Write the order of a stock transfer and authorise it if you like. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `destructive`
 
@@ -595,22 +586,14 @@ await corsair.cin7.api.stockTransfers.saveOrder({
 			ProductID: '34d4edc5-d366-4251-82b2-d75e27fe5e9d',
 			SKU: 'GB3-White',
 			ProductName: 'Golf balls white 3-pack',
-			QuantityOnHand: 2,
-			QuantityAvailable: 2,
 			TransferQuantity: 1,
 			Comments: '',
-			WeightUnits: null,
-			DimensionsUnits: null,
 		}, {
 			ProductID: '9f35c272-5964-44c9-b372-170e9b9fd5be',
 			SKU: '21354 - 002',
 			ProductName: 'Big Family red',
-			QuantityOnHand: 32,
-			QuantityAvailable: 32,
 			TransferQuantity: 1,
 			Comments: '',
-			WeightUnits: 'g',
-			DimensionsUnits: 'cm',
 		}],
 	},
 });
@@ -627,9 +610,9 @@ await corsair.cin7.api.stockTransfers.saveOrder({
 
 ```text
 {
-  TaskID?: string | null,
-  Status?: DRAFT | AUTHORISED | NOT AVAILABLE | null,
-  Lines?: {
+  TaskID: string,
+  Status: DRAFT | AUTHORISED | NOT AVAILABLE,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     ProductName?: string | null,
@@ -697,7 +680,7 @@ await corsair.cin7.api.stockTransfers.saveOrder({
 
 `stockTransfers.saveOrderDraft`
 
-Write the order of a stock transfer as a draft. Lines you send replace the lines it has.
+Write the order of a stock transfer as a draft. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `write`
 
@@ -733,8 +716,8 @@ await corsair.cin7.api.stockTransfers.saveOrderDraft({
 
 ```text
 {
-  TaskID?: string | null,
-  Lines?: {
+  TaskID: string,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     ProductName?: string | null,
@@ -802,7 +785,7 @@ await corsair.cin7.api.stockTransfers.saveOrderDraft({
 
 `stockTransfers.undo`
 
-Undo a stock transfer between locations. Cin7 does not say what happens to stock and accounts, so read it again afterwards.
+Undo a stock transfer between locations. It goes back to a draft with its lines, and its stock movements are reversed. A transfer whose goods have been used can no longer be undone.
 
 **Risk:** `destructive`
 
@@ -861,20 +844,20 @@ await corsair.cin7.api.stockTransfers.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc4
 
 `stockTransfers.update`
 
-Change a stock transfer between locations, or complete it, and then the goods move. Lines you send replace the lines it has.
+Change a stock transfer between locations. With the status IN TRANSIT the goods leave the first location, and with COMPLETED they are in the second. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.cin7.api.stockTransfers.update({
 	body: {
-		TaskID: 'd144d7c8-b3f8-4b43-9d64-d6ee948606a2',
+		TaskID: '418f0b3a-1bf4-46d3-9f25-ca499c680727',
 		Status: 'COMPLETED',
 		From: 'cd3ed3bb-673a-4d48-b47b-5f92a973ae8c',
 		FromLocation: 'Main Warehouse',
 		To: '284a6935-d54a-40f6-b91d-c707604d5bec',
 		ToLocation: 'Main Warehouse: Bin 1',
-		Number: 'TR-00006',
+		Number: 'TR-00005',
 		CostDistributionType: 'Cost',
 		InTransitAccount: '715',
 		DepartureDate: '2018-03-12T00:00:00',
@@ -885,8 +868,8 @@ await corsair.cin7.api.stockTransfers.update({
 			ProductID: 'c08b3876-89cc-46c4-af52-b77f058fdf81',
 			SKU: 'Bread',
 			ProductName: 'Baked Bread',
-			QuantityOnHand: 800,
-			QuantityAvailable: 800,
+			QuantityOnHand: 900,
+			QuantityAvailable: 900,
 			TransferQuantity: 100,
 			BatchSN: '1',
 			ExpiryDate: '2017-12-13T00:00:00',
@@ -940,7 +923,7 @@ await corsair.cin7.api.stockTransfers.update({
   FromLocation?: string | null,
   To?: string | null,
   ToLocation?: string | null,
-  Status?: DRAFT | IN TRANSIT | COMPLETED | VOIDED | null,
+  Status: DRAFT | IN TRANSIT | COMPLETED | VOIDED,
   Number?: string | null,
   CostDistributionType?: string | null,
   InTransitAccount?: string | null,
@@ -1084,7 +1067,7 @@ await corsair.cin7.api.stockTransfers.update({
 
 `stockTransfers.void`
 
-Void a stock transfer between locations. Cin7 does not say what happens to stock and accounts, so read it again afterwards.
+Void a stock transfer between locations for good. Its stock movements are reversed, and it cannot be opened again.
 
 **Risk:** `destructive`
 

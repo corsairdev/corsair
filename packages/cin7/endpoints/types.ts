@@ -4,11 +4,6 @@ import { z } from 'zod';
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
 const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
-const segment = identifier.refine(
-	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
-);
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
 // Below, z.json() and open records stand where the reference gives no fixed shape,
@@ -34,55 +29,11 @@ const moment = z
 	);
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
 const email = z.string().regex(/^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/);
+const guid = z.guid();
+// Deliveries hold names and email addresses of customers, so only https will do.
 const address = z
-	.string()
+	.url({ protocol: /^https$/ })
 	.refine((v) => !v.includes('***'), 'Send the real address');
-const inMeAddress = z.strictObject({
-	AddressID: z.string().nullable().optional().describe('Unique Address ID.'),
-	Line1: z.string().nullable().optional().describe('Address Line 1.'),
-	Line2: z.string().nullable().optional().describe('Address Line 2.'),
-	CitySuburb: z.string().nullable().optional().describe('City / Suburb.'),
-	StateProvince: z.string().nullable().optional().describe('State / Province.'),
-	ZipPostCode: z.string().nullable().optional().describe('Zip / PostCode.'),
-	Country: z.string().nullable().optional().describe('Country name'),
-	Type: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Address Type. Should be one of the following values: Billing, Business or Shipping.',
-		),
-	DefaultForType: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe(
-			'Points that Address is used as default for chosen Type. False as default.',
-		),
-});
-const inMeContact = z.strictObject({
-	ContactID: z.string().nullable().optional().describe('Unique MeContact ID.'),
-	Name: z.string().nullable().optional().describe('Name of MeContact.'),
-	Phone: z.string().nullable().optional().describe('Phone'),
-	Fax: z.string().nullable().optional().describe('Fax'),
-	Email: z.string().nullable().optional().describe('Email'),
-	Website: z.string().nullable().optional().describe('Website'),
-	Comment: z.string().nullable().optional().describe('Comment'),
-	Type: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'MeContact Type. Should be one of the following values: Billing, Business, Sale, Shipping or Employee.',
-		),
-	DefaultForType: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe(
-			'Points that MeContact is used as default for chosen Type. False as default.',
-		),
-});
 const inProductPriceModel = z.strictObject({
 	ProductID: z.string().nullable().optional(),
 	CustomerID: z.string().nullable().optional(),
@@ -118,6 +69,7 @@ const inSupplierAddressModel = z.strictObject({
 		.describe(
 			'Points that Address is used as default for chosen Type. False as default.',
 		),
+	CustomerID: z.string().nullable().optional(),
 });
 const inSupplierContactModel = z.strictObject({
 	ID: z
@@ -152,6 +104,8 @@ const inSupplierContactModel = z.strictObject({
 		.describe(
 			'Customer’s consent to receive marketing emails and communications. Available values are 1 - Unknown, 2 - Opt in, 3 - Opt out.',
 		),
+	CustomerID: z.string().nullable().optional(),
+	JobTitle: z.json().optional(),
 });
 const inChildCustomerModel = z.strictObject({
 	CustomerID: z.string().nullable().optional().describe('Customer ID'),
@@ -175,6 +129,7 @@ const outSupplierAddressModel = z.looseObject({
 	Country: z.string().nullish(),
 	Type: z.string().nullish(),
 	DefaultForType: z.boolean().nullish(),
+	CustomerID: z.string().nullish(),
 });
 const outSupplierContactModel = z.looseObject({
 	ID: z.string().nullish(),
@@ -188,6 +143,8 @@ const outSupplierContactModel = z.looseObject({
 	Default: z.boolean().nullish(),
 	IncludeInEmail: z.boolean().nullish(),
 	MarketingConsent: numeric.nullish(),
+	CustomerID: z.string().nullish(),
+	JobTitle: z.json().nullish(),
 });
 const outChildCustomerModel = z.looseObject({
 	CustomerID: z.string().nullish(),
@@ -213,7 +170,16 @@ const outCustomer = z.looseObject({
 	CreditLimit: numeric.nullish(),
 	Tags: z.string().nullish(),
 	AttributeSet: z.string().nullish(),
-	'AdditionalAttribute#': z.string().nullish(),
+	AdditionalAttribute1: z.string().nullish(),
+	AdditionalAttribute2: z.string().nullish(),
+	AdditionalAttribute3: z.string().nullish(),
+	AdditionalAttribute4: z.string().nullish(),
+	AdditionalAttribute5: z.string().nullish(),
+	AdditionalAttribute6: z.string().nullish(),
+	AdditionalAttribute7: z.string().nullish(),
+	AdditionalAttribute8: z.string().nullish(),
+	AdditionalAttribute9: z.string().nullish(),
+	AdditionalAttribute10: z.string().nullish(),
 	LastModifiedOn: z.string().nullish(),
 	IsOnCreditHold: z.boolean().nullish(),
 	IsLegalEntity: z.boolean().nullish(),
@@ -224,6 +190,10 @@ const outCustomer = z.looseObject({
 	Addresses: z.array(outSupplierAddressModel).nullish(),
 	Contacts: z.array(outSupplierContactModel).nullish(),
 	ChildCustomers: z.array(outChildCustomerModel).nullish(),
+});
+const inCustomerDefaultTemplate = z.strictObject({
+	CustomerID: z.string().nullable().optional().describe('Customer ID.'),
+	TemplateID: z.string().nullable().optional().describe('Template ID.'),
 });
 const outProductSupplierOptionsIntervalModel = z.looseObject({
 	ID: z.string().nullish(),
@@ -264,6 +234,7 @@ const outProductSupplierModel = z.looseObject({
 	SupplierProductURL: z.string().nullish(),
 	LastSupplied: z.string().nullish(),
 	ProductSupplierOptions: z.array(outProductSupplierOptionsModel).nullish(),
+	URL: z.string().nullish(),
 });
 const outReorderLevelModel = z.looseObject({
 	LocationID: z.string().nullish(),
@@ -542,6 +513,7 @@ const inProductSupplierModel = z.strictObject({
 		.optional()
 		.describe('The latest supplied date of a product.'),
 	ProductSupplierOptions: z.array(inProductSupplierOptionsModel).optional(),
+	URL: z.string().nullable().optional(),
 });
 const inReorderLevelModel = z.strictObject({
 	LocationID: z
@@ -676,41 +648,6 @@ const inAttachmentLineModel = z.strictObject({
 		.nullable()
 		.optional()
 		.describe('Url to download attached File'),
-});
-const inMarkupPriceLineModel = z.strictObject({
-	TierNumber: z
-		.number()
-		.int()
-		.nullable()
-		.optional()
-		.describe(
-			'Price Tier index as it appears in Product management page. Valid values are from 1 up to 10 inclusively',
-		),
-	MarkupType: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			"Markup calculation type. Possible values are: P - new price will equal to start price increased by MarkupValue %, A - new price will be a sum of start price and MarkupValue, 'D' - if markup price not defined or should be deleted in PUT operation",
-		),
-	UsePriceType: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Source type for start price. Null or omitted when MarkupType is D.',
-		),
-	MarkupValue: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Value is equal to or greater than 0. It is used in according with MarkupType. If UsePriceType is equal to V, it is used as calculated markup price. Null or omitted when MarkupType is D.',
-		),
-});
-const inMarkupPricesModel = z.strictObject({
-	ProductID: z.string().nullable().optional().describe('Product identifier.'),
-	MarkupPrices: z.array(inMarkupPriceLineModel).optional(),
 });
 const inProductSupplierOptionsIntervalRequestModel = z.strictObject({
 	ID: z
@@ -877,6 +814,7 @@ const inProductSupplierRequestModel = z.strictObject({
 	ProductSupplierOptions: z
 		.array(inProductSupplierOptionsRequestModel)
 		.optional(),
+	PurchaseCost: z.number().nullable().optional(),
 });
 const inProductFamilyProductLineModel = z.strictObject({
 	ID: z.string().nullable().optional().describe('Unique Product ID'),
@@ -912,6 +850,54 @@ const inProductFamilyProductLineModel = z.strictObject({
 			'The value that corresponds to the Option 2. Should be included in Option3Values. Should be empty if Option 3 wasn’t set.',
 		),
 });
+const inProductDealCustomerModel = z.strictObject({
+	ID: z.string().nullable().optional(),
+	CustomerName: z.string().nullable().optional(),
+	CustomerID: z.string().nullable().optional(),
+});
+const inProductDealTagModel = z.strictObject({
+	ID: z.string().nullable().optional(),
+	TagName: z.string().nullable().optional(),
+});
+const inDiscountLineModel = z.strictObject({
+	ID: z.string().nullable().optional(),
+	MinValue: z
+		.number()
+		.nullable()
+		.optional()
+		.describe(
+			'Applicable only when Product Discount Rule Type = QuantityBase and only for the first item in the list. Subsequent items MinValue is being calculated as previous item MaxValue + 0.0001.',
+		),
+	MaxValue: z
+		.number()
+		.nullable()
+		.optional()
+		.describe('Applicable only when Product Discount Rule Type = QuantityBase'),
+	DiscountType: z
+		.string()
+		.nullable()
+		.optional()
+		.describe(
+			'DiscountAmount, DiscountPercent, MarkupAmount, MarkupPercent, PriceOverride, FlatAmount, FreeShipping',
+		),
+	Amount: z.number().nullable().optional(),
+	OrderExceeds: z
+		.number()
+		.nullable()
+		.optional()
+		.describe('Required when DiscountType = FreeShipping'),
+});
+const inProductDiscountRuleModel = z.strictObject({
+	ID: z.string().nullable().optional(),
+	Name: z.string().nullable().optional().describe('Deal Name'),
+	IsActive: z.boolean().nullable().optional(),
+	Type: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('Simple, QuantityBased, FreeShipping'),
+	DiscountLines: z.array(inDiscountLineModel).optional(),
+});
 const inTaxComponentModel = z.strictObject({
 	Percent: z
 		.union([z.number(), z.string()])
@@ -930,6 +916,18 @@ const inTaxComponentModel = z.strictObject({
 		.nullable()
 		.optional()
 		.describe('The order of sequence taxes components.'),
+	Compound: z.string().nullable().optional(),
+	ID: z.string().nullable().optional(),
+});
+const inShipZoneAppliesToModel = z.strictObject({
+	ID: z.string().nullable().optional(),
+	Country2: z.string().nullable().optional().describe('US, SO, NG etc.'),
+	StateID: z.number().int().nullable().optional(),
+	StateName: z.string().nullable().optional().describe('AL, LA, CA etc.'),
+	PostCodeFrom: z.string().nullable().optional(),
+	PostCodeTo: z.string().nullable().optional(),
+	PostCodesList: z.string().nullable().optional(),
+	ShippingRate: z.number().nullable().optional(),
 });
 const inAddressModel = z.strictObject({
 	ID: z
@@ -1141,49 +1139,6 @@ const inSaleAdditionalChargeModel = z.strictObject({
 	TaxRule: z.string().nullable().optional().describe('Line Tax Rule name.'),
 	Comment: z.string().nullable().optional().describe('Comment'),
 });
-const inSaleQuote = z.strictObject({
-	SaleID: z.string().nullable().optional().describe('Unique Cin7 Core Sale ID'),
-	CombineAdditionalCharges: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe('if true then additional charges lines displayed in Lines array'),
-	Memo: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Additional information for Quote'),
-	Status: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Quote Status. Possible Values are values: NOT AVAILABLE (Not ready for processing.); DRAFT (Contains some lines, ready for processing); AUTHORISED (AUTHORISED); VOIDED (VOIDED). For POST only DRAFT and AUTHORISED values accepted.',
-		),
-	Lines: z.array(inSaleQuoteLineModel).optional(),
-	AdditionalCharges: z.array(inSaleAdditionalChargeModel).optional(),
-	TotalBeforeTax: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of quote lines and additional charges without taxes. Not required for POST.',
-		),
-	Tax: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of quote lines and additional charges taxes. Not required for POST.',
-		),
-	Total: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of quote lines and additional charges with taxes. Not required for POST.',
-		),
-});
 const inSaleOrderLineModel = z.strictObject({
 	ProductID: z
 		.string()
@@ -1359,107 +1314,6 @@ const inSaleInvoiceAdditionalChargeModel = z.strictObject({
 	Account: z.string().nullable().optional().describe('Revenue account'),
 	Comment: z.string().nullable().optional().describe('Comment'),
 });
-const inSaleInvoicePOSTModel = z.strictObject({
-	SaleID: z.string().nullable().optional().describe('Unique Cin7 Core Sale ID'),
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Identifier of sale Invoice task'),
-	CombineAdditionalCharges: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe('if true then additional charges lines displayed in Lines array'),
-	Memo: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Additional information for Invoice.'),
-	Status: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Invoice status. Possible Values are DRAFT, AUTHORISED'),
-	InvoiceDate: z.string().nullable().optional().describe('Invoice Date.'),
-	InvoiceDueDate: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Invoice Due Date.'),
-	CurrencyConversionRate: z
-		.number()
-		.nullable()
-		.optional()
-		.describe('Conversion rate between customers and base currency.'),
-	BillingAddressLine1: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Billing Address Line 1'),
-	BillingAddressLine2: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Billing Address Line 1'),
-	LinkedFulfillmentNumber: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Number of Fulfilment linked to this invoice'),
-	Lines: z.array(inSaleInvoiceLineModel).optional(),
-	AdditionalCharges: z.array(inSaleInvoiceAdditionalChargeModel).optional(),
-	Invoices: z
-		.array(
-			z.strictObject({
-				TaskID: z.string().optional(),
-				CombineAdditionalCharges: z.boolean().optional(),
-				InvoiceNumber: z.string().optional(),
-				Memo: z.string().optional(),
-				Status: z.string().optional(),
-				InvoiceDate: z.string().optional(),
-				InvoiceDueDate: z.string().optional(),
-				CurrencyConversionRate: z.number().optional(),
-				BillingAddressLine1: z.string().optional(),
-				BillingAddressLine2: z.string().optional(),
-				LinkedFulfillmentNumber: z.string().optional(),
-				Lines: z
-					.array(
-						z.strictObject({
-							ProductID: z.string().optional(),
-							SKU: z.string().optional(),
-							Name: z.string().optional(),
-							Quantity: z.number().optional(),
-							Price: z.number().optional(),
-							Discount: z.number().optional(),
-							Tax: z.number().optional(),
-							Total: z.number().optional(),
-							AverageCost: z.number().optional(),
-							TaxRule: z.string().optional(),
-							Account: z.string().optional(),
-							Comment: z.string().optional(),
-						}),
-					)
-					.optional(),
-				AdditionalCharges: z
-					.array(
-						z.strictObject({
-							Description: z.string().optional(),
-							Quantity: z.number().optional(),
-							Price: z.number().optional(),
-							Discount: z.number().optional(),
-							Tax: z.number().optional(),
-							Total: z.number().optional(),
-							TaxRule: z.string().optional(),
-							Account: z.string().optional(),
-							Comment: z.string().optional(),
-						}),
-					)
-					.optional(),
-			}),
-		)
-		.optional(),
-});
 const inSaleFulfilmentPickPackLineModel = z.strictObject({
 	ProductID: z
 		.string()
@@ -1552,110 +1406,6 @@ const inSaleFulfilmentPickPackLineModel = z.strictObject({
 	ProductCustomField9: z.json().optional(),
 	ProductCustomField10: z.json().optional(),
 });
-const inSaleCreditNotePOSTModel = z.strictObject({
-	SaleID: z.string().nullable().optional().describe('Unique Cin7 Core Sale ID'),
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Identifier of sale Credit Note task'),
-	CombineAdditionalCharges: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe('if true then additional charges lines displayed in Lines array'),
-	CreditNoteInvoiceNumber: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Number of Invoice linked to this Credit Note'),
-	Memo: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Additional information for Credit Note.'),
-	Status: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Credit Note status. Possible Values are DRAFT, AUTHORISED'),
-	CreditNoteDate: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Credit Note Date.'),
-	CreditNoteConversionRate: z
-		.number()
-		.nullable()
-		.optional()
-		.describe('Conversion rate between customers and base currency.'),
-	Lines: z.array(inSaleInvoiceLineModel).optional(),
-	AdditionalCharges: z.array(inSaleInvoiceAdditionalChargeModel).optional(),
-	Restock: z.array(inSaleFulfilmentPickPackLineModel).optional(),
-	CreditNotes: z
-		.array(
-			z.strictObject({
-				TaskID: z.string().optional(),
-				CombineAdditionalCharges: z.boolean().optional(),
-				CreditNoteInvoiceNumber: z.string().optional(),
-				Memo: z.string().optional(),
-				Status: z.string().optional(),
-				CreditNoteDate: z.string().optional(),
-				CreditNoteNumber: z.string().optional(),
-				CreditNoteConversionRate: z.number().optional(),
-				Lines: z
-					.array(
-						z.strictObject({
-							ProductID: z.string().optional(),
-							SKU: z.string().optional(),
-							Name: z.string().optional(),
-							Quantity: z.number().optional(),
-							Price: z.number().optional(),
-							Discount: z.number().optional(),
-							Tax: z.number().optional(),
-							Total: z.number().optional(),
-							AverageCost: z.number().optional(),
-							TaxRule: z.string().optional(),
-							Account: z.string().optional(),
-							Comment: z.string().optional(),
-						}),
-					)
-					.optional(),
-				AdditionalCharges: z
-					.array(
-						z.strictObject({
-							Description: z.string().optional(),
-							Quantity: z.number().optional(),
-							Price: z.number().optional(),
-							Discount: z.number().optional(),
-							Tax: z.number().optional(),
-							Total: z.number().optional(),
-							TaxRule: z.string().optional(),
-							Account: z.string().optional(),
-							Comment: z.string().optional(),
-						}),
-					)
-					.optional(),
-				Restock: z
-					.array(
-						z.strictObject({
-							ProductID: z.string().optional(),
-							SKU: z.string().optional(),
-							Name: z.string().optional(),
-							Location: z.string().optional(),
-							LocationID: z.string().optional(),
-							Quantity: z.number().optional(),
-							BatchSN: z.json().optional(),
-							ExpiryDate: z.string().optional(),
-							RestockLocation: z.string().optional(),
-							RestockLocationID: z.string().optional(),
-						}),
-					)
-					.optional(),
-			}),
-		)
-		.optional(),
-});
 const inSaleFulfilmentPickPackModel = z.strictObject({
 	Status: z
 		.string()
@@ -1678,19 +1428,17 @@ const inSaleFulfilmentShipLineModel = z.strictObject({
 		.nullable()
 		.optional()
 		.describe('Carrier referenced by this Line.'),
-	Boxes: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Box number. Use commas to separate multiple boxes. For POST/PUT methods use Box as the field name.',
-		),
 	TrackingNumber: z
 		.string()
 		.nullable()
 		.optional()
 		.describe('Shipment tracking number.'),
 	IsShipped: z.boolean().nullable().optional().describe('Is package shipped.'),
+	Box: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('The box the line is in. Use commas for several.'),
 });
 const inSaleFulfilmentShipModel = z.strictObject({
 	Status: z
@@ -1735,72 +1483,6 @@ const inSaleFulfilmentModel = z.strictObject({
 	Pack: inSaleFulfilmentPickPackModel.optional(),
 	Ship: inSaleFulfilmentShipModel.optional(),
 });
-const inSaleFulfilment = z.strictObject({
-	SaleID: z.string().nullable().optional().describe('Unique Cin7 Core Sale ID'),
-	Fulfilments: z.array(inSaleFulfilmentModel).optional(),
-});
-const inSaleFulfilmentPick = z.strictObject({
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Unique Cin7 Core Sale Task ID'),
-	Status: z
-		.enum(['NOT AVAILABLE', 'DRAFT', 'AUTHORISED', 'VOIDED'])
-		.nullable()
-		.optional()
-		.describe(
-			'Pick status. Possible Values are NOT AVAILABLE, DRAFT, AUTHORISED, VOIDED. For POST available values are DRAFT, AUTHORISED',
-		),
-	Lines: z.array(inSaleFulfilmentPickPackLineModel).optional(),
-});
-const inSaleFulfilmentPack = z.strictObject({
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Unique Cin7 Core Sale Task ID'),
-	Status: z
-		.enum(['NOT AVAILABLE', 'DRAFT', 'AUTHORISED', 'VOIDED'])
-		.nullable()
-		.optional()
-		.describe(
-			'Pack status. Possible Values are NOT AVAILABLE, DRAFT, AUTHORISED, VOIDED. For POST available values are DRAFT, AUTHORISED',
-		),
-	Lines: z.array(inSaleFulfilmentPickPackLineModel).optional(),
-});
-const inSaleFulfilmentShip = z.strictObject({
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Unique Cin7 Core Sale Task ID'),
-	Status: z
-		.enum([
-			'NOT AVAILABLE',
-			'DRAFT',
-			'PARTIALLY AUTHORISED',
-			'AUTHORISED',
-			'VOIDED',
-		])
-		.nullable()
-		.optional()
-		.describe(
-			'Ship status. Possible Values are NOT AVAILABLE, DRAFT, PARTIALLY AUTHORISED, AUTHORISED, VOIDED. For POST/PUT available values are DRAFT, PARTIALLY AUTHORISED, AUTHORISED',
-		),
-	RequireBy: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Require By Date. Setting this will set or override the Required by date of the sale order.',
-		),
-	ShippingAddress: inSaleShippingAddressModel
-		.optional()
-		.describe('Shipping Address'),
-	ShippingNotes: z.string().nullable().optional().describe('Shipping Notes'),
-	Lines: z.array(inSaleFulfilmentShipLineModel).optional(),
-});
 const inSaleManualJournalLineModel = z.strictObject({
 	Reference: z
 		.string()
@@ -1819,17 +1501,6 @@ const inSaleManualJournalLineModel = z.strictObject({
 		.describe('Effective date of manual journal'),
 	Debit: z.string().nullable().optional().describe('Debit Account'),
 	Credit: z.string().nullable().optional().describe('Credit Account'),
-});
-const inSaleManualJournal = z.strictObject({
-	SaleID: z.string().nullable().optional().describe('Unique Cin7 Core Sale ID'),
-	Status: z
-		.enum(['NOT AVAILABLE', 'DRAFT', 'AUTHORISED'])
-		.nullable()
-		.optional()
-		.describe(
-			'Manual Journal Status. Available values are NOT AVAILABLE, DRAFT, AUTHORISED. Available values for POST are DRAFT, AUTHORISED',
-		),
-	Lines: z.array(inSaleManualJournalLineModel).optional(),
 });
 const inPurchaseShippingAddressModel = z.strictObject({
 	DisplayAddressLine1: z
@@ -1960,53 +1631,6 @@ const inPurchaseAdditionalChargeModel = z.strictObject({
 		.describe('Line Total. For validation'),
 	TaxRule: z.string().nullable().optional().describe('Line Tax Rule name.'),
 });
-const inPurchaseOrderRequest = z.strictObject({
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Unique Cin7 Core Purchase Task ID'),
-	CombineAdditionalCharges: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe('if true then additional charges lines displayed in Lines array'),
-	Memo: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Additional information for Order'),
-	Status: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Purchase Order Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED. For POST only DRAFT and AUTHORISED values accepted',
-		),
-	Lines: z.array(inPurchaseOrderLineModel).optional(),
-	AdditionalCharges: z.array(inPurchaseAdditionalChargeModel).optional(),
-	TotalBeforeTax: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of order lines and additional charges without taxes. Not required for POST.',
-		),
-	Tax: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of order lines and additional charges taxes. Not required for POST.',
-		),
-	Total: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of order lines and additional charges with taxes. Not required for POST.',
-		),
-});
 const inPurchaseStockLineModel = z.strictObject({
 	Date: z
 		.string()
@@ -2070,21 +1694,6 @@ const inPurchaseStockLineModel = z.strictObject({
 	ProductCustomField8: z.json().optional(),
 	ProductCustomField9: z.json().optional(),
 	ProductCustomField10: z.json().optional(),
-});
-const inPurchaseStockReceived = z.strictObject({
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Unique Cin7 Core Purchase Task ID'),
-	Status: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Purchase Stock Received Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED. For POST only DRAFT and AUTHORISED values accepted',
-		),
-	Lines: z.array(inPurchaseStockLineModel).optional(),
 });
 const inPurchaseInvoiceLineModel = z.strictObject({
 	ProductID: z
@@ -2182,77 +1791,6 @@ const inPurchaseInvoiceAdditionalChargeModel = z.strictObject({
 		.optional()
 		.describe('Line Total. For validation'),
 });
-const inPurchaseInvoice = z.strictObject({
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Unique Cin7 Core Purchase Task ID'),
-	CombineAdditionalCharges: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe('if true then additional charges lines displayed in Lines array'),
-	InvoiceDate: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Date when invoice created. Default value is current date, used if not specified.',
-		),
-	InvoiceDueDate: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Date until invoice is valid. If not specified, used default value from Terms.',
-		),
-	InvoiceNumber: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Invoice Number (auto-generated)'),
-	Status: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Purchase Invoice Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED, PAID. For POST only DRAFT and AUTHORISED values accepted',
-		),
-	Lines: z.array(inPurchaseInvoiceLineModel).optional(),
-	AdditionalCharges: z.array(inPurchaseInvoiceAdditionalChargeModel).optional(),
-	TotalBeforeTax: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of order lines and additional charges without taxes. Not required for POST.',
-		),
-	Tax: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of order lines and additional charges taxes. Not required for POST.',
-		),
-	Total: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of order lines and additional charges with taxes. Not required for POST.',
-		),
-	InvoiceTotalAmount: z
-		.number()
-		.nullable()
-		.optional()
-		.describe('Not required for POST.'),
-	InvoiceTotalTaxAmount: z
-		.number()
-		.nullable()
-		.optional()
-		.describe('Not required for POST.'),
-});
 const inPurchaseUnStockLineModel = z.strictObject({
 	CardID: z.string().nullable().optional().describe('Stock Batch ID'),
 	Date: z
@@ -2265,55 +1803,6 @@ const inPurchaseUnStockLineModel = z.strictObject({
 		.nullable()
 		.optional()
 		.describe('Product or service quantity. Value should me more than zero.'),
-});
-const inPurchaseCreditNote = z.strictObject({
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Unique Cin7 Core Purchase Task ID'),
-	CombineAdditionalCharges: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe('if true then additional charges lines displayed in Lines array'),
-	CreditNoteNumber: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Credit Note Number'),
-	CreditNoteDate: z.string().nullable().optional().describe('Credit Note Date'),
-	Status: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Purchase Credit Note Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED. For POST only DRAFT and AUTHORISED values accepted',
-		),
-	Lines: z.array(inPurchaseInvoiceLineModel).optional(),
-	AdditionalCharges: z.array(inPurchaseInvoiceAdditionalChargeModel).optional(),
-	Unstock: z.array(inPurchaseUnStockLineModel).optional(),
-	TotalBeforeTax: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of order lines and additional charges without taxes. Not required for POST.',
-		),
-	Tax: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of order lines and additional charges taxes. Not required for POST.',
-		),
-	Total: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Sum of order lines and additional charges with taxes. Not required for POST.',
-		),
 });
 const inPurchaseManualJournalLineModel = z.strictObject({
 	Reference: z
@@ -2338,21 +1827,6 @@ const inPurchaseManualJournalLineModel = z.strictObject({
 		.nullable()
 		.optional()
 		.describe('Read only. rows with true value cannot be deleted or modified.'),
-});
-const inPurchaseManualJournal = z.strictObject({
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Unique Cin7 Core Purchase ID'),
-	Status: z
-		.enum(['NOT AVAILABLE', 'DRAFT', 'AUTHORISED'])
-		.nullable()
-		.optional()
-		.describe(
-			'Manual Journal Status. Available values are NOT AVAILABLE, DRAFT, AUTHORISED. Available values for POST are DRAFT, AUTHORISED',
-		),
-	Lines: z.array(inPurchaseManualJournalLineModel).optional(),
 });
 const inAdvancedPurchaseStockLineModel = z.strictObject({
 	Date: z
@@ -2414,51 +1888,6 @@ const inAdvancedPurchaseStockLineModel = z.strictObject({
 	ProductCustomField9: z.string().optional(),
 	ProductCustomField10: z.string().optional(),
 });
-const inPurchaseStockReceived2 = z.strictObject({
-	PurchaseID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Unique Cin7 Core Purchase Master Task ID'),
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Unique Cin7 Core Purchase Stock Receiving Task ID'),
-	Status: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Purchase Stock Received Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED. For POST and PUT only DRAFT and AUTHORISED values accepted',
-		),
-	Lines: z.array(inAdvancedPurchaseStockLineModel).optional(),
-	StockReceiving: z
-		.array(
-			z.strictObject({
-				TaskID: z.string().optional(),
-				Status: z.string().optional(),
-				Lines: z
-					.array(
-						z.strictObject({
-							Date: z.string().optional(),
-							Quantity: z.number().optional(),
-							ProductID: z.string().optional(),
-							SKU: z.string().optional(),
-							Name: z.string().optional(),
-							LocationID: z.json().optional(),
-							Location: z.json().optional(),
-							Received: z.boolean().optional(),
-							BatchSN: z.string().optional(),
-							SupplierSKU: z.string().optional(),
-							ExpiryDate: z.string().nullable().optional(),
-						}),
-					)
-					.optional(),
-			}),
-		)
-		.optional(),
-});
 const inAdvancedPurchasePutAwayLineRequest = z.strictObject({
 	Date: z
 		.string()
@@ -2514,31 +1943,6 @@ const inAdvancedPurchasePutAwayLineRequest = z.strictObject({
 			'Date when the selected batch expires. Null when the product has no expiry.',
 		),
 	CardID: z.string().nullable().optional().describe('Stock Batch ID'),
-});
-const inAdvancedPurchasePutAwayRequest = z.strictObject({
-	PurchaseID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Unique Cin7 Core Purchase ID.'),
-	TaskID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Identifier of the Purchase Put Away task. Optional. When it is omitted or equals 00000000-0000-0000-0000-000000000000, a new stock receiving task is created.',
-		),
-	Status: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Purchase Put Away status. POST accepts DRAFT and AUTHORISED.'),
-	Lines: z
-		.array(inAdvancedPurchasePutAwayLineRequest)
-		.optional()
-		.describe(
-			'Stock lines to add. Send an empty list to authorise an existing put away.',
-		),
 });
 const inNewStockLineModel = z.strictObject({
 	ProductID: z
@@ -2852,171 +2256,6 @@ const inInventoryWriteOffLineModel = z.strictObject({
 		.optional()
 		.describe('Cost. Required if product type is Service. Default value = 0.'),
 });
-const inPUTMethod = z.strictObject({
-	ID: z.string().nullable().optional().describe('ID of Finished Goods.'),
-	ProductID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Product ID. Required if ProductCode is empty. Can only be changed in DRAFT status, otherwise ignored.',
-		),
-	ProductCode: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Product Code. Required if ProductID is empty. Can only be changed in DRAFT status, otherwise ignored.',
-		),
-	LocationID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Location ID. Required if Location is empty. Can only be changed in DRAFT status, otherwise ignored.',
-		),
-	Location: z
-		.union([z.number(), z.string()])
-		.nullable()
-		.optional()
-		.describe(
-			'Location Name. Required if LocationID is empty. Can only be changed in DRAFT status, otherwise ignored.',
-		),
-	BinID: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Bin ID. Can only be changed in DRAFT status, otherwise ignored.',
-		),
-	Bin: z
-		.union([z.number(), z.string()])
-		.nullable()
-		.optional()
-		.describe(
-			'Bin Name. Can only be changed in DRAFT status, otherwise ignored.',
-		),
-	WIPAccount: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Work in Progress Account. Can only be changed in DRAFT, AUTHORISED statuses, otherwise ignored.',
-		),
-	WIPDate: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Work in Progress Date. Can only be changed in DRAFT, AUTHORISED statuses, otherwise ignored.',
-		),
-	Account: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Finished Goods Account. Can only be changed in DRAFT status, otherwise ignored.',
-		),
-	Quantity: z
-		.number()
-		.nullable()
-		.optional()
-		.describe(
-			'Quantity. Can only be changed in DRAFT, AUTHORISED, IN PROGRESS statuses, otherwise ignored.',
-		),
-	CompletionDate: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Completion Date. Can only be changed in DRAFT, AUTHORISED, IN PROGRESS statuses, otherwise ignored.',
-		),
-	BatchSN: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Batch serial number. Can only be changed in DRAFT, AUTHORISED, IN PROGRESS statuses, otherwise ignored.',
-		),
-	ExpiryDate: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Batch Expiry Date. Can only be changed in DRAFT, AUTHORISED, IN PROGRESS statuses, otherwise ignored.',
-		),
-	Notes: z.string().nullable().optional().describe('Notes'),
-	CustomField1: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Value of Finished Goods additional attribute 1 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-		),
-	CustomField2: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Value of Finished Goods additional attribute 2 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-		),
-	CustomField3: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Value of Finished Goods additional attribute 3 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-		),
-	CustomField4: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Value of Finished Goods additional attribute 4 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-		),
-	CustomField5: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Value of Finished Goods additional attribute 5 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-		),
-	CustomField6: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Value of Finished Goods additional attribute 6 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-		),
-	CustomField7: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Value of Finished Goods additional attribute 7 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-		),
-	CustomField8: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Value of Finished Goods additional attribute 8 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-		),
-	CustomField9: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Value of Finished Goods additional attribute 9 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-		),
-	CustomField10: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Value of Finished Goods additional attribute 10 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
-		),
-});
 const inFinishedGoodsOrderLineModel = z.strictObject({
 	ProductID: z
 		.string()
@@ -3051,17 +2290,6 @@ const inFinishedGoodsOrderLineModel = z.strictObject({
 		.describe(
 			'Total cost. For products with type = Stock this parameter is auto-calculated, for other type’s its required.',
 		),
-});
-const inFinishedGoodsOrder = z.strictObject({
-	TaskID: z.string().nullable().optional().describe('Unique ID.'),
-	Status: z
-		.enum(['DRAFT', 'AUTHORISED', 'IN PROGRESS', 'COMPLETED', 'VOIDED'])
-		.nullable()
-		.optional()
-		.describe(
-			'Finished Goods Task Status. Available values are DRAFT,AUTHORISED,IN PROGRESS,COMPLETED,VOIDED. Available values for POST are DRAFT and AUTHORISED.',
-		),
-	OrderLines: z.array(inFinishedGoodsOrderLineModel).optional(),
 });
 const inFinishedGoodsPickLineModel = z.strictObject({
 	ProductID: z
@@ -3098,29 +2326,6 @@ const inDisassemblyOrderLineModel = z.strictObject({
 	Account: z.string().nullable().optional().describe('Inventory Account'),
 	Quantity: z.number().nullable().optional().describe('Quantity'),
 	Cost: z.number().nullable().optional().describe('Cost.'),
-});
-const inDisassemblyOrder = z.strictObject({
-	TaskID: z.string().nullable().optional().describe('Unique ID.'),
-	Status: z
-		.enum(['DRAFT', 'WORK IN PROGRESS', 'COMPLETED', 'VOIDED'])
-		.nullable()
-		.optional()
-		.describe(
-			'Disassembly Task Status. Available values are DRAFT,WORK IN PROGRESS,COMPLETED,VOIDED. Available values for POST are WORK IN PROGRESS and COMPLETED.',
-		),
-	OrderLines: z.array(inDisassemblyOrderLineModel).optional(),
-	CompletionDate: z.string().optional(),
-	OrderServiceLines: z
-		.array(
-			z.strictObject({
-				ProductID: z.string().optional(),
-				Name: z.string().optional(),
-				Account: z.string().optional(),
-				Comments: z.string().optional(),
-				Amount: z.number().optional(),
-			}),
-		)
-		.optional(),
 });
 const inJournalLineModel = z.strictObject({
 	Debit: z.string().nullable().optional().describe('Debit Account'),
@@ -3161,67 +2366,315 @@ const inMoneyTaskLineModel = z.strictObject({
 		.nullable()
 		.optional()
 		.describe('Line Total. For validation'),
-	TaxRuleName: z.string().optional(),
-	AccountCode: z.string().optional(),
+	TaxRuleName: z.string().nullable().optional(),
+	AccountCode: z.string().nullable().optional(),
 });
-const inProductionOrderSourceTask = z.strictObject({
-	SourceTaskID: z
+const inProductionBOMVariationComponent = z.strictObject({
+	BOMVariationComponentID: z
 		.string()
 		.nullable()
 		.optional()
-		.describe(
-			'Unique identifier of Sale Task that produced the current Production Order record.',
-		),
-	SourceTaskNumber: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'Number of Sale Task that produced the current Production Order record.',
-		),
+		.describe('Identifier of a Production BOM Variation Component.'),
+	ProductFamilyID: z.string().nullable().optional(),
+	ProductFamilySKU: z.string().nullable().optional(),
+	QuantitySettingsJSON: z.string().nullable().optional(),
+	MapVariationsJSON: z.string().nullable().optional(),
+	QuantityOptionName: z.string().nullable().optional(),
+	Position: z.number().int().nullable().optional(),
+	SalePriceTier: z.number().int().nullable().optional(),
 });
-const inProductionRunTraceability = z.strictObject({
-	TraceabilityID: z
+const inProductionBOMOperation = z.strictObject({
+	VariationComponents: z.array(inProductionBOMVariationComponent).optional(),
+	OperationID: z.string().nullable().optional(),
+	Order: z.number().nullable().optional(),
+	Name: z.string().nullable().optional(),
+	CycleTime: z.number().nullable().optional(),
+	CycleTimeString: z.string().nullable().optional(),
+	UnitsPerCycle: z.number().nullable().optional(),
+	WorkCenterID: z.string().nullable().optional(),
+	OperationType: z.union([z.number(), z.string()]).nullable().optional(),
+	TotalCost: z.number().nullable().optional(),
+	IsDropShip: z.boolean().nullable().optional(),
+	IsBackflush: z.boolean().nullable().optional(),
+	Resources: z
+		.array(
+			z.strictObject({
+				BOMResourceID: z.string().nullable().optional(),
+				ResourceID: z.string().nullable().optional(),
+				ResourceName: z.string().nullable().optional(),
+				ResourceCode: z.string().nullable().optional(),
+				Quantity: z.number().nullable().optional(),
+				CycleTime: z.number().nullable().optional(),
+				Cost: z.number().nullable().optional(),
+				Position: z.number().nullable().optional(),
+				CostCalculationType: z.string().nullable().optional(),
+			}),
+		)
+		.optional(),
+	Components: z
+		.array(
+			z.strictObject({
+				BOMComponentID: z.string().nullable().optional(),
+				ProductID: z.string().nullable().optional(),
+				ProductName: z.string().nullable().optional(),
+				ProductSKU: z.string().nullable().optional(),
+				Quantity: z.number().nullable().optional(),
+				WastageQty: z.number().nullable().optional(),
+				WastagePercent: z.number().nullable().optional(),
+				Cost: z.number().nullable().optional(),
+				CostingMethod: z.string().nullable().optional(),
+				Position: z.number().nullable().optional(),
+				Unit: z.string().nullable().optional(),
+				SalePriceTier: z.json().optional(),
+				IsBackflush: z.boolean().nullable().optional(),
+			}),
+		)
+		.optional(),
+	Attachments: z
+		.array(
+			z.strictObject({
+				FileName: z.string().nullable().optional(),
+				ContentType: z.string().nullable().optional(),
+				Position: z.number().nullable().optional(),
+				Content: z.string().nullable().optional(),
+			}),
+		)
+		.optional(),
+	Notes: z.array(z.json()).optional(),
+	OperationLinks: z.array(z.json()).optional(),
+	InputProducts: z.array(z.json()).optional(),
+	OutputProducts: z.array(z.json()).optional(),
+	FinishedProducts: z.array(z.json()).optional(),
+	WorkCenterName: z.string().nullable().optional(),
+	IsTracing: z.boolean().nullable().optional(),
+	WorkCenterCoManProcurementType: z.json().optional(),
+});
+const inProductionBOM = z.strictObject({
+	BOMID: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('Identifier of a Production BOM.'),
+	OutputQuantity: z.number().nullable().optional(),
+	BufferPercent: z.number().nullable().optional(),
+	InstructionUrl: z.string().nullable().optional(),
+	IgnoreCumulativeLeadTime: z
+		.boolean()
+		.nullable()
+		.optional()
+		.describe('Default = false'),
+	ComponentProductionLeadTime: z
+		.number()
+		.int()
+		.nullable()
+		.optional()
+		.describe(
+			"Required when IgnoreCumulativeLeadTime is set to 'true'. Default = 0.",
+		),
+	Version: z.number().int().nullable().optional(),
+	Name: z.string().nullable().optional(),
+	IsDefault: z.boolean().nullable().optional(),
+	IsTracing: z.boolean().nullable().optional(),
+	DeliveryToID: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('Location: Bin / Location.'),
+	DeliveryToName: z.string().nullable().optional(),
+	Operations: z.array(inProductionBOMOperation).optional(),
+	IssueMethodComponent: z
+		.union([z.string(), z.number()])
+		.nullable()
+		.optional()
+		.describe('Can be Manual = 1, Backflush = 2'),
+	IssueMethodParameter: z
+		.union([z.string(), z.number()])
+		.nullable()
+		.optional()
+		.describe(
+			'Ignored when IssueMethodComponent = Manual. Possible values: BackflushForBOM = 1, BackflushForOperation = 2, BackflushForComponent = 3',
+		),
+	MinQuantity: z
+		.number()
+		.nullable()
+		.optional()
+		.describe(
+			'Minimum Quantity to Produce Per Production Order defines the minimum quantity threshold to initiate the Production Order creation. If this quantity is not met, Production Order is not created automatically based on the Sales Order.',
+		),
+	MaxQuantity: z
+		.number()
+		.nullable()
+		.optional()
+		.describe(
+			'Maximum Quantity to Produce Per Production Order defines the maximum quantity threshold to split the Production Order while creating.',
+		),
+	DeviationPercent: z
+		.number()
+		.nullable()
+		.optional()
+		.describe(
+			'Order Quantity Deviation % defines the deviation from Min/Max Quantity to Produce Per Production Order. If Order Quantity Deviation % is set to 0, the Min/Max Quantity to Produce Per Production Order is a fixed quantity.',
+		),
+	RunSize: z
+		.number()
+		.nullable()
+		.optional()
+		.describe('Run Size defines the multiplicity factor for Production Run.'),
+	ProductID: z.string().nullable().optional(),
+	CreatedDate: z.string().nullable().optional(),
+	CreatedBy: z.string().nullable().optional(),
+	DeliveryTo: z.string().nullable().optional(),
+});
+const inProductionRunManualJournal = z.strictObject({
+	JournalID: z
 		.string()
 		.nullable()
 		.optional()
 		.describe(
-			'Unique identifier of Production Run Traceability. Required for Update action.',
+			'Unique identifier of Production Run Manual Journals. Required for Update action.',
 		),
-	ProducedProductID: z
+	Reference: z.string().nullable().optional(),
+	Amount: z.number().nullable().optional(),
+	Date: z.string().nullable().optional(),
+	Debit: z.string().nullable().optional().describe('Account code.'),
+	Credit: z.string().nullable().optional().describe('Account code.'),
+	OperationID: z
 		.string()
 		.nullable()
 		.optional()
-		.describe('Identifier of Produced finished product'),
-	ProducedProductBatchSN: z
+		.describe('Nullable, Operation identifier.'),
+});
+const inResource = z.strictObject({
+	ResourceID: z
 		.string()
 		.nullable()
 		.optional()
-		.describe('Batch/Serial Number of Produced finished product'),
-	ProducedProductExpiryDate: z
+		.describe('The ID of the resource.'),
+	Code: z
 		.string()
 		.nullable()
 		.optional()
-		.describe('Expiry Date of Produced finished product'),
-	UsedProductID: z
+		.describe('Resource Code, required for PUT if there is no ResourceID'),
+	Name: z
 		.string()
 		.nullable()
 		.optional()
-		.describe('Identifier of Used Component'),
-	UsedProductBatchSN: z
+		.describe('Resource name, required for POST'),
+	ResourceType: z
 		.string()
 		.nullable()
 		.optional()
-		.describe('Batch/Serial Number of Used Component'),
-	UsedProductExpiryDate: z
-		.string()
+		.describe('Possible values are values'),
+	CycleDuration: z
+		.number()
+		.int()
 		.nullable()
 		.optional()
-		.describe('Expiry Date of Used Component'),
+		.describe('In seconds, should be between 1 and 7776000'),
+	IsActive: z.boolean().nullable().optional().describe('Default false'),
+	IsInfinite: z.boolean().nullable().optional().describe('Default false'),
+	IsAllowAllCapacityUsage: z
+		.boolean()
+		.nullable()
+		.optional()
+		.describe('Default false'),
+	IsAvailableOnHolidays: z
+		.boolean()
+		.nullable()
+		.optional()
+		.describe('Default false'),
+	IsAvailableOnWeekends: z
+		.boolean()
+		.nullable()
+		.optional()
+		.describe('Default false'),
+	Tags: z.string().nullable().optional(),
+	ResourceCapacities: z
+		.array(z.union([z.string(), z.record(z.string(), z.json())]))
+		.optional(),
+	ResourceCosts: z
+		.array(z.union([z.string(), z.record(z.string(), z.json())]))
+		.optional(),
+	ResourceRemarks: z
+		.array(z.union([z.string(), z.record(z.string(), z.json())]))
+		.optional(),
+	ResourceAttachments: z
+		.array(z.union([z.string(), z.record(z.string(), z.json())]))
+		.optional(),
 });
 const outWorkCenterSupplier = z.looseObject({
 	SupplierID: z.string().nullish(),
 	SupplierName: z.string().nullish(),
+});
+const inWorkCenterLocation = z.strictObject({
+	ID: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('Identifier of a WorkCenter Location'),
+	LocationID: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('Can be LocationID or BinID if current location is a Bin'),
+	Type: z.string().nullable().optional().describe('Consumption, Output'),
+	ParentLocationID: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('Parent location ID when current location is Bin'),
+	LocationName: z.string().nullable().optional(),
+	WorkCenterID: z.string().nullable().optional(),
+	ParentLocationName: z.json().optional(),
+});
+const inWorkCenterSupplier = z.strictObject({
+	SupplierID: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('Is required when SupplierName is empty.'),
+	SupplierName: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('Is required if SupplierID is empty'),
+});
+const inWorkCenter = z.strictObject({
+	WorkCenterID: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('Identifier of a Workcenter'),
+	Code: z.string().nullable().optional(),
+	Name: z.string().nullable().optional(),
+	IsActive: z.boolean().nullable().optional(),
+	IsCoMan: z.boolean().nullable().optional(),
+	IsCoManPurchase: z.boolean().nullable().optional(),
+	SupplierID: z
+		.string()
+		.nullable()
+		.optional()
+		.describe(
+			'Is required when IsCoMan = true or IsCoMan = true and IsCoManPurchase = true.',
+		),
+	SupplierName: z.string().nullable().optional(),
+	CoManProcurementType: z
+		.string()
+		.nullable()
+		.optional()
+		.describe(
+			"It may be 'Transfer' or 'Buysell' or 'Purchase'. Required for Co-man workcenters only.",
+		),
+	WorkCenterLocations: z
+		.array(inWorkCenterLocation)
+		.optional()
+		.describe(
+			'Empty when components are picked directly from a shopfloor location.',
+		),
+	WorkCenterSuppliers: z
+		.array(inWorkCenterSupplier)
+		.optional()
+		.describe('Required when IsCoMan = false and IsCoManPurchase = true'),
 });
 
 const accountGetInput = z.strictObject({});
@@ -3263,10 +2716,56 @@ const companyAddressesListInput = z.strictObject({
 		.optional()
 		.describe('Only return MeAddresses with the specific CitySuburb'),
 });
-const companyAddressesCreateInput = z.strictObject({ body: inMeAddress });
-const companyAddressesUpdateInput = z.strictObject({ body: inMeAddress });
+const companyAddressesCreateInput = z.strictObject({
+	body: z.strictObject({
+		AddressID: z.string().nullable().optional().describe('Unique Address ID.'),
+		Line1: z.string().nullable().describe('Address Line 1.'),
+		Line2: z.string().nullable().optional().describe('Address Line 2.'),
+		CitySuburb: z.string().nullable().describe('City / Suburb.'),
+		StateProvince: z.string().nullable().describe('State / Province.'),
+		ZipPostCode: z.string().nullable().describe('Zip / PostCode.'),
+		Country: z.string().nullable().describe('Country name'),
+		Type: z
+			.string()
+			.describe(
+				'Address Type. Should be one of the following values: Billing, Business or Shipping.',
+			),
+		DefaultForType: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe(
+				'Points that Address is used as default for chosen Type. False as default.',
+			),
+	}),
+});
+const companyAddressesUpdateInput = z.strictObject({
+	body: z
+		.strictObject({
+			AddressID: guid.describe('Unique Address ID.'),
+			Line1: z.string().nullable().describe('Address Line 1.'),
+			Line2: z.string().nullable().optional().describe('Address Line 2.'),
+			CitySuburb: z.string().nullable().describe('City / Suburb.'),
+			StateProvince: z.string().nullable().describe('State / Province.'),
+			ZipPostCode: z.string().nullable().describe('Zip / PostCode.'),
+			Country: z.string().nullable().describe('Country name'),
+			Type: z
+				.string()
+				.describe(
+					'Address Type. Should be one of the following values: Billing, Business or Shipping.',
+				),
+			DefaultForType: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe(
+					'Points that Address is used as default for chosen Type. False as default.',
+				),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
+});
 const companyAddressesDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of MeAddress to Delete'),
+	ID: guid.describe('ID of MeAddress to Delete'),
 });
 const companyContactsListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -3310,10 +2809,64 @@ const companyContactsListInput = z.strictObject({
 		.optional()
 		.describe('Only return MeContact with the specific Email'),
 });
-const companyContactsCreateInput = z.strictObject({ body: inMeContact });
-const companyContactsUpdateInput = z.strictObject({ body: inMeContact });
+const companyContactsCreateInput = z.strictObject({
+	body: z.strictObject({
+		ContactID: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Unique MeContact ID.'),
+		Name: z.string().nullable().describe('Name of MeContact.'),
+		Phone: z.string().nullable().optional().describe('Phone'),
+		Fax: z.string().nullable().optional().describe('Fax'),
+		Email: z.string().nullable().optional().describe('Email'),
+		Website: z.string().nullable().optional().describe('Website'),
+		Comment: z.string().nullable().optional().describe('Comment'),
+		Type: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'MeContact Type. Should be one of the following values: Billing, Business, Sale, Shipping or Employee.',
+			),
+		DefaultForType: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe(
+				'Points that MeContact is used as default for chosen Type. False as default.',
+			),
+	}),
+});
+const companyContactsUpdateInput = z.strictObject({
+	body: z
+		.strictObject({
+			ContactID: guid.describe('Unique MeContact ID.'),
+			Name: z.string().nullable().describe('Name of MeContact.'),
+			Phone: z.string().nullable().optional().describe('Phone'),
+			Fax: z.string().nullable().optional().describe('Fax'),
+			Email: z.string().nullable().optional().describe('Email'),
+			Website: z.string().nullable().optional().describe('Website'),
+			Comment: z.string().nullable().optional().describe('Comment'),
+			Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'MeContact Type. Should be one of the following values: Billing, Business, Sale, Shipping or Employee.',
+				),
+			DefaultForType: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe(
+					'Points that MeContact is used as default for chosen Type. False as default.',
+				),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
+});
 const companyContactsDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of MeContact to Delete'),
+	ID: guid.describe('ID of MeContact to Delete'),
 });
 const customersListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -3360,11 +2913,7 @@ const customersListInput = z.strictObject({
 });
 const customersCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Customer name. Must be unique.'),
+		Name: z.string().nullable().describe('Customer name. Must be unique.'),
 		DisplayName: z
 			.string()
 			.nullable()
@@ -3374,28 +2923,20 @@ const customersCreateInput = z.strictObject({
 			),
 		Status: z
 			.enum(['Active', 'Deprecated'])
-			.nullable()
-			.optional()
 			.describe(
 				'Points that Customer is Active. Available values are Active and Deprecated. Required for POST',
 			),
-		Currency: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Currency code of Customer.'),
-		PaymentTerm: z.string().nullable().optional().describe('Payment term.'),
+		Currency: z.string().nullable().describe('Currency code of Customer.'),
+		PaymentTerm: z.string().nullable().describe('Payment term.'),
 		AccountReceivable: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Account receivable code of Customer.'),
 		RevenueAccount: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Sale account code of Customer.'),
-		TaxRule: z.string().nullable().optional().describe('Tax rule name.'),
+		TaxRule: z.string().nullable().describe('Tax rule name.'),
 		PriceTier: z.string().nullable().optional().describe('Price tier.'),
 		Carrier: z.string().nullable().optional().describe('Carrier name.'),
 		SalesRepresentative: z
@@ -3411,7 +2952,11 @@ const customersCreateInput = z.strictObject({
 			.optional()
 			.describe('Discount must be between 0% and 100%.'),
 		Comments: z.string().nullable().optional().describe('Comments.'),
-		TaxNumber: z.number().int().nullable().optional().describe('Tax number.'),
+		TaxNumber: z
+			.union([z.number().int(), z.string()])
+			.nullable()
+			.optional()
+			.describe('Tax number.'),
 		CreditLimit: z
 			.number()
 			.int()
@@ -3424,7 +2969,52 @@ const customersCreateInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('AttributeSet name.'),
-		'AdditionalAttribute#': z
+		AdditionalAttribute1: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute2: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute3: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute4: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute5: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute6: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute7: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute8: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute9: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute10: z
 			.string()
 			.nullable()
 			.optional()
@@ -3480,126 +3070,167 @@ const customersCreateInput = z.strictObject({
 	}),
 });
 const customersUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string().describe('Unique Customer ID.'),
-		Name: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Customer name. Must be unique.'),
-		DisplayName: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Preferred customer name. Unlike Name, multiple customers can use this DisplayName. It does not need to be unique.',
-			),
-		Status: z
-			.enum(['Active', 'Deprecated'])
-			.nullable()
-			.optional()
-			.describe(
-				'Points that Customer is Active. Available values are Active and Deprecated. Required for POST',
-			),
-		Currency: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Currency code of Customer.'),
-		PaymentTerm: z.string().nullable().optional().describe('Payment term.'),
-		AccountReceivable: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Account receivable code of Customer.'),
-		RevenueAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Sale account code of Customer.'),
-		TaxRule: z.string().nullable().optional().describe('Tax rule name.'),
-		PriceTier: z.string().nullable().optional().describe('Price tier.'),
-		Carrier: z.string().nullable().optional().describe('Carrier name.'),
-		SalesRepresentative: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Sales representative.'),
-		Location: z.string().nullable().optional().describe('Location.'),
-		Discount: z
-			.number()
-			.int()
-			.nullable()
-			.optional()
-			.describe('Discount must be between 0% and 100%.'),
-		Comments: z.string().nullable().optional().describe('Comments.'),
-		TaxNumber: z.number().int().nullable().optional().describe('Tax number.'),
-		CreditLimit: z
-			.number()
-			.int()
-			.nullable()
-			.optional()
-			.describe('Credit limit.'),
-		Tags: z.string().nullable().optional().describe('Tags string.'),
-		AttributeSet: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('AttributeSet name.'),
-		'AdditionalAttribute#': z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Additional attribute value. # - int(1-10).'),
-		LastModifiedOn: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of last modification.'),
-		IsOnCreditHold: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('Is On Credit Hold.'),
-		IsLegalEntity: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('true if a customer is a Legal Entity. Default false.'),
-		CustomerParentID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('The unique Customer ID for a parent customer or null.'),
-		CustomerParentName: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Name of the parent customer.'),
-		IsBillParent: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe(
-				"Default false. Not available if the Parent is empty or null. If true, Child uses the Parent's billing address and sales history.",
-			),
-		ProductPrices: z
-			.array(inProductPriceModel)
-			.optional()
-			.describe('Customer specific Product Prices.'),
-		Addresses: z
-			.array(inSupplierAddressModel)
-			.optional()
-			.describe('List of addresses.'),
-		Contacts: z
-			.array(inSupplierContactModel)
-			.optional()
-			.describe('List of contacts.'),
-		ChildCustomers: z
-			.array(inChildCustomerModel)
-			.optional()
-			.describe('Customers’s child records (available only in the responses)'),
-	}),
+	body: z
+		.strictObject({
+			ID: guid.describe('Unique Customer ID.'),
+			Name: z.string().nullable().describe('Customer name. Must be unique.'),
+			DisplayName: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Preferred customer name. Unlike Name, multiple customers can use this DisplayName. It does not need to be unique.',
+				),
+			Status: z
+				.enum(['Active', 'Deprecated'])
+				.describe(
+					'Points that Customer is Active. Available values are Active and Deprecated. Required for POST',
+				),
+			Currency: z.string().nullable().describe('Currency code of Customer.'),
+			PaymentTerm: z.string().nullable().describe('Payment term.'),
+			AccountReceivable: z
+				.string()
+				.nullable()
+				.describe('Account receivable code of Customer.'),
+			RevenueAccount: z
+				.string()
+				.nullable()
+				.describe('Sale account code of Customer.'),
+			TaxRule: z.string().nullable().describe('Tax rule name.'),
+			PriceTier: z.string().nullable().optional().describe('Price tier.'),
+			Carrier: z.string().nullable().optional().describe('Carrier name.'),
+			SalesRepresentative: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Sales representative.'),
+			Location: z.string().nullable().optional().describe('Location.'),
+			Discount: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe('Discount must be between 0% and 100%.'),
+			Comments: z.string().nullable().optional().describe('Comments.'),
+			TaxNumber: z
+				.union([z.number().int(), z.string()])
+				.nullable()
+				.optional()
+				.describe('Tax number.'),
+			CreditLimit: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe('Credit limit.'),
+			Tags: z.string().nullable().optional().describe('Tags string.'),
+			AttributeSet: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('AttributeSet name.'),
+			AdditionalAttribute1: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute2: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute3: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute4: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute5: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute6: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute7: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute8: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute9: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute10: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			LastModifiedOn: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Date of last modification.'),
+			IsOnCreditHold: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Is On Credit Hold.'),
+			IsLegalEntity: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('true if a customer is a Legal Entity. Default false.'),
+			CustomerParentID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('The unique Customer ID for a parent customer or null.'),
+			CustomerParentName: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Name of the parent customer.'),
+			IsBillParent: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe(
+					"Default false. Not available if the Parent is empty or null. If true, Child uses the Parent's billing address and sales history.",
+				),
+			ProductPrices: z
+				.array(inProductPriceModel)
+				.optional()
+				.describe('Customer specific Product Prices.'),
+			Addresses: z
+				.array(inSupplierAddressModel)
+				.optional()
+				.describe('List of addresses.'),
+			Contacts: z
+				.array(inSupplierContactModel)
+				.optional()
+				.describe('List of contacts.'),
+			ChildCustomers: z
+				.array(inChildCustomerModel)
+				.optional()
+				.describe(
+					'Customers’s child records (available only in the responses)',
+				),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const customersListCreditsInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -3640,7 +3271,7 @@ const customersListTemplatesInput = z.strictObject({
 });
 const customersSetTemplateInput = z.strictObject({
 	body: z.strictObject({
-		CustomerTemplates: z.array(z.record(z.string(), z.json())).optional(),
+		CustomerTemplates: z.array(inCustomerDefaultTemplate),
 	}),
 });
 const customersDeleteTemplateInput = z.strictObject({
@@ -3680,23 +3311,16 @@ const suppliersListInput = z.strictObject({
 });
 const suppliersCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z.string().nullable().optional().describe('Name of Supplier.'),
-		Currency: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Currency code of Supplier.'),
-		PaymentTerm: z.string().nullable().optional().describe('PaymentTerm name.'),
+		Name: z.string().nullable().describe('Name of Supplier.'),
+		Currency: z.string().nullable().describe('Currency code of Supplier.'),
+		PaymentTerm: z.string().nullable().describe('PaymentTerm name.'),
 		AccountPayable: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('AccountPayable code of Supplier.'),
-		TaxRule: z.string().nullable().optional().describe('TaxRule name.'),
+		TaxRule: z.string().nullable().describe('TaxRule name.'),
 		Status: z
 			.string()
-			.nullable()
-			.optional()
 			.describe('Points that Supplier is Active. Can be Active or Deprecated'),
 		Discount: z
 			.number()
@@ -3705,13 +3329,62 @@ const suppliersCreateInput = z.strictObject({
 			.optional()
 			.describe('Discount must be between 0% and 100%. 0% used as default.'),
 		Comments: z.string().nullable().optional().describe('Comments.'),
-		TaxNumber: z.number().int().nullable().optional().describe('TaxNumber.'),
+		TaxNumber: z
+			.union([z.number().int(), z.string()])
+			.nullable()
+			.optional()
+			.describe('TaxNumber.'),
 		AttributeSet: z
 			.string()
 			.nullable()
 			.optional()
 			.describe('AttributeSet name.'),
-		'AdditionalAttribute#': z
+		AdditionalAttribute1: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute2: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute3: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute4: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute5: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute6: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute7: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute8: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute9: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional attribute value. # - int(1-10).'),
+		AdditionalAttribute10: z
 			.string()
 			.nullable()
 			.optional()
@@ -3732,62 +3405,104 @@ const suppliersCreateInput = z.strictObject({
 	}),
 });
 const suppliersUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string().describe('Unique Supplier ID.'),
-		Name: z.string().nullable().optional().describe('Name of Supplier.'),
-		Currency: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Currency code of Supplier.'),
-		PaymentTerm: z.string().nullable().optional().describe('PaymentTerm name.'),
-		AccountPayable: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('AccountPayable code of Supplier.'),
-		TaxRule: z.string().nullable().optional().describe('TaxRule name.'),
-		Status: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Points that Supplier is Active. Can be Active or Deprecated'),
-		Discount: z
-			.number()
-			.int()
-			.nullable()
-			.optional()
-			.describe('Discount must be between 0% and 100%. 0% used as default.'),
-		Comments: z.string().nullable().optional().describe('Comments.'),
-		TaxNumber: z
-			.union([z.number().int(), z.string()])
-			.nullable()
-			.optional()
-			.describe('TaxNumber.'),
-		AttributeSet: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('AttributeSet name.'),
-		'AdditionalAttribute#': z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Additional attribute value. # - int(1-10).'),
-		LastModifiedOn: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of last modification.'),
-		Addresses: z
-			.array(inSupplierAddressModel)
-			.optional()
-			.describe('List of addresses.'),
-		Contacts: z
-			.array(inSupplierContactModel)
-			.optional()
-			.describe('List of contacts.'),
-	}),
+	body: z
+		.strictObject({
+			ID: guid.describe('Unique Supplier ID.'),
+			Name: z.string().nullable().describe('Name of Supplier.'),
+			Currency: z.string().nullable().describe('Currency code of Supplier.'),
+			PaymentTerm: z.string().nullable().describe('PaymentTerm name.'),
+			AccountPayable: z
+				.string()
+				.nullable()
+				.describe('AccountPayable code of Supplier.'),
+			TaxRule: z.string().nullable().describe('TaxRule name.'),
+			Status: z
+				.string()
+				.describe(
+					'Points that Supplier is Active. Can be Active or Deprecated',
+				),
+			Discount: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe('Discount must be between 0% and 100%. 0% used as default.'),
+			Comments: z.string().nullable().optional().describe('Comments.'),
+			TaxNumber: z
+				.union([z.number().int(), z.string()])
+				.nullable()
+				.optional()
+				.describe('TaxNumber.'),
+			AttributeSet: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('AttributeSet name.'),
+			AdditionalAttribute1: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute2: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute3: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute4: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute5: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute6: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute7: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute8: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute9: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			AdditionalAttribute10: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional attribute value. # - int(1-10).'),
+			LastModifiedOn: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Date of last modification.'),
+			Addresses: z
+				.array(inSupplierAddressModel)
+				.optional()
+				.describe('List of addresses.'),
+			Contacts: z
+				.array(inSupplierContactModel)
+				.optional()
+				.describe('List of contacts.'),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const suppliersListDepositsInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -3871,24 +3586,23 @@ const productsListInput = z.strictObject({
 });
 const productsCreateInput = z.strictObject({
 	body: z.strictObject({
-		SKU: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Product SKU must be unique.'),
+		SKU: z.string().nullable().describe('Product SKU must be unique.'),
 		Name: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Product name. Quickbooks Online limitations: maximum length is 100 characters and must be unique',
 			),
-		Category: z.string().nullable().optional().describe('Category name'),
+		Category: z.string().nullable().describe('Category name'),
 		Brand: z.string().nullable().optional().describe('Brand name'),
+		Type: z
+			.string()
+			.describe(
+				'Product Type. Valid values: Stock or Service. Read-only for PUT.',
+			),
 		CostingMethod: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Valid values: FIFO, Special - Batch, Special - Serial Number, FIFO - Serial Number, FIFO - Batch, FEFO - Batch, FEFO - Serial Number',
 			),
@@ -3954,7 +3668,6 @@ const productsCreateInput = z.strictObject({
 		UOM: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Product Unit of Measure (A unit of measure with this name must exist in reference books under units)',
 			),
@@ -4161,8 +3874,6 @@ const productsCreateInput = z.strictObject({
 			.describe('Comma delimited list of custom tags'),
 		Status: z
 			.string()
-			.nullable()
-			.optional()
 			.describe(
 				'The only valid values are Active, Setup required and Deprecated',
 			),
@@ -4298,25 +4009,19 @@ const productsCreateInput = z.strictObject({
 });
 const productsUpdateInput = z.strictObject({
 	body: z.strictObject({
-		ID: z.string().describe('Ignored by POST action. Required for PUT action'),
-		SKU: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Product SKU must be unique.'),
+		ID: guid.describe('Ignored by POST action. Required for PUT action'),
+		SKU: z.string().nullable().describe('Product SKU must be unique.'),
 		Name: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Product name. Quickbooks Online limitations: maximum length is 100 characters and must be unique',
 			),
-		Category: z.string().nullable().optional().describe('Category name'),
+		Category: z.string().nullable().describe('Category name'),
 		Brand: z.string().nullable().optional().describe('Brand name'),
 		CostingMethod: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Valid values: FIFO, Special - Batch, Special - Serial Number, FIFO - Serial Number, FIFO - Batch, FEFO - Batch, FEFO - Serial Number',
 			),
@@ -4382,7 +4087,6 @@ const productsUpdateInput = z.strictObject({
 		UOM: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Product Unit of Measure (A unit of measure with this name must exist in reference books under units)',
 			),
@@ -4589,8 +4293,6 @@ const productsUpdateInput = z.strictObject({
 			.describe('Comma delimited list of custom tags'),
 		Status: z
 			.string()
-			.nullable()
-			.optional()
 			.describe(
 				'The only valid values are Active, Setup required and Deprecated',
 			),
@@ -4768,39 +4470,27 @@ const productsListAvailabilityInput = z.strictObject({
 	NonZeroProductsOnly: z.boolean().optional(),
 });
 const productsListAttachmentsInput = z.strictObject({
-	ProductID: z
-		.string()
-		.describe('Returns attachments info of a particular product'),
+	ProductID: guid.describe('Returns attachments info of a particular product'),
 });
 const productsDeleteAttachmentInput = z.strictObject({
-	ID: z.string().describe('ID of Product Attachment to delete'),
-});
-const productsGetMarkupPricesInput = z.strictObject({
-	ProductID: z
-		.string()
-		.describe('Returns detailed info of a particular Product Markup Prices'),
-});
-const productsSetMarkupPricesInput = z.strictObject({
-	body: inMarkupPricesModel,
+	ID: guid.describe('ID of Product Attachment to delete'),
 });
 const productSuppliersListInput = z.strictObject({
-	productID: z
-		.string()
-		.describe('Return product suppliers of a particular Product'),
+	productID: guid.describe('Return product suppliers of a particular Product'),
 });
 const productSuppliersCreateInput = z.strictObject({
 	body: z.strictObject({
-		ProductSuppliers: z.array(inProductSupplierRequestModel).optional(),
+		ProductSuppliers: z.array(inProductSupplierRequestModel),
 	}),
 });
 const productSuppliersUpdateInput = z.strictObject({
 	body: z.strictObject({
-		ProductSuppliers: z.array(inProductSupplierRequestModel).optional(),
+		ProductSuppliers: z.array(inProductSupplierRequestModel),
 	}),
 });
 const productSuppliersDeleteInput = z.strictObject({
-	productID: z.string().describe('Identifier of the Product'),
-	supplierID: z.string().describe('Identifier of a Supplier'),
+	productID: guid.describe('Identifier of the Product'),
+	supplierID: guid.describe('Identifier of a Supplier'),
 });
 const productFamiliesListInput = z.strictObject({
 	ID: z
@@ -4844,35 +4534,30 @@ const productFamiliesCreateInput = z.strictObject({
 		SKU: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Must be unique. Product Family SKU, used to generate Product SKUs',
 			),
 		Name: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Product Family name, used to generate Product names'),
-		Category: z.string().nullable().optional().describe('Category name'),
+		Category: z.string().nullable().describe('Category name'),
 		Brand: z.string().nullable().optional().describe('Brand name'),
 		CostingMethod: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Valid values: FIFO, Special - Batch, Special - Serial Number, FIFO - Serial Number, FIFO - Batch, FEFO - Batch, FEFO - Serial Number',
 			),
 		DefaultLocation: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Name of the default Location for product family. (Location with this name must exist in Reference Books>Locations and Bins)',
 			),
 		UOM: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Unit of Measure (Unit of measure with this name must exist in Reference Books > Units of Measure)',
 			),
@@ -5032,7 +4717,6 @@ const productFamiliesCreateInput = z.strictObject({
 		Option1Name: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Family Option 1 name. I.e. Size, Colour, etc. Defaults to Option 1',
 			),
@@ -5081,41 +4765,36 @@ const productFamiliesUpdateInput = z.strictObject({
 			.array(inProductFamilyProductLineModel)
 			.optional()
 			.describe('List of Products included in the Family.'),
-		ID: z
-			.string()
-			.describe('Unique ID. Ignored by POST action. Required for PUT action'),
+		ID: guid.describe(
+			'Unique ID. Ignored by POST action. Required for PUT action',
+		),
 		SKU: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Must be unique. Product Family SKU, used to generate Product SKUs',
 			),
 		Name: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Product Family name, used to generate Product names'),
-		Category: z.string().nullable().optional().describe('Category name'),
+		Category: z.string().nullable().describe('Category name'),
 		Brand: z.string().nullable().optional().describe('Brand name'),
 		CostingMethod: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Valid values: FIFO, Special - Batch, Special - Serial Number, FIFO - Serial Number, FIFO - Batch, FEFO - Batch, FEFO - Serial Number',
 			),
 		DefaultLocation: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Name of the default Location for product family. (Location with this name must exist in Reference Books>Locations and Bins)',
 			),
 		UOM: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Unit of Measure (Unit of measure with this name must exist in Reference Books > Units of Measure)',
 			),
@@ -5275,7 +4954,6 @@ const productFamiliesUpdateInput = z.strictObject({
 		Option1Name: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Family Option 1 name. I.e. Size, Colour, etc. Defaults to Option 1',
 			),
@@ -5319,30 +4997,26 @@ const productFamiliesUpdateInput = z.strictObject({
 	}),
 });
 const productFamiliesListAttachmentsInput = z.strictObject({
-	FamilyID: z
-		.string()
-		.describe('Returns attachments info of a particular product family'),
+	FamilyID: guid.describe(
+		'Returns attachments info of a particular product family',
+	),
 });
 const productFamiliesDeleteAttachmentInput = z.strictObject({
-	ID: z.string().describe('ID of Product Family Attachment to delete'),
+	ID: guid.describe('ID of Product Family Attachment to delete'),
 });
 const customPricesCreateInput = z.strictObject({
-	body: z.strictObject({
-		CustomPrices: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z.strictObject({ CustomPrices: z.array(inProductPriceModel) }),
 });
 const customPricesUpdateInput = z.strictObject({
-	body: z.strictObject({
-		CustomPrices: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z.strictObject({ CustomPrices: z.array(inProductPriceModel) }),
 });
 const customPricesDeleteInput = z.strictObject({
-	productID: z
-		.string()
-		.describe('Identifier of the Product whose Custom Price will be deleted'),
-	customerID: z
-		.string()
-		.describe('Identifier of a Customer whose Custom Price will be deleted'),
+	productID: guid.describe(
+		'Identifier of the Product whose Custom Price will be deleted',
+	),
+	customerID: guid.describe(
+		'Identifier of a Customer whose Custom Price will be deleted',
+	),
 });
 const priceTiersListInput = z.strictObject({});
 const dealsListInput = z.strictObject({
@@ -5366,18 +5040,45 @@ const dealsListInput = z.strictObject({
 });
 const dealsCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z.string().nullable().optional(),
-		CustomersGroup: z.string().nullable().optional(),
+		ID: z.string().nullable().optional(),
+		Name: z.string().nullable().describe('Deal Name'),
+		DateFrom: z.string().nullable().optional(),
+		DateTo: z.string().nullable().optional(),
+		IsActive: z.boolean().nullable().optional(),
+		AllowCoupons: z.boolean().nullable().optional(),
+		SingleCouponCodeUsage: z.boolean().nullable().optional(),
+		CustomersGroup: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('All, B2B, POS, Specified, CustomerTags'),
+		CouponCodes: z.string().nullable().optional(),
+		DealCustomers: z.array(inProductDealCustomerModel).optional(),
+		DealCustomerTags: z.array(inProductDealTagModel).optional(),
 		DealDiscounts: z.array(z.record(z.string(), z.json())).optional(),
 	}),
 });
 const dealsUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string().nullable().optional(),
-		Name: z.string().nullable().optional(),
-		CustomersGroup: z.string().nullable().optional(),
-		DealDiscounts: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z
+		.strictObject({
+			ID: guid,
+			Name: z.string().nullable().describe('Deal Name'),
+			DateFrom: z.string().nullable().optional(),
+			DateTo: z.string().nullable().optional(),
+			IsActive: z.boolean().nullable().optional(),
+			AllowCoupons: z.boolean().nullable().optional(),
+			SingleCouponCodeUsage: z.boolean().nullable().optional(),
+			CustomersGroup: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('All, B2B, POS, Specified, CustomerTags'),
+			CouponCodes: z.string().nullable().optional(),
+			DealCustomers: z.array(inProductDealCustomerModel).optional(),
+			DealCustomerTags: z.array(inProductDealTagModel).optional(),
+			DealDiscounts: z.array(z.record(z.string(), z.json())).optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const discountsListInput = z.strictObject({
 	id: identifier
@@ -5399,16 +5100,22 @@ const discountsListInput = z.strictObject({
 		),
 });
 const discountsCreateInput = z.strictObject({
-	body: z.strictObject({
-		DiscountRules: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z.strictObject({ DiscountRules: z.array(inProductDiscountRuleModel) }),
 });
 const discountsUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string().nullable().optional(),
-		Name: z.string().nullable().optional(),
-		DiscountLines: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z
+		.strictObject({
+			ID: guid,
+			Name: z.string().nullable().describe('Deal Name'),
+			IsActive: z.boolean().nullable().optional(),
+			Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Simple, QuantityBased, FreeShipping'),
+			DiscountLines: z.array(inDiscountLineModel).optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const categoriesListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -5428,25 +5135,17 @@ const categoriesListInput = z.strictObject({
 });
 const categoriesCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Category name for product'),
+		Name: z.string().nullable().describe('Category name for product'),
 	}),
 });
 const categoriesUpdateInput = z.strictObject({
 	body: z.strictObject({
-		ID: z.string().describe('Required for PUT, Ignored for POST operations'),
-		Name: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Category name for product'),
+		ID: guid.describe('Required for PUT, Ignored for POST operations'),
+		Name: z.string().nullable().describe('Category name for product'),
 	}),
 });
 const categoriesDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of ProductCategories to Delete'),
+	ID: guid.describe('ID of ProductCategories to Delete'),
 });
 const brandsListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -5465,18 +5164,16 @@ const brandsListInput = z.strictObject({
 		.describe('Only return brands that start with the specific name'),
 });
 const brandsCreateInput = z.strictObject({
-	body: z.strictObject({
-		Name: z.string().nullable().optional().describe('Brand name'),
-	}),
+	body: z.strictObject({ Name: z.string().nullable().describe('Brand name') }),
 });
 const brandsUpdateInput = z.strictObject({
 	body: z.strictObject({
-		ID: z.string().describe('Required for PUT, Ignored for POST operations'),
-		Name: z.string().nullable().optional().describe('Brand name'),
+		ID: guid.describe('Required for PUT, Ignored for POST operations'),
+		Name: z.string().nullable().describe('Brand name'),
 	}),
 });
 const brandsDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of Brand to Delete'),
+	ID: guid.describe('ID of Brand to Delete'),
 });
 const unitsListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -5496,17 +5193,17 @@ const unitsListInput = z.strictObject({
 });
 const unitsCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z.string().nullable().optional().describe('Unit of Measure name'),
+		Name: z.string().nullable().describe('Unit of Measure name'),
 	}),
 });
 const unitsUpdateInput = z.strictObject({
 	body: z.strictObject({
-		ID: z.string().describe('Required for PUT, Ignored for POST operations'),
-		Name: z.string().nullable().optional().describe('Unit of Measure name'),
+		ID: guid.describe('Required for PUT, Ignored for POST operations'),
+		Name: z.string().nullable().describe('Unit of Measure name'),
 	}),
 });
 const unitsDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of Unit of Measure to Delete'),
+	ID: guid.describe('ID of Unit of Measure to Delete'),
 });
 const attributeSetsListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -5530,44 +5227,441 @@ const attributeSetsListInput = z.strictObject({
 });
 const attributeSetsCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z.string().nullable().optional(),
-		Attribute1Name: z.string().nullable().optional(),
-		Attribute1Type: z.string().nullable().optional(),
-		Attribute1Values: z.string().nullable().optional(),
-		Attribute2Name: z.string().nullable().optional(),
-		Attribute2Type: z.string().nullable().optional(),
-		Attribute2Values: z.string().nullable().optional(),
-		Attribute3Name: z.string().nullable().optional(),
-		Attribute3Type: z.string().nullable().optional(),
-		Attribute3Values: z.string().nullable().optional(),
+		Name: z.string().nullable().describe('Attribute Set name'),
+		Attribute1Name: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+			),
+		Attribute2Name: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+			),
+		Attribute3Name: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+			),
+		Attribute4Name: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+			),
+		Attribute5Name: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+			),
+		Attribute6Name: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+			),
+		Attribute7Name: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+			),
+		Attribute8Name: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+			),
+		Attribute9Name: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+			),
+		Attribute10Name: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+			),
+		Attribute1Type: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+			),
+		Attribute2Type: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+			),
+		Attribute3Type: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+			),
+		Attribute4Type: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+			),
+		Attribute5Type: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+			),
+		Attribute6Type: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+			),
+		Attribute7Type: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+			),
+		Attribute8Type: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+			),
+		Attribute9Type: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+			),
+		Attribute10Type: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+			),
+		Attribute1Values: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+			),
+		Attribute2Values: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+			),
+		Attribute3Values: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+			),
+		Attribute4Values: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+			),
+		Attribute5Values: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+			),
+		Attribute6Values: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+			),
+		Attribute7Values: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+			),
+		Attribute8Values: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+			),
+		Attribute9Values: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+			),
+		Attribute10Values: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+			),
 	}),
 });
 const attributeSetsUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string(),
-		Name: z.string().nullable().optional(),
-		Attribute1Name: z.string().nullable().optional(),
-		Attribute1Type: z.string().nullable().optional(),
-		Attribute1Values: z.string().nullable().optional(),
-		Attribute2Name: z.string().nullable().optional(),
-		Attribute2Type: z.string().nullable().optional(),
-		Attribute2Values: z.string().nullable().optional(),
-		Attribute3Name: z.string().nullable().optional(),
-		Attribute3Type: z.string().nullable().optional(),
-		Attribute3Values: z.string().nullable().optional(),
-		Attribute4Name: z.string().nullable().optional(),
-		Attribute4Type: z.string().nullable().optional(),
-		Attribute4Values: z.string().nullable().optional(),
-		Attribute5Name: z.string().nullable().optional(),
-		Attribute5Type: z.string().nullable().optional(),
-		Attribute5Values: z.string().nullable().optional(),
-		Attribute6Name: z.string().nullable().optional(),
-		Attribute6Type: z.string().nullable().optional(),
-		Attribute6Values: z.string().nullable().optional(),
-	}),
+	body: z
+		.strictObject({
+			ID: guid.describe(
+				'Required for PUT and DELETE, Ignored for POST operations',
+			),
+			Name: z.string().nullable().describe('Attribute Set name'),
+			Attribute1Name: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+				),
+			Attribute2Name: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+				),
+			Attribute3Name: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+				),
+			Attribute4Name: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+				),
+			Attribute5Name: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+				),
+			Attribute6Name: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+				),
+			Attribute7Name: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+				),
+			Attribute8Name: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+				),
+			Attribute9Name: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+				),
+			Attribute10Name: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute name. # - int(1-10). Attribute1Name is required for POST, PUT.',
+				),
+			Attribute1Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+				),
+			Attribute2Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+				),
+			Attribute3Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+				),
+			Attribute4Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+				),
+			Attribute5Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+				),
+			Attribute6Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+				),
+			Attribute7Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+				),
+			Attribute8Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+				),
+			Attribute9Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+				),
+			Attribute10Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute type. # - int(1-10). Attribute1Type is required for POST, PUT. Available values are Not used, Text, Checkbox, List, Date, Numeric.',
+				),
+			Attribute1Values: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+				),
+			Attribute2Values: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+				),
+			Attribute3Values: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+				),
+			Attribute4Values: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+				),
+			Attribute5Values: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+				),
+			Attribute6Values: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+				),
+			Attribute7Values: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+				),
+			Attribute8Values: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+				),
+			Attribute9Values: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+				),
+			Attribute10Values: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Attribute Set attribute values. Delimiter ",". # - int(1-10). Attribute1Values is required for POST, PUT.',
+				),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const attributeSetsDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of Location to Delete'),
+	ID: guid.describe('ID of Location to Delete'),
 });
 const locationsListInput = z.strictObject({
 	ID: z
@@ -5595,12 +5689,7 @@ const locationsListInput = z.strictObject({
 });
 const locationsCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z.string().nullable().optional().describe('Location name'),
-		IsDefault: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('Points that location is used as default'),
+		Name: z.string().nullable().describe('Location name'),
 		Deprecated: z
 			.boolean()
 			.nullable()
@@ -5608,6 +5697,7 @@ const locationsCreateInput = z.strictObject({
 			.describe('Points that location is deprecated'),
 		Bins: z
 			.array(z.string())
+			.nullable()
 			.optional()
 			.describe('Array (ID, Name) with related Bins'),
 		FixedAssetsLocation: z
@@ -5663,81 +5753,88 @@ const locationsCreateInput = z.strictObject({
 	}),
 });
 const locationsUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z
-			.string()
-			.describe('Required for PUT and DELETE, Ignored for POST operations'),
-		Name: z.string().nullable().optional().describe('Location name'),
-		IsDefault: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('Points that location is used as default'),
-		Deprecated: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('Points that location is deprecated'),
-		Bins: z
-			.array(z.string())
-			.optional()
-			.describe('Array (ID, Name) with related Bins'),
-		FixedAssetsLocation: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('Points that location is used as Fixed Asset'),
-		ParentID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Parent ID (used for Bins)'),
-		ReferenceCount: z
-			.number()
-			.int()
-			.nullable()
-			.optional()
-			.describe('Reference linked to current location'),
-		AddressLine1: z.string().nullable().optional().describe('Address line'),
-		AddressLine2: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Address line second'),
-		AddressCitySuburb: z.string().nullable().optional().describe('City suburb'),
-		AddressStateProvince: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('State province'),
-		AddressZipPostCode: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Zip post code'),
-		AddressCountry: z.string().nullable().optional().describe('Country'),
-		PickZones: z.string().nullable().optional().describe('Pick zones'),
-		IsShopfloor: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('Points that location is shopfloor'),
-		IsCoMan: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('Points that location is location of co-manufacturer'),
-		IsStaging: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('Points that location is staging. It is used only for Bins.'),
-		AllowReorder: z.boolean().optional(),
-		IsDeprecated: z.boolean().optional(),
-	}),
+	body: z
+		.strictObject({
+			ID: guid.describe(
+				'Required for PUT and DELETE, Ignored for POST operations',
+			),
+			Name: z.string().nullable().describe('Location name'),
+			IsDefault: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Points that location is used as default'),
+			Deprecated: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Points that location is deprecated'),
+			Bins: z
+				.array(z.string())
+				.nullable()
+				.optional()
+				.describe('Array (ID, Name) with related Bins'),
+			FixedAssetsLocation: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Points that location is used as Fixed Asset'),
+			ParentID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Parent ID (used for Bins)'),
+			ReferenceCount: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe('Reference linked to current location'),
+			AddressLine1: z.string().nullable().optional().describe('Address line'),
+			AddressLine2: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Address line second'),
+			AddressCitySuburb: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('City suburb'),
+			AddressStateProvince: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('State province'),
+			AddressZipPostCode: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Zip post code'),
+			AddressCountry: z.string().nullable().optional().describe('Country'),
+			PickZones: z.string().nullable().optional().describe('Pick zones'),
+			IsShopfloor: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Points that location is shopfloor'),
+			IsCoMan: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Points that location is location of co-manufacturer'),
+			IsStaging: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Points that location is staging. It is used only for Bins.'),
+			AllowReorder: z.boolean().optional(),
+			IsDeprecated: z.boolean().optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const locationsDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of Location to Delete'),
+	ID: guid.describe('ID of Location to Delete'),
 });
 const carriersListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -5761,17 +5858,17 @@ const carriersListInput = z.strictObject({
 });
 const carriersCreateInput = z.strictObject({
 	body: z.strictObject({
-		Description: z.string().nullable().optional().describe('Name of Carrier.'),
+		Description: z.string().nullable().describe('Name of Carrier.'),
 	}),
 });
 const carriersUpdateInput = z.strictObject({
 	body: z.strictObject({
-		CarrierID: z.string().describe('Unique Carrier ID.'),
-		Description: z.string().nullable().optional().describe('Name of Carrier.'),
+		CarrierID: guid.describe('Unique Carrier ID.'),
+		Description: z.string().nullable().describe('Name of Carrier.'),
 	}),
 });
 const carriersDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of Carrier to Delete'),
+	ID: guid.describe('ID of Carrier to Delete'),
 });
 const paymentTermsListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -5807,7 +5904,7 @@ const paymentTermsListInput = z.strictObject({
 });
 const paymentTermsCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z.string().nullable().optional().describe('Name of Payment Term.'),
+		Name: z.string().nullable().describe('Name of Payment Term.'),
 		Duration: z
 			.number()
 			.int()
@@ -5828,19 +5925,12 @@ const paymentTermsCreateInput = z.strictObject({
 			.describe(
 				'Points that Payment Term is Active. True as default for POST.',
 			),
-		IsDefault: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe(
-				'Points that Payment Term is Default. False as default for POST.',
-			),
 	}),
 });
 const paymentTermsUpdateInput = z.strictObject({
 	body: z.strictObject({
-		ID: z.string().describe('Unique Payment Term ID.'),
-		Name: z.string().nullable().optional().describe('Name of Payment Term.'),
+		ID: guid.describe('Unique Payment Term ID.'),
+		Name: z.string().nullable().describe('Name of Payment Term.'),
 		Duration: z
 			.number()
 			.int()
@@ -5871,7 +5961,7 @@ const paymentTermsUpdateInput = z.strictObject({
 	}),
 });
 const paymentTermsDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of Payment Term to Delete'),
+	ID: guid.describe('ID of Payment Term to Delete'),
 });
 const taxesListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -5884,14 +5974,8 @@ const taxesListInput = z.strictObject({
 		.describe(
 			'Specifies the page size for pagination. Default page size is 100.',
 		),
-	ID: z
-		.string()
-		.optional()
-		.describe('Only return Fixed Asset Type with the specific ID'),
-	Name: z
-		.string()
-		.optional()
-		.describe('Only return accounts that start with the specific name'),
+	ID: z.string().optional().describe('Only the tax rule with this ID.'),
+	Name: z.string().optional().describe('Only the tax rule with this Name.'),
 	IsActive: z
 		.boolean()
 		.optional()
@@ -5911,23 +5995,17 @@ const taxesListInput = z.strictObject({
 });
 const taxesCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z.string().nullable().optional().describe('Tax name'),
+		Name: z.string().nullable().describe('Tax name'),
 		Account: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'ChartOfAccount Code with Class == LIABILITY && Status == ACTIVE',
 			),
-		IsActive: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('Points that tax is Active'),
+		IsActive: z.boolean().describe('Points that tax is Active'),
 		TaxInclusive: z
 			.boolean()
 			.nullable()
-			.optional()
 			.describe('Points that tax is Inclusive'),
 		IsTaxForSale: z
 			.boolean()
@@ -5944,24 +6022,18 @@ const taxesCreateInput = z.strictObject({
 });
 const taxesUpdateInput = z.strictObject({
 	body: z.strictObject({
-		ID: z.string().describe('Unique ID'),
-		Name: z.string().nullable().optional().describe('Tax name'),
+		ID: guid.describe('Unique ID'),
+		Name: z.string().nullable().describe('Tax name'),
 		Account: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'ChartOfAccount Code with Class == LIABILITY && Status == ACTIVE',
 			),
-		IsActive: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('Points that tax is Active'),
+		IsActive: z.boolean().describe('Points that tax is Active'),
 		TaxInclusive: z
 			.boolean()
 			.nullable()
-			.optional()
 			.describe('Points that tax is Inclusive'),
 		IsTaxForSale: z
 			.boolean()
@@ -6010,16 +6082,14 @@ const accountsListInput = z.strictObject({
 });
 const accountsCreateInput = z.strictObject({
 	body: z.strictObject({
-		Code: z.string().nullable().optional().describe('Unique code of Account'),
-		Name: z.string().nullable().optional().describe('Account name'),
+		Code: z.string().nullable().describe('Unique code of Account'),
+		Name: z.string().nullable().describe('Account name'),
 		Type: z
 			.string()
-			.nullable()
-			.optional()
 			.describe(
 				'Should be one of the following values: BANK, CURRLIAB, LIABILITY, TERMLIA, PAYGLIABILITY, SUPERANNUATIONLIABILITY, WAGESPAYABLELIABILITY',
 			),
-		Status: z.string().nullable().optional().describe('Account status'),
+		Status: z.string().describe('Account status'),
 		Description: z
 			.string()
 			.nullable()
@@ -6032,7 +6102,25 @@ const accountsCreateInput = z.strictObject({
 			.describe(
 				'Should be one of the following values: ASSET, LIABILITY, EXPENSE, EQUITY, REVENUE',
 			),
-		ForPayments: z.string().nullable().optional().describe('Account status'),
+		SystemAccount: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Read-only for PUT. For POST requests, the user may optionally provide a value for either SystemAccount or SystemAccountCode. If both fields are provided, the account code and name must correspond to the same account.',
+			),
+		SystemAccountCode: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Read-only for PUT. Should be one of the following values: BANKCURRENCYGAIN, CREDITORS, DEBTORS, GST, GSTONIMPORTS, HISTORICAL, REALISEDCURRENCYGAIN, RETAINEDEARNINGS, ROUNDING, TRACKINGTRANSFERS, UNPAIDEXPCLM, UNREALISEDCURRENCYGAIN, WAGEPAYABLES".',
+			),
+		ForPayments: z
+			.union([z.string(), z.boolean()])
+			.nullable()
+			.optional()
+			.describe('Account status'),
 		Bank: z
 			.string()
 			.nullable()
@@ -6051,16 +6139,14 @@ const accountsCreateInput = z.strictObject({
 });
 const accountsUpdateInput = z.strictObject({
 	body: z.strictObject({
-		Code: z.string().nullable().optional().describe('Unique code of Account'),
-		Name: z.string().nullable().optional().describe('Account name'),
+		Code: z.string().nullable().describe('Unique code of Account'),
+		Name: z.string().nullable().describe('Account name'),
 		Type: z
 			.string()
-			.nullable()
-			.optional()
 			.describe(
 				'Should be one of the following values: BANK, CURRLIAB, LIABILITY, TERMLIA, PAYGLIABILITY, SUPERANNUATIONLIABILITY, WAGESPAYABLELIABILITY',
 			),
-		Status: z.string().nullable().optional().describe('Account status'),
+		Status: z.string().describe('Account status'),
 		Description: z
 			.string()
 			.nullable()
@@ -6073,7 +6159,11 @@ const accountsUpdateInput = z.strictObject({
 			.describe(
 				'Should be one of the following values: ASSET, LIABILITY, EXPENSE, EQUITY, REVENUE',
 			),
-		ForPayments: z.string().nullable().optional().describe('Account status'),
+		ForPayments: z
+			.union([z.string(), z.boolean()])
+			.nullable()
+			.optional()
+			.describe('Account status'),
 		Bank: z
 			.string()
 			.nullable()
@@ -6140,25 +6230,22 @@ const fixedAssetTypesListInput = z.strictObject({
 const fixedAssetTypesCreateInput = z.strictObject({
 	body: z.strictObject({
 		FixedAssetTypeID: z.string().nullable().optional().describe('Unique ID'),
-		Name: z.string().nullable().optional().describe('Fixed Asset Type name'),
+		Name: z.string().nullable().describe('Fixed Asset Type name'),
 		DepreciationMethod: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				"Should be one of the following values: No Depreciation, Straight Line, Declining Balance, Declining Balance (150%), Declining Balance (200%), Sum of the Years' Digits, Full Depreciation at Purchase",
 			),
 		AveragingMethod: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Should be one of the following values: Full Month, Actual Days',
 			),
 		Rate: z
 			.number()
 			.nullable()
-			.optional()
 			.describe('Rate (%). Unable to set if Effective Life attribute is set'),
 		EffectiveLife: z
 			.number()
@@ -6168,62 +6255,61 @@ const fixedAssetTypesCreateInput = z.strictObject({
 		AssetAccountCode: z
 			.union([z.number(), z.string()])
 			.nullable()
-			.optional()
 			.describe(
 				'ChartOfAccount Code with Type == FIXED && Class == ASSET && Status == ACTIVE',
 			),
 		AccumulatedDepreciationAccountCode: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'ChartOfAccount Code with Type == FIXED && Class == ASSET && Status == ACTIVE',
 			),
+		DepreciationExpenseAccountCode: z.string().nullable().optional(),
 	}),
 });
 const fixedAssetTypesUpdateInput = z.strictObject({
-	body: z.strictObject({
-		FixedAssetTypeID: z.string().nullable().optional().describe('Unique ID'),
-		Name: z.string().nullable().optional().describe('Fixed Asset Type name'),
-		DepreciationMethod: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				"Should be one of the following values: No Depreciation, Straight Line, Declining Balance, Declining Balance (150%), Declining Balance (200%), Sum of the Years' Digits, Full Depreciation at Purchase",
-			),
-		AveragingMethod: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Should be one of the following values: Full Month, Actual Days',
-			),
-		Rate: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Rate (%). Unable to set if Effective Life attribute is set'),
-		EffectiveLife: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Effective Life (Yrs). Unable to set if Rate attribute is set'),
-		AssetAccountCode: z
-			.union([z.number(), z.string()])
-			.nullable()
-			.optional()
-			.describe(
-				'ChartOfAccount Code with Type == FIXED && Class == ASSET && Status == ACTIVE',
-			),
-		AccumulatedDepreciationAccountCode: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'ChartOfAccount Code with Type == FIXED && Class == ASSET && Status == ACTIVE',
-			),
-	}),
+	body: z
+		.strictObject({
+			FixedAssetTypeID: guid.describe('Unique ID'),
+			Name: z.string().nullable().describe('Fixed Asset Type name'),
+			DepreciationMethod: z
+				.string()
+				.nullable()
+				.describe(
+					"Should be one of the following values: No Depreciation, Straight Line, Declining Balance, Declining Balance (150%), Declining Balance (200%), Sum of the Years' Digits, Full Depreciation at Purchase",
+				),
+			AveragingMethod: z
+				.string()
+				.nullable()
+				.describe(
+					'Should be one of the following values: Full Month, Actual Days',
+				),
+			Rate: z
+				.number()
+				.nullable()
+				.describe('Rate (%). Unable to set if Effective Life attribute is set'),
+			EffectiveLife: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Effective Life (Yrs). Unable to set if Rate attribute is set',
+				),
+			AssetAccountCode: z
+				.union([z.number(), z.string()])
+				.nullable()
+				.describe(
+					'ChartOfAccount Code with Type == FIXED && Class == ASSET && Status == ACTIVE',
+				),
+			AccumulatedDepreciationAccountCode: z
+				.string()
+				.nullable()
+				.describe(
+					'ChartOfAccount Code with Type == FIXED && Class == ASSET && Status == ACTIVE',
+				),
+			DepreciationExpenseAccountCode: z.string().nullable().optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const templatesListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -6294,28 +6380,40 @@ const shipZonesListInput = z.strictObject({
 });
 const shipZonesCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z.string().nullable().optional(),
-		IsRestZone: z.boolean().nullable().optional(),
-		PricesInclTax: z.boolean().nullable().optional(),
-		Negative: z.boolean().nullable().optional(),
-		TaxRuleID: z.string().nullable().optional(),
-		AppliesTo: z.array(z.record(z.string(), z.json())).optional(),
+		ZoneID: z.string().nullable().optional(),
+		Name: z.string().nullable(),
+		IsRestZone: z.boolean().nullable(),
+		PricesInclTax: z.boolean().nullable(),
+		Negative: z.boolean().nullable(),
+		DefaultShippingCost: z.number().nullable().optional(),
+		TaxRuleID: guid,
+		TaxRuleName: z.string().nullable().optional(),
+		AppliesTo: z.array(inShipZoneAppliesToModel).optional(),
 		Conditions: z.array(z.record(z.string(), z.json())).optional(),
 	}),
 });
 const shipZonesUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ZoneID: z.string().nullable().optional(),
-		Name: z.string().nullable().optional(),
-		Conditions: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z
+		.strictObject({
+			ZoneID: guid,
+			Name: z.string().nullable(),
+			IsRestZone: z.boolean().nullable().optional(),
+			PricesInclTax: z.boolean().nullable().optional(),
+			Negative: z.boolean().nullable().optional(),
+			DefaultShippingCost: z.number().nullable().optional(),
+			TaxRuleID: z.string().nullable().optional(),
+			TaxRuleName: z.string().nullable().optional(),
+			AppliesTo: z.array(inShipZoneAppliesToModel).optional(),
+			Conditions: z.array(z.record(z.string(), z.json())).optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const shipZonesDeleteInput = z.strictObject({
-	shipZoneID: z.string().describe('ID of Ship Zone to delete'),
+	shipZoneID: guid.describe('ID of Ship Zone to delete'),
 });
 const shipZonesIsEnabledInput = z.strictObject({});
 const shipZonesSetEnabledInput = z.strictObject({
-	body: z.strictObject({ IsEnabled: z.boolean().nullable().optional() }),
+	body: z.strictObject({ IsEnabled: z.boolean() }),
 });
 const salesListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -6412,7 +6510,7 @@ const salesListInput = z.strictObject({
 		.describe('Only return sales with specified Order Location ID'),
 });
 const salesGetInput = z.strictObject({
-	ID: z.string().describe('Returns detailed info of a particular sale'),
+	ID: guid.describe('Returns detailed info of a particular sale'),
 	CombineAdditionalCharges: z
 		.boolean()
 		.optional()
@@ -6439,11 +6537,7 @@ const salesCreateInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('Customer name. Required if CustomerID not provided'),
-		CustomerID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Customer identifier'),
+		CustomerID: guid.describe('Customer identifier'),
 		Contact: z.string().nullable().optional().describe('Customer Contact name'),
 		Phone: z.string().nullable().optional().describe('Customer Contact phone'),
 		Email: z.string().nullable().optional().describe('Customer Contact email'),
@@ -6488,7 +6582,6 @@ const salesCreateInput = z.strictObject({
 		Location: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Default location to pick stock from'),
 		SaleOrderDate: z
 			.string()
@@ -6541,364 +6634,895 @@ const salesCreateInput = z.strictObject({
 	}),
 });
 const salesUpdateInput = z.strictObject({
+	body: z
+		.strictObject({
+			ID: guid.describe('Unique Cin7 Core Sale ID. Required for PUT'),
+			Customer: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Customer name. Required if CustomerID not provided'),
+			CustomerID: guid.describe('Customer identifier'),
+			Contact: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Customer Contact name'),
+			Phone: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Customer Contact phone'),
+			Email: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Customer Contact email'),
+			DefaultAccount: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Account code used by default for invoice lines when no revenue account is defined on Product. By default it is equal to Customer Sale account',
+				),
+			SkipQuote: z
+				.union([z.boolean(), z.string()])
+				.nullable()
+				.optional()
+				.describe('True if there is no quote in the sale'),
+			BillingAddress: inAddressModel
+				.optional()
+				.describe('Sale Billing address'),
+			ShippingAddress: inSaleShippingAddressModel
+				.optional()
+				.describe('Sale Shipping address'),
+			ShippingNotes: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Shipping Notes'),
+			TaxRule: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Default Tax Rule name selected for Sale'),
+			TaxInclusive: z
+				.union([z.boolean(), z.string()])
+				.nullable()
+				.optional()
+				.describe('true if inclusive'),
+			Terms: z.string().nullable().optional().describe('Payment terms name'),
+			PriceTier: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Price Tier name selected for Sale'),
+			ShipBy: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Date when shipment is due'),
+			Location: z
+				.string()
+				.nullable()
+				.describe('Default location to pick stock from'),
+			SaleOrderDate: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Date when task was created'),
+			LastModifiedOn: z.string().nullable().optional().describe('UTC Time'),
+			Note: z.string().nullable().optional().describe('Custom Sale note'),
+			CustomerReference: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Reference number used by customer to identify this sale. Could be a purchase order number generated by customer.',
+				),
+			CurrencyRate: z
+				.union([z.number(), z.string()])
+				.nullable()
+				.optional()
+				.describe(
+					'Conversion Rate expressed as number of Base currency units for one Customer currency unit. Required if Customer currency is different from base currency.',
+				),
+			SalesRepresentative: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Sales representative name'),
+			Carrier: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Name of Carrier/shipping method'),
+			ExternalID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Custom field that is only available in API and allows to set arbitrary value for the sale for later search and any custom logic',
+				),
+			AdditionalAttributes: inAdditionalAttributeModel
+				.optional()
+				.describe('Sale Additional Attributes'),
+			SaleType: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Available only for POST method. Type of sale, available values are Simple, Advanced',
+				),
+			AutoPickPackShipMode: z.string().nullable().optional(),
+			BaseCurrency: z.string().optional(),
+			CustomerCurrency: z.string().optional(),
+			TaxCalculation: z.string().optional(),
+			COGSAmount: z.number().optional(),
+			Status: z.string().optional(),
+			CombinedPickingStatus: z.string().optional(),
+			CombinedPackingStatus: z.string().optional(),
+			CombinedShippingStatus: z.string().optional(),
+			FulFilmentStatus: z.string().optional(),
+			CombinedInvoiceStatus: z.string().optional(),
+			CombinedPaymentStatus: z.string().optional(),
+			CombinedTrackingNumbers: z.string().optional(),
+			ServiceOnly: z.boolean().optional(),
+			Type: z.string().optional(),
+			SourceChannel: z.string().optional(),
+			Quote: z
+				.strictObject({
+					Memo: z.string().optional(),
+					Status: z.string().optional(),
+					Prepayments: z.array(z.json()).optional(),
+					Lines: z
+						.array(
+							z.strictObject({
+								ProductID: z.string().optional(),
+								SKU: z.string().optional(),
+								Name: z.string().optional(),
+								Quantity: z.number().optional(),
+								Price: z.number().optional(),
+								Discount: z.number().optional(),
+								Tax: z.number().optional(),
+								AverageCost: z.number().optional(),
+								TaxRule: z.string().optional(),
+								Comment: z.string().optional(),
+								Total: z.number().optional(),
+								ProductLength: z.number().optional(),
+								ProductWidth: z.number().optional(),
+								ProductHeight: z.number().optional(),
+								ProductWeight: z.number().optional(),
+								WeightUnits: z.string().optional(),
+								DimensionsUnits: z.string().optional(),
+								ProductCustomField1: z.json().optional(),
+								ProductCustomField2: z.json().optional(),
+								ProductCustomField3: z.json().optional(),
+								ProductCustomField4: z.json().optional(),
+								ProductCustomField5: z.json().optional(),
+								ProductCustomField6: z.json().optional(),
+								ProductCustomField7: z.json().optional(),
+								ProductCustomField8: z.json().optional(),
+								ProductCustomField9: z.json().optional(),
+								ProductCustomField10: z.json().optional(),
+							}),
+						)
+						.optional(),
+					AdditionalCharges: z
+						.array(
+							z.strictObject({
+								Description: z.string().optional(),
+								Price: z.number().optional(),
+								Quantity: z.number().optional(),
+								Discount: z.number().optional(),
+								Tax: z.number().optional(),
+								Total: z.number().optional(),
+								TaxRule: z.string().optional(),
+								Comment: z.string().optional(),
+							}),
+						)
+						.optional(),
+					TotalBeforeTax: z.number().optional(),
+					Tax: z.number().optional(),
+					Total: z.number().optional(),
+				})
+				.optional(),
+			Order: z
+				.strictObject({
+					SaleOrderNumber: z.string().optional(),
+					Memo: z.string().optional(),
+					Status: z.string().optional(),
+					Lines: z
+						.array(
+							z.strictObject({
+								ProductID: z.string().optional(),
+								SKU: z.string().optional(),
+								Name: z.string().optional(),
+								Quantity: z.number().optional(),
+								Price: z.number().optional(),
+								Discount: z.number().optional(),
+								Tax: z.number().optional(),
+								AverageCost: z.number().optional(),
+								TaxRule: z.string().optional(),
+								Comment: z.string().optional(),
+								DropShip: z.boolean().optional(),
+								Backorder: z.boolean().optional(),
+								BackorderQuantity: z.number().optional(),
+								Total: z.number().optional(),
+								ProductLength: z.number().optional(),
+								ProductWidth: z.number().optional(),
+								ProductHeight: z.number().optional(),
+								ProductWeight: z.number().optional(),
+								WeightUnits: z.string().optional(),
+								DimensionsUnits: z.string().optional(),
+								ProductCustomField1: z.json().optional(),
+								ProductCustomField2: z.json().optional(),
+								ProductCustomField3: z.json().optional(),
+								ProductCustomField4: z.json().optional(),
+								ProductCustomField5: z.json().optional(),
+								ProductCustomField6: z.json().optional(),
+								ProductCustomField7: z.json().optional(),
+								ProductCustomField8: z.json().optional(),
+								ProductCustomField9: z.json().optional(),
+								ProductCustomField10: z.json().optional(),
+							}),
+						)
+						.optional(),
+					AdditionalCharges: z
+						.array(
+							z.strictObject({
+								Description: z.string().optional(),
+								Price: z.number().optional(),
+								Quantity: z.number().optional(),
+								Discount: z.number().optional(),
+								Tax: z.number().optional(),
+								Total: z.number().optional(),
+								TaxRule: z.string().optional(),
+								Comment: z.string().optional(),
+							}),
+						)
+						.optional(),
+					TotalBeforeTax: z.number().optional(),
+					Tax: z.number().optional(),
+					Total: z.number().optional(),
+				})
+				.optional(),
+			Fulfilments: z
+				.array(
+					z.strictObject({
+						TaskID: z.string().optional(),
+						FulfillmentNumber: z.number().optional(),
+						LinkedInvoiceNumber: z.string().optional(),
+						FulFilmentStatus: z.string().optional(),
+						Pick: z
+							.strictObject({
+								Status: z.string().optional(),
+								Lines: z
+									.array(
+										z.strictObject({
+											ProductID: z.string().optional(),
+											SKU: z.string().optional(),
+											Name: z.string().optional(),
+											Location: z.string().optional(),
+											LocationID: z.string().optional(),
+											Quantity: z.number().optional(),
+											BatchSN: z.string().optional(),
+											ExpiryDate: z.string().optional(),
+											ProductLength: z.number().optional(),
+											ProductWidth: z.number().optional(),
+											ProductHeight: z.number().optional(),
+											ProductWeight: z.number().optional(),
+											WeightUnits: z.string().optional(),
+											DimensionsUnits: z.string().optional(),
+											ProductCustomField1: z.json().optional(),
+											ProductCustomField2: z.json().optional(),
+											ProductCustomField3: z.json().optional(),
+											ProductCustomField4: z.json().optional(),
+											ProductCustomField5: z.json().optional(),
+											ProductCustomField6: z.json().optional(),
+											ProductCustomField7: z.json().optional(),
+											ProductCustomField8: z.json().optional(),
+											ProductCustomField9: z.json().optional(),
+											ProductCustomField10: z.json().optional(),
+										}),
+									)
+									.optional(),
+							})
+							.optional(),
+						Pack: z
+							.strictObject({
+								Status: z.string().optional(),
+								Lines: z
+									.array(
+										z.strictObject({
+											ProductID: z.string().optional(),
+											SKU: z.string().optional(),
+											Name: z.string().optional(),
+											Location: z.string().optional(),
+											LocationID: z.string().optional(),
+											Box: z.string().optional(),
+											Quantity: z.number().optional(),
+											BatchSN: z.string().optional(),
+											ExpiryDate: z.string().optional(),
+											ProductLength: z.number().optional(),
+											ProductWidth: z.number().optional(),
+											ProductHeight: z.number().optional(),
+											ProductWeight: z.number().optional(),
+											WeightUnits: z.string().optional(),
+											DimensionsUnits: z.string().optional(),
+											ProductCustomField1: z.json().optional(),
+											ProductCustomField2: z.json().optional(),
+											ProductCustomField3: z.json().optional(),
+											ProductCustomField4: z.json().optional(),
+											ProductCustomField5: z.json().optional(),
+											ProductCustomField6: z.json().optional(),
+											ProductCustomField7: z.json().optional(),
+											ProductCustomField8: z.json().optional(),
+											ProductCustomField9: z.json().optional(),
+											ProductCustomField10: z.json().optional(),
+										}),
+									)
+									.optional(),
+							})
+							.optional(),
+						Ship: z
+							.strictObject({
+								Status: z.string().optional(),
+								RequireBy: z.json().optional(),
+								ShippingAddress: z
+									.strictObject({
+										DisplayAddressLine1: z.string().optional(),
+										DisplayAddressLine2: z.string().optional(),
+										Line1: z.string().optional(),
+										Line2: z.string().optional(),
+										City: z.string().optional(),
+										State: z.string().optional(),
+										Postcode: z.string().optional(),
+										Country: z.string().optional(),
+										Company: z.string().optional(),
+										Contact: z.string().optional(),
+										ShipToOther: z.boolean().optional(),
+									})
+									.optional(),
+								ShippingNotes: z.string().optional(),
+								Lines: z
+									.array(
+										z.strictObject({
+											ID: z.string().optional(),
+											ShipmentDate: z.string().optional(),
+											Carrier: z.string().optional(),
+											Boxes: z.string().optional(),
+											TrackingNumber: z.string().optional(),
+											TrackingURL: z.string().optional(),
+											IsShipped: z.boolean().optional(),
+										}),
+									)
+									.optional(),
+							})
+							.optional(),
+					}),
+				)
+				.optional(),
+			Invoices: z
+				.array(
+					z.strictObject({
+						TaskID: z.string().optional(),
+						InvoiceNumber: z.string().optional(),
+						Memo: z.string().optional(),
+						Status: z.string().optional(),
+						InvoiceDate: z.string().optional(),
+						InvoiceDueDate: z.string().optional(),
+						CurrencyConversionRate: z.number().optional(),
+						BillingAddressLine1: z.string().optional(),
+						BillingAddressLine2: z.string().optional(),
+						LinkedFulfillmentNumber: z.string().optional(),
+						Lines: z
+							.array(
+								z.strictObject({
+									ProductID: z.string().optional(),
+									SKU: z.string().optional(),
+									Name: z.string().optional(),
+									Quantity: z.number().optional(),
+									Price: z.number().optional(),
+									Discount: z.number().optional(),
+									Tax: z.number().optional(),
+									Total: z.number().optional(),
+									AverageCost: z.number().optional(),
+									TaxRule: z.string().optional(),
+									Account: z.string().optional(),
+									Comment: z.string().optional(),
+									ProductLength: z.number().optional(),
+									ProductWidth: z.number().optional(),
+									ProductHeight: z.number().optional(),
+									ProductWeight: z.number().optional(),
+									WeightUnits: z.string().optional(),
+									DimensionsUnits: z.string().optional(),
+									ProductCustomField1: z.json().optional(),
+									ProductCustomField2: z.json().optional(),
+									ProductCustomField3: z.json().optional(),
+									ProductCustomField4: z.json().optional(),
+									ProductCustomField5: z.json().optional(),
+									ProductCustomField6: z.json().optional(),
+									ProductCustomField7: z.json().optional(),
+									ProductCustomField8: z.json().optional(),
+									ProductCustomField9: z.json().optional(),
+									ProductCustomField10: z.json().optional(),
+								}),
+							)
+							.optional(),
+						AdditionalCharges: z
+							.array(
+								z.strictObject({
+									Description: z.string().optional(),
+									Quantity: z.number().optional(),
+									Price: z.number().optional(),
+									Discount: z.number().optional(),
+									Tax: z.number().optional(),
+									Total: z.number().optional(),
+									TaxRule: z.string().optional(),
+									Account: z.string().optional(),
+									Comment: z.string().optional(),
+								}),
+							)
+							.optional(),
+						Payments: z.array(z.json()).optional(),
+						TotalBeforeTax: z.number().optional(),
+						Tax: z.number().optional(),
+						Total: z.number().optional(),
+						Paid: z.number().optional(),
+					}),
+				)
+				.optional(),
+			CreditNotes: z
+				.array(
+					z.strictObject({
+						TaskID: z.string().optional(),
+						CreditNoteInvoiceNumber: z.string().optional(),
+						Memo: z.string().optional(),
+						Status: z.string().optional(),
+						CreditNoteDate: z.string().optional(),
+						CreditNoteNumber: z.string().optional(),
+						CreditNoteConversionRate: z.number().optional(),
+						Lines: z
+							.array(
+								z.strictObject({
+									ProductID: z.string().optional(),
+									SKU: z.string().optional(),
+									Name: z.string().optional(),
+									Quantity: z.number().optional(),
+									Price: z.number().optional(),
+									Discount: z.number().optional(),
+									Tax: z.number().optional(),
+									Total: z.number().optional(),
+									AverageCost: z.number().optional(),
+									TaxRule: z.string().optional(),
+									Account: z.string().optional(),
+									Comment: z.string().optional(),
+									ProductLength: z.number().optional(),
+									ProductWidth: z.number().optional(),
+									ProductHeight: z.number().optional(),
+									ProductWeight: z.number().optional(),
+									WeightUnits: z.string().optional(),
+									DimensionsUnits: z.string().optional(),
+									ProductCustomField1: z.json().optional(),
+									ProductCustomField2: z.json().optional(),
+									ProductCustomField3: z.json().optional(),
+									ProductCustomField4: z.json().optional(),
+									ProductCustomField5: z.json().optional(),
+									ProductCustomField6: z.json().optional(),
+									ProductCustomField7: z.json().optional(),
+									ProductCustomField8: z.json().optional(),
+									ProductCustomField9: z.json().optional(),
+									ProductCustomField10: z.json().optional(),
+								}),
+							)
+							.optional(),
+						AdditionalCharges: z
+							.array(
+								z.strictObject({
+									Description: z.string().optional(),
+									Quantity: z.number().optional(),
+									Price: z.number().optional(),
+									Discount: z.number().optional(),
+									Tax: z.number().optional(),
+									Total: z.number().optional(),
+									TaxRule: z.string().optional(),
+									Account: z.string().optional(),
+									Comment: z.string().optional(),
+								}),
+							)
+							.optional(),
+						Refunds: z
+							.array(
+								z.strictObject({
+									ID: z.string().optional(),
+									Reference: z.string().optional(),
+									Amount: z.number().optional(),
+									DatePaid: z.string().optional(),
+									Account: z.string().optional(),
+									CurrencyRate: z.number().optional(),
+									DateCreated: z.string().optional(),
+								}),
+							)
+							.optional(),
+						Restock: z
+							.array(
+								z.strictObject({
+									ProductID: z.string().optional(),
+									SKU: z.string().optional(),
+									Name: z.string().optional(),
+									Location: z.string().optional(),
+									LocationID: z.string().optional(),
+									Quantity: z.number().optional(),
+									BatchSN: z.string().optional(),
+									ExpiryDate: z.string().optional(),
+								}),
+							)
+							.optional(),
+						TotalBeforeTax: z.number().optional(),
+						Tax: z.number().optional(),
+						Total: z.number().optional(),
+					}),
+				)
+				.optional(),
+			ManualJournals: z
+				.strictObject({
+					Status: z.string().optional(),
+					Lines: z.array(z.json()).optional(),
+				})
+				.optional(),
+			Attachments: z
+				.array(
+					z.strictObject({
+						ID: z.string().optional(),
+						ContentType: z.string().optional(),
+						FileName: z.string().optional(),
+						DownloadUrl: z.string().optional(),
+					}),
+				)
+				.optional(),
+			InventoryMovements: z
+				.array(
+					z.strictObject({
+						TaskID: z.string().optional(),
+						ProductID: z.string().optional(),
+						Date: z.string().optional(),
+						COGS: z.number().optional(),
+						ProductLength: z.number().optional(),
+						ProductWidth: z.number().optional(),
+						ProductHeight: z.number().optional(),
+						ProductWeight: z.number().optional(),
+						WeightUnits: z.string().optional(),
+						DimensionsUnits: z.string().optional(),
+						ProductCustomField1: z.json().optional(),
+						ProductCustomField2: z.json().optional(),
+						ProductCustomField3: z.json().optional(),
+						ProductCustomField4: z.json().optional(),
+						ProductCustomField5: z.json().optional(),
+						ProductCustomField6: z.json().optional(),
+						ProductCustomField7: z.json().optional(),
+						ProductCustomField8: z.json().optional(),
+						ProductCustomField9: z.json().optional(),
+						ProductCustomField10: z.json().optional(),
+					}),
+				)
+				.optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
+});
+const salesVoidInput = z.strictObject({
+	ID: guid.describe('ID of Sale to Void or Undo'),
+});
+const salesUndoInput = z.strictObject({
+	ID: guid.describe('ID of Sale to Void or Undo'),
+});
+const salesGetQuoteInput = z.strictObject({
+	SaleID: guid.describe('SaleID of Quotes'),
+	CombineAdditionalCharges: z
+		.boolean()
+		.optional()
+		.describe("Show additional charges in 'Lines' array (Default = false)"),
+	IncludeProductInfo: z
+		.boolean()
+		.optional()
+		.describe('Show all used products in additional array (Default = false)'),
+});
+const salesSaveQuoteDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			SaleID: guid.describe('Unique Cin7 Core Sale ID'),
+			CombineAdditionalCharges: z
+				.boolean()
+				.nullable()
+				.describe(
+					'if true then additional charges lines displayed in Lines array',
+				),
+			Memo: z.string().nullable().describe('Additional information for Quote'),
+			Lines: z.array(inSaleQuoteLineModel),
+			AdditionalCharges: z.array(inSaleAdditionalChargeModel).optional(),
+			TotalBeforeTax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of quote lines and additional charges without taxes. Not required for POST.',
+				),
+			Tax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of quote lines and additional charges taxes. Not required for POST.',
+				),
+			Total: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of quote lines and additional charges with taxes. Not required for POST.',
+				),
+			Prepayments: z.array(z.json()).optional(),
+		})
+		.refine((v) => v.Lines.length > 0 || Boolean(v.AdditionalCharges?.length), {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const salesSaveQuoteInput = z.strictObject({
 	body: z.strictObject({
-		ID: z.string().describe('Unique Cin7 Core Sale ID. Required for PUT'),
-		Customer: z
-			.string()
+		SaleID: guid.describe('Unique Cin7 Core Sale ID'),
+		CombineAdditionalCharges: z
+			.boolean()
 			.nullable()
-			.optional()
-			.describe('Customer name. Required if CustomerID not provided'),
-		CustomerID: z
+			.describe(
+				'if true then additional charges lines displayed in Lines array',
+			),
+		Memo: z.string().nullable().describe('Additional information for Quote'),
+		Status: z
 			.string()
-			.nullable()
-			.optional()
-			.describe('Customer identifier'),
-		Contact: z.string().nullable().optional().describe('Customer Contact name'),
-		Phone: z.string().nullable().optional().describe('Customer Contact phone'),
-		Email: z.string().nullable().optional().describe('Customer Contact email'),
-		DefaultAccount: z
-			.string()
+			.describe(
+				'Quote Status. Possible Values are values: NOT AVAILABLE (Not ready for processing.); DRAFT (Contains some lines, ready for processing); AUTHORISED (AUTHORISED); VOIDED (VOIDED). For POST only DRAFT and AUTHORISED values accepted.',
+			),
+		Lines: z.array(inSaleQuoteLineModel),
+		AdditionalCharges: z.array(inSaleAdditionalChargeModel).optional(),
+		TotalBeforeTax: z
+			.number()
 			.nullable()
 			.optional()
 			.describe(
-				'Account code used by default for invoice lines when no revenue account is defined on Product. By default it is equal to Customer Sale account',
+				'Sum of quote lines and additional charges without taxes. Not required for POST.',
 			),
-		SkipQuote: z
-			.union([z.boolean(), z.string()])
-			.nullable()
-			.optional()
-			.describe('True if there is no quote in the sale'),
-		BillingAddress: inAddressModel.optional().describe('Sale Billing address'),
-		ShippingAddress: inSaleShippingAddressModel
-			.optional()
-			.describe('Sale Shipping address'),
-		ShippingNotes: z.string().nullable().optional().describe('Shipping Notes'),
-		TaxRule: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Default Tax Rule name selected for Sale'),
-		TaxInclusive: z
-			.union([z.boolean(), z.string()])
-			.nullable()
-			.optional()
-			.describe('true if inclusive'),
-		Terms: z.string().nullable().optional().describe('Payment terms name'),
-		PriceTier: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Price Tier name selected for Sale'),
-		ShipBy: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date when shipment is due'),
-		Location: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Default location to pick stock from'),
-		SaleOrderDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date when task was created'),
-		LastModifiedOn: z.string().nullable().optional().describe('UTC Time'),
-		Note: z.string().nullable().optional().describe('Custom Sale note'),
-		CustomerReference: z
-			.string()
+		Tax: z
+			.number()
 			.nullable()
 			.optional()
 			.describe(
-				'Reference number used by customer to identify this sale. Could be a purchase order number generated by customer.',
+				'Sum of quote lines and additional charges taxes. Not required for POST.',
 			),
-		CurrencyRate: z
-			.union([z.number(), z.string()])
+		Total: z
+			.number()
 			.nullable()
 			.optional()
 			.describe(
-				'Conversion Rate expressed as number of Base currency units for one Customer currency unit. Required if Customer currency is different from base currency.',
+				'Sum of quote lines and additional charges with taxes. Not required for POST.',
 			),
-		SalesRepresentative: z
+		Prepayments: z.array(z.json()).optional(),
+	}),
+});
+const salesGetOrderInput = z.strictObject({
+	SaleID: guid.describe('SaleID of Orders'),
+	CombineAdditionalCharges: z
+		.boolean()
+		.optional()
+		.describe("Show additional charges in 'Lines' array (Default = false)"),
+	IncludeProductInfo: z
+		.boolean()
+		.optional()
+		.describe('Show all used products in additional array (Default = false)'),
+});
+const salesSaveOrderDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			SaleID: guid.describe('Unique Cin7 Core Sale ID'),
+			SaleOrderNumber: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Sale Order Number (auto-generated)'),
+			CombineAdditionalCharges: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe(
+					'if true then additional charges lines displayed in Lines array',
+				),
+			Memo: z.string().nullable().describe('Additional information for Order'),
+			Lines: z.array(inSaleOrderLineModel),
+			AdditionalCharges: z.array(inSaleAdditionalChargeModel).optional(),
+			TotalBeforeTax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges without taxes. Not required for POST.',
+				),
+			Tax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges taxes. Not required for POST.',
+				),
+			Total: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges with taxes. Not required for POST.',
+				),
+		})
+		.refine((v) => v.Lines.length > 0 || Boolean(v.AdditionalCharges?.length), {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const salesSaveOrderInput = z.strictObject({
+	body: z.strictObject({
+		SaleID: guid.describe('Unique Cin7 Core Sale ID'),
+		SaleOrderNumber: z
 			.string()
 			.nullable()
 			.optional()
-			.describe('Sales representative name'),
-		Carrier: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Name of Carrier/shipping method'),
-		ExternalID: z
-			.string()
+			.describe('Sale Order Number (auto-generated)'),
+		CombineAdditionalCharges: z
+			.boolean()
 			.nullable()
 			.optional()
 			.describe(
-				'Custom field that is only available in API and allows to set arbitrary value for the sale for later search and any custom logic',
+				'if true then additional charges lines displayed in Lines array',
 			),
-		AdditionalAttributes: inAdditionalAttributeModel
-			.optional()
-			.describe('Sale Additional Attributes'),
-		SaleType: z
+		Memo: z.string().nullable().describe('Additional information for Order'),
+		Status: z
 			.string()
+			.describe(
+				'Order Status. For POST only DRAFT and AUTHORISED values accepted.',
+			),
+		Lines: z.array(inSaleOrderLineModel),
+		AdditionalCharges: z.array(inSaleAdditionalChargeModel).optional(),
+		TotalBeforeTax: z
+			.number()
 			.nullable()
 			.optional()
 			.describe(
-				'Available only for POST method. Type of sale, available values are Simple, Advanced',
+				'Sum of order lines and additional charges without taxes. Not required for POST.',
 			),
-		BaseCurrency: z.string().optional(),
-		CustomerCurrency: z.string().optional(),
-		TaxCalculation: z.string().optional(),
-		COGSAmount: z.number().optional(),
-		Status: z.string().optional(),
-		CombinedPickingStatus: z.string().optional(),
-		CombinedPackingStatus: z.string().optional(),
-		CombinedShippingStatus: z.string().optional(),
-		FulFilmentStatus: z.string().optional(),
-		CombinedInvoiceStatus: z.string().optional(),
-		CombinedPaymentStatus: z.string().optional(),
-		CombinedTrackingNumbers: z.string().optional(),
-		ServiceOnly: z.boolean().optional(),
-		Type: z.string().optional(),
-		SourceChannel: z.string().optional(),
-		Quote: z
-			.strictObject({
-				Memo: z.string().optional(),
-				Status: z.string().optional(),
-				Prepayments: z.array(z.json()).optional(),
-				Lines: z
-					.array(
-						z.strictObject({
-							ProductID: z.string().optional(),
-							SKU: z.string().optional(),
-							Name: z.string().optional(),
-							Quantity: z.number().optional(),
-							Price: z.number().optional(),
-							Discount: z.number().optional(),
-							Tax: z.number().optional(),
-							AverageCost: z.number().optional(),
-							TaxRule: z.string().optional(),
-							Comment: z.string().optional(),
-							Total: z.number().optional(),
-							ProductLength: z.number().optional(),
-							ProductWidth: z.number().optional(),
-							ProductHeight: z.number().optional(),
-							ProductWeight: z.number().optional(),
-							WeightUnits: z.string().optional(),
-							DimensionsUnits: z.string().optional(),
-							ProductCustomField1: z.json().optional(),
-							ProductCustomField2: z.json().optional(),
-							ProductCustomField3: z.json().optional(),
-							ProductCustomField4: z.json().optional(),
-							ProductCustomField5: z.json().optional(),
-							ProductCustomField6: z.json().optional(),
-							ProductCustomField7: z.json().optional(),
-							ProductCustomField8: z.json().optional(),
-							ProductCustomField9: z.json().optional(),
-							ProductCustomField10: z.json().optional(),
-						}),
-					)
-					.optional(),
-				AdditionalCharges: z
-					.array(
-						z.strictObject({
-							Description: z.string().optional(),
-							Price: z.number().optional(),
-							Quantity: z.number().optional(),
-							Discount: z.number().optional(),
-							Tax: z.number().optional(),
-							Total: z.number().optional(),
-							TaxRule: z.string().optional(),
-							Comment: z.string().optional(),
-						}),
-					)
-					.optional(),
-				TotalBeforeTax: z.number().optional(),
-				Tax: z.number().optional(),
-				Total: z.number().optional(),
-			})
-			.optional(),
-		Order: z
-			.strictObject({
-				SaleOrderNumber: z.string().optional(),
-				Memo: z.string().optional(),
-				Status: z.string().optional(),
-				Lines: z
-					.array(
-						z.strictObject({
-							ProductID: z.string().optional(),
-							SKU: z.string().optional(),
-							Name: z.string().optional(),
-							Quantity: z.number().optional(),
-							Price: z.number().optional(),
-							Discount: z.number().optional(),
-							Tax: z.number().optional(),
-							AverageCost: z.number().optional(),
-							TaxRule: z.string().optional(),
-							Comment: z.string().optional(),
-							DropShip: z.boolean().optional(),
-							Backorder: z.boolean().optional(),
-							BackorderQuantity: z.number().optional(),
-							Total: z.number().optional(),
-							ProductLength: z.number().optional(),
-							ProductWidth: z.number().optional(),
-							ProductHeight: z.number().optional(),
-							ProductWeight: z.number().optional(),
-							WeightUnits: z.string().optional(),
-							DimensionsUnits: z.string().optional(),
-							ProductCustomField1: z.json().optional(),
-							ProductCustomField2: z.json().optional(),
-							ProductCustomField3: z.json().optional(),
-							ProductCustomField4: z.json().optional(),
-							ProductCustomField5: z.json().optional(),
-							ProductCustomField6: z.json().optional(),
-							ProductCustomField7: z.json().optional(),
-							ProductCustomField8: z.json().optional(),
-							ProductCustomField9: z.json().optional(),
-							ProductCustomField10: z.json().optional(),
-						}),
-					)
-					.optional(),
-				AdditionalCharges: z
-					.array(
-						z.strictObject({
-							Description: z.string().optional(),
-							Price: z.number().optional(),
-							Quantity: z.number().optional(),
-							Discount: z.number().optional(),
-							Tax: z.number().optional(),
-							Total: z.number().optional(),
-							TaxRule: z.string().optional(),
-							Comment: z.string().optional(),
-						}),
-					)
-					.optional(),
-				TotalBeforeTax: z.number().optional(),
-				Tax: z.number().optional(),
-				Total: z.number().optional(),
-			})
-			.optional(),
-		Fulfilments: z
-			.array(
-				z.strictObject({
-					TaskID: z.string().optional(),
-					FulfillmentNumber: z.number().optional(),
-					LinkedInvoiceNumber: z.string().optional(),
-					FulFilmentStatus: z.string().optional(),
-					Pick: z
-						.strictObject({
-							Status: z.string().optional(),
-							Lines: z
-								.array(
-									z.strictObject({
-										ProductID: z.string().optional(),
-										SKU: z.string().optional(),
-										Name: z.string().optional(),
-										Location: z.string().optional(),
-										LocationID: z.string().optional(),
-										Quantity: z.number().optional(),
-										BatchSN: z.string().optional(),
-										ExpiryDate: z.string().optional(),
-										ProductLength: z.number().optional(),
-										ProductWidth: z.number().optional(),
-										ProductHeight: z.number().optional(),
-										ProductWeight: z.number().optional(),
-										WeightUnits: z.string().optional(),
-										DimensionsUnits: z.string().optional(),
-										ProductCustomField1: z.json().optional(),
-										ProductCustomField2: z.json().optional(),
-										ProductCustomField3: z.json().optional(),
-										ProductCustomField4: z.json().optional(),
-										ProductCustomField5: z.json().optional(),
-										ProductCustomField6: z.json().optional(),
-										ProductCustomField7: z.json().optional(),
-										ProductCustomField8: z.json().optional(),
-										ProductCustomField9: z.json().optional(),
-										ProductCustomField10: z.json().optional(),
-									}),
-								)
-								.optional(),
-						})
-						.optional(),
-					Pack: z
-						.strictObject({
-							Status: z.string().optional(),
-							Lines: z
-								.array(
-									z.strictObject({
-										ProductID: z.string().optional(),
-										SKU: z.string().optional(),
-										Name: z.string().optional(),
-										Location: z.string().optional(),
-										LocationID: z.string().optional(),
-										Box: z.string().optional(),
-										Quantity: z.number().optional(),
-										BatchSN: z.string().optional(),
-										ExpiryDate: z.string().optional(),
-										ProductLength: z.number().optional(),
-										ProductWidth: z.number().optional(),
-										ProductHeight: z.number().optional(),
-										ProductWeight: z.number().optional(),
-										WeightUnits: z.string().optional(),
-										DimensionsUnits: z.string().optional(),
-										ProductCustomField1: z.json().optional(),
-										ProductCustomField2: z.json().optional(),
-										ProductCustomField3: z.json().optional(),
-										ProductCustomField4: z.json().optional(),
-										ProductCustomField5: z.json().optional(),
-										ProductCustomField6: z.json().optional(),
-										ProductCustomField7: z.json().optional(),
-										ProductCustomField8: z.json().optional(),
-										ProductCustomField9: z.json().optional(),
-										ProductCustomField10: z.json().optional(),
-									}),
-								)
-								.optional(),
-						})
-						.optional(),
-					Ship: z
-						.strictObject({
-							Status: z.string().optional(),
-							RequireBy: z.json().optional(),
-							ShippingAddress: z
-								.strictObject({
-									DisplayAddressLine1: z.string().optional(),
-									DisplayAddressLine2: z.string().optional(),
-									Line1: z.string().optional(),
-									Line2: z.string().optional(),
-									City: z.string().optional(),
-									State: z.string().optional(),
-									Postcode: z.string().optional(),
-									Country: z.string().optional(),
-									Company: z.string().optional(),
-									Contact: z.string().optional(),
-									ShipToOther: z.boolean().optional(),
-								})
-								.optional(),
-							ShippingNotes: z.string().optional(),
-							Lines: z
-								.array(
-									z.strictObject({
-										ID: z.string().optional(),
-										ShipmentDate: z.string().optional(),
-										Carrier: z.string().optional(),
-										Boxes: z.string().optional(),
-										TrackingNumber: z.string().optional(),
-										TrackingURL: z.string().optional(),
-										IsShipped: z.boolean().optional(),
-									}),
-								)
-								.optional(),
-						})
-						.optional(),
-				}),
-			)
-			.optional(),
+		Tax: z
+			.number()
+			.nullable()
+			.optional()
+			.describe(
+				'Sum of order lines and additional charges taxes. Not required for POST.',
+			),
+		Total: z
+			.number()
+			.nullable()
+			.optional()
+			.describe(
+				'Sum of order lines and additional charges with taxes. Not required for POST.',
+			),
+		AutoPickPackShipMode: z
+			.enum(['NOPICK', 'AUTOPICK', 'AUTOPICKPACK', 'AUTOPICKPACKSHIP'])
+			.nullable()
+			.optional()
+			.describe(
+				'NOPICK if you leave it out. AUTOPICKPACKSHIP sends the goods too. For a Simple Sale without a backorder only.',
+			),
+	}),
+});
+const salesGetInvoicesInput = z.strictObject({
+	SaleID: guid.describe('Returns Invoice info of a particular sale'),
+	CombineAdditionalCharges: z
+		.boolean()
+		.optional()
+		.describe("Show additional charges in 'Lines' array (Default = false)"),
+	IncludeProductInfo: z
+		.boolean()
+		.optional()
+		.describe('Show all used products in additional array (Default = false)'),
+});
+const salesSaveInvoiceDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			SaleID: guid.describe('Unique Cin7 Core Sale ID'),
+			TaskID: guid.describe('Identifier of sale Invoice task'),
+			CombineAdditionalCharges: z
+				.boolean()
+				.nullable()
+				.describe(
+					'if true then additional charges lines displayed in Lines array',
+				),
+			Memo: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional information for Invoice.'),
+			InvoiceDate: z.string().nullable().describe('Invoice Date.'),
+			InvoiceDueDate: z.string().nullable().describe('Invoice Due Date.'),
+			CurrencyConversionRate: z
+				.number()
+				.nullable()
+				.optional()
+				.describe('Conversion rate between customers and base currency.'),
+			BillingAddressLine1: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Billing Address Line 1'),
+			BillingAddressLine2: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Billing Address Line 1'),
+			LinkedFulfillmentNumber: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Number of Fulfilment linked to this invoice'),
+			Lines: z.array(inSaleInvoiceLineModel),
+			AdditionalCharges: z.array(inSaleInvoiceAdditionalChargeModel).optional(),
+		})
+		.refine((v) => v.Lines.length > 0 || Boolean(v.AdditionalCharges?.length), {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const salesSaveInvoiceInput = z.strictObject({
+	body: z.strictObject({
+		SaleID: guid.describe('Unique Cin7 Core Sale ID'),
+		TaskID: guid.describe('Identifier of sale Invoice task'),
+		CombineAdditionalCharges: z
+			.boolean()
+			.nullable()
+			.describe(
+				'if true then additional charges lines displayed in Lines array',
+			),
+		Memo: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional information for Invoice.'),
+		Status: z
+			.string()
+			.describe('Invoice status. Possible Values are DRAFT, AUTHORISED'),
+		InvoiceDate: z.string().nullable().describe('Invoice Date.'),
+		InvoiceDueDate: z.string().nullable().describe('Invoice Due Date.'),
+		CurrencyConversionRate: z
+			.number()
+			.nullable()
+			.optional()
+			.describe('Conversion rate between customers and base currency.'),
+		BillingAddressLine1: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Billing Address Line 1'),
+		BillingAddressLine2: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Billing Address Line 1'),
+		LinkedFulfillmentNumber: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Number of Fulfilment linked to this invoice'),
+		Lines: z.array(inSaleInvoiceLineModel),
+		AdditionalCharges: z.array(inSaleInvoiceAdditionalChargeModel).optional(),
 		Invoices: z
 			.array(
 				z.strictObject({
 					TaskID: z.string().optional(),
+					CombineAdditionalCharges: z.boolean().optional(),
 					InvoiceNumber: z.string().optional(),
 					Memo: z.string().optional(),
 					Status: z.string().optional(),
@@ -6923,22 +7547,6 @@ const salesUpdateInput = z.strictObject({
 								TaxRule: z.string().optional(),
 								Account: z.string().optional(),
 								Comment: z.string().optional(),
-								ProductLength: z.number().optional(),
-								ProductWidth: z.number().optional(),
-								ProductHeight: z.number().optional(),
-								ProductWeight: z.number().optional(),
-								WeightUnits: z.string().optional(),
-								DimensionsUnits: z.string().optional(),
-								ProductCustomField1: z.json().optional(),
-								ProductCustomField2: z.json().optional(),
-								ProductCustomField3: z.json().optional(),
-								ProductCustomField4: z.json().optional(),
-								ProductCustomField5: z.json().optional(),
-								ProductCustomField6: z.json().optional(),
-								ProductCustomField7: z.json().optional(),
-								ProductCustomField8: z.json().optional(),
-								ProductCustomField9: z.json().optional(),
-								ProductCustomField10: z.json().optional(),
 							}),
 						)
 						.optional(),
@@ -6957,18 +7565,99 @@ const salesUpdateInput = z.strictObject({
 							}),
 						)
 						.optional(),
-					Payments: z.array(z.json()).optional(),
-					TotalBeforeTax: z.number().optional(),
-					Tax: z.number().optional(),
-					Total: z.number().optional(),
-					Paid: z.number().optional(),
 				}),
 			)
 			.optional(),
+	}),
+});
+const salesGetCreditNotesInput = z.strictObject({
+	SaleID: guid.describe('Returns Credit Notes info of a particular sale'),
+	CombineAdditionalCharges: z
+		.boolean()
+		.optional()
+		.describe("Show additional charges in 'Lines' array (Default = false)"),
+	IncludeProductInfo: z
+		.boolean()
+		.optional()
+		.describe('Show all used products in additional array (Default = false)'),
+	IncludePaymentInfo: z
+		.boolean()
+		.optional()
+		.describe(
+			'Show all Credit Note payments in additional array and calculate the Credit Note balance (Default = false)',
+		),
+});
+const salesSaveCreditNoteDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			SaleID: guid.describe('Unique Cin7 Core Sale ID'),
+			TaskID: guid.describe('Identifier of sale Credit Note task'),
+			CombineAdditionalCharges: z
+				.boolean()
+				.nullable()
+				.describe(
+					'if true then additional charges lines displayed in Lines array',
+				),
+			CreditNoteInvoiceNumber: z
+				.string()
+				.nullable()
+				.describe('Number of Invoice linked to this Credit Note'),
+			Memo: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Additional information for Credit Note.'),
+			CreditNoteDate: z.string().nullable().describe('Credit Note Date.'),
+			CreditNoteConversionRate: z
+				.number()
+				.nullable()
+				.optional()
+				.describe('Conversion rate between customers and base currency.'),
+			Lines: z.array(inSaleInvoiceLineModel),
+			AdditionalCharges: z.array(inSaleInvoiceAdditionalChargeModel).optional(),
+			Restock: z.array(inSaleFulfilmentPickPackLineModel).optional(),
+		})
+		.refine((v) => v.Lines.length > 0 || Boolean(v.AdditionalCharges?.length), {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const salesSaveCreditNoteInput = z.strictObject({
+	body: z.strictObject({
+		SaleID: guid.describe('Unique Cin7 Core Sale ID'),
+		TaskID: guid.describe('Identifier of sale Credit Note task'),
+		CombineAdditionalCharges: z
+			.boolean()
+			.nullable()
+			.describe(
+				'if true then additional charges lines displayed in Lines array',
+			),
+		CreditNoteInvoiceNumber: z
+			.string()
+			.nullable()
+			.describe('Number of Invoice linked to this Credit Note'),
+		Memo: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional information for Credit Note.'),
+		Status: z
+			.string()
+			.describe('Credit Note status. Possible Values are DRAFT, AUTHORISED'),
+		CreditNoteDate: z.string().nullable().describe('Credit Note Date.'),
+		CreditNoteConversionRate: z
+			.number()
+			.nullable()
+			.optional()
+			.describe('Conversion rate between customers and base currency.'),
+		Lines: z.array(inSaleInvoiceLineModel),
+		AdditionalCharges: z.array(inSaleInvoiceAdditionalChargeModel).optional(),
+		Restock: z.array(inSaleFulfilmentPickPackLineModel).optional(),
 		CreditNotes: z
 			.array(
 				z.strictObject({
 					TaskID: z.string().optional(),
+					CombineAdditionalCharges: z.boolean().optional(),
 					CreditNoteInvoiceNumber: z.string().optional(),
 					Memo: z.string().optional(),
 					Status: z.string().optional(),
@@ -6990,22 +7679,6 @@ const salesUpdateInput = z.strictObject({
 								TaxRule: z.string().optional(),
 								Account: z.string().optional(),
 								Comment: z.string().optional(),
-								ProductLength: z.number().optional(),
-								ProductWidth: z.number().optional(),
-								ProductHeight: z.number().optional(),
-								ProductWeight: z.number().optional(),
-								WeightUnits: z.string().optional(),
-								DimensionsUnits: z.string().optional(),
-								ProductCustomField1: z.json().optional(),
-								ProductCustomField2: z.json().optional(),
-								ProductCustomField3: z.json().optional(),
-								ProductCustomField4: z.json().optional(),
-								ProductCustomField5: z.json().optional(),
-								ProductCustomField6: z.json().optional(),
-								ProductCustomField7: z.json().optional(),
-								ProductCustomField8: z.json().optional(),
-								ProductCustomField9: z.json().optional(),
-								ProductCustomField10: z.json().optional(),
 							}),
 						)
 						.optional(),
@@ -7024,19 +7697,6 @@ const salesUpdateInput = z.strictObject({
 							}),
 						)
 						.optional(),
-					Refunds: z
-						.array(
-							z.strictObject({
-								ID: z.string().optional(),
-								Reference: z.string().optional(),
-								Amount: z.number().optional(),
-								DatePaid: z.string().optional(),
-								Account: z.string().optional(),
-								CurrencyRate: z.number().optional(),
-								DateCreated: z.string().optional(),
-							}),
-						)
-						.optional(),
 					Restock: z
 						.array(
 							z.strictObject({
@@ -7046,85 +7706,22 @@ const salesUpdateInput = z.strictObject({
 								Location: z.string().optional(),
 								LocationID: z.string().optional(),
 								Quantity: z.number().optional(),
-								BatchSN: z.string().optional(),
+								BatchSN: z.json().optional(),
 								ExpiryDate: z.string().optional(),
+								RestockLocation: z.string().optional(),
+								RestockLocationID: z.string().optional(),
 							}),
 						)
 						.optional(),
-					TotalBeforeTax: z.number().optional(),
-					Tax: z.number().optional(),
-					Total: z.number().optional(),
-				}),
-			)
-			.optional(),
-		ManualJournals: z
-			.strictObject({
-				Status: z.string().optional(),
-				Lines: z.array(z.json()).optional(),
-			})
-			.optional(),
-		Attachments: z
-			.array(
-				z.strictObject({
-					ID: z.string().optional(),
-					ContentType: z.string().optional(),
-					FileName: z.string().optional(),
-					DownloadUrl: z.string().optional(),
-				}),
-			)
-			.optional(),
-		InventoryMovements: z
-			.array(
-				z.strictObject({
-					TaskID: z.string().optional(),
-					ProductID: z.string().optional(),
-					Date: z.string().optional(),
-					COGS: z.number().optional(),
-					ProductLength: z.number().optional(),
-					ProductWidth: z.number().optional(),
-					ProductHeight: z.number().optional(),
-					ProductWeight: z.number().optional(),
-					WeightUnits: z.string().optional(),
-					DimensionsUnits: z.string().optional(),
-					ProductCustomField1: z.json().optional(),
-					ProductCustomField2: z.json().optional(),
-					ProductCustomField3: z.json().optional(),
-					ProductCustomField4: z.json().optional(),
-					ProductCustomField5: z.json().optional(),
-					ProductCustomField6: z.json().optional(),
-					ProductCustomField7: z.json().optional(),
-					ProductCustomField8: z.json().optional(),
-					ProductCustomField9: z.json().optional(),
-					ProductCustomField10: z.json().optional(),
 				}),
 			)
 			.optional(),
 	}),
 });
-const salesVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Sale to Void or Undo'),
-});
-const salesUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Sale to Void or Undo'),
-});
-const salesGetQuoteInput = z.strictObject({
-	SaleID: z.string().describe('SaleID of Quotes'),
-	CombineAdditionalCharges: z
-		.boolean()
-		.optional()
-		.describe("Show additional charges in 'Lines' array (Default = false)"),
-	IncludeProductInfo: z
-		.boolean()
-		.optional()
-		.describe('Show all used products in additional array (Default = false)'),
-});
-const salesSaveQuoteDraftInput = z.strictObject({
+const salesUpdateInvoiceInput = z.strictObject({
 	body: z.strictObject({
-		SaleID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Sale ID'),
+		SaleID: guid,
+		TaskID: guid.describe('Identifier of sale Invoice task'),
 		CombineAdditionalCharges: z
 			.boolean()
 			.nullable()
@@ -7132,199 +7729,28 @@ const salesSaveQuoteDraftInput = z.strictObject({
 			.describe(
 				'if true then additional charges lines displayed in Lines array',
 			),
-		Memo: z
+		InvoiceNumber: z
 			.string()
 			.nullable()
 			.optional()
-			.describe('Additional information for Quote'),
-		Lines: z.array(inSaleQuoteLineModel).optional(),
-		AdditionalCharges: z.array(inSaleAdditionalChargeModel).optional(),
-		TotalBeforeTax: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Sum of quote lines and additional charges without taxes. Not required for POST.',
-			),
-		Tax: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Sum of quote lines and additional charges taxes. Not required for POST.',
-			),
-		Total: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Sum of quote lines and additional charges with taxes. Not required for POST.',
-			),
-	}),
-});
-const salesSaveQuoteInput = z.strictObject({ body: inSaleQuote });
-const salesGetOrderInput = z.strictObject({
-	SaleID: z.string().describe('SaleID of Orders'),
-	CombineAdditionalCharges: z
-		.boolean()
-		.optional()
-		.describe("Show additional charges in 'Lines' array (Default = false)"),
-	IncludeProductInfo: z
-		.boolean()
-		.optional()
-		.describe('Show all used products in additional array (Default = false)'),
-});
-const salesSaveOrderDraftInput = z.strictObject({
-	body: z.strictObject({
-		SaleID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Sale ID'),
-		SaleOrderNumber: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Sale Order Number (auto-generated)'),
-		CombineAdditionalCharges: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe(
-				'if true then additional charges lines displayed in Lines array',
-			),
-		Memo: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Additional information for Order'),
-		Lines: z.array(inSaleOrderLineModel).optional(),
-		AdditionalCharges: z.array(inSaleAdditionalChargeModel).optional(),
-		TotalBeforeTax: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Sum of order lines and additional charges without taxes. Not required for POST.',
-			),
-		Tax: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Sum of order lines and additional charges taxes. Not required for POST.',
-			),
-		Total: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Sum of order lines and additional charges with taxes. Not required for POST.',
-			),
-	}),
-});
-const salesSaveOrderInput = z.strictObject({
-	body: z.strictObject({
-		SaleID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Sale ID'),
-		SaleOrderNumber: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Sale Order Number (auto-generated)'),
-		CombineAdditionalCharges: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe(
-				'if true then additional charges lines displayed in Lines array',
-			),
-		Memo: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Additional information for Order'),
-		Status: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Order Status. For POST only DRAFT and AUTHORISED values accepted.',
-			),
-		Lines: z.array(inSaleOrderLineModel).optional(),
-		AdditionalCharges: z.array(inSaleAdditionalChargeModel).optional(),
-		TotalBeforeTax: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Sum of order lines and additional charges without taxes. Not required for POST.',
-			),
-		Tax: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Sum of order lines and additional charges taxes. Not required for POST.',
-			),
-		Total: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Sum of order lines and additional charges with taxes. Not required for POST.',
-			),
-	}),
-});
-const salesGetInvoicesInput = z.strictObject({
-	SaleID: z.string().describe('Returns Invoice info of a particular sale'),
-	CombineAdditionalCharges: z
-		.boolean()
-		.optional()
-		.describe("Show additional charges in 'Lines' array (Default = false)"),
-	IncludeProductInfo: z
-		.boolean()
-		.optional()
-		.describe('Show all used products in additional array (Default = false)'),
-});
-const salesSaveInvoiceDraftInput = z.strictObject({
-	body: z.strictObject({
-		SaleID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Sale ID'),
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Identifier of sale Invoice task'),
-		CombineAdditionalCharges: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe(
-				'if true then additional charges lines displayed in Lines array',
-			),
+			.describe('Invoice Number (auto-generated)'),
 		Memo: z
 			.string()
 			.nullable()
 			.optional()
 			.describe('Additional information for Invoice.'),
+		Status: z
+			.enum(['DRAFT', 'AUTHORISED'])
+			.describe(
+				'Invoice status. Possible Values are values: NOT AVAILABLE (Not ready for processing.); DRAFT (Contains some lines, ready for processing); AUTHORISED (AUTHORISED); VOIDED (VOIDED); PAID (Fully Paid). For POST available values are DRAFT, AUTHORISED.',
+			),
 		InvoiceDate: z.string().nullable().optional().describe('Invoice Date.'),
 		InvoiceDueDate: z
 			.string()
 			.nullable()
 			.optional()
 			.describe('Invoice Due Date.'),
-		CurrencyConversionRate: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Conversion rate between customers and base currency.'),
+		CurrencyConversionRate: z.number().nullable().optional(),
 		BillingAddressLine1: z
 			.string()
 			.nullable()
@@ -7334,7 +7760,7 @@ const salesSaveInvoiceDraftInput = z.strictObject({
 			.string()
 			.nullable()
 			.optional()
-			.describe('Billing Address Line 1'),
+			.describe('Billing Address Line 2'),
 		LinkedFulfillmentNumber: z
 			.string()
 			.nullable()
@@ -7344,90 +7770,17 @@ const salesSaveInvoiceDraftInput = z.strictObject({
 		AdditionalCharges: z.array(inSaleInvoiceAdditionalChargeModel).optional(),
 	}),
 });
-const salesSaveInvoiceInput = z.strictObject({ body: inSaleInvoicePOSTModel });
-const salesGetCreditNotesInput = z.strictObject({
-	SaleID: z.string().describe('Returns Credit Notes info of a particular sale'),
-	CombineAdditionalCharges: z
-		.boolean()
-		.optional()
-		.describe("Show additional charges in 'Lines' array (Default = false)"),
-	IncludeProductInfo: z
-		.boolean()
-		.optional()
-		.describe('Show all used products in additional array (Default = false)'),
-	IncludePaymentInfo: z
-		.boolean()
-		.optional()
-		.describe(
-			'Show all Credit Note payments in additional array and calculate the Credit Note balance (Default = false)',
-		),
-});
-const salesSaveCreditNoteDraftInput = z.strictObject({
-	body: z.strictObject({
-		SaleID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Sale ID'),
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Identifier of sale Credit Note task'),
-		CombineAdditionalCharges: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe(
-				'if true then additional charges lines displayed in Lines array',
-			),
-		CreditNoteInvoiceNumber: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Number of Invoice linked to this Credit Note'),
-		Memo: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Additional information for Credit Note.'),
-		CreditNoteDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Credit Note Date.'),
-		CreditNoteConversionRate: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Conversion rate between customers and base currency.'),
-		Lines: z.array(inSaleInvoiceLineModel).optional(),
-		AdditionalCharges: z.array(inSaleInvoiceAdditionalChargeModel).optional(),
-		Restock: z.array(inSaleFulfilmentPickPackLineModel).optional(),
-	}),
-});
-const salesSaveCreditNoteInput = z.strictObject({
-	body: inSaleCreditNotePOSTModel,
-});
-const salesUpdateInvoiceInput = z.strictObject({
-	body: z.strictObject({
-		SaleID: z.string().nullable().optional(),
-		TaskID: z.string().nullable().optional(),
-		Memo: z.string().nullable().optional(),
-		Status: z.string().nullable().optional(),
-	}),
-});
 const saleInvoicesVoidInput = z.strictObject({
-	TaskID: z.string().describe('ID of Sale task to Void or Undo'),
+	TaskID: guid.describe('ID of Sale task to Void or Undo'),
 });
 const saleInvoicesUndoInput = z.strictObject({
-	TaskID: z.string().describe('ID of Sale task to Void or Undo'),
+	TaskID: guid.describe('ID of Sale task to Void or Undo'),
 });
 const saleCreditNotesVoidInput = z.strictObject({
-	TaskID: z.string().describe('ID of Sale task to Void or Undo'),
+	TaskID: guid.describe('ID of Sale task to Void or Undo'),
 });
 const saleCreditNotesUndoInput = z.strictObject({
-	TaskID: z.string().describe('ID of Sale task to Void or Undo'),
+	TaskID: guid.describe('ID of Sale task to Void or Undo'),
 });
 const saleCreditNotesListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -7471,21 +7824,26 @@ const saleCreditNotesListInput = z.strictObject({
 		.describe('Only return sales with specified sale status'),
 });
 const fulfilmentsListInput = z.strictObject({
-	SaleID: z.string().describe('Returns Fulfilment info of a particular sale'),
+	SaleID: guid.describe('Returns Fulfilment info of a particular sale'),
 	IncludeProductInfo: z
 		.boolean()
 		.optional()
 		.describe('Show all used products in additional array (Default = false)'),
 });
-const fulfilmentsCreateInput = z.strictObject({ body: inSaleFulfilment });
+const fulfilmentsCreateInput = z.strictObject({
+	body: z.strictObject({
+		SaleID: guid.describe('Unique Cin7 Core Sale ID'),
+		Fulfilments: z.array(inSaleFulfilmentModel).optional(),
+	}),
+});
 const fulfilmentsVoidInput = z.strictObject({
-	TaskID: z.string().describe('ID of Sale task to Void or Undo'),
+	TaskID: guid.describe('ID of Sale task to Void or Undo'),
 });
 const fulfilmentsUndoInput = z.strictObject({
-	TaskID: z.string().describe('ID of Sale task to Void or Undo'),
+	TaskID: guid.describe('ID of Sale task to Void or Undo'),
 });
 const fulfilmentsGetPickInput = z.strictObject({
-	TaskID: z.string().describe('TaskID of Fulfilment'),
+	TaskID: guid.describe('TaskID of Fulfilment'),
 	IncludeProductInfo: z
 		.boolean()
 		.optional()
@@ -7496,50 +7854,149 @@ const fulfilmentsGetPickInput = z.strictObject({
 		.describe('When set, the response includes PickRecommendationWarning.'),
 });
 const fulfilmentsSavePickDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique Cin7 Core Sale Task ID'),
+			Lines: z.array(inSaleFulfilmentPickPackLineModel),
+		})
+		.refine((v) => v.Lines.length > 0, {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const fulfilmentsSavePickInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Sale Task ID'),
+		TaskID: guid.describe('Unique Cin7 Core Sale Task ID'),
+		Status: z
+			.enum(['NOT AVAILABLE', 'DRAFT', 'AUTHORISED', 'VOIDED'])
+			.describe(
+				'Pick status. Possible Values are NOT AVAILABLE, DRAFT, AUTHORISED, VOIDED. For POST available values are DRAFT, AUTHORISED',
+			),
+		Lines: z.array(inSaleFulfilmentPickPackLineModel),
+	}),
+});
+const fulfilmentsUpdatePickInput = z.strictObject({
+	body: z.strictObject({
+		TaskID: guid.describe('Unique Cin7 Core Sale Task ID'),
+		Status: z
+			.enum(['NOT AVAILABLE', 'DRAFT', 'AUTHORISED', 'VOIDED'])
+			.describe(
+				'Pick status. Possible Values are NOT AVAILABLE, DRAFT, AUTHORISED, VOIDED. For POST available values are DRAFT, AUTHORISED',
+			),
 		Lines: z.array(inSaleFulfilmentPickPackLineModel).optional(),
 	}),
 });
-const fulfilmentsSavePickInput = z.strictObject({ body: inSaleFulfilmentPick });
-const fulfilmentsUpdatePickInput = z.strictObject({
-	body: inSaleFulfilmentPick,
-});
 const fulfilmentsGetPackInput = z.strictObject({
-	TaskID: z.string().describe('TaskID of Fulfilment'),
+	TaskID: guid.describe('TaskID of Fulfilment'),
 	IncludeProductInfo: z
 		.boolean()
 		.optional()
 		.describe('Show all used products in additional array (Default = false)'),
 });
 const fulfilmentsSavePackDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique Cin7 Core Sale Task ID'),
+			Lines: z.array(inSaleFulfilmentPickPackLineModel),
+		})
+		.refine((v) => v.Lines.length > 0, {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const fulfilmentsSavePackInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Sale Task ID'),
+		TaskID: guid.describe('Unique Cin7 Core Sale Task ID'),
+		Status: z
+			.enum(['NOT AVAILABLE', 'DRAFT', 'AUTHORISED', 'VOIDED'])
+			.describe(
+				'Pack status. Possible Values are NOT AVAILABLE, DRAFT, AUTHORISED, VOIDED. For POST available values are DRAFT, AUTHORISED',
+			),
+		Lines: z.array(inSaleFulfilmentPickPackLineModel),
+	}),
+});
+const fulfilmentsUpdatePackInput = z.strictObject({
+	body: z.strictObject({
+		TaskID: guid.describe('Unique Cin7 Core Sale Task ID'),
+		Status: z
+			.enum(['NOT AVAILABLE', 'DRAFT', 'AUTHORISED', 'VOIDED'])
+			.describe(
+				'Pack status. Possible Values are NOT AVAILABLE, DRAFT, AUTHORISED, VOIDED. For POST available values are DRAFT, AUTHORISED',
+			),
 		Lines: z.array(inSaleFulfilmentPickPackLineModel).optional(),
 	}),
 });
-const fulfilmentsSavePackInput = z.strictObject({ body: inSaleFulfilmentPack });
-const fulfilmentsUpdatePackInput = z.strictObject({
-	body: inSaleFulfilmentPack,
-});
 const fulfilmentsGetShipmentInput = z.strictObject({
-	TaskID: z.string().describe('TaskID of Fulfilment'),
+	TaskID: guid.describe('TaskID of Fulfilment'),
 });
 const fulfilmentsSaveShipmentDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique Cin7 Core Sale Task ID'),
+			RequireBy: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Require By Date. Setting this will set or override the Required by date of the sale order.',
+				),
+			ShippingAddress: inSaleShippingAddressModel
+				.optional()
+				.describe('Shipping Address'),
+			ShippingNotes: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Shipping Notes'),
+			Lines: z.array(inSaleFulfilmentShipLineModel),
+		})
+		.refine((v) => v.Lines.length > 0, {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const fulfilmentsSaveShipmentInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
+		TaskID: guid.describe('Unique Cin7 Core Sale Task ID'),
+		Status: z
+			.enum([
+				'NOT AVAILABLE',
+				'DRAFT',
+				'PARTIALLY AUTHORISED',
+				'AUTHORISED',
+				'VOIDED',
+			])
+			.describe(
+				'Ship status. Possible Values are NOT AVAILABLE, DRAFT, PARTIALLY AUTHORISED, AUTHORISED, VOIDED. For POST/PUT available values are DRAFT, PARTIALLY AUTHORISED, AUTHORISED',
+			),
+		RequireBy: z
 			.string()
 			.nullable()
 			.optional()
-			.describe('Unique Cin7 Core Sale Task ID'),
+			.describe(
+				'Require By Date. Setting this will set or override the Required by date of the sale order.',
+			),
+		ShippingAddress: inSaleShippingAddressModel
+			.optional()
+			.describe('Shipping Address'),
+		ShippingNotes: z.string().nullable().optional().describe('Shipping Notes'),
+		Lines: z.array(inSaleFulfilmentShipLineModel),
+	}),
+});
+const fulfilmentsUpdateShipmentInput = z.strictObject({
+	body: z.strictObject({
+		TaskID: guid.describe('Unique Cin7 Core Sale Task ID'),
+		Status: z
+			.enum([
+				'NOT AVAILABLE',
+				'DRAFT',
+				'PARTIALLY AUTHORISED',
+				'AUTHORISED',
+				'VOIDED',
+			])
+			.describe(
+				'Ship status. Possible Values are NOT AVAILABLE, DRAFT, PARTIALLY AUTHORISED, AUTHORISED, VOIDED. For POST/PUT available values are DRAFT, PARTIALLY AUTHORISED, AUTHORISED',
+			),
 		RequireBy: z
 			.string()
 			.nullable()
@@ -7554,14 +8011,8 @@ const fulfilmentsSaveShipmentDraftInput = z.strictObject({
 		Lines: z.array(inSaleFulfilmentShipLineModel).optional(),
 	}),
 });
-const fulfilmentsSaveShipmentInput = z.strictObject({
-	body: inSaleFulfilmentShip,
-});
-const fulfilmentsUpdateShipmentInput = z.strictObject({
-	body: inSaleFulfilmentShip,
-});
 const salePaymentsListInput = z.strictObject({
-	SaleID: z.string().describe('Returns Payment info of a particular sale'),
+	SaleID: guid.describe('Returns Payment info of a particular sale'),
 	OrderNumber: z.string().optional().describe('Order number of Sale Task'),
 	InvoiceNumber: z.string().optional().describe('Invoice number of Sale Task'),
 	CreditNoteNumber: z
@@ -7576,11 +8027,7 @@ const salePaymentsCreateInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('Unique Cin7 Core Sale ID.'),
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Sale Task ID. Available for POST'),
+		TaskID: guid.describe('Unique Cin7 Core Sale Task ID. Available for POST'),
 		SaleOrderNumber: z
 			.string()
 			.nullable()
@@ -7598,8 +8045,6 @@ const salePaymentsCreateInput = z.strictObject({
 			.describe('Sale Task Credit Note Number'),
 		Type: z
 			.string()
-			.nullable()
-			.optional()
 			.describe(
 				'Available values are PREPAYMENT,PAYMENT,REFUND. Available for POST',
 			),
@@ -7610,27 +8055,23 @@ const salePaymentsCreateInput = z.strictObject({
 			.describe('Payment reference number. Available for POST/PUT'),
 		Amount: z
 			.number()
-			.nullable()
-			.optional()
+			.positive()
 			.describe(
 				'Payment amount in customer currency. Available for POST/PUT. For PUT is not available when payment is a credit.',
 			),
 		DatePaid: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Date when payment has been made. Available for POST/PUT'),
 		Account: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Account Code of the bank/payment account from Chart of accounts. Available for POST/PUT, ignored if CreditID is specified. For PUT is not available when payment is a credit.',
 			),
 		CurrencyRate: z
 			.number()
 			.nullable()
-			.optional()
 			.describe(
 				'Currency Conversion rate expressed as number of Base currency units for one Customer currency unit. Available for POST/PUT, ignored if CreditID is specified.',
 			),
@@ -7649,108 +8090,117 @@ const salePaymentsCreateInput = z.strictObject({
 	}),
 });
 const salePaymentsUpdateInput = z.strictObject({
-	body: z.strictObject({
-		SaleID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Sale ID.'),
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Sale Task ID. Available for POST'),
-		ID: z.string().describe('Identifier of payment. Available for PUT'),
-		SaleOrderNumber: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Sale Order Number'),
-		InvoiceNumber: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Sale Task Invoice Number'),
-		CreditNoteNumber: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Sale Task Credit Note Number'),
-		Type: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Available values are PREPAYMENT,PAYMENT,REFUND. Available for POST',
-			),
-		Reference: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Payment reference number. Available for POST/PUT'),
-		Amount: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Payment amount in customer currency. Available for POST/PUT. For PUT is not available when payment is a credit.',
-			),
-		DatePaid: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date when payment has been made. Available for POST/PUT'),
-		Account: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Account Code of the bank/payment account from Chart of accounts. Available for POST/PUT, ignored if CreditID is specified. For PUT is not available when payment is a credit.',
-			),
-		CurrencyRate: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Currency Conversion rate expressed as number of Base currency units for one Customer currency unit. Available for POST/PUT, ignored if CreditID is specified.',
-			),
-		DateCreated: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of creation payment record.'),
-		CreditID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Id for Sale Credit entry. Available for PUT. The payment is taken from a credit, if it is specified. Can be used only with Type=PAYMENT.',
-			),
-	}),
+	body: z
+		.strictObject({
+			SaleID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Unique Cin7 Core Sale ID.'),
+			TaskID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Unique Cin7 Core Sale Task ID. Available for POST'),
+			ID: guid.describe('Identifier of payment. Available for PUT'),
+			SaleOrderNumber: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Sale Order Number'),
+			InvoiceNumber: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Sale Task Invoice Number'),
+			CreditNoteNumber: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Sale Task Credit Note Number'),
+			Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Available values are PREPAYMENT,PAYMENT,REFUND. Available for POST',
+				),
+			Reference: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Payment reference number. Available for POST/PUT'),
+			Amount: z
+				.number()
+				.positive()
+				.describe(
+					'Payment amount in customer currency. Available for POST/PUT. For PUT is not available when payment is a credit.',
+				),
+			DatePaid: z
+				.string()
+				.nullable()
+				.describe('Date when payment has been made. Available for POST/PUT'),
+			Account: z
+				.string()
+				.nullable()
+				.describe(
+					'Account Code of the bank/payment account from Chart of accounts. Available for POST/PUT, ignored if CreditID is specified. For PUT is not available when payment is a credit.',
+				),
+			CurrencyRate: z
+				.number()
+				.nullable()
+				.describe(
+					'Currency Conversion rate expressed as number of Base currency units for one Customer currency unit. Available for POST/PUT, ignored if CreditID is specified.',
+				),
+			DateCreated: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Date of creation payment record.'),
+			CreditID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Id for Sale Credit entry. Available for PUT. The payment is taken from a credit, if it is specified. Can be used only with Type=PAYMENT.',
+				),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const salePaymentsDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of Payment to Delete'),
+	ID: guid.describe('ID of Payment to Delete'),
 	DeleteAllocation: z.boolean().optional().describe('Delete allocation.'),
 });
 const saleJournalsGetInput = z.strictObject({
-	SaleID: z.string().describe('Returns Payment info of a particular sale'),
+	SaleID: guid.describe('Returns Payment info of a particular sale'),
 });
 const saleJournalsSaveDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			SaleID: guid.describe('Unique Cin7 Core Sale ID'),
+			Lines: z.array(inSaleManualJournalLineModel),
+		})
+		.refine((v) => v.Lines.length > 0, {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const saleJournalsSaveInput = z.strictObject({
 	body: z.strictObject({
-		SaleID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Sale ID'),
-		Lines: z.array(inSaleManualJournalLineModel).optional(),
+		SaleID: guid.describe('Unique Cin7 Core Sale ID'),
+		Status: z
+			.enum(['NOT AVAILABLE', 'DRAFT', 'AUTHORISED'])
+			.describe(
+				'Manual Journal Status. Available values are NOT AVAILABLE, DRAFT, AUTHORISED. Available values for POST are DRAFT, AUTHORISED',
+			),
+		Lines: z.array(inSaleManualJournalLineModel),
 	}),
 });
-const saleJournalsSaveInput = z.strictObject({ body: inSaleManualJournal });
 const salesListAttachmentsInput = z.strictObject({
-	SaleID: z.string().describe('Returns Attachments of a particular sale'),
+	SaleID: guid.describe('Returns Attachments of a particular sale'),
 });
 const salesDeleteAttachmentInput = z.strictObject({
-	ID: z.string().describe('ID of Sale Attachment to delete'),
+	ID: guid.describe('ID of Sale Attachment to delete'),
 });
 const purchasesListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -7860,7 +8310,7 @@ const purchaseCreditNotesListInput = z.strictObject({
 		.describe('Only return purchase orders with specified purchase status'),
 });
 const purchasesGetInput = z.strictObject({
-	ID: z.string().describe('Returns detailed info of a particular Purchase'),
+	ID: guid.describe('Returns detailed info of a particular Purchase'),
 	CombineAdditionalCharges: z
 		.boolean()
 		.optional()
@@ -7888,7 +8338,6 @@ const purchasesCreateInput = z.strictObject({
 		Approach: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('INVOICE for Invoice First, or STOCK for Stock First'),
 		BillingAddress: inAddressModel
 			.optional()
@@ -7915,7 +8364,6 @@ const purchasesCreateInput = z.strictObject({
 		Location: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Default location to store stock to'),
 		Note: z.string().nullable().optional().describe('Custom Purchase note'),
 		CurrencyRate: z
@@ -7931,173 +8379,217 @@ const purchasesCreateInput = z.strictObject({
 	}),
 });
 const purchasesUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string().describe('Unique Cin7 Core Purchase ID.Required for PUT'),
-		SupplierID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Identifier of Supplier. Required if Supplier not provided'),
-		Supplier: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Supplier name. Required if SupplierID not provided'),
-		Contact: z.string().nullable().optional().describe('Supplier Contact name'),
-		Phone: z.string().nullable().optional().describe('Supplier Contact phone'),
-		BlindReceipt: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('True if there is no order in the purchase. False is default'),
-		Approach: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('INVOICE for Invoice First, or STOCK for Stock First'),
-		BillingAddress: inAddressModel
-			.optional()
-			.describe('Purchase Billing address'),
-		ShippingAddress: inPurchaseShippingAddressModel
-			.optional()
-			.describe('Purchase Shipping address'),
-		TaxRule: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Default Tax Rule name selected for Purchase'),
-		TaxCalculation: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Inclusive or Exclusive'),
-		Terms: z.string().nullable().optional().describe('Payment terms name'),
-		RequiredBy: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date when shipment is due'),
-		Location: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Default location to store stock to'),
-		Note: z.string().nullable().optional().describe('Custom Purchase note'),
-		CurrencyRate: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Conversion Rate expressed as number of Base currency units for one Supplier currency unit',
-			),
-		AdditionalAttributes: inAdditionalAttributeModel
-			.optional()
-			.describe('Purchase Additional Attributes'),
-		InventoryAccount: z.string().optional(),
-		BaseCurrency: z.string().optional(),
-		SupplierCurrency: z.string().optional(),
-		OrderNumber: z.string().optional(),
-		OrderDate: z.string().optional(),
-		Status: z.string().optional(),
-		RelatedDropShipSaleTask: z.json().optional(),
-		LastUpdatedDate: z.string().optional(),
-		Order: z
-			.strictObject({
-				Memo: z.json().optional(),
-				Status: z.string().optional(),
-				Lines: z.array(z.json()).optional(),
-				AdditionalCharges: z.array(z.json()).optional(),
-				Prepayments: z.array(z.json()).optional(),
-				TotalBeforeTax: z.number().optional(),
-				Tax: z.number().optional(),
-				Total: z.number().optional(),
-			})
-			.optional(),
-		StockReceived: z
-			.strictObject({
-				Status: z.string().optional(),
-				Lines: z.array(z.json()).optional(),
-			})
-			.optional(),
-		Invoice: z
-			.strictObject({
-				InvoiceDate: z.string().optional(),
-				InvoiceDueDate: z.json().optional(),
-				InvocieNumber: z.json().optional(),
-				Status: z.string().optional(),
-				Lines: z.array(z.json()).optional(),
-				AdditionalCharges: z.array(z.json()).optional(),
-				Payments: z.array(z.json()).optional(),
-				TotalBeforeTax: z.number().optional(),
-				Tax: z.number().optional(),
-				Total: z.number().optional(),
-				Paid: z.number().optional(),
-			})
-			.optional(),
-		CreditNote: z
-			.strictObject({
-				CreditNoteNumber: z.string().optional(),
-				CreditNoteDate: z.json().optional(),
-				Status: z.string().optional(),
-				Lines: z.array(z.json()).optional(),
-				AdditionalCharges: z.array(z.json()).optional(),
-				Refunds: z.array(z.json()).optional(),
-				Unstock: z
-					.strictObject({
-						Status: z.string().optional(),
-						Lines: z.array(z.json()).optional(),
-					})
-					.optional(),
-				TotalBeforeTax: z.number().optional(),
-				Tax: z.number().optional(),
-				Total: z.number().optional(),
-			})
-			.optional(),
-		ManualJournals: z
-			.strictObject({
-				Status: z.string().optional(),
-				Lines: z.array(z.json()).optional(),
-			})
-			.optional(),
-		Attachments: z.array(z.json()).optional(),
-		InventoryMovements: z.array(z.json()).optional(),
-	}),
+	body: z
+		.strictObject({
+			ID: guid.describe('Unique Cin7 Core Purchase ID.Required for PUT'),
+			SupplierID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Identifier of Supplier. Required if Supplier not provided'),
+			Supplier: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Supplier name. Required if SupplierID not provided'),
+			Contact: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Supplier Contact name'),
+			Phone: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Supplier Contact phone'),
+			BlindReceipt: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe(
+					'True if there is no order in the purchase. False is default',
+				),
+			Approach: z
+				.string()
+				.nullable()
+				.describe('INVOICE for Invoice First, or STOCK for Stock First'),
+			BillingAddress: inAddressModel
+				.optional()
+				.describe('Purchase Billing address'),
+			ShippingAddress: inPurchaseShippingAddressModel
+				.optional()
+				.describe('Purchase Shipping address'),
+			TaxRule: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Default Tax Rule name selected for Purchase'),
+			TaxCalculation: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Inclusive or Exclusive'),
+			Terms: z.string().nullable().optional().describe('Payment terms name'),
+			RequiredBy: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Date when shipment is due'),
+			Location: z
+				.string()
+				.nullable()
+				.describe('Default location to store stock to'),
+			Note: z.string().nullable().optional().describe('Custom Purchase note'),
+			CurrencyRate: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Conversion Rate expressed as number of Base currency units for one Supplier currency unit',
+				),
+			AdditionalAttributes: inAdditionalAttributeModel
+				.optional()
+				.describe('Purchase Additional Attributes'),
+			InventoryAccount: z.string().optional(),
+			BaseCurrency: z.string().optional(),
+			SupplierCurrency: z.string().optional(),
+			OrderNumber: z.string().optional(),
+			OrderDate: z.string().optional(),
+			Status: z.string().optional(),
+			RelatedDropShipSaleTask: z.json().optional(),
+			LastUpdatedDate: z.string().optional(),
+			Order: z
+				.strictObject({
+					Memo: z.json().optional(),
+					Status: z.string().optional(),
+					Lines: z.array(z.json()).optional(),
+					AdditionalCharges: z.array(z.json()).optional(),
+					Prepayments: z.array(z.json()).optional(),
+					TotalBeforeTax: z.number().optional(),
+					Tax: z.number().optional(),
+					Total: z.number().optional(),
+				})
+				.optional(),
+			StockReceived: z
+				.strictObject({
+					Status: z.string().optional(),
+					Lines: z.array(z.json()).optional(),
+				})
+				.optional(),
+			Invoice: z
+				.strictObject({
+					InvoiceDate: z.string().optional(),
+					InvoiceDueDate: z.json().optional(),
+					InvocieNumber: z.json().optional(),
+					Status: z.string().optional(),
+					Lines: z.array(z.json()).optional(),
+					AdditionalCharges: z.array(z.json()).optional(),
+					Payments: z.array(z.json()).optional(),
+					TotalBeforeTax: z.number().optional(),
+					Tax: z.number().optional(),
+					Total: z.number().optional(),
+					Paid: z.number().optional(),
+				})
+				.optional(),
+			CreditNote: z
+				.strictObject({
+					CreditNoteNumber: z.string().optional(),
+					CreditNoteDate: z.json().optional(),
+					Status: z.string().optional(),
+					Lines: z.array(z.json()).optional(),
+					AdditionalCharges: z.array(z.json()).optional(),
+					Refunds: z.array(z.json()).optional(),
+					Unstock: z
+						.strictObject({
+							Status: z.string().optional(),
+							Lines: z.array(z.json()).optional(),
+						})
+						.optional(),
+					TotalBeforeTax: z.number().optional(),
+					Tax: z.number().optional(),
+					Total: z.number().optional(),
+				})
+				.optional(),
+			ManualJournals: z
+				.strictObject({
+					Status: z.string().optional(),
+					Lines: z.array(z.json()).optional(),
+				})
+				.optional(),
+			Attachments: z.array(z.json()).optional(),
+			InventoryMovements: z.array(z.json()).optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const purchasesVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Purchase to Void or Undo'),
+	ID: guid.describe('ID of Purchase to Void or Undo'),
 });
 const purchasesUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Purchase to Void or Undo'),
+	ID: guid.describe('ID of Purchase to Void or Undo'),
 });
 const purchasesGetOrderInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Purchase Order'),
+	TaskID: guid.describe('Returns detailed info of a particular Purchase Order'),
 	CombineAdditionalCharges: z
 		.boolean()
 		.optional()
 		.describe("Show additional charges in 'Lines' array (Default = false)"),
 });
 const purchasesSaveOrderDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique Cin7 Core Purchase Task ID'),
+			CombineAdditionalCharges: z
+				.boolean()
+				.nullable()
+				.describe(
+					'if true then additional charges lines displayed in Lines array',
+				),
+			Memo: z.string().nullable().describe('Additional information for Order'),
+			Lines: z.array(inPurchaseOrderLineModel),
+			AdditionalCharges: z.array(inPurchaseAdditionalChargeModel).optional(),
+			TotalBeforeTax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges without taxes. Not required for POST.',
+				),
+			Tax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges taxes. Not required for POST.',
+				),
+			Total: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges with taxes. Not required for POST.',
+				),
+		})
+		.refine((v) => v.Lines.length > 0 || Boolean(v.AdditionalCharges?.length), {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const purchasesSaveOrderInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Purchase Task ID'),
+		TaskID: guid.describe('Unique Cin7 Core Purchase Task ID'),
 		CombineAdditionalCharges: z
 			.boolean()
 			.nullable()
-			.optional()
 			.describe(
 				'if true then additional charges lines displayed in Lines array',
 			),
-		Memo: z
+		Memo: z.string().nullable().describe('Additional information for Order'),
+		Status: z
 			.string()
-			.nullable()
-			.optional()
-			.describe('Additional information for Order'),
-		Lines: z.array(inPurchaseOrderLineModel).optional(),
+			.describe(
+				'Purchase Order Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED. For POST only DRAFT and AUTHORISED values accepted',
+			),
+		Lines: z.array(inPurchaseOrderLineModel),
 		AdditionalCharges: z.array(inPurchaseAdditionalChargeModel).optional(),
 		TotalBeforeTax: z
 			.number()
@@ -8122,61 +8614,123 @@ const purchasesSaveOrderDraftInput = z.strictObject({
 			),
 	}),
 });
-const purchasesSaveOrderInput = z.strictObject({
-	body: inPurchaseOrderRequest,
-});
 const purchasesGetReceiptsInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Purchase Stock Received'),
+	TaskID: guid.describe(
+		'Returns detailed info of a particular Purchase Stock Received',
+	),
 });
 const purchasesSaveReceiptDraftInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Purchase Task ID'),
+		TaskID: guid.describe('Unique Cin7 Core Purchase Task ID'),
 		Lines: z.array(inPurchaseStockLineModel).optional(),
 	}),
 });
 const purchasesSaveReceiptInput = z.strictObject({
-	body: inPurchaseStockReceived,
+	body: z.strictObject({
+		TaskID: guid.describe('Unique Cin7 Core Purchase Task ID'),
+		Status: z
+			.string()
+			.describe(
+				'Purchase Stock Received Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED. For POST only DRAFT and AUTHORISED values accepted',
+			),
+		Lines: z.array(inPurchaseStockLineModel).optional(),
+	}),
 });
 const purchasesGetInvoicesInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Purchase Invoice'),
+	TaskID: guid.describe(
+		'Returns detailed info of a particular Purchase Invoice',
+	),
 	CombineAdditionalCharges: z
 		.boolean()
 		.optional()
 		.describe("Show additional charges in 'Lines' array (Default = false)"),
 });
 const purchasesSaveInvoiceDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique Cin7 Core Purchase Task ID'),
+			CombineAdditionalCharges: z
+				.boolean()
+				.nullable()
+				.describe(
+					'if true then additional charges lines displayed in Lines array',
+				),
+			InvoiceDate: z
+				.string()
+				.nullable()
+				.describe(
+					'Date when invoice created. Default value is current date, used if not specified.',
+				),
+			InvoiceDueDate: z
+				.string()
+				.nullable()
+				.describe(
+					'Date until invoice is valid. If not specified, used default value from Terms.',
+				),
+			InvoiceNumber: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Invoice Number (auto-generated)'),
+			Lines: z.array(inPurchaseInvoiceLineModel),
+			AdditionalCharges: z
+				.array(inPurchaseInvoiceAdditionalChargeModel)
+				.optional(),
+			TotalBeforeTax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges without taxes. Not required for POST.',
+				),
+			Tax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges taxes. Not required for POST.',
+				),
+			Total: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges with taxes. Not required for POST.',
+				),
+			InvoiceTotalAmount: z
+				.number()
+				.nullable()
+				.optional()
+				.describe('Not required for POST.'),
+			InvoiceTotalTaxAmount: z
+				.number()
+				.nullable()
+				.optional()
+				.describe('Not required for POST.'),
+		})
+		.refine((v) => v.Lines.length > 0 || Boolean(v.AdditionalCharges?.length), {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const purchasesSaveInvoiceInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Purchase Task ID'),
+		TaskID: guid.describe('Unique Cin7 Core Purchase Task ID'),
 		CombineAdditionalCharges: z
 			.boolean()
 			.nullable()
-			.optional()
 			.describe(
 				'if true then additional charges lines displayed in Lines array',
 			),
 		InvoiceDate: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Date when invoice created. Default value is current date, used if not specified.',
 			),
 		InvoiceDueDate: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Date until invoice is valid. If not specified, used default value from Terms.',
 			),
@@ -8185,7 +8739,12 @@ const purchasesSaveInvoiceDraftInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('Invoice Number (auto-generated)'),
-		Lines: z.array(inPurchaseInvoiceLineModel).optional(),
+		Status: z
+			.string()
+			.describe(
+				'Purchase Invoice Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED, PAID. For POST only DRAFT and AUTHORISED values accepted',
+			),
+		Lines: z.array(inPurchaseInvoiceLineModel),
 		AdditionalCharges: z
 			.array(inPurchaseInvoiceAdditionalChargeModel)
 			.optional(),
@@ -8222,45 +8781,80 @@ const purchasesSaveInvoiceDraftInput = z.strictObject({
 			.describe('Not required for POST.'),
 	}),
 });
-const purchasesSaveInvoiceInput = z.strictObject({ body: inPurchaseInvoice });
 const purchasesGetCreditNotesInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Purchase Credit Note'),
+	TaskID: guid.describe(
+		'Returns detailed info of a particular Purchase Credit Note',
+	),
 	CombineAdditionalCharges: z
 		.boolean()
 		.optional()
 		.describe("Show additional charges in 'Lines' array (Default = false)"),
 });
 const purchasesSaveCreditNoteDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique Cin7 Core Purchase Task ID'),
+			CombineAdditionalCharges: z
+				.boolean()
+				.nullable()
+				.describe(
+					'if true then additional charges lines displayed in Lines array',
+				),
+			CreditNoteNumber: z.string().nullable().describe('Credit Note Number'),
+			CreditNoteDate: z.string().nullable().describe('Credit Note Date'),
+			Lines: z.array(inPurchaseInvoiceLineModel),
+			AdditionalCharges: z
+				.array(inPurchaseInvoiceAdditionalChargeModel)
+				.optional(),
+			Unstock: z.array(inPurchaseUnStockLineModel),
+			TotalBeforeTax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges without taxes. Not required for POST.',
+				),
+			Tax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges taxes. Not required for POST.',
+				),
+			Total: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges with taxes. Not required for POST.',
+				),
+		})
+		.refine((v) => v.Lines.length > 0 || Boolean(v.AdditionalCharges?.length), {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const purchasesSaveCreditNoteInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Purchase Task ID'),
+		TaskID: guid.describe('Unique Cin7 Core Purchase Task ID'),
 		CombineAdditionalCharges: z
 			.boolean()
 			.nullable()
-			.optional()
 			.describe(
 				'if true then additional charges lines displayed in Lines array',
 			),
-		CreditNoteNumber: z
+		CreditNoteNumber: z.string().nullable().describe('Credit Note Number'),
+		CreditNoteDate: z.string().nullable().describe('Credit Note Date'),
+		Status: z
 			.string()
-			.nullable()
-			.optional()
-			.describe('Credit Note Number'),
-		CreditNoteDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Credit Note Date'),
-		Lines: z.array(inPurchaseInvoiceLineModel).optional(),
+			.describe(
+				'Purchase Credit Note Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED. For POST only DRAFT and AUTHORISED values accepted',
+			),
+		Lines: z.array(inPurchaseInvoiceLineModel),
 		AdditionalCharges: z
 			.array(inPurchaseInvoiceAdditionalChargeModel)
 			.optional(),
-		Unstock: z.array(inPurchaseUnStockLineModel).optional(),
+		Unstock: z.array(inPurchaseUnStockLineModel),
 		TotalBeforeTax: z
 			.number()
 			.nullable()
@@ -8284,25 +8878,16 @@ const purchasesSaveCreditNoteDraftInput = z.strictObject({
 			),
 	}),
 });
-const purchasesSaveCreditNoteInput = z.strictObject({
-	body: inPurchaseCreditNote,
-});
 const purchasePaymentsListInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Purchase Payments'),
+	TaskID: guid.describe(
+		'Returns detailed info of a particular Purchase Payments',
+	),
 });
 const purchasePaymentsCreateInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Purchase Task ID.'),
+		TaskID: guid.describe('Unique Cin7 Core Purchase Task ID.'),
 		Type: z
 			.string()
-			.nullable()
-			.optional()
 			.describe(
 				'Available values are PREPAYMENT,PAYMENT,REFUND. Available for POST',
 			),
@@ -8313,27 +8898,23 @@ const purchasePaymentsCreateInput = z.strictObject({
 			.describe('Payment reference number. Available for POST/PUT'),
 		Amount: z
 			.number()
-			.nullable()
-			.optional()
+			.positive()
 			.describe(
 				'Payment amount in customer currency. Available for POST/PUT. For PUT is not available when payment is a deposit.',
 			),
 		DatePaid: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Date when payment has been made. Available for POST/PUT'),
 		Account: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Account Code of the bank/payment account from Chart of accounts. Available for POST/PUT. For PUT is not available when payment is a deposit.',
 			),
 		CurrencyRate: z
 			.number()
 			.nullable()
-			.optional()
 			.describe(
 				'Currency Conversion rate expressed as number of Base currency units for one Customer currency unit. Available for POST/PUT',
 			),
@@ -8352,98 +8933,101 @@ const purchasePaymentsCreateInput = z.strictObject({
 	}),
 });
 const purchasePaymentsUpdateInput = z.strictObject({
-	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Purchase Task ID.'),
-		ID: z.string().describe('Identifier of payment. Available for PUT'),
-		Type: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Available values are PREPAYMENT,PAYMENT,REFUND. Available for POST',
-			),
-		Reference: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Payment reference number. Available for POST/PUT'),
-		Amount: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Payment amount in customer currency. Available for POST/PUT. For PUT is not available when payment is a deposit.',
-			),
-		DatePaid: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date when payment has been made. Available for POST/PUT'),
-		Account: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Account Code of the bank/payment account from Chart of accounts. Available for POST/PUT. For PUT is not available when payment is a deposit.',
-			),
-		CurrencyRate: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Currency Conversion rate expressed as number of Base currency units for one Customer currency unit. Available for POST/PUT',
-			),
-		DateCreated: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of creation payment record.'),
-		DepositID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Identifier of deposit. Available for POST. The payment is taken from deposit if it is specified. Can be used only with Type=PAYMENT.',
-			),
-	}),
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique Cin7 Core Purchase Task ID.'),
+			ID: guid.describe('Identifier of payment. Available for PUT'),
+			Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Available values are PREPAYMENT,PAYMENT,REFUND. Available for POST',
+				),
+			Reference: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Payment reference number. Available for POST/PUT'),
+			Amount: z
+				.number()
+				.positive()
+				.describe(
+					'Payment amount in customer currency. Available for POST/PUT. For PUT is not available when payment is a deposit.',
+				),
+			DatePaid: z
+				.string()
+				.nullable()
+				.describe('Date when payment has been made. Available for POST/PUT'),
+			Account: z
+				.string()
+				.nullable()
+				.describe(
+					'Account Code of the bank/payment account from Chart of accounts. Available for POST/PUT. For PUT is not available when payment is a deposit.',
+				),
+			CurrencyRate: z
+				.number()
+				.nullable()
+				.describe(
+					'Currency Conversion rate expressed as number of Base currency units for one Customer currency unit. Available for POST/PUT',
+				),
+			DateCreated: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Date of creation payment record.'),
+			DepositID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Identifier of deposit. Available for POST. The payment is taken from deposit if it is specified. Can be used only with Type=PAYMENT.',
+				),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const purchasePaymentsDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of Payment to Delete'),
+	ID: guid.describe('ID of Payment to Delete'),
 	DeleteAllocation: z
 		.boolean()
 		.optional()
 		.describe('Delete allocated payments (Default = true)'),
 });
 const purchaseJournalsGetInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Purchase Manual Journals'),
+	TaskID: guid.describe(
+		'Returns detailed info of a particular Purchase Manual Journals',
+	),
 });
 const purchaseJournalsSaveDraftInput = z.strictObject({
-	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Purchase ID'),
-		Lines: z.array(inPurchaseManualJournalLineModel).optional(),
-	}),
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique Cin7 Core Purchase ID'),
+			Lines: z.array(inPurchaseManualJournalLineModel),
+		})
+		.refine((v) => v.Lines.length > 0, {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
 });
 const purchaseJournalsSaveInput = z.strictObject({
-	body: inPurchaseManualJournal,
+	body: z.strictObject({
+		TaskID: guid.describe('Unique Cin7 Core Purchase ID'),
+		Status: z
+			.enum(['NOT AVAILABLE', 'DRAFT', 'AUTHORISED'])
+			.describe(
+				'Manual Journal Status. Available values are NOT AVAILABLE, DRAFT, AUTHORISED. Available values for POST are DRAFT, AUTHORISED',
+			),
+		Lines: z.array(inPurchaseManualJournalLineModel),
+	}),
 });
 const purchasesListAttachmentsInput = z.strictObject({
-	TaskID: z.string().describe('Returns Payment info of a particular purchase'),
+	TaskID: guid.describe('Returns Payment info of a particular purchase'),
 });
 const purchasesDeleteAttachmentInput = z.strictObject({
-	ID: z.string().describe('ID of Purchase Attachment to delete'),
+	ID: guid.describe('ID of Purchase Attachment to delete'),
 });
 const advancedPurchasesGetInput = z.strictObject({
-	ID: z.string().describe('Returns detailed info of a particular Purchase'),
+	ID: guid.describe('Returns detailed info of a particular Purchase'),
 	CombineAdditionalCharges: z
 		.boolean()
 		.optional()
@@ -8471,7 +9055,6 @@ const advancedPurchasesCreateInput = z.strictObject({
 		Approach: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'INVOICE for Invoice First, or STOCK for Stock First. For Service Purchases Approach is always Invoice First',
 			),
@@ -8500,7 +9083,6 @@ const advancedPurchasesCreateInput = z.strictObject({
 		Location: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Default location to store stock to'),
 		PurchaseType: z
 			.string()
@@ -8530,199 +9112,204 @@ const advancedPurchasesCreateInput = z.strictObject({
 	}),
 });
 const advancedPurchasesUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string().describe('Unique Cin7 Core Purchase ID.Required for PUT'),
-		SupplierID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Identifier of Supplier. Required if Supplier not provided'),
-		Supplier: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Supplier name. Required if SupplierID not provided'),
-		Contact: z.string().nullable().optional().describe('Supplier Contact name'),
-		Phone: z.string().nullable().optional().describe('Supplier Contact phone'),
-		BlindReceipt: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('True if there is no order in the purchase. False is default'),
-		Approach: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'INVOICE for Invoice First, or STOCK for Stock First. For Service Purchases Approach is always Invoice First',
-			),
-		BillingAddress: inAddressModel
-			.optional()
-			.describe('Purchase Billing address'),
-		ShippingAddress: inPurchaseShippingAddressModel
-			.optional()
-			.describe('Purchase Shipping address'),
-		TaxRule: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Default Tax Rule name selected for Purchase'),
-		TaxCalculation: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Inclusive or Exclusive'),
-		Terms: z.string().nullable().optional().describe('Payment terms name'),
-		RequiredBy: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date when shipment is due'),
-		Location: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Default location to store stock to'),
-		PurchaseType: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Can be used only in POST. Available values: Simple and Advanced',
-			),
-		Note: z.string().nullable().optional().describe('Custom Purchase note'),
-		IsServiceOnly: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe(
-				'True if purchase is Service-Only Purchase. False is for Simple and Advanced purchases',
-			),
-		CurrencyRate: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Conversion Rate expressed as number of Base currency units for one Supplier currency unit',
-			),
-		AdditionalAttributes: inAdditionalAttributeModel
-			.optional()
-			.describe('Purchase Additional Attributes'),
-		InventoryAccount: z.string().optional(),
-		BaseCurrency: z.string().optional(),
-		SupplierCurrency: z.string().optional(),
-		OrderNumber: z.string().optional(),
-		Type: z.string().optional(),
-		CombinedInvoiceStatus: z.string().optional(),
-		CombinedReceivingStatus: z.string().optional(),
-		CombinedPaymentStatus: z.string().optional(),
-		OrderDate: z.string().optional(),
-		Status: z.string().optional(),
-		RelatedDropShipSaleTask: z.json().optional(),
-		LastUpdatedDate: z.string().optional(),
-		Order: z
-			.strictObject({
-				Memo: z.string().optional(),
-				Status: z.string().optional(),
-				Lines: z.array(z.json()).optional(),
-				AdditionalCharges: z.array(z.json()).optional(),
-				Prepayments: z.array(z.json()).optional(),
-				TotalBeforeTax: z.number().optional(),
-				Tax: z.number().optional(),
-				Total: z.number().optional(),
-			})
-			.optional(),
-		StockReceived: z
-			.array(
-				z.strictObject({
-					TaskID: z.string().optional(),
-					InvoicingAndReceivingNumber: z.number().optional(),
-					Status: z.string().optional(),
-					Lines: z.array(z.json()).optional(),
-				}),
-			)
-			.optional(),
-		PutAway: z
-			.array(
-				z.strictObject({
-					TaskID: z.string().optional(),
-					InvoicingAndReceivingNumber: z.number().optional(),
-					Status: z.string().optional(),
-					Lines: z.array(z.json()).optional(),
-				}),
-			)
-			.optional(),
-		Invoice: z
-			.array(
-				z.strictObject({
-					TaskID: z.string().optional(),
-					InvoicingAndReceivingNumber: z.number().optional(),
-					InvoiceDate: z.json().optional(),
-					InvoiceDueDate: z.json().optional(),
-					InvoiceNumber: z.string().optional(),
+	body: z
+		.strictObject({
+			ID: guid.describe('Unique Cin7 Core Purchase ID.Required for PUT'),
+			SupplierID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Identifier of Supplier. Required if Supplier not provided'),
+			Supplier: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Supplier name. Required if SupplierID not provided'),
+			Contact: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Supplier Contact name'),
+			Phone: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Supplier Contact phone'),
+			BlindReceipt: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe(
+					'True if there is no order in the purchase. False is default',
+				),
+			Approach: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'INVOICE for Invoice First, or STOCK for Stock First. For Service Purchases Approach is always Invoice First',
+				),
+			BillingAddress: inAddressModel
+				.optional()
+				.describe('Purchase Billing address'),
+			ShippingAddress: inPurchaseShippingAddressModel
+				.optional()
+				.describe('Purchase Shipping address'),
+			TaxRule: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Default Tax Rule name selected for Purchase'),
+			TaxCalculation: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Inclusive or Exclusive'),
+			Terms: z.string().nullable().optional().describe('Payment terms name'),
+			RequiredBy: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Date when shipment is due'),
+			Location: z
+				.string()
+				.nullable()
+				.describe('Default location to store stock to'),
+			PurchaseType: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Can be used only in POST. Available values: Simple and Advanced',
+				),
+			Note: z.string().nullable().optional().describe('Custom Purchase note'),
+			IsServiceOnly: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe(
+					'True if purchase is Service-Only Purchase. False is for Simple and Advanced purchases',
+				),
+			CurrencyRate: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Conversion Rate expressed as number of Base currency units for one Supplier currency unit',
+				),
+			AdditionalAttributes: inAdditionalAttributeModel
+				.optional()
+				.describe('Purchase Additional Attributes'),
+			InventoryAccount: z.string().optional(),
+			BaseCurrency: z.string().optional(),
+			SupplierCurrency: z.string().optional(),
+			OrderNumber: z.string().optional(),
+			Type: z.string().optional(),
+			CombinedInvoiceStatus: z.string().optional(),
+			CombinedReceivingStatus: z.string().optional(),
+			CombinedPaymentStatus: z.string().optional(),
+			OrderDate: z.string().optional(),
+			Status: z.string().optional(),
+			RelatedDropShipSaleTask: z.json().optional(),
+			LastUpdatedDate: z.string().optional(),
+			Order: z
+				.strictObject({
+					Memo: z.string().optional(),
 					Status: z.string().optional(),
 					Lines: z.array(z.json()).optional(),
 					AdditionalCharges: z.array(z.json()).optional(),
-					Payments: z.array(z.json()).optional(),
+					Prepayments: z.array(z.json()).optional(),
 					TotalBeforeTax: z.number().optional(),
 					Tax: z.number().optional(),
 					Total: z.number().optional(),
-					Paid: z.number().optional(),
-				}),
-			)
-			.optional(),
-		CreditNote: z
-			.array(
-				z.strictObject({
-					TaskID: z.string().optional(),
-					CreditNoteInvoiceNumber: z.string().optional(),
-					CreditNoteNumber: z.string().optional(),
-					CreditNoteDate: z.json().optional(),
-					Status: z.string().optional(),
-					Lines: z.array(z.json()).optional(),
-					AdditionalCharges: z.array(z.json()).optional(),
-					Refunds: z.array(z.json()).optional(),
-					Unstock: z.array(z.json()).optional(),
-					TotalBeforeTax: z.number().optional(),
-					Tax: z.number().optional(),
-					Total: z.number().optional(),
-				}),
-			)
-			.optional(),
-		ManualJournals: z
-			.array(
-				z.strictObject({
-					TaskID: z.string().optional(),
-					InvoicingAndReceivingNumber: z.number().optional(),
-					Status: z.string().optional(),
-					Lines: z.array(z.json()).optional(),
-				}),
-			)
-			.optional(),
-		Attachments: z.array(z.json()).optional(),
-		InventoryMovements: z.array(z.json()).optional(),
-	}),
+				})
+				.optional(),
+			StockReceived: z
+				.array(
+					z.strictObject({
+						TaskID: z.string().optional(),
+						InvoicingAndReceivingNumber: z.number().optional(),
+						Status: z.string().optional(),
+						Lines: z.array(z.json()).optional(),
+					}),
+				)
+				.optional(),
+			PutAway: z
+				.array(
+					z.strictObject({
+						TaskID: z.string().optional(),
+						InvoicingAndReceivingNumber: z.number().optional(),
+						Status: z.string().optional(),
+						Lines: z.array(z.json()).optional(),
+					}),
+				)
+				.optional(),
+			Invoice: z
+				.array(
+					z.strictObject({
+						TaskID: z.string().optional(),
+						InvoicingAndReceivingNumber: z.number().optional(),
+						InvoiceDate: z.json().optional(),
+						InvoiceDueDate: z.json().optional(),
+						InvoiceNumber: z.string().optional(),
+						Status: z.string().optional(),
+						Lines: z.array(z.json()).optional(),
+						AdditionalCharges: z.array(z.json()).optional(),
+						Payments: z.array(z.json()).optional(),
+						TotalBeforeTax: z.number().optional(),
+						Tax: z.number().optional(),
+						Total: z.number().optional(),
+						Paid: z.number().optional(),
+					}),
+				)
+				.optional(),
+			CreditNote: z
+				.array(
+					z.strictObject({
+						TaskID: z.string().optional(),
+						CreditNoteInvoiceNumber: z.string().optional(),
+						CreditNoteNumber: z.string().optional(),
+						CreditNoteDate: z.json().optional(),
+						Status: z.string().optional(),
+						Lines: z.array(z.json()).optional(),
+						AdditionalCharges: z.array(z.json()).optional(),
+						Refunds: z.array(z.json()).optional(),
+						Unstock: z.array(z.json()).optional(),
+						TotalBeforeTax: z.number().optional(),
+						Tax: z.number().optional(),
+						Total: z.number().optional(),
+					}),
+				)
+				.optional(),
+			ManualJournals: z
+				.array(
+					z.strictObject({
+						TaskID: z.string().optional(),
+						InvoicingAndReceivingNumber: z.number().optional(),
+						Status: z.string().optional(),
+						Lines: z.array(z.json()).optional(),
+					}),
+				)
+				.optional(),
+			Attachments: z.array(z.json()).optional(),
+			InventoryMovements: z.array(z.json()).optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const advancedPurchasesVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Purchase to Void or Undo'),
+	ID: guid.describe('ID of Purchase to Void or Undo'),
 });
 const advancedPurchasesUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Purchase to Void or Undo'),
+	ID: guid.describe('ID of Purchase to Void or Undo'),
 });
 const advancedPurchasesGetReceiptsInput = z.strictObject({
-	PurchaseID: z
-		.string()
-		.describe(
-			'Returns detailed info of a particular Advanced Purchase Stock Received',
-		),
+	PurchaseID: guid.describe(
+		'Returns detailed info of a particular Advanced Purchase Stock Received',
+	),
 });
 const advancedPurchasesSaveReceiptDraftInput = z.strictObject({
 	body: z.strictObject({
-		PurchaseID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Purchase Master Task ID'),
+		PurchaseID: guid.describe('Unique Cin7 Core Purchase Master Task ID'),
 		TaskID: z
 			.string()
 			.nullable()
@@ -8732,99 +9319,364 @@ const advancedPurchasesSaveReceiptDraftInput = z.strictObject({
 	}),
 });
 const advancedPurchasesSaveReceiptInput = z.strictObject({
-	body: inPurchaseStockReceived2,
+	body: z.strictObject({
+		PurchaseID: guid.describe('Unique Cin7 Core Purchase Master Task ID'),
+		TaskID: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Unique Cin7 Core Purchase Stock Receiving Task ID'),
+		Status: z
+			.string()
+			.describe(
+				'Purchase Stock Received Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED. For POST and PUT only DRAFT and AUTHORISED values accepted',
+			),
+		Lines: z.array(inAdvancedPurchaseStockLineModel).optional(),
+		StockReceiving: z
+			.array(
+				z.strictObject({
+					TaskID: z.string().optional(),
+					Status: z.string().optional(),
+					Lines: z
+						.array(
+							z.strictObject({
+								Date: z.string().optional(),
+								Quantity: z.number().optional(),
+								ProductID: z.string().optional(),
+								SKU: z.string().optional(),
+								Name: z.string().optional(),
+								LocationID: z.json().optional(),
+								Location: z.json().optional(),
+								Received: z.boolean().optional(),
+								BatchSN: z.string().optional(),
+								SupplierSKU: z.string().optional(),
+								ExpiryDate: z.string().nullable().optional(),
+							}),
+						)
+						.optional(),
+				}),
+			)
+			.optional(),
+	}),
 });
 const advancedPurchasesGetInvoicesInput = z.strictObject({
-	PurchaseID: z
-		.string()
-		.describe(
-			'Returns detailed info of a particular Advanced Purchase Invoice',
-		),
+	PurchaseID: guid.describe(
+		'Returns detailed info of a particular Advanced Purchase Invoice',
+	),
 	CombineAdditionalCharges: z
 		.boolean()
 		.optional()
 		.describe("Show additional charges in 'Lines' array (Default = false)"),
 });
 const advancedPurchasesSaveInvoiceDraftInput = z.strictObject({
-	body: z.strictObject({
-		PurchaseID: z.string().nullable().optional(),
-		TaskID: z.string().nullable().optional(),
-		CombineAdditionalCharges: z.boolean().nullable().optional(),
-		InvoiceDate: z.string().nullable().optional(),
-		InvoiceDueDate: z.string().nullable().optional(),
-		InvoiceNumber: z.string().nullable().optional(),
-		Lines: z.array(z.record(z.string(), z.json())).optional(),
-		AdditionalCharges: z.json().optional(),
-		TotalBeforeTax: z.number().nullable().optional(),
-		Tax: z.number().nullable().optional(),
-		Total: z.number().nullable().optional(),
-		InvoiceTotalAmount: z.number().nullable().optional(),
-		InvoiceTotalTaxAmount: z.number().nullable().optional(),
-	}),
+	body: z
+		.strictObject({
+			PurchaseID: guid,
+			TaskID: guid.describe('Unique Cin7 Core Purchase Invoice Task ID'),
+			CombineAdditionalCharges: z
+				.boolean()
+				.nullable()
+				.describe(
+					'if true then additional charges lines displayed in Lines array',
+				),
+			InvoiceDate: z
+				.string()
+				.nullable()
+				.describe(
+					'Date when invoice created. Default value is current date, used if not specified.',
+				),
+			InvoiceDueDate: z
+				.string()
+				.nullable()
+				.describe(
+					'Date until invoice is valid. If not specified, used default value from Terms.',
+				),
+			InvoiceNumber: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Invoice Number (auto-generated)'),
+			Lines: z.array(inPurchaseInvoiceLineModel),
+			AdditionalCharges: z
+				.array(inPurchaseInvoiceAdditionalChargeModel)
+				.optional(),
+			TotalBeforeTax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges without taxes. Not required for POST.',
+				),
+			Tax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges taxes. Not required for POST.',
+				),
+			Total: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges with taxes. Not required for POST.',
+				),
+			InvoiceTotalAmount: z
+				.number()
+				.nullable()
+				.optional()
+				.describe('Not required for POST.'),
+			InvoiceTotalTaxAmount: z
+				.number()
+				.nullable()
+				.optional()
+				.describe('Not required for POST.'),
+		})
+		.refine((v) => v.Lines.length > 0 || Boolean(v.AdditionalCharges?.length), {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
 });
 const advancedPurchasesSaveInvoiceInput = z.strictObject({
-	body: z.strictObject({}),
+	body: z.strictObject({
+		PurchaseID: guid,
+		TaskID: guid.describe('Unique Cin7 Core Purchase Invoice Task ID'),
+		CombineAdditionalCharges: z
+			.boolean()
+			.nullable()
+			.describe(
+				'if true then additional charges lines displayed in Lines array',
+			),
+		InvoiceDate: z
+			.string()
+			.nullable()
+			.describe(
+				'Date when invoice created. Default value is current date, used if not specified.',
+			),
+		InvoiceDueDate: z
+			.string()
+			.nullable()
+			.describe(
+				'Date until invoice is valid. If not specified, used default value from Terms.',
+			),
+		InvoiceNumber: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Invoice Number (auto-generated)'),
+		Status: z
+			.string()
+			.describe(
+				'Purchase Invoice Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED, PAID. For POST only DRAFT and AUTHORISED values accepted',
+			),
+		Lines: z.array(inPurchaseInvoiceLineModel),
+		AdditionalCharges: z
+			.array(inPurchaseInvoiceAdditionalChargeModel)
+			.optional(),
+		TotalBeforeTax: z
+			.number()
+			.nullable()
+			.optional()
+			.describe(
+				'Sum of order lines and additional charges without taxes. Not required for POST.',
+			),
+		Tax: z
+			.number()
+			.nullable()
+			.optional()
+			.describe(
+				'Sum of order lines and additional charges taxes. Not required for POST.',
+			),
+		Total: z
+			.number()
+			.nullable()
+			.optional()
+			.describe(
+				'Sum of order lines and additional charges with taxes. Not required for POST.',
+			),
+		InvoiceTotalAmount: z
+			.number()
+			.nullable()
+			.optional()
+			.describe('Not required for POST.'),
+		InvoiceTotalTaxAmount: z
+			.number()
+			.nullable()
+			.optional()
+			.describe('Not required for POST.'),
+	}),
 });
 const advancedPurchasesGetCreditNotesInput = z.strictObject({
-	PurchaseID: z
-		.string()
-		.describe('Returns detailed info of a particular Purchase Credit Notes'),
+	PurchaseID: guid.describe(
+		'Returns detailed info of a particular Purchase Credit Notes',
+	),
 	CombineAdditionalCharges: z
 		.boolean()
 		.optional()
 		.describe("Show additional charges in 'Lines' array (Default = false)"),
 });
 const advancedPurchasesSaveCreditNoteDraftInput = z.strictObject({
-	body: z.strictObject({
-		PurchaseID: z.string().nullable().optional(),
-		TaskID: z.string().nullable().optional(),
-		CombineAdditionalCharges: z.boolean().nullable().optional(),
-		CreditNoteNumber: z.string().nullable().optional(),
-		CreditNoteInvoiceNumber: z.string().nullable().optional(),
-		CreditNoteDate: z.string().nullable().optional(),
-		Lines: z.array(z.record(z.string(), z.json())).optional(),
-		AdditionalCharges: z.array(z.record(z.string(), z.json())).optional(),
-		Unstock: z.array(z.record(z.string(), z.json())).optional(),
-		TotalBeforeTax: z.number().nullable().optional(),
-		Tax: z.number().nullable().optional(),
-		Total: z.number().nullable().optional(),
-	}),
+	body: z
+		.strictObject({
+			PurchaseID: guid,
+			TaskID: guid.describe('Unique Cin7 Core Purchase Credit Note Task ID'),
+			CombineAdditionalCharges: z
+				.boolean()
+				.nullable()
+				.describe(
+					'if true then additional charges lines displayed in Lines array',
+				),
+			CreditNoteNumber: z.string().nullable().describe('Credit Note Number'),
+			CreditNoteDate: z.string().nullable().describe('Credit Note Date'),
+			CreditNoteInvoiceNumber: z
+				.string()
+				.nullable()
+				.describe('Invoice Number for Credit Note'),
+			Lines: z.array(inPurchaseInvoiceLineModel),
+			AdditionalCharges: z
+				.array(inPurchaseInvoiceAdditionalChargeModel)
+				.optional(),
+			Unstock: z.array(inPurchaseUnStockLineModel),
+			TotalBeforeTax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges without taxes. Not required for POST.',
+				),
+			Tax: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges taxes. Not required for POST.',
+				),
+			Total: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Sum of order lines and additional charges with taxes. Not required for POST.',
+				),
+		})
+		.refine((v) => v.Lines.length > 0 || Boolean(v.AdditionalCharges?.length), {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
 });
 const advancedPurchasesSaveCreditNoteInput = z.strictObject({
-	body: z.strictObject({}),
+	body: z.strictObject({
+		PurchaseID: guid,
+		TaskID: guid.describe('Unique Cin7 Core Purchase Credit Note Task ID'),
+		CombineAdditionalCharges: z
+			.boolean()
+			.nullable()
+			.describe(
+				'if true then additional charges lines displayed in Lines array',
+			),
+		CreditNoteNumber: z.string().nullable().describe('Credit Note Number'),
+		CreditNoteDate: z.string().nullable().describe('Credit Note Date'),
+		CreditNoteInvoiceNumber: z
+			.string()
+			.nullable()
+			.describe('Invoice Number for Credit Note'),
+		Status: z
+			.string()
+			.describe(
+				'Purchase Credit Note Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED. For POST only DRAFT and AUTHORISED values accepted',
+			),
+		Lines: z.array(inPurchaseInvoiceLineModel),
+		AdditionalCharges: z
+			.array(inPurchaseInvoiceAdditionalChargeModel)
+			.optional(),
+		Unstock: z.array(inPurchaseUnStockLineModel),
+		TotalBeforeTax: z
+			.number()
+			.nullable()
+			.optional()
+			.describe(
+				'Sum of order lines and additional charges without taxes. Not required for POST.',
+			),
+		Tax: z
+			.number()
+			.nullable()
+			.optional()
+			.describe(
+				'Sum of order lines and additional charges taxes. Not required for POST.',
+			),
+		Total: z
+			.number()
+			.nullable()
+			.optional()
+			.describe(
+				'Sum of order lines and additional charges with taxes. Not required for POST.',
+			),
+	}),
 });
 const advancedPurchasesUpdateReceiptInput = z.strictObject({
-	body: inPurchaseStockReceived2,
-});
-const purchaseReceiptsVoidInput = z.strictObject({
-	TaskID: z.string().describe('ID of Stock Receiving Purchase to Void or Undo'),
-});
-const purchaseReceiptsUndoInput = z.strictObject({
-	TaskID: z.string().describe('ID of Stock Receiving Purchase to Void or Undo'),
-});
-const purchaseInvoicesVoidInput = z.strictObject({
-	TaskID: z.string().describe('ID of Invoice Purchase to Void or Undo'),
-});
-const purchaseInvoicesUndoInput = z.strictObject({
-	TaskID: z.string().describe('ID of Invoice Purchase to Void or Undo'),
-});
-const purchaseCreditNotesDeleteInput = z.strictObject({
-	TaskID: z.string().describe('ID of Credit Note Purchase to Void'),
-});
-const advancedPurchasesGetPutAwayInput = z.strictObject({
-	PurchaseID: z
-		.string()
-		.describe(
-			'Returns detailed info of a particular Advanced Purchase Put Away',
-		),
-});
-const advancedPurchasesSavePutAwayDraftInput = z.strictObject({
 	body: z.strictObject({
-		PurchaseID: z
+		PurchaseID: guid.describe('Unique Cin7 Core Purchase Master Task ID'),
+		TaskID: z
 			.string()
 			.nullable()
 			.optional()
-			.describe('Unique Cin7 Core Purchase ID.'),
+			.describe('Unique Cin7 Core Purchase Stock Receiving Task ID'),
+		Status: z
+			.string()
+			.describe(
+				'Purchase Stock Received Status. Possible Values are NOT AVAILABLE,DRAFT,AUTHORISED,VOIDED. For POST and PUT only DRAFT and AUTHORISED values accepted',
+			),
+		Lines: z.array(inAdvancedPurchaseStockLineModel),
+		StockReceiving: z
+			.array(
+				z.strictObject({
+					TaskID: z.string().optional(),
+					Status: z.string().optional(),
+					Lines: z
+						.array(
+							z.strictObject({
+								Date: z.string().optional(),
+								Quantity: z.number().optional(),
+								ProductID: z.string().optional(),
+								SKU: z.string().optional(),
+								Name: z.string().optional(),
+								LocationID: z.json().optional(),
+								Location: z.json().optional(),
+								Received: z.boolean().optional(),
+								BatchSN: z.string().optional(),
+								SupplierSKU: z.string().optional(),
+								ExpiryDate: z.string().nullable().optional(),
+							}),
+						)
+						.optional(),
+				}),
+			)
+			.optional(),
+	}),
+});
+const purchaseReceiptsVoidInput = z.strictObject({
+	TaskID: guid.describe('ID of Stock Receiving Purchase to Void or Undo'),
+});
+const purchaseReceiptsUndoInput = z.strictObject({
+	TaskID: guid.describe('ID of Stock Receiving Purchase to Void or Undo'),
+});
+const purchaseInvoicesVoidInput = z.strictObject({
+	TaskID: guid.describe('ID of Invoice Purchase to Void or Undo'),
+});
+const purchaseInvoicesUndoInput = z.strictObject({
+	TaskID: guid.describe('ID of Invoice Purchase to Void or Undo'),
+});
+const purchaseCreditNotesDeleteInput = z.strictObject({
+	TaskID: guid.describe('ID of Credit Note Purchase to Void'),
+});
+const advancedPurchasesGetPutAwayInput = z.strictObject({
+	PurchaseID: guid.describe(
+		'Returns detailed info of a particular Advanced Purchase Put Away',
+	),
+});
+const advancedPurchasesSavePutAwayDraftInput = z.strictObject({
+	body: z.strictObject({
+		PurchaseID: guid.describe('Unique Cin7 Core Purchase ID.'),
 		TaskID: z
 			.string()
 			.nullable()
@@ -8841,12 +9693,30 @@ const advancedPurchasesSavePutAwayDraftInput = z.strictObject({
 	}),
 });
 const advancedPurchasesSavePutAwayInput = z.strictObject({
-	body: inAdvancedPurchasePutAwayRequest,
+	body: z.strictObject({
+		PurchaseID: guid.describe('Unique Cin7 Core Purchase ID.'),
+		TaskID: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Identifier of the Purchase Put Away task. Optional. When it is omitted or equals 00000000-0000-0000-0000-000000000000, a new stock receiving task is created.',
+			),
+		Status: z
+			.string()
+			.describe('Purchase Put Away status. POST accepts DRAFT and AUTHORISED.'),
+		Lines: z
+			.array(inAdvancedPurchasePutAwayLineRequest)
+			.optional()
+			.describe(
+				'Stock lines to add. Send an empty list to authorise an existing put away.',
+			),
+	}),
 });
 const advancedPurchasePaymentsListInput = z.strictObject({
-	PurchaseID: z
-		.string()
-		.describe('Returns detailed info of a particular Purchase Payments'),
+	PurchaseID: guid.describe(
+		'Returns detailed info of a particular Purchase Payments',
+	),
 	OrderNumber: z
 		.string()
 		.optional()
@@ -8868,15 +9738,9 @@ const advancedPurchasePaymentsListInput = z.strictObject({
 });
 const advancedPurchasePaymentsCreateInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Purchase Task ID.'),
+		TaskID: guid.describe('Unique Cin7 Core Purchase Task ID.'),
 		Type: z
 			.string()
-			.nullable()
-			.optional()
 			.describe(
 				'Available values are PREPAYMENT,PAYMENT,REFUND. Available for POST',
 			),
@@ -8887,27 +9751,23 @@ const advancedPurchasePaymentsCreateInput = z.strictObject({
 			.describe('Payment reference number. Available for POST/PUT'),
 		Amount: z
 			.number()
-			.nullable()
-			.optional()
+			.positive()
 			.describe(
 				'Payment amount in customer currency. Available for POST/PUT. For PUT is not available when payment is a deposit.',
 			),
 		DatePaid: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Date when payment has been made. Available for POST/PUT'),
 		Account: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Account Code of the bank/payment account from Chart of accounts. Available for POST/PUT. For PUT is not available when payment is a deposit.',
 			),
 		CurrencyRate: z
 			.number()
 			.nullable()
-			.optional()
 			.describe(
 				'Currency Conversion rate expressed as number of Base currency units for one Customer currency unit. Available for POST/PUT',
 			),
@@ -8926,90 +9786,98 @@ const advancedPurchasePaymentsCreateInput = z.strictObject({
 	}),
 });
 const advancedPurchasePaymentsUpdateInput = z.strictObject({
-	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Purchase Task ID.'),
-		ID: z.string().describe('Identifier of payment. Available for PUT'),
-		Type: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Available values are PREPAYMENT,PAYMENT,REFUND. Available for POST',
-			),
-		Reference: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Payment reference number. Available for POST/PUT'),
-		Amount: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Payment amount in customer currency. Available for POST/PUT. For PUT is not available when payment is a deposit.',
-			),
-		DatePaid: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date when payment has been made. Available for POST/PUT'),
-		Account: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Account Code of the bank/payment account from Chart of accounts. Available for POST/PUT. For PUT is not available when payment is a deposit.',
-			),
-		CurrencyRate: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Currency Conversion rate expressed as number of Base currency units for one Customer currency unit. Available for POST/PUT',
-			),
-		DateCreated: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of creation payment record.'),
-		DepositID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Identifier of deposit. Available for POST. The payment is taken from deposit if it is specified. Can be used only with Type=PAYMENT.',
-			),
-		PurchaseID: z.string().optional(),
-	}),
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique Cin7 Core Purchase Task ID.'),
+			ID: guid.describe('Identifier of payment. Available for PUT'),
+			Type: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Available values are PREPAYMENT,PAYMENT,REFUND. Available for POST',
+				),
+			Reference: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Payment reference number. Available for POST/PUT'),
+			Amount: z
+				.number()
+				.positive()
+				.describe(
+					'Payment amount in customer currency. Available for POST/PUT. For PUT is not available when payment is a deposit.',
+				),
+			DatePaid: z
+				.string()
+				.nullable()
+				.describe('Date when payment has been made. Available for POST/PUT'),
+			Account: z
+				.string()
+				.nullable()
+				.describe(
+					'Account Code of the bank/payment account from Chart of accounts. Available for POST/PUT. For PUT is not available when payment is a deposit.',
+				),
+			CurrencyRate: z
+				.number()
+				.nullable()
+				.describe(
+					'Currency Conversion rate expressed as number of Base currency units for one Customer currency unit. Available for POST/PUT',
+				),
+			DateCreated: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Date of creation payment record.'),
+			DepositID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Identifier of deposit. Available for POST. The payment is taken from deposit if it is specified. Can be used only with Type=PAYMENT.',
+				),
+			PurchaseID: z.string().optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const advancedPurchasePaymentsDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of Payment to Delete'),
+	ID: guid.describe('ID of Payment to Delete'),
 	DeleteAllocation: z
 		.boolean()
 		.optional()
 		.describe('Delete allocated payments (Default = true)'),
 });
 const advancedPurchaseJournalsGetInput = z.strictObject({
-	PurchaseID: z
-		.string()
-		.describe('Returns detailed info of a particular Purchase Manual Journals'),
+	PurchaseID: guid.describe(
+		'Returns detailed info of a particular Purchase Manual Journals',
+	),
 });
 const advancedPurchaseJournalsSaveDraftInput = z.strictObject({
-	body: z.strictObject({
-		PurchaseID: z.string().nullable().optional(),
-		TaskID: z.string().nullable().optional(),
-		Lines: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z
+		.strictObject({
+			PurchaseID: guid,
+			TaskID: guid.describe('Unique Cin7 Core Purchase Invoice Task ID'),
+			Lines: z.array(inPurchaseManualJournalLineModel),
+		})
+		.refine((v) => v.Lines.length > 0, {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
 });
 const advancedPurchaseJournalsSaveInput = z.strictObject({
-	body: z.strictObject({}),
+	body: z.strictObject({
+		PurchaseID: guid,
+		TaskID: guid.describe('Unique Cin7 Core Purchase Invoice Task ID'),
+		Status: z
+			.enum(['NOT AVAILABLE', 'DRAFT', 'AUTHORISED'])
+			.describe(
+				'Manual Journal Status. Available values are NOT AVAILABLE, DRAFT, AUTHORISED. Available values for POST are DRAFT, AUTHORISED',
+			),
+		Lines: z.array(inPurchaseManualJournalLineModel),
+	}),
 });
 const advancedPurchaseJournalsDeleteInput = z.strictObject({
-	TaskID: z.string().describe('ID of Purchase task to undo manual journals'),
+	TaskID: guid.describe('ID of Purchase task to undo manual journals'),
 });
 const stockAdjustmentsListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -9028,17 +9896,13 @@ const stockAdjustmentsListInput = z.strictObject({
 		.describe('Only return stock adjustments with specified status'),
 });
 const stockAdjustmentsGetInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Stock Adjustment'),
+	TaskID: guid.describe(
+		'Returns detailed info of a particular Stock Adjustment',
+	),
 });
 const stockAdjustmentsCreateDraftInput = z.strictObject({
 	body: z.strictObject({
-		EffectiveDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of transaction'),
+		EffectiveDate: z.string().nullable().describe('Date of transaction'),
 		Account: z
 			.string()
 			.nullable()
@@ -9053,20 +9917,15 @@ const stockAdjustmentsCreateDraftInput = z.strictObject({
 			.describe(
 				'If true, adjusts on hand quantity, otherwise adjusts available quantity. If UpdateOnHand is not provided, it will be treated as false by default.',
 			),
-		Lines: z.array(inNewStockLineModel).optional(),
+		Lines: z.array(inNewStockLineModel),
+		StocktakeNumber: z.string().nullable().optional(),
 	}),
 });
 const stockAdjustmentsCreateInput = z.strictObject({
 	body: z.strictObject({
-		EffectiveDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of transaction'),
+		EffectiveDate: z.string().nullable().describe('Date of transaction'),
 		Status: z
 			.enum(['DRAFT', 'COMPLETED'])
-			.nullable()
-			.optional()
 			.describe(
 				'Status of stock adjustment. Available values are DRAFT,COMPLETED.',
 			),
@@ -9084,8 +9943,8 @@ const stockAdjustmentsCreateInput = z.strictObject({
 			.describe(
 				'If true, adjusts on hand quantity, otherwise adjusts available quantity. If UpdateOnHand is not provided, it will be treated as false by default.',
 			),
-		Lines: z.array(inNewStockLineModel).optional(),
-		StocktakeNumber: z.string().optional(),
+		Lines: z.array(inNewStockLineModel),
+		StocktakeNumber: z.string().nullable().optional(),
 		ExistingStockLines: z
 			.array(
 				z.strictObject({
@@ -9123,18 +9982,12 @@ const stockAdjustmentsCreateInput = z.strictObject({
 });
 const stockAdjustmentsUpdateInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
-			.string()
-			.describe('Unique Cin7 Core Stock Adjustment ID. Required for PUT'),
-		EffectiveDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of transaction'),
+		TaskID: guid.describe(
+			'Unique Cin7 Core Stock Adjustment ID. Required for PUT',
+		),
+		EffectiveDate: z.string().nullable().describe('Date of transaction'),
 		Status: z
 			.enum(['DRAFT', 'COMPLETED'])
-			.nullable()
-			.optional()
 			.describe(
 				'Status of stock adjustment. Available values are DRAFT,COMPLETED.',
 			),
@@ -9152,8 +10005,8 @@ const stockAdjustmentsUpdateInput = z.strictObject({
 			.describe(
 				'If true, adjusts on hand quantity, otherwise adjusts available quantity. If UpdateOnHand is not provided, it will be treated as false by default.',
 			),
-		Lines: z.array(inNewStockLineModel).optional(),
-		StocktakeNumber: z.string().optional(),
+		Lines: z.array(inNewStockLineModel),
+		StocktakeNumber: z.string().nullable().optional(),
 		ExistingStockLines: z
 			.array(
 				z.strictObject({
@@ -9190,10 +10043,10 @@ const stockAdjustmentsUpdateInput = z.strictObject({
 	}),
 });
 const stockAdjustmentsVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Stock Adjustment to Void'),
+	ID: guid.describe('ID of Stock Adjustment to Void'),
 });
 const stockAdjustmentsUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Stock Adjustment to Void'),
+	ID: guid.describe('ID of Stock Adjustment to Void'),
 });
 const stockTakesListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -9222,9 +10075,7 @@ const stockTakesListInput = z.strictObject({
 		.describe('Only return stock takes with specified location'),
 });
 const stockTakesGetInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Stock Take'),
+	TaskID: guid.describe('Returns detailed info of a particular Stock Take'),
 	includeAUOM: z
 		.boolean()
 		.optional()
@@ -9234,11 +10085,7 @@ const stockTakesGetInput = z.strictObject({
 });
 const stockTakesCreateDraftInput = z.strictObject({
 	body: z.strictObject({
-		EffectiveDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of transaction'),
+		EffectiveDate: z.string().nullable().describe('Date of transaction'),
 		StocktakeNumber: z
 			.string()
 			.nullable()
@@ -9247,192 +10094,6 @@ const stockTakesCreateDraftInput = z.strictObject({
 		Account: z
 			.string()
 			.nullable()
-			.optional()
-			.describe('Expense account for inventory adjustment'),
-		LocationID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Location ID. Required if Location is empty'),
-		Location: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Location Name. Required if LocationID is empty'),
-		Tags: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'Tags used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		PickZones: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'Pick Zones used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		StockLocators: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'Stock Locators used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		Categories: z
-			.array(inIDNameModel)
-			.optional()
-			.describe(
-				'Categories used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		Brands: z
-			.array(inIDNameModel)
-			.optional()
-			.describe(
-				'Brands used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		Bins: z
-			.array(inIDNameModel)
-			.optional()
-			.describe(
-				'Bins used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		Reference: z.string().nullable().optional().describe('Custom reference'),
-		NonZeroStockOnHandProducts: z
-			.array(inExistingStockLineModel)
-			.optional()
-			.describe(
-				'Lines will be automatically filled with filtered products which have non empty stock.(in POST method or in PUT method if status is changing from DRAFT to IN PROGRESS.',
-			),
-		ZeroStockOnHandProducts: z.array(inNewStockLineModel).optional(),
-		Transactions: z
-			.array(inTransactionStockLineModel)
-			.optional()
-			.describe('Created transactions due to stock changes.'),
-		UseRelativeQuantity: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe(
-				'Indicates whether zero-stock products should be included in the stocktake.true – includes products with zero stockfalse – excludes products with zero stock',
-			),
-	}),
-});
-const stockTakesCreateInput = z.strictObject({
-	body: z.strictObject({
-		EffectiveDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of transaction'),
-		StocktakeNumber: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Stock Take Number (auto-generated).'),
-		Status: z
-			.enum(['DRAFT', 'IN PROGRESS', 'COMPLETED', 'VOIDED'])
-			.nullable()
-			.optional()
-			.describe(
-				'Status of stocktake. Available values are DRAFT, IN PROGRESS, COMPLETED, VOIDED. Required for PUT',
-			),
-		Account: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Expense account for inventory adjustment'),
-		LocationID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Location ID. Required if Location is empty'),
-		Location: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Location Name. Required if LocationID is empty'),
-		Tags: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'Tags used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		PickZones: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'Pick Zones used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		StockLocators: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'Stock Locators used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		Categories: z
-			.array(inIDNameModel)
-			.optional()
-			.describe(
-				'Categories used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		Brands: z
-			.array(inIDNameModel)
-			.optional()
-			.describe(
-				'Brands used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		Bins: z
-			.array(inIDNameModel)
-			.optional()
-			.describe(
-				'Bins used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
-			),
-		Reference: z.string().nullable().optional().describe('Custom reference'),
-		NonZeroStockOnHandProducts: z
-			.array(inExistingStockLineModel)
-			.optional()
-			.describe(
-				'Lines will be automatically filled with filtered products which have non empty stock.(in POST method or in PUT method if status is changing from DRAFT to IN PROGRESS.',
-			),
-		ZeroStockOnHandProducts: z.array(inNewStockLineModel).optional(),
-		Transactions: z
-			.array(inTransactionStockLineModel)
-			.optional()
-			.describe('Created transactions due to stock changes.'),
-		UseRelativeQuantity: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe(
-				'Indicates whether zero-stock products should be included in the stocktake.true – includes products with zero stockfalse – excludes products with zero stock',
-			),
-	}),
-});
-const stockTakesUpdateInput = z.strictObject({
-	body: z.strictObject({
-		TaskID: z
-			.string()
-			.describe('Unique Cin7 Core Stock Take ID. Required for PUT'),
-		EffectiveDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of transaction'),
-		StocktakeNumber: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Stock Take Number (auto-generated).'),
-		Status: z
-			.enum(['DRAFT', 'IN PROGRESS', 'COMPLETED', 'VOIDED'])
-			.nullable()
-			.optional()
-			.describe(
-				'Status of stocktake. Available values are DRAFT, IN PROGRESS, COMPLETED, VOIDED. Required for PUT',
-			),
-		Account: z
-			.string()
-			.nullable()
-			.optional()
 			.describe('Expense account for inventory adjustment'),
 		LocationID: z
 			.string()
@@ -9501,11 +10162,184 @@ const stockTakesUpdateInput = z.strictObject({
 			),
 	}),
 });
+const stockTakesCreateInput = z.strictObject({
+	body: z.strictObject({
+		EffectiveDate: z.string().nullable().describe('Date of transaction'),
+		StocktakeNumber: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Stock Take Number (auto-generated).'),
+		Status: z
+			.enum(['DRAFT', 'IN PROGRESS', 'COMPLETED', 'VOIDED'])
+			.nullable()
+			.optional()
+			.describe(
+				'Status of stocktake. Available values are DRAFT, IN PROGRESS, COMPLETED, VOIDED. Required for PUT',
+			),
+		Account: z
+			.string()
+			.nullable()
+			.describe('Expense account for inventory adjustment'),
+		LocationID: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Location ID. Required if Location is empty'),
+		Location: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Location Name. Required if LocationID is empty'),
+		Tags: z
+			.array(z.string())
+			.optional()
+			.describe(
+				'Tags used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+			),
+		PickZones: z
+			.array(z.string())
+			.optional()
+			.describe(
+				'Pick Zones used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+			),
+		StockLocators: z
+			.array(z.string())
+			.optional()
+			.describe(
+				'Stock Locators used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+			),
+		Categories: z
+			.array(inIDNameModel)
+			.optional()
+			.describe(
+				'Categories used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+			),
+		Brands: z
+			.array(inIDNameModel)
+			.optional()
+			.describe(
+				'Brands used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+			),
+		Bins: z
+			.array(inIDNameModel)
+			.optional()
+			.describe(
+				'Bins used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+			),
+		Reference: z.string().nullable().optional().describe('Custom reference'),
+		NonZeroStockOnHandProducts: z
+			.array(inExistingStockLineModel)
+			.optional()
+			.describe(
+				'Lines will be automatically filled with filtered products which have non empty stock.(in POST method or in PUT method if status is changing from DRAFT to IN PROGRESS.',
+			),
+		ZeroStockOnHandProducts: z.array(inNewStockLineModel).optional(),
+		Transactions: z
+			.array(inTransactionStockLineModel)
+			.optional()
+			.describe('Created transactions due to stock changes.'),
+		UseRelativeQuantity: z
+			.union([z.boolean(), z.number()])
+			.nullable()
+			.optional()
+			.describe(
+				'Indicates whether zero-stock products should be included in the stocktake.true – includes products with zero stockfalse – excludes products with zero stock',
+			),
+	}),
+});
+const stockTakesUpdateInput = z.strictObject({
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique Cin7 Core Stock Take ID. Required for PUT'),
+			EffectiveDate: z.string().nullable().describe('Date of transaction'),
+			StocktakeNumber: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Stock Take Number (auto-generated).'),
+			Status: z
+				.enum(['DRAFT', 'IN PROGRESS', 'COMPLETED', 'VOIDED'])
+				.describe(
+					'Status of stocktake. Available values are DRAFT, IN PROGRESS, COMPLETED, VOIDED. Required for PUT',
+				),
+			Account: z
+				.string()
+				.nullable()
+				.describe('Expense account for inventory adjustment'),
+			LocationID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Location ID. Required if Location is empty'),
+			Location: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Location Name. Required if LocationID is empty'),
+			Tags: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'Tags used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+				),
+			PickZones: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'Pick Zones used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+				),
+			StockLocators: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'Stock Locators used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+				),
+			Categories: z
+				.array(inIDNameModel)
+				.optional()
+				.describe(
+					'Categories used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+				),
+			Brands: z
+				.array(inIDNameModel)
+				.optional()
+				.describe(
+					'Brands used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+				),
+			Bins: z
+				.array(inIDNameModel)
+				.optional()
+				.describe(
+					'Bins used for additional product filtration. Can be used to filter NonZeroStockOnHandProducts',
+				),
+			Reference: z.string().nullable().optional().describe('Custom reference'),
+			NonZeroStockOnHandProducts: z
+				.array(inExistingStockLineModel)
+				.optional()
+				.describe(
+					'Lines will be automatically filled with filtered products which have non empty stock.(in POST method or in PUT method if status is changing from DRAFT to IN PROGRESS.',
+				),
+			ZeroStockOnHandProducts: z.array(inNewStockLineModel).optional(),
+			Transactions: z
+				.array(inTransactionStockLineModel)
+				.optional()
+				.describe('Created transactions due to stock changes.'),
+			UseRelativeQuantity: z
+				.union([z.boolean(), z.number()])
+				.nullable()
+				.optional()
+				.describe(
+					'Indicates whether zero-stock products should be included in the stocktake.true – includes products with zero stockfalse – excludes products with zero stock',
+				),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
+});
 const stockTakesVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Stock Transfer to Void'),
+	ID: guid.describe('ID of Stock Transfer to Void'),
 });
 const stockTakesUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Stock Transfer to Void'),
+	ID: guid.describe('ID of Stock Transfer to Void'),
 });
 const stockTransfersListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -9530,9 +10364,7 @@ const stockTransfersListInput = z.strictObject({
 		),
 });
 const stockTransfersGetInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Stock Transfer'),
+	TaskID: guid.describe('Returns detailed info of a particular Stock Transfer'),
 });
 const stockTransfersCreateDraftInput = z.strictObject({
 	body: z.strictObject({
@@ -9590,11 +10422,7 @@ const stockTransfersCreateDraftInput = z.strictObject({
 			.describe(
 				'Date when stock left the From warehouse. Required if Status is IN TRANSIT.',
 			),
-		CompletionDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of transaction'),
+		CompletionDate: z.string().nullable().describe('Date of transaction'),
 		RequiredByDate: z
 			.string()
 			.nullable()
@@ -9608,7 +10436,7 @@ const stockTransfersCreateDraftInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('Skip stock transfer order. Default value true.'),
-		Lines: z.array(inStockTransferLineModel).optional(),
+		Lines: z.array(inStockTransferLineModel),
 		ManualJournals: z.array(z.json()).optional(),
 	}),
 });
@@ -9644,8 +10472,6 @@ const stockTransfersCreateInput = z.strictObject({
 			),
 		Status: z
 			.enum(['DRAFT', 'IN TRANSIT', 'COMPLETED', 'VOIDED'])
-			.nullable()
-			.optional()
 			.describe(
 				'Status of stock transfer. Available values are DRAFT, IN TRANSIT,COMPLETED,VOIDED.',
 			),
@@ -9675,11 +10501,7 @@ const stockTransfersCreateInput = z.strictObject({
 			.describe(
 				'Date when stock left the From warehouse. Required if Status is IN TRANSIT.',
 			),
-		CompletionDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date of transaction'),
+		CompletionDate: z.string().nullable().describe('Date of transaction'),
 		RequiredByDate: z
 			.string()
 			.nullable()
@@ -9693,16 +10515,16 @@ const stockTransfersCreateInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('Skip stock transfer order. Default value true.'),
-		Lines: z.array(inStockTransferLineModel).optional(),
+		Lines: z.array(inStockTransferLineModel),
 		Order: inStockTransferOrderModel.optional(),
 		ManualJournals: z.array(z.json()).optional(),
 	}),
 });
 const stockTransfersUpdateInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
-			.string()
-			.describe('Unique Cin7 Core Stock Transfer ID.Required for PUT'),
+		TaskID: guid.describe(
+			'Unique Cin7 Core Stock Transfer ID.Required for PUT',
+		),
 		From: z
 			.string()
 			.nullable()
@@ -9733,8 +10555,6 @@ const stockTransfersUpdateInput = z.strictObject({
 			),
 		Status: z
 			.enum(['DRAFT', 'IN TRANSIT', 'COMPLETED', 'VOIDED'])
-			.nullable()
-			.optional()
 			.describe(
 				'Status of stock transfer. Available values are DRAFT, IN TRANSIT,COMPLETED,VOIDED.',
 			),
@@ -9788,41 +10608,36 @@ const stockTransfersUpdateInput = z.strictObject({
 	}),
 });
 const stockTransfersVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Stock Transfer to Void'),
+	ID: guid.describe('ID of Stock Transfer to Void'),
 });
 const stockTransfersUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Stock Transfer to Void'),
+	ID: guid.describe('ID of Stock Transfer to Void'),
 });
 const stockTransfersGetOrderInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Stock Transfer Order'),
+	TaskID: guid.describe(
+		'Returns detailed info of a particular Stock Transfer Order',
+	),
 });
 const stockTransfersSaveOrderDraftInput = z.strictObject({
-	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Stock Transfer ID'),
-		Lines: z.array(inStockTransferOrderLineModel).optional(),
-	}),
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique Cin7 Core Stock Transfer ID'),
+			Lines: z.array(inStockTransferOrderLineModel),
+		})
+		.refine((v) => v.Lines.length > 0, {
+			path: ['Lines'],
+			message: 'An empty list would empty the document',
+		}),
 });
 const stockTransfersSaveOrderInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Unique Cin7 Core Stock Transfer ID'),
+		TaskID: guid.describe('Unique Cin7 Core Stock Transfer ID'),
 		Status: z
 			.enum(['DRAFT', 'AUTHORISED', 'NOT AVAILABLE'])
-			.nullable()
-			.optional()
 			.describe(
 				'Status of stock transfer order. Available values are DRAFT, AUTHORISED, NOT AVAILABLE.',
 			),
-		Lines: z.array(inStockTransferOrderLineModel).optional(),
+		Lines: z.array(inStockTransferOrderLineModel),
 	}),
 });
 const writeOffsListInput = z.strictObject({
@@ -9850,9 +10665,9 @@ const writeOffsListInput = z.strictObject({
 		),
 });
 const writeOffsGetInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Inventory Write-Off'),
+	TaskID: guid.describe(
+		'Returns detailed info of a particular Inventory Write-Off',
+	),
 });
 const writeOffsCreateDraftInput = z.strictObject({
 	body: z.strictObject({
@@ -9866,7 +10681,7 @@ const writeOffsCreateDraftInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('Location Name. Required if LocationID is empty.'),
-		Account: z.string().nullable().optional().describe('Expense Account'),
+		Account: z.string().nullable().describe('Expense Account'),
 		EffectiveDate: z
 			.string()
 			.nullable()
@@ -9880,8 +10695,6 @@ const writeOffsCreateInput = z.strictObject({
 	body: z.strictObject({
 		Status: z
 			.enum(['DRAFT', 'COMPLETED'])
-			.nullable()
-			.optional()
 			.describe(
 				'Inventory Write-Off Task Status. Available values are DRAFT, COMPLETED',
 			),
@@ -9895,7 +10708,7 @@ const writeOffsCreateInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('Location Name. Required if LocationID is empty.'),
-		Account: z.string().nullable().optional().describe('Expense Account'),
+		Account: z.string().nullable().describe('Expense Account'),
 		EffectiveDate: z
 			.string()
 			.nullable()
@@ -9909,43 +10722,43 @@ const writeOffsCreateInput = z.strictObject({
 	}),
 });
 const writeOffsUpdateInput = z.strictObject({
-	body: z.strictObject({
-		TaskID: z.string().describe('Unique ID. Required for PUT.'),
-		Status: z
-			.enum(['DRAFT', 'COMPLETED'])
-			.nullable()
-			.optional()
-			.describe(
-				'Inventory Write-Off Task Status. Available values are DRAFT, COMPLETED',
-			),
-		LocationID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Location ID. Required if Location is empty.'),
-		Location: z
-			.union([z.number(), z.string()])
-			.nullable()
-			.optional()
-			.describe('Location Name. Required if LocationID is empty.'),
-		Account: z.string().nullable().optional().describe('Expense Account'),
-		EffectiveDate: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Effective Date. Required if Status = COMPLETED.'),
-		Notes: z.string().nullable().optional().describe('Notes'),
-		Lines: z.array(inInventoryWriteOffLineModel).optional(),
-		InventoryWriteOffNumber: z.string().optional(),
-		Transactions: z.array(z.json()).optional(),
-		Errors: z.array(z.json()).optional(),
-	}),
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique ID. Required for PUT.'),
+			Status: z
+				.enum(['DRAFT', 'COMPLETED'])
+				.describe(
+					'Inventory Write-Off Task Status. Available values are DRAFT, COMPLETED',
+				),
+			LocationID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Location ID. Required if Location is empty.'),
+			Location: z
+				.union([z.number(), z.string()])
+				.nullable()
+				.optional()
+				.describe('Location Name. Required if LocationID is empty.'),
+			Account: z.string().nullable().describe('Expense Account'),
+			EffectiveDate: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Effective Date. Required if Status = COMPLETED.'),
+			Notes: z.string().nullable().optional().describe('Notes'),
+			Lines: z.array(inInventoryWriteOffLineModel).optional(),
+			InventoryWriteOffNumber: z.string().optional(),
+			Transactions: z.array(z.json()).optional(),
+			Errors: z.array(z.json()).optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const writeOffsVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Inventory Write-Off to Void or Undo'),
+	ID: guid.describe('ID of Inventory Write-Off to Void or Undo'),
 });
 const writeOffsUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Inventory Write-Off to Void or Undo'),
+	ID: guid.describe('ID of Inventory Write-Off to Void or Undo'),
 });
 const assembliesListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page (Default: 1)'),
@@ -9976,9 +10789,7 @@ const assembliesListInput = z.strictObject({
 		.describe('Only return Finished Goods related to particular Sale'),
 });
 const assembliesGetInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Finished Goods'),
+	TaskID: guid.describe('Returns detailed info of a particular Finished Goods'),
 });
 const assembliesCreateDraftInput = z.strictObject({
 	body: z.strictObject({
@@ -10008,11 +10819,7 @@ const assembliesCreateDraftInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('Bin Name'),
-		WIPAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Work in Progress Account'),
+		WIPAccount: z.string().nullable().describe('Work in Progress Account'),
 		WIPDate: z
 			.string()
 			.nullable()
@@ -10020,12 +10827,8 @@ const assembliesCreateDraftInput = z.strictObject({
 			.describe(
 				'Work in Progress Date. Required if Status is AUTHORISED, IN PROGRESS or COMPLETED.',
 			),
-		Account: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Finished Goods Account'),
-		Quantity: z.number().nullable().optional().describe('Quantity'),
+		Account: z.string().nullable().describe('Finished Goods Account'),
+		Quantity: z.number().describe('Quantity'),
 		CompletionDate: z
 			.string()
 			.nullable()
@@ -10110,14 +10913,13 @@ const assembliesCreateDraftInput = z.strictObject({
 			.describe(
 				'Value of Finished Goods additional attribute 10 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
 			),
+		ProductName: z.string().nullable().optional(),
 	}),
 });
 const assembliesCreateInput = z.strictObject({
 	body: z.strictObject({
 		Status: z
 			.enum(['DRAFT', 'AUTHORISED', 'IN PROGRESS', 'COMPLETED'])
-			.nullable()
-			.optional()
 			.describe(
 				'Finished Goods Task Status. Available values are DRAFT,AUTHORISED,IN PROGRESS,COMPLETED.',
 			),
@@ -10147,11 +10949,7 @@ const assembliesCreateInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('Bin Name'),
-		WIPAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Work in Progress Account'),
+		WIPAccount: z.string().nullable().describe('Work in Progress Account'),
 		WIPDate: z
 			.string()
 			.nullable()
@@ -10159,12 +10957,8 @@ const assembliesCreateInput = z.strictObject({
 			.describe(
 				'Work in Progress Date. Required if Status is AUTHORISED, IN PROGRESS or COMPLETED.',
 			),
-		Account: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Finished Goods Account'),
-		Quantity: z.number().nullable().optional().describe('Quantity'),
+		Account: z.string().nullable().describe('Finished Goods Account'),
+		Quantity: z.number().describe('Quantity'),
 		CompletionDate: z
 			.string()
 			.nullable()
@@ -10249,8 +11043,8 @@ const assembliesCreateInput = z.strictObject({
 			.describe(
 				'Value of Finished Goods additional attribute 10 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
 			),
+		ProductName: z.string().nullable().optional(),
 		AssemblyNumber: z.string().optional(),
-		ProductName: z.string().optional(),
 		AssemblyInstructionURL: z.string().optional(),
 		OrderLines: z
 			.array(
@@ -10288,41 +11082,246 @@ const assembliesCreateInput = z.strictObject({
 		Errors: z.array(z.json()).optional(),
 	}),
 });
-const assembliesUpdateInput = z.strictObject({ body: inPUTMethod });
+const assembliesUpdateInput = z.strictObject({
+	body: z
+		.strictObject({
+			ID: guid.describe('ID of Finished Goods.'),
+			ProductID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Product ID. Required if ProductCode is empty. Can only be changed in DRAFT status, otherwise ignored.',
+				),
+			ProductCode: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Product Code. Required if ProductID is empty. Can only be changed in DRAFT status, otherwise ignored.',
+				),
+			LocationID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Location ID. Required if Location is empty. Can only be changed in DRAFT status, otherwise ignored.',
+				),
+			Location: z
+				.union([z.number(), z.string()])
+				.nullable()
+				.optional()
+				.describe(
+					'Location Name. Required if LocationID is empty. Can only be changed in DRAFT status, otherwise ignored.',
+				),
+			BinID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Bin ID. Can only be changed in DRAFT status, otherwise ignored.',
+				),
+			Bin: z
+				.union([z.number(), z.string()])
+				.nullable()
+				.optional()
+				.describe(
+					'Bin Name. Can only be changed in DRAFT status, otherwise ignored.',
+				),
+			WIPAccount: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Work in Progress Account. Can only be changed in DRAFT, AUTHORISED statuses, otherwise ignored.',
+				),
+			WIPDate: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Work in Progress Date. Can only be changed in DRAFT, AUTHORISED statuses, otherwise ignored.',
+				),
+			Account: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Finished Goods Account. Can only be changed in DRAFT status, otherwise ignored.',
+				),
+			Quantity: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Quantity. Can only be changed in DRAFT, AUTHORISED, IN PROGRESS statuses, otherwise ignored.',
+				),
+			CompletionDate: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Completion Date. Can only be changed in DRAFT, AUTHORISED, IN PROGRESS statuses, otherwise ignored.',
+				),
+			BatchSN: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Batch serial number. Can only be changed in DRAFT, AUTHORISED, IN PROGRESS statuses, otherwise ignored.',
+				),
+			ExpiryDate: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Batch Expiry Date. Can only be changed in DRAFT, AUTHORISED, IN PROGRESS statuses, otherwise ignored.',
+				),
+			Notes: z.string().nullable().optional().describe('Notes'),
+			CustomField1: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Value of Finished Goods additional attribute 1 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+				),
+			CustomField2: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Value of Finished Goods additional attribute 2 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+				),
+			CustomField3: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Value of Finished Goods additional attribute 3 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+				),
+			CustomField4: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Value of Finished Goods additional attribute 4 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+				),
+			CustomField5: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Value of Finished Goods additional attribute 5 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+				),
+			CustomField6: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Value of Finished Goods additional attribute 6 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+				),
+			CustomField7: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Value of Finished Goods additional attribute 7 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+				),
+			CustomField8: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Value of Finished Goods additional attribute 8 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+				),
+			CustomField9: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Value of Finished Goods additional attribute 9 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+				),
+			CustomField10: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Value of Finished Goods additional attribute 10 Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+				),
+			ProductName: z.string().nullable().optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
+});
 const assembliesVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Finished Goods to Void or Undo'),
+	ID: guid.describe('ID of Finished Goods to Void or Undo'),
 });
 const assembliesUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Finished Goods to Void or Undo'),
+	ID: guid.describe('ID of Finished Goods to Void or Undo'),
 });
 const assembliesGetOrderInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns Order info of a particular Finished Goods'),
+	TaskID: guid.describe('Returns Order info of a particular Finished Goods'),
 });
 const assembliesSaveOrderDraftInput = z.strictObject({
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique ID.'),
+			OrderLines: z.array(inFinishedGoodsOrderLineModel),
+		})
+		.refine((v) => v.OrderLines.length > 0, {
+			path: ['OrderLines'],
+			message: 'An empty list would empty the document',
+		}),
+});
+const assembliesSaveOrderInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z.string().nullable().optional().describe('Unique ID.'),
-		OrderLines: z.array(inFinishedGoodsOrderLineModel).optional(),
+		TaskID: guid.describe('Unique ID.'),
+		Status: z
+			.enum(['DRAFT', 'AUTHORISED', 'IN PROGRESS', 'COMPLETED', 'VOIDED'])
+			.describe(
+				'Finished Goods Task Status. Available values are DRAFT,AUTHORISED,IN PROGRESS,COMPLETED,VOIDED. Available values for POST are DRAFT and AUTHORISED.',
+			),
+		OrderLines: z.array(inFinishedGoodsOrderLineModel),
 	}),
 });
-const assembliesSaveOrderInput = z.strictObject({ body: inFinishedGoodsOrder });
 const assembliesGetPickInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns Pick info of a particular Finished Goods'),
+	TaskID: guid.describe('Returns Pick info of a particular Finished Goods'),
 });
 const assembliesSavePickInput = z.strictObject({
 	body: z.strictObject({
-		TaskID: z.string().nullable().optional().describe('Unique ID.'),
+		TaskID: guid.describe('Unique ID.'),
 		Status: z
 			.enum(['DRAFT', 'AUTHORISED', 'IN PROGRESS', 'COMPLETED', 'VOIDED'])
-			.nullable()
-			.optional()
 			.describe(
 				'Finished Goods Task Status. Available values are DRAFT,AUTHORISED,IN PROGRESS,COMPLETED,VOIDED. Available values for POST are AUTHORISED, IN PROGRESS and COMPLETED.',
 			),
-		PickLines: z.array(inFinishedGoodsPickLineModel).optional(),
+		WIPAccount: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Work in Progress Account. Read-only if current Status is not AUTHORISED',
+			),
+		WIPDate: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				"Work in Progress Date. If Status is COMPLETED but task's WIPDate is empty, current date will be set. Read-only if current Status is not AUTHORISED",
+			),
+		Account: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Finished Goods Account. Read-only if current Status is not AUTHORISED or IN PROGRESS',
+			),
+		CompletionDate: z
+			.string()
+			.nullable()
+			.describe(
+				"Completion Date. If Status is COMPLETED but task's CompletionDate is empty, current date will be set. Read-only if current Status is not AUTHORISED or IN PROGRESS",
+			),
+		PickLines: z.array(inFinishedGoodsPickLineModel),
 	}),
 });
 const disassembliesListInput = z.strictObject({
@@ -10348,9 +11347,7 @@ const disassembliesListInput = z.strictObject({
 		),
 });
 const disassembliesGetInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Disassembly'),
+	TaskID: guid.describe('Returns detailed info of a particular Disassembly'),
 });
 const disassembliesCreateDraftInput = z.strictObject({
 	body: z.strictObject({
@@ -10374,20 +11371,16 @@ const disassembliesCreateDraftInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('Location Name. Required if LocationID is empty'),
-		WIPAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Work in Progress Account'),
-		Quantity: z.number().nullable().optional().describe('Quantity'),
+		WIPAccount: z.string().nullable().describe('Work in Progress Account'),
+		Quantity: z.number().describe('Quantity'),
+		ProductName: z.string().nullable().optional(),
+		CompletionDate: z.string().nullable().optional(),
 	}),
 });
 const disassembliesCreateInput = z.strictObject({
 	body: z.strictObject({
 		Status: z
 			.enum(['DRAFT', 'AUTHORISED', 'IN PROGRESS', 'COMPLETED'])
-			.nullable()
-			.optional()
 			.describe(
 				'Disassembly Task Status. Available values are DRAFT,AUTHORISED,IN PROGRESS,COMPLETED.',
 			),
@@ -10411,15 +11404,11 @@ const disassembliesCreateInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe('Location Name. Required if LocationID is empty'),
-		WIPAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Work in Progress Account'),
-		Quantity: z.number().nullable().optional().describe('Quantity'),
+		WIPAccount: z.string().nullable().describe('Work in Progress Account'),
+		Quantity: z.number().describe('Quantity'),
+		ProductName: z.string().nullable().optional(),
+		CompletionDate: z.string().nullable().optional(),
 		DisassemblyNumber: z.string().optional(),
-		ProductName: z.string().optional(),
-		CompletionDate: z.string().optional(),
 		AssemblyInstructionURL: z.string().optional(),
 		PickLines: z
 			.array(
@@ -10479,16 +11468,36 @@ const disassembliesCreateInput = z.strictObject({
 	}),
 });
 const disassembliesVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Disassembly to Void or Undo'),
+	ID: guid.describe('ID of Disassembly to Void or Undo'),
 });
 const disassembliesUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Disassembly to Void or Undo'),
+	ID: guid.describe('ID of Disassembly to Void or Undo'),
 });
 const disassembliesGetOrderInput = z.strictObject({
-	TaskID: z.string().describe('Returns Order info of a particular Disassembly'),
+	TaskID: guid.describe('Returns Order info of a particular Disassembly'),
 });
 const disassembliesSaveOrderInput = z.strictObject({
-	body: inDisassemblyOrder,
+	body: z.strictObject({
+		TaskID: guid.describe('Unique ID.'),
+		Status: z
+			.enum(['DRAFT', 'WORK IN PROGRESS', 'COMPLETED', 'VOIDED'])
+			.describe(
+				'Disassembly Task Status. Available values are DRAFT,WORK IN PROGRESS,COMPLETED,VOIDED. Available values for POST are WORK IN PROGRESS and COMPLETED.',
+			),
+		OrderLines: z.array(inDisassemblyOrderLineModel),
+		CompletionDate: z.string().nullable().optional(),
+		OrderServiceLines: z
+			.array(
+				z.strictObject({
+					ProductID: z.string().nullable().optional(),
+					Name: z.string().nullable().optional(),
+					Account: z.string().nullable().optional(),
+					Comments: z.string().nullable().optional(),
+					Amount: z.number().nullable().optional(),
+				}),
+			)
+			.optional(),
+	}),
 });
 const journalsListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page (Default: 1)'),
@@ -10518,15 +11527,14 @@ const journalsListInput = z.strictObject({
 });
 const journalsCreateDraftInput = z.strictObject({
 	body: z.strictObject({
-		Currency: z.string().nullable().optional().describe('Currency code.'),
+		Currency: z.string().nullable().describe('Currency code.'),
 		CurrencyConversionRate: z
 			.number()
 			.nullable()
-			.optional()
 			.describe(
 				'Conversion rate between tenant currency and Currency currency.',
 			),
-		EffectiveDate: z.string().nullable().optional().describe('Effective Date.'),
+		EffectiveDate: z.string().nullable().describe('Effective Date.'),
 		Narration: z.string().nullable().optional().describe('Narration'),
 		Notes: z.string().nullable().optional().describe('Notes'),
 		Lines: z.array(inJournalLineModel).optional(),
@@ -10537,20 +11545,17 @@ const journalsCreateInput = z.strictObject({
 	body: z.strictObject({
 		Status: z
 			.enum(['DRAFT', 'COMPLETED', 'VOIDED'])
-			.nullable()
-			.optional()
 			.describe(
 				'Journal Status. Available values are DRAFT, COMPLETED, VOIDED',
 			),
-		Currency: z.string().nullable().optional().describe('Currency code.'),
+		Currency: z.string().nullable().describe('Currency code.'),
 		CurrencyConversionRate: z
 			.number()
 			.nullable()
-			.optional()
 			.describe(
 				'Conversion rate between tenant currency and Currency currency.',
 			),
-		EffectiveDate: z.string().nullable().optional().describe('Effective Date.'),
+		EffectiveDate: z.string().nullable().describe('Effective Date.'),
 		Narration: z.string().nullable().optional().describe('Narration'),
 		Notes: z.string().nullable().optional().describe('Notes'),
 		Lines: z.array(inJournalLineModel).optional(),
@@ -10558,35 +11563,34 @@ const journalsCreateInput = z.strictObject({
 	}),
 });
 const journalsUpdateInput = z.strictObject({
-	body: z.strictObject({
-		TaskID: z.string().describe('Unique ID. Required for PUT'),
-		Status: z
-			.enum(['DRAFT', 'COMPLETED', 'VOIDED'])
-			.nullable()
-			.optional()
-			.describe(
-				'Journal Status. Available values are DRAFT, COMPLETED, VOIDED',
-			),
-		Currency: z.string().nullable().optional().describe('Currency code.'),
-		CurrencyConversionRate: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Conversion rate between tenant currency and Currency currency.',
-			),
-		EffectiveDate: z.string().nullable().optional().describe('Effective Date.'),
-		Narration: z.string().nullable().optional().describe('Narration'),
-		Notes: z.string().nullable().optional().describe('Notes'),
-		Lines: z.array(inJournalLineModel).optional(),
-		Attachments: z.array(inAttachmentLineModel).optional(),
-	}),
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique ID. Required for PUT'),
+			Status: z
+				.enum(['DRAFT', 'COMPLETED', 'VOIDED'])
+				.describe(
+					'Journal Status. Available values are DRAFT, COMPLETED, VOIDED',
+				),
+			Currency: z.string().nullable().describe('Currency code.'),
+			CurrencyConversionRate: z
+				.number()
+				.nullable()
+				.describe(
+					'Conversion rate between tenant currency and Currency currency.',
+				),
+			EffectiveDate: z.string().nullable().describe('Effective Date.'),
+			Narration: z.string().nullable().optional().describe('Narration'),
+			Notes: z.string().nullable().optional().describe('Notes'),
+			Lines: z.array(inJournalLineModel).optional(),
+			Attachments: z.array(inAttachmentLineModel).optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const journalsVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Journal to Void or Undo'),
+	ID: guid.describe('ID of Journal to Void or Undo'),
 });
 const journalsUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Journal to Void or Undo'),
+	ID: guid.describe('ID of Journal to Void or Undo'),
 });
 const moneyTasksListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page (Default: 1)'),
@@ -10617,24 +11621,17 @@ const moneyTasksListInput = z.strictObject({
 		),
 });
 const moneyTasksGetInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Money Task'),
+	TaskID: guid.describe('Returns detailed info of a particular Money Task'),
 });
 const moneyTasksCreateDraftInput = z.strictObject({
 	body: z.strictObject({
 		TaskType: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Task Type. Available values are Spend Money, Receive Money, Transfer Money',
 			),
-		BankAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Bank Account Number.'),
+		BankAccount: z.string().nullable().describe('Bank Account Number.'),
 		CurrencyConversionRate: z
 			.number()
 			.nullable()
@@ -10662,7 +11659,7 @@ const moneyTasksCreateDraftInput = z.strictObject({
 				'Customer ID. CustomerID and SupplierID are mutually exclusive.',
 			),
 		Reference: z.string().nullable().optional().describe('Custom reference'),
-		Date: z.string().nullable().optional().describe('Date of money operation.'),
+		Date: z.string().nullable().describe('Date of money operation.'),
 		TaxInclusive: z
 			.boolean()
 			.nullable()
@@ -10683,22 +11680,15 @@ const moneyTasksCreateInput = z.strictObject({
 		TaskType: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Task Type. Available values are Spend Money, Receive Money, Transfer Money',
 			),
 		Status: z
 			.enum(['DRAFT', 'COMPLETED', 'VOIDED'])
-			.nullable()
-			.optional()
 			.describe(
 				'Money Task Status. Available values are DRAFT, COMPLETED, VOIDED',
 			),
-		BankAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Bank Account Number.'),
+		BankAccount: z.string().nullable().describe('Bank Account Number.'),
 		CurrencyConversionRate: z
 			.number()
 			.nullable()
@@ -10726,7 +11716,7 @@ const moneyTasksCreateInput = z.strictObject({
 				'Customer ID. CustomerID and SupplierID are mutually exclusive.',
 			),
 		Reference: z.string().nullable().optional().describe('Custom reference'),
-		Date: z.string().nullable().optional().describe('Date of money operation.'),
+		Date: z.string().nullable().describe('Date of money operation.'),
 		TaxInclusive: z
 			.boolean()
 			.nullable()
@@ -10743,102 +11733,85 @@ const moneyTasksCreateInput = z.strictObject({
 	}),
 });
 const moneyTasksUpdateInput = z.strictObject({
-	body: z.strictObject({
-		TaskID: z.string().describe('Unique ID. Required for PUT'),
-		TaskType: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Task Type. Available values are Spend Money, Receive Money, Transfer Money',
-			),
-		Status: z
-			.enum(['DRAFT', 'COMPLETED', 'VOIDED'])
-			.nullable()
-			.optional()
-			.describe(
-				'Money Task Status. Available values are DRAFT, COMPLETED, VOIDED',
-			),
-		BankAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Bank Account Number.'),
-		CurrencyConversionRate: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Conversion rate between BankAccount currency and base currency. If not passed, will be calculated automatically as base currency / bank account currency.',
-			),
-		SupplierCustomerName: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Customer or Supplier who receive/spend money.'),
-		SupplierID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Supplier ID. CustomerID and SupplierID are mutually exclusive.',
-			),
-		CustomerID: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Customer ID. CustomerID and SupplierID are mutually exclusive.',
-			),
-		Reference: z.string().nullable().optional().describe('Custom reference'),
-		Date: z.string().nullable().optional().describe('Date of money operation.'),
-		TaxInclusive: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe('true if inclusive. Default false.'),
-		Note: z.string().nullable().optional().describe('Custom note.'),
-		Lines: z.array(inMoneyTaskLineModel).optional(),
-		Transactions: z.array(inTransactionStockLineModel).optional(),
-		Attachments: z
-			.array(inAttachmentLineModel)
-			.optional()
-			.describe('Sale Attachments'),
-		SupplierCustomer: z.string().optional(),
-	}),
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique ID. Required for PUT'),
+			TaskType: z
+				.string()
+				.nullable()
+				.describe(
+					'Task Type. Available values are Spend Money, Receive Money, Transfer Money',
+				),
+			Status: z
+				.enum(['DRAFT', 'COMPLETED', 'VOIDED'])
+				.describe(
+					'Money Task Status. Available values are DRAFT, COMPLETED, VOIDED',
+				),
+			BankAccount: z.string().nullable().describe('Bank Account Number.'),
+			CurrencyConversionRate: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Conversion rate between BankAccount currency and base currency. If not passed, will be calculated automatically as base currency / bank account currency.',
+				),
+			SupplierCustomerName: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Customer or Supplier who receive/spend money.'),
+			SupplierID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Supplier ID. CustomerID and SupplierID are mutually exclusive.',
+				),
+			CustomerID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Customer ID. CustomerID and SupplierID are mutually exclusive.',
+				),
+			Reference: z.string().nullable().optional().describe('Custom reference'),
+			Date: z.string().nullable().describe('Date of money operation.'),
+			TaxInclusive: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('true if inclusive. Default false.'),
+			Note: z.string().nullable().optional().describe('Custom note.'),
+			Lines: z.array(inMoneyTaskLineModel).optional(),
+			Transactions: z.array(inTransactionStockLineModel).optional(),
+			Attachments: z
+				.array(inAttachmentLineModel)
+				.optional()
+				.describe('Sale Attachments'),
+			SupplierCustomer: z.string().optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const moneyTasksVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Money Task to Void or Undo'),
+	ID: guid.describe('ID of Money Task to Void or Undo'),
 });
 const moneyTasksUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Money Task to Void or Undo'),
+	ID: guid.describe('ID of Money Task to Void or Undo'),
 });
 const bankTransfersGetInput = z.strictObject({
-	TaskID: z
-		.string()
-		.describe('Returns detailed info of a particular Bank Transfer'),
+	TaskID: guid.describe('Returns detailed info of a particular Bank Transfer'),
 });
 const bankTransfersCreateDraftInput = z.strictObject({
 	body: z.strictObject({
-		FromAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('From Bank Account Number.'),
-		ToAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('To Bank Account Number.'),
+		FromAccount: z.string().nullable().describe('From Bank Account Number.'),
+		ToAccount: z.string().nullable().describe('To Bank Account Number.'),
 		FromAmount: z
 			.number()
 			.nullable()
-			.optional()
 			.describe('From Amount. In From Bank Account currency.'),
 		ToAmount: z
 			.number()
 			.nullable()
-			.optional()
 			.describe('To Amount. In To Bank Account currency.'),
 		CurrencyConversionRate: z
 			.number()
@@ -10848,7 +11821,7 @@ const bankTransfersCreateDraftInput = z.strictObject({
 				'Conversion rate between BankAccount currency and base currency. Will be calculated automatically as From Bank Account currency / To Bank Account currency.',
 			),
 		Reference: z.string().nullable().optional().describe('Custom reference'),
-		Date: z.string().nullable().optional().describe('Date of Bank Transfer.'),
+		Date: z.string().nullable().describe('Date of Bank Transfer.'),
 		Note: z.string().nullable().optional().describe('Custom note.'),
 		Transactions: z.array(inTransactionStockLineModel).optional(),
 		Attachments: z
@@ -10861,30 +11834,18 @@ const bankTransfersCreateInput = z.strictObject({
 	body: z.strictObject({
 		Status: z
 			.enum(['DRAFT', 'COMPLETED', 'VOIDED'])
-			.nullable()
-			.optional()
 			.describe(
 				'Bank Transfer Status. Available values are DRAFT, COMPLETED, VOIDED',
 			),
-		FromAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('From Bank Account Number.'),
-		ToAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('To Bank Account Number.'),
+		FromAccount: z.string().nullable().describe('From Bank Account Number.'),
+		ToAccount: z.string().nullable().describe('To Bank Account Number.'),
 		FromAmount: z
 			.number()
 			.nullable()
-			.optional()
 			.describe('From Amount. In From Bank Account currency.'),
 		ToAmount: z
 			.number()
 			.nullable()
-			.optional()
 			.describe('To Amount. In To Bank Account currency.'),
 		CurrencyConversionRate: z
 			.number()
@@ -10894,7 +11855,7 @@ const bankTransfersCreateInput = z.strictObject({
 				'Conversion rate between BankAccount currency and base currency. Will be calculated automatically as From Bank Account currency / To Bank Account currency.',
 			),
 		Reference: z.string().nullable().optional().describe('Custom reference'),
-		Date: z.string().nullable().optional().describe('Date of Bank Transfer.'),
+		Date: z.string().nullable().describe('Date of Bank Transfer.'),
 		Note: z.string().nullable().optional().describe('Custom note.'),
 		Transactions: z.array(inTransactionStockLineModel).optional(),
 		Attachments: z
@@ -10904,88 +11865,98 @@ const bankTransfersCreateInput = z.strictObject({
 	}),
 });
 const bankTransfersUpdateInput = z.strictObject({
-	body: z.strictObject({
-		TaskID: z.string().describe('Unique ID. Required for PUT'),
-		Status: z
-			.enum(['DRAFT', 'COMPLETED', 'VOIDED'])
-			.nullable()
-			.optional()
-			.describe(
-				'Bank Transfer Status. Available values are DRAFT, COMPLETED, VOIDED',
-			),
-		FromAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('From Bank Account Number.'),
-		ToAccount: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('To Bank Account Number.'),
-		FromAmount: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('From Amount. In From Bank Account currency.'),
-		ToAmount: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('To Amount. In To Bank Account currency.'),
-		CurrencyConversionRate: z
-			.number()
-			.nullable()
-			.optional()
-			.describe(
-				'Conversion rate between BankAccount currency and base currency. Will be calculated automatically as From Bank Account currency / To Bank Account currency.',
-			),
-		Reference: z.string().nullable().optional().describe('Custom reference'),
-		Date: z.string().nullable().optional().describe('Date of Bank Transfer.'),
-		Note: z.string().nullable().optional().describe('Custom note.'),
-		Transactions: z.array(inTransactionStockLineModel).optional(),
-		Attachments: z
-			.array(inAttachmentLineModel)
-			.optional()
-			.describe('Sale Attachments'),
-	}),
+	body: z
+		.strictObject({
+			TaskID: guid.describe('Unique ID. Required for PUT'),
+			Status: z
+				.enum(['DRAFT', 'COMPLETED', 'VOIDED'])
+				.describe(
+					'Bank Transfer Status. Available values are DRAFT, COMPLETED, VOIDED',
+				),
+			FromAccount: z.string().nullable().describe('From Bank Account Number.'),
+			ToAccount: z.string().nullable().describe('To Bank Account Number.'),
+			FromAmount: z
+				.number()
+				.nullable()
+				.describe('From Amount. In From Bank Account currency.'),
+			ToAmount: z
+				.number()
+				.nullable()
+				.describe('To Amount. In To Bank Account currency.'),
+			CurrencyConversionRate: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Conversion rate between BankAccount currency and base currency. Will be calculated automatically as From Bank Account currency / To Bank Account currency.',
+				),
+			Reference: z.string().nullable().optional().describe('Custom reference'),
+			Date: z.string().nullable().describe('Date of Bank Transfer.'),
+			Note: z.string().nullable().optional().describe('Custom note.'),
+			Transactions: z.array(inTransactionStockLineModel).optional(),
+			Attachments: z
+				.array(inAttachmentLineModel)
+				.optional()
+				.describe('Sale Attachments'),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const bankTransfersVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Money Task to Void or Undo'),
+	ID: guid.describe('ID of Money Task to Void or Undo'),
 });
 const bankTransfersUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Money Task to Void or Undo'),
+	ID: guid.describe('ID of Money Task to Void or Undo'),
 });
 const factoryCalendarsGetInput = z.strictObject({
 	Year: z.number().int().describe('The year of the Factory Calendar'),
 });
 const factoryCalendarsCreateInput = z.strictObject({
 	body: z.strictObject({
-		Year: z.number().nullable().optional(),
-		WeekStart: z.string().nullable().optional(),
-		FactoryCalendarDays: z.array(z.record(z.string(), z.json())).optional(),
+		Year: z.union([z.string(), z.number()]).nullable().describe('Short'),
+		WeekStart: z
+			.string()
+			.nullable()
+			.describe(
+				'Required for POST. Possible values are values: Monday; Tuesday; Wednesday; Thursday; Friday; Saturday; Sunday.',
+			),
+		FactoryCalendarDays: z
+			.array(z.union([z.string(), z.record(z.string(), z.json())]))
+			.describe(
+				'Required for POST. There should be data for each days in a week (7 items).',
+			),
 		FactoryCalendarSpecialDays: z
-			.array(z.record(z.string(), z.json()))
-			.optional(),
+			.array(z.union([z.string(), z.record(z.string(), z.json())]))
+			.optional()
+			.describe('Data will be deleted if received collection is empty.'),
 	}),
 });
 const factoryCalendarsUpdateInput = z.strictObject({
 	body: z.strictObject({
-		Year: z.number().nullable().optional(),
-		WeekStart: z.string().nullable().optional(),
-		FactoryCalendarDays: z.array(z.record(z.string(), z.json())).optional(),
+		Year: z.union([z.string(), z.number()]).nullable().describe('Short'),
+		WeekStart: z
+			.string()
+			.nullable()
+			.describe(
+				'Required for POST. Possible values are values: Monday; Tuesday; Wednesday; Thursday; Friday; Saturday; Sunday.',
+			),
+		FactoryCalendarDays: z
+			.array(z.union([z.string(), z.record(z.string(), z.json())]))
+			.describe(
+				'Required for POST. There should be data for each days in a week (7 items).',
+			),
 		FactoryCalendarSpecialDays: z
-			.array(z.record(z.string(), z.json()))
-			.optional(),
+			.array(z.union([z.string(), z.record(z.string(), z.json())]))
+			.optional()
+			.describe('Data will be deleted if received collection is empty.'),
 	}),
 });
 const productionBomsGetInput = z.strictObject({
-	ProductID: z
-		.string()
-		.describe('Identifier of the Product to return Production BOMs for'),
-	ProductFamilyID: z
-		.string()
-		.describe('Identifier of the Product Family to return Production BOMs for'),
+	ProductID: guid.describe(
+		'Identifier of the Product to return Production BOMs for',
+	),
+	ProductFamilyID: guid.describe(
+		'Identifier of the Product Family to return Production BOMs for',
+	),
 	ReturnAttachmentsContent: z
 		.boolean()
 		.optional()
@@ -10994,33 +11965,95 @@ const productionBomsGetInput = z.strictObject({
 const productionBomsCreateInput = z.strictObject({
 	body: z.strictObject({
 		ProductID: z.string().nullable().optional(),
+		ProductFamilyID: z.string().nullable().optional(),
 		SetParentHasProductionBom: z.boolean().nullable().optional(),
-		ProductionBOMs: z.array(z.record(z.string(), z.json())).optional(),
+		ProductionBOMs: z.array(inProductionBOM),
 	}),
 });
 const productionBomsUpdateInput = z.strictObject({
-	body: z.strictObject({
-		BOMID: z.string().nullable().optional(),
-		ProductID: z.string().nullable().optional(),
-		OutputQuantity: z.number().nullable().optional(),
-		Version: z.number().nullable().optional(),
-		IssueMethodComponent: z.number().nullable().optional(),
-		IssueMethodParameter: z.number().nullable().optional(),
-		Operations: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z
+		.strictObject({
+			ProductID: z.string().nullable().optional(),
+			ProductFamilyID: z.string().nullable().optional(),
+			BOMID: guid.describe('Identifier of a Production BOM.'),
+			OutputQuantity: z.number().nullable().optional(),
+			BufferPercent: z.number().nullable().optional(),
+			InstructionUrl: z.string().nullable().optional(),
+			IgnoreCumulativeLeadTime: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Default = false'),
+			ComponentProductionLeadTime: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe(
+					"Required when IgnoreCumulativeLeadTime is set to 'true'. Default = 0.",
+				),
+			Version: z.number().int().nullable().optional(),
+			Name: z.string().nullable().optional(),
+			IsDefault: z.boolean().nullable().optional(),
+			IsTracing: z.boolean().nullable().optional(),
+			DeliveryToID: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Location: Bin / Location.'),
+			DeliveryToName: z.string().nullable().optional(),
+			Operations: z.array(inProductionBOMOperation).optional(),
+			IssueMethodComponent: z
+				.union([z.string(), z.number()])
+				.nullable()
+				.optional()
+				.describe('Can be Manual = 1, Backflush = 2'),
+			IssueMethodParameter: z
+				.union([z.string(), z.number()])
+				.nullable()
+				.optional()
+				.describe(
+					'Ignored when IssueMethodComponent = Manual. Possible values: BackflushForBOM = 1, BackflushForOperation = 2, BackflushForComponent = 3',
+				),
+			MinQuantity: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Minimum Quantity to Produce Per Production Order defines the minimum quantity threshold to initiate the Production Order creation. If this quantity is not met, Production Order is not created automatically based on the Sales Order.',
+				),
+			MaxQuantity: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Maximum Quantity to Produce Per Production Order defines the maximum quantity threshold to split the Production Order while creating.',
+				),
+			DeviationPercent: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Order Quantity Deviation % defines the deviation from Min/Max Quantity to Produce Per Production Order. If Order Quantity Deviation % is set to 0, the Min/Max Quantity to Produce Per Production Order is a fixed quantity.',
+				),
+			RunSize: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'Run Size defines the multiplicity factor for Production Run.',
+				),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const productionBomsDeleteInput = z.strictObject({
-	BomID: z.string().describe('Identifier of a Product BOM to be deleted'),
-	ProductID: z
-		.string()
-		.describe(
-			'Identifier of the Product whose Production BOMs will be deleted',
-		),
-	ProductFamilyID: z
-		.string()
-		.describe(
-			'Identifier of a Product Family whose Production BOMs are to be deleted',
-		),
+	BomID: guid.describe('Identifier of a Product BOM to be deleted'),
+	ProductID: guid.describe(
+		'Identifier of the Product whose Production BOMs will be deleted',
+	),
+	ProductFamilyID: guid.describe(
+		'Identifier of a Product Family whose Production BOMs are to be deleted',
+	),
 });
 const productionOrdersListInput = z.strictObject({
 	LocationID: z
@@ -11081,7 +12114,7 @@ const productionOrdersListInput = z.strictObject({
 		),
 });
 const productionOrdersGetInput = z.strictObject({
-	ProductionOrderID: z.string().describe('Identifier of a Production Order'),
+	ProductionOrderID: guid.describe('Identifier of a Production Order'),
 	ReturnAttachmentsContent: z
 		.boolean()
 		.optional()
@@ -11101,7 +12134,7 @@ const productionOrdersCreateInput = z.strictObject({
 		LocationName: z.string().nullable().optional(),
 		FinishedGoodsAccountCode: z.string().nullable().optional(),
 		WIPAccountCode: z.string().nullable().optional(),
-		Quantity: z.number().nullable().optional(),
+		Quantity: z.number(),
 		CapacityCalculationType: z.string().nullable().optional(),
 		StartDate: z.string().nullable().optional(),
 		BOMVersion: z.number().nullable().optional(),
@@ -11121,54 +12154,56 @@ const productionOrdersUpdateInput = z.strictObject({
 		.describe(
 			'Flag specifies if Production Order Operations cycles and quantities can be recalculated in case of Production Order Quantity update.',
 		),
-	body: z.strictObject({
-		ProductionOrderID: z.string().nullable().optional(),
-		LocationID: z.string().nullable().optional(),
-		Quantity: z.number().nullable().optional(),
-		BOMVersion: z.number().nullable().optional(),
-	}),
+	body: z
+		.strictObject({
+			ProductionOrderID: guid,
+			LocationID: z.string().nullable().optional(),
+			Quantity: z.number().nullable().optional(),
+			BOMVersion: z.number().nullable().optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const productionOrdersAuthoriseInput = z.strictObject({
-	body: z.strictObject({ productionOrderID: z.string().nullable().optional() }),
+	body: z.strictObject({ productionOrderID: guid }),
 });
 const productionOrdersReleaseInput = z.strictObject({
 	body: z.strictObject({
-		productionOrderID: z.string().nullable().optional(),
+		productionOrderID: guid,
 		releaseDate: z.string().nullable().optional(),
 	}),
 });
 const productionOrdersUndoInput = z.strictObject({
 	body: z.strictObject({
-		productionOrderID: z.string().nullable().optional(),
+		productionOrderID: guid,
 		ApplyToTasks: z.boolean().nullable().optional(),
 	}),
 });
 const productionOrdersVoidInput = z.strictObject({
 	body: z.strictObject({
-		productionOrderID: z.string().nullable().optional(),
+		productionOrderID: guid,
 		ApplyToTasks: z.boolean().nullable().optional(),
 	}),
 });
 const productionOrdersGetReferenceDataInput = z.strictObject({});
 const productionOrdersListAttachmentsInput = z.strictObject({
-	ProductionOrderID: z
-		.string()
-		.describe('Identifier of a Production Order Attachment'),
+	ProductionOrderID: guid.describe(
+		'Identifier of a Production Order Attachment',
+	),
 	ReturnAttachmentsContent: z
 		.boolean()
 		.optional()
 		.describe('Flag specifies if attachment contents should be returned'),
 });
 const productionOrdersMarkAttachmentInput = z.strictObject({
-	body: inProductionOrderSourceTask,
+	body: z.strictObject({ AttachmentID: guid, IsProcessed: z.boolean() }),
 });
 const productionOrdersDeleteAttachmentInput = z.strictObject({
-	ProductionOrderAttachmentID: z
-		.string()
-		.describe('Identifier of a Production Order Attachment'),
+	ProductionOrderAttachmentID: guid.describe(
+		'Identifier of a Production Order Attachment',
+	),
 });
 const productionRunsListInput = z.strictObject({
-	ProductionOrderID: z.string().describe('Production Order identifier'),
+	ProductionOrderID: guid.describe('Production Order identifier'),
 	IncludeAttachmentContent: z
 		.boolean()
 		.optional()
@@ -11176,81 +12211,126 @@ const productionRunsListInput = z.strictObject({
 });
 const productionRunsCreateInput = z.strictObject({
 	body: z.strictObject({
-		ProductionOrderID: z.string().nullable().optional(),
+		ProductionOrderID: guid,
 		IncreaseOrderQuantity: z.boolean().nullable().optional(),
-		Runs: z.array(z.record(z.string(), z.json())).optional(),
+		Runs: z.array(
+			z.looseObject({
+				Quantity: z.number().nullable().optional(),
+				WIPAccount: z.string().nullable().optional(),
+			}),
+		),
 	}),
 });
 const productionRunsUpdateInput = z.strictObject({
-	ProductionOrderID: z.string().describe('Production Order identifier'),
+	ProductionOrderID: guid.describe('Production Order identifier'),
 	IncreaseOrderQuantity: z
 		.boolean()
 		.describe(
 			"Will increase order quantity if sum all run's quantity more then order quantity.",
 		),
-	body: inProductionRunTraceability,
+	body: z
+		.strictObject({ RunID: guid, Quantity: z.number() })
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const productionRunsCompleteInput = z.strictObject({
 	body: z.strictObject({
-		ProductionOrderID: z.string().nullable().optional(),
-		ProductionRunID: z.string().nullable().optional(),
+		ProductionOrderID: guid,
+		ProductionRunID: guid,
 		EffectiveDate: z.string().nullable().optional(),
-		FinishedProducts: z.array(z.record(z.string(), z.json())).optional(),
+		FinishedProducts: z
+			.array(
+				z.looseObject({
+					Quantity: z.number().nullable().optional(),
+					WastageQuantity: z.number().nullable().optional(),
+					Received: z.boolean().nullable().optional(),
+					ReceivedDate: z.string().nullable().optional(),
+					LocationID: z.string().nullable().optional(),
+					ProductID: z.string().nullable().optional(),
+					BatchSN: z.string().nullable().optional(),
+					ExpiryDate: z.json().optional(),
+				}),
+			)
+			.optional(),
 	}),
 });
 const productionRunsUndoInput = z.strictObject({
 	body: z.strictObject({
-		ProductionOrderID: z.string().nullable().optional(),
-		ProductionRunID: z.string().nullable().optional(),
+		ProductionOrderID: guid,
+		ProductionRunID: guid,
 		ApplyToRelatedTasks: z.boolean().nullable().optional(),
 	}),
 });
 const productionRunsVoidInput = z.strictObject({
 	body: z.strictObject({
-		ProductionOrderID: z.string().nullable().optional(),
-		ProductionRunID: z.string().nullable().optional(),
+		ProductionOrderID: guid,
+		ProductionRunID: guid,
 		ApplyToRelatedTasks: z.boolean().nullable().optional(),
 	}),
 });
 const productionRunsSaveJournalsInput = z.strictObject({
-	ProductionOrderID: z.string().describe('Production Order identifier'),
-	body: inProductionRunTraceability,
+	ProductionOrderID: guid.describe('Production Order identifier'),
+	body: z.strictObject({
+		RunID: guid,
+		ManualJournals: z.array(inProductionRunManualJournal),
+	}),
 });
 const productionRunsStartOperationInput = z.strictObject({
 	body: z.strictObject({
-		ProductionOrderID: z.string().nullable().optional(),
-		ProductionRunID: z.string().nullable().optional(),
-		RunOperationID: z.string().nullable().optional(),
+		ProductionOrderID: guid,
+		ProductionRunID: guid,
+		RunOperationID: guid,
 		WithAutoConsume: z.boolean().nullable().optional(),
 		ManualStartDate: z.string().nullable().optional(),
-		InputProducts: z.array(z.record(z.string(), z.json())).optional(),
+		InputProducts: z
+			.array(
+				z.looseObject({
+					ProductID: z.json().optional(),
+					ProductCode: z.string().nullable().optional(),
+					BatchSN: z.string().nullable().optional(),
+					Quantity: z.number().nullable().optional(),
+				}),
+			)
+			.optional(),
 	}),
 });
 const productionRunsSuspendOperationInput = z.strictObject({
 	body: z.strictObject({
-		ProductionOrderID: z.string().nullable().optional(),
-		ProductionRunID: z.string().nullable().optional(),
-		RunOperationID: z.string().nullable().optional(),
+		ProductionOrderID: guid,
+		ProductionRunID: guid,
+		RunOperationID: guid,
 		SuspendReasonID: z.string().nullable().optional(),
 	}),
 });
 const productionRunsResumeOperationInput = z.strictObject({
 	body: z.strictObject({
-		ProductionOrderID: z.string().nullable().optional(),
-		ProductionRunID: z.string().nullable().optional(),
-		RunOperationID: z.string().nullable().optional(),
+		ProductionOrderID: guid,
+		ProductionRunID: guid,
+		RunOperationID: guid,
 	}),
 });
 const productionRunsCompleteOperationInput = z.strictObject({
 	body: z.strictObject({
-		ProductionOrderID: z.string().nullable().optional(),
-		ProductionRunID: z.string().nullable().optional(),
-		RunOperationID: z.string().nullable().optional(),
+		ProductionOrderID: guid,
+		ProductionRunID: guid,
+		RunOperationID: guid,
 		WithAutoConsume: z.boolean().nullable().optional(),
 		WithoutOutput: z.boolean().nullable().optional(),
 		AutoGenerateBatchSerialNumbers: z.boolean().nullable().optional(),
 		ManualEndDate: z.string().nullable().optional(),
-		FinishedProducts: z.array(z.record(z.string(), z.json())).optional(),
+		FinishedProducts: z
+			.array(
+				z.looseObject({
+					Quantity: z.number().nullable().optional(),
+					WastageQuantity: z.number().nullable().optional(),
+					BatchSN: z.string().nullable().optional(),
+					ExpiryDate: z.string().nullable().optional(),
+					ReceivedDate: z.string().nullable().optional(),
+					LocationID: z.string().nullable().optional(),
+					ProductID: z.string().nullable().optional(),
+					Received: z.boolean().nullable().optional(),
+				}),
+			)
+			.optional(),
 	}),
 });
 const productionResourcesListInput = z.strictObject({
@@ -11273,37 +12353,68 @@ const productionResourcesListInput = z.strictObject({
 	OnlyActive: z.boolean().optional().describe('Only return active resources.'),
 });
 const productionResourcesGetInput = z.strictObject({
-	ResourceID: z.string().describe('Identifier of Resource'),
+	ResourceID: guid.describe('Identifier of Resource'),
 	IncludeAttachments: z
 		.boolean()
 		.optional()
 		.describe('Include Attachments information.'),
 });
 const productionResourcesCreateInput = z.strictObject({
-	body: z.strictObject({
-		Resources: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z.strictObject({ Resources: z.array(inResource) }),
 });
 const productionResourcesUpdateInput = z.strictObject({
-	body: z.strictObject({
-		IsInfinite: z.boolean().nullable().optional(),
-		IsAllowAllCapacityUsage: z.boolean().nullable().optional(),
-		IsAvailableOnHolidays: z.boolean().nullable().optional(),
-		IsAvailableOnWeekends: z.boolean().nullable().optional(),
-		IsActive: z.boolean().nullable().optional(),
-		Code: z.string().nullable().optional(),
-		Name: z.string().nullable().optional(),
-		Tags: z.string().nullable().optional(),
-		ResourceType: z.string().nullable().optional(),
-		CycleDuration: z.number().nullable().optional(),
-		ResourceCapacities: z.json().optional(),
-		ResourceCosts: z.json().optional(),
-		ResourceRemarks: z.json().optional(),
-		ResourceAttachments: z.json().optional(),
-	}),
+	body: z
+		.strictObject({
+			ResourceID: guid.describe('The ID of the resource.'),
+			Code: z
+				.string()
+				.nullable()
+				.describe('Resource Code, required for PUT if there is no ResourceID'),
+			Name: z.string().nullable().describe('Resource name, required for POST'),
+			ResourceType: z
+				.string()
+				.nullable()
+				.describe('Possible values are values'),
+			CycleDuration: z
+				.number()
+				.int()
+				.nullable()
+				.describe('In seconds, should be between 1 and 7776000'),
+			IsActive: z.boolean().nullable().optional().describe('Default false'),
+			IsInfinite: z.boolean().nullable().optional().describe('Default false'),
+			IsAllowAllCapacityUsage: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Default false'),
+			IsAvailableOnHolidays: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Default false'),
+			IsAvailableOnWeekends: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Default false'),
+			Tags: z.string().nullable().optional(),
+			ResourceCapacities: z
+				.array(z.union([z.string(), z.record(z.string(), z.json())]))
+				.optional(),
+			ResourceCosts: z
+				.array(z.union([z.string(), z.record(z.string(), z.json())]))
+				.optional(),
+			ResourceRemarks: z
+				.array(z.union([z.string(), z.record(z.string(), z.json())]))
+				.optional(),
+			ResourceAttachments: z
+				.array(z.union([z.string(), z.record(z.string(), z.json())]))
+				.optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const productionResourcesDeleteInput = z.strictObject({
-	ResourceID: z.string().describe('Identifier of Resource'),
+	ResourceID: guid.describe('Identifier of Resource'),
 });
 const workCentersListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -11322,17 +12433,13 @@ const workCentersListInput = z.strictObject({
 		.describe('Only return WorkCenters that start with the specific Name'),
 });
 const workCentersCreateInput = z.strictObject({
-	body: z.strictObject({
-		Workcenters: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z.strictObject({ Workcenters: z.array(inWorkCenter) }),
 });
 const workCentersUpdateInput = z.strictObject({
-	body: z.strictObject({
-		Workcenters: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z.strictObject({ Workcenters: z.array(inWorkCenter) }),
 });
 const workCentersDeleteInput = z.strictObject({
-	workcenterID: z.string().describe('Identifier of WorkCenter to delete'),
+	workcenterID: guid.describe('Identifier of WorkCenter to delete'),
 });
 const suspendReasonsListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -11350,9 +12457,7 @@ const suspendReasonsListInput = z.strictObject({
 		.optional()
 		.describe('Only return suspend reasons with specified work center.'),
 });
-const suspendReasonsDeleteInput = z.strictObject({
-	suspendReasonID: z.string(),
-});
+const suspendReasonsDeleteInput = z.strictObject({ suspendReasonID: guid });
 const leadsListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
 	Limit: z
@@ -11380,45 +12485,32 @@ const leadsCreateInput = z.strictObject({
 		LeadStatus: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Lead status. Available values are NEW, ATTEMPTING TO CONTACT, QUALIFIED, DISQUALIFIED.',
 			),
-		Name: z.string().nullable().optional().describe('Name of the lead.'),
-		Currency: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Currency code of the lead.'),
+		Name: z.string().nullable().describe('Name of the lead.'),
+		Currency: z.string().nullable().describe('Currency code of the lead.'),
 		PaymentTerm: z
 			.union([z.number().int(), z.string()])
 			.nullable()
-			.optional()
 			.describe('Payment term for the lead.'),
-		PriceTier: z.string().nullable().optional().describe('Price tier.'),
+		PriceTier: z.string().nullable().describe('Price tier.'),
 		SalesRepresentative: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Sale representative name.'),
-		TaxRule: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Tax rule name for the lead.'),
+		TaxRule: z.string().nullable().describe('Tax rule name for the lead.'),
 		Amount: z.number().nullable().optional().describe('Lead value.'),
 		CloseChance: z
 			.number()
 			.int()
 			.nullable()
-			.optional()
 			.describe(
 				'% chance of wining a lead. Available values are 0%, 10%, 20%, 30%..... etc.',
 			),
 		CloseDate: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Lead deal estimated close date.'),
 		Comments: z.string().nullable().optional().describe('Additional comments.'),
 		Contacts: z
@@ -11433,49 +12525,36 @@ const leadsCreateInput = z.strictObject({
 });
 const leadsUpdateInput = z.strictObject({
 	body: z.strictObject({
-		ID: z.string().describe('Unique lead ID generated by Cin7 Core.'),
+		ID: guid.describe('Unique lead ID generated by Cin7 Core.'),
 		LeadStatus: z
 			.string()
 			.nullable()
-			.optional()
 			.describe(
 				'Lead status. Available values are NEW, ATTEMPTING TO CONTACT, QUALIFIED, DISQUALIFIED.',
 			),
-		Name: z.string().nullable().optional().describe('Name of the lead.'),
-		Currency: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Currency code of the lead.'),
+		Name: z.string().nullable().describe('Name of the lead.'),
+		Currency: z.string().nullable().describe('Currency code of the lead.'),
 		PaymentTerm: z
 			.union([z.number().int(), z.string()])
 			.nullable()
-			.optional()
 			.describe('Payment term for the lead.'),
-		PriceTier: z.string().nullable().optional().describe('Price tier.'),
+		PriceTier: z.string().nullable().describe('Price tier.'),
 		SalesRepresentative: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Sale representative name.'),
-		TaxRule: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Tax rule name for the lead.'),
+		TaxRule: z.string().nullable().describe('Tax rule name for the lead.'),
 		Amount: z.number().nullable().optional().describe('Lead value.'),
 		CloseChance: z
 			.number()
 			.int()
 			.nullable()
-			.optional()
 			.describe(
 				'% chance of wining a lead. Available values are 0%, 10%, 20%, 30%..... etc.',
 			),
 		CloseDate: z
 			.string()
 			.nullable()
-			.optional()
 			.describe('Lead deal estimated close date.'),
 		Comments: z.string().nullable().optional().describe('Additional comments.'),
 		Contacts: z
@@ -11511,97 +12590,505 @@ const opportunitiesListInput = z.strictObject({
 });
 const opportunitiesCreateInput = z.strictObject({
 	body: z.strictObject({
-		Description: z
+		CustomerID: z
 			.string()
 			.nullable()
 			.optional()
-			.describe('Name of Service Product referenced by this line.'),
-		Quantity: z
-			.number()
+			.describe('Customer identifier.'),
+		LeadID: z.string().nullable().optional().describe('Lead identifier.'),
+		CustomerName: z.string().nullable().describe('Lead or customer name.'),
+		Contact: z
+			.string()
 			.nullable()
 			.optional()
-			.describe('Product or service quantity. Minimal value is 1.'),
-		Amount: z
-			.number()
+			.describe('Lead or customer contact name.'),
+		Phone: z
+			.string()
 			.nullable()
 			.optional()
-			.describe('Price per unit in Customer currency.'),
-		Discount: z
-			.number()
+			.describe('Lead or customer phone number.'),
+		DefaultAccount: z
+			.string()
 			.nullable()
 			.optional()
 			.describe(
-				'Discount. Value between 0 and 100. For free items discount is 100. Default value is 0.',
+				'Account code used by default for invoice lines when no revenue account is defined on Product. By default it is set to default revenue account.',
 			),
-		Tax: z
-			.number()
+		BillingAddressLine1: z
+			.string()
 			.nullable()
-			.optional()
-			.describe('Tax amount for the line item.'),
-		Total: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Line Total. For validation.'),
-		TaxRule: z.string().nullable().optional().describe('Line Tax Rule name.'),
-		TaxPercent: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Tax percentage for line item.'),
-		Comment: z
+			.describe('Opportunity billing address line 1.'),
+		BillingAddressLine2: z
 			.string()
 			.nullable()
 			.optional()
-			.describe('Additional comments on line item.'),
+			.describe('Opportunity billing address line 2.'),
+		Currency: z.string().nullable().describe('Opportunity Currency.'),
+		TaxPercent: z.number().nullable().optional().describe('Opportunity Tax %.'),
+		TaxInclusive: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe('Opportunity is tax Inclusive or Exclusive.'),
+		TaxRule: z
+			.string()
+			.nullable()
+			.describe('Default Tax Rule name selected for opportunity.'),
+		TermDays: z
+			.number()
+			.int()
+			.nullable()
+			.optional()
+			.describe('Opportunity payment term number of days.'),
+		Terms: z.string().nullable().describe('Opportunity payment term name.'),
+		PriceTier: z
+			.string()
+			.nullable()
+			.describe('Price Tier name selected for opportunity.'),
+		ShippingAddressLine1: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Opportunity shipping address line 1.'),
+		ShippingAddressLine2: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Opportunity shipping address line 2.'),
+		OpportunityLocation: z
+			.string()
+			.nullable()
+			.describe('Default location to pick stock from once converted to sale.'),
+		OpportunityNumber: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Number of opportunities.'),
+		OpportunityDate: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Date opportunity is created.'),
+		OpportunityComment: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional comments added on opportunity.'),
+		OpportunityMemo: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional information for the opportunity.'),
+		OpportunityStatus: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Status of the opportunity. Possible values: Draft, In Progress, Won, Lost.',
+			),
+		TaxTotal: z
+			.number()
+			.nullable()
+			.optional()
+			.describe('Total tax amount for the opportunity.'),
+		Total: z.number().nullable().optional().describe('Total opportunity.'),
+		CustomerReference: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Customer reference.'),
+		CurrencyConversionRate: z
+			.number()
+			.nullable()
+			.optional()
+			.describe('Currency conversion rate.'),
+		CustomerCurrency: z.string().nullable().describe('Customer Currency.'),
+		TermMethod: z.number().int().nullable(),
+		SalesRepresentative: z
+			.string()
+			.nullable()
+			.describe('Sales Representative name.'),
+		TermDueNextMonth: z.number().int().nullable().optional(),
+		ShipToOther: z
+			.boolean()
+			.nullable()
+			.describe(
+				"If false and customer or leads' address matching Line 1 not found, then a new customer/ lead shipping address will be created.",
+			),
+		ShipToCompany: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to company name when ShipToOther is true.'),
+		ShipToContact: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to contact name when ShipToOther is true.'),
+		ShipToCountry: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to country when ShipToOther is true.'),
+		ShipToPostCode: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to post code when ShipToOther is true.'),
+		ShipToState: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to state when ShipToOther is true.'),
+		ShipToCity: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to city when ShipToOther is true.'),
+		ShipToAddress1: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to address line 1.'),
+		ShipToAddress2: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to address line 2.'),
+		CustomField1: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 1. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField2: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 2. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField3: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 3. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField4: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 4. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField5: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 5. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField6: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 6. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField7: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 7. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField8: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 8. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField9: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 9. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField10: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 10. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		Lines: z
+			.union([z.string(), z.array(z.json())])
+			.nullable()
+			.optional()
+			.describe('Opportunity line items.'),
+		AdditionalCharges: z
+			.union([z.string(), z.array(z.json())])
+			.nullable()
+			.optional()
+			.describe(
+				'Opportunity line additional charges. If true then additional charges lines displayed in Lines array.',
+			),
 	}),
 });
 const opportunitiesUpdateInput = z.strictObject({
 	body: z.strictObject({
-		ID: z.string().describe('Unique opportunity ID'),
-		Description: z
+		ID: guid.describe('Unique Cin7 Core opportunity ID.'),
+		CustomerID: z
 			.string()
 			.nullable()
 			.optional()
-			.describe('Name of Service Product referenced by this line.'),
-		Quantity: z
-			.number()
+			.describe('Customer identifier.'),
+		LeadID: z.string().nullable().optional().describe('Lead identifier.'),
+		CustomerName: z.string().nullable().describe('Lead or customer name.'),
+		Contact: z
+			.string()
 			.nullable()
 			.optional()
-			.describe('Product or service quantity. Minimal value is 1.'),
-		Amount: z
-			.number()
+			.describe('Lead or customer contact name.'),
+		Phone: z
+			.string()
 			.nullable()
 			.optional()
-			.describe('Price per unit in Customer currency.'),
-		Discount: z
-			.number()
+			.describe('Lead or customer phone number.'),
+		DefaultAccount: z
+			.string()
 			.nullable()
 			.optional()
 			.describe(
-				'Discount. Value between 0 and 100. For free items discount is 100. Default value is 0.',
+				'Account code used by default for invoice lines when no revenue account is defined on Product. By default it is set to default revenue account.',
 			),
-		Tax: z
-			.number()
+		BillingAddressLine1: z
+			.string()
 			.nullable()
-			.optional()
-			.describe('Tax amount for the line item.'),
-		Total: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Line Total. For validation.'),
-		TaxRule: z.string().nullable().optional().describe('Line Tax Rule name.'),
-		TaxPercent: z
-			.number()
-			.nullable()
-			.optional()
-			.describe('Tax percentage for line item.'),
-		Comment: z
+			.describe('Opportunity billing address line 1.'),
+		BillingAddressLine2: z
 			.string()
 			.nullable()
 			.optional()
-			.describe('Additional comments on line item.'),
+			.describe('Opportunity billing address line 2.'),
+		Currency: z.string().nullable().describe('Opportunity Currency.'),
+		TaxPercent: z.number().nullable().optional().describe('Opportunity Tax %.'),
+		TaxInclusive: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe('Opportunity is tax Inclusive or Exclusive.'),
+		TaxRule: z
+			.string()
+			.nullable()
+			.describe('Default Tax Rule name selected for opportunity.'),
+		TermDays: z
+			.number()
+			.int()
+			.nullable()
+			.optional()
+			.describe('Opportunity payment term number of days.'),
+		Terms: z.string().nullable().describe('Opportunity payment term name.'),
+		PriceTier: z
+			.string()
+			.nullable()
+			.describe('Price Tier name selected for opportunity.'),
+		ShippingAddressLine1: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Opportunity shipping address line 1.'),
+		ShippingAddressLine2: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Opportunity shipping address line 2.'),
+		OpportunityLocation: z
+			.string()
+			.nullable()
+			.describe('Default location to pick stock from once converted to sale.'),
+		OpportunityNumber: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Number of opportunities.'),
+		OpportunityDate: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Date opportunity is created.'),
+		OpportunityComment: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional comments added on opportunity.'),
+		OpportunityMemo: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Additional information for the opportunity.'),
+		OpportunityStatus: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Status of the opportunity. Possible values: Draft, In Progress, Won, Lost.',
+			),
+		TaxTotal: z
+			.number()
+			.nullable()
+			.optional()
+			.describe('Total tax amount for the opportunity.'),
+		Total: z.number().nullable().optional().describe('Total opportunity.'),
+		CustomerReference: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Customer reference.'),
+		CurrencyConversionRate: z
+			.number()
+			.nullable()
+			.optional()
+			.describe('Currency conversion rate.'),
+		CustomerCurrency: z.string().nullable().describe('Customer Currency.'),
+		TermMethod: z.number().int().nullable(),
+		SalesRepresentative: z
+			.string()
+			.nullable()
+			.describe('Sales Representative name.'),
+		TermDueNextMonth: z.number().int().nullable().optional(),
+		ShipToOther: z
+			.boolean()
+			.nullable()
+			.describe(
+				"If false and customer or leads' address matching Line 1 not found, then a new customer/ lead shipping address will be created.",
+			),
+		ShipToCompany: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to company name when ShipToOther is true.'),
+		ShipToContact: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to contact name when ShipToOther is true.'),
+		ShipToCountry: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to country when ShipToOther is true.'),
+		ShipToPostCode: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to post code when ShipToOther is true.'),
+		ShipToState: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to state when ShipToOther is true.'),
+		ShipToCity: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to city when ShipToOther is true.'),
+		ShipToAddress1: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to address line 1.'),
+		ShipToAddress2: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Ship to address line 2.'),
+		CustomField1: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 1. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField2: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 2. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField3: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 3. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField4: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 4. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField5: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 5. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField6: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 6. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField7: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 7. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField8: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 8. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField9: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 9. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		CustomField10: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'Value of opportunity additional attribute 10. Date format: Use yyyy-mm-dd Numeric format: Enter a number with max 4 decimal places',
+			),
+		Lines: z
+			.union([z.string(), z.array(z.json())])
+			.nullable()
+			.optional()
+			.describe('Opportunity line items.'),
+		AdditionalCharges: z
+			.union([z.string(), z.array(z.json())])
+			.nullable()
+			.optional()
+			.describe(
+				'Opportunity line additional charges. If true then additional charges lines displayed in Lines array.',
+			),
 	}),
 });
 const crmTasksListInput = z.strictObject({
@@ -11660,50 +13147,44 @@ const crmTasksListInput = z.strictObject({
 });
 const crmTasksCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z.string().nullable().optional(),
+		Name: z.string().nullable(),
 		Description: z.string().nullable().optional(),
-		StartDate: z.string().nullable().optional(),
-		EndDate: z.string().nullable().optional(),
+		StartDate: z.string().nullable(),
+		EndDate: z.string().nullable(),
 		IsAllDay: z.boolean().nullable().optional(),
 		CompletedDate: z.string().nullable().optional(),
 		Category: z.string().nullable().optional(),
 		WorkflowName: z.string().nullable().optional(),
 		AssignedTo: z.string().nullable().optional(),
-		EntityType: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('See available types below'),
-		EntityID: z.string().nullable().optional(),
+		EntityType: z.string().nullable().describe('See available types below'),
+		EntityID: guid,
 		IsImportant: z.boolean().nullable().optional(),
-		TaskStatus: z.string().nullable().optional(),
+		TaskStatus: z.string().nullable(),
 		AssignedBy: z.string().nullable().optional(),
 		VoidDate: z.string().nullable().optional(),
 	}),
 });
 const crmTasksUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string(),
-		Name: z.string().nullable().optional(),
-		Description: z.string().nullable().optional(),
-		StartDate: z.string().nullable().optional(),
-		EndDate: z.string().nullable().optional(),
-		IsAllDay: z.boolean().nullable().optional(),
-		CompletedDate: z.string().nullable().optional(),
-		Category: z.string().nullable().optional(),
-		WorkflowName: z.string().nullable().optional(),
-		AssignedTo: z.string().nullable().optional(),
-		EntityType: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('See available types below'),
-		EntityID: z.string().nullable().optional(),
-		IsImportant: z.boolean().nullable().optional(),
-		TaskStatus: z.string().nullable().optional(),
-		AssignedBy: z.string().nullable().optional(),
-		VoidDate: z.string().nullable().optional(),
-	}),
+	body: z
+		.strictObject({
+			ID: guid,
+			Name: z.string().nullable(),
+			Description: z.string().nullable().optional(),
+			StartDate: z.string().nullable(),
+			EndDate: z.string().nullable(),
+			IsAllDay: z.boolean().nullable().optional(),
+			CompletedDate: z.string().nullable().optional(),
+			Category: z.string().nullable().optional(),
+			WorkflowName: z.string().nullable().optional(),
+			AssignedTo: z.string().nullable().optional(),
+			EntityType: z.string().nullable().describe('See available types below'),
+			EntityID: guid,
+			IsImportant: z.boolean().nullable().optional(),
+			TaskStatus: z.string().nullable(),
+			AssignedBy: z.string().nullable().optional(),
+			VoidDate: z.string().nullable().optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const crmTaskCategoriesListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -11729,7 +13210,7 @@ const crmTaskCategoriesListInput = z.strictObject({
 });
 const crmTaskCategoriesCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z.string().nullable().optional(),
+		Name: z.string().nullable(),
 		Color: z
 			.string()
 			.nullable()
@@ -11743,20 +13224,22 @@ const crmTaskCategoriesCreateInput = z.strictObject({
 	}),
 });
 const crmTaskCategoriesUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string(),
-		Name: z.string().nullable().optional(),
-		Color: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('RGB HEX color string, e.g. F7CAFE'),
-		BackgroundColor: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('RGB HEX color string, e.g. F7CAFE'),
-	}),
+	body: z
+		.strictObject({
+			ID: guid,
+			Name: z.string().nullable(),
+			Color: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('RGB HEX color string, e.g. F7CAFE'),
+			BackgroundColor: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('RGB HEX color string, e.g. F7CAFE'),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const crmWorkflowsListInput = z.strictObject({
 	Page: z.number().int().min(1).optional().describe('Page'),
@@ -11780,54 +13263,69 @@ const crmWorkflowsListInput = z.strictObject({
 });
 const crmWorkflowsCreateInput = z.strictObject({
 	body: z.strictObject({
-		Name: z.string().nullable().optional(),
+		Name: z.string().nullable(),
 		IsActive: z.boolean().nullable().optional(),
-		EntityType: z.string().nullable().optional(),
-		DueDaysType: z.string().nullable().optional(),
-		Steps: z.array(z.record(z.string(), z.json())).optional(),
+		EntityType: z.string().nullable().describe('same types as for Task'),
+		DueDaysType: z
+			.string()
+			.nullable()
+			.describe('can be “COMPLETED_DATE” or “START_DATE”'),
+		Steps: z
+			.union([z.string(), z.array(z.json())])
+			.nullable()
+			.optional()
+			.describe('WorkflowStep[]'),
 	}),
 });
 const crmWorkflowsUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string(),
-		Name: z.string().nullable().optional(),
-		IsActive: z.boolean().nullable().optional(),
-		EntityType: z.string().nullable().optional(),
-		DueDaysType: z.string().nullable().optional(),
-		Steps: z.array(z.record(z.string(), z.json())).optional(),
-	}),
+	body: z
+		.strictObject({
+			ID: guid,
+			Name: z.string().nullable(),
+			IsActive: z.boolean().nullable().optional(),
+			EntityType: z.string().nullable().describe('same types as for Task'),
+			DueDaysType: z
+				.string()
+				.nullable()
+				.describe('can be “COMPLETED_DATE” or “START_DATE”'),
+			Steps: z
+				.union([z.string(), z.array(z.json())])
+				.nullable()
+				.optional()
+				.describe('WorkflowStep[]'),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const opportunitiesVoidInput = z.strictObject({
-	ID: z.string().describe('ID of Opportunity to Void or Undo'),
+	ID: guid.describe('ID of Opportunity to Void or Undo'),
 });
 const opportunitiesUndoInput = z.strictObject({
-	ID: z.string().describe('ID of Opportunity to Void or Undo'),
+	ID: guid.describe('ID of Opportunity to Void or Undo'),
 });
 const crmTaskCategoriesDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of Task Category to delete'),
+	ID: guid.describe('ID of Task Category to delete'),
 });
-const crmWorkflowsStartInput = z.strictObject({
-	ID: z.string().min(1).optional(),
-	Name: z.string().min(1).optional(),
-	StartDate: moment.describe('Start date'),
-	EnityType: z.string().describe('Enity Type'),
-	EntityID: z.string().describe('Entity ID'),
-	body: z.strictObject({}),
-});
+const crmWorkflowsStartInput = z
+	.strictObject({
+		ID: z.string().min(1).optional(),
+		Name: z.string().min(1).optional(),
+		StartDate: moment.describe('Start date'),
+		EnityType: z.string().describe('Enity Type'),
+		EntityID: guid.describe('Entity ID'),
+		body: z.strictObject({}).default({}),
+	})
+	.refine((v) => (v.ID === undefined) !== (v.Name === undefined), {
+		path: ['ID'],
+		message: 'Send the ID or the name of the workflow',
+	});
 const webhooksListInput = z.strictObject({});
 const webhooksCreateInput = z.strictObject({
 	body: z.strictObject({
-		Type: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Webhook Type. Available values are values'),
-		IsActive: z.boolean().nullable().optional().describe('Is webhook active.'),
-		ExternalURL: address.nullable().optional().describe('Callback url.'),
+		Type: z.string().describe('Webhook Type. Available values are values'),
+		IsActive: z.boolean().describe('Is webhook active.'),
+		ExternalURL: address.describe('Callback url.'),
 		ExternalAuthorizationType: z
 			.enum(['noauth', 'basicauth', 'bearerauth'])
-			.nullable()
-			.optional()
 			.describe(
 				'Authorisation type. Available values are noauth,basicauth, and bearerauth',
 			),
@@ -11857,49 +13355,47 @@ const webhooksCreateInput = z.strictObject({
 	}),
 });
 const webhooksUpdateInput = z.strictObject({
-	body: z.strictObject({
-		ID: z.string().describe('Unique ID. Required for PUT'),
-		Type: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Webhook Type. Available values are values'),
-		IsActive: z.boolean().nullable().optional().describe('Is webhook active.'),
-		ExternalURL: address.nullable().optional().describe('Callback url.'),
-		ExternalAuthorizationType: z
-			.enum(['noauth', 'basicauth', 'bearerauth'])
-			.nullable()
-			.optional()
-			.describe(
-				'Authorisation type. Available values are noauth,basicauth, and bearerauth',
-			),
-		ExternalUserName: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'User name. Required if ExternalAuthorizationType is basicauth',
-			),
-		ExternalPassword: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Password. Required if ExternalAuthorizationType is basicauth'),
-		ExternalBearerToken: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Bearer token. Required if ExternalAuthorizationType is bearerauth',
-			),
-		ExternalHeaders: z
-			.array(z.union([z.string(), z.record(z.string(), z.json())]))
-			.optional()
-			.describe('Additional headers.'),
-	}),
+	body: z
+		.strictObject({
+			ID: guid.describe('Unique ID. Required for PUT'),
+			Type: z.string().describe('Webhook Type. Available values are values'),
+			IsActive: z.boolean().describe('Is webhook active.'),
+			ExternalURL: address.describe('Callback url.'),
+			ExternalAuthorizationType: z
+				.enum(['noauth', 'basicauth', 'bearerauth'])
+				.describe(
+					'Authorisation type. Available values are noauth,basicauth, and bearerauth',
+				),
+			ExternalUserName: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'User name. Required if ExternalAuthorizationType is basicauth',
+				),
+			ExternalPassword: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Password. Required if ExternalAuthorizationType is basicauth',
+				),
+			ExternalBearerToken: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Bearer token. Required if ExternalAuthorizationType is bearerauth',
+				),
+			ExternalHeaders: z
+				.array(z.union([z.string(), z.record(z.string(), z.json())]))
+				.optional()
+				.describe('Additional headers.'),
+		})
+		.refine((v) => Object.keys(v).length > 1, 'Send something to change'),
 });
 const webhooksDeleteInput = z.strictObject({
-	ID: z.string().describe('ID of Webhook to Delete.'),
+	ID: guid.describe('ID of Webhook to Delete.'),
 });
 export const cin7EndpointInputSchemas: {
 	'account.get': typeof accountGetInput;
@@ -11928,8 +13424,6 @@ export const cin7EndpointInputSchemas: {
 	'products.listAvailability': typeof productsListAvailabilityInput;
 	'products.listAttachments': typeof productsListAttachmentsInput;
 	'products.deleteAttachment': typeof productsDeleteAttachmentInput;
-	'products.getMarkupPrices': typeof productsGetMarkupPricesInput;
-	'products.setMarkupPrices': typeof productsSetMarkupPricesInput;
 	'productSuppliers.list': typeof productSuppliersListInput;
 	'productSuppliers.create': typeof productSuppliersCreateInput;
 	'productSuppliers.update': typeof productSuppliersUpdateInput;
@@ -12265,8 +13759,6 @@ export const cin7EndpointInputSchemas: {
 	'products.listAvailability': productsListAvailabilityInput,
 	'products.listAttachments': productsListAttachmentsInput,
 	'products.deleteAttachment': productsDeleteAttachmentInput,
-	'products.getMarkupPrices': productsGetMarkupPricesInput,
-	'products.setMarkupPrices': productsSetMarkupPricesInput,
 	'productSuppliers.list': productSuppliersListInput,
 	'productSuppliers.create': productSuppliersCreateInput,
 	'productSuppliers.update': productSuppliersUpdateInput,
@@ -13390,32 +14882,6 @@ const productsDeleteAttachmentOutput = z.array(
 		DownloadUrl: z.string().nullish(),
 	}),
 );
-const productsGetMarkupPricesOutput = z.looseObject({
-	ProductID: z.string().nullish(),
-	MarkupPrices: z
-		.array(
-			z.looseObject({
-				TierNumber: numeric.nullish(),
-				MarkupType: z.string().nullish(),
-				UsePriceType: z.string().nullish(),
-				MarkupValue: numeric.nullish(),
-			}),
-		)
-		.nullish(),
-});
-const productsSetMarkupPricesOutput = z.looseObject({
-	ProductID: z.string().nullish(),
-	MarkupPrices: z
-		.array(
-			z.looseObject({
-				TierNumber: numeric.nullish(),
-				MarkupType: z.string().nullish(),
-				UsePriceType: z.string().nullish(),
-				MarkupValue: numeric.nullish(),
-			}),
-		)
-		.nullish(),
-});
 const productSuppliersListOutput = z.looseObject({
 	ProductSuppliers: z
 		.array(
@@ -28407,8 +29873,6 @@ export const cin7EndpointOutputSchemas: {
 	'products.listAvailability': typeof productsListAvailabilityOutput;
 	'products.listAttachments': typeof productsListAttachmentsOutput;
 	'products.deleteAttachment': typeof productsDeleteAttachmentOutput;
-	'products.getMarkupPrices': typeof productsGetMarkupPricesOutput;
-	'products.setMarkupPrices': typeof productsSetMarkupPricesOutput;
 	'productSuppliers.list': typeof productSuppliersListOutput;
 	'productSuppliers.create': typeof productSuppliersCreateOutput;
 	'productSuppliers.update': typeof productSuppliersUpdateOutput;
@@ -28744,8 +30208,6 @@ export const cin7EndpointOutputSchemas: {
 	'products.listAvailability': productsListAvailabilityOutput,
 	'products.listAttachments': productsListAttachmentsOutput,
 	'products.deleteAttachment': productsDeleteAttachmentOutput,
-	'products.getMarkupPrices': productsGetMarkupPricesOutput,
-	'products.setMarkupPrices': productsSetMarkupPricesOutput,
 	'productSuppliers.list': productSuppliersListOutput,
 	'productSuppliers.create': productSuppliersCreateOutput,
 	'productSuppliers.update': productSuppliersUpdateOutput,

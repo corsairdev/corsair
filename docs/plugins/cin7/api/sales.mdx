@@ -144,7 +144,7 @@ await corsair.cin7.api.sales.create({
 ```text
 {
   Customer?: string | null,
-  CustomerID?: string | null,
+  CustomerID: string,
   Contact?: string | null,
   Phone?: string | null,
   Email?: string | null,
@@ -181,7 +181,7 @@ await corsair.cin7.api.sales.create({
   Terms?: string | null,
   PriceTier?: string | null,
   ShipBy?: string | null,
-  Location?: string | null,
+  Location: string | null,
   SaleOrderDate?: string | null,
   LastModifiedOn?: string | null,
   Note?: string | null,
@@ -1803,7 +1803,7 @@ await corsair.cin7.api.sales.listAttachments({ SaleID: '0bd90aa9-72f9-4f9c-bb0d-
 
 `sales.saveCreditNote`
 
-Write a credit note of a sale and authorise it if you like. An authorised one counts: it is booked and can put goods back into stock. Lines you send replace the lines it has.
+Write a credit note of a sale and authorise it if you like. An authorised one counts: it is booked and can put goods back into stock. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `destructive`
 
@@ -1811,52 +1811,49 @@ Write a credit note of a sale and authorise it if you like. An authorised one co
 await corsair.cin7.api.sales.saveCreditNote({
 	body: {
 		SaleID: '916ab4c0-6ccb-4c93-873d-0603859050e4',
-		CreditNotes: [{
-			TaskID: '529511e7-6ed6-4a99-a2a7-fab1d32198eb',
-			CombineAdditionalCharges: false,
-			CreditNoteInvoiceNumber: 'INV-00005',
-			Memo: '',
-			Status: 'AUTHORISED',
-			CreditNoteDate: '2017-11-22T00:00:00',
-			CreditNoteNumber: 'CR-00002',
-			CreditNoteConversionRate: 1,
-			Lines: [{
-				ProductID: '4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1',
-				SKU: 'Bread',
-				Name: 'Baked Bread',
-				Quantity: 1,
-				Price: 8,
-				Discount: 0,
-				Tax: 0,
-				Total: 8,
-				AverageCost: 5,
-				TaxRule: 'Tax on Sales',
-				Account: '200',
-				Comment: '',
-			}],
-			AdditionalCharges: [{
-				Description: 'Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.',
-				Quantity: 1,
-				Price: 350,
-				Discount: 0,
-				Tax: 0,
-				Total: 350,
-				TaxRule: 'Tax on Sales',
-				Account: '200',
-				Comment: '',
-			}],
-			Restock: [{
-				ProductID: '4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1',
-				SKU: 'Bread',
-				Name: 'Baked Bread',
-				Location: 'Main Warehouse',
-				LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
-				Quantity: 1,
-				BatchSN: null,
-				ExpiryDate: '2017-11-30T00:00:00',
-				RestockLocation: 'Main Warehouse2',
-				RestockLocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2c2',
-			}],
+		TaskID: '529511e7-6ed6-4a99-a2a7-fab1d32198eb',
+		CombineAdditionalCharges: false,
+		CreditNoteInvoiceNumber: 'INV-00005',
+		Memo: '',
+		Status: 'AUTHORISED',
+		CreditNoteDate: '2017-11-22T00:00:00',
+		CreditNoteConversionRate: 1,
+		Lines: [{
+			ProductID: '4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1',
+			SKU: 'Bread',
+			Name: 'Baked Bread',
+			Quantity: 1,
+			Price: 8,
+			Discount: 0,
+			Tax: 0,
+			Total: 8,
+			AverageCost: 5,
+			TaxRule: 'Tax on Sales',
+			Account: '200',
+			Comment: '',
+		}],
+		AdditionalCharges: [{
+			Description: 'Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.',
+			Quantity: 1,
+			Price: 350,
+			Discount: 0,
+			Tax: 0,
+			Total: 350,
+			TaxRule: 'Tax on Sales',
+			Account: '200',
+			Comment: '',
+		}],
+		Restock: [{
+			ProductID: '4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1',
+			SKU: 'Bread',
+			Name: 'Baked Bread',
+			Location: 'Main Warehouse',
+			LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+			Quantity: 1,
+			BatchSN: 'PO-00001-1',
+			ExpiryDate: '2017-11-30T00:00:00',
+			RestockLocation: 'Main Warehouse2',
+			RestockLocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2c2',
 		}],
 	},
 });
@@ -1873,15 +1870,15 @@ await corsair.cin7.api.sales.saveCreditNote({
 
 ```text
 {
-  SaleID?: string | null,
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  CreditNoteInvoiceNumber?: string | null,
+  SaleID: string,
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  CreditNoteInvoiceNumber: string | null,
   Memo?: string | null,
-  Status?: string | null,
-  CreditNoteDate?: string | null,
+  Status: string,
+  CreditNoteDate: string | null,
   CreditNoteConversionRate?: number | null,
-  Lines?: {
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -2078,13 +2075,58 @@ await corsair.cin7.api.sales.saveCreditNote({
 
 `sales.saveCreditNoteDraft`
 
-Write a credit note of a sale as a draft. Lines you send replace the lines it has.
+Write a credit note of a sale as a draft. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `write`
 
 ```ts
 await corsair.cin7.api.sales.saveCreditNoteDraft({
-	body: { SaleID: '916ab4c0-6ccb-4c93-873d-0603859050e4' },
+	body: {
+		SaleID: '916ab4c0-6ccb-4c93-873d-0603859050e4',
+		TaskID: '529511e7-6ed6-4a99-a2a7-fab1d32198eb',
+		CombineAdditionalCharges: false,
+		CreditNoteInvoiceNumber: 'INV-00005',
+		Memo: '',
+		CreditNoteDate: '2017-11-22T00:00:00',
+		CreditNoteConversionRate: 1,
+		Lines: [{
+			ProductID: '4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1',
+			SKU: 'Bread',
+			Name: 'Baked Bread',
+			Quantity: 1,
+			Price: 8,
+			Discount: 0,
+			Tax: 0,
+			Total: 8,
+			AverageCost: 5,
+			TaxRule: 'Tax on Sales',
+			Account: '200',
+			Comment: '',
+		}],
+		AdditionalCharges: [{
+			Description: 'Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.',
+			Quantity: 1,
+			Price: 350,
+			Discount: 0,
+			Tax: 0,
+			Total: 350,
+			TaxRule: 'Tax on Sales',
+			Account: '200',
+			Comment: '',
+		}],
+		Restock: [{
+			ProductID: '4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1',
+			SKU: 'Bread',
+			Name: 'Baked Bread',
+			Location: 'Main Warehouse',
+			LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+			Quantity: 1,
+			BatchSN: 'PO-00001-1',
+			ExpiryDate: '2017-11-30T00:00:00',
+			RestockLocation: 'Main Warehouse2',
+			RestockLocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2c2',
+		}],
+	},
 });
 ```
 
@@ -2099,14 +2141,14 @@ await corsair.cin7.api.sales.saveCreditNoteDraft({
 
 ```text
 {
-  SaleID?: string | null,
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  CreditNoteInvoiceNumber?: string | null,
+  SaleID: string,
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
+  CreditNoteInvoiceNumber: string | null,
   Memo?: string | null,
-  CreditNoteDate?: string | null,
+  CreditNoteDate: string | null,
   CreditNoteConversionRate?: number | null,
-  Lines?: {
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -2256,7 +2298,7 @@ await corsair.cin7.api.sales.saveCreditNoteDraft({
 
 `sales.saveInvoice`
 
-Write an invoice of a sale and authorise it if you like. An authorised one counts: it is booked and due. Lines you send replace the lines it has.
+Write an invoice of a sale and authorise it if you like. An authorised one counts: it is booked and due. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `destructive`
 
@@ -2264,43 +2306,39 @@ Write an invoice of a sale and authorise it if you like. An authorised one count
 await corsair.cin7.api.sales.saveInvoice({
 	body: {
 		SaleID: '916ab4c0-6ccb-4c93-873d-0603859050e4',
-		Invoices: [{
-			TaskID: 'b039f19e-66f8-4309-a4b1-abf928303c88',
-			CombineAdditionalCharges: false,
-			InvoiceNumber: 'INV-00001',
-			Memo: '',
-			Status: 'DRAFT',
-			InvoiceDate: '2017-11-22T00:00:00',
-			InvoiceDueDate: '2017-12-22T00:00:00',
-			CurrencyConversionRate: 1,
-			BillingAddressLine1: '3 Park Street Industrial Village Southbank',
-			BillingAddressLine2: 'Melbourne VIC 3331',
-			LinkedFulfillmentNumber: '1',
-			Lines: [{
-				ProductID: '4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1',
-				SKU: 'Bread',
-				Name: 'Baked Bread',
-				Quantity: 1,
-				Price: 8,
-				Discount: 0,
-				Tax: 0,
-				Total: 8,
-				AverageCost: 5,
-				TaxRule: 'Tax on Sales',
-				Account: '200',
-				Comment: '',
-			}],
-			AdditionalCharges: [{
-				Description: 'Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.',
-				Quantity: 1,
-				Price: 350,
-				Discount: 0,
-				Tax: 0,
-				Total: 350,
-				TaxRule: 'Tax on Sales',
-				Account: '200',
-				Comment: '',
-			}],
+		TaskID: 'b039f19e-66f8-4309-a4b1-abf928303c88',
+		CombineAdditionalCharges: false,
+		Memo: '',
+		Status: 'DRAFT',
+		InvoiceDate: '2017-11-22T00:00:00',
+		InvoiceDueDate: '2017-12-22T00:00:00',
+		CurrencyConversionRate: 1,
+		BillingAddressLine1: '3 Park Street Industrial Village Southbank',
+		BillingAddressLine2: 'Melbourne VIC 3331',
+		LinkedFulfillmentNumber: '1',
+		Lines: [{
+			ProductID: '4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1',
+			SKU: 'Bread',
+			Name: 'Baked Bread',
+			Quantity: 1,
+			Price: 8,
+			Discount: 0,
+			Tax: 0,
+			Total: 8,
+			TaxRule: 'Tax on Sales',
+			Account: '200',
+			Comment: '',
+		}],
+		AdditionalCharges: [{
+			Description: 'Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.',
+			Quantity: 1,
+			Price: 350,
+			Discount: 0,
+			Tax: 0,
+			Total: 350,
+			TaxRule: 'Tax on Sales',
+			Account: '200',
+			Comment: '',
 		}],
 	},
 });
@@ -2317,18 +2355,18 @@ await corsair.cin7.api.sales.saveInvoice({
 
 ```text
 {
-  SaleID?: string | null,
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
+  SaleID: string,
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
   Memo?: string | null,
-  Status?: string | null,
-  InvoiceDate?: string | null,
-  InvoiceDueDate?: string | null,
+  Status: string,
+  InvoiceDate: string | null,
+  InvoiceDueDate: string | null,
   CurrencyConversionRate?: number | null,
   BillingAddressLine1?: string | null,
   BillingAddressLine2?: string | null,
   LinkedFulfillmentNumber?: string | null,
-  Lines?: {
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -2475,7 +2513,7 @@ await corsair.cin7.api.sales.saveInvoice({
 
 `sales.saveInvoiceDraft`
 
-Write an invoice of a sale as a draft. Lines you send replace the lines it has.
+Write an invoice of a sale as a draft. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `write`
 
@@ -2531,17 +2569,17 @@ await corsair.cin7.api.sales.saveInvoiceDraft({
 
 ```text
 {
-  SaleID?: string | null,
-  TaskID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
+  SaleID: string,
+  TaskID: string,
+  CombineAdditionalCharges: boolean | null,
   Memo?: string | null,
-  InvoiceDate?: string | null,
-  InvoiceDueDate?: string | null,
+  InvoiceDate: string | null,
+  InvoiceDueDate: string | null,
   CurrencyConversionRate?: number | null,
   BillingAddressLine1?: string | null,
   BillingAddressLine2?: string | null,
   LinkedFulfillmentNumber?: string | null,
-  Lines?: {
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -2650,7 +2688,7 @@ await corsair.cin7.api.sales.saveInvoiceDraft({
 
 `sales.saveOrder`
 
-Write the order of a sale and authorise it if you like. An authorised one counts: it takes stock for the customer and can pick, pack and ship by itself. Lines you send replace the lines it has.
+Write the order of a sale and authorise it if you like. An authorised one counts: it takes stock for the customer and AutoPickPackShipMode can pick, pack and ship it at once. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `destructive`
 
@@ -2658,9 +2696,9 @@ Write the order of a sale and authorise it if you like. An authorised one counts
 await corsair.cin7.api.sales.saveOrder({
 	body: {
 		SaleID: '916ab4c0-6ccb-4c93-873d-0603859050e4',
-		SaleOrderNumber: 'SO-00001',
 		Memo: '',
 		Status: 'DRAFT',
+		AutoPickPackShipMode: 'NOPICK',
 		Lines: [{
 			ProductID: '4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1',
 			SKU: 'Bread',
@@ -2704,12 +2742,12 @@ await corsair.cin7.api.sales.saveOrder({
 
 ```text
 {
-  SaleID?: string | null,
+  SaleID: string,
   SaleOrderNumber?: string | null,
   CombineAdditionalCharges?: boolean | null,
-  Memo?: string | null,
-  Status?: string | null,
-  Lines?: {
+  Memo: string | null,
+  Status: string,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -2753,7 +2791,8 @@ await corsair.cin7.api.sales.saveOrder({
   }[],
   TotalBeforeTax?: number | null,
   Tax?: number | null,
-  Total?: number | null
+  Total?: number | null,
+  AutoPickPackShipMode?: NOPICK | AUTOPICK | AUTOPICKPACK | AUTOPICKPACKSHIP | null
 }
 ```
 </Accordion>
@@ -2822,7 +2861,7 @@ await corsair.cin7.api.sales.saveOrder({
 
 `sales.saveOrderDraft`
 
-Write the order of a sale as a draft. Lines you send replace the lines it has.
+Write the order of a sale as a draft. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `write`
 
@@ -2874,11 +2913,11 @@ await corsair.cin7.api.sales.saveOrderDraft({
 
 ```text
 {
-  SaleID?: string | null,
+  SaleID: string,
   SaleOrderNumber?: string | null,
   CombineAdditionalCharges?: boolean | null,
-  Memo?: string | null,
-  Lines?: {
+  Memo: string | null,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -2991,7 +3030,7 @@ await corsair.cin7.api.sales.saveOrderDraft({
 
 `sales.saveQuote`
 
-Write the quote of a sale and authorise it if you like. An authorised one counts: the order can start. Lines you send replace the lines it has.
+Write the quote of a sale and authorise it if you like. An authorised one counts: the order can start. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `destructive`
 
@@ -3002,6 +3041,7 @@ await corsair.cin7.api.sales.saveQuote({
 		CombineAdditionalCharges: false,
 		Memo: '',
 		Status: 'AUTHORISED',
+		Prepayments: [],
 		Lines: [{
 			ProductID: '4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1',
 			SKU: 'Bread',
@@ -3025,9 +3065,6 @@ await corsair.cin7.api.sales.saveQuote({
 			TaxRule: 'Tax on Sales',
 			Comment: '',
 		}],
-		TotalBeforeTax: 358,
-		Tax: 0,
-		Total: 358,
 	},
 });
 ```
@@ -3043,11 +3080,11 @@ await corsair.cin7.api.sales.saveQuote({
 
 ```text
 {
-  SaleID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  Memo?: string | null,
-  Status?: string | null,
-  Lines?: {
+  SaleID: string,
+  CombineAdditionalCharges: boolean | null,
+  Memo: string | null,
+  Status: string,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -3088,7 +3125,8 @@ await corsair.cin7.api.sales.saveQuote({
   }[],
   TotalBeforeTax?: number | null,
   Tax?: number | null,
-  Total?: number | null
+  Total?: number | null,
+  Prepayments?: JsonValue[]
 }
 ```
 </Accordion>
@@ -3155,7 +3193,7 @@ await corsair.cin7.api.sales.saveQuote({
 
 `sales.saveQuoteDraft`
 
-Write the quote of a sale as a draft. Lines you send replace the lines it has.
+Write the quote of a sale as a draft. It overwrites the lines and the additional charges that are there, so send all of them.
 
 **Risk:** `write`
 
@@ -3165,6 +3203,7 @@ await corsair.cin7.api.sales.saveQuoteDraft({
 		SaleID: '916ab4c0-6ccb-4c93-873d-0603859050e4',
 		CombineAdditionalCharges: false,
 		Memo: '',
+		Prepayments: [],
 		Lines: [{
 			ProductID: '4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1',
 			SKU: 'Bread',
@@ -3203,10 +3242,10 @@ await corsair.cin7.api.sales.saveQuoteDraft({
 
 ```text
 {
-  SaleID?: string | null,
-  CombineAdditionalCharges?: boolean | null,
-  Memo?: string | null,
-  Lines?: {
+  SaleID: string,
+  CombineAdditionalCharges: boolean | null,
+  Memo: string | null,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -3247,7 +3286,8 @@ await corsair.cin7.api.sales.saveQuoteDraft({
   }[],
   TotalBeforeTax?: number | null,
   Tax?: number | null,
-  Total?: number | null
+  Total?: number | null,
+  Prepayments?: JsonValue[]
 }
 ```
 </Accordion>
@@ -3837,7 +3877,7 @@ await corsair.cin7.api.sales.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' }
 
 `sales.update`
 
-Change the customer, terms, prices, address or location of a sale. Cin7 does not say whether fields you leave out stay, so read the record first.
+Change the customer, terms, prices, address or location of a sale. Cin7 does not say whether fields you leave out stay, so read the record first. Its status, lines, documents and payments have operations of their own, and are left out if you send them here.
 
 **Risk:** `destructive`
 
@@ -3913,7 +3953,7 @@ await corsair.cin7.api.sales.update({
 {
   ID: string,
   Customer?: string | null,
-  CustomerID?: string | null,
+  CustomerID: string,
   Contact?: string | null,
   Phone?: string | null,
   Email?: string | null,
@@ -3950,7 +3990,7 @@ await corsair.cin7.api.sales.update({
   Terms?: string | null,
   PriceTier?: string | null,
   ShipBy?: string | null,
-  Location?: string | null,
+  Location: string | null,
   SaleOrderDate?: string | null,
   LastModifiedOn?: string | null,
   Note?: string | null,
@@ -3972,6 +4012,7 @@ await corsair.cin7.api.sales.update({
     AdditionalAttribute10?: string | null
   },
   SaleType?: string | null,
+  AutoPickPackShipMode?: string | null,
   BaseCurrency?: string,
   CustomerCurrency?: string,
   TaxCalculation?: string,
@@ -4860,7 +4901,7 @@ await corsair.cin7.api.sales.update({
 
 `sales.updateInvoice`
 
-Change a draft invoice of a sale, or authorise it. Lines you send replace the lines it has.
+Change a draft invoice of a sale, or authorise it. What you leave out stays, but an empty list of lines or additional charges deletes the stored ones.
 
 **Risk:** `destructive`
 
@@ -4886,10 +4927,59 @@ await corsair.cin7.api.sales.updateInvoice({
 
 ```text
 {
-  SaleID?: string | null,
-  TaskID?: string | null,
+  SaleID: string,
+  TaskID: string,
+  CombineAdditionalCharges?: boolean | null,
+  InvoiceNumber?: string | null,
   Memo?: string | null,
-  Status?: string | null
+  Status: DRAFT | AUTHORISED,
+  InvoiceDate?: string | null,
+  InvoiceDueDate?: string | null,
+  CurrencyConversionRate?: number | null,
+  BillingAddressLine1?: string | null,
+  BillingAddressLine2?: string | null,
+  LinkedFulfillmentNumber?: string | null,
+  Lines?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    Name?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    Total?: number | null,
+    AverageCost?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Comment?: string | null,
+    ProductLength?: number,
+    ProductWidth?: number,
+    ProductHeight?: number,
+    ProductWeight?: number,
+    WeightUnits?: string,
+    DimensionsUnits?: string,
+    ProductCustomField1?: JsonValue,
+    ProductCustomField2?: JsonValue,
+    ProductCustomField3?: JsonValue,
+    ProductCustomField4?: JsonValue,
+    ProductCustomField5?: JsonValue,
+    ProductCustomField6?: JsonValue,
+    ProductCustomField7?: JsonValue,
+    ProductCustomField8?: JsonValue,
+    ProductCustomField9?: JsonValue,
+    ProductCustomField10?: JsonValue
+  }[],
+  AdditionalCharges?: {
+    Description?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    Total?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Comment?: string | null
+  }[]
 }
 ```
 </Accordion>

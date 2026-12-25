@@ -13,7 +13,7 @@ Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every oper
 
 `fulfilments.create`
 
-Start a fulfilment for an authorised order.
+Start a fulfilment for an authorised order. A second one turns a Simple Sale into an Advanced Sale.
 
 **Risk:** `destructive`
 
@@ -34,7 +34,7 @@ await corsair.cin7.api.fulfilments.create({
 
 ```text
 {
-  SaleID?: string | null,
+  SaleID: string,
   Fulfilments?: {
     TaskID?: string | null,
     FulfillmentNumber?: number | null,
@@ -132,9 +132,9 @@ await corsair.cin7.api.fulfilments.create({
         ID?: string | null,
         ShipmentDate?: string | null,
         Carrier?: string | null,
-        Boxes?: string | null,
         TrackingNumber?: string | null,
-        IsShipped?: boolean | null
+        IsShipped?: boolean | null,
+        Box?: string | null
       }[]
     }
   }[]
@@ -506,7 +506,7 @@ await corsair.cin7.api.fulfilments.list({ SaleID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc
 
 `fulfilments.savePack`
 
-Write the packing list of a fulfilment and authorise it if you like. Authorised packing is ready to ship. Lines you send replace the lines it has.
+Write the packing list of a fulfilment and authorise it if you like. Authorised packing is ready to ship. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `destructive`
 
@@ -525,7 +525,6 @@ await corsair.cin7.api.fulfilments.savePack({
 			Quantity: 1,
 			BatchSN: 'PO-00001-1',
 			ExpiryDate: '2017-11-30T00:00:00',
-			NonInventory: false,
 			WarrantyRegistrationNumber: null,
 		}],
 	},
@@ -543,9 +542,9 @@ await corsair.cin7.api.fulfilments.savePack({
 
 ```text
 {
-  TaskID?: string | null,
-  Status?: NOT AVAILABLE | DRAFT | AUTHORISED | VOIDED | null,
-  Lines?: {
+  TaskID: string,
+  Status: NOT AVAILABLE | DRAFT | AUTHORISED | VOIDED,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -621,7 +620,7 @@ await corsair.cin7.api.fulfilments.savePack({
 
 `fulfilments.savePackDraft`
 
-Write the packing list of a fulfilment as a draft. Lines you send replace the lines it has.
+Write the packing list of a fulfilment as a draft. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `write`
 
@@ -656,8 +655,8 @@ await corsair.cin7.api.fulfilments.savePackDraft({
 
 ```text
 {
-  TaskID?: string | null,
-  Lines?: {
+  TaskID: string,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -733,7 +732,7 @@ await corsair.cin7.api.fulfilments.savePackDraft({
 
 `fulfilments.savePick`
 
-Write the pick list of a fulfilment and authorise it if you like. Authorised picking takes the goods out of stock. Lines you send replace the lines it has.
+Write the pick list of a fulfilment and authorise it if you like. Authorised picking takes the goods out of stock. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `destructive`
 
@@ -751,7 +750,6 @@ await corsair.cin7.api.fulfilments.savePick({
 			Quantity: 1,
 			BatchSN: 'PO-00001-1',
 			ExpiryDate: '2017-11-30T00:00:00',
-			NonInventory: false,
 		}],
 	},
 });
@@ -768,9 +766,9 @@ await corsair.cin7.api.fulfilments.savePick({
 
 ```text
 {
-  TaskID?: string | null,
-  Status?: NOT AVAILABLE | DRAFT | AUTHORISED | VOIDED | null,
-  Lines?: {
+  TaskID: string,
+  Status: NOT AVAILABLE | DRAFT | AUTHORISED | VOIDED,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -844,7 +842,7 @@ await corsair.cin7.api.fulfilments.savePick({
 
 `fulfilments.savePickDraft`
 
-Write the pick list of a fulfilment as a draft. Lines you send replace the lines it has.
+Write the pick list of a fulfilment as a draft. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `write`
 
@@ -877,8 +875,8 @@ await corsair.cin7.api.fulfilments.savePickDraft({
 
 ```text
 {
-  TaskID?: string | null,
-  Lines?: {
+  TaskID: string,
+  Lines: {
     ProductID?: string | null,
     SKU?: string | null,
     Name?: string | null,
@@ -952,7 +950,7 @@ await corsair.cin7.api.fulfilments.savePickDraft({
 
 `fulfilments.saveShipment`
 
-Write the shipment of a fulfilment and authorise it if you like. An authorised shipment counts as sent. Lines you send replace the lines it has.
+Write the shipment of a fulfilment and authorise it if you like. An authorised shipment counts as sent. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `destructive`
 
@@ -976,10 +974,9 @@ await corsair.cin7.api.fulfilments.saveShipment({
 		},
 		ShippingNotes: '',
 		Lines: [{
-			ID: '51fbd688-47ab-469c-a585-a72bfe792a8e',
 			ShipmentDate: '2017-11-22T00:00:00',
 			Carrier: 'DEFAULT Carrier',
-			Boxes: 'Box 1',
+			Box: 'Box 1',
 			TrackingNumber: '',
 			IsShipped: true,
 		}],
@@ -998,8 +995,8 @@ await corsair.cin7.api.fulfilments.saveShipment({
 
 ```text
 {
-  TaskID?: string | null,
-  Status?: NOT AVAILABLE | DRAFT | PARTIALLY AUTHORISED | AUTHORISED | VOIDED | null,
+  TaskID: string,
+  Status: NOT AVAILABLE | DRAFT | PARTIALLY AUTHORISED | AUTHORISED | VOIDED,
   RequireBy?: string | null,
   ShippingAddress?: {
     ID?: string | null,
@@ -1016,13 +1013,13 @@ await corsair.cin7.api.fulfilments.saveShipment({
     ShipToOther?: boolean | null
   },
   ShippingNotes?: string | null,
-  Lines?: {
+  Lines: {
     ID?: string | null,
     ShipmentDate?: string | null,
     Carrier?: string | null,
-    Boxes?: string | null,
     TrackingNumber?: string | null,
-    IsShipped?: boolean | null
+    IsShipped?: boolean | null,
+    Box?: string | null
   }[]
 }
 ```
@@ -1086,7 +1083,7 @@ await corsair.cin7.api.fulfilments.saveShipment({
 
 `fulfilments.saveShipmentDraft`
 
-Write the shipment of a fulfilment as a draft. Lines you send replace the lines it has.
+Write the shipment of a fulfilment as a draft. Lines you send replace the lines it has, so send all of them.
 
 **Risk:** `write`
 
@@ -1111,6 +1108,7 @@ await corsair.cin7.api.fulfilments.saveShipmentDraft({
 		Lines: [{
 			ShipmentDate: '2017-11-22T00:00:00',
 			Carrier: 'DEFAULT Carrier',
+			Box: 'Box 1',
 			TrackingNumber: '',
 			IsShipped: true,
 		}],
@@ -1129,7 +1127,7 @@ await corsair.cin7.api.fulfilments.saveShipmentDraft({
 
 ```text
 {
-  TaskID?: string | null,
+  TaskID: string,
   RequireBy?: string | null,
   ShippingAddress?: {
     ID?: string | null,
@@ -1146,13 +1144,13 @@ await corsair.cin7.api.fulfilments.saveShipmentDraft({
     ShipToOther?: boolean | null
   },
   ShippingNotes?: string | null,
-  Lines?: {
+  Lines: {
     ID?: string | null,
     ShipmentDate?: string | null,
     Carrier?: string | null,
-    Boxes?: string | null,
     TrackingNumber?: string | null,
-    IsShipped?: boolean | null
+    IsShipped?: boolean | null,
+    Box?: string | null
   }[]
 }
 ```
@@ -1351,8 +1349,8 @@ await corsair.cin7.api.fulfilments.updatePack({
 
 ```text
 {
-  TaskID?: string | null,
-  Status?: NOT AVAILABLE | DRAFT | AUTHORISED | VOIDED | null,
+  TaskID: string,
+  Status: NOT AVAILABLE | DRAFT | AUTHORISED | VOIDED,
   Lines?: {
     ProductID?: string | null,
     SKU?: string | null,
@@ -1463,8 +1461,8 @@ await corsair.cin7.api.fulfilments.updatePick({
 
 ```text
 {
-  TaskID?: string | null,
-  Status?: NOT AVAILABLE | DRAFT | AUTHORISED | VOIDED | null,
+  TaskID: string,
+  Status: NOT AVAILABLE | DRAFT | AUTHORISED | VOIDED,
   Lines?: {
     ProductID?: string | null,
     SKU?: string | null,
@@ -1565,6 +1563,7 @@ await corsair.cin7.api.fulfilments.updateShipment({
 		Lines: [{
 			ShipmentDate: '2017-11-22T00:00:00',
 			Carrier: 'DEFAULT Carrier',
+			Box: 'Box 1',
 			TrackingNumber: '',
 			IsShipped: true,
 		}],
@@ -1583,8 +1582,8 @@ await corsair.cin7.api.fulfilments.updateShipment({
 
 ```text
 {
-  TaskID?: string | null,
-  Status?: NOT AVAILABLE | DRAFT | PARTIALLY AUTHORISED | AUTHORISED | VOIDED | null,
+  TaskID: string,
+  Status: NOT AVAILABLE | DRAFT | PARTIALLY AUTHORISED | AUTHORISED | VOIDED,
   RequireBy?: string | null,
   ShippingAddress?: {
     ID?: string | null,
@@ -1605,9 +1604,9 @@ await corsair.cin7.api.fulfilments.updateShipment({
     ID?: string | null,
     ShipmentDate?: string | null,
     Carrier?: string | null,
-    Boxes?: string | null,
     TrackingNumber?: string | null,
-    IsShipped?: boolean | null
+    IsShipped?: boolean | null,
+    Box?: string | null
   }[]
 }
 ```

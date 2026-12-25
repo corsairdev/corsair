@@ -48,10 +48,19 @@ await corsair.cin7.api.productionRuns.complete({
 
 ```text
 {
-  ProductionOrderID?: string | null,
-  ProductionRunID?: string | null,
+  ProductionOrderID: string,
+  ProductionRunID: string,
   EffectiveDate?: string | null,
-  FinishedProducts?: Record<string, JsonValue>[]
+  FinishedProducts?: {
+    Quantity?: number | null,
+    WastageQuantity?: number | null,
+    Received?: boolean | null,
+    ReceivedDate?: string | null,
+    LocationID?: string | null,
+    ProductID?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: JsonValue
+  }[]
 }
 ```
 </Accordion>
@@ -233,14 +242,23 @@ await corsair.cin7.api.productionRuns.completeOperation({
 
 ```text
 {
-  ProductionOrderID?: string | null,
-  ProductionRunID?: string | null,
-  RunOperationID?: string | null,
+  ProductionOrderID: string,
+  ProductionRunID: string,
+  RunOperationID: string,
   WithAutoConsume?: boolean | null,
   WithoutOutput?: boolean | null,
   AutoGenerateBatchSerialNumbers?: boolean | null,
   ManualEndDate?: string | null,
-  FinishedProducts?: Record<string, JsonValue>[]
+  FinishedProducts?: {
+    Quantity?: number | null,
+    WastageQuantity?: number | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    ReceivedDate?: string | null,
+    LocationID?: string | null,
+    ProductID?: string | null,
+    Received?: boolean | null
+  }[]
 }
 ```
 </Accordion>
@@ -390,9 +408,12 @@ await corsair.cin7.api.productionRuns.create({
 
 ```text
 {
-  ProductionOrderID?: string | null,
+  ProductionOrderID: string,
   IncreaseOrderQuantity?: boolean | null,
-  Runs?: Record<string, JsonValue>[]
+  Runs: {
+    Quantity?: number | null,
+    WIPAccount?: string | null
+  }[]
 }
 ```
 </Accordion>
@@ -653,9 +674,9 @@ await corsair.cin7.api.productionRuns.resumeOperation({
 
 ```text
 {
-  ProductionOrderID?: string | null,
-  ProductionRunID?: string | null,
-  RunOperationID?: string | null
+  ProductionOrderID: string,
+  ProductionRunID: string,
+  RunOperationID: string
 }
 ```
 </Accordion>
@@ -787,7 +808,24 @@ Write the manual journals of a run, which adds costs to it.
 ```ts
 await corsair.cin7.api.productionRuns.saveJournals({
 	ProductionOrderID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a',
-	body: { UsedProductID: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' },
+	body: {
+		RunID: '2f4b8820-3676-4795-b867-4ba28ad84df7',
+		ManualJournals: [{
+			Reference: 'ref 1',
+			Amount: 34,
+			Date: '2021-02-22T00:00:00',
+			Debit: '1320',
+			Credit: '1530',
+			OperationID: 'feef1b7d-58c8-4c81-9ba0-4f24a4dbeba6',
+		}, {
+			JournalID: 'feef1b7d-58c8-4c81-9ba0-4f24a4dbeba5',
+			Reference: 'ref 2',
+			Amount: 12,
+			Date: '2021-02-22T00:00:00',
+			Debit: '1320',
+			Credit: '1530',
+		}],
+	},
 });
 ```
 
@@ -803,13 +841,16 @@ await corsair.cin7.api.productionRuns.saveJournals({
 
 ```text
 {
-  TraceabilityID?: string | null,
-  ProducedProductID?: string | null,
-  ProducedProductBatchSN?: string | null,
-  ProducedProductExpiryDate?: string | null,
-  UsedProductID?: string | null,
-  UsedProductBatchSN?: string | null,
-  UsedProductExpiryDate?: string | null
+  RunID: string,
+  ManualJournals: {
+    JournalID?: string | null,
+    Reference?: string | null,
+    Amount?: number | null,
+    Date?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    OperationID?: string | null
+  }[]
 }
 ```
 </Accordion>
@@ -963,12 +1004,17 @@ await corsair.cin7.api.productionRuns.startOperation({
 
 ```text
 {
-  ProductionOrderID?: string | null,
-  ProductionRunID?: string | null,
-  RunOperationID?: string | null,
+  ProductionOrderID: string,
+  ProductionRunID: string,
+  RunOperationID: string,
   WithAutoConsume?: boolean | null,
   ManualStartDate?: string | null,
-  InputProducts?: Record<string, JsonValue>[]
+  InputProducts?: {
+    ProductID?: JsonValue,
+    ProductCode?: string | null,
+    BatchSN?: string | null,
+    Quantity?: number | null
+  }[]
 }
 ```
 </Accordion>
@@ -1119,9 +1165,9 @@ await corsair.cin7.api.productionRuns.suspendOperation({
 
 ```text
 {
-  ProductionOrderID?: string | null,
-  ProductionRunID?: string | null,
-  RunOperationID?: string | null,
+  ProductionOrderID: string,
+  ProductionRunID: string,
+  RunOperationID: string,
   SuspendReasonID?: string | null
 }
 ```
@@ -1268,8 +1314,8 @@ await corsair.cin7.api.productionRuns.undo({
 
 ```text
 {
-  ProductionOrderID?: string | null,
-  ProductionRunID?: string | null,
+  ProductionOrderID: string,
+  ProductionRunID: string,
   ApplyToRelatedTasks?: boolean | null
 }
 ```
@@ -1303,7 +1349,7 @@ Change the quantity of a run.
 await corsair.cin7.api.productionRuns.update({
 	ProductionOrderID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a',
 	IncreaseOrderQuantity: true,
-	body: { UsedProductID: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11' },
+	body: { RunID: 'a093ae70-c620-2318-c470-db45feb1ebf9', Quantity: 15 },
 });
 ```
 
@@ -1320,13 +1366,8 @@ await corsair.cin7.api.productionRuns.update({
 
 ```text
 {
-  TraceabilityID?: string | null,
-  ProducedProductID?: string | null,
-  ProducedProductBatchSN?: string | null,
-  ProducedProductExpiryDate?: string | null,
-  UsedProductID?: string | null,
-  UsedProductBatchSN?: string | null,
-  UsedProductExpiryDate?: string | null
+  RunID: string,
+  Quantity: number
 }
 ```
 </Accordion>
@@ -1447,8 +1488,8 @@ await corsair.cin7.api.productionRuns.void({
 
 ```text
 {
-  ProductionOrderID?: string | null,
-  ProductionRunID?: string | null,
+  ProductionOrderID: string,
+  ProductionRunID: string,
   ApplyToRelatedTasks?: boolean | null
 }
 ```

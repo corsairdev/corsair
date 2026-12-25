@@ -274,21 +274,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete an image or file of a product.',
 	},
-	'products.getMarkupPrices': {
-		method: 'GET',
-		path: '/product/markupprices',
-		query: ['ProductID'],
-		riskLevel: 'read',
-		description: 'Read how the price tiers of a product are worked out.',
-	},
-	'products.setMarkupPrices': {
-		method: 'PUT',
-		path: '/product/markupprices',
-		query: [],
-		riskLevel: 'destructive',
-		description:
-			'Set how the price tiers of a product are worked out. A line for a tier replaces the old one, and MarkupType D deletes it.',
-	},
 	'productSuppliers.list': {
 		method: 'GET',
 		path: '/product-suppliers',
@@ -555,7 +540,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add a location or a bin. Bins can be added and deleted, but not changed.',
+			'Add a location or a bin. Bins can be added and deleted, but not changed. locations.update makes it the default.',
 	},
 	'locations.update': {
 		method: 'PUT',
@@ -613,7 +598,8 @@ export const routes = {
 		path: '/ref/paymentterm',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add a payment term.',
+		description:
+			'Add a payment term. paymentTerms.update makes it the default.',
 	},
 	'paymentTerms.update': {
 		method: 'PUT',
@@ -833,7 +819,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the customer, terms, prices, address or location of a sale. Cin7 does not say whether fields you leave out stay, so read the record first.',
+			'Change the customer, terms, prices, address or location of a sale. Cin7 does not say whether fields you leave out stay, so read the record first. Its status, lines, documents and payments have operations of their own, and are left out if you send them here.',
 	},
 	'sales.void': {
 		method: 'DELETE',
@@ -864,7 +850,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the quote of a sale as a draft. Lines you send replace the lines it has.',
+			'Write the quote of a sale as a draft. It overwrites the lines and the additional charges that are there, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'sales.saveQuote': {
@@ -873,7 +859,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the quote of a sale and authorise it if you like. An authorised one counts: the order can start. Lines you send replace the lines it has.',
+			'Write the quote of a sale and authorise it if you like. An authorised one counts: the order can start. It overwrites the lines and the additional charges that are there, so send all of them.',
 	},
 	'sales.getOrder': {
 		method: 'GET',
@@ -888,7 +874,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the order of a sale as a draft. Lines you send replace the lines it has.',
+			'Write the order of a sale as a draft. It overwrites the lines and the additional charges that are there, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'sales.saveOrder': {
@@ -897,7 +883,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the order of a sale and authorise it if you like. An authorised one counts: it takes stock for the customer and can pick, pack and ship by itself. Lines you send replace the lines it has.',
+			'Write the order of a sale and authorise it if you like. An authorised one counts: it takes stock for the customer and AutoPickPackShipMode can pick, pack and ship it at once. It overwrites the lines and the additional charges that are there, so send all of them.',
 	},
 	'sales.getInvoices': {
 		method: 'GET',
@@ -912,7 +898,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write an invoice of a sale as a draft. Lines you send replace the lines it has.',
+			'Write an invoice of a sale as a draft. It overwrites the lines and the additional charges that are there, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'sales.saveInvoice': {
@@ -921,7 +907,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write an invoice of a sale and authorise it if you like. An authorised one counts: it is booked and due. Lines you send replace the lines it has.',
+			'Write an invoice of a sale and authorise it if you like. An authorised one counts: it is booked and due. It overwrites the lines and the additional charges that are there, so send all of them.',
 	},
 	'sales.getCreditNotes': {
 		method: 'GET',
@@ -941,7 +927,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write a credit note of a sale as a draft. Lines you send replace the lines it has.',
+			'Write a credit note of a sale as a draft. It overwrites the lines and the additional charges that are there, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'sales.saveCreditNote': {
@@ -950,7 +936,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write a credit note of a sale and authorise it if you like. An authorised one counts: it is booked and can put goods back into stock. Lines you send replace the lines it has.',
+			'Write a credit note of a sale and authorise it if you like. An authorised one counts: it is booked and can put goods back into stock. It overwrites the lines and the additional charges that are there, so send all of them.',
 	},
 	'sales.updateInvoice': {
 		method: 'PUT',
@@ -958,7 +944,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a draft invoice of a sale, or authorise it. Lines you send replace the lines it has.',
+			'Change a draft invoice of a sale, or authorise it. What you leave out stays, but an empty list of lines or additional charges deletes the stored ones.',
 	},
 	'saleInvoices.void': {
 		method: 'DELETE',
@@ -1021,7 +1007,8 @@ export const routes = {
 		path: '/sale/fulfilment',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Start a fulfilment for an authorised order.',
+		description:
+			'Start a fulfilment for an authorised order. A second one turns a Simple Sale into an Advanced Sale.',
 	},
 	'fulfilments.void': {
 		method: 'DELETE',
@@ -1052,7 +1039,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the pick list of a fulfilment as a draft. Lines you send replace the lines it has.',
+			'Write the pick list of a fulfilment as a draft. Lines you send replace the lines it has, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'fulfilments.savePick': {
@@ -1061,7 +1048,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the pick list of a fulfilment and authorise it if you like. Authorised picking takes the goods out of stock. Lines you send replace the lines it has.',
+			'Write the pick list of a fulfilment and authorise it if you like. Authorised picking takes the goods out of stock. Lines you send replace the lines it has, so send all of them.',
 	},
 	'fulfilments.updatePick': {
 		method: 'PUT',
@@ -1084,7 +1071,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the packing list of a fulfilment as a draft. Lines you send replace the lines it has.',
+			'Write the packing list of a fulfilment as a draft. Lines you send replace the lines it has, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'fulfilments.savePack': {
@@ -1093,7 +1080,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the packing list of a fulfilment and authorise it if you like. Authorised packing is ready to ship. Lines you send replace the lines it has.',
+			'Write the packing list of a fulfilment and authorise it if you like. Authorised packing is ready to ship. Lines you send replace the lines it has, so send all of them.',
 	},
 	'fulfilments.updatePack': {
 		method: 'PUT',
@@ -1116,7 +1103,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the shipment of a fulfilment as a draft. Lines you send replace the lines it has.',
+			'Write the shipment of a fulfilment as a draft. Lines you send replace the lines it has, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'fulfilments.saveShipment': {
@@ -1125,7 +1112,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the shipment of a fulfilment and authorise it if you like. An authorised shipment counts as sent. Lines you send replace the lines it has.',
+			'Write the shipment of a fulfilment and authorise it if you like. An authorised shipment counts as sent. Lines you send replace the lines it has, so send all of them.',
 	},
 	'fulfilments.updateShipment': {
 		method: 'PUT',
@@ -1176,9 +1163,9 @@ export const routes = {
 		method: 'POST',
 		path: '/sale/manualJournal',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Write the manual journals of a sale as a draft. Lines you send replace the lines it has.',
+			'Write the manual journals of a sale as a draft. It takes the place of the journals that are there, booked ones included. Lines you send replace the lines it has, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'saleJournals.save': {
@@ -1187,7 +1174,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the manual journals of a sale and authorise them if you like. Authorised ones are booked. Lines you send replace the lines it has.',
+			'Write the manual journals of a sale and authorise them if you like. Authorised ones are booked. It takes the place of the journals that are there, booked ones included. Lines you send replace the lines it has, so send all of them.',
 	},
 	'sales.listAttachments': {
 		method: 'GET',
@@ -1262,7 +1249,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the supplier, terms, address or location of a purchase. Cin7 does not say whether fields you leave out stay, so read the record first.',
+			'Change the supplier, terms, address or location of a purchase. Cin7 does not say whether fields you leave out stay, so read the record first. Its status, lines, documents and payments have operations of their own, and are left out if you send them here.',
 	},
 	'purchases.void': {
 		method: 'DELETE',
@@ -1293,7 +1280,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the order of a purchase as a draft. Lines you send replace the lines it has.',
+			'Write the order of a purchase as a draft. It overwrites the lines and the additional charges that are there, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'purchases.saveOrder': {
@@ -1302,7 +1289,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the order of a purchase and authorise it if you like. It then counts as on order. Lines you send replace the lines it has.',
+			'Write the order of a purchase and authorise it if you like. It then counts as on order. It overwrites the lines and the additional charges that are there, so send all of them.',
 	},
 	'purchases.getReceipts': {
 		method: 'GET',
@@ -1317,7 +1304,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the goods received for a purchase as a draft. Lines you send replace the lines it has.',
+			'Write the goods received for a purchase as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'purchases.saveReceipt': {
@@ -1326,7 +1313,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the goods received for a purchase and authorise it if you like. Authorised goods are added to stock. Lines you send replace the lines it has.',
+			'Write the goods received for a purchase and authorise it if you like. Authorised goods are added to stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.',
 	},
 	'purchases.getInvoices': {
 		method: 'GET',
@@ -1341,7 +1328,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the invoice of a purchase as a draft. Lines you send replace the lines it has.',
+			'Write the invoice of a purchase as a draft. It overwrites the lines and the additional charges that are there, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'purchases.saveInvoice': {
@@ -1350,7 +1337,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the invoice of a purchase and authorise it if you like. An authorised invoice is booked and due. Lines you send replace the lines it has.',
+			'Write the invoice of a purchase and authorise it if you like. An authorised invoice is booked and due. It overwrites the lines and the additional charges that are there, so send all of them.',
 	},
 	'purchases.getCreditNotes': {
 		method: 'GET',
@@ -1365,7 +1352,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the credit note of a purchase as a draft. Lines you send replace the lines it has.',
+			'Write the credit note of a purchase as a draft. It overwrites the lines and the additional charges that are there, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'purchases.saveCreditNote': {
@@ -1374,7 +1361,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the credit note of a purchase and authorise it if you like. An authorised credit note is booked and can take goods out of stock. Lines you send replace the lines it has.',
+			'Write the credit note of a purchase and authorise it if you like. An authorised credit note is booked and can take goods out of stock. It overwrites the lines and the additional charges that are there, so send all of them.',
 	},
 	'purchasePayments.list': {
 		method: 'GET',
@@ -1417,9 +1404,9 @@ export const routes = {
 		method: 'POST',
 		path: '/purchase/manualJournal',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Write the manual journals of a purchase as a draft. Lines you send replace the lines it has.',
+			'Write the manual journals of a purchase as a draft. It takes the place of the journals that are there, booked ones included. Lines you send replace the lines it has, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'purchaseJournals.save': {
@@ -1428,7 +1415,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the manual journals of a purchase and authorise them if you like. Authorised ones are booked. Lines you send replace the lines it has.',
+			'Write the manual journals of a purchase and authorise them if you like. Authorised ones are booked. It takes the place of the journals that are there, booked ones included. Lines you send replace the lines it has, so send all of them.',
 	},
 	'purchases.listAttachments': {
 		method: 'GET',
@@ -1466,7 +1453,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the supplier, terms, address or location of an advanced purchase. Cin7 does not say whether fields you leave out stay, so read the record first.',
+			'Change the supplier, terms, address or location of an advanced purchase. Cin7 does not say whether fields you leave out stay, so read the record first. Its status, lines, documents and payments have operations of their own, and are left out if you send them here.',
 	},
 	'advancedPurchases.void': {
 		method: 'DELETE',
@@ -1497,7 +1484,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the goods received for an advanced purchase as a draft. Lines you send replace the lines it has.',
+			'Write the goods received for an advanced purchase as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines. advancedPurchases.updateReceipt changes lines.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'advancedPurchases.saveReceipt': {
@@ -1506,7 +1493,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the goods received for an advanced purchase and authorise it if you like. Authorised goods are added to stock. Lines you send replace the lines it has.',
+			'Write the goods received for an advanced purchase and authorise it if you like. Authorised goods are added to stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines. advancedPurchases.updateReceipt changes lines.',
 	},
 	'advancedPurchases.getInvoices': {
 		method: 'GET',
@@ -1521,7 +1508,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the invoice of an advanced purchase as a draft. Lines you send replace the lines it has.',
+			'Write the invoice of an advanced purchase as a draft. It overwrites the lines and the additional charges that are there, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'advancedPurchases.saveInvoice': {
@@ -1530,7 +1517,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the invoice of an advanced purchase and authorise it if you like. An authorised invoice is booked and due. Lines you send replace the lines it has.',
+			'Write the invoice of an advanced purchase and authorise it if you like. An authorised invoice is booked and due. It overwrites the lines and the additional charges that are there, so send all of them.',
 	},
 	'advancedPurchases.getCreditNotes': {
 		method: 'GET',
@@ -1545,7 +1532,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the credit note of an advanced purchase as a draft. Lines you send replace the lines it has.',
+			'Write the credit note of an advanced purchase as a draft. It overwrites the lines and the additional charges that are there, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'advancedPurchases.saveCreditNote': {
@@ -1554,7 +1541,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the credit note of an advanced purchase and authorise it if you like. An authorised credit note is booked and can take goods out of stock. Lines you send replace the lines it has.',
+			'Write the credit note of an advanced purchase and authorise it if you like. An authorised credit note is booked and can take goods out of stock. It overwrites the lines and the additional charges that are there, so send all of them.',
 	},
 	'advancedPurchases.updateReceipt': {
 		method: 'PUT',
@@ -1616,7 +1603,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write where received goods go as a draft. Lines you send replace the lines it has.',
+			'Write where received goods go as a draft. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'advancedPurchases.savePutAway': {
@@ -1625,7 +1612,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write where received goods go and authorise it if you like, which moves the stock. Lines you send replace the lines it has.',
+			'Write where received goods go and authorise it if you like, which moves the stock. It only adds lines. One with the same product, location, batch and expiry date as a line that is there is an error. To authorise what is there, send an empty list of lines.',
 	},
 	'advancedPurchasePayments.list': {
 		method: 'GET',
@@ -1670,9 +1657,9 @@ export const routes = {
 		method: 'POST',
 		path: '/advanced-purchase/manualJournal',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Write the manual journals of an advanced purchase as a draft. Lines you send replace the lines it has.',
+			'Write the manual journals of an advanced purchase as a draft. It takes the place of the journals that are there, booked ones included. Lines you send replace the lines it has, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'advancedPurchaseJournals.save': {
@@ -1681,7 +1668,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the manual journals of an advanced purchase and authorise them if you like. Authorised ones are booked. Lines you send replace the lines it has.',
+			'Write the manual journals of an advanced purchase and authorise them if you like. Authorised ones are booked. It takes the place of the journals that are there, booked ones included. Lines you send replace the lines it has, so send all of them.',
 	},
 	'advancedPurchaseJournals.delete': {
 		method: 'DELETE',
@@ -1726,7 +1713,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a stock adjustment, or complete it, and then stock changes. Lines you send replace the lines it has.',
+			'Change a stock adjustment, or complete it, and then stock changes. Lines you send replace the lines it has, so send all of them. stockAdjustments.get shows its lines as ExistingStockLines and NewStockLines. Send them as Lines.',
 	},
 	'stockAdjustments.void': {
 		method: 'DELETE',
@@ -1763,7 +1750,8 @@ export const routes = {
 		path: '/stocktake',
 		query: [],
 		riskLevel: 'write',
-		description: 'Write a stock take as a draft.',
+		description:
+			'Start a stock take. Cin7 says that a new one gets the status IN PROGRESS, so it may not stay a draft. Stock stays as it is until the stock take is completed.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'stockTakes.create': {
@@ -1772,7 +1760,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write a stock take. With the status COMPLETED, stock is set to what was counted.',
+			'Write a stock take. Cin7 starts it with the status IN PROGRESS. With the status COMPLETED, stock is set to what was counted.',
 	},
 	'stockTakes.update': {
 		method: 'PUT',
@@ -1780,7 +1768,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a stock take, or complete it, and then stock is set to what was counted. Lines you send replace the lines it has.',
+			'Change a stock take, or complete it, and then stock is set to what was counted. Lines you send replace the lines it has, so send all of them.',
 	},
 	'stockTakes.void': {
 		method: 'DELETE',
@@ -1826,7 +1814,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write a stock transfer between locations. With the status COMPLETED, the goods move.',
+			'Write a stock transfer between locations. With the status IN TRANSIT the goods leave the first location, and with COMPLETED they are in the second.',
 	},
 	'stockTransfers.update': {
 		method: 'PUT',
@@ -1834,7 +1822,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a stock transfer between locations, or complete it, and then the goods move. Lines you send replace the lines it has.',
+			'Change a stock transfer between locations. With the status IN TRANSIT the goods leave the first location, and with COMPLETED they are in the second. Lines you send replace the lines it has, so send all of them.',
 	},
 	'stockTransfers.void': {
 		method: 'DELETE',
@@ -1842,7 +1830,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void a stock transfer between locations. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
+			'Void a stock transfer between locations for good. Its stock movements are reversed, and it cannot be opened again.',
 	},
 	'stockTransfers.undo': {
 		method: 'DELETE',
@@ -1850,7 +1838,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo a stock transfer between locations. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
+			'Undo a stock transfer between locations. It goes back to a draft with its lines, and its stock movements are reversed. A transfer whose goods have been used can no longer be undone.',
 	},
 	'stockTransfers.getOrder': {
 		method: 'GET',
@@ -1865,7 +1853,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the order of a stock transfer as a draft. Lines you send replace the lines it has.',
+			'Write the order of a stock transfer as a draft. Lines you send replace the lines it has, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'stockTransfers.saveOrder': {
@@ -1874,7 +1862,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the order of a stock transfer and authorise it if you like. Lines you send replace the lines it has.',
+			'Write the order of a stock transfer and authorise it if you like. Lines you send replace the lines it has, so send all of them.',
 	},
 	'writeOffs.list': {
 		method: 'GET',
@@ -1912,7 +1900,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change an inventory write-off, or complete it, and then the goods leave stock. Lines you send replace the lines it has.',
+			'Change an inventory write-off, or complete it, and then the goods leave stock. Lines you send replace the lines it has, so send all of them.',
 	},
 	'writeOffs.void': {
 		method: 'DELETE',
@@ -1920,7 +1908,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Void an inventory write-off. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
+			'Void an inventory write-off for good. Its stock movements are reversed, and it cannot be opened again.',
 	},
 	'writeOffs.undo': {
 		method: 'DELETE',
@@ -1928,7 +1916,7 @@ export const routes = {
 		query: ['ID'],
 		riskLevel: 'destructive',
 		description:
-			'Undo an inventory write-off. Cin7 does not say what happens to stock and accounts, so read it again afterwards.',
+			'Undo an inventory write-off. It goes back to a draft with its lines, and its stock movements are reversed.',
 	},
 	'assemblies.list': {
 		method: 'GET',
@@ -1966,7 +1954,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change an assembly of finished goods, or complete it, and then materials leave stock and the finished goods come in. Lines you send replace the lines it has.',
+			'Change an assembly before it is authorised: its product, location, quantity, accounts and dates. ID is its TaskID. assemblies.saveOrder writes its materials and assemblies.savePick completes it.',
 	},
 	'assemblies.void': {
 		method: 'DELETE',
@@ -1997,7 +1985,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Write the material list of an assembly as a draft. Lines you send replace the lines it has.',
+			'Write the material list of an assembly as a draft. Lines you send replace the lines it has, so send all of them.',
 		fixed: { Status: 'DRAFT' },
 	},
 	'assemblies.saveOrder': {
@@ -2006,7 +1994,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the material list of an assembly and authorise it if you like. Lines you send replace the lines it has.',
+			'Write the material list of an assembly and authorise it if you like. Lines you send replace the lines it has, so send all of them.',
 	},
 	'assemblies.getPick': {
 		method: 'GET',
@@ -2021,7 +2009,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Pick the materials of an assembly or complete it, which changes stock. Lines you send replace the lines it has.',
+			'Pick the materials of an assembly or complete it, which changes stock. Lines you send replace the lines it has, so send all of them.',
 	},
 	'disassemblies.list': {
 		method: 'GET',
@@ -2083,7 +2071,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write the parts of a disassembly, start it or complete it, which changes stock. Lines you send replace the lines it has.',
+			'Write the parts of a disassembly, start it or complete it, which changes stock. Lines you send replace the lines it has, so send all of them.',
 	},
 	'journals.list': {
 		method: 'GET',
@@ -2113,7 +2101,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a journal, or complete it so it is booked. Lines you send replace the lines it has.',
+			'Change a journal, or complete it so it is booked. Lines you send replace the lines it has, so send all of them.',
 	},
 	'journals.void': {
 		method: 'DELETE',
@@ -2167,7 +2155,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a record of money spent or received, or complete it so it is booked. Lines you send replace the lines it has.',
+			'Change a record of money spent or received, or complete it so it is booked. Lines you send replace the lines it has, so send all of them.',
 	},
 	'moneyTasks.void': {
 		method: 'DELETE',
@@ -2214,7 +2202,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a record of a transfer between your bank accounts, or complete it so it is booked. Lines you send replace the lines it has.',
+			'Change a record of a transfer between your bank accounts, or complete it so it is booked. Lines you send replace the lines it has, so send all of them.',
 	},
 	'bankTransfers.void': {
 		method: 'DELETE',
@@ -2259,14 +2247,16 @@ export const routes = {
 		path: '/production/productionBom',
 		query: ['ProductID', 'ProductFamilyID', 'ReturnAttachmentsContent'],
 		riskLevel: 'read',
-		description: 'Read how a product is made: operations, materials and times.',
+		description:
+			'Read how a product is made: operations, materials and times. Cin7 asks for both the product and the product family.',
 	},
 	'productionBoms.create': {
 		method: 'POST',
 		path: '/production/productionBom',
 		query: [],
 		riskLevel: 'write',
-		description: 'Write down how a product is made.',
+		description:
+			'Write down how a product or a product family is made. This does not replace what is there. With IsDefault, new production orders use this one.',
 	},
 	'productionBoms.update': {
 		method: 'PUT',
@@ -2280,7 +2270,8 @@ export const routes = {
 		path: '/production/productionBom',
 		query: ['BomID', 'ProductID', 'ProductFamilyID'],
 		riskLevel: 'destructive',
-		description: 'Delete how a product is made.',
+		description:
+			'Delete how a product is made. Cin7 asks for both the product and the product family.',
 		empty: true,
 	},
 	'productionOrders.list': {
