@@ -44,8 +44,6 @@ it('waits as told, then answers', async () => {
 	const app = createCorsair({
 		plugins: [
 			ablefy({
-				key: 'fixture',
-				secret: 'private-secret',
 				clientId: 'client',
 				clientSecret: 'client-secret',
 				sellerId: '27310',

@@ -315,7 +315,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a webhook endpoint. Values you leave out stay. event_ids and whitelist_product_ids replace the whole list.',
+			'Change a webhook endpoint. Values you leave out stay. event_ids and whitelist_product_ids replace the whole list. Replies show url only as far as the host.',
 	},
 	'webhookEndpoints.delete': {
 		method: 'DELETE',
@@ -510,7 +510,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a webhook endpoint of the seller account. ablefy does not say what happens to values that are left out, so read it first and send all of them.',
+			'Change a webhook endpoint of the seller account. ablefy does not say what happens to values that are left out, so read it first and send all of them. Replies show url only as far as the host, so send the address from your own records.',
 	},
 	'classic.deleteWebhookEndpoint': {
 		method: 'DELETE',

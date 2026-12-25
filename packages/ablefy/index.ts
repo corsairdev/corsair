@@ -157,9 +157,11 @@ export function ablefy<const T extends AblefyPluginOptions>(
 				clientSecret: await storedValue(() => ctx.keys?.get_client_secret?.()),
 				sellerId: await storedValue(() => ctx.keys?.get_seller_id?.()),
 			};
+			// A saved account counts as a whole: a seller from the options could belong to other credentials.
+			const inline = fallback && !Object.values(stored).some(Boolean);
 			const account = Object.fromEntries(
 				(Object.keys(stored) as (keyof typeof stored)[]).flatMap((name) => {
-					const value = stored[name] || (fallback ? options[name] : undefined);
+					const value = inline ? options[name] : stored[name];
 					return value ? [[name, value]] : [];
 				}),
 			);

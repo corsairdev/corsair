@@ -169,17 +169,92 @@ test('hides what the address of a webhook carries', async () => {
 		data: [
 			{
 				id: '1406',
-				attributes: {
-					name: 'Sync',
-					url: 'https://yourapp.com/hook?token=[set]',
-				},
+				attributes: { name: 'Sync', url: 'https://yourapp.com/[set]' },
 			},
 		],
 	});
 	await expect(
 		webhookEndpoints.update({
 			id: 1406,
-			url: 'https://yourapp.com/hook?token=[set]',
+			url: 'https://yourapp.com/[set]',
 		}),
 	).rejects.toThrow('stands for a value');
+});
+
+test('renews a token once for calls that were refused together', async () => {
+	const { orders } = partner();
+	let issued = 0;
+	mock.mockImplementation(async (input, init) => {
+		if (String(input).endsWith('/oauth/token'))
+			return granted(`session-${++issued}`);
+		return new Headers(init?.headers).get('Authorization') ===
+			'Bearer session-1'
+			? new Response(null, { status: 401 })
+			: json({ data: [] });
+	});
+	const pages = [1, 2, 3].map((page) => orders.list({ page }));
+	await expect(Promise.all(pages)).resolves.toHaveLength(3);
+	expect(issued).toBe(2);
+});
+
+test('checks both pairs when both are saved, and refuses half a pair', async () => {
+	const pairs = {
+		clientId: 'client-both',
+		clientSecret: 'client-secret',
+		key: 'seller-key',
+		secret: 'seller-secret',
+	};
+	let classic = 401;
+	mock.mockImplementation(async (input) => {
+		const { pathname } = new URL(String(input));
+		if (pathname === '/api/me') return json({ id: 1 }, classic);
+		if (pathname.endsWith('/oauth/token')) return granted('session-both');
+		return json({ scope: ['orders_read'] });
+	});
+	await expect(app(pairs).account.get({})).rejects.toMatchObject({
+		status: 401,
+	});
+	classic = 200;
+	await expect(app(pairs).account.get({})).resolves.toEqual({
+		sign_in: 'client_credentials',
+		details: { scope: ['orders_read'] },
+	});
+	for (const half of ['clientSecret', 'secret'] as const)
+		await expect(
+			app({ ...pairs, [half]: undefined }).account.get({}),
+		).rejects.toThrow('belong together');
+});
+
+test('takes a start without a link for unclear, not for done', async () => {
+	const { checkout } = partner();
+	mock
+		.mockResolvedValueOnce(granted('session-link'))
+		.mockResolvedValueOnce(json({ data: { id: '1', attributes: {} } }));
+	await expect(
+		checkout.start({
+			product_id: 5,
+			return_url: 'https://yourapp.com/checkout/complete',
+		}),
+	).rejects.toThrow('Check the outcome before retrying.');
+});
+
+test('never adds a seller from the options to a saved account', async () => {
+	const plugin = ablefy({ sellerId: 'other', key: 'other', secret: 'other' });
+	const resolved = await plugin.keyBuilder!(
+		{
+			tenantId: 'default',
+			authType: 'api_key',
+			hasExplicitAccount: false,
+			keys: {
+				get_client_id: async () => 'saved',
+				get_client_secret: async () => 'saved-secret',
+			},
+			// Only what the key builder reads.
+		} as never,
+		'endpoint',
+	);
+	expect(JSON.parse(String(resolved))).toEqual({
+		clientId: 'saved',
+		clientSecret: 'saved-secret',
+	});
 });

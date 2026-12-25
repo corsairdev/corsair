@@ -18,6 +18,19 @@ const open = z.json();
 // Named values that differ per account.
 const map = z.record(z.string(), z.json());
 
+/** A session is of use only with its link. */
+const session = z.looseObject({
+	data: z.looseObject({
+		id: id.nullish(),
+		type: text.nullish(),
+		attributes: z.looseObject({
+			redirect_url: z.string().min(1),
+			created_at: text.nullish(),
+			expires_at: text.nullish(),
+		}),
+	}),
+	meta: map.nullish(),
+});
 /** A real date, such as 2026-11-30, or a time with its zone, such as 2026-11-22T06:00:00Z. */
 const when = z.union([z.iso.date(), z.iso.datetime({ offset: true })]);
 
@@ -616,7 +629,7 @@ export const ablefyEndpointInputSchemas = {
 			.number()
 			.positive()
 			.describe(
-				'Amount to be refunded. If not provided, whole amount will be refunded',
+				'Amount to pay back. Give the whole amount of the payment to refund all of it',
 			),
 	}),
 	'classic.listPricingPlans': z.strictObject({}),
@@ -784,7 +797,11 @@ export const ablefyEndpointInputSchemas = {
 	'classic.updateWebhookEndpoint': z.strictObject({
 		id: segment.describe('Id'),
 		name: z.string().describe('Webhook endpoint name'),
-		url: z.string().describe('Webhook endpoint URL'),
+		url: z
+			.string()
+			.describe(
+				'The whole https address. Replies show it only as far as the host, so keep it in your own records',
+			),
 		event_form: z.enum(['all_events', 'selected_events']).optional(),
 		event_ids: z
 			.array(id)
@@ -798,7 +815,11 @@ export const ablefyEndpointInputSchemas = {
 	'classic.listWebhookEndpoints': z.strictObject({}),
 	'classic.createWebhookEndpoint': z.strictObject({
 		name: z.string().describe('Webhook endpoint name'),
-		url: z.string().describe('Webhook endpoint URL'),
+		url: z
+			.string()
+			.describe(
+				'The whole https address. Replies show it only as far as the host, so keep it in your own records',
+			),
 		event_form: z.enum(['all_events', 'selected_events']).optional(),
 		event_ids: z
 			.array(id)
@@ -911,7 +932,7 @@ export const ablefyEndpointOutputSchemas = {
 	'orders.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
@@ -931,9 +952,9 @@ export const ablefyEndpointOutputSchemas = {
 						initial_order_amount_net: open.nullish(),
 						order_amount_gross: open.nullish(),
 						order_amount_net: open.nullish(),
-						payer_id: id.nullish(),
+						payer_id: text.nullish(),
 						payer_data: map.nullish(),
-						product_id: id.nullish(),
+						product_id: text.nullish(),
 						upsell_type: text.nullish(),
 						coupon_code: open.nullish(),
 						gift_comment: open.nullish(),
@@ -964,7 +985,7 @@ export const ablefyEndpointOutputSchemas = {
 	}),
 	'orders.get': z.looseObject({
 		data: z.looseObject({
-			id: id.nullish(),
+			id: text.nullish(),
 			type: text.nullish(),
 			attributes: z
 				.looseObject({
@@ -984,9 +1005,9 @@ export const ablefyEndpointOutputSchemas = {
 					initial_order_amount_net: open.nullish(),
 					order_amount_gross: open.nullish(),
 					order_amount_net: open.nullish(),
-					payer_id: id.nullish(),
+					payer_id: text.nullish(),
 					payer_data: map.nullish(),
-					product_id: id.nullish(),
+					product_id: text.nullish(),
 					upsell_type: text.nullish(),
 					coupon_code: open.nullish(),
 					gift_comment: open.nullish(),
@@ -1015,7 +1036,7 @@ export const ablefyEndpointOutputSchemas = {
 	}),
 	'orders.cancel': z.looseObject({
 		data: z.looseObject({
-			id: id.nullish(),
+			id: text.nullish(),
 			type: text.nullish(),
 			attributes: z
 				.looseObject({
@@ -1035,9 +1056,9 @@ export const ablefyEndpointOutputSchemas = {
 					initial_order_amount_net: open.nullish(),
 					order_amount_gross: open.nullish(),
 					order_amount_net: open.nullish(),
-					payer_id: id.nullish(),
+					payer_id: text.nullish(),
 					payer_data: map.nullish(),
-					product_id: id.nullish(),
+					product_id: text.nullish(),
 					upsell_type: text.nullish(),
 					coupon_code: open.nullish(),
 					gift_comment: open.nullish(),
@@ -1066,7 +1087,7 @@ export const ablefyEndpointOutputSchemas = {
 	}),
 	'orders.refund': z.looseObject({
 		data: z.looseObject({
-			id: id.nullish(),
+			id: text.nullish(),
 			type: text.nullish(),
 			attributes: z
 				.looseObject({ status: text.nullish(), amount: count.nullish() })
@@ -1077,7 +1098,7 @@ export const ablefyEndpointOutputSchemas = {
 	'products.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
@@ -1105,7 +1126,7 @@ export const ablefyEndpointOutputSchemas = {
 	'products.get': z.looseObject({
 		data: z
 			.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
@@ -1132,22 +1153,22 @@ export const ablefyEndpointOutputSchemas = {
 	'orderItems.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
-						order_id: id.nullish(),
-						product_id: id.nullish(),
+						order_id: text.nullish(),
+						product_id: text.nullish(),
 						sellable_type: text.nullish(),
-						sellable_id: id.nullish(),
+						sellable_id: text.nullish(),
 						product_upsell_id: open.nullish(),
 						category_key: text.nullish(),
 						hidden_by_payer: flag.nullish(),
-						pricing_plan_id: id.nullish(),
+						pricing_plan_id: text.nullish(),
 						pricing_plan_form: text.nullish(),
 						price_count: count.nullish(),
 						additional_fee_price: text.nullish(),
-						currency_id: id.nullish(),
+						currency_id: text.nullish(),
 						plan_prefs: map.nullish(),
 						prices_data: map.nullish(),
 						vat_included: flag.nullish(),
@@ -1178,22 +1199,22 @@ export const ablefyEndpointOutputSchemas = {
 	'orderItems.get': z.looseObject({
 		data: z
 			.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
-						order_id: id.nullish(),
-						product_id: id.nullish(),
+						order_id: text.nullish(),
+						product_id: text.nullish(),
 						sellable_type: text.nullish(),
-						sellable_id: id.nullish(),
+						sellable_id: text.nullish(),
 						product_upsell_id: open.nullish(),
 						category_key: text.nullish(),
 						hidden_by_payer: flag.nullish(),
-						pricing_plan_id: id.nullish(),
+						pricing_plan_id: text.nullish(),
 						pricing_plan_form: text.nullish(),
 						price_count: count.nullish(),
 						additional_fee_price: text.nullish(),
-						currency_id: id.nullish(),
+						currency_id: text.nullish(),
 						plan_prefs: map.nullish(),
 						prices_data: map.nullish(),
 						vat_included: flag.nullish(),
@@ -1209,7 +1230,7 @@ export const ablefyEndpointOutputSchemas = {
 							.looseObject({
 								data: z
 									.array(
-										z.looseObject({ type: text.nullish(), id: id.nullish() }),
+										z.looseObject({ type: text.nullish(), id: text.nullish() }),
 									)
 									.nullish(),
 							})
@@ -1221,12 +1242,12 @@ export const ablefyEndpointOutputSchemas = {
 		included: z
 			.array(
 				z.looseObject({
-					id: id.nullish(),
+					id: text.nullish(),
 					type: text.nullish(),
 					attributes: z
 						.looseObject({
-							sellable_id: id.nullish(),
-							product_id: id.nullish(),
+							sellable_id: text.nullish(),
+							product_id: text.nullish(),
 							expires_at: open.nullish(),
 							tickets_count: count.nullish(),
 							ticket_id: open.nullish(),
@@ -1244,12 +1265,12 @@ export const ablefyEndpointOutputSchemas = {
 	'orderItems.getDelivered': z.looseObject({
 		data: z
 			.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
-						sellable_id: id.nullish(),
-						product_id: id.nullish(),
+						sellable_id: text.nullish(),
+						product_id: text.nullish(),
 						expires_at: open.nullish(),
 						tickets_count: count.nullish(),
 						ticket_id: open.nullish(),
@@ -1264,14 +1285,14 @@ export const ablefyEndpointOutputSchemas = {
 		meta: map.nullish(),
 	}),
 	'orderItems.renewDownloadLinks': z.looseObject({
-		id: id,
+		id: text,
 		expires_at: text.nullish(),
 		download_url: text.nullish(),
 	}),
 	'customers.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
@@ -1292,7 +1313,7 @@ export const ablefyEndpointOutputSchemas = {
 	'customers.get': z.looseObject({
 		data: z
 			.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
@@ -1312,11 +1333,11 @@ export const ablefyEndpointOutputSchemas = {
 	'access.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
-						product_id: id.nullish(),
+						product_id: text.nullish(),
 						payer_email: text.nullish(),
 						access: z
 							.looseObject({
@@ -1333,7 +1354,7 @@ export const ablefyEndpointOutputSchemas = {
 						product: z
 							.looseObject({
 								data: z
-									.looseObject({ type: text.nullish(), id: id.nullish() })
+									.looseObject({ type: text.nullish(), id: text.nullish() })
 									.nullish(),
 							})
 							.nullish(),
@@ -1347,16 +1368,16 @@ export const ablefyEndpointOutputSchemas = {
 	'invoices.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
 						number: text.nullish(),
 						state: text.nullish(),
 						form: text.nullish(),
-						order_id: id.nullish(),
+						order_id: text.nullish(),
 						parent_invoice_id: open.nullish(),
-						product_id: id.nullish(),
+						product_id: text.nullish(),
 						product_name: text.nullish(),
 						payer_name: text.nullish(),
 						payer_email: text.nullish(),
@@ -1393,16 +1414,16 @@ export const ablefyEndpointOutputSchemas = {
 	'invoices.get': z.looseObject({
 		data: z
 			.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
 						number: text.nullish(),
 						state: text.nullish(),
 						form: text.nullish(),
-						order_id: id.nullish(),
+						order_id: text.nullish(),
 						parent_invoice_id: open.nullish(),
-						product_id: id.nullish(),
+						product_id: text.nullish(),
 						product_name: text.nullish(),
 						payer_name: text.nullish(),
 						payer_email: text.nullish(),
@@ -1438,20 +1459,20 @@ export const ablefyEndpointOutputSchemas = {
 	'deals.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
 						state: text.nullish(),
 						id_for_seller: count.nullish(),
-						reference_id: id.nullish(),
+						reference_id: text.nullish(),
 						deal_link: text.nullish(),
-						product_id: id.nullish(),
+						product_id: text.nullish(),
 						product_name: text.nullish(),
-						pricing_plan_id: id.nullish(),
-						closer_stm_id: id.nullish(),
-						additional_stm_ids: z.array(id).nullish(),
-						order_id: id.nullish(),
+						pricing_plan_id: text.nullish(),
+						closer_stm_id: text.nullish(),
+						additional_stm_ids: z.array(text).nullish(),
+						order_id: text.nullish(),
 						finalized_at: text.nullish(),
 						created_at: text.nullish(),
 						payer_email: text.nullish(),
@@ -1466,20 +1487,20 @@ export const ablefyEndpointOutputSchemas = {
 	'deals.get': z.looseObject({
 		data: z
 			.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
 						state: text.nullish(),
 						id_for_seller: count.nullish(),
-						reference_id: id.nullish(),
+						reference_id: text.nullish(),
 						deal_link: text.nullish(),
-						product_id: id.nullish(),
+						product_id: text.nullish(),
 						product_name: text.nullish(),
-						pricing_plan_id: id.nullish(),
-						closer_stm_id: id.nullish(),
-						additional_stm_ids: z.array(id).nullish(),
-						order_id: id.nullish(),
+						pricing_plan_id: text.nullish(),
+						closer_stm_id: text.nullish(),
+						additional_stm_ids: z.array(text).nullish(),
+						order_id: text.nullish(),
 						finalized_at: text.nullish(),
 						created_at: text.nullish(),
 						payer_email: text.nullish(),
@@ -1493,7 +1514,7 @@ export const ablefyEndpointOutputSchemas = {
 	'salesTeam.listMembers': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
@@ -1502,11 +1523,11 @@ export const ablefyEndpointOutputSchemas = {
 						last_name: text.nullish(),
 						terms_accepted: flag.nullish(),
 						payout_enabled: flag.nullish(),
-						sales_team_ids: z.array(id).nullish(),
+						sales_team_ids: z.array(text).nullish(),
 						role_incentives: z
 							.array(
 								z.looseObject({
-									product_id: id.nullish(),
+									product_id: text.nullish(),
 									role_name: text.nullish(),
 									can_create_deal: flag.nullish(),
 								}),
@@ -1522,7 +1543,7 @@ export const ablefyEndpointOutputSchemas = {
 	'salesTeam.getMember': z.looseObject({
 		data: z
 			.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
@@ -1531,11 +1552,11 @@ export const ablefyEndpointOutputSchemas = {
 						last_name: text.nullish(),
 						terms_accepted: flag.nullish(),
 						payout_enabled: flag.nullish(),
-						sales_team_ids: z.array(id).nullish(),
+						sales_team_ids: z.array(text).nullish(),
 						role_incentives: z
 							.array(
 								z.looseObject({
-									product_id: id.nullish(),
+									product_id: text.nullish(),
 									role_name: text.nullish(),
 									can_create_deal: flag.nullish(),
 								}),
@@ -1550,13 +1571,13 @@ export const ablefyEndpointOutputSchemas = {
 	'salesTeam.listInvites': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
 						email: text.nullish(),
 						status: text.nullish(),
-						sales_team_member_id: id.nullish(),
+						sales_team_member_id: text.nullish(),
 					})
 					.nullish(),
 			}),
@@ -1567,12 +1588,12 @@ export const ablefyEndpointOutputSchemas = {
 	'salesTeam.listCommissions': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
-						sales_team_member_id: id.nullish(),
-						deal_id: id.nullish(),
+						sales_team_member_id: text.nullish(),
+						deal_id: text.nullish(),
 						role_name: text.nullish(),
 						commission_rate: count.nullish(),
 						bonus: count.nullish(),
@@ -1589,12 +1610,12 @@ export const ablefyEndpointOutputSchemas = {
 	'seller.getPlan': z.looseObject({
 		data: z
 			.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
-						seller_id: id.nullish(),
-						plan_id: id.nullish(),
+						seller_id: text.nullish(),
+						plan_id: text.nullish(),
 						plan_name: text.nullish(),
 						billing_cycle: text.nullish(),
 						state: text.nullish(),
@@ -1609,7 +1630,7 @@ export const ablefyEndpointOutputSchemas = {
 							.looseObject({
 								data: z
 									.array(
-										z.looseObject({ id: id.nullish(), type: text.nullish() }),
+										z.looseObject({ id: text.nullish(), type: text.nullish() }),
 									)
 									.nullish(),
 							})
@@ -1621,11 +1642,11 @@ export const ablefyEndpointOutputSchemas = {
 		included: z
 			.array(
 				z.looseObject({
-					id: id.nullish(),
+					id: text.nullish(),
 					type: text.nullish(),
 					attributes: z
 						.looseObject({
-							option_id: id.nullish(),
+							option_id: text.nullish(),
 							option_key: text.nullish(),
 							option_name: text.nullish(),
 							option_price: text.nullish(),
@@ -1646,7 +1667,7 @@ export const ablefyEndpointOutputSchemas = {
 	}),
 	'seller.getMemberUsage': z.looseObject({
 		data: z.looseObject({
-			id: id.nullish(),
+			id: text.nullish(),
 			type: text.nullish(),
 			attributes: z
 				.looseObject({
@@ -1674,7 +1695,7 @@ export const ablefyEndpointOutputSchemas = {
 	'webhookEndpoints.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
@@ -1685,8 +1706,8 @@ export const ablefyEndpointOutputSchemas = {
 						event_ids: z.array(open).nullish(),
 						request_format: text.nullish(),
 						retry_till_successful: flag.nullish(),
-						whitelist_product_ids: z.array(id).nullish(),
-						seller_id: id.nullish(),
+						whitelist_product_ids: z.array(text).nullish(),
+						seller_id: text.nullish(),
 						created_at: text.nullish(),
 						updated_at: text.nullish(),
 					})
@@ -1699,7 +1720,7 @@ export const ablefyEndpointOutputSchemas = {
 	}),
 	'webhookEndpoints.create': z.looseObject({
 		data: z.looseObject({
-			id: id.nullish(),
+			id: text.nullish(),
 			type: text.nullish(),
 			attributes: z
 				.looseObject({
@@ -1710,8 +1731,8 @@ export const ablefyEndpointOutputSchemas = {
 					event_ids: z.array(open).nullish(),
 					request_format: text.nullish(),
 					retry_till_successful: flag.nullish(),
-					whitelist_product_ids: z.array(id).nullish(),
-					seller_id: id.nullish(),
+					whitelist_product_ids: z.array(text).nullish(),
+					seller_id: text.nullish(),
 					created_at: text.nullish(),
 					updated_at: text.nullish(),
 				})
@@ -1723,7 +1744,7 @@ export const ablefyEndpointOutputSchemas = {
 	'webhookEndpoints.get': z.looseObject({
 		data: z
 			.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
@@ -1734,8 +1755,8 @@ export const ablefyEndpointOutputSchemas = {
 						event_ids: z.array(open).nullish(),
 						request_format: text.nullish(),
 						retry_till_successful: flag.nullish(),
-						whitelist_product_ids: z.array(id).nullish(),
-						seller_id: id.nullish(),
+						whitelist_product_ids: z.array(text).nullish(),
+						seller_id: text.nullish(),
 						created_at: text.nullish(),
 						updated_at: text.nullish(),
 					})
@@ -1747,7 +1768,7 @@ export const ablefyEndpointOutputSchemas = {
 	}),
 	'webhookEndpoints.update': z.looseObject({
 		data: z.looseObject({
-			id: id.nullish(),
+			id: text.nullish(),
 			type: text.nullish(),
 			attributes: z
 				.looseObject({
@@ -1758,8 +1779,8 @@ export const ablefyEndpointOutputSchemas = {
 					event_ids: z.array(open).nullish(),
 					request_format: text.nullish(),
 					retry_till_successful: flag.nullish(),
-					whitelist_product_ids: z.array(id).nullish(),
-					seller_id: id.nullish(),
+					whitelist_product_ids: z.array(text).nullish(),
+					seller_id: text.nullish(),
 					created_at: text.nullish(),
 					updated_at: text.nullish(),
 				})
@@ -1772,7 +1793,7 @@ export const ablefyEndpointOutputSchemas = {
 	'webhookEndpoints.pause': z.looseObject({
 		data: z
 			.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
@@ -1783,8 +1804,8 @@ export const ablefyEndpointOutputSchemas = {
 						event_ids: z.array(open).nullish(),
 						request_format: text.nullish(),
 						retry_till_successful: flag.nullish(),
-						whitelist_product_ids: z.array(id).nullish(),
-						seller_id: id.nullish(),
+						whitelist_product_ids: z.array(text).nullish(),
+						seller_id: text.nullish(),
 						created_at: text.nullish(),
 						updated_at: text.nullish(),
 					})
@@ -1797,7 +1818,7 @@ export const ablefyEndpointOutputSchemas = {
 	'webhookEndpoints.resume': z.looseObject({
 		data: z
 			.looseObject({
-				id: id.nullish(),
+				id: text.nullish(),
 				type: text.nullish(),
 				attributes: z
 					.looseObject({
@@ -1808,8 +1829,8 @@ export const ablefyEndpointOutputSchemas = {
 						event_ids: z.array(open).nullish(),
 						request_format: text.nullish(),
 						retry_till_successful: flag.nullish(),
-						whitelist_product_ids: z.array(id).nullish(),
-						seller_id: id.nullish(),
+						whitelist_product_ids: z.array(text).nullish(),
+						seller_id: text.nullish(),
 						created_at: text.nullish(),
 						updated_at: text.nullish(),
 					})
@@ -1819,54 +1840,9 @@ export const ablefyEndpointOutputSchemas = {
 			.nullish(),
 		meta: map.nullish(),
 	}),
-	'checkout.start': z.looseObject({
-		data: z
-			.looseObject({
-				id: id.nullish(),
-				type: text.nullish(),
-				attributes: z
-					.looseObject({
-						redirect_url: text.nullish(),
-						created_at: text.nullish(),
-						expires_at: text.nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-		meta: map.nullish(),
-	}),
-	'deals.startCreation': z.looseObject({
-		data: z
-			.looseObject({
-				id: id.nullish(),
-				type: text.nullish(),
-				attributes: z
-					.looseObject({
-						redirect_url: text.nullish(),
-						created_at: text.nullish(),
-						expires_at: text.nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-		meta: map.nullish(),
-	}),
-	'deals.startChange': z.looseObject({
-		data: z
-			.looseObject({
-				id: id.nullish(),
-				type: text.nullish(),
-				attributes: z
-					.looseObject({
-						redirect_url: text.nullish(),
-						created_at: text.nullish(),
-						expires_at: text.nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-		meta: map.nullish(),
-	}),
+	'checkout.start': session,
+	'deals.startCreation': session,
+	'deals.startChange': session,
 	'classic.getTransfer': open,
 	'classic.getPayment': open,
 	'classic.refundPayment': open,

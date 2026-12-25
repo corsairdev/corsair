@@ -200,6 +200,9 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 		await expect(call(c.id, { ...c.args, notAField: 1 })).rejects.toThrow(
 			'notAField',
 		);
+		const named = call(c.id, { ...c.args, 'ann@example.com': 1 });
+		await expect(named).rejects.toThrow('there is no field');
+		await expect(named).rejects.not.toThrow('ann@');
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
 		))
@@ -299,7 +302,10 @@ const build = (ctx: object) =>
 it('uses options only for the default account and refuses a broken key', async () => {
 	const stored = await build({
 		hasExplicitAccount: false,
-		keys: { get_api_key: async () => 'stored' },
+		keys: {
+			get_api_key: async () => 'stored',
+			get_api_secret: async () => 'stored-secret',
+		},
 	});
 	expect(JSON.parse(String(stored))).toMatchObject({ key: 'stored' });
 	for (const scope of [
@@ -354,4 +360,4 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'classic.listTickets': ['id'],
 };
 // Checked in their own test file.
-const UNSENT: readonly string[] = [];
+const UNSENT: readonly string[] = ['account.get'];

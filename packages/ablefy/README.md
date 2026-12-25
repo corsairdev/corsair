@@ -53,7 +53,7 @@ pnpm add @corsair-dev/ablefy
 | `classic.updateFunnelNode` | `ablefy.api.classic.updateFunnelNode` | `destructive` | Change a funnel node, which buyers may see now. |
 | `classic.updateProduct` | `ablefy.api.classic.updateProduct` | `destructive` | Change a product, also whether it is on sale. ablefy sets active, private, performance_period and form to their defaults when they are missing, so give all four: read them first with classic.getProduct. |
 | `classic.updateProductFunnel` | `ablefy.api.classic.updateProductFunnel` | `destructive` | Change which product uses which funnel. |
-| `classic.updateWebhookEndpoint` | `ablefy.api.classic.updateWebhookEndpoint` | `destructive` | Change a webhook endpoint of the seller account. ablefy does not say what happens to values that are left out, so read it first and send all of them. |
+| `classic.updateWebhookEndpoint` | `ablefy.api.classic.updateWebhookEndpoint` | `destructive` | Change a webhook endpoint of the seller account. ablefy does not say what happens to values that are left out, so read it first and send all of them. Replies show url only as far as the host, so send the address from your own records. |
 | `customers.get` | `ablefy.api.customers.get` | `read` | Get one customer. Someone without an active order today is not found: use orders.list with payer_id for past orders. |
 | `customers.list` | `ablefy.api.customers.list` | `read` | List customers who have an active order. |
 | `deals.get` | `ablefy.api.deals.get` | `read` | Get one deal. |
@@ -85,7 +85,7 @@ pnpm add @corsair-dev/ablefy
 | `webhookEndpoints.list` | `ablefy.api.webhookEndpoints.list` | `read` | List the webhook endpoints this application made for the seller. |
 | `webhookEndpoints.pause` | `ablefy.api.webhookEndpoints.pause` | `destructive` | Stop new events for an endpoint. Events that happen while it is paused are never sent. |
 | `webhookEndpoints.resume` | `ablefy.api.webhookEndpoints.resume` | `destructive` | Send new events to an endpoint again. Events from the pause are not sent. |
-| `webhookEndpoints.update` | `ablefy.api.webhookEndpoints.update` | `destructive` | Change a webhook endpoint. Values you leave out stay. event_ids and whitelist_product_ids replace the whole list. |
+| `webhookEndpoints.update` | `ablefy.api.webhookEndpoints.update` | `destructive` | Change a webhook endpoint. Values you leave out stay. event_ids and whitelist_product_ids replace the whole list. Replies show url only as far as the host. |
 
 ## Auth
 

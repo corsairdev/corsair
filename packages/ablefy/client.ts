@@ -189,13 +189,15 @@ async function partner(account: Account, id: Id, args: Loose) {
 		.update(JSON.stringify([account.clientId, account.clientSecret]))
 		.digest('hex');
 	const first = token(account, key);
+	// A refused sign-in is final.
+	const bearer = await first;
 	try {
-		return await call(await first);
+		return await call(bearer);
 	} catch (error) {
 		// Without a valid token nothing was done, so a change is safe to send again.
 		if (!(error instanceof ApiError && error.status === 401)) throw error;
-		if (tokens.get(key)?.token !== first) throw error;
-		tokens.delete(key);
+		// Another call may have renewed it by now.
+		if (tokens.get(key)?.token === first) tokens.delete(key);
 		return call(await token(account, key));
 	}
 }
@@ -226,24 +228,55 @@ function classic(
 	);
 }
 
+const refusal = (words: string) =>
+	new ApiError(
+		{ method: 'GET', url: 'account.get' },
+		{
+			url: 'account.get',
+			ok: false,
+			status: 401,
+			statusText: 'Request failed',
+			body: undefined,
+		},
+		`ablefy account.get failed (401): ${words}.`,
+	);
+
+/** Checks what is saved. With both pairs saved, both have to work. */
 async function signIn(account: Account) {
-	if (!account.token && !account.clientId)
-		return {
-			sign_in: 'api_key',
-			details: await classic(
+	const { token: granted, clientId, clientSecret, key, secret } = account;
+	if (!granted) {
+		if (!clientId !== !clientSecret)
+			throw refusal(
+				'client_id and client_secret belong together, so save both',
+			);
+		if (!key !== !secret)
+			throw refusal('api_key and api_secret belong together, so save both');
+		if (key) {
+			const details = await classic(
 				account,
 				'account.get',
 				{ method: 'GET', path: '/api/me', riskLevel: 'read', description: '' },
 				{},
-			),
-		};
+			);
+			if (!clientId) return { sign_in: 'api_key', details };
+		}
+	}
 	return {
 		sign_in: account.token ? 'oauth' : 'client_credentials',
 		details: await partner(account, 'account.get', {}),
 	};
 }
 
-/** The addresses that get events, without the passwords and tokens in them. */
+/** ablefy does not sign events, so the whole path of an address can be the secret that protects it. */
+// Replies have passed no schema yet, so anything can come in.
+function origin(raw: unknown) {
+	const address = hidden(raw);
+	return typeof address === 'string'
+		? address.replace(/^([a-z]+:\/\/[^/?]*)[/?].+$/i, '$1/[set]')
+		: address;
+}
+
+/** The addresses that get events, only as far as the host. */
 // Replies have passed no schema yet, so anything can come in.
 function shown(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(shown);
@@ -251,7 +284,7 @@ function shown(value: unknown): unknown {
 	return Object.fromEntries(
 		Object.entries(value).map(([name, item]) => [
 			name,
-			['url', 'webhook_url'].includes(name) ? hidden(item) : shown(item),
+			['url', 'webhook_url'].includes(name) ? origin(item) : shown(item),
 		]),
 	);
 }
@@ -274,7 +307,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	// A product of the older API can name an address for its events.
 	if (/^classic\..*Products?$/.test(id))
 		return JSON.parse(JSON.stringify(reply), (name, value) =>
-			name === 'webhook_url' ? hidden(value) : value,
+			name === 'webhook_url' ? origin(value) : value,
 		);
 	return reply;
 }
