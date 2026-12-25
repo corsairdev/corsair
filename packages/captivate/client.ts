@@ -29,7 +29,10 @@ export async function send(
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
-	const body = await payload(route, args);
+	const body = await payload(
+		route,
+		'guard' in route ? await withEpisode(saved, args) : args,
+	);
 	// The reply is unknown until the schema of this operation has read it.
 	const run = async (renewed?: string): Promise<unknown> => {
 		let accepted = false;
@@ -48,7 +51,7 @@ export async function send(
 				headers,
 				body,
 				redirect: 'error',
-				signal: AbortSignal.timeout(60000),
+				signal: AbortSignal.timeout(id === 'media.upload' ? 500_000 : 60_000),
 			});
 			accepted = res.ok && route.riskLevel !== 'read';
 			// Error replies and successful records have different envelopes.
@@ -216,14 +219,20 @@ async function signIn(key: string, userId: string): Promise<string> {
 			throw new Error('Captivate sign-in reply could not be read. Try again.');
 		return '';
 	});
-	const data = parseJson(text) as { user?: { token?: string } } | undefined;
+	const data = parseJson(text) as
+		| { user?: { token?: string }; error?: string; success?: boolean }
+		| undefined;
 	const token = data?.user?.token;
 	if (res.ok && token && !/[^!-~]/.test(token)) return token;
-	// Any refusal of the user ID and token means they are wrong. A busy or broken server keeps its own status.
-	if (res.ok && data === undefined)
+	// Captivate refuses a wrong user ID or token itself, in JSON or with 404. A firewall, a timeout or a busy server keeps its own status.
+	const refused = res.ok
+		? Boolean(data?.error) || data?.success === false
+		: res.status === 401 ||
+			res.status === 404 ||
+			((res.status === 400 || res.status === 403) && data !== undefined);
+	if (res.ok && !refused)
 		throw new Error('Captivate sign-in reply could not be read. Try again.');
-	const status =
-		res.ok || (res.status < 500 && res.status !== 429) ? 401 : res.status;
+	const status = refused ? 401 : res.status;
 	throw new ApiError(
 		{ method: 'POST', url: 'users.me' },
 		{
@@ -272,6 +281,42 @@ async function read(response: Response) {
 	}
 }
 
+// Captivate has episodes for members only. Its update call takes no status for them, so an edit could make one public.
+// The episode is read right before the change, so its status and date are those of now.
+async function withEpisode(saved: string, args: Record<string, unknown>) {
+	const stop = (why: string) =>
+		new Error('Captivate episodes.update: ' + why + ' Nothing was changed.');
+	const reply = (await send(saved, 'episodes.get', {
+		episode_id: args.episode_id,
+	})) as { episode?: Record<string, string | number | null> } | null;
+	const episode = reply?.episode;
+	if (
+		!episode ||
+		typeof episode !== 'object' ||
+		typeof episode.status !== 'string'
+	)
+		throw stop('the episode could not be read first.');
+	const members =
+		[
+			'exclusivity_date',
+			'early_access_end_date',
+			'episode_expiration_date',
+		].some((k) => episode[k]) || Number(episode.episode_private ?? 0) !== 0;
+	if (members || !['Draft', 'Scheduled', 'Published'].includes(episode.status))
+		throw stop(
+			'this episode is private, members-only or expired, so change it in Captivate.',
+		);
+	// Reads show the clock time of the show with a Z behind it.
+	const date =
+		args.date ??
+		(typeof episode.published_date === 'string'
+			? episode.published_date.slice(0, 19)
+			: undefined);
+	const status = args.status ?? episode.status;
+	if (!date && status !== 'Draft')
+		throw stop('the episode has no date, so send one.');
+	return { ...args, date, status };
+}
 // Shows, episodes and files are sent as forms. Dates go in the format Captivate's own apps use.
 async function payload(
 	route: (typeof routes)[Id],

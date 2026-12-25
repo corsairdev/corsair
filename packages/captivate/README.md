@@ -22,14 +22,14 @@ pnpm add @corsair-dev/captivate
 | `analytics.getOverview` | `captivate.api.analytics.getOverview` | `read` | Get downloads and unique listeners of a show in a period, with its top episodes if you ask. |
 | `analytics.getRange` | `captivate.api.analytics.getRange` | `read` | Split the downloads of a show in a period by place, app, system, device, episode or private subscriber. |
 | `analytics.getTotal` | `captivate.api.analytics.getTotal` | `read` | Get all downloads a show ever had. |
-| `analytics.getWebPlayer` | `captivate.api.analytics.getWebPlayer` | `read` | See how far people listened to an episode in the web player. averageCoverage gives, for each second, the share of listeners who heard it. |
+| `analytics.getWebPlayer` | `captivate.api.analytics.getWebPlayer` | `read` | See how far people listened to an episode in the web player. averageCoverage gives the share of listeners who heard each part. Its keys are seconds from the start, in Captivate's example one for every 10 seconds. |
 | `episodes.get` | `captivate.api.episodes.get` | `read` | Get one episode. |
 | `episodes.list` | `captivate.api.episodes.list` | `read` | List every episode of a show, drafts and scheduled ones too. There is one long page. |
 | `episodes.listScheduled` | `captivate.api.episodes.listScheduled` | `read` | List the episodes of a show that are scheduled to go out. |
-| `episodes.publish` | `captivate.api.episodes.publish` | `destructive` | Publish an episode now. It goes out to every subscriber and to the podcast apps. |
+| `episodes.publish` | `captivate.api.episodes.publish` | `destructive` | Publish an episode now. It goes out to every subscriber and to the podcast apps. With a later date Captivate only schedules it. |
 | `episodes.saveDraft` | `captivate.api.episodes.saveDraft` | `write` | Create a draft episode. Nothing is published. |
-| `episodes.schedule` | `captivate.api.episodes.schedule` | `destructive` | Create an episode that goes out on its own at the time you set. |
-| `episodes.update` | `captivate.api.episodes.update` | `destructive` | Change an episode, or publish, schedule or unpublish it through its status. On a published episode listeners get the change. Captivate does not say what happens to fields you leave out, so read the episode first and send all of these you want to keep. |
+| `episodes.schedule` | `captivate.api.episodes.schedule` | `destructive` | Create an episode that goes out on its own at the time you set. If that time has passed, Captivate publishes it at once. |
+| `episodes.update` | `captivate.api.episodes.update` | `destructive` | Change an episode, or publish, schedule or unpublish it through its status. On a published episode listeners get the change. Captivate does not say what happens to fields you leave out, so read the episode first and send all of these you want to keep. Status and date stay as they are if you leave them out. A members-only episode (private, Exclusive, Early Access or with an expiry) can only be changed in Captivate, because this call could make it public. |
 | `media.get` | `captivate.api.media.get` | `read` | Get one audio file. |
 | `media.list` | `captivate.api.media.list` | `read` | List the audio files of a show, 20 at a time. Raise offset by 20 until you have totalCount of them. |
 | `media.search` | `captivate.api.media.search` | `read` | Find audio files of a show by name. |

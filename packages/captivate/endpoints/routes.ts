@@ -140,7 +140,7 @@ export const routes = {
 		path: '/episodes',
 		query: [],
 		description:
-			'Publish an episode now. It goes out to every subscriber and to the podcast apps.',
+			'Publish an episode now. It goes out to every subscriber and to the podcast apps. With a later date Captivate only schedules it.',
 		riskLevel: 'destructive',
 		empty: false,
 		form: [
@@ -171,7 +171,7 @@ export const routes = {
 		path: '/episodes',
 		query: [],
 		description:
-			'Create an episode that goes out on its own at the time you set.',
+			'Create an episode that goes out on its own at the time you set. If that time has passed, Captivate publishes it at once.',
 		riskLevel: 'destructive',
 		empty: false,
 		form: [
@@ -202,7 +202,7 @@ export const routes = {
 		path: '/episodes/{episode_id}',
 		query: [],
 		description:
-			'Change an episode, or publish, schedule or unpublish it through its status. On a published episode listeners get the change. Captivate does not say what happens to fields you leave out, so read the episode first and send all of these you want to keep.',
+			'Change an episode, or publish, schedule or unpublish it through its status. On a published episode listeners get the change. Captivate does not say what happens to fields you leave out, so read the episode first and send all of these you want to keep. Status and date stay as they are if you leave them out. A members-only episode (private, Exclusive, Early Access or with an expiry) can only be changed in Captivate, because this call could make it public.',
 		riskLevel: 'destructive',
 		empty: false,
 		form: [
@@ -226,6 +226,7 @@ export const routes = {
 			'link',
 			'itunes_block',
 		],
+		guard: true,
 	},
 	'media.get': {
 		method: 'GET',
@@ -354,7 +355,7 @@ export const routes = {
 		path: '/insights/{show_id}/web-player/{episode_id}',
 		query: [],
 		description:
-			'See how far people listened to an episode in the web player. averageCoverage gives, for each second, the share of listeners who heard it.',
+			"See how far people listened to an episode in the web player. averageCoverage gives the share of listeners who heard each part. Its keys are seconds from the start, in Captivate's example one for every 10 seconds.",
 		riskLevel: 'read',
 		empty: false,
 	},

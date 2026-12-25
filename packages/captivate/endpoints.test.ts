@@ -49,6 +49,11 @@ it('covers each registered operation once', () =>
 	expect(wire.map((t) => t.id).sort()).toEqual(Object.keys(schemas).sort()));
 it.each(wire)('$id sends the documented request', async (t) => {
 	const mock = intercept();
+	if (t.id === 'episodes.update')
+		mock.mockResolvedValueOnce(
+			Response.json({ success: true, episode: EPISODE }),
+		);
+
 	mock.mockResolvedValueOnce(
 		t.file
 			? new Response(Buffer.from(t.file, 'base64'), { status: t.status })
@@ -152,6 +157,9 @@ it('honors stored fields and permits per-field fallback only in confirmed defaul
 	}
 });
 
+const EPISODE = (
+	wire.find((t) => t.id === 'episodes.get')!.response as { episode: object }
+).episode;
 const login = () => Response.json({ user: { id: 'u1', token: 'session' } });
 // Every test shares one session, as calls of one account do.
 beforeAll(async () => {
@@ -233,6 +241,149 @@ it('does not blame the credentials for a sign-in reply that breaks off', async (
 		.mockResolvedValueOnce(Response.json({ shows: [] }));
 	expect(await cut.captivate.api.shows.list({})).toEqual({ shows: [] });
 });
+it('keeps the status and the clock time of an episode when they are left out', async () => {
+	const mock = intercept();
+	const change = { episode_id: 'e1', show_id: 's1', title: 'Fixed typo' };
+	mock
+		.mockResolvedValueOnce(Response.json({ success: true, episode: EPISODE }))
+		.mockResolvedValueOnce(
+			Response.json({ success: true, episode: [{ episodes_id: 'e1' }] }),
+		);
+	await call('episodes.update', change);
+	expect(
+		Object.fromEntries(mock.mock.calls.at(-1)![1]?.body as FormData),
+	).toEqual({
+		shows_id: 's1',
+		title: 'Fixed typo',
+		status: 'Published',
+		date: '2015/11/06 17:40:22',
+	});
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				success: true,
+				episode: { ...EPISODE, status: 'Draft', published_date: null },
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ success: true, episode: [{ id: 'e1' }] }),
+		);
+	await call('episodes.update', change);
+	expect(
+		Object.fromEntries(mock.mock.calls.at(-1)![1]?.body as FormData),
+	).toEqual({ shows_id: 's1', title: 'Fixed typo', status: 'Draft' });
+});
+it('never edits a members-only episode, or one it could not read', async () => {
+	const mock = intercept();
+	const change = {
+		episode_id: 'e1',
+		show_id: 's1',
+		title: 'x',
+		status: 'Published',
+	};
+	for (const more of [
+		{ status: 'Exclusive' },
+		{ status: 'Early Access' },
+		{ status: 'Expired' },
+		{ status: 'Something new' },
+		{ status: null },
+		{ episode_private: 1 },
+		{ episode_private: '1' },
+		{ exclusivity_date: '2027-01-01' },
+		{ early_access_end_date: '2027-01-01' },
+		{ episode_expiration_date: '2027-01-01' },
+	]) {
+		mock.mockResolvedValueOnce(
+			Response.json({ success: true, episode: { ...EPISODE, ...more } }),
+		);
+		const before = mock.mock.calls.length;
+		await expect(call('episodes.update', change)).rejects.toThrow(
+			'Nothing was changed',
+		);
+		expect(mock.mock.calls.length - before).toBe(1);
+	}
+	for (const reply of [
+		{ success: true },
+		{ success: true, episode: {} },
+		{ episode: [] },
+	]) {
+		mock.mockResolvedValueOnce(Response.json(reply));
+		await expect(call('episodes.update', change)).rejects.toThrow(
+			'Nothing was changed',
+		);
+	}
+});
+it('refuses a date that cannot fit, whatever the time zone', async () => {
+	const at = (h: number) =>
+		new Date(Date.now() + h * 3_600_000).toISOString().slice(0, 19);
+	const ok = (id: Id, date: string, more = {}) =>
+		schemas[id].input.safeParse({
+			show_id: 's1',
+			title: 'x',
+			media_id: 'm1',
+			date,
+			...more,
+		}).success;
+	expect([
+		ok('episodes.publish', at(13)),
+		ok('episodes.publish', at(15)),
+		ok('episodes.schedule', at(-13)),
+		ok('episodes.schedule', at(-15)),
+	]).toEqual([true, false, true, false]);
+	const e = { episode_id: 'e1' };
+	expect([
+		ok('episodes.update', at(20), { ...e, status: 'Published' }),
+		ok('episodes.update', at(-20), { ...e, status: 'Scheduled' }),
+		ok('episodes.update', at(-20), e),
+	]).toEqual([false, false, true]);
+});
+it('takes a new episode that comes back with episodes_id only', async () => {
+	const mock = intercept();
+	const record = { episodes_id: 'e1', title: 'x' };
+	mock.mockResolvedValueOnce(Response.json({ success: true, record }));
+	expect(
+		await call('episodes.publish', {
+			show_id: 's1',
+			title: 'x',
+			media_id: 'm1',
+			date: '2026-12-01T09:00:00',
+		}),
+	).toMatchObject({ record });
+});
+it('gives a large upload more time than other calls', async () => {
+	const mock = intercept();
+	const timer = jest.spyOn(AbortSignal, 'timeout');
+	mock.mockResolvedValueOnce(
+		Response.json(wire.find((t) => t.id === 'media.upload')!.response),
+	);
+	await call('media.upload', wire.find((t) => t.id === 'media.upload')!.args);
+	expect(timer).toHaveBeenLastCalledWith(500_000);
+	mock.mockResolvedValueOnce(Response.json({ hits: 1 }));
+	await call('analytics.getTotal', { show_id: 's1' });
+	expect(timer).toHaveBeenLastCalledWith(60_000);
+	timer.mockRestore();
+});
+it('blames the credentials only for a refusal of them', async () => {
+	const said: [Response, number | undefined][] = [
+		[new Response('<html>blocked</html>', { status: 403 }), 403],
+		[Response.json({ error: 'x' }, { status: 403 }), 401],
+		[Response.json({ error: 'x' }, { status: 400 }), 401],
+		[new Response('', { status: 404 }), 401],
+		[new Response('', { status: 408 }), 408],
+		[Response.json({ success: false }), 401],
+		[Response.json({ user: {} }), undefined],
+	];
+	for (const [i, [reply, status]] of said.entries()) {
+		const app = createCorsair({
+			plugins: [captivate({ key: 'k' + i, userId: 'x' + i })],
+		});
+		const mock = intercept();
+		mock.mockResolvedValueOnce(reply);
+		const e = await app.captivate.api.shows.list({}).catch((err) => err);
+		if (status) expect(e).toMatchObject({ status });
+		else expect(e.message).toContain('could not be read');
+	}
+});
 it('never publishes a draft and takes only times of the show', async () => {
 	await expect(
 		call('episodes.saveDraft', {
@@ -290,7 +441,10 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
 	const reply = async (t: Sample, body: string) => {
 		const mock = intercept();
-
+		if (t.id === 'episodes.update')
+			mock.mockResolvedValueOnce(
+				Response.json({ success: true, episode: EPISODE }),
+			);
 		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
 		return call(t.id, t.args).finally(() => mock.mockRestore());
 	};

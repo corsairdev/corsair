@@ -48,6 +48,15 @@ const media = z.looseObject({
 const local = z.iso.datetime({ local: true }).refine((v) => !v.endsWith('Z'), {
 	message: 'Leave out the time zone: dates are in the time zone of the show.',
 });
+// A date that is wrong in every time zone. The furthest are 14 hours ahead of UTC and 12 behind.
+const hours = (date: string) =>
+	(Date.parse(date + 'Z') - Date.now()) / 3_600_000;
+const past = (date: string) => hours(date) <= 14;
+const future = (date: string) => hours(date) >= -14;
+const written = episode
+	.partial({ id: true })
+	.extend({ id: z.string().nullish(), episodes_id: z.string().nullish() })
+	.refine((v) => Boolean(v.id || v.episodes_id));
 const moment = z.union([z.iso.date(), z.iso.datetime({ offset: true })]);
 const link = z.url({ protocol: /^https?$/ });
 const months = z.looseObject({
@@ -247,9 +256,13 @@ export const captivateEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.describe('Audio of the episode, from media.upload or media.list.'),
-		date: local.describe(
-			'Now or earlier, in the time zone of the show, such as 2026-12-01T09:00:00. A later date needs episodes.schedule.',
-		),
+		date: local
+			.refine(past, {
+				message: 'This date is in the future: use episodes.schedule.',
+			})
+			.describe(
+				'Now or earlier, in the time zone of the show, such as 2026-12-01T09:00:00. A later date needs episodes.schedule.',
+			),
 	}),
 	'episodes.schedule': z.strictObject({
 		show_id: segment.describe('Show ID, from shows.list.'),
@@ -300,72 +313,93 @@ export const captivateEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.describe('Audio of the episode, from media.upload or media.list.'),
-		date: local.describe(
-			'When it goes out, in the time zone of the show, such as 2026-12-31T09:00:00.',
-		),
-	}),
-	'episodes.update': z.strictObject({
-		episode_id: segment.describe('Episode ID, from episodes.list.'),
-		show_id: segment.describe('Show ID, from shows.list.'),
-		title: z.string().min(1),
-		itunes_title: z
-			.string()
-			.optional()
-			.describe('Title for Apple Podcasts, if it differs.'),
-		shownotes: z
-			.string()
-			.max(4000)
-			.optional()
-			.describe('Show notes. They may hold HTML.'),
-		summary: z
-			.string()
-			.max(4000)
-			.optional()
-			.describe('Summary for Apple Podcasts.'),
-		itunes_subtitle: z.string().max(255).optional(),
-		author: z.string().max(255).optional(),
-		episode_art: link
-			.optional()
-			.describe('Address of a picture for this episode.'),
-		explicit: z
-			.enum(['clean', 'explicit'])
-			.optional()
-			.describe('The setting of the show counts if you leave it out.'),
-		episode_type: z
-			.enum(['full', 'bonus', 'trailer'])
-			.optional()
-			.describe('A trailer should be under 10 minutes.'),
-		episode_season: z
-			.number()
-			.int()
-			.min(0)
-			.optional()
-			.describe('Season number.'),
-		episode_number: z
-			.number()
-			.int()
-			.min(0)
-			.optional()
-			.describe('Episode number. It matters for serial shows.'),
-		donation_link: link.optional(),
-		donation_text: z.string().optional(),
-		link: link.optional().describe('Website of the episode.'),
-		media_id: z.string().min(1).optional().describe('Audio of the episode.'),
 		date: local
-			.optional()
+			.refine(future, {
+				message:
+					'This date is in the past, so the episode would go out at once: use episodes.publish.',
+			})
 			.describe(
-				'Date in the time zone of the show, such as 2026-12-31T09:00:00. Keep it in line with the status.',
+				'When it goes out, in the time zone of the show, such as 2030-01-15T09:00:00.',
 			),
-		status: z
-			.enum(['Draft', 'Scheduled', 'Published'])
-			.describe(
-				'Send the status the episode has now, unless you want to change it.',
-			),
-		itunes_block: z
-			.boolean()
-			.optional()
-			.describe('true takes the episode out of Apple Podcasts.'),
 	}),
+	'episodes.update': z
+		.strictObject({
+			episode_id: segment.describe('Episode ID, from episodes.list.'),
+			show_id: segment.describe('Show ID, from shows.list.'),
+			title: z.string().min(1),
+			itunes_title: z
+				.string()
+				.optional()
+				.describe('Title for Apple Podcasts, if it differs.'),
+			shownotes: z
+				.string()
+				.max(4000)
+				.optional()
+				.describe('Show notes. They may hold HTML.'),
+			summary: z
+				.string()
+				.max(4000)
+				.optional()
+				.describe('Summary for Apple Podcasts.'),
+			itunes_subtitle: z.string().max(255).optional(),
+			author: z.string().max(255).optional(),
+			episode_art: link
+				.optional()
+				.describe('Address of a picture for this episode.'),
+			explicit: z
+				.enum(['clean', 'explicit'])
+				.optional()
+				.describe('The setting of the show counts if you leave it out.'),
+			episode_type: z
+				.enum(['full', 'bonus', 'trailer'])
+				.optional()
+				.describe('A trailer should be under 10 minutes.'),
+			episode_season: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe('Season number.'),
+			episode_number: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe('Episode number. It matters for serial shows.'),
+			donation_link: link.optional(),
+			donation_text: z.string().optional(),
+			link: link.optional().describe('Website of the episode.'),
+			media_id: z.string().min(1).optional().describe('Audio of the episode.'),
+			date: local
+				.optional()
+				.describe(
+					'New date in the time zone of the show, such as 2030-01-15T09:00:00. Leave it out to keep the date of the episode. To send the one you read, copy the clock time of published_date without the Z.',
+				),
+			status: z
+				.enum(['Draft', 'Scheduled', 'Published'])
+				.optional()
+				.describe(
+					'New status. Leave it out to keep the status of the episode.',
+				),
+			itunes_block: z
+				.boolean()
+				.optional()
+				.describe('true takes the episode out of Apple Podcasts.'),
+		})
+		.refine(
+			(v) =>
+				!v.date ||
+				(v.status === 'Scheduled'
+					? future(v.date)
+					: v.status === 'Published'
+						? past(v.date)
+						: true),
+			{
+				message:
+					'The date does not fit the status: Scheduled needs a later date, Published an earlier one.',
+				path: ['date'],
+			},
+		),
 	'media.get': z.strictObject({
 		media_id: segment.describe('Media ID, from media.list.'),
 	}),
@@ -563,29 +597,29 @@ export const captivateEndpointOutputSchemas = {
 	'episodes.saveDraft': z
 		.looseObject({
 			success: z.boolean().nullish(),
-			record: episode.nullish(),
-			episode: z.union([episode, z.array(episode)]).nullish(),
+			record: written.nullish(),
+			episode: z.union([written, z.array(written)]).nullish(),
 		})
 		.refine((v) => v.record != null || v.episode != null),
 	'episodes.publish': z
 		.looseObject({
 			success: z.boolean().nullish(),
-			record: episode.nullish(),
-			episode: z.union([episode, z.array(episode)]).nullish(),
+			record: written.nullish(),
+			episode: z.union([written, z.array(written)]).nullish(),
 		})
 		.refine((v) => v.record != null || v.episode != null),
 	'episodes.schedule': z
 		.looseObject({
 			success: z.boolean().nullish(),
-			record: episode.nullish(),
-			episode: z.union([episode, z.array(episode)]).nullish(),
+			record: written.nullish(),
+			episode: z.union([written, z.array(written)]).nullish(),
 		})
 		.refine((v) => v.record != null || v.episode != null),
 	'episodes.update': z
 		.looseObject({
 			success: z.boolean().nullish(),
-			record: episode.nullish(),
-			episode: z.union([episode, z.array(episode)]).nullish(),
+			record: written.nullish(),
+			episode: z.union([written, z.array(written)]).nullish(),
 		})
 		.refine((v) => v.record != null || v.episode != null),
 	'media.get': z.looseObject({ success: z.boolean().nullish(), media: media }),
