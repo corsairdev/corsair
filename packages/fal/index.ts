@@ -16,6 +16,9 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
+import type { OperationSet, WayOf } from 'corsair/mcp-tools';
+import { mcpOperations, pickWay } from 'corsair/mcp-tools';
 import { Account, Files, Models, Queue, Requests, Usage } from './endpoints';
 import type { FalEndpointInputs, FalEndpointOutputs } from './endpoints/types';
 import {
@@ -23,6 +26,7 @@ import {
 	FalEndpointOutputSchemas,
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
+import { falMcpTools } from './mcp/tools';
 import { FalSchema } from './schema';
 import { RequestWebhooks } from './webhooks';
 import { matchFalTenantWebhook } from './webhooks/tenant-matcher';
@@ -33,13 +37,16 @@ import type {
 import { isFalWebhook, RequestCompletedEventSchema } from './webhooks/types';
 
 export type FalPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/** `managed` signs in with fal through Corsair Hub; see `falSignIn`. */
+	authType?: PickAuth<'api_key' | 'managed'>;
 	/** A fal API key (fal.ai/dashboard/keys). Overrides the stored key. */
 	key?: string;
 	hooks?: InternalFalPlugin['hooks'];
 	webhookHooks?: InternalFalPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
-	permissions?: PluginPermissionsConfig<typeof falEndpointsNested>;
+	permissions?: PluginPermissionsConfig<
+		typeof falEndpointsNested & typeof falSignIn.endpoints
+	>;
 };
 
 export type FalContext = CorsairPluginContext<
@@ -189,6 +196,15 @@ const falWebhookSchemas = {
 	},
 } as const satisfies RequiredPluginWebhookSchemas<typeof falWebhooksNested>;
 
+/**
+ * A sign-in's token works only on fal's MCP server, not on the REST API the
+ * operations above call. Signed in, the plugin has these in their place.
+ */
+export const falSignIn = mcpOperations(
+	{ plugin: 'fal', appName: 'fal', url: 'https://mcp.fal.ai/mcp' },
+	falMcpTools,
+);
+
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
 // A queued request runs on fal after submit returns. Status values are the
@@ -281,13 +297,14 @@ export const falAuthConfig = {
 	api_key: {
 		account: ['user_id'] as const,
 	},
+	managed: { account: [] as const },
 } as const satisfies PluginAuthConfig;
 
 export type BaseFalPlugin<T extends FalPluginOptions> = CorsairPlugin<
 	'fal',
 	typeof FalSchema,
-	typeof falEndpointsNested,
-	typeof falWebhooksNested,
+	WayOf<T, typeof falEndpointsNested, typeof falSignIn.endpoints>,
+	WayOf<T, typeof falWebhooksNested, Record<string, never>>,
 	T,
 	typeof defaultAuthType
 >;
@@ -303,20 +320,29 @@ export function fal<const T extends FalPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
-	return {
+	const signedIn = options.authType === 'managed';
+	const plugin = {
 		id: 'fal',
 		authConfig: falAuthConfig,
 		schema: FalSchema,
 		options,
 		hooks: options.hooks,
 		webhookHooks: options.webhookHooks,
-		endpoints: falEndpointsNested,
-		webhooks: falWebhooksNested,
-		endpointMeta: falEndpointMeta,
-		endpointSchemas: falEndpointSchemas,
-		webhookSchemas: falWebhookSchemas,
-		pluginWebhookMatcher: isFalWebhook,
-		pluginTenantWebhookMatcher: matchFalTenantWebhook,
+		...pickWay(options.authType, {
+			appName: 'fal',
+			key: {
+				endpoints: falEndpointsNested,
+				endpointMeta: falEndpointMeta,
+				endpointSchemas: falEndpointSchemas,
+			},
+			signIn: falSignIn,
+		}),
+		// fal posts a result only to the address `queue.submit` gave it, which a
+		// sign-in doesn't have.
+		webhooks: signedIn ? {} : falWebhooksNested,
+		webhookSchemas: signedIn ? {} : falWebhookSchemas,
+		pluginWebhookMatcher: signedIn ? undefined : isFalWebhook,
+		pluginTenantWebhookMatcher: signedIn ? undefined : matchFalTenantWebhook,
 		errorHandlers: {
 			...errorHandlers,
 			...options.errorHandlers,
@@ -332,10 +358,20 @@ export function fal<const T extends FalPluginOptions>(
 				if (!key) throw new AuthMissingError('fal', 'api_key');
 				return key;
 			}
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'fal');
+			}
 
-			throw new AuthMissingError('fal', 'api_key');
+			throw new AuthMissingError('fal', options.authType);
 		},
-	} satisfies InternalFalPlugin;
+	} satisfies Omit<
+		InternalFalPlugin,
+		'endpoints' | 'endpointMeta' | 'webhooks'
+	> &
+		OperationSet & { webhooks: object };
+	// The operations and webhooks depend on the auth type in T, which TypeScript
+	// can't work out inside the function.
+	return plugin as unknown as ExternalFalPlugin<T>;
 }
 
 export type {

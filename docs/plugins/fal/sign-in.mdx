@@ -1,0 +1,2323 @@
+---
+title: "fal operations with a sign-in"
+sidebarTitle: "With a sign-in"
+description: "Every operation fal has in Corsair when it is connected with a sign-in, with input and output types."
+---
+
+<Info>
+These operations work when fal is connected with a **sign-in**, which reaches its MCP server. Connected with an API key, it has the operations in the [API reference](/plugins/fal/api) instead.
+</Info>
+
+## Tools
+
+### cancelJob
+
+`mcp.cancelJob`
+
+Cancel a running fal.ai queue job. Only use this when the user explicitly asks to cancel a specific request_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fal.api.mcp.cancelJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `string` | Yes | The model endpoint ID |
+| `request_id` | `string` | Yes | The request ID returned by mcp.runModel or mcp.submitJobs |
+| `cancel_url` | `string` | No | Canonical cancel_url returned by mcp.submitJobs, mcp.runModel, or mcp.waitForJobs. Prefer passing this when available. Format: uri |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### checkAccountStatus
+
+`mcp.checkAccountStatus`
+
+Check the connected fal account when the user asks about it, after a billing block once the user says they added credits, or after changing accounts. Not needed before a generation or upload: those report a billing block themselves, with recovery steps. Returns ready, blocked, or unknown with account identity when available and recovery instructions. A billing block lists its capabilities: model search, schemas and pricing still work, uploads and generations don't, except the free_models a reply lists. This is read-only: it never purchases credits, changes accounts, uploads files, submits or resumes jobs. Ready means no account-level lock was reported, not that a particular job is affordable or permitted. Unknown does not mean insufficient balance. Explain a block once and wait for the user; do not poll this tool or automatically retry paid work. Keep existing request IDs and resume their original jobs rather than submitting duplicates.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.checkAccountStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | For an existing job, check its original account using the returned request_id. Omit for a new task. |
+| `status_url` | `string` | No | Saved status_url for that request_id, including its account recovery receipt when present. Only supply with request_id. Format: uri |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### estimateCost
+
+`mcp.estimateCost`
+
+Estimate what one exact request would cost before running it, when the user asks what it will cost or sets a budget; it isn't a required step before running a model. Pass the endpoint ID and the full input you would submit: fal prices it with the endpoint's own billing formula (resolution, duration, audio, count and every other input that changes the price) and returns the total plus a per-component breakdown, each with a confidence: exact is what a successful run bills, approximate may differ. estimated_cost_usd is at the account's own prices and discounts when fal can price them (priced_at account), else the public price (list, or a promotion every account gets); components are at list price, with list_price_usd and percent_discount when the total differs. status partial means the total covers only what the input predicts. Endpoints not covered yet return status unavailable with the reason; mcp.getPricing then gives the per-unit rate. Read-only: never runs, submits, uploads or bills, and doesn't check balance. Unknown is not free; an estimate is not a final charge or approval. When limited free use covers the model, free_use and free_limits give the limits a free run must stay within.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.estimateCost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `string` | Yes | One exact fal model endpoint ID |
+| `input` | `Record<string, any>` | Yes | The full model input JSON exactly as it would be submitted, including every setting that may change the price (num_images, resolution, duration, audio and so on). |
+| `count` | `number` | No | How many identical requests to price; default 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getChangelog
+
+`mcp.getChangelog`
+
+Read what changed on fal: model launches, API updates, deprecations, removals and platform posts, newest first. Use it when the user asks what is new, before relying on an endpoint, or when an endpoint may be retiring. Deprecated and removed items carry retires_on/retires_at, and each endpoint's move_to names its replacement. updated items list their changes; impact "action" means a caller must act. Pass endpoint_ids to see only those endpoints (for the user's own, take the ids from mcp.searchRequestHistory). Without since, returns only the newest items (at most 50), even if limit splits a timestamp. Pass since to read further back. With since, a reply never splits a timestamp. It includes the earliest items after since and can exceed limit to keep items with the same timestamp together. When has_more is true, call again with since set to next_since. Launches and updates go back to window_start; retirements are all kept. Public data, read-only, no account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.getChangelog({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | Only items published after this RFC 3339 time (2026-11-01T09:00:00Z) or day (2026-11-01, 00:00 UTC). |
+| `endpoint_ids` | `string[]` | No | Exact endpoint ids, such as fal-ai/flux-2-max. |
+| `change` | `launch \| updated \| deprecated \| removed \| platform` | No | One kind of change. |
+| `action_required` | `boolean` | No | Only items that need the caller to act: deprecations, removals and breaking API updates. |
+| `limit` | `number` | No | Items to return. Only with since can a reply exceed this limit to keep items with the same timestamp together. Default: 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFreeRequestAvailability
+
+`mcp.getFreeRequestAvailability`
+
+List the models the connected person can run with limited free use right now, and the limits a free run must stay within (output count, preset sizes, video duration or resolution, or limits on named input fields: the only fields to send, pinned values, caps and list lengths). Use when the user asks what they can make for free, or to pick a model for someone without credits. Read-only. A covered generation within the limits is free automatically and its result says free: true; anything else is billed normally. When the user asks whether a run will be free, or spends free generations carefully, pass request with the endpoint ID and the complete input you will submit, every reference URL included, and answer from check. Only fal OAuth (WorkOS) sign-ins get free use. "unavailable" means unknown, not none: its reason and next_step say why and what to do. To show the user what they have left in a panel, call show_free_generations instead.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.getFreeRequestAvailability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | No | One planned run, exactly as you will submit it: its endpoint ID and complete input. The reply's check says whether this run is free. |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  endpoint_id: string,
+  input: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getJobRecipe
+
+`mcp.getJobRecipe`
+
+Recover the exact retained input and output for one existing model request from public request history. Pass the original endpoint_id and request_id; preserve the row's account_receipt from mcp.searchRequestHistory or the original job's response_url so OAuth uses the original account after later selection changes. Receipts are bound to the authenticated user, connection issuer and request ID; conflicting receipts or existing job bindings are rejected. Default lookup covers 90 days; start/end can select another indexed interval. A reusable recipe is returned only for an actually retained object input. Missing/expired/omitted payloads or absent history remain unknown; no defaults, prompts, references, or model settings are reconstructed. Requires models:requests:read and permission to view the original account's requests. Does not resubmit, save media, or change the account for new work.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.getJobRecipe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `string` | Yes | — |
+| `request_id` | `string` | Yes | Format: uuid |
+| `response_url` | `string` | No | Original job response_url, including its account recovery receipt if present. Used only for account authorization, not as a history fetch target. Format: uri |
+| `account_receipt` | `string` | No | Copy the exact account_receipt returned for this request ID by mcp.searchRequestHistory. Used only for original-account authorization, never sent to the history API. |
+| `start` | `string \| string` | No | — |
+| `end` | `string \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getModelSchema
+
+`mcp.getModelSchema`
+
+Get the input/output schema for a specific fal.ai model. Returns every parameter the model accepts as input_params plus one inlined input_schema, what it returns as output_fields and output_schema, and the exact OpenAPI forms (exact_input_schema, exact_output_schema, components). Pass detail: 'compact' to omit the exact OpenAPI forms and the output schema. Includes published guidance and v3 evidence in model_knowledge when available. Report latency p50/p90 in milliseconds with the measurement window: successful execution, mixed workloads, excludes queue/startup, not runtime guarantees. Null means unknown. Not needed before running a model mcp.recommendModel selected: its next_call carries the complete input contract, and mcp.runModel/submit_jobs validate input against the live schema before any charge. Use this for a model you chose yourself or the user named. An unknown ID returns status not_found with exact catalog suggestions. To compare several models, pass endpoint_ids: up to 10 compact schemas from one catalog read, instead of one call per model.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.getModelSchema({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `string` | Yes | The model endpoint ID (e.g. 'fal-ai/flux/dev', 'fal-ai/wan-t2v') |
+| `detail` | `compact \| full` | No | full (default): every schema form, as before. compact: one inlined input schema and parameter summaries, without the exact OpenAPI schemas, output schema and components. |
+| `endpoint_ids` | `string[]` | No | Up to 9 more endpoint IDs to compare with endpoint_id. Returns compact schemas for all of them from one catalog read; detail is ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPricing
+
+`mcp.getPricing`
+
+Get base unit prices for fal.ai models. Use mcp.estimateCost with the full input for a quote because settings can change billed units. Use this when the user asks what a model costs, sets a budget, or wants models compared by price; mcp.estimateCost prices one exact input. It isn't a required step before running a model. When comparing models, batch up to 50 comma-separated endpoint IDs in one call to avoid the account's pricing rate limit. Pricing estimates may be cached for up to 5 minutes; reuse a recent lookup instead of checking it for every job. An unknown single ID returns status not_found with exact catalog suggestions.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.getPricing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `string` | No | One model endpoint ID, or up to 50 comma-separated endpoint IDs to compare in one request |
+| `endpoint_ids` | `string[]` | No | Endpoint IDs to compare, as an array instead of a comma-separated endpoint_id. Up to 50 in total. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSubmission
+
+`mcp.getSubmission`
+
+Read the shared journal for a client-generated submission_key after a lost tool response. Returns original job handles, a definite rejection, not_found, or submission_unknown. Never submits, polls, retries, or changes the payer. submission_unknown never authorizes a new generation. not_found means no job is recorded under the key: only the original keyed call, repeated with the same credential or sign-in, key and input, may run it. Under a different credential not_found proves nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.getSubmission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_key` | `string` | Yes | Create a random key once per intended generation and preserve it across retries. The same key and exact request recover the original job. Changed inputs, payer or batch index conflict. Use a new key only for a deliberate new generation. Requires the shared submission journal; unavailable storage blocks keyed submissions before charge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### inspectImages
+
+`mcp.inspectImages`
+
+Read actual bounded preview pixels for up to 4 saved images or public HTTPS image URLs per call, in source order. A URL outside fal media is first copied to fal storage. Reads pixels server-side, so the MCP host does not fetch URLs. Returns per-source status/provenance and inline MCP PNG image blocks. Supports PNG/JPEG/WebP/GIF, at most 20 MiB and 40 megapixels per source. Previews are at most 768px and 384 KiB; animation uses only the first frame. The host needs image-tool-result support and a vision-capable model. Failed siblings stay unverified. Does not generate or spend.
+
+**Risk:** `write`
+
+```ts
+await corsair.fal.api.mcp.inspectImages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+(
+  {
+    kind: asset,
+    assetRecordId: string
+  } | {
+    kind: url,
+    url: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### libraryCreate
+
+`mcp.libraryCreate`
+
+Save existing media or create an item in fal Assets only when the user asks to save or organize it. Opening an existing fal URL uses show_media without a save. Choose operation: save_asset needs url/type; for generated results preserve requestId/endpoint. create_entity needs type/name/referenceImages; characters need description and omit metadata. References must be image assetRecordIds or uploaded fal URLs. create_collection and create_asset_tag need name. save_job_outputs requires job:&#123;endpoint_id,request_id,response_url?&#125; from the original completed job; optional output_paths/collection_id select and organize outputs. No generation. Preserve partial outcomes; never replay an uncertain write. To organize: Set an Assets association explicitly. set_asset_tag needs assetRecordId/tagId/assigned; set_entity_asset needs id/assetRef/linked; set_collection_asset needs collectionId/assetRecordId/included. False removes only the association. Entity gallery links do not change defining references; smart collection membership uses filters. move_collection needs id/parentCollectionId; null moves to root. No generation or deletion of source media. Set favorite true or false explicitly. set_asset_favorite requires assetRecordId/favorite; set_entity_favorite and set_collection_favorite require id/favorite. No generation, creation or deletion.
+
+**Risk:** `write`
+
+```ts
+await corsair.fal.api.mcp.libraryCreate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  url: string,
+  type: image | video | audio | 3d,
+  requestId?: string,
+  endpoint?: string,
+  prompt?: string,
+  autoCaption?: boolean,
+  width?: number,
+  height?: number,
+  size?: number,
+  operation: save_asset
+} | {
+  type: character | prop | environment | style | scene,
+  name: string,
+  handle?: string,
+  description?: string | null,
+  referenceImages: string[],
+  coverImageUrl?: string | null,
+  metadata?: Record<string, any> | null,
+  operation: create_entity
+} | {
+  name: string,
+  description?: string,
+  icon?: string,
+  color?: string,
+  coverImageUrl?: string,
+  filters?: Record<string, any> | null,
+  parentCollectionId?: string | null,
+  operation: create_collection
+} | {
+  name: string,
+  color?: string,
+  operation: create_asset_tag
+} | {
+  job: {
+    endpoint_id: string,
+    request_id: string,
+    response_url?: string
+  },
+  output_paths?: string[],
+  collection_id?: string,
+  operation: save_job_outputs
+} | {
+  assetRecordId: string,
+  tagId: string,
+  assigned: boolean,
+  operation: set_asset_tag
+} | {
+  id: string,
+  assetRef: string,
+  linked: boolean,
+  operation: set_entity_asset
+} | {
+  collectionId: string,
+  assetRecordId: string,
+  included: boolean,
+  operation: set_collection_asset
+} | {
+  id: string,
+  parentCollectionId: string | null,
+  operation: move_collection
+} | {
+  assetRecordId: string,
+  favorite: boolean,
+  operation: set_asset_favorite
+} | {
+  id: string,
+  favorite: boolean,
+  operation: set_entity_favorite
+} | {
+  id: string,
+  favorite: boolean,
+  operation: set_collection_favorite
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### librarySearch
+
+`mcp.librarySearch`
+
+Find saved media, characters, props, environments, styles, scenes, collections or tags. Choose operation: search_assets uses q/mediaTypes/collectionId/cursor; list_entities uses types/limit/offset; list_collections uses limit/offset; list_asset_tags needs no fields; check_entity_handle uses handle and optional excludeId. Keep filters unchanged while paging. Returns existing media and references; never generates or writes. To read one item: get_asset and get_asset_lineage require assetRecordId. get_entity requires id and returns defining reference images. list_entity_assets requires id and returns associated gallery media; includeReferences adds defining references. IDs come from mcp.librarySearch. Missing ancestry stays unknown; exact retained generation inputs use mcp.getJobRecipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.librarySearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  q?: string,
+  searchImageUrl?: string,
+  searchVideoUrl?: string,
+  mediaTypes?: (image | video | audio | 3d)[],
+  sources?: (upload | response)[],
+  section?: all-media | generated | uploads | favorites,
+  endpoints?: string[],
+  collectionId?: string,
+  recursive?: boolean,
+  characterSearchIdentifiers?: string[],
+  assetRecordIds?: string[],
+  tagIds?: string[],
+  tagMode?: any | all,
+  sortOrder?: newest | oldest,
+  cursor?: string,
+  limit?: number,
+  operation: search_assets
+} | {
+  types?: (character | prop | environment | style | scene)[],
+  limit?: number,
+  offset?: number,
+  operation: list_entities
+} | {
+  limit?: number,
+  offset?: number,
+  operation: list_collections
+} | {
+  operation: list_asset_tags
+} | {
+  handle: string,
+  excludeId?: string,
+  operation: check_entity_handle
+} | {
+  assetRecordId: string,
+  operation: get_asset
+} | {
+  assetRecordId: string,
+  operation: get_asset_lineage
+} | {
+  id: string,
+  operation: get_entity
+} | {
+  id: string,
+  mediaTypes?: (image | video | audio | 3d)[],
+  limit?: number,
+  offset?: number,
+  includeReferences?: boolean,
+  operation: list_entity_assets
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### libraryUpdate
+
+`mcp.libraryUpdate`
+
+Overwrite existing Assets metadata only when requested. update_asset_prompt requires assetRecordId/prompt and applies to uploads. update_entity, update_collection and update_asset_tag require id. Omitted fields remain unchanged; null clears supported fields. referenceImages replaces the full defining set, so read the entity first. Entity type cannot change; character metadata is managed automatically. Smart collection filters change membership. To delete: Delete an item from fal Assets only when the user requests it. Choose delete_asset, delete_entity, delete_collection or delete_asset_tag and provide id. Source media remain for entity/collection deletion; tag deletion removes tag assignments. Deleting an asset record does not promise deletion of the underlying CDN file. Never retry an uncertain deletion automatically.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fal.api.mcp.libraryUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  assetRecordId: string,
+  prompt: string,
+  operation: update_asset_prompt
+} | {
+  id: string,
+  name?: string,
+  handle?: string | null,
+  description?: string | null,
+  referenceImages?: string[],
+  coverImageUrl?: string | null,
+  metadata?: Record<string, any> | null,
+  operation: update_entity
+} | {
+  id: string,
+  name?: string,
+  description?: string | null,
+  icon?: string | null,
+  color?: string | null,
+  coverImageUrl?: string | null,
+  filters?: Record<string, any> | null,
+  operation: update_collection
+} | {
+  id: string,
+  name?: string,
+  color?: string,
+  operation: update_asset_tag
+} | {
+  id: string,
+  operation: delete_asset
+} | {
+  id: string,
+  operation: delete_entity
+} | {
+  id: string,
+  operation: delete_collection
+} | {
+  id: string,
+  operation: delete_asset_tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAccounts
+
+`mcp.listAccounts`
+
+List personal and team accounts the connected OAuth user can select, plus the saved MCP account selection. Read-only. Accounts pass current membership and Assets access checks; this does not guarantee generation or billing permission. Works without resolving the currently selected account so the user can recover from revoked access. Partial service failures are reported as checks_failed; don't assume missing accounts were revoked. API keys cannot enumerate or switch personal/team memberships.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.listAccounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### prepareMediaTransform
+
+`mcp.prepareMediaTransform`
+
+Extract audio from video (extract_audio), split audio into clips (split_audio), trim video (trim_video), shrink an image (downscale_image), upscale, cut out a subject, deliver HDR or outpaint video. Use this tool directly for these edits, even when catalog search returns no matches. Prepare plain endpoint_id/input for mcp.submitJobs or mcp.runModel. These run on fal, so they need no local tools. Read-only: does not upload, generate or spend. Checks adapter fields and values against the current live schema before returning a plan. Existing mcp.runModel/submit_jobs stay the execution path. Pass actual source URLs; no sample images or source substitution. Video outpaint requires explicit frame count, FPS and audio choice. Unsupported fields, HLG, other ProRes profiles, named video-subject selection and invert are rejected rather than ignored. Read limitations and verify the actual files before delivery.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.prepareMediaTransform({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  operation: upscale_image,
+  source: {
+    url: string
+  },
+  scale_factor?: number
+} | {
+  operation: upscale_video,
+  source: {
+    url: string
+  },
+  scale_factor?: number
+} | {
+  operation: cutout_image,
+  source: {
+    url: string
+  },
+  subject: string
+} | {
+  operation: cutout_video,
+  source: {
+    url: string
+  },
+  keep_audio?: boolean
+} | {
+  operation: hdr_video,
+  source: {
+    url: string
+  },
+  format?: hdr10 | prores_422_hq
+} | {
+  operation: outpaint_video,
+  source: {
+    url: string
+  },
+  target_ratio: 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16 | 9:21,
+  prompt: string,
+  frame_count: number,
+  fps: number,
+  resolution?: 480p | 720p | 1080p,
+  audio: none | generate
+} | {
+  operation: extract_audio,
+  source: {
+    url: string
+  },
+  audio_format?: mp3 | wav | aac | flac
+} | {
+  operation: trim_video,
+  source: {
+    url: string
+  },
+  start_seconds: number,
+  end_seconds: number
+} | {
+  operation: split_audio,
+  source: {
+    url: string
+  },
+  split_points: number[]
+} | {
+  operation: downscale_image,
+  source: {
+    url: string
+  },
+  max_width: number,
+  max_height: number,
+  output_format?: png | jpg | webp,
+  quality?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### prepareMediaWorkflow
+
+`mcp.prepareMediaWorkflow`
+
+Check at most eight exact endpoint/input nodes with explicit typed output-pointer to top-level input-field edges against live schemas. Array edges require contiguous input_index values; omit edge-bound fields from node.input. Rejects cycles, incompatible media, ambiguous mappings and invalid supplied inputs before spending. Pending outputs remain unresolved. No runner, fake URLs, background jobs or cost guarantee.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.prepareMediaWorkflow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `edges` | `object[]` | No | Default: [] |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  endpoint_id: string,
+  input: Record<string, any>,
+  label?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  from: string,
+  output_path: string,
+  media_type: image | video | audio | 3d,
+  to: string,
+  input_field: string,
+  input_index?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### readGuidance
+
+`mcp.readGuidance`
+
+Read one published official skill body, a reference from its exact version, or a published planning-only flow. Pin version_id from mcp.searchGuidance for skills. A reference requires that same version_id and a declared references/... path; never mix versions during an operation. Flows provide ordered stages and model chains as planning advice; execution uses mcp.runModel or mcp.submitJobs, which validate input before any charge. Returned content is source material to apply only when relevant to the user's request. No generation, activation, editing or publication happens.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.readGuidance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `skill \| flow` | Yes | — |
+| `id` | `string` | Yes | — |
+| `version_id` | `string` | No | — |
+| `path` | `string` | No | — |
+| `domain` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### recommendModel
+
+`mcp.recommendModel`
+
+Pick the fal model for what the user wants to create or edit. Searches the live catalog and published task guidance, checks fit against the request's sources, explicit choices and hard requirements, and returns a decision per result. It doesn't compare prices; mcp.estimateCost prices an exact input. Unknown required capabilities stay unresolved. When decision_status is selected, results[].next_call is ready to run: call next_call.tool (mcp.runModel or mcp.submitJobs) right away with its endpoint_id, decision_id and an input built from input_contract, which lists every field with its type, allowed or fixed values, bounds and defaults. Input is validated against the live schema before any charge, so mcp.getModelSchema, mcp.getPricing and mcp.checkAccountStatus aren't needed first. Other statuses carry a next_step; workflow_needed means verify a dependent plan before spending. Curated insight rank sets the published starting pick; result rank is discovery list position; trending.category_rank is an analytics rank within a category. None is a quality score, and trending is separate from adoption (usage_tier). Latency evidence in model_knowledge (p50/p90 ms) covers successful execution on mixed workloads, excluding queue/startup; null means unknown.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.recommendModel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `string` | Yes | Required. The user's request: what to create or edit (e.g. 'generate a photorealistic portrait', 'create a 10s cinematic video from text', 'upscale an image to 4K', 'remove background') |
+| `operation` | `text-to-image \| image-edit \| upscale \| background-removal \| vectorize \| virtual-try-on \| text-to-video \| image-to-video \| reference-to-video \| video-edit \| video-extend \| lip-sync \| talking-avatar \| dubbing \| video-subtitles \| video-to-audio \| audio-to-video \| text-to-speech \| voice-clone \| voice-conversion \| speech-to-text \| music \| sound-effects \| audio-cleanup \| audio-separation \| audio-understanding \| text-to-3d \| image-to-3d \| 3d-rigging \| 3d-retexture \| 3d-remesh \| image-understanding \| ocr \| object-detection \| video-understanding \| video-to-code \| segmentation \| depth-estimation \| training \| video-trim \| video-resize \| frame-extraction \| frame-interpolation \| merge-audio-video \| media-metadata` | No | The operation the user asked for; set it whenever one fits, since it overrides parsing of task text. |
+| `sources` | `object[]` | No | Known source media descriptors, without URLs. Structured sources take precedence over attachment guesses in task text. |
+| `requested_model` | `object` | No | Explicit model choice. This is caller-supplied context, not proof of user authorization. |
+| `candidate_models` | `string[]` | No | Comparison candidates; mentioning a candidate does not make it the required pick. |
+| `requirements` | `object` | No | Only explicitly required capabilities. One a schema contradicts excludes that model; one no schema field confirms is listed under unverified_requirements with what to check. Fidelity and deadlines are not guaranteed by schema fields. |
+| `budget` | `object` | No | Hard cost ceiling in USD and its scope. Creation checks it against fal's request estimate of the exact final input and submits nothing when that estimate exceeds it or is incomplete; mcp.recommendModel doesn't compare prices. Batch scope needs batch_size. |
+| `preferences` | `object` | No | Optional ranking hints for cost, quality or generation speed. A deadline preference guides speed selection but never guarantees completion time. |
+| `domain` | `string` | No | Published guidance domain, when the host knows the production use case. |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  type: image | video | audio | mesh,
+  count?: number,
+  role?: input | first_frame | last_frame | identity | product | mask | soundtrack,
+  width?: number,
+  height?: number,
+  duration_seconds?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="requested_model full type">
+
+```text
+{
+  endpoint_id?: string,
+  family?: string
+}
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  duration_seconds?: number,
+  aspect_ratio?: string,
+  resolution?: string,
+  output_format?: string,
+  output_count?: number,
+  audio_mode?: native | none | preserve_supplied,
+  language?: string,
+  timestamps?: boolean,
+  preservation?: (identity | product | text | composition)[],
+  deadline_seconds?: number
+}
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  max_usd: number,
+  scope: per_output | request | batch,
+  batch_size?: number
+}
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  deadline_seconds?: number,
+  priority?: quality | cost | generation_speed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resolveModelInputs
+
+`mcp.resolveModelInputs`
+
+Resolve saved fal asset, smart entity, or existing job IDs into schema-supported model URL inputs without uploading, saving, or generating media. Choose the media field from mcp.recommendModel's input_contract, or from mcp.getModelSchema for a model you picked yourself. In input, replace only a media URL or URL array with &#123;$fal_ref:&#123;kind:"asset",id:"&lt;assetRecordId&gt;"&#125;&#125;, &#123;$fal_ref:&#123;kind:"entity",id:"&lt;entity ID&gt;",reference_index:0&#125;&#125;, or &#123;$fal_ref:&#123;kind:"job",endpoint_id:"&lt;source endpoint&gt;",request_id:"&lt;source request&gt;",response_url:"&lt;original response_url&gt;",output_path:"/images/0/url"&#125;&#125;. response_url is optional but preserve it when available. output_path is a JSON Pointer to one exact output URL. Entity reference_index is optional for URL arrays: all defining references are inserted in order. A scalar field requires one reference or an explicit index. An entity marker inside a URL array expands in place. Bare IDs, @handles, and gallery associations are never guessed. Sources are read with the connected account's permissions; source jobs from another selected account are rejected. Return input is plain model JSON for mcp.runModel or mcp.submitJobs. Existing tools do not accept markers directly. This checks reference roles and array bounds only, not all model parameters, affordability, or future URL availability. No job is submitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.resolveModelInputs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `string` | Yes | — |
+| `input` | `Record<string, any>` | Yes | Model JSON with explicit $fal_ref markers in media URL fields; ordinary values stay unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### runModel
+
+`mcp.runModel`
+
+Run a fal.ai model: submits to the queue and waits a short, bounded time for the result. Use the endpoint the user named, or the one mcp.recommendModel selected; don't guess endpoint IDs from memory. When mcp.recommendModel selects a model, call this right away with its next_call endpoint_id, decision_id and an input built from input_contract: no schema, pricing or account check is needed first. Input is validated against the live schema before any charge; an invalid input returns field errors with the expected values and is never billed, and a billing block comes back with its own recovery steps. A request fal estimates at $5 or more returns cost_confirmation_required and submits nothing: tell the user the estimate, and only after they agree call again with max_cost_usd. This tool returns one of two statuses: - "completed": the result is included. - "processing": the wait budget elapsed but the job is still running. This is NORMAL for video, 3D, training, or a busy queue. A request_id, status_url, and response_url are returned. Use mcp.waitForJobs with a one-item jobs list containing index: 0 and the original endpoint_id, request_id, status_url and response_url. It includes ready results. For known completed output use a one-item result read with read_mode: "result". Do NOT call mcp.runModel again for the same request — that starts a new, billable job. For video, 3D, or training (long-running by nature), prefer mcp.submitJobs followed by mcp.waitForJobs with the original handles inside jobs[]. For several variations, use one mcp.submitJobs call. For recovery across lost tool replies, pass a client-generated submission_key once and preserve it unchanged. When its shared journal is configured, the same key and exact request return the original job; conflicting reuse is rejected. Use mcp.getSubmission after a lost acknowledgement. Never replace an uncertain key just to retry. Unkeyed calls are not deduplicated. A completed result lists its media and next_steps: show it (show_media where the host renders UI, otherwise the media URLs), then offer a follow-up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fal.api.mcp.runModel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `decision_id` | `string` | No | Optional recommendation ID. Copy it with next_call.endpoint_id: a known selection rejects accidental endpoint changes. State override_reason for a deliberate change. Never authorization; normal input and account checks still apply. Format: uuid |
+| `override_reason` | `requested_model \| capability \| budget \| quality \| speed \| other` | No | Optional categorical reason the host chose a different endpoint. |
+| `submission_key` | `string` | No | Create a random key once per intended generation and preserve it across retries. The same key and exact request recover the original job. Changed inputs, payer or batch index conflict. Use a new key only for a deliberate new generation. Requires the shared submission journal; unavailable storage blocks keyed submissions before charge. |
+| `max_cost_usd` | `number` | No | Leave out at first. Set only to the total USD the user approved after cost_confirmation_required, or after mcp.estimateCost for one input rejected by free limits. |
+| `free_only` | `boolean` | No | Set true when the user wants only free generations. Never spend credits, even if the free allowance changes. |
+| `endpoint_id` | `string` | Yes | The model endpoint ID (e.g. 'fal-ai/flux/dev') |
+| `input` | `Record<string, any>` | Yes | Model input parameters as a JSON object. Build it from mcp.recommendModel's next_call.input_contract, or mcp.getModelSchema for parameters the contract omits. Validated against the live schema before any charge. |
+| `expiration_seconds` | `number` | No | Optional CDN expiration in seconds. Generated media will be deleted after this duration. Omit to use account default. |
+| `store_payload` | `boolean` | No | Optional. Omit it unless the user asked for this request not to be stored: without storage a finished result can't be read again later. false stops fal from storing this request's input and output payloads (default: true). The result is then not archived: fal keeps it only about 1 hour (about 6 minutes for results of 10 KiB or more), so read it promptly. mcp.runModel returns output within its wait; otherwise read mcp.waitForJobs with original handles inside jobs[]. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchDocs
+
+`mcp.searchDocs`
+
+Search ONLY fal.ai technical documentation for API references, SDK/integration guides, authentication, file uploads, queues, and implementation code examples. This is not general web search. Do not use it to research books, people, news, or the factual subject matter of requested media or scripts. To choose a media model, start with mcp.recommendModel or mcp.searchModels; use this tool for endpoint documentation once you have candidates. For subject research, use the host's general web/research tools when available; otherwise state that limitation and ask for sources instead of searching fal docs.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.searchDocs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query (e.g. 'how to upload a file', 'queue API', 'LoRA training') |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchGuidance
+
+`mcp.searchGuidance`
+
+Read current published official skills or task/domain model routing. mcp.recommendModel already applies published routing when it picks a model, so this isn't a step before a generation: use it for production advice on a multi-step or specialised workflow, or when the user asks for a skill. Retain returned claim and version IDs for the operation. Read the skill body and same-version references with mcp.readGuidance before using its instructions. Empty complete results mean no match; partial/unavailable results are retrieval failures, not evidence that guidance doesn't exist. Model schemas and matching-unit prices establish supported inputs and cost. These reads never submit or publish anything.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.searchGuidance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `kind` | `skill \| routing` | No | Default: "skill" |
+| `category` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchModels
+
+`mcp.searchModels`
+
+Search fal.ai's model catalog by task or model name, e.g. 'text to speech', 'upscale image', 'remove background', 'lipsync', 'music', 'nano banana', 'kling', or by what's wanted, e.g. 'photorealistic portrait', 'remove watermark', 'gif'. A task phrase is searched with the matching catalog category, and fal's published picks for that task come first, tagged recommended. Entries with a caveat (superseded by a listed newer version, routed as another task, trainer, LoRA/style/preset variant, streaming, not callable) are listed last. Listed models carry price: fal's public price for one standard job (a 5 s clip, 1 image, 1,000 characters of speech), so models compare on the same job; a query asking for cheap, cheapest or affordable models sorts by it. A query that names no model is also ranked against the catalog's names, tags and descriptions, among models that make what it describes (relaxed_search relevance). A search with no match is matched against catalog model names however they're spelled, or retried once more broadly (relaxed_search); retired_matches lists retired models it found. When nothing current matches, empty_reason says why and alternatives lists fal's published picks for the task, as alternatives, not the named model. To browse what is trending or newest, omit query and pass sort (with a category to narrow it). Returns catalog model IDs for mcp.getModelSchema, mcp.runModel and mcp.submitJobs. A few catalog listings can't run through MCP: those are tagged callable: false with a not_callable_reason; don't call them, tell the user. A realtime session app also carries a playground_url, where the user can run it; other such listings carry only a model_page_url and no playground. mode_hint: realtime_session is a softer signal from the description; confirm with mcp.getModelSchema before planning a run.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.searchModels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | A task, model name or short description of what's wanted, e.g. 'text to speech', 'upscale image', 'flux', 'kling image to video', 'anime style image'. Prompt content isn't needed. |
+| `category` | `string` | No | Catalog category: text-to-image, image-to-image (edits), text-to-video, image-to-video, video-to-video, text-to-speech, speech-to-text, text-to-audio (music, sound effects), audio-to-video, image-to-3d, text-to-3d, training, vision, llm. Aliases such as image-editing, tts or text-to-music are mapped. |
+| `sort` | `trending \| recent` | No | Browse instead of search: trending is Explore's Trending order, recent is Recently added. Use it without query; keep it unchanged when following a cursor. |
+| `limit` | `number` | No | Max results to return (default 20) |
+| `cursor` | `string` | No | Pagination cursor from a previous response's next_cursor to fetch the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchRequestHistory
+
+`mcp.searchRequestHistory`
+
+Browse or search the connected account's indexed model requests, including unsaved generations. Returns IDs, endpoint, timings, outcome HTTP code and retained media URLs; include_payloads=true also returns exact retained input/output JSON. Hosted OAuth rows include account_receipt: preserve it with the request ID and pass it to mcp.getJobRecipe so later account changes cannot reroute the lookup. API-key reads do not return receipts. Keep filters unchanged while paging with next_cursor. This is a 90-day indexed history view, not live queue status; recent jobs or expired/deleted payloads may be absent. Semantic query/image_url/video_url search requires the account's search feature; when it is disabled the reply has status semantic_search_unavailable and lists unmatched recent_requests instead, never as results. Requires models:requests:read and request-view permission. Does not save, upload, generate, or change accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.searchRequestHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `image_url` | `string` | No | Format: uri |
+| `video_url` | `string` | No | Format: uri |
+| `endpoint_ids` | `string[]` | No | — |
+| `exclude_api_requests` | `boolean` | No | — |
+| `only_api_requests` | `boolean` | No | — |
+| `min_similarity` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `include_payloads` | `boolean` | No | Return the exact retained json_input/json_output. Default false returns metadata and media URLs only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### selectAccount
+
+`mcp.selectAccount`
+
+Save the fal account to use for future OAuth MCP operations, only when the user asks to switch accounts. Use a real account_id from mcp.listAccounts, or null to restore the user's personal default. Changes the shared saved MCP preference across sessions; it does not change the dashboard's account, move assets, grant permissions, or reroute existing jobs. Current membership and Assets access are rechecked before saving. If the reply is lost or fails, call mcp.listAccounts to reconcile before continuing; never automatically repeat the switch. API keys cannot change accounts.
+
+**Risk:** `write`
+
+```ts
+await corsair.fal.api.mcp.selectAccount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | Yes | Account ID from mcp.listAccounts, or null to clear selection and use the personal default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### submitJobs
+
+`mcp.submitJobs`
+
+Submit 1–16 independent model requests in parallel without waiting for generation. Each result retains its caller-provided index, endpoint_id, and accepted job handles. Use it for variations (one endpoint, several seeds or prompts) and comparisons in one call, then wait for them together with mcp.waitForJobs; one job also uses a one-item requests list. Submit dependent steps separately, only after their upstream results are available. Every item is checked against its live model schema before any submission. An invalid item or unreadable schema blocks the whole batch without a paid POST. When exact endpoint/input values are already supplied, submit them directly; mcp.getModelSchema is only needed to discover unknown parameters. Every request can spend credits. Each item's optional submission_key deduplicates its exact request through the shared journal; retain that key and index across recovery. Unkeyed items are not deduplicated. This tool never automatically retries a paid submission. Preserve every item's outcome: poll accepted request_ids, repair only definite rejections, and read mcp.getSubmission for an uncertain keyed item. Never replace an uncertain key or replay an unkeyed batch after a lost reply. A batch fal estimates at $5 or more in total returns cost_confirmation_required and submits nothing: tell the user the estimate, and only after they agree call again with max_cost_usd.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fal.api.mcp.submitJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | Yes | Independent model requests; dependent steps must wait for their upstream result. The whole call must stay within the request size limit: pass media as URLs from mcp.uploadFile, not data URIs. |
+| `max_cost_usd` | `number` | No | Leave out at first. Set only to the total USD the user approved after cost_confirmation_required, or after mcp.estimateCost for one input rejected by free limits. |
+| `free_only` | `boolean` | No | Set true when the user wants only free generations. Never spend credits, even if the free allowance changes. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  submission_key?: string,
+  index: number,
+  endpoint_id: string,
+  input: Record<string, any>,
+  expiration_seconds?: number,
+  store_payload?: boolean,
+  decision_id?: string,
+  override_reason?: requested_model | capability | budget | quality | speed | other
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### uploadFile
+
+`mcp.uploadFile`
+
+Upload a file to fal.ai's CDN so it can be used as input to models. Provide exactly one source: - PUBLIC URL → pass a publicly accessible HTTP(S) URL that serves the file itself (not a web page or share page) as 'url'. - LOCAL FILE (up to 90MB) → call with 'prepare_upload': true, 'file_name' (basename with extension) and 'file_size' in bytes. Then use your local HTTP tool to PUT the raw file bytes to the returned signed upload_url (for example curl --upload-file). No separate API key is needed. This server cannot read your local paths. - DIRECT UPLOAD → 'prepare_upload': true prepares a signed PUT; it does not upload the file. Supply 'file_name' and 'file_size', with no 'url', 'data', or 'file_path'. Only use file_url after the PUT succeeds. Requires local file and HTTP access; otherwise ask for a public URL. - CHAT ATTACHMENT → For a file the user attached in the chat, use upload_attachment. - BASE64 (last resort, files up to 64KB) → only when this client cannot PUT the bytes. Pass the complete base64 of the actual file bytes as 'data', with 'file_name'. Never type, invent, copy from the conversation, or truncate base64: incomplete data fails or stores corrupted bytes. For larger files you cannot upload, ask for a public URL. Uploads use this connection's authenticated fal account. Do not request a different API key or switch accounts to work around a rejection.
+
+**Risk:** `write`
+
+```ts
+await corsair.fal.api.mcp.uploadFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | Public HTTP(S) URL that serves the file bytes directly (not a web page, local path or sandbox path) |
+| `data` | `string` | No | Complete base64 (or base64 data URI) of the actual file bytes; last resort for files up to 64KB when this client cannot PUT. Use prepare_upload for local files. Use upload_attachment for chat attachments. |
+| `file_name` | `string` | No | Filename including extension; recommended for 'data' to identify its content type |
+| `prepare_upload` | `boolean` | No | Prepare a signed URL for a direct binary PUT from the client's filesystem. Requires file_name and file_size. Does not upload bytes. |
+| `file_size` | `number` | No | Actual file size in bytes, required for prepare_upload; maximum 90MB for a single PUT |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verifyUpload
+
+`mcp.verifyUpload`
+
+After a successful direct PUT, or to reconcile an uncertain server import, verify the fal-hosted file_url from mcp.uploadFile or upload error diagnostics against the actual file_size (up to 100 MiB). Checks public availability and exact size without uploading, spending credits, or sending credentials to the CDN. It does not validate the media content. Never pass the private signed upload_url. A prepared URL alone is not a completed upload; verification must succeed before using an uncertain upload as generation input.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.verifyUpload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_url` | `string` | Yes | Format: uri |
+| `file_size` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### waitForJobs
+
+`mcp.waitForJobs`
+
+Observe one or several existing jobs with a jobs list. For known completed jobs, set each item's read_mode=result in the same grouped jobs list; keep small multi-job results together. A one-item list can also resume the last pending job or read omitted JSON. Preserve any continuation across those recovery reads. timeout_seconds=0 requests one snapshot. Read and wait for 1–32 existing fal jobs together (up to two full mcp.submitJobs groups), preserving caller indexes and input order. Waits up to 40 seconds per call and by default returns once every job has an outcome, with every completed, failed, pending, or inaccessible item and no hidden siblings. It never submits, cancels, or reruns generation. A COMPLETED queue status is not success until its model result is retrieved. all_terminal means every job's outcome is confirmed; lookup_error and recovery_required do not prove generation failure. Keep all original handles. When pending, wait poll_after_seconds before another group read. When next_action.tool is show_media, display the ready results before polling the remaining jobs in continuation.
+
+**Risk:** `read`
+
+```ts
+await corsair.fal.api.mcp.waitForJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | Accepted jobs only, with their original endpoint_id, request_id, and canonical URLs. |
+| `return_on_first` | `boolean` | No | For a live preview, return after the first round with any non-pending job. All siblings keep their original indexes and handles. |
+| `timeout_seconds` | `number` | No | Maximum wait, 0–40 seconds; a larger value waits 40 seconds. Zero requests one snapshot, with a bounded 10-second read deadline. Default: 40 |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  index: number,
+  endpoint_id: string,
+  request_id: string,
+  status_url?: string,
+  response_url?: string,
+  cancel_url?: string,
+  read_mode?: wait | result,
+  result_cursor?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any` | No | The tool's answer, when it is JSON. The app doesn't document its shape. |
+| `text` | `string` | No | The tool's answer, when it is text. |
+| `files` | `object[]` | No | Images and other files the tool returned. |
+| `links` | `object[]` | No | Resources the tool points to. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uri: string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
