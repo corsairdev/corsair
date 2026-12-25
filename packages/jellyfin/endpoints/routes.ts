@@ -638,7 +638,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Takes items off a playlist. An item that is on it twice goes twice. The plugin reads the playlist first and stops when one of them is not on it. The items stay in the library.',
+			'Takes items off a playlist. An item that is on it more than once has the same entry id each time, so all of them go. The plugin reads the playlist first and stops when one of them is not on it. The items stay in the library.',
 	},
 	'items.markPlayed': {
 		method: 'POST',

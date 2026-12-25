@@ -304,7 +304,7 @@ function limits(
 		);
 }
 
-/** A new user sees every library, so limits are set at once. */
+/** A new user sees every library, so limits are set at once. If that fails, nobody can sign in as them. */
 async function addUser(target: Target, args: Loose) {
 	const id = 'users.create';
 	const { Name, Password, ...rights } = given(args);
@@ -313,23 +313,47 @@ async function addUser(target: Target, args: Loose) {
 	const user = await run(id, routes[id], target, { Name, Password }, problem);
 	if (!wanted) return user;
 	const { Id: userId, Policy } = Object(user);
-	try {
+	const partly = (error: unknown, what: string) => {
+		// The kind of the error stays, as it says when to go on.
+		if (error instanceof Error)
+			error.message = `Jellyfin ${id}: the user was added${typeof userId === 'string' ? ` with the id ${userId}` : ''}, ${what} Do not add them again. ${error.message}`;
+		return error;
+	};
+	const set = async (changes: Loose) => {
 		if (
 			typeof userId !== 'string' ||
 			typeof Object(Policy).IsAdministrator !== 'boolean'
 		)
-			throw new Error('The new user could not be read');
-		await run(
+			throw new Error('The new user could not be read.');
+		const reply = await run(
 			id,
-			routes['users.setAccess'],
+			{ ...routes['users.setAccess'], empty: true },
 			target,
-			{ userId, ...Policy, ...rights },
+			{ userId, ...Policy, ...changes },
 			problem,
 		);
+		if (reply !== null) throw new Error('The answer is not known.');
+	};
+	try {
+		await set(rights);
+	} catch (error) {
+		const locked = await set({ IsDisabled: true }).then(
+			() => true,
+			() => false,
+		);
+		throw partly(
+			error,
+			locked
+				? 'but it is not certain that the rights were set, so they were disabled and cannot sign in. Set the rights again with users.setAccess, together with IsDisabled false.'
+				: 'but it is not certain that the rights were set, and they could not be disabled either. They may see EVERY library now. Look with users.get, and set the rights with users.setAccess.',
+		);
+	}
+	try {
 		return await run(id, routes['users.get'], target, { userId }, problem);
-	} catch {
-		throw new Error(
-			`Jellyfin ${id}: the user was added${typeof userId === 'string' ? ` with the id ${userId}` : ''}, but it is not certain that the rights were set. They may see EVERY library now. Look with users.get, and set the rights with users.setAccess.`,
+	} catch (error) {
+		throw partly(
+			error,
+			'and the server took the rights, but the user could not be read after that. Look with users.get.',
 		);
 	}
 }

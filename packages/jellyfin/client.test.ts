@@ -1,5 +1,6 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
+import { errorHandlers } from './error-handlers';
 import { jellyfinEndpointInputSchemas as inputs } from './index';
 
 const ORIGIN = 'https://jellyfin.example.org';
@@ -708,16 +709,85 @@ test('a new user gets the limits at once', async () => {
 	calls = [];
 	await failure(run('users.create', { ...login, EnabledFolders: [ID] }));
 	expect(calls).toHaveLength(0);
+});
+
+test('a new user whose rights are not certain cannot sign in', async () => {
+	const Policy = { IsAdministrator: false, EnableAllFolders: true };
+	const kim = { Name: 'kim', Id: ID, Policy };
+	const args = {
+		Name: 'kim',
+		Password: 'made-up-Pass-2',
+		EnableAllFolders: false,
+		EnabledFolders: [ID],
+	};
+	const busy = () =>
+		new Response(null, { status: 429, headers: { 'Retry-After': '7' } });
+	for (const refused of [
+		() => json(null, 500),
+		() => json({ message: 'Not saved' }),
+		busy,
+	]) {
+		calls = [];
+		// A good answer waits behind, so that only the refusal can be the reason.
+		replies = [json(kim), refused(), done(), json(kim)];
+		const { message } = await failure(run('users.create', args));
+		expect(message).toContain(`added with the id ${ID}`);
+		expect(message).toContain('disabled and cannot sign in');
+		expect(message).not.toContain('EVERY');
+		expect(calls).toHaveLength(3);
+		expect(calls[2]).toEqual({
+			method: 'POST',
+			url: `/Users/${ID}/Policy`,
+			body: { ...Policy, IsDisabled: true },
+		});
+		for (const still of [
+			() => json(null, 500),
+			() => json({ message: 'Not saved' }),
+		]) {
+			replies = [json(kim), refused(), still(), json(kim)];
+			expect((await failure(run('users.create', args))).message).toContain(
+				'may see EVERY library now',
+			);
+		}
+	}
+	calls = [];
+	replies = [json({ Id: ID }), done(), done()];
+	expect((await failure(run('users.create', args))).message).toContain(
+		'may see EVERY library now',
+	);
+	expect(calls).toHaveLength(1);
+	calls = [];
+	replies = [json(kim), done(), json(null, 500)];
+	const { message } = await failure(run('users.create', args));
+	expect(message).toContain('the server took the rights');
+	expect(calls).toHaveLength(3);
+});
+
+test('a limit that is reached after the user was added keeps its status and is not tried again', async () => {
+	const kim = { Name: 'kim', Id: ID, Policy: { IsAdministrator: false } };
+	const busy = () =>
+		new Response(null, { status: 429, headers: { 'Retry-After': '7' } });
 	for (const rest of [
-		[json(kim), json(null, 500)],
-		[json(kim), json({ message: 'Not saved' })],
-		[json(kim), done(), json(null, 500)],
-		[json({ Id: ID })],
+		[json(kim), busy(), done()],
+		[json(kim), done(), busy()],
 	]) {
 		replies = rest;
-		expect(
-			(await failure(run('users.create', { ...login, ...limits }))).message,
-		).toContain(`added with the id ${ID}`);
+		const error = await failure(
+			run('users.create', {
+				Name: 'kim',
+				Password: 'made-up-Pass-2',
+				MaxParentalRating: 10,
+			}),
+		);
+		expect(error).toMatchObject({
+			name: 'ApiError',
+			status: 429,
+			retryAfter: 7000,
+		});
+		expect(error.message).toContain('Do not add them again');
+		expect(await errorHandlers.RATE_LIMIT.handler(error)).toEqual({
+			maxRetries: 0,
+		});
 	}
 });
 
