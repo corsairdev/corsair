@@ -586,7 +586,7 @@ const operations = {
 		'Search grants of the funders behind Europe PMC, such as Wellcome, the ERC and the UK research councils: title, abstract, investigator, institution, amount and dates. `HitCount` is the total.',
 		z.strictObject({
 			query: queryWith(grantProblem).describe(
-				'Words, or fields such as pi:"Smith" (investigator), ga:"Wellcome Trust" (funder), gid:203141 (grant ID), title:malaria, aff:Oxford, active_date:2024 or 2024-05-31, kw:cancer, abstract:vaccine, rorid:029chgv08 (the ROR ID of the institution), doi:10.35802/203141. All words have to match. OR in capitals works, NOT does not. A funder needs its full name, or a short one it uses, such as ERC.',
+				'Words, or fields such as pi:"Smith" (investigator), ga:"Wellcome Trust" (funder), gid:203141 (grant ID), title:malaria, aff:Oxford, active_date:2024 or 2024-05-31, kw:cancer, abstract:vaccine, rorid:029chgv08 (the ROR ID of the institution), doi:10.35802/203141. All words have to match. OR in capitals works, NOT does not. The fields cat, doid, pi_id and author_id are refused: Europe PMC documents them, but they found nothing when tried. A funder needs its full name, or a short one it uses, such as ERC.',
 			),
 			page: z
 				.number()
