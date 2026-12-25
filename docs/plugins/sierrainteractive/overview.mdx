@@ -1,0 +1,150 @@
+---
+title: "Sierra Interactive plugin"
+sidebarTitle: "Overview"
+description: "Add and update leads, log notes and tasks, and look up agents, saved searches and listings in Sierra Interactive, a real estate CRM."
+---
+
+Use **Sierra Interactive** through Corsair: one client, typed API calls.
+
+Ask your Sierra Interactive account admin for the API key of your site, and paste it here.
+
+Start with `users.list` and `leads.find`. A lead is found by its id, email address or phone number in `leads.get`. Most other lead calls take the id or email.
+
+Lists return up to 100 rows. Pass the next `pageNumber` until you reach `totalPages`.
+
+Creating a lead, or changing its status or tags, can start automations and action plans your account set up in Sierra, and those may message the lead.
+
+`leads.create` needs a password for the account the lead gets on your website. It sends no welcome email. `leads.createAndWelcome` does.
+
+`leads.addNote` tells nobody. An information or showing request sends the lead no automatic reply, but Sierra may still tell the agent about it. The versions ending in `AndNotify` or `AndReply` send the notice or the reply.
+
+Webhook events are not offered, because Sierra Interactive documents no signature for them.
+
+[API reference](https://api.sierrainteractivedev.com/)
+
+**What you get:**
+
+- 41 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/sierrainteractive better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/sierrainteractive better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/sierrainteractive better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/sierrainteractive better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { sierrainteractive } from '@corsair-dev/sierrainteractive';
+
+export const corsair = createCorsair({
+	plugins: [
+		sierrainteractive({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Sierra Interactive credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+sierrainteractive({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'sierrainteractive',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Returns the users of the account, such as agents and managers.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sierrainteractive.api.users.list({});
+```
+
+
+**`leads.addNote`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sierrainteractive.api.leads.addNote({
+	leadIdOrEmail: 'ana@example.com',
+	body: { message: 'Tile arrives Tuesday' },
+});
+```
+
+
+See the full list on the [API](/plugins/sierrainteractive/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/sierrainteractive/api">
+    Every `sierrainteractive.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
