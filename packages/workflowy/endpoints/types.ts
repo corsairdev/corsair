@@ -8,13 +8,13 @@ const nodeId = z
 	.string()
 	.transform(
 		(v) =>
-			/^https:\/\/(?:beta\.)?workflowy\.com\/#\/([\w-]+)/.exec(v)?.[1] ?? v,
+			/^https:\/\/(?:beta\.)?workflowy\.com\/#\/([\w-]+)\/?$/.exec(v)?.[1] ?? v,
 	)
 	.pipe(
 		z
 			.string()
 			.min(1)
-			.refine((v) => !/^\.{1,2}$|[\\/\x00-\x1f\x7f]/.test(v)),
+			.refine((v) => !/^\.{1,2}$|[\\/%?#\s\x00-\x1f\x7f]/.test(v)),
 	);
 // What gets changed is named by its own ID only. Workflowy documents words such as
 // today or None for reading and for places, not for the bullet to change.
