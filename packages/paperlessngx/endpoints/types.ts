@@ -200,7 +200,7 @@ const workflowTriggerRequestInput = z.strictObject({
 		.nullable()
 		.optional()
 		.describe(
-			'Only files from this place. Wildcards such as ".pdf" or "invoice" are allowed',
+			'Only files from this place. A star stands for any text, as in *.pdf',
 		),
 	filter_filename: z
 		.string()
@@ -208,7 +208,7 @@ const workflowTriggerRequestInput = z.strictObject({
 		.nullable()
 		.optional()
 		.describe(
-			'Only files with this name. Wildcards such as ".pdf" or "invoice" are allowed',
+			'Only files with this name. A star stands for any text, as in *.pdf',
 		),
 	filter_mailrule: z.number().int().nullable().optional(),
 	matching_algorithm: z
@@ -347,10 +347,11 @@ const workflowActionRequestInput = z.strictObject({
 	assign_change_users: z.array(z.number().int()).optional(),
 	assign_change_groups: z.array(z.number().int()).optional(),
 	assign_custom_fields: z.array(z.number().int()).optional(),
-	assign_custom_fields_values: open
+	assign_custom_fields_values: z
+		.record(z.string(), z.json())
 		.nullable()
 		.optional()
-		.describe('Optional values to assign to the custom fields.'),
+		.describe('Values for assign_custom_fields, by the id of the field'),
 	remove_all_tags: z.boolean().optional(),
 	remove_tags: z.array(z.number().int()).optional(),
 	remove_all_correspondents: z.boolean().optional(),
@@ -370,16 +371,31 @@ const workflowActionRequestInput = z.strictObject({
 	remove_change_groups: z.array(z.number().int()).optional(),
 	email: workflowActionEmailRequestInput.nullable().optional(),
 	webhook: workflowActionWebhookRequestInput.nullable().optional(),
-	passwords: open
+	passwords: z
+		.array(z.string().min(1))
+		.min(1)
 		.nullable()
 		.optional()
 		.describe(
-			'Passwords to try when removing PDF protection. Separate with commas or new lines.',
+			'Passwords to try, for an action that takes the protection off a PDF',
 		),
-	ai_suggestion_fields: open
+	ai_suggestion_fields: z
+		.array(
+			z.enum([
+				'title',
+				'tags',
+				'correspondent',
+				'document_type',
+				'storage_path',
+				'created',
+			]),
+		)
+		.min(1)
 		.nullable()
 		.optional()
-		.describe('Which of the AI-suggested fields to apply to the document.'),
+		.describe(
+			'What to take over from the AI suggestions, for an action that applies them',
+		),
 	ai_create_missing: z
 		.boolean()
 		.optional()
@@ -474,7 +490,7 @@ const notesReply = z.looseObject({
 	user: basicUserReply.nullish(),
 });
 const customFieldInstanceReply = z.looseObject({
-	value: z.union([text, count, map]).nullish(),
+	value: z.union([text, count, map, flag, z.array(count)]).nullish(),
 	field: count.nullish(),
 });
 const documentVersionInfoReply = z.looseObject({
@@ -2089,7 +2105,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Only files with this name. Wildcards such as ".pdf" or "invoice" are allowed',
+				'Only files with this name. A star stands for any text, as in *.pdf',
 			),
 		filter_attachment_filename_exclude: z
 			.string()
@@ -2097,7 +2113,7 @@ export const paperlessngxEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'No files with this name. Wildcards such as ".pdf" or "invoice" are allowed',
+				'No files with this name. A star stands for any text, as in *.pdf',
 			),
 		maximum_age: z
 			.number()
@@ -2215,7 +2231,7 @@ export const paperlessngxEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Only files with this name. Wildcards such as ".pdf" or "invoice" are allowed',
+					'Only files with this name. A star stands for any text, as in *.pdf',
 				),
 			filter_attachment_filename_exclude: z
 				.string()
@@ -2223,7 +2239,7 @@ export const paperlessngxEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'No files with this name. Wildcards such as ".pdf" or "invoice" are allowed',
+					'No files with this name. A star stands for any text, as in *.pdf',
 				),
 			maximum_age: z
 				.number()

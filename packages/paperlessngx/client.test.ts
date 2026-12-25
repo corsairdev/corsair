@@ -330,7 +330,7 @@ test('hides what a workflow sends to other services, and keeps the rest', async 
 				...action,
 				passwords: ['[set]'],
 				webhook: {
-					url: 'https://[set]@hooks.example.org/in?token=[set]',
+					url: 'https://[set]@hooks.example.org/[set]',
 					headers: { Authorization: '[set]' },
 					params: { key: '[set]' },
 					body: 'password: see the note',
@@ -345,6 +345,27 @@ test('hides what a workflow sends to other services, and keeps the rest', async 
 			.message,
 	).toContain('[set] stands for a value');
 	expect(calls).toEqual([]);
+});
+
+test('hides passwords an action holds as one text', async () => {
+	replies = [
+		json({
+			id: 1,
+			triggers: [],
+			actions: [{ id: 3, type: 1, passwords: 'private' }],
+		}),
+	];
+	const shown = await send(options, 'workflows.get', { id: 1 });
+	expect(JSON.stringify(shown)).not.toContain('private');
+});
+
+test('asks for the id along with the chosen fields', async () => {
+	await send(options, 'documents.get', { id: 12, fields: ['title'] });
+	await send(options, 'documents.search', { fields: ['id', 'title'] });
+	const asked = calls.map((one) =>
+		new URL(one.url, 'https://x.example').searchParams.get('fields'),
+	);
+	expect(asked).toEqual(['id,title', 'id,title']);
 });
 
 test('never names the parts of another workflow', async () => {

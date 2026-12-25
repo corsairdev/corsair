@@ -9,25 +9,19 @@ function decoded(text: string): string {
 	return plain === text ? text : decoded(plain);
 }
 
-/**
- * An address someone saved, without the password and the query values in it.
- * A token in the path stays, because nothing tells it from the rest of the path.
- */
+/** An address someone saved, with only its server: a login or a token can sit in any other part of it. */
 // Replies have passed no schema yet, so anything can come in.
 export function hidden(raw: unknown) {
-	if (typeof raw !== 'string') return raw;
-	const [address = '', ...rest] = raw.split('#')[0]!.split('?');
-	// A password can hold an @ itself, so the last one before the path counts.
-	const open = address.replace(/\/\/[^/]*@/, `//${MARK}@`);
-	if (!rest.length) return open;
-	const query = rest
-		.join('?')
-		.split('&')
-		.map((part) => {
-			const end = part.indexOf('=');
-			return end < 0 ? part && MARK : part.slice(0, end + 1) + MARK;
-		});
-	return `${open}?${query.join('&')}`;
+	if (typeof raw !== 'string' || !raw) return raw;
+	const [, scheme, login, host, rest] =
+		/^([a-z][a-z0-9+.-]*:\/\/)([^/?#]*@)?([^/?#@]*)(.*)$/is.exec(raw) ?? [];
+	if (!scheme) return MARK;
+	return (
+		scheme +
+		(login ? `${MARK}@` : '') +
+		host +
+		(rest === '/' || !rest ? rest : `/${MARK}`)
+	);
 }
 
 /** Refuses a change that would save the mark in place of the real value. */

@@ -162,11 +162,19 @@ const bulk = (method: string, documents: unknown, parameters: Loose) => ({
 	parameters,
 });
 
+/** A document without its id is of no use, so that field is always asked for. */
+const withId = (args: Loose): Loose =>
+	Array.isArray(args.fields)
+		? { ...args, fields: [...new Set(['id', ...args.fields])] }
+		: args;
+
 function prepare(id: string, args: Loose): Loose {
 	const { documents, ...rest } = args;
 	switch (id) {
 		case 'documents.search':
-			return { truncate_content: true, ...args };
+			return withId({ truncate_content: true, ...args });
+		case 'documents.get':
+			return withId(args);
 		case 'documents.setCorrespondent':
 			return bulk('set_correspondent', documents, {
 				correspondent: number(args.correspondent),
@@ -320,8 +328,11 @@ function finish(id: string, value: unknown): unknown {
 							params: marks(item.params),
 						},
 					];
-				if (FLOWS.test(id) && name === 'passwords' && Array.isArray(item))
-					return [name, item.map(() => '[set]')];
+				if (FLOWS.test(id) && name === 'passwords' && item)
+					return [
+						name,
+						Array.isArray(item) ? item.map(() => '[set]') : '[set]',
+					];
 				return [name, finish(id, item)];
 			}),
 	);

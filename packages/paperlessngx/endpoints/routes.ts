@@ -559,7 +559,7 @@ export const routes = {
 		query: ['page', 'page_size'],
 		riskLevel: 'read',
 		description:
-			'Lists the mailboxes Paperless-ngx reads. Passwords come back as **********.',
+			'Lists the mailboxes Paperless-ngx reads. Passwords are left out.',
 	},
 	'mailAccounts.create': {
 		method: 'POST',
@@ -573,7 +573,7 @@ export const routes = {
 		method: 'GET',
 		path: '/mail_accounts/{id}/',
 		riskLevel: 'read',
-		description: 'Gives one mailbox. Its password comes back as **********.',
+		description: 'Gives one mailbox. Its password is left out.',
 	},
 	'mailAccounts.update': {
 		method: 'PATCH',
