@@ -1,0 +1,582 @@
+---
+title: "GoCanvas API: Forms"
+sidebarTitle: "Forms"
+description: "GoCanvas API reference for Forms: 11 `gocanvas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCanvas API reference](/plugins/gocanvas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignUser
+
+`forms.assignUser`
+
+Assign a form to a user, so they can fill it in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.forms.assignUser({
+	form_id: 4639578,
+	body: { user_id: 114, department_id: 1234 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_id: number | string,
+  department_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`forms.create`
+
+Create a form that stays unpublished. Easiest is to change what forms.get returns with format nested. forms.update publishes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.forms.create({
+	body: {
+		name: 'Site visit',
+		sections: [{
+			description: 'Visit',
+			sheets: [{
+				description: 'Details',
+				sheet_type_id: 10,
+				entries: [{ label: 'Name', original_type_id: 0, required: true }],
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  department_id?: number | string,
+  sections?: Record<string, JsonValue>[],
+  builder_version?: string,
+  pdf?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `root_version_id` | `number \| string \| null` | No | — |
+| `dispatch_enabled` | `boolean \| null` | No | — |
+| `workflow_enabled` | `boolean \| null` | No | — |
+| `web_form` | `boolean \| null` | No | — |
+| `email_options` | `number \| string \| null` | No | — |
+| `view_pdf_mobile` | `boolean \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `image_id` | `number \| string \| null` | No | — |
+| `workflow_id` | `JsonValue \| null` | No | — |
+| `root_version_updated_at` | `string \| null` | No | — |
+| `builder_version` | `string \| null` | No | — |
+| `builder_type` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`forms.delete`
+
+Delete a form. GoCanvas keeps the data and only hides it, unless hard_delete is true. A hard delete also removes its assignments, department shares, workflows, integrations and custom PDFs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.forms.delete({ form_id: 346127, hard_delete: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `hard_delete` | `boolean` | No | Delete it permanently. Without it GoCanvas hides the record and keeps its data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`forms.get`
+
+Read a form with its fields. minimal lists just the fields with the entry IDs that answers need, nested is the full definition. Each published version has its own ID: pass version published with the root_version_id to get the current one.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.forms.get({ form_id: 346127, format: 'minimal', version: 'published' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `format` | `nested \| flat \| minimal \| metadata` | No | Defaults to "minimal". |
+| `version` | `published` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `root_version_id` | `number \| string \| null` | No | — |
+| `dispatch_enabled` | `boolean \| null` | No | — |
+| `workflow_enabled` | `boolean \| null` | No | — |
+| `web_form` | `boolean \| null` | No | — |
+| `email_options` | `number \| string \| null` | No | — |
+| `view_pdf_mobile` | `boolean \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `image_id` | `number \| string \| null` | No | — |
+| `workflow_id` | `JsonValue \| null` | No | — |
+| `root_version_updated_at` | `string \| null` | No | — |
+| `builder_version` | `string \| null` | No | — |
+| `builder_type` | `string \| null` | No | — |
+| `sections` | `JsonValue[] \| null` | No | — |
+| `sheets` | `JsonValue[] \| null` | No | — |
+| `entries` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getBasicPdf
+
+`forms.getBasicPdf`
+
+Read the source PDF of a basic form with its layout, as forms.create and forms.update take it. The PDF comes as base64 and can be large.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.forms.getBasicPdf({ form_id: 346127 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `virus_scan_complete` | `boolean \| null` | No | — |
+| `base64` | `string \| null` | No | — |
+| `pages` | `JsonValue[] \| null` | No | — |
+| `elements` | `JsonValue[] \| null` | No | — |
+| `layouts` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`forms.list`
+
+List the forms you can use. People who manage forms see all of them, others only the ones assigned to them. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.forms.list({ assigned: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigned` | `boolean` | No | Only the forms assigned to you. |
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null,
+  dispatch_enabled?: boolean | null,
+  workflow_enabled?: boolean | null,
+  web_form?: boolean | null,
+  email_options?: number | string | null,
+  view_pdf_mobile?: boolean | null,
+  updated_at?: string | null,
+  image_id?: number | string | null,
+  workflow_id?: JsonValue | null,
+  root_version_updated_at?: string | null,
+  builder_version?: string | null,
+  builder_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssignedUsers
+
+`forms.listAssignedUsers`
+
+List the users a form is assigned to. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.forms.listAssignedUsers({ form_id: 4639578 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSharedDepartments
+
+`forms.listSharedDepartments`
+
+List the departments a form is shared with. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.forms.listSharedDepartments({ form_id: 4639578 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shareWithDepartments
+
+`forms.shareWithDepartments`
+
+Share a form with departments, up to 50 at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.forms.shareWithDepartments({
+	form_id: 4639578,
+	body: {
+		department_ids: [1234, 1235],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  department_ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unassignUser
+
+`forms.unassignUser`
+
+Take a form away from a user. They can still finish submissions they hold.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.forms.unassignUser({ form_id: 4639578, user_id: 3310, department_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `user_id` | `number \| string` | Yes | — |
+| `department_id` | `number \| string` | No | Needed when the company uses departments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`forms.update`
+
+Save a new version of a form, publish it or archive it. Send the whole definition from forms.get with format nested, with your changes. Publishing archives the version people use now, and a pdf replaces the one of a basic form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.forms.update({
+	form_id: 346127,
+	body: {
+		name: 'Site visit',
+		status: 'published',
+		sections: [{
+			description: 'Visit',
+			sheets: [{
+				description: 'Details',
+				sheet_type_id: 10,
+				entries: [{ label: 'Name', original_type_id: 0, required: true }],
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  department_id?: number | string,
+  sections?: Record<string, JsonValue>[],
+  builder_version?: string,
+  pdf?: Record<string, JsonValue>,
+  status: pending | published | archived
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `root_version_id` | `number \| string \| null` | No | — |
+| `dispatch_enabled` | `boolean \| null` | No | — |
+| `workflow_enabled` | `boolean \| null` | No | — |
+| `web_form` | `boolean \| null` | No | — |
+| `email_options` | `number \| string \| null` | No | — |
+| `view_pdf_mobile` | `boolean \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `image_id` | `number \| string \| null` | No | — |
+| `workflow_id` | `JsonValue \| null` | No | — |
+| `root_version_updated_at` | `string \| null` | No | — |
+| `builder_version` | `string \| null` | No | — |
+| `builder_type` | `string \| null` | No | — |
+
+
+
+---
+

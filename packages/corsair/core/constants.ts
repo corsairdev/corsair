@@ -665,6 +665,7 @@ export const BaseProviders = [
 	'globalping',
 	'gmail',
 	'gmicloud',
+	'gocanvas',
 	'gocardless',
 	'godaddy',
 	'godial',
@@ -2477,6 +2478,7 @@ export const ProviderDisplayNames = {
 	globalping: 'Globalping',
 	gmail: 'Gmail',
 	gmicloud: 'GMI Cloud',
+	gocanvas: 'GoCanvas',
 	gocardless: 'GoCardless',
 	godaddy: 'GoDaddy',
 	godial: 'GoDial',
@@ -4296,6 +4298,7 @@ export type AllProviders =
 	| 'globalping'
 	| 'gmail'
 	| 'gmicloud'
+	| 'gocanvas'
 	| 'gocardless'
 	| 'godaddy'
 	| 'godial'

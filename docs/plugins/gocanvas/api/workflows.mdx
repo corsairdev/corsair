@@ -1,0 +1,330 @@
+---
+title: "GoCanvas API: Workflows"
+sidebarTitle: "Workflows"
+description: "GoCanvas API reference for Workflows: 5 `gocanvas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCanvas API reference](/plugins/gocanvas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`workflows.get`
+
+Read one workflow with its steps and who is told at each.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.workflows.get({ workflow_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `inital_state_name` | `string \| null` | No | — |
+| `version_number` | `number \| string \| null` | No | — |
+| `submission_owner_flag` | `string \| null` | No | — |
+| `completed_notification_receiver` | `string \| null` | No | — |
+| `completed_notification_type` | `string \| null` | No | — |
+| `workflow_handoffs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflow_handoffs full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  state_name?: string | null,
+  sheet_id?: number | string | null,
+  start_after_sheet_id?: JsonValue | null,
+  email_field_id?: JsonValue | null,
+  workflow_owner?: boolean | null,
+  workflow_id?: number | string | null,
+  can_reject?: boolean | null,
+  can_edit_existing?: boolean | null,
+  users?: {
+    type?: string | null,
+    id?: number | string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    department_ids?: (number | string)[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List the approval workflows you take part in with their steps, and count the open tasks you can claim. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflows` | `object[]` | Yes | — |
+| `available_tasks` | `object \| null` | No | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflows full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  form_id?: number | string | null,
+  inital_state_name?: string | null,
+  version_number?: number | string | null,
+  submission_owner_flag?: string | null,
+  completed_notification_receiver?: string | null,
+  completed_notification_type?: string | null,
+  workflow_handoffs?: {
+    type?: string | null,
+    id?: number | string | null,
+    state_name?: string | null,
+    sheet_id?: number | string | null,
+    start_after_sheet_id?: JsonValue | null,
+    email_field_id?: JsonValue | null,
+    workflow_owner?: boolean | null,
+    workflow_id?: number | string | null,
+    can_reject?: boolean | null,
+    can_edit_existing?: boolean | null,
+    users?: {
+      type?: string | null,
+      id?: number | string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      department_ids?: (number | string)[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="available_tasks full type">
+
+```text
+{
+  count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableTasks
+
+`workflows.listAvailableTasks`
+
+List the open submissions you can claim. submissions.assign with your own user ID claims one. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.workflows.listAvailableTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type?: string | null,
+  client_guid?: string | null,
+  form_id?: number | string | null,
+  form_name?: string | null,
+  name?: string | null,
+  from?: string | null,
+  customer_id?: number | string | null,
+  site_id?: number | string | null,
+  project_id?: number | string | null,
+  dispatch_item_id?: number | string | null,
+  updated_at?: string | null,
+  dispatch_item_scheduled_at?: string | null,
+  dispatch_item_scheduled_end?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`workflows.listHistory`
+
+List what you sent or received through a workflow. filter also takes the client_guid of one submission. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.workflows.listHistory({ filter: 'Completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | AssignedToMe, AssignedToSomeoneElse or Completed. |
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type?: string | null,
+  client_guid?: string | null,
+  form_id?: number | string | null,
+  form_name?: string | null,
+  name?: string | null,
+  workflow_id?: number | string | null,
+  current_handoff_id?: number | string | null,
+  rejected?: boolean | null,
+  workflow_rejection_note?: JsonValue | null,
+  last_workflow_user?: string | null,
+  workflow_rejector?: JsonValue | null,
+  customer_id?: JsonValue | null,
+  site_id?: JsonValue | null,
+  project_id?: JsonValue | null,
+  cloud_saved?: boolean | null,
+  dispatch_item_id?: JsonValue | null,
+  dispatch_item_scheduled_at?: JsonValue | null,
+  dispatch_item_scheduled_end?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubmissions
+
+`workflows.listSubmissions`
+
+List the submissions that wait for you, in a workflow or by assignment.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.workflows.listSubmissions({ form_id: 346127 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | No | — |
+| `workflow_id` | `number \| string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  client_guid?: string | null,
+  form_id?: number | string | null,
+  form_name?: string | null,
+  name?: string | null,
+  workflow_id?: number | string | null,
+  current_handoff_id?: number | string | null,
+  rejected?: boolean | null,
+  workflow_rejection_note?: JsonValue | null,
+  last_workflow_user?: string | null,
+  workflow_rejector?: JsonValue | null,
+  customer_id?: JsonValue | null,
+  site_id?: JsonValue | null,
+  project_id?: JsonValue | null,
+  cloud_saved?: boolean | null,
+  dispatch_item_id?: JsonValue | null,
+  dispatch_item_scheduled_at?: JsonValue | null,
+  dispatch_item_scheduled_end?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

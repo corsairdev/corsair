@@ -1,0 +1,1454 @@
+---
+title: "GoCanvas API: Submissions"
+sidebarTitle: "Submissions"
+description: "GoCanvas API reference for Submissions: 19 `gocanvas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCanvas API reference](/plugins/gocanvas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## advanceWorkflow
+
+`submissions.advanceWorkflow`
+
+Hand a submission to the next workflow step, send it back with handoff_rejected, or complete the workflow with a handoff_id of null. The next person is notified as the workflow is set up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.submissions.advanceWorkflow({
+	submission_id: 691911,
+	body: {
+		workflow: { handoff_id: 55, handoff_user_id: 843211 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workflow: {
+    handoff_id?: number | string | null,
+    handoff_user_id?: number | string,
+    handoff_email?: string,
+    handoff_rejected?: boolean,
+    handoff_rejected_note?: string
+  },
+  responses?: {
+    entry_id?: number | string,
+    value?: string | null,
+    displayed?: boolean,
+    multi_key?: string,
+    content_guid?: string,
+    content_guids?: string[],
+    value_id?: number | string,
+    updated?: boolean,
+    delete?: boolean
+  }[],
+  edit_guid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `client_guid` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `submission_number` | `string \| null` | No | — |
+| `submission_name` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `revision` | `boolean \| null` | No | — |
+| `revised_at` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device_guid` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `department` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entry_id?: number | string | null,
+  value?: string | null,
+  label?: string | null,
+  export_label?: JsonValue | null,
+  displayed?: boolean | null,
+  multi_key?: string | null,
+  parent_value_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="form full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assign
+
+`submissions.assign`
+
+Give an open submission to a user, claim it with your own user ID, or put it back in the pool with null. When GoCanvas cannot do it, it answers with the unchanged submission, so check next_assigned_workflow_user_id in the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.submissions.assign({
+	submission_id: 691911,
+	body: { next_assigned_workflow_user_id: 843211 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  next_assigned_workflow_user_id: number | string | null,
+  edit_guid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `client_guid` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `submission_number` | `string \| null` | No | — |
+| `submission_name` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `revision` | `boolean \| null` | No | — |
+| `revised_at` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device_guid` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `department` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entry_id?: number | string | null,
+  value?: string | null,
+  label?: string | null,
+  export_label?: JsonValue | null,
+  displayed?: boolean | null,
+  multi_key?: string | null,
+  parent_value_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="form full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`submissions.create`
+
+Fill in a form and send it. That can start its workflow, its webhooks and its emails, and recipients get a copy. You must be assigned to the form. For a photo or file, put a content_guid on the response and send the file with submissions.uploadFile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.submissions.create({
+	body: {
+		guid: 'c2703768-f672-42e9-a307-77abede12346',
+		form: { id: 346127, version: 1 },
+		responses: [{ entry_id: 3777059, displayed: true, value: 'Jane' }, { entry_id: 3777060, displayed: true, value: 'Doe' }],
+		recipients: ['sam@example.org'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  guid: string,
+  form: {
+    id?: number | string,
+    guid?: string,
+    version?: number
+  },
+  department_id?: number | string,
+  responses: {
+    entry_id?: number | string,
+    entry_guid?: string,
+    value?: string | null,
+    displayed?: boolean,
+    multi_key?: string,
+    content_guid?: string,
+    content_guids?: string[]
+  }[],
+  last_sheet_id?: number | string,
+  recipients?: string[],
+  next_assigned_workflow_user_id?: number | string | null,
+  workflow?: {
+    handoff_id?: number | string | null,
+    handoff_user_id?: number | string,
+    handoff_email?: string,
+    workflow_id: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `client_guid` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `submission_number` | `string \| null` | No | — |
+| `submission_name` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `revision` | `boolean \| null` | No | — |
+| `revised_at` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device_guid` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `department` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entry_id?: number | string | null,
+  value?: string | null,
+  label?: string | null,
+  export_label?: JsonValue | null,
+  displayed?: boolean | null,
+  multi_key?: string | null,
+  parent_value_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="form full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`submissions.delete`
+
+Delete a submission. GoCanvas keeps the data and only hides it, unless hard_delete is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.submissions.delete({ submission_id: 691911, hard_delete: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | — |
+| `hard_delete` | `boolean` | No | Delete it permanently. Without it GoCanvas hides the record and keeps its data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteValue
+
+`submissions.deleteValue`
+
+Delete one answer of a submission, with its photo or file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.submissions.deleteValue({ submission_id: 691911, value_id: 641346 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+| `value_id` | `number \| string` | Yes | The id of the response. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## downloadPdf
+
+`submissions.downloadPdf`
+
+Download a submission as a PDF in the form's default layout, such as a finished inspection or work order.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.submissions.downloadPdf({ submission_id: 691911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## downloadReport
+
+`submissions.downloadReport`
+
+Download a submission as a PDF in one of the layouts of its form.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.submissions.downloadReport({ submission_id: 691911, report_id: 8433 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+| `report_id` | `number \| string` | Yes | From reports.list. It can be -2. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## downloadStandardPdf
+
+`submissions.downloadStandardPdf`
+
+Download a submission as a PDF in the plain standard layout.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.submissions.downloadStandardPdf({ submission_id: 691911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## downloadValue
+
+`submissions.downloadValue`
+
+Download a photo, video, signature or attachment of a submission. An attachment is ready once GoCanvas has scanned it for viruses.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.submissions.downloadValue({ submission_id: 691911, value_id: 641490 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+| `value_id` | `number \| string` | Yes | The id of the response, from submissions.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`submissions.get`
+
+Read a submission with all its answers. A photo or file shows only that it is there: submissions.downloadValue gets it with the id of the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.submissions.get({ submission_id: 691911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `client_guid` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `submission_number` | `string \| null` | No | — |
+| `submission_name` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `revision` | `boolean \| null` | No | — |
+| `revised_at` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device_guid` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `department` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entry_id?: number | string | null,
+  value?: string | null,
+  label?: string | null,
+  export_label?: JsonValue | null,
+  displayed?: boolean | null,
+  multi_key?: string | null,
+  parent_value_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="form full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`submissions.list`
+
+List filled-in forms by form or by user. Without a status you get the completed ones, and without a department those of your default one. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.submissions.list({ form_id: 346127, status: 'completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | No | Matches every version of the form. |
+| `user_id` | `number \| string` | No | — |
+| `user_email` | `string` | No | — |
+| `department_id` | `number \| string` | No | — |
+| `status` | `all \| completed \| deleted \| in-progress \| overdue \| rejected \| handed-off \| assigned \| unassigned \| custom \| saved-to-cloud \| unfinished` | No | — |
+| `hand_off` | `string` | No | The workflow state, for handed-off. |
+| `custom_status` | `string` | No | The label, for custom. |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  client_guid?: string | null,
+  form_id?: number | string | null,
+  submission_number?: string | null,
+  submission_name?: JsonValue | null,
+  created_at?: string | null,
+  revision?: boolean | null,
+  revised_at?: string | null,
+  department_id?: number | string | null,
+  user_id?: number | string | null,
+  status?: string | null,
+  device_guid?: string | null,
+  responses?: {
+    id?: number | string | null,
+    type?: string | null,
+    entry_id?: number | string | null,
+    value?: string | null,
+    label?: string | null,
+    export_label?: JsonValue | null,
+    displayed?: boolean | null,
+    multi_key?: string | null,
+    parent_value_id?: number | string | null
+  }[] | null,
+  form?: {
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    description?: JsonValue | null,
+    status?: string | null,
+    version?: number | string | null,
+    root_version_id?: number | string | null
+  } | null,
+  department?: {
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    description?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDrafts
+
+`submissions.listDrafts`
+
+List your own drafts that are saved to the cloud, newest first. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.submissions.listDrafts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: number | string | null,
+  submission_id?: number | string | null,
+  updated_at?: string | null,
+  client_guid?: string | null,
+  form_id?: number | string | null,
+  properties?: string | null,
+  last_sheet_id?: number | string | null,
+  device?: string | null,
+  submission_name?: string | null,
+  form_name?: string | null,
+  form_version?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisions
+
+`submissions.listRevisions`
+
+List the changes made to a submission after it was sent, newest first. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.submissions.listRevisions({ submission_id: 691911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  revision_number?: number | string | null,
+  user_id?: number | string | null,
+  user_email?: string | null,
+  entry_id?: number | string | null,
+  value_id?: number | string | null,
+  previous_data?: string | null,
+  new_data?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUploads
+
+`submissions.listUploads`
+
+See which photos and files of a submission have arrived. missing means submissions.uploadFile still has to send it.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.submissions.listUploads({ submission_id: 691911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content_guid?: string | null,
+  status?: string | null,
+  value_id?: number | string | null,
+  entry_id?: number | string | null,
+  entry_type?: string | null
+}[] | {
+  values: {
+    content_guid?: string | null,
+    status?: string | null,
+    value_id?: number | string | null,
+    entry_id?: number | string | null,
+    entry_type?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`submissions.replace`
+
+Replace all answers of a submission. Every answer you leave out is deleted with its photo or file. Send updated false for each one to keep as it is.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.submissions.replace({
+	submission_id: 691911,
+	body: {
+		responses: [{ value_id: 641347, value: 'Jane' }, { value_id: 641349, updated: false }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  responses: {
+    entry_id?: number | string,
+    value?: string | null,
+    displayed?: boolean,
+    multi_key?: string,
+    content_guid?: string,
+    content_guids?: string[],
+    value_id?: number | string,
+    updated?: boolean,
+    delete?: boolean
+  }[],
+  edit_guid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `client_guid` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `submission_number` | `string \| null` | No | — |
+| `submission_name` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `revision` | `boolean \| null` | No | — |
+| `revised_at` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device_guid` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `department` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entry_id?: number | string | null,
+  value?: string | null,
+  label?: string | null,
+  export_label?: JsonValue | null,
+  displayed?: boolean | null,
+  multi_key?: string | null,
+  parent_value_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="form full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveDraft
+
+`submissions.saveDraft`
+
+Save answers in one of your own drafts and keep it a draft. An empty value clears the answer.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.submissions.saveDraft({
+	submission_id: 691911,
+	body: {
+		responses: [{ value_id: 641347, value: 'Jane' }, { entry_id: 3777061, displayed: true, value: 'Main Street' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  responses: {
+    entry_id?: number | string,
+    value?: string | null,
+    displayed?: boolean,
+    multi_key?: string,
+    content_guid?: string,
+    content_guids?: string[],
+    value_id?: number | string,
+    updated?: boolean
+  }[],
+  edit_guid?: string,
+  last_sheet_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `client_guid` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `submission_number` | `string \| null` | No | — |
+| `submission_name` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `revision` | `boolean \| null` | No | — |
+| `revised_at` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device_guid` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `department` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entry_id?: number | string | null,
+  value?: string | null,
+  label?: string | null,
+  export_label?: JsonValue | null,
+  displayed?: boolean | null,
+  multi_key?: string | null,
+  parent_value_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="form full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveNewDraft
+
+`submissions.saveNewDraft`
+
+Start a submission and keep it as your own draft. submissions.update finishes it. For a photo or file, put a content_guid on the response and send the file with submissions.uploadFile.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.submissions.saveNewDraft({
+	body: {
+		guid: 'c2703768-f672-42e9-a307-77abede12346',
+		form: { id: 346127, version: 1 },
+		responses: [{ entry_id: 3777059, displayed: true, value: 'Jane' }, { entry_id: 3777060, displayed: true, value: 'Doe' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  guid: string,
+  form: {
+    id?: number | string,
+    guid?: string,
+    version?: number
+  },
+  department_id?: number | string,
+  responses: {
+    entry_id?: number | string,
+    entry_guid?: string,
+    value?: string | null,
+    displayed?: boolean,
+    multi_key?: string,
+    content_guid?: string,
+    content_guids?: string[]
+  }[],
+  last_sheet_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `client_guid` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `submission_number` | `string \| null` | No | — |
+| `submission_name` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `revision` | `boolean \| null` | No | — |
+| `revised_at` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device_guid` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `department` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entry_id?: number | string | null,
+  value?: string | null,
+  label?: string | null,
+  export_label?: JsonValue | null,
+  displayed?: boolean | null,
+  multi_key?: string | null,
+  parent_value_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="form full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`submissions.update`
+
+Change answers of a submission and finish it. This sends a draft, and it brings back a deleted submission. Answers you leave out stay, an empty value clears one, and delete removes it. submissions.saveDraft keeps a draft.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.submissions.update({
+	submission_id: 691911,
+	body: {
+		responses: [{ value_id: 641347, value: 'Jane' }, { entry_id: 3777061, displayed: true, value: 'Main Street' }],
+		edit_guid: '8f14e45f-1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  responses: {
+    entry_id?: number | string,
+    value?: string | null,
+    displayed?: boolean,
+    multi_key?: string,
+    content_guid?: string,
+    content_guids?: string[],
+    value_id?: number | string,
+    updated?: boolean,
+    delete?: boolean
+  }[],
+  edit_guid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `client_guid` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `submission_number` | `string \| null` | No | — |
+| `submission_name` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `revision` | `boolean \| null` | No | — |
+| `revised_at` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device_guid` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `department` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entry_id?: number | string | null,
+  value?: string | null,
+  label?: string | null,
+  export_label?: JsonValue | null,
+  displayed?: boolean | null,
+  multi_key?: string | null,
+  parent_value_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="form full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadFile
+
+`submissions.uploadFile`
+
+Send the photo or file for a content_guid in a submission, up to 25 MB. The last one that is missing finishes a submission that was already sent. If you are unsure whether it arrived, check submissions.listUploads.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.submissions.uploadFile({ submission_id: 691911, content_guid: '9f1c2b7e-photo-1', file: 'https://example.org/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | The number or the GUID of the submission. |
+| `content_guid` | `string` | Yes | The GUID you put on the response. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `displayed` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
