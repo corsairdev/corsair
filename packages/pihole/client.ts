@@ -1,4 +1,5 @@
 import { routes } from './endpoints/routes';
+import { fitsAll } from './expressions';
 import type { Loose } from './shapes';
 import { list, record, shape } from './shapes';
 import type { Problem, Route, Target } from './transport';
@@ -162,7 +163,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const base = `${server(baseUrl)}/api`;
 	const together = queue(id, args);
 	return signedIn(id, base, key, async (target) => {
-		const work = () => perform(id, args, tools(id, target));
+		const change = () => perform(id, args, tools(id, target));
+		// A group must not go between the look at it and its use by a rule, a list or a client.
+		const work = () =>
+			Array.isArray(args.groups) && args.groups.length && together !== 'groups'
+				? inTurn(base, id, routes[id], args, change, 'groups')
+				: change();
 		return shape(
 			id,
 			await inTurn(base, id, routes[id], args, work, together),
@@ -303,46 +309,6 @@ async function known(groups: unknown, { read, stop }: Tools) {
 		stop(`there is no group ${missing.join(', ')}. groups.list shows them`);
 }
 
-// Short names with nothing in common.
-const NAMES = ['aa.aa', 'zz.zz', '11.qq', 'n0-9.ex4m.zz'];
-const CLASSES: Record<string, string> = {
-	alnum: 'a-zA-Z0-9',
-	alpha: 'a-zA-Z',
-	digit: '0-9',
-	lower: 'a-z',
-	upper: 'A-Z',
-	xdigit: 'a-fA-F0-9',
-	punct: '._-',
-	print: ' -~',
-	graph: '!-~',
-};
-
-/** Whether an expression fits every name. Only what is certain counts: Pi-hole checks the rest. */
-export function fitsAll(expression: string) {
-	const [body = '', ...extras] = expression.split(';');
-	if (extras.some((extra) => /^\s*invert\s*$/i.test(extra))) return false;
-	const types = extras
-		.map((extra) => /^\s*querytype=(!?)(.*)$/i.exec(extra))
-		.find(Boolean);
-	// For some types of query only: it is about every name when that holds for A, the usual one.
-	if (
-		types &&
-		types[2]!.split(',').some((one) => one.trim().toUpperCase() === 'A') ===
-			Boolean(types[1])
-	)
-		return false;
-	// Groups that repeat inside each other can take forever to try.
-	if ((body.match(/\)[*+{]/g) ?? []).length > 1) return false;
-	try {
-		const tried = new RegExp(
-			body.replace(/\[:(\w+):\]/g, (whole, name) => CLASSES[name] ?? whole),
-			'i',
-		);
-		return NAMES.every((name) => tried.test(name));
-	} catch {
-		return false;
-	}
-}
 function notAll(
 	kind: unknown,
 	type: unknown,
@@ -494,7 +460,12 @@ async function addEntry(
 		},
 	);
 	await restarted(all);
-	const reply = await all.read(`/config/${section}`);
+	const reply = await all.read(`/config/${section}`).catch((error) => {
+		// The kind of the error stays.
+		if (error instanceof Error)
+			error.message = `Pi-hole ${all.id}: Pi-hole accepted this, but its settings could not be read after that. Check settings.get before retrying. ${error.message}`;
+		throw error;
+	});
 	const entries = record(record(reply.config)[section])[name];
 	if (!Array.isArray(entries) || !entries.includes(entry))
 		throw new Error(

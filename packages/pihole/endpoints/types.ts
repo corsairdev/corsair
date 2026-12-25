@@ -116,7 +116,7 @@ export const piholeEndpointInputSchemas = {
 				.min(1)
 				.max(100)
 				.describe(
-					'Domains, or regular expressions for kind regex. One that fits every name is refused. If Pi-hole finds one invalid, none is added',
+					'Domains, or regular expressions for kind regex. One that is sure to fit every name is refused. If Pi-hole finds one invalid, none is added',
 				),
 			comment: line.optional().describe('Your own note'),
 			groups: z
@@ -962,7 +962,7 @@ export const piholeEndpointInputSchemas = {
 export const piholeEndpointOutputSchemas = {
 	'blocking.get': z.looseObject({ blocking: text }),
 	'blocking.enable': z.looseObject({ blocking: text }),
-	'blocking.disable': z.looseObject({ blocking: text, timer: count.nullish() }),
+	'blocking.disable': z.looseObject({ blocking: text }),
 	'domains.list': z.looseObject({
 		total: count.nullish(),
 		domains: z.array(
@@ -1091,8 +1091,8 @@ export const piholeEndpointOutputSchemas = {
 				hwaddr: text.nullish(),
 				lastQuery: text.nullish(),
 				addresses: text.nullish(),
-				names: text.nullish(),
 				macVendor: text.nullish(),
+				names: text.nullish(),
 			}),
 		),
 	}),
@@ -1169,8 +1169,8 @@ export const piholeEndpointOutputSchemas = {
 					.looseObject({ ip: text.nullish(), name: text.nullish() })
 					.nullish(),
 				ede: z.looseObject({ code: count.nullish() }).nullish(),
-				upstream: text.nullish(),
 				list_id: count.nullish(),
+				upstream: text.nullish(),
 			}),
 		),
 		cursor: count.nullish(),
@@ -1279,10 +1279,7 @@ export const piholeEndpointOutputSchemas = {
 			)
 			.nullish(),
 		clients: z
-			.record(
-				z.string(),
-				z.looseObject({ total: count.nullish(), name: text.nullish() }),
-			)
+			.record(z.string(), z.looseObject({ total: count.nullish() }))
 			.nullish(),
 	}),
 	'dhcp.listLeases': z.looseObject({
@@ -1584,6 +1581,7 @@ export const piholeEndpointOutputSchemas = {
 				firstSeen: text.nullish(),
 				lastQuery: text.nullish(),
 				numQueries: count.nullish(),
+				macVendor: text.nullish(),
 				ips: z
 					.array(
 						z.looseObject({
@@ -1594,7 +1592,6 @@ export const piholeEndpointOutputSchemas = {
 						}),
 					)
 					.nullish(),
-				macVendor: text.nullish(),
 			}),
 		),
 	}),

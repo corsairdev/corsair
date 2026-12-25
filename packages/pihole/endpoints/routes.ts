@@ -54,7 +54,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Moves a domain rule from allowed to denied, or back. Its comment and groups stay. A domain that moves to allowed is open within a second for everybody in its groups.',
+			'Moves a domain rule from allowed to denied, or back. Its comment and groups stay. It stays on or off as it was. One that is on and moves to allowed is open within a second for everybody in its groups.',
 	},
 	'domains.delete': {
 		method: 'DELETE',

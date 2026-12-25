@@ -1,5 +1,6 @@
-import { fitsAll, send, server } from './client';
+import { send, server } from './client';
 import type { routes } from './endpoints/routes';
+import { fitsAll } from './expressions';
 import {
 	piholeEndpointInputSchemas as inputs,
 	piholeEndpointOutputSchemas as outputs,
@@ -12,7 +13,8 @@ type Id = keyof typeof routes;
 type Call = { method?: string; url: string; body: unknown; sid: string | null };
 let calls: Call[];
 /** Replies by method and path. A list is used up one by one, and its last one stays. */
-let door: Record<string, (() => Response) | (() => Response)[]>;
+type Door = () => Response | Promise<Response>;
+let door: Record<string, Door | Door[]>;
 // Some replies are broken on purpose.
 const json =
 	(body: unknown, status = 200) =>
@@ -602,6 +604,68 @@ describe('changes to rules, lists, groups and clients', () => {
 		]);
 		expect([first?.status, second?.status]).toEqual(['fulfilled', 'rejected']);
 	});
+	it.each([
+		[
+			'domains.add',
+			{ type: 'deny', kind: 'exact', domains: ['x.example'], groups: [3] },
+			'POST /domains/deny/exact',
+		],
+		[
+			'lists.add',
+			{ type: 'block', addresses: ['https://example.org/a'], groups: [3] },
+			'POST /lists',
+		],
+		[
+			'domains.update',
+			{ type: 'deny', kind: 'exact', domain: 'ads.example.com', groups: [3] },
+			'PUT /domains/deny/exact/ads.example.com',
+		],
+	] as const)(
+		'does not let a group go while %s uses it',
+		async (id, args, name) => {
+			let there = true;
+			const kids = { id: 3, name: 'Kids', enabled: true };
+			let slow = true;
+			door['GET /groups'] = async () => {
+				const reply = json({
+					groups: [
+						{ id: 0, name: 'Default', enabled: true },
+						...(there ? [kids] : []),
+					],
+				})();
+				// The answer to the first look is on its way for a while.
+				if (slow) {
+					slow = false;
+					await new Promise((next) => setTimeout(next, 30));
+				}
+				return reply;
+			};
+			door['GET /clients'] = json({ clients: [] });
+			door['POST /groups:batchDelete'] = () => {
+				there = false;
+				return done();
+			};
+			const seen: boolean[] = [];
+			door[name] = () => {
+				seen.push(there);
+				return json({
+					domains: [RULE],
+					lists: [],
+					processed: { success: [{ item: 'x' }], errors: [] },
+				})();
+			};
+			const first = run(id, args);
+			while (!work().some(({ url }) => url === '/api/groups'))
+				await new Promise((next) => setImmediate(next));
+			await Promise.all([first, run('groups.delete', { name: 'Kids' })]);
+			expect(seen).toEqual([true]);
+			calls = [];
+			expect((await failure(run(id, args))).message).toContain(
+				'there is no group 3',
+			);
+			expect(wrote()).toEqual([]);
+		},
+	);
 	it('does not switch the group of everybody off', async () => {
 		const { message } = await failure(
 			run('groups.update', { name: 'Default', enabled: false }),
@@ -893,6 +957,18 @@ describe('settings', () => {
 			}
 		},
 	);
+	it('says that an entry was accepted when the settings cannot be read after it', async () => {
+		door['PUT /config/dns/upstreams/9.9.9.9'] = done;
+		door['GET /config/dns'] = json({}, 403);
+		const error = await failure(
+			run('dns.addUpstream', { upstream: '9.9.9.9' }),
+		);
+		expect(error).toMatchObject({ name: 'ApiError', status: 403 });
+		expect(error.message).toContain(
+			'Pi-hole accepted this, but its settings could not be read after that. Check settings.get before retrying',
+		);
+		expect(wrote()).toHaveLength(1);
+	});
 	it('looks at the upstreams again before each removal', async () => {
 		let upstreams = ['8.8.8.8', '9.9.9.9'];
 		door['GET /config/dns'] = () => json({ config: { dns: { upstreams } } })();
@@ -1377,13 +1453,40 @@ describe('expressions', () => {
 		'|',
 		'.?',
 		'$',
+		'^$|.*',
 		'^.*$',
 		'(.*)',
 		'(.*)*',
+		'(?:.*)',
+		'((.)*)',
 		'[a-z]',
+		'[a-z]+',
+		'[a-z]*',
 		'\\.',
+		'[.]',
+		'[^.]',
+		'[^a]',
+		'\\w',
+		'\\D',
 		'^[[:alnum:].-]+$',
+		'^[a-z0-9.-]*$',
 		'ads|',
+		'ads|.*',
+		'(ads|.*)',
+		'(^|\\.)',
+		'\\..+',
+		'.\\w',
+		'\\w$',
+		'[a-z]{2,}',
+		'[a-z]{2,}$',
+		'(^.*$)',
+		'.*\\..*',
+		'^.*\\..*$',
+		'^.{1,253}$',
+		'.{1,12}',
+		'^.',
+		'a*',
+		'(a*){1000000}',
 		'.*;reply=NXDOMAIN',
 		'.*;querytype=A',
 		'.*;querytype=!AAAA',
@@ -1401,8 +1504,49 @@ describe('expressions', () => {
 		'^school\\.example$;invert',
 		'((',
 		'(((a+)+)+)+$',
+		'^.{1,12}$',
+		'^$',
+		'^[a-z]+$',
+		'[0-9]',
+		'\\d+',
+		'[a-y]',
+		'^[a-z]',
+		'(ads|track)\\.',
+		'.*ads.*',
+		'^.*\\.example$',
+		'[a-z]{40}',
+		'.{40}',
+		'a\\.',
+		'(?=a)',
+		'(a*){1000000}Z',
+		'[',
+		')',
+		'\\',
+		'a{2,}',
+		'[^a-z.]',
+		'(^a|b$)c',
+		'\\1',
+		'(\\.|^)ads*\\.',
+		'(^ads)',
+		'(ads$)',
+		'^\\.',
+		'\\.$',
+		'[a-z]{3}',
 	])('%s does not, or it cannot be told', (one) => {
 		expect(fitsAll(one)).toBe(false);
+	});
+	it('takes no longer for one that is hard to run', () => {
+		const start = performance.now();
+		for (const one of [
+			'(a*){1000000}Z',
+			'(((a+)+)+)+$',
+			`${'('.repeat(500)}a${')*'.repeat(500)}`,
+			'('.repeat(1024),
+			`${'a?'.repeat(500)}Z`,
+			'[a-'.repeat(300),
+		])
+			fitsAll(one);
+		expect(performance.now() - start).toBeLessThan(500);
 	});
 });
 
