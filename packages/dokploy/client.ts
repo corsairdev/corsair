@@ -760,8 +760,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		case 'volumeBackups.update': {
 			const now = await current('volumeBackups.get', 'volumeBackupId');
 			const next = { ...now, ...args };
-			// Switching one off is always possible.
-			if (args.enabled !== false)
+			// Switching one off is always possible, a setting that can never work is not.
+			if (args.enabled !== false || args.turnOff === true)
 				await canWork(next, now[`${now.serviceType}Id`]);
 			return finish({
 				...pick(now, [

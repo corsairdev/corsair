@@ -706,6 +706,12 @@ test.each([
 	],
 	[
 		'volumeBackups.update',
+		{ volumeBackupId: 'v1', enabled: false, turnOff: true },
+		{ volumeBackupId: 'v1', serviceType: 'postgres', postgresId: 'p1' },
+		'would fail',
+	],
+	[
+		'volumeBackups.update',
 		{ volumeBackupId: 'v1', turnOff: true },
 		{ volumeBackupId: 'v1', serviceType: 'compose', serviceName: null },
 		'serviceName',
