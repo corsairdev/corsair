@@ -1848,7 +1848,7 @@ export const partnerstackEndpointInputSchemas = {
 				)
 				.min(1),
 			target_url: webhookUrl.describe(
-				'Address that receives the events. They are not signed, so put a secret that only you know in its query string: that part is masked when the webhook is read.',
+				'Address that receives the events. They are not signed, so put a secret that only you know in the address: reads show only its host.',
 			),
 		}),
 	}),

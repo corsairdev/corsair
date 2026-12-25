@@ -11,11 +11,12 @@ type Sample = {
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
+	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
+	expected?: unknown;
 	url: string;
 	method: string;
 	status: number;
 	risk: string;
-	expected?: unknown;
 	sent?: string;
 	type?: string | null;
 	accept?: string;
@@ -196,7 +197,7 @@ it('masks secrets in webhook addresses and refuses to save the mask', async () =
 		.mockResolvedValueOnce(
 			Response.json({ data: { has_more: false, items: [hook] }, status: 200 }),
 		);
-	const masked = 'https://me:***@example.com/hook?token=***';
+	const masked = 'https://example.com/***';
 	expect(await call('webhooks.get', { webhook_key: 'h1' })).toMatchObject({
 		data: { target_url: masked },
 	});
@@ -226,7 +227,7 @@ it('masks the callback address of an export and leaves its download link alone',
 		expect(await call(id, args)).toMatchObject({
 			data: {
 				file_url: data.file_url,
-				webhook_target_url: 'https://me:***@example.com/hook?token=***',
+				webhook_target_url: 'https://example.com/***',
 			},
 		});
 	}

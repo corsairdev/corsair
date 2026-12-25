@@ -181,16 +181,16 @@ function errorInfo(data: unknown) {
 		status: status || 400,
 	};
 }
-// A saved address can carry a password or a token, so those parts are masked.
+// A password, a query value or a part of the path can be a secret, so only the host of a saved address is shown.
 function masked(value: unknown) {
 	if (typeof value !== 'string') return value;
-	const [front = '', query] = value.split('?', 2);
-	return (
-		front.replace(/^([a-z]+:\/\/[^/:@]*):[^/@]*@/i, '$1:***@') +
-		(query ? '?' + query.replace(/=[^&#]*/g, '=***') : '')
-	);
+	const host = /^(https?:\/\/)(?:[^/@]*@)?([^/?#]+)(.*)$/i.exec(value);
+	return host
+		? host[1] + host[2]! + (host[3] || value.includes('@') ? '/***' : '')
+		: '***';
 }
 type Hook = { target_url?: string; webhook_target_url?: string };
+// The reply is unknown until the schema of its operation has read it.
 function maskHooks(data: unknown) {
 	const v = data as { data?: Hook & { items?: Hook[] } };
 	for (const hook of [

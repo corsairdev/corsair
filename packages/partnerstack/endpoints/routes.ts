@@ -733,7 +733,7 @@ export const routes = {
 		path: '/v2/webhooks',
 		query: ['limit', 'starting_after', 'ending_before'],
 		description:
-			'List the addresses PartnerStack sends events to. Passwords and query values in them are masked. For the next page, pass the key of the last record as starting_after.',
+			'List the addresses PartnerStack sends events to. Only the host of each address is shown, because the rest can hold a secret. For the next page, pass the key of the last record as starting_after.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -742,7 +742,7 @@ export const routes = {
 		path: '/v2/webhooks/{webhook_key}',
 		query: [],
 		description:
-			'Get one webhook. Passwords and query values in its address are masked.',
+			'Get one webhook. Only the host of its address is shown, because the rest can hold a secret.',
 		riskLevel: 'read',
 		empty: false,
 	},

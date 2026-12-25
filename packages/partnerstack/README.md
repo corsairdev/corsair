@@ -87,8 +87,8 @@ pnpm add @corsair-dev/partnerstack
 | `transactions.remove` | `partnerstack.api.transactions.remove` | `destructive` | Delete a transaction. |
 | `webhooks.archive` | `partnerstack.api.webhooks.archive` | `destructive` | Stop sending events to an address. |
 | `webhooks.create` | `partnerstack.api.webhooks.create` | `destructive` | Send events to an address from now on. They hold personal data of partners and customers. |
-| `webhooks.get` | `partnerstack.api.webhooks.get` | `read` | Get one webhook. Passwords and query values in its address are masked. |
-| `webhooks.list` | `partnerstack.api.webhooks.list` | `read` | List the addresses PartnerStack sends events to. Passwords and query values in them are masked. For the next page, pass the key of the last record as starting_after. |
+| `webhooks.get` | `partnerstack.api.webhooks.get` | `read` | Get one webhook. Only the host of its address is shown, because the rest can hold a secret. |
+| `webhooks.list` | `partnerstack.api.webhooks.list` | `read` | List the addresses PartnerStack sends events to. Only the host of each address is shown, because the rest can hold a secret. For the next page, pass the key of the last record as starting_after. |
 | `webhooks.update` | `partnerstack.api.webhooks.update` | `destructive` | Change the address or the events of a webhook. The new list of events replaces the old one. |
 
 ## Auth
