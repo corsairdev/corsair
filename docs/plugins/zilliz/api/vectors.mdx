@@ -40,11 +40,10 @@ await corsair.zilliz.api.vectors.get({
 {
   dbName?: string,
   collectionName: string,
-  id: Record<string, string | number | (string | number)[]> | JsonValue,
+  id: Record<string, string | number | (string | number)[]> | JsonValue | (string | number)[],
   outputFields?: string[],
   partitionNames?: string[],
-  consistencyLevel?: Strong | Eventually | "" | Bounded,
-  partitionName?: string
+  consistencyLevel?: Strong | Eventually | "" | Bounded
 }
 ```
 </Accordion>
@@ -150,7 +149,8 @@ await corsair.zilliz.api.vectors.hybridSearch({
         params?: Record<string, JsonValue>
       }[],
       stage?: string
-    }[]
+    }[],
+    outputFields?: string[]
   }[],
   rerank?: {
     params?: {
@@ -266,18 +266,7 @@ await corsair.zilliz.api.vectors.insert({
   dbName?: string,
   collectionName: string,
   data?: Record<string, JsonValue>[],
-  partitionName?: string,
-  partialUpdate?: boolean,
-  fieldOps?: {
-    fieldName?: string,
-    op?: string,
-    path?: string
-  }[],
-  writeCondition?: {
-    field?: string,
-    onMissing?: string,
-    op?: string
-  }
+  partitionName?: string
 }
 ```
 </Accordion>
@@ -390,7 +379,7 @@ await corsair.zilliz.api.vectors.query({
 
 `vectors.remove`
 
-Delete every row that matches a filter, such as `id in [1,2]`. This can't be undone. Check the match with vectors.query first.
+Delete every row that matches a filter, such as `id in [1,2]`. It works on one partition when you give partitionName, and on all of them when you don't. This can't be undone. Check the match with vectors.query first.
 
 **Risk:** `destructive`
 

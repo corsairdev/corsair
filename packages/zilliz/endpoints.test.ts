@@ -344,6 +344,235 @@ it('needs a filter to delete rows and a path to delete files', async () => {
 	expect(mock).not.toHaveBeenCalled();
 });
 
+it('refuses fields and values with which a delete or a change would reach further than asked', async () => {
+	const mock = intercept();
+	const c = { collectionName: 'x' },
+		cluster = { clusterId: 'in01-1' };
+	const cases: [Id, object][] = [
+		[
+			'vectors.remove',
+			{ body: { ...c, filter: 'age > 5', partitionNames: ['p1'] } },
+		],
+		[
+			'vectors.remove',
+			{ body: { ...c, filter: 'age > 5', databaseName: 'prod' } },
+		],
+		[
+			'vectors.remove',
+			{ body: { ...c, filter: 'age > 5', partitionName: '' } },
+		],
+		['vectors.remove', { body: { ...c, filter: 'age > 5', id: [1] } }],
+		[
+			'privilegeGroups.remove',
+			{ body: { privilegeGroupName: 'g', privileges: ['Insert'] } },
+		],
+		[
+			'privilegeGroups.create',
+			{ body: { privilegeGroupName: 'g', privileges: ['Insert'] } },
+		],
+		[
+			'vectors.insert',
+			{ body: { ...c, data: [{ id: 1 }], partialUpdate: true } },
+		],
+		['vectors.insert', { body: { ...c, data: [{ id: 1 }], fieldOps: [] } }],
+		[
+			'backups.restoreCollections',
+			{ ...cluster, backupId: 'b', body: { destClusterId: 'in01-2' } },
+		],
+		[
+			'backups.restoreCollections',
+			{
+				...cluster,
+				backupId: 'b',
+				body: { destClusterId: 'in01-2', dbCollections: [{ dbName: 'd' }] },
+			},
+		],
+		['backups.create', { ...cluster, body: { backupType: 'COLLECTION' } }],
+		[
+			'backups.create',
+			{
+				...cluster,
+				body: {
+					backupType: 'CLUSTER',
+					dbCollections: [{ collectionNames: ['x'] }],
+				},
+			},
+		],
+		['clusters.resize', { ...cluster, body: {} }],
+		['clusters.resize', { ...cluster, body: { cusize: 2 } }],
+		['clusters.resize', { ...cluster, body: { autoscaling: {} } }],
+		[
+			'clusters.createDedicated',
+			{
+				body: {
+					clusterName: 's',
+					projectId: 'p',
+					plan: 'Standard',
+					cuType: 'Performance-optimized',
+					regionId: 'aws-us-west-2',
+				},
+			},
+		],
+		[
+			'clusters.createDedicated',
+			{
+				body: {
+					clusterName: 's',
+					projectId: 'p',
+					plan: 'Standard',
+					cuType: 'Performance-optimized',
+					regionId: 'aws-us-west-2',
+					cuSize: -3,
+				},
+			},
+		],
+		['serviceAccounts.replaceAccess', { serviceAccountId: 's', body: {} }],
+		[
+			'serviceAccounts.replaceAccess',
+			{
+				serviceAccountId: 's',
+				body: { orgRoleId: 'r', projectAssignments: [] },
+			},
+		],
+		['volumes.removeFiles', { volumeName: 'v', prefix: '/', dir: true }],
+		['volumes.removeFiles', { volumeName: 'v', prefix: './', dir: true }],
+		['imports.create', { body: c }],
+		['imports.create', { body: { ...c, clusterId: 'in01-1' } }],
+		['collections.removeField', { body: c }],
+		['collections.removeField', { body: { ...c, fieldName: 'a', fieldId: 1 } }],
+		[
+			'collections.rename',
+			{ body: { ...c, dbName: 'shop', newCollectionName: 'y' } },
+		],
+		[
+			'batchJobs.runPyspark',
+			{ projectId: 'p', body: { regionId: 'aws-us-west-2', artifact: {} } },
+		],
+		[
+			'cloudRoles.create',
+			{ body: { roleName: 'r', policies: [{ resources: ['*'] }] } },
+		],
+	];
+	for (const [id, args] of cases)
+		await expect(call(id, args)).rejects.toThrow('Invalid Zilliz ' + id);
+	await expect(
+		call('clusters.resize', { ...cluster, body: {} }),
+	).rejects.toThrow('Give cuSize, replica');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('hides alert keys and addresses, and refuses the hidden form as a new value', async () => {
+	const rule = {
+		ruleName: 'r',
+		level: 'WARNING',
+		metricName: 'CU_COMPUTATION',
+		enabled: true,
+		sendResolved: true,
+	};
+	const actions = [
+		{
+			type: 'SLACK',
+			config: {
+				webhookUrl:
+					'https://bob:pw@hooks.slack.com/services/T0/B0/secret?token=secret',
+			},
+		},
+		{ type: 'PAGERDUTY', config: { region: 'US', apiKey: 'secret' } },
+		{
+			type: 'WEBHOOK',
+			config: { url: 'https://example.org/hook/secret', signature: 'secret' },
+		},
+	];
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 0, data: { alertRules: [{ ...rule, actions }] } }),
+	);
+	const said = JSON.stringify(
+		await call('alertRules.list', { projectId: 'p' }),
+	);
+	expect(said).not.toMatch(/secret|bob|pw@/);
+	expect(said).toContain('https://hooks.slack.com/***');
+	expect(said).toContain('PAGERDUTY');
+	const sample = wire.find((t) => t.id === 'alertRules.replace')!;
+	await expect(
+		call('alertRules.replace', {
+			...sample.args,
+			body: {
+				...(sample.args.body as object),
+				actions: [
+					{
+						type: 'SLACK',
+						config: { webhookUrl: 'https://hooks.slack.com/***' },
+					},
+				],
+			},
+		}),
+	).rejects.toThrow('Give the real ones again');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('refuses row IDs that lost digits, and takes them as text', async () => {
+	const mock = intercept();
+	mock.mockImplementation(async () => Response.json({ code: 0, data: {} }));
+	// The literal stands for an ID an agent typed as a number.
+	const id = Number('449503829274509313');
+	for (const [op, body] of [
+		['vectors.upsert', { data: [{ id }] }],
+		['vectors.insert', { data: [{ id }] }],
+		['vectors.get', { id: [id] }],
+		['vectors.remove', { filter: 'id == {x}', exprParams: { x: id } }],
+	] as const)
+		await expect(
+			call(op, { body: { collectionName: 'x', ...body } }),
+		).rejects.toThrow('Pass IDs as text');
+	expect(mock).not.toHaveBeenCalled();
+	await call('vectors.upsert', {
+		body: {
+			collectionName: 'x',
+			data: [{ id: '449503829274509313', price: 1.5 }],
+		},
+	});
+	expect(String(mock.mock.calls[0]![1]?.body)).toContain(
+		'"449503829274509313"',
+	);
+});
+it('looks up a refresh job by its exact number, and reads a collection with a function', async () => {
+	const mock = intercept();
+	mock
+		.mockResolvedValueOnce(Response.json({ code: 0, data: {} }))
+		.mockResolvedValueOnce(
+			Response.json({
+				code: 0,
+				data: {
+					collectionName: 'x',
+					functions: [
+						{ name: 'bm25', type: 1, params: [{ key: 'k', value: '1.2' }] },
+					],
+				},
+			}),
+		);
+	await call('externalCollections.getJob', {
+		body: { jobId: '449503829274509313' },
+	}).catch(() => {});
+	expect(mock.mock.calls[0]![1]?.body).toBe('{"jobId":449503829274509313}');
+	expect(
+		await call('collections.get', { body: { collectionName: 'x' } }),
+	).toMatchObject({ data: { functions: [{ type: 1 }] } });
+});
+it.each([
+	'https://glo-1.global-cluster.vectordb.cloud.zilliz.com.cn',
+	'https://in05-1.gcp-us-west1.cloud.zilliz.com',
+	'https://in03-1.api.gcp-us-west1.zillizcloud.com',
+	'https://in03-1.ali-cn-hangzhou.zilliz.com.cn',
+])('connects to %s', async (clusterEndpoint) => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ code: 0, data: [] }));
+	await createCorsair({
+		plugins: [zilliz({ key: 'fixture', clusterEndpoint })],
+	}).zilliz.api.collections.list({});
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		clusterEndpoint + '/v2/vectordb/collections/list',
+	);
+});
+
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
 	const check = wire.find((t) => t.id === 'collections.list')!;
 	const mock = intercept();

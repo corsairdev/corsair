@@ -57,7 +57,7 @@ export const routes = {
 		path: '/v2/vectordb/entities/delete',
 		query: [],
 		description:
-			"Delete every row that matches a filter, such as `id in [1,2]`. This can't be undone. Check the match with vectors.query first.",
+			"Delete every row that matches a filter, such as `id in [1,2]`. It works on one partition when you give partitionName, and on all of them when you don't. This can't be undone. Check the match with vectors.query first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -115,7 +115,7 @@ export const routes = {
 		path: '/v2/vectordb/collections/rename',
 		query: [],
 		description:
-			'Rename a collection or move it to another database. Clients that use the old name fail.',
+			'Rename a collection or move it to another database. Clients that use the old name fail. For a collection outside the default database, give newDbName as well, or it could move.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -489,7 +489,7 @@ export const routes = {
 		path: '/v2/vectordb/jobs/import/create',
 		query: [],
 		description:
-			"Load files from a volume or your own cloud storage into a collection of the cluster you name. It doesn't check for primary keys that exist. Send idempotencyKey so a repeated call can't start a second job.",
+			"Load files from a volume or your own cloud storage into a collection of the cluster you name. It doesn't check for primary keys that exist. Send idempotencyKey, so repeating the call within a day can't start a second job.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -695,7 +695,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/vectordb/privilege_groups/create',
 		query: [],
-		description: 'Create an empty privilege group.',
+		description:
+			'Create an empty privilege group. Fill it with privilegeGroups.add.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -721,7 +722,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/vectordb/privilege_groups/drop',
 		query: [],
-		description: 'Delete a privilege group.',
+		description:
+			'Delete a whole privilege group. To take out single privileges, use privilegeGroups.removePrivileges.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -871,7 +873,7 @@ export const routes = {
 		path: '/v2/clusters/{clusterId}/modify',
 		query: [],
 		description:
-			"Change a cluster's size, replicas or autoscaling. This changes the bill.",
+			"Change a cluster's size, replicas or autoscaling. This changes the bill. An empty autoscaling.cu or autoscaling.replica turns that autoscaling off.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -965,7 +967,7 @@ export const routes = {
 		path: '/v2/clusters/{clusterId}/backups/create',
 		query: [],
 		description:
-			'Back up a cluster or some of its collections. Backup storage is billed.',
+			'Back up a whole cluster (CLUSTER) or the collections you name (COLLECTION). Backup storage is billed.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1166,7 +1168,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/clusters/createOnDemandCluster',
 		query: [],
-		description: 'Create an on-demand cluster, billed while it runs.',
+		description:
+			"Create an on-demand cluster, billed while it runs. Its data can't be searched through this connection, which reaches the saved cluster only.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1241,7 +1244,7 @@ export const routes = {
 		path: '/v2/volumes/{volumeName}/files',
 		query: ['prefix', 'dir'],
 		description:
-			"Delete the files under a path in a volume. This can't be undone.",
+			"Delete one file of a volume (dir false), or a folder with everything in it (dir true). This can't be undone.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1391,7 +1394,8 @@ export const routes = {
 		method: 'GET',
 		path: '/v2/alertRules',
 		query: ['projectId', 'pageSize', 'currentPage'],
-		description: 'List alert rules of a project.',
+		description:
+			'List alert rules of a project. Provider keys are left out and webhook addresses show only their host.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1409,7 +1413,7 @@ export const routes = {
 		path: '/v2/alertRules/{alertRuleId}',
 		query: [],
 		description:
-			'Replace an alert rule, including who is told. Send every field you want to keep.',
+			'Replace an alert rule, including who is told. Send every field you want to keep. alertRules.list hides the provider keys and webhook addresses in actions, so get those from the person who set them up and give them again.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1803,7 +1807,7 @@ export const routes = {
 		path: '/v2/projects/{projectId}/jobs/dedup/pk',
 		query: [],
 		description:
-			'Remove rows with the same primary key from files. It is billed.',
+			'Remove rows with the same primary key from files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1812,7 +1816,7 @@ export const routes = {
 		path: '/v2/projects/{projectId}/jobs/dedup/vector',
 		query: [],
 		description:
-			'Remove rows with nearly the same vector from files. It is billed.',
+			'Remove rows with nearly the same vector from files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1820,7 +1824,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/projects/{projectId}/jobs/kmeans',
 		query: [],
-		description: 'Group the vectors in files into clusters. It is billed.',
+		description:
+			'Group the vectors in files into clusters. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1828,7 +1833,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/projects/{projectId}/jobs/exactSearch',
 		query: [],
-		description: 'Run an exact search over the vectors in files. It is billed.',
+		description:
+			'Run an exact search over the vectors in files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1837,7 +1843,7 @@ export const routes = {
 		path: '/v2/projects/{projectId}/jobs/anomaly-detection',
 		query: [],
 		description:
-			'Find the rows in files whose vectors stand out. It is billed.',
+			'Find the rows in files whose vectors stand out. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1863,7 +1869,7 @@ export const routes = {
 		path: '/v2/projects/{projectId}/jobs/pyspark',
 		query: [],
 		description:
-			"Run your own PySpark code on Zilliz's compute. It is billed and can change the data it reaches.",
+			"Run your own PySpark code on Zilliz's compute. It is billed and can change the data it reaches. output.writeMode OVERWRITE replaces the files that are already at the output path.",
 		riskLevel: 'destructive',
 		empty: false,
 	},

@@ -10,486 +10,101 @@ const segment = identifier.refine(
 );
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
-const dateTime = z.iso.datetime({ offset: true, local: true });
+const dateTime = z.iso.datetime({ offset: true });
+// JavaScript rounds whole numbers above 2^53, and a rounded ID is the ID of another row.
+// A row holds the customer's own fields, so its values can be anything.
+const exact = (value: unknown): boolean =>
+	typeof value === 'number'
+		? !Number.isInteger(value) || Number.isSafeInteger(value)
+		: !value || typeof value !== 'object' || Object.values(value).every(exact);
 
 export const zillizEndpointInputSchemas = {
 	// Open JSON in ids, exprParams, params, column, literal, subAggregation: the API leaves the shape to the customer or does not document it.
 	'vectors.search': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
-			collectionName: z
-				.string()
-				.describe(
-					'The name of the collection to which this operation applies.',
-				),
-			data: z
-				.array(
-					z.union([
-						z.array(z.number()),
-						z.string(),
-						z.record(z.string(), z.number()),
-					]),
-				)
-				.optional()
-				.describe(
-					'What to search for, one entry per question: a list of numbers, a sparse vector such as {"12":0.4}, or text when the collection has a BM25 or embedding function.',
-				),
-			ids: z
-				.array(z.json())
-				.optional()
-				.describe(
-					'A list of primary keys. Zilliz Cloud searches for the most similar vector embeddings to those in the specified entities. This parameter is mutually exclusive with **data**.',
-				),
-			annsField: z
-				.string()
-				.optional()
-				.describe('The name of the vector field.'),
-			filter: z
-				.string()
-				.optional()
-				.describe('The filter used to find matches for the search.'),
-			groupingField: z
-				.string()
-				.optional()
-				.describe(
-					'Groups search results by a specified field to ensure diversity and avoid returning multiple results from the same group.',
-				),
-			groupSize: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'The number of entities to return for each group. This parameter is only valid when `groupingField` is specified.',
-				),
-			strictGroupSize: z
-				.boolean()
-				.optional()
-				.describe(
-					'Whether to return only the top k entities for each group. This parameter is only valid when `groupingField` is specified.',
-				),
-			limit: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'The total number of entities to return. You can use this parameter in combination with **offset** in **param** to enable pagination. The sum of this value and **offset** in **param** should be less than 16,384.',
-				),
-			offset: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'The number of records to skip in the search result. You can use this parameter in combination with limit to enable pagination. The sum of this value and limit should be less than 16,384.',
-				),
-			outputFields: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'An array of fields to return along with the search results.',
-				),
-			searchParams: z
-				.looseObject({
-					metricType: z
-						.string()
-						.optional()
-						.describe(
-							'The name of the metric type that applies to the current search. The value should be the same as the metric type of the target collection. COSINE, L2, IP, BM25 for sparse text vectors, HAMMING or JACCARD for binary ones.',
-						),
-					params: z
-						.looseObject({
-							radius: z
-								.number()
-								.optional()
-								.describe(
-									'Determines the threshold of least similarity. When setting metric_type to L2, ensure that this value is greater than that of range_filter. Otherwise, this value should be lower than that of range_filter.',
-								),
-							range_filter: z
-								.number()
-								.optional()
-								.describe(
-									'Refines the search to vectors within a specific similarity range. When setting metric_type to IP or COSINE, ensure that this value is greater than that of radius. Otherwise, this value should be lower than that of radius.',
-								),
-						})
-						.optional()
-						.describe('Extra search parameters.'),
-				})
-				.optional()
-				.describe('The parameter settings specific to this operation.'),
-			partitionNames: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'The name of the partitions to which this operation applies. Setting this parameter indicates that the search is within the specified partitions. Otherwise, the search is across all partitions in the collection.',
-				),
-			consistencyLevel: z
-				.enum(['Strong', 'Eventually', '', 'Bounded'])
-				.optional()
-				.describe(
-					'The consistency level of the search operation. The value should be the same as the consistency level of the target collection.',
-				),
-			exprParams: z
-				.record(z.string(), z.json())
-				.optional()
-				.describe(
-					'A set of key-value pairs that can be filled back in to the `filter` parameter to enable filtering templating. For details, refer to Filter Templating.',
-				),
-			functionScore: z
-				.looseObject({
-					functions: z
-						.array(
-							z.looseObject({
-								description: z
-									.string()
-									.optional()
-									.describe('The description of the function to apply.'),
-								inputFieldNames: z
-									.array(z.string())
-									.describe(
-										'A list of scalar fields to use as input for the function.',
-									),
-								name: z.string().describe('The name of the function to apply.'),
-								outputFieldNames: z
-									.array(z.string())
-									.describe(
-										'A list of vector fields to use as output for the function.',
-									),
-								params: z
-									.record(z.string(), z.json())
-									.optional()
-									.describe(
-										'Extra parameters for the function in key-value pairs.',
-									),
-								type: z
-									.enum(['BM25', 'TEXTEMBEDDING', 'RERANK'])
-									.describe('The type of the function to apply.'),
-							}),
-						)
-						.optional()
-						.describe(
-							'The functions applied when function-based scoring is used in the search request, listed in an array.',
-						),
-					params: z
-						.record(z.string(), z.json())
-						.optional()
-						.describe('Extra parameters for the function in key-value pairs.'),
-				})
-				.optional()
-				.describe('Function settings for the current search request.'),
-			params: z
-				.record(z.string(), z.json())
-				.optional()
-				.describe('Extra parameters for the search in key-value pairs.'),
-			functionChains: z
-				.array(
-					z.looseObject({
-						name: z
-							.string()
-							.optional()
-							.describe('The name of the function to apply.'),
-						ops: z
-							.array(
-								z.looseObject({
-									expr: z
-										.looseObject({
-											args: z
-												.array(
-													z.looseObject({
-														column: z
-															.json()
-															.optional()
-															.describe(
-																'The name of the column used as this argument. Exactly one of `column` and `literal` must be specified.',
-															),
-														literal: z
-															.json()
-															.optional()
-															.describe(
-																'A literal value. Exactly one of `column` and `literal` must be specified.',
-															),
-													}),
-												)
-												.optional()
-												.describe(
-													'The ordered arguments passed to the expression.',
-												),
-											name: z
-												.string()
-												.optional()
-												.describe(
-													'The name of the expression to evaluate for this operation.',
-												),
-											params: z
-												.record(z.string(), z.json())
-												.optional()
-												.describe('Expression parameters in key-value pairs.'),
-										})
-										.optional()
-										.describe(
-											'An optional expression evaluated by this operation.',
-										),
-									inputs: z
-										.array(z.string())
-										.optional()
-										.describe('The input column names for the operation.'),
-									op: z
-										.string()
-										.optional()
-										.describe(
-											'The operation to apply within the function chain.',
-										),
-									outputs: z
-										.array(z.string())
-										.optional()
-										.describe(
-											'The output column names produced by the operation.',
-										),
-									params: z
-										.record(z.string(), z.json())
-										.optional()
-										.describe('Operation parameters in key-value pairs.'),
-								}),
-							)
-							.optional()
-							.describe(
-								'The ordered operations executed by the function chain.',
-							),
-						stage: z
-							.string()
-							.optional()
-							.describe(
-								'The execution stage of the function chain. Supported value: `FunctionChainStageL2Rerank`.',
-							),
-					}),
-				)
-				.optional()
-				.describe('Function chains applied during search reranking.'),
-			searchAggregation: z
-				.looseObject({
-					fields: z
-						.array(z.string())
-						.describe(
-							'The non-empty scalar fields used to form aggregation buckets. FLOAT and DOUBLE fields are not supported as bucket keys.',
-						),
-					size: z
-						.number()
-						.int()
-						.min(1)
-						.describe('The number of aggregation buckets to return.'),
-					searchSize: z
-						.number()
-						.int()
-						.min(1)
-						.optional()
-						.describe(
-							'The number of buckets considered during search. When specified, it must be greater than or equal to `size`.',
-						),
-					metrics: z
-						.record(
+		body: z
+			.strictObject({
+				dbName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('The name of the database.'),
+				collectionName: z
+					.string()
+					.describe(
+						'The name of the collection to which this operation applies.',
+					),
+				data: z
+					.array(
+						z.union([
+							z.array(z.number()),
 							z.string(),
-							z.looseObject({
-								op: z.string().describe('The metric aggregation operation.'),
-								fieldName: z
-									.string()
-									.describe('The scalar field used by the metric.'),
-							}),
-						)
-						.optional()
-						.describe('Named metric aggregations keyed by result name.'),
-					order: z
-						.array(
-							z.looseObject({
-								key: z
-									.string()
-									.describe(
-										'The bucket count or metric key used for ordering.',
-									),
-								direction: z
-									.enum(['asc', 'desc'])
-									.describe('The sort direction.'),
-							}),
-						)
-						.optional()
-						.describe('Ordering rules for aggregation buckets.'),
-					topHits: z
-						.looseObject({
-							size: z
-								.number()
-								.int()
-								.min(1)
-								.describe('The number of top hits returned for each bucket.'),
-							sort: z
-								.array(
-									z.looseObject({
-										fieldName: z
-											.string()
-											.describe('The field used to sort top hits.'),
-										direction: z
-											.enum(['asc', 'desc'])
-											.describe('The sort direction.'),
-									}),
-								)
-								.optional()
-								.describe('Sort rules for top hits.'),
-						})
-						.optional()
-						.describe('Top-hit settings for each aggregation bucket.'),
-					subAggregation: z
-						.looseObject({
-							fields: z
-								.array(z.string())
-								.describe(
-									'The non-empty scalar fields used to form aggregation buckets. FLOAT and DOUBLE fields are not supported as bucket keys.',
-								),
-							size: z
-								.number()
-								.int()
-								.min(1)
-								.describe('The number of aggregation buckets to return.'),
-							searchSize: z
-								.number()
-								.int()
-								.min(1)
-								.optional()
-								.describe(
-									'The number of buckets considered during search. When specified, it must be greater than or equal to `size`.',
-								),
-							metrics: z
-								.record(
-									z.string(),
-									z.looseObject({
-										op: z
-											.string()
-											.describe('The metric aggregation operation.'),
-										fieldName: z
-											.string()
-											.describe('The scalar field used by the metric.'),
-									}),
-								)
-								.optional()
-								.describe('Named metric aggregations keyed by result name.'),
-							order: z
-								.array(
-									z.looseObject({
-										key: z
-											.string()
-											.describe(
-												'The bucket count or metric key used for ordering.',
-											),
-										direction: z
-											.enum(['asc', 'desc'])
-											.describe('The sort direction.'),
-									}),
-								)
-								.optional()
-								.describe('Ordering rules for aggregation buckets.'),
-							topHits: z
-								.looseObject({
-									size: z
-										.number()
-										.int()
-										.min(1)
-										.describe(
-											'The number of top hits returned for each bucket.',
-										),
-									sort: z
-										.array(
-											z.looseObject({
-												fieldName: z
-													.string()
-													.describe('The field used to sort top hits.'),
-												direction: z
-													.enum(['asc', 'desc'])
-													.describe('The sort direction.'),
-											}),
-										)
-										.optional()
-										.describe('Sort rules for top hits.'),
-								})
-								.optional()
-								.describe('Top-hit settings for each aggregation bucket.'),
-							subAggregation: z
-								.json()
-								.optional()
-								.describe(
-									'A nested aggregation applied within each bucket. A search aggregation may nest at most 3 levels of sub-aggregations beneath the top-level aggregation (4 levels in total; deeper requests are rejected).',
-								),
-						})
-						.optional()
-						.describe(
-							'A nested aggregation applied within each bucket. A search aggregation may nest at most 3 levels of sub-aggregations beneath the top-level aggregation (4 levels in total; deeper requests are rejected).',
-						),
-				})
-				.optional()
-				.describe(
-					'Aggregation settings for the search results. This parameter cannot be combined with `ids`, `offset`, or grouping parameters.',
-				),
-			orderByFields: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'The scalar fields used to sort the search results. Each item can be a field name, `fieldName:asc`, or `fieldName:desc`; the default sort direction is ascending.',
-				),
-		}),
-	}),
-	// Open JSON in exprParams, args, name, params, inputs, outputs and others: the API leaves the shape to the customer or does not document it.
-	'vectors.hybridSearch': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
-			collectionName: z
-				.string()
-				.describe(
-					'The name of the collection to which this operation applies.',
-				),
-			partitionNames: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'The name of the partitions to which this operation applies. Setting this parameter indicates that the search is within the specified partitions. Otherwise, the search is across all partitions in the collection.',
-				),
-			search: z
-				.array(
-					z.looseObject({
-						data: z
-							.array(
-								z.union([
-									z.array(z.number()),
-									z.string(),
-									z.record(z.string(), z.number()),
-								]),
-							)
-							.describe(
-								'What to search for, one entry per question: a list of numbers, a sparse vector such as {"12":0.4}, or text when the collection has a BM25 or embedding function.',
-							),
-						annsField: z
-							.string()
-							.optional()
-							.describe('The name of the vector field.'),
-						filter: z
-							.string()
-							.optional()
-							.describe('A boolean expression filter.'),
-						groupingField: z
-							.string()
-							.optional()
-							.describe(
-								'The name of the field that serve as the aggregation criteria.',
-							),
+							z.record(z.string(), z.number()),
+						]),
+					)
+					.optional()
+					.describe(
+						'What to search for, one entry per question: a list of numbers, a sparse vector such as {"12":0.4}, or text when the collection has a BM25 or embedding function.',
+					),
+				ids: z
+					.array(z.json())
+					.optional()
+					.describe(
+						'A list of primary keys. Zilliz Cloud searches for the most similar vector embeddings to those in the specified entities. This parameter is mutually exclusive with **data**.',
+					),
+				annsField: z
+					.string()
+					.optional()
+					.describe('The name of the vector field.'),
+				filter: z
+					.string()
+					.optional()
+					.describe('The filter used to find matches for the search.'),
+				groupingField: z
+					.string()
+					.optional()
+					.describe(
+						'Groups search results by a specified field to ensure diversity and avoid returning multiple results from the same group.',
+					),
+				groupSize: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'The number of entities to return for each group. This parameter is only valid when `groupingField` is specified.',
+					),
+				strictGroupSize: z
+					.boolean()
+					.optional()
+					.describe(
+						'Whether to return only the top k entities for each group. This parameter is only valid when `groupingField` is specified.',
+					),
+				limit: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'The total number of entities to return. You can use this parameter in combination with **offset** in **param** to enable pagination. The sum of this value and **offset** in **param** should be less than 16,384.',
+					),
+				offset: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'The number of records to skip in the search result. You can use this parameter in combination with limit to enable pagination. The sum of this value and limit should be less than 16,384.',
+					),
+				outputFields: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'An array of fields to return along with the search results.',
+					),
+				searchParams: z
+					.looseObject({
 						metricType: z
 							.string()
 							.optional()
 							.describe(
 								'The name of the metric type that applies to the current search. The value should be the same as the metric type of the target collection. COSINE, L2, IP, BM25 for sparse text vectors, HAMMING or JACCARD for binary ones.',
-							),
-						limit: z
-							.number()
-							.int()
-							.describe('The number of entities to return.'),
-						offset: z
-							.number()
-							.int()
-							.optional()
-							.describe(
-								'The number of entities to skip in the returned entities.',
 							),
 						params: z
 							.looseObject({
@@ -508,574 +123,987 @@ export const zillizEndpointInputSchemas = {
 							})
 							.optional()
 							.describe('Extra search parameters.'),
-						exprParams: z
-							.record(z.string(), z.json())
-							.optional()
-							.describe(
-								'Expression template parameter values for parameterized filter expressions.',
-							),
-						functionChains: z
+					})
+					.optional()
+					.describe('The parameter settings specific to this operation.'),
+				partitionNames: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'The name of the partitions to which this operation applies. Setting this parameter indicates that the search is within the specified partitions. Otherwise, the search is across all partitions in the collection.',
+					),
+				consistencyLevel: z
+					.enum(['Strong', 'Eventually', '', 'Bounded'])
+					.optional()
+					.describe(
+						'The consistency level of the search operation. The value should be the same as the consistency level of the target collection.',
+					),
+				exprParams: z
+					.record(z.string(), z.json())
+					.optional()
+					.describe(
+						'A set of key-value pairs that can be filled back in to the `filter` parameter to enable filtering templating. For details, refer to Filter Templating.',
+					),
+				functionScore: z
+					.strictObject({
+						functions: z
 							.array(
-								z.looseObject({
+								z.strictObject({
+									description: z
+										.string()
+										.optional()
+										.describe('The description of the function to apply.'),
+									inputFieldNames: z
+										.array(z.string())
+										.describe(
+											'A list of scalar fields to use as input for the function.',
+										),
 									name: z
 										.string()
-										.optional()
 										.describe('The name of the function to apply.'),
-									ops: z
-										.array(
-											z.looseObject({
-												expr: z
-													.looseObject({
-														args: z
-															.json()
-															.optional()
-															.describe(
-																'The ordered arguments passed to the expression.',
-															),
-														name: z
-															.json()
-															.optional()
-															.describe(
-																'The name of the expression to evaluate for this operation.',
-															),
-														params: z
-															.json()
-															.optional()
-															.describe(
-																'Expression parameters in key-value pairs.',
-															),
-													})
-													.optional()
-													.describe(
-														'An optional expression evaluated by this operation.',
-													),
-												inputs: z
-													.array(z.json())
-													.optional()
-													.describe(
-														'The input column names for the operation.',
-													),
-												op: z
-													.string()
-													.optional()
-													.describe(
-														'The operation to apply within the function chain.',
-													),
-												outputs: z
-													.array(z.json())
-													.optional()
-													.describe(
-														'The output column names produced by the operation.',
-													),
-												params: z
-													.record(z.string(), z.json())
-													.optional()
-													.describe('Operation parameters in key-value pairs.'),
-											}),
-										)
-										.optional()
-										.describe(
-											'The ordered operations executed by the function chain.',
-										),
-									stage: z
-										.string()
-										.optional()
-										.describe(
-											'The execution stage of the function chain. Supported value: `FunctionChainStageL2Rerank`.',
-										),
-								}),
-							)
-							.optional()
-							.describe('Function chains applied during search reranking.'),
-					}),
-				)
-				.describe('The search parameters'),
-			rerank: z
-				.looseObject({
-					params: z
-						.looseObject({
-							k: z
-								.number()
-								.int()
-								.optional()
-								.describe(
-									'A tunable constant in the RRF algorithm. This applies only when the strategy is set to `rrf`.',
-								),
-						})
-						.optional()
-						.describe('A set of parameters related to the specified strategy'),
-					strategy: z
-						.enum(['rrf', 'weighted'])
-						.optional()
-						.describe('The name of the reranking strategy.'),
-				})
-				.optional()
-				.describe('The reranking strategy.'),
-			limit: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'The total number of entities to return. You can use this parameter in combination with **offset** in **param** to enable pagination. The sum of this value and **offset** in **param** should be less than 16,384.',
-				),
-			groupSize: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'The number of entities to return for each group. This parameter is only valid when `groupingField` is specified.',
-				),
-			strictGroupSize: z
-				.boolean()
-				.optional()
-				.describe(
-					'Whether to return only the top k entities for each group. This parameter is only valid when `groupingField` is specified.',
-				),
-			outputFields: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'An array of fields to return along with the search results.',
-				),
-			consistencyLevel: z
-				.enum(['Strong', 'Eventually', '', 'Bounded'])
-				.optional()
-				.describe(
-					'The consistency level of the search operation. The value should be the same as the consistency level of the target collection.',
-				),
-			functionScore: z
-				.looseObject({
-					functions: z
-						.array(
-							z.looseObject({
-								description: z
-									.string()
-									.optional()
-									.describe('The description of the function to apply.'),
-								inputFieldNames: z
-									.array(z.string())
-									.describe(
-										'A list of scalar fields to use as input for the function.',
-									),
-								name: z.string().describe('The name of the function to apply.'),
-								outputFieldNames: z
-									.array(z.string())
-									.describe(
-										'A list of vector fields to use as output for the function.',
-									),
-								params: z
-									.record(z.string(), z.json())
-									.optional()
-									.describe(
-										'Extra parameters for the function in key-value pairs.',
-									),
-								type: z
-									.enum(['BM25', 'TEXTEMBEDDING', 'RERANK'])
-									.describe('The type of the function to apply.'),
-							}),
-						)
-						.optional()
-						.describe(
-							'The function definitions that `functionScore` applies when scoring the hybrid search results.',
-						),
-					params: z
-						.record(z.string(), z.json())
-						.optional()
-						.describe('Extra parameters for the function in key-value pairs.'),
-				})
-				.optional()
-				.describe('Function settings for the current search request.'),
-			offset: z
-				.number()
-				.int()
-				.optional()
-				.describe('Number of records to skip in the search results.'),
-			groupingField: z
-				.string()
-				.optional()
-				.describe('Name of the field to group search results by.'),
-			functionChains: z
-				.array(
-					z.looseObject({
-						name: z
-							.string()
-							.optional()
-							.describe('The name of the function to apply in the chain.'),
-						ops: z
-							.array(
-								z.looseObject({
-									expr: z
-										.looseObject({
-											args: z
-												.array(
-													z.looseObject({
-														column: z
-															.json()
-															.optional()
-															.describe(
-																'The name of the column used as this argument. Exactly one of `column` and `literal` must be specified.',
-															),
-														literal: z
-															.json()
-															.optional()
-															.describe(
-																'A literal value used as this argument. Exactly one of `column` and `literal` must be specified.',
-															),
-													}),
-												)
-												.optional()
-												.describe(
-													'The ordered arguments passed to the expression.',
-												),
-											name: z
-												.string()
-												.optional()
-												.describe(
-													'The name of the function to apply in this expression.',
-												),
-											params: z
-												.record(z.string(), z.json())
-												.optional()
-												.describe(
-													'Extra parameters for the search, supplied as key-value pairs.',
-												),
-										})
-										.optional()
-										.describe(
-											'An optional expression evaluated by this operation.',
-										),
-									inputs: z
+									outputFieldNames: z
 										.array(z.string())
-										.optional()
-										.describe('The input column names for the operation.'),
-									op: z
-										.string()
-										.optional()
 										.describe(
-											'The name of the operation to perform in this function chain step.',
-										),
-									outputs: z
-										.array(z.string())
-										.optional()
-										.describe(
-											'The output column names produced by the operation.',
+											'A list of vector fields to use as output for the function.',
 										),
 									params: z
 										.record(z.string(), z.json())
 										.optional()
 										.describe(
-											'Extra search parameters for this operation, provided as key-value pairs.',
+											'Extra parameters for the function in key-value pairs.',
 										),
+									type: z
+										.enum(['BM25', 'TEXTEMBEDDING', 'RERANK'])
+										.describe('The type of the function to apply.'),
 								}),
 							)
 							.optional()
 							.describe(
-								'The ordered operations executed by the function chain.',
+								'The functions applied when function-based scoring is used in the search request, listed in an array.',
 							),
-						stage: z
-							.string()
+						params: z
+							.record(z.string(), z.json())
 							.optional()
 							.describe(
-								'The execution stage of the function chain. Supported value: `FunctionChainStageL2Rerank`.',
+								'Extra parameters for the function in key-value pairs.',
 							),
-					}),
-				)
-				.optional()
-				.describe('The function chains applied during search reranking.'),
-		}),
+					})
+					.optional()
+					.describe('Function settings for the current search request.'),
+				params: z
+					.record(z.string(), z.json())
+					.optional()
+					.describe('Extra parameters for the search in key-value pairs.'),
+				functionChains: z
+					.array(
+						z.strictObject({
+							name: z
+								.string()
+								.optional()
+								.describe('The name of the function to apply.'),
+							ops: z
+								.array(
+									z.strictObject({
+										expr: z
+											.strictObject({
+												args: z
+													.array(
+														z.strictObject({
+															column: z
+																.json()
+																.optional()
+																.describe(
+																	'The name of the column used as this argument. Exactly one of `column` and `literal` must be specified.',
+																),
+															literal: z
+																.json()
+																.optional()
+																.describe(
+																	'A literal value. Exactly one of `column` and `literal` must be specified.',
+																),
+														}),
+													)
+													.optional()
+													.describe(
+														'The ordered arguments passed to the expression.',
+													),
+												name: z
+													.string()
+													.optional()
+													.describe(
+														'The name of the expression to evaluate for this operation.',
+													),
+												params: z
+													.record(z.string(), z.json())
+													.optional()
+													.describe(
+														'Expression parameters in key-value pairs.',
+													),
+											})
+											.optional()
+											.describe(
+												'An optional expression evaluated by this operation.',
+											),
+										inputs: z
+											.array(z.string())
+											.optional()
+											.describe('The input column names for the operation.'),
+										op: z
+											.string()
+											.optional()
+											.describe(
+												'The operation to apply within the function chain.',
+											),
+										outputs: z
+											.array(z.string())
+											.optional()
+											.describe(
+												'The output column names produced by the operation.',
+											),
+										params: z
+											.record(z.string(), z.json())
+											.optional()
+											.describe('Operation parameters in key-value pairs.'),
+									}),
+								)
+								.optional()
+								.describe(
+									'The ordered operations executed by the function chain.',
+								),
+							stage: z
+								.string()
+								.optional()
+								.describe(
+									'The execution stage of the function chain. Supported value: `FunctionChainStageL2Rerank`.',
+								),
+						}),
+					)
+					.optional()
+					.describe('Function chains applied during search reranking.'),
+				searchAggregation: z
+					.strictObject({
+						fields: z
+							.array(z.string())
+							.describe(
+								'The non-empty scalar fields used to form aggregation buckets. FLOAT and DOUBLE fields are not supported as bucket keys.',
+							),
+						size: z
+							.number()
+							.int()
+							.min(1)
+							.describe('The number of aggregation buckets to return.'),
+						searchSize: z
+							.number()
+							.int()
+							.min(1)
+							.optional()
+							.describe(
+								'The number of buckets considered during search. When specified, it must be greater than or equal to `size`.',
+							),
+						metrics: z
+							.record(
+								z.string(),
+								z.strictObject({
+									op: z.string().describe('The metric aggregation operation.'),
+									fieldName: z
+										.string()
+										.describe('The scalar field used by the metric.'),
+								}),
+							)
+							.optional()
+							.describe('Named metric aggregations keyed by result name.'),
+						order: z
+							.array(
+								z.strictObject({
+									key: z
+										.string()
+										.describe(
+											'The bucket count or metric key used for ordering.',
+										),
+									direction: z
+										.enum(['asc', 'desc'])
+										.describe('The sort direction.'),
+								}),
+							)
+							.optional()
+							.describe('Ordering rules for aggregation buckets.'),
+						topHits: z
+							.strictObject({
+								size: z
+									.number()
+									.int()
+									.min(1)
+									.describe('The number of top hits returned for each bucket.'),
+								sort: z
+									.array(
+										z.strictObject({
+											fieldName: z
+												.string()
+												.describe('The field used to sort top hits.'),
+											direction: z
+												.enum(['asc', 'desc'])
+												.describe('The sort direction.'),
+										}),
+									)
+									.optional()
+									.describe('Sort rules for top hits.'),
+							})
+							.optional()
+							.describe('Top-hit settings for each aggregation bucket.'),
+						subAggregation: z
+							.strictObject({
+								fields: z
+									.array(z.string())
+									.describe(
+										'The non-empty scalar fields used to form aggregation buckets. FLOAT and DOUBLE fields are not supported as bucket keys.',
+									),
+								size: z
+									.number()
+									.int()
+									.min(1)
+									.describe('The number of aggregation buckets to return.'),
+								searchSize: z
+									.number()
+									.int()
+									.min(1)
+									.optional()
+									.describe(
+										'The number of buckets considered during search. When specified, it must be greater than or equal to `size`.',
+									),
+								metrics: z
+									.record(
+										z.string(),
+										z.strictObject({
+											op: z
+												.string()
+												.describe('The metric aggregation operation.'),
+											fieldName: z
+												.string()
+												.describe('The scalar field used by the metric.'),
+										}),
+									)
+									.optional()
+									.describe('Named metric aggregations keyed by result name.'),
+								order: z
+									.array(
+										z.strictObject({
+											key: z
+												.string()
+												.describe(
+													'The bucket count or metric key used for ordering.',
+												),
+											direction: z
+												.enum(['asc', 'desc'])
+												.describe('The sort direction.'),
+										}),
+									)
+									.optional()
+									.describe('Ordering rules for aggregation buckets.'),
+								topHits: z
+									.strictObject({
+										size: z
+											.number()
+											.int()
+											.min(1)
+											.describe(
+												'The number of top hits returned for each bucket.',
+											),
+										sort: z
+											.array(
+												z.strictObject({
+													fieldName: z
+														.string()
+														.describe('The field used to sort top hits.'),
+													direction: z
+														.enum(['asc', 'desc'])
+														.describe('The sort direction.'),
+												}),
+											)
+											.optional()
+											.describe('Sort rules for top hits.'),
+									})
+									.optional()
+									.describe('Top-hit settings for each aggregation bucket.'),
+								subAggregation: z
+									.json()
+									.optional()
+									.describe(
+										'A nested aggregation applied within each bucket. A search aggregation may nest at most 3 levels of sub-aggregations beneath the top-level aggregation (4 levels in total; deeper requests are rejected).',
+									),
+							})
+							.optional()
+							.describe(
+								'A nested aggregation applied within each bucket. A search aggregation may nest at most 3 levels of sub-aggregations beneath the top-level aggregation (4 levels in total; deeper requests are rejected).',
+							),
+					})
+					.optional()
+					.describe(
+						'Aggregation settings for the search results. This parameter cannot be combined with `ids`, `offset`, or grouping parameters.',
+					),
+				orderByFields: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'The scalar fields used to sort the search results. Each item can be a field name, `fieldName:asc`, or `fieldName:desc`; the default sort direction is ascending.',
+					),
+			})
+			.refine(
+				(body) => exact(body),
+				'Whole numbers above 2^53 lose digits here. Pass IDs as text, and write a number for a filter into the filter itself.',
+			),
+	}),
+	// Open JSON in exprParams, args, name, params, inputs, outputs and others: the API leaves the shape to the customer or does not document it.
+	'vectors.hybridSearch': z.strictObject({
+		body: z
+			.strictObject({
+				dbName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('The name of the database.'),
+				collectionName: z
+					.string()
+					.describe(
+						'The name of the collection to which this operation applies.',
+					),
+				partitionNames: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'The name of the partitions to which this operation applies. Setting this parameter indicates that the search is within the specified partitions. Otherwise, the search is across all partitions in the collection.',
+					),
+				search: z
+					.array(
+						z.strictObject({
+							data: z
+								.array(
+									z.union([
+										z.array(z.number()),
+										z.string(),
+										z.record(z.string(), z.number()),
+									]),
+								)
+								.describe(
+									'What to search for, one entry per question: a list of numbers, a sparse vector such as {"12":0.4}, or text when the collection has a BM25 or embedding function.',
+								),
+							annsField: z
+								.string()
+								.optional()
+								.describe('The name of the vector field.'),
+							filter: z
+								.string()
+								.optional()
+								.describe('A boolean expression filter.'),
+							groupingField: z
+								.string()
+								.optional()
+								.describe(
+									'The name of the field that serve as the aggregation criteria.',
+								),
+							metricType: z
+								.string()
+								.optional()
+								.describe(
+									'The name of the metric type that applies to the current search. The value should be the same as the metric type of the target collection. COSINE, L2, IP, BM25 for sparse text vectors, HAMMING or JACCARD for binary ones.',
+								),
+							limit: z
+								.number()
+								.int()
+								.describe('The number of entities to return.'),
+							offset: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'The number of entities to skip in the returned entities.',
+								),
+							params: z
+								.looseObject({
+									radius: z
+										.number()
+										.optional()
+										.describe(
+											'Determines the threshold of least similarity. When setting metric_type to L2, ensure that this value is greater than that of range_filter. Otherwise, this value should be lower than that of range_filter.',
+										),
+									range_filter: z
+										.number()
+										.optional()
+										.describe(
+											'Refines the search to vectors within a specific similarity range. When setting metric_type to IP or COSINE, ensure that this value is greater than that of radius. Otherwise, this value should be lower than that of radius.',
+										),
+								})
+								.optional()
+								.describe('Extra search parameters.'),
+							exprParams: z
+								.record(z.string(), z.json())
+								.optional()
+								.describe(
+									'Expression template parameter values for parameterized filter expressions.',
+								),
+							functionChains: z
+								.array(
+									z.strictObject({
+										name: z
+											.string()
+											.optional()
+											.describe('The name of the function to apply.'),
+										ops: z
+											.array(
+												z.strictObject({
+													expr: z
+														.strictObject({
+															args: z
+																.json()
+																.optional()
+																.describe(
+																	'The ordered arguments passed to the expression.',
+																),
+															name: z
+																.json()
+																.optional()
+																.describe(
+																	'The name of the expression to evaluate for this operation.',
+																),
+															params: z
+																.json()
+																.optional()
+																.describe(
+																	'Expression parameters in key-value pairs.',
+																),
+														})
+														.optional()
+														.describe(
+															'An optional expression evaluated by this operation.',
+														),
+													inputs: z
+														.array(z.json())
+														.optional()
+														.describe(
+															'The input column names for the operation.',
+														),
+													op: z
+														.string()
+														.optional()
+														.describe(
+															'The operation to apply within the function chain.',
+														),
+													outputs: z
+														.array(z.json())
+														.optional()
+														.describe(
+															'The output column names produced by the operation.',
+														),
+													params: z
+														.record(z.string(), z.json())
+														.optional()
+														.describe(
+															'Operation parameters in key-value pairs.',
+														),
+												}),
+											)
+											.optional()
+											.describe(
+												'The ordered operations executed by the function chain.',
+											),
+										stage: z
+											.string()
+											.optional()
+											.describe(
+												'The execution stage of the function chain. Supported value: `FunctionChainStageL2Rerank`.',
+											),
+									}),
+								)
+								.optional()
+								.describe('Function chains applied during search reranking.'),
+							outputFields: z.array(z.string()).optional(),
+						}),
+					)
+					.describe('The search parameters'),
+				rerank: z
+					.strictObject({
+						params: z
+							.looseObject({
+								k: z
+									.number()
+									.int()
+									.optional()
+									.describe(
+										'A tunable constant in the RRF algorithm. This applies only when the strategy is set to `rrf`.',
+									),
+							})
+							.optional()
+							.describe(
+								'A set of parameters related to the specified strategy',
+							),
+						strategy: z
+							.enum(['rrf', 'weighted'])
+							.optional()
+							.describe('The name of the reranking strategy.'),
+					})
+					.optional()
+					.describe('The reranking strategy.'),
+				limit: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'The total number of entities to return. You can use this parameter in combination with **offset** in **param** to enable pagination. The sum of this value and **offset** in **param** should be less than 16,384.',
+					),
+				groupSize: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'The number of entities to return for each group. This parameter is only valid when `groupingField` is specified.',
+					),
+				strictGroupSize: z
+					.boolean()
+					.optional()
+					.describe(
+						'Whether to return only the top k entities for each group. This parameter is only valid when `groupingField` is specified.',
+					),
+				outputFields: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'An array of fields to return along with the search results.',
+					),
+				consistencyLevel: z
+					.enum(['Strong', 'Eventually', '', 'Bounded'])
+					.optional()
+					.describe(
+						'The consistency level of the search operation. The value should be the same as the consistency level of the target collection.',
+					),
+				functionScore: z
+					.strictObject({
+						functions: z
+							.array(
+								z.strictObject({
+									description: z
+										.string()
+										.optional()
+										.describe('The description of the function to apply.'),
+									inputFieldNames: z
+										.array(z.string())
+										.describe(
+											'A list of scalar fields to use as input for the function.',
+										),
+									name: z
+										.string()
+										.describe('The name of the function to apply.'),
+									outputFieldNames: z
+										.array(z.string())
+										.describe(
+											'A list of vector fields to use as output for the function.',
+										),
+									params: z
+										.record(z.string(), z.json())
+										.optional()
+										.describe(
+											'Extra parameters for the function in key-value pairs.',
+										),
+									type: z
+										.enum(['BM25', 'TEXTEMBEDDING', 'RERANK'])
+										.describe('The type of the function to apply.'),
+								}),
+							)
+							.optional()
+							.describe(
+								'The function definitions that `functionScore` applies when scoring the hybrid search results.',
+							),
+						params: z
+							.record(z.string(), z.json())
+							.optional()
+							.describe(
+								'Extra parameters for the function in key-value pairs.',
+							),
+					})
+					.optional()
+					.describe('Function settings for the current search request.'),
+				offset: z
+					.number()
+					.int()
+					.optional()
+					.describe('Number of records to skip in the search results.'),
+				groupingField: z
+					.string()
+					.optional()
+					.describe('Name of the field to group search results by.'),
+				functionChains: z
+					.array(
+						z.strictObject({
+							name: z
+								.string()
+								.optional()
+								.describe('The name of the function to apply in the chain.'),
+							ops: z
+								.array(
+									z.strictObject({
+										expr: z
+											.strictObject({
+												args: z
+													.array(
+														z.strictObject({
+															column: z
+																.json()
+																.optional()
+																.describe(
+																	'The name of the column used as this argument. Exactly one of `column` and `literal` must be specified.',
+																),
+															literal: z
+																.json()
+																.optional()
+																.describe(
+																	'A literal value used as this argument. Exactly one of `column` and `literal` must be specified.',
+																),
+														}),
+													)
+													.optional()
+													.describe(
+														'The ordered arguments passed to the expression.',
+													),
+												name: z
+													.string()
+													.optional()
+													.describe(
+														'The name of the function to apply in this expression.',
+													),
+												params: z
+													.record(z.string(), z.json())
+													.optional()
+													.describe(
+														'Extra parameters for the search, supplied as key-value pairs.',
+													),
+											})
+											.optional()
+											.describe(
+												'An optional expression evaluated by this operation.',
+											),
+										inputs: z
+											.array(z.string())
+											.optional()
+											.describe('The input column names for the operation.'),
+										op: z
+											.string()
+											.optional()
+											.describe(
+												'The name of the operation to perform in this function chain step.',
+											),
+										outputs: z
+											.array(z.string())
+											.optional()
+											.describe(
+												'The output column names produced by the operation.',
+											),
+										params: z
+											.record(z.string(), z.json())
+											.optional()
+											.describe(
+												'Extra search parameters for this operation, provided as key-value pairs.',
+											),
+									}),
+								)
+								.optional()
+								.describe(
+									'The ordered operations executed by the function chain.',
+								),
+							stage: z
+								.string()
+								.optional()
+								.describe(
+									'The execution stage of the function chain. Supported value: `FunctionChainStageL2Rerank`.',
+								),
+						}),
+					)
+					.optional()
+					.describe('The function chains applied during search reranking.'),
+			})
+			.refine(
+				(body) => exact(body),
+				'Whole numbers above 2^53 lose digits here. Pass IDs as text, and write a number for a filter into the filter itself.',
+			),
 	}),
 	// Open JSON in exprParams: the API leaves the shape to the customer or does not document it.
 	'vectors.query': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
-			collectionName: z
-				.string()
-				.describe(
-					'The name of the collection to which this operation applies.',
-				),
-			filter: z
-				.string()
-				.optional()
-				.describe('The filter used to find matches for the search.'),
-			outputFields: z
-				.array(z.string())
-				.optional()
-				.describe('An array of fields to return along with the query results.'),
-			partitionNames: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'The name of the partitions to which this operation applies. Setting this parameter restricts the operation to the specified partitions. If not set, the operation applies to all partitions in the collection.',
-				),
-			limit: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'The total number of entities to return. You can use this parameter in combination with **offset** in **param** to enable pagination. The sum of this value and **offset** in **param** should be less than 16,384.',
-				),
-			offset: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'The number of records to skip in the search result. You can use this parameter in combination with limit to enable pagination. The sum of this value and limit should be less than 16,384.',
-				),
-			exprParams: z
-				.record(z.string(), z.json())
-				.optional()
-				.describe(
-					'Expression template parameter values for parameterized filter expressions.',
-				),
-			consistencyLevel: z
-				.enum(['Strong', 'Session', 'Bounded', 'Eventually'])
-				.optional()
-				.describe(
-					'Consistency level. Possible values are **Strong**, **Session**, **Bounded**, and **Eventually**.',
-				),
-			orderByFields: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'The scalar fields used to sort query results. Each item can be a field name, `fieldName:asc`, or `fieldName:desc`. The default sort direction is ascending.',
-				),
-			groupByFields: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'The names of the fields used to group the query results. Each entry identifies one grouping field.',
-				),
-		}),
+		body: z
+			.strictObject({
+				dbName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('The name of the database.'),
+				collectionName: z
+					.string()
+					.describe(
+						'The name of the collection to which this operation applies.',
+					),
+				filter: z
+					.string()
+					.optional()
+					.describe('The filter used to find matches for the search.'),
+				outputFields: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'An array of fields to return along with the query results.',
+					),
+				partitionNames: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'The name of the partitions to which this operation applies. Setting this parameter restricts the operation to the specified partitions. If not set, the operation applies to all partitions in the collection.',
+					),
+				limit: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'The total number of entities to return. You can use this parameter in combination with **offset** in **param** to enable pagination. The sum of this value and **offset** in **param** should be less than 16,384.',
+					),
+				offset: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'The number of records to skip in the search result. You can use this parameter in combination with limit to enable pagination. The sum of this value and limit should be less than 16,384.',
+					),
+				exprParams: z
+					.record(z.string(), z.json())
+					.optional()
+					.describe(
+						'Expression template parameter values for parameterized filter expressions.',
+					),
+				consistencyLevel: z
+					.enum(['Strong', 'Session', 'Bounded', 'Eventually'])
+					.optional()
+					.describe(
+						'Consistency level. Possible values are **Strong**, **Session**, **Bounded**, and **Eventually**.',
+					),
+				orderByFields: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'The scalar fields used to sort query results. Each item can be a field name, `fieldName:asc`, or `fieldName:desc`. The default sort direction is ascending.',
+					),
+				groupByFields: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'The names of the fields used to group the query results. Each entry identifies one grouping field.',
+					),
+			})
+			.refine(
+				(body) => exact(body),
+				'Whole numbers above 2^53 lose digits here. Pass IDs as text, and write a number for a filter into the filter itself.',
+			),
 	}),
 	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'vectors.get': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
-			collectionName: z
-				.string()
-				.describe(
-					'The name of the collection to which this operation applies.',
-				),
-			id: z
-				.union([
-					z.record(z.string(), z.union([identifier, z.array(identifier)])),
-					z.json(),
-				])
-				.describe('A specific entity ID or a list of entity IDs.'),
-			outputFields: z
-				.array(z.string())
-				.optional()
-				.describe('An array of fields to return along with the query results.'),
-			partitionNames: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'The name of the partitions to which this operation applies.',
-				),
-			consistencyLevel: z
-				.enum(['Strong', 'Eventually', '', 'Bounded'])
-				.optional()
-				.describe(
-					'The consistency level for this operation. The default value is `Bounded`.',
-				),
-			partitionName: z
-				.string()
-				.optional()
-				.describe('Name of the partition to get entities from.'),
-		}),
+		body: z
+			.strictObject({
+				dbName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('The name of the database.'),
+				collectionName: z
+					.string()
+					.describe(
+						'The name of the collection to which this operation applies.',
+					),
+				id: z
+					.union([
+						z.record(z.string(), z.union([identifier, z.array(identifier)])),
+						z.json(),
+						z.array(identifier),
+					])
+					.describe('A specific entity ID or a list of entity IDs.'),
+				outputFields: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'An array of fields to return along with the query results.',
+					),
+				partitionNames: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'The name of the partitions to which this operation applies.',
+					),
+				consistencyLevel: z
+					.enum(['Strong', 'Eventually', '', 'Bounded'])
+					.optional()
+					.describe(
+						'The consistency level for this operation. The default value is `Bounded`.',
+					),
+			})
+			.refine(
+				(body) => exact(body),
+				'Whole numbers above 2^53 lose digits here. Pass IDs as text, and write a number for a filter into the filter itself.',
+			),
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'vectors.insert': z.strictObject({
-		body: z.looseObject({
-			dbName: z
-				.string()
-				.optional()
-				.describe('The name of the target database.'),
-			collectionName: z
-				.string()
-				.describe('The name of an existing collection.'),
-			data: z
-				.array(z.record(z.string(), z.json()))
-				.optional()
-				.describe(
-					'The rows, as a list of objects. Note that the keys in an entity object should match the collection schema',
-				),
-			partitionName: z
-				.string()
-				.optional()
-				.describe(
-					'The name of a partition in the current collection. If specified, the data is to be inserted into the specified partition.',
-				),
-			partialUpdate: z
-				.boolean()
-				.optional()
-				.describe(
-					'Whether to enable partial updates. When enabled, only the specified fields are updated.',
-				),
-			fieldOps: z
-				.array(
-					z.looseObject({
-						fieldName: z
-							.string()
-							.optional()
-							.describe(
-								'The name of the field to which the operation applies.',
-							),
-						op: z
-							.string()
-							.optional()
-							.describe(
-								'The update operation to apply: `REPLACE` replaces the field value, `ARRAY_APPEND` appends array elements, and `ARRAY_REMOVE` removes matching array elements.',
-							),
-						path: z
-							.string()
-							.optional()
-							.describe(
-								'The path prefix within the volume that the field operation targets. This is required when `type` is `EXTERNAL`.',
-							),
-					}),
-				)
-				.optional()
-				.describe(
-					'Field-level operations to apply to the entities being written. Each entry selects a field and specifies how its value is updated.',
-				),
-			writeCondition: z
-				.looseObject({
-					field: z
-						.string()
-						.optional()
-						.describe(
-							'The name of the ordinary integer field whose stored value the incoming value is compared against.',
-						),
-					onMissing: z
-						.string()
-						.optional()
-						.describe(
-							'Policy when no stored value exists for the comparison: `insert` (default, write the row anyway), `skip` (drop the row), or `error` (reject the request). Case-insensitive.',
-						),
-					op: z
-						.string()
-						.optional()
-						.describe(
-							'The comparison applied against the stored value: `gt` (greater than) or `gte` (greater than or equal). Case-insensitive.',
-						),
-				})
-				.optional()
-				.describe(
-					'Conditional-write condition. The insert endpoint currently accepts this field but does not evaluate it; conditional writes are enforced on the upsert endpoint.',
-				),
-		}),
+		body: z
+			.strictObject({
+				dbName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('The name of the target database.'),
+				collectionName: z
+					.string()
+					.describe('The name of an existing collection.'),
+				data: z
+					.array(z.record(z.string(), z.json()))
+					.optional()
+					.describe(
+						'The rows, as a list of objects. Note that the keys in an entity object should match the collection schema',
+					),
+				partitionName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe(
+						'The name of a partition in the current collection. If specified, the data is to be inserted into the specified partition.',
+					),
+			})
+			.refine(
+				(body) => exact(body),
+				'Whole numbers above 2^53 lose digits here. Pass IDs as text, and write a number for a filter into the filter itself.',
+			),
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'vectors.upsert': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
-			collectionName: z
-				.string()
-				.describe('The name of the collection in which to upsert data.'),
-			partitionName: z
-				.string()
-				.optional()
-				.describe(
-					'The name of a partition in the current collection. If specified, the data is to be inserted into the specified partition.',
-				),
-			data: z
-				.array(z.record(z.string(), z.json()))
-				.optional()
-				.describe(
-					'The rows, as a list of objects. Note that the keys in an entity object should match the collection schema',
-				),
-			partialUpdate: z
-				.boolean()
-				.optional()
-				.describe(
-					'Whether to enable partial updates. When enabled, only the specified fields are updated. Use fieldOps to select replacement or array-specific update behavior for individual fields.',
-				),
-			fieldOps: z
-				.array(
-					z.looseObject({
-						fieldName: z
+		body: z
+			.strictObject({
+				dbName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('The name of the database.'),
+				collectionName: z
+					.string()
+					.describe('The name of the collection in which to upsert data.'),
+				partitionName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe(
+						'The name of a partition in the current collection. If specified, the data is to be inserted into the specified partition.',
+					),
+				data: z
+					.array(z.record(z.string(), z.json()))
+					.optional()
+					.describe(
+						'The rows, as a list of objects. Note that the keys in an entity object should match the collection schema',
+					),
+				partialUpdate: z
+					.boolean()
+					.optional()
+					.describe(
+						'Whether to enable partial updates. When enabled, only the specified fields are updated. Use fieldOps to select replacement or array-specific update behavior for individual fields.',
+					),
+				fieldOps: z
+					.array(
+						z.strictObject({
+							fieldName: z
+								.string()
+								.optional()
+								.describe('The name of the field to update.'),
+							op: z
+								.enum(['REPLACE', 'ARRAY_APPEND', 'ARRAY_REMOVE'])
+								.optional()
+								.describe(
+									'The update operation. REPLACE replaces the field value, ARRAY_APPEND appends array elements, and ARRAY_REMOVE removes matching array elements.',
+								),
+							path: z
+								.string()
+								.optional()
+								.describe(
+									'The JSON path to the field or subfield the operation applies to, used for path-based partial updates on nested struct fields.',
+								),
+						}),
+					)
+					.optional()
+					.describe(
+						'Field-level operations to apply during a partial update. Each entry selects a field and specifies how its value is updated.',
+					),
+				writeCondition: z
+					.strictObject({
+						field: z
 							.string()
 							.optional()
-							.describe('The name of the field to update.'),
+							.describe(
+								'The name of the ordinary integer field whose stored value the incoming value is compared against.',
+							),
+						onMissing: z
+							.string()
+							.optional()
+							.describe(
+								'Policy when no stored value exists for the comparison: `insert` (default, write the row anyway), `skip` (drop the row), or `error` (reject the request). Case-insensitive.',
+							),
 						op: z
-							.enum(['REPLACE', 'ARRAY_APPEND', 'ARRAY_REMOVE'])
-							.optional()
-							.describe(
-								'The update operation. REPLACE replaces the field value, ARRAY_APPEND appends array elements, and ARRAY_REMOVE removes matching array elements.',
-							),
-						path: z
 							.string()
 							.optional()
 							.describe(
-								'The JSON path to the field or subfield the operation applies to, used for path-based partial updates on nested struct fields.',
+								'The comparison applied against the stored value: `gt` (greater than) or `gte` (greater than or equal). Case-insensitive.',
 							),
-					}),
-				)
-				.optional()
-				.describe(
-					'Field-level operations to apply during a partial update. Each entry selects a field and specifies how its value is updated.',
-				),
-			writeCondition: z
-				.looseObject({
-					field: z
-						.string()
-						.optional()
-						.describe(
-							'The name of the ordinary integer field whose stored value the incoming value is compared against.',
-						),
-					onMissing: z
-						.string()
-						.optional()
-						.describe(
-							'Policy when no stored value exists for the comparison: `insert` (default, write the row anyway), `skip` (drop the row), or `error` (reject the request). Case-insensitive.',
-						),
-					op: z
-						.string()
-						.optional()
-						.describe(
-							'The comparison applied against the stored value: `gt` (greater than) or `gte` (greater than or equal). Case-insensitive.',
-						),
-				})
-				.optional()
-				.describe(
-					'Enables compare-and-set writes: a row is written only when the incoming value of `field` compares favorably (`op`) against its stored value; rows that fail the comparison are skipped. `field` must be an ordinary integer field. Setting this condition forces partial-update behavior.',
-				),
-		}),
+					})
+					.optional()
+					.describe(
+						'Enables compare-and-set writes: a row is written only when the incoming value of `field` compares favorably (`op`) against its stored value; rows that fail the comparison are skipped. `field` must be an ordinary integer field. Setting this condition forces partial-update behavior.',
+					),
+			})
+			.refine(
+				(body) => exact(body),
+				'Whole numbers above 2^53 lose digits here. Pass IDs as text, and write a number for a filter into the filter itself.',
+			),
 	}),
 	// Open JSON in exprParams: the API leaves the shape to the customer or does not document it.
 	'vectors.remove': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
-			collectionName: z
-				.string()
-				.describe(
-					'The name of the collection from which entities are to be deleted.',
-				),
-			filter: z
-				.string()
-				.trim()
-				.min(1)
-				.describe('Which rows to delete, such as id in [1,2] or price > 50.'),
-			partitionName: z
-				.string()
-				.optional()
-				.describe(
-					'The name of a partition in the current collection. If specified, the data is to be deleted from the specified partition.',
-				),
-			exprParams: z
-				.record(z.string(), z.json())
-				.optional()
-				.describe(
-					'Expression template parameter values for parameterized filter expressions.',
-				),
-		}),
+		body: z
+			.strictObject({
+				dbName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('The name of the database.'),
+				collectionName: z
+					.string()
+					.describe(
+						'The name of the collection from which entities are to be deleted.',
+					),
+				filter: z
+					.string()
+					.trim()
+					.min(1)
+					.describe('Which rows to delete, such as id in [1,2] or price > 50.'),
+				partitionName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe(
+						'The name of a partition in the current collection. If specified, the data is to be deleted from the specified partition.',
+					),
+				exprParams: z
+					.record(z.string(), z.json())
+					.optional()
+					.describe(
+						'Expression template parameter values for parameterized filter expressions.',
+					),
+			})
+			.refine(
+				(body) => exact(body),
+				'Whole numbers above 2^53 lose digits here. Pass IDs as text, and write a number for a filter into the filter itself.',
+			),
 	}),
 	'collections.list': z.strictObject({
 		body: z
-			.looseObject({
+			.strictObject({
 				dbName: z
 					.string()
+					.min(1)
 					.optional()
 					.describe(
 						'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -1084,9 +1112,10 @@ export const zillizEndpointInputSchemas = {
 			.default({}),
 	}),
 	'collections.get': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -1099,9 +1128,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'collections.exists': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -1114,9 +1144,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'collections.getStats': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -1129,9 +1160,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'collections.getLoadState': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -1153,8 +1185,12 @@ export const zillizEndpointInputSchemas = {
 	'collections.create': z.strictObject({
 		body: z
 			.union([
-				z.looseObject({
-					dbName: z.string().optional().describe('The name of the database.'),
+				z.strictObject({
+					dbName: z
+						.string()
+						.min(1)
+						.optional()
+						.describe('The name of the database.'),
 					collectionName: z
 						.string()
 						.describe('The name of the collection to create.'),
@@ -1281,14 +1317,18 @@ export const zillizEndpointInputSchemas = {
 							'The vector data type used for the vector field of the Collection created by quick setup.',
 						),
 				}),
-				z.looseObject({
-					dbName: z.string().optional().describe('The name of the database.'),
+				z.strictObject({
+					dbName: z
+						.string()
+						.min(1)
+						.optional()
+						.describe('The name of the database.'),
 					collectionName: z
 						.string()
 						.describe('The name of the collection to create.'),
 					schema: z
 						.union([
-							z.looseObject({
+							z.strictObject({
 								autoID: z
 									.boolean()
 									.optional()
@@ -1303,7 +1343,7 @@ export const zillizEndpointInputSchemas = {
 									),
 								fields: z
 									.array(
-										z.looseObject({
+										z.strictObject({
 											fieldName: z
 												.string()
 												.describe(
@@ -1398,7 +1438,7 @@ export const zillizEndpointInputSchemas = {
 												),
 											fields: z
 												.array(
-													z.looseObject({
+													z.strictObject({
 														fieldName: z
 															.json()
 															.describe(
@@ -1500,7 +1540,7 @@ export const zillizEndpointInputSchemas = {
 													'Whether elements of an Array or ArrayOfVector struct sub-field can be null. For an Array<Array<T>> sub-field this is the nullability of the inner array.',
 												),
 											typeSchema: z
-												.looseObject({
+												.strictObject({
 													leafType: z
 														.string()
 														.optional()
@@ -1508,7 +1548,7 @@ export const zillizEndpointInputSchemas = {
 															'Leaf element type of the innermost array. Set exactly one of leafType and arrayElement on every node.',
 														),
 													arrayElement: z
-														.looseObject({
+														.strictObject({
 															leafType: z
 																.json()
 																.optional()
@@ -1559,7 +1599,7 @@ export const zillizEndpointInputSchemas = {
 									.describe('A list of field objects.'),
 								functions: z
 									.array(
-										z.looseObject({
+										z.strictObject({
 											name: z
 												.string()
 												.describe('The name of the function to create.'),
@@ -1592,7 +1632,7 @@ export const zillizEndpointInputSchemas = {
 									.describe('A list of functions.'),
 								structFields: z
 									.array(
-										z.looseObject({
+										z.strictObject({
 											fieldName: z
 												.string()
 												.describe('The name of the struct array field.'),
@@ -1608,7 +1648,7 @@ export const zillizEndpointInputSchemas = {
 												),
 											fields: z
 												.array(
-													z.looseObject({
+													z.strictObject({
 														fieldName: z
 															.json()
 															.describe(
@@ -1725,7 +1765,22 @@ export const zillizEndpointInputSchemas = {
 										'A JSON-encoded string describing the external specification when creating an external collection, including connection parameters and details such as the source data format and field mapping. Its content varies depending on the connector type and the source data format.',
 									),
 							}),
-							z.json(),
+							z.strictObject({
+								autoId: z.boolean().optional(),
+								enableDynamicField: z.boolean().optional(),
+								fields: z
+									.array(
+										z.strictObject({
+											fieldName: z.string().optional(),
+											dataType: z.string().optional(),
+											isPrimary: z.boolean().optional(),
+											elementTypeParams: z
+												.looseObject({ dim: z.string().optional() })
+												.optional(),
+										}),
+									)
+									.optional(),
+							}),
 						])
 						.optional()
 						.describe(
@@ -1733,7 +1788,7 @@ export const zillizEndpointInputSchemas = {
 						),
 					indexParams: z
 						.array(
-							z.looseObject({
+							z.strictObject({
 								metricType: z
 									.string()
 									.optional()
@@ -1865,13 +1920,17 @@ export const zillizEndpointInputSchemas = {
 							'A JSON-encoded string describing the external specification when creating an external collection, including connection parameters and details such as the source data format and field mapping. Its content varies depending on the connector type and the source data format.',
 						),
 				}),
-				z.looseObject({
-					dbName: z.string().optional().describe('The name of the database.'),
+				z.strictObject({
+					dbName: z
+						.string()
+						.min(1)
+						.optional()
+						.describe('The name of the database.'),
 					collectionName: z
 						.string()
 						.describe('The name of the collection to create.'),
 					schema: z
-						.looseObject({
+						.strictObject({
 							autoID: z
 								.boolean()
 								.optional()
@@ -1886,7 +1945,7 @@ export const zillizEndpointInputSchemas = {
 								),
 							fields: z
 								.array(
-									z.looseObject({
+									z.strictObject({
 										fieldName: z
 											.string()
 											.describe(
@@ -1981,7 +2040,7 @@ export const zillizEndpointInputSchemas = {
 											),
 										fields: z
 											.array(
-												z.looseObject({
+												z.strictObject({
 													fieldName: z
 														.json()
 														.describe(
@@ -2083,7 +2142,7 @@ export const zillizEndpointInputSchemas = {
 												'Whether elements of an Array or ArrayOfVector struct sub-field can be null. For an Array<Array<T>> sub-field this is the nullability of the inner array.',
 											),
 										typeSchema: z
-											.looseObject({
+											.strictObject({
 												leafType: z
 													.string()
 													.optional()
@@ -2091,7 +2150,7 @@ export const zillizEndpointInputSchemas = {
 														'Leaf element type of the innermost array. Set exactly one of leafType and arrayElement on every node.',
 													),
 												arrayElement: z
-													.looseObject({
+													.strictObject({
 														leafType: z
 															.json()
 															.optional()
@@ -2140,7 +2199,7 @@ export const zillizEndpointInputSchemas = {
 								.describe('A list of field objects.'),
 							functions: z
 								.array(
-									z.looseObject({
+									z.strictObject({
 										name: z
 											.string()
 											.describe('The name of the function to create.'),
@@ -2185,7 +2244,7 @@ export const zillizEndpointInputSchemas = {
 								),
 							structFields: z
 								.array(
-									z.looseObject({
+									z.strictObject({
 										fieldName: z
 											.string()
 											.describe('The name of the struct array field.'),
@@ -2201,7 +2260,7 @@ export const zillizEndpointInputSchemas = {
 											),
 										fields: z
 											.array(
-												z.looseObject({
+												z.strictObject({
 													fieldName: z
 														.json()
 														.describe(
@@ -2312,7 +2371,7 @@ export const zillizEndpointInputSchemas = {
 						),
 					indexParams: z
 						.array(
-							z.looseObject({
+							z.strictObject({
 								metricType: z
 									.string()
 									.optional()
@@ -2442,40 +2501,62 @@ export const zillizEndpointInputSchemas = {
 							'A JSON-encoded string describing the external specification when creating an external collection, including connection parameters and details such as the source data format and field mapping. Its content varies depending on the connector type and the source data format.',
 						),
 				}),
-				z.json(),
+				z.strictObject({
+					collectionName: z.string().optional(),
+					dimension: z.number().optional(),
+					primaryFieldName: z.string().optional(),
+					idType: z.string().optional(),
+					vectorFieldName: z.string().optional(),
+					metric_type: z.string().optional(),
+					autoId: z.boolean().optional(),
+					params: z
+						.looseObject({ max_length: z.string().optional() })
+						.optional(),
+				}),
 			])
 			.default({}),
 	}),
 	'collections.rename': z.strictObject({
-		body: z.looseObject({
-			dbName: z
-				.string()
-				.optional()
-				.describe(
-					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
-				),
-			collectionName: z
-				.string()
-				.describe(
-					'The name of the target collection. Setting this to a non-existing collection results in an error.',
-				),
-			newDbName: z
-				.string()
-				.optional()
-				.describe(
-					'The name of the database to which the collection belongs after this operation. The value defaults to **default**. Setting this to a database rather than the one the collection belongs to before this operation moves this collection to the specified database. Setting this to a non-existing database results in an error.',
-				),
-			newCollectionName: z
-				.string()
-				.describe(
-					'The name of the target collection after this operation. Setting this to the original one results in an error.',
-				),
-		}),
+		body: z
+			.strictObject({
+				dbName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe(
+						'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
+					),
+				collectionName: z
+					.string()
+					.describe(
+						'The name of the target collection. Setting this to a non-existing collection results in an error.',
+					),
+				newDbName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe(
+						'The name of the database to which the collection belongs after this operation. The value defaults to **default**. Setting this to a database rather than the one the collection belongs to before this operation moves this collection to the specified database. Setting this to a non-existing database results in an error.',
+					),
+				newCollectionName: z
+					.string()
+					.describe(
+						'The name of the target collection after this operation. Setting this to the original one results in an error.',
+					),
+			})
+			.refine(
+				(body) =>
+					body.newDbName !== undefined ||
+					body.dbName === undefined ||
+					body.dbName === 'default',
+				'Give newDbName too: the same database to keep it there, or another one to move it.',
+			),
 	}),
 	'collections.updateProperties': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -2613,9 +2694,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'collections.removeProperties': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -2661,9 +2743,10 @@ export const zillizEndpointInputSchemas = {
 	}),
 	// Open JSON in typeParams, fields, arrayElement: the API leaves the shape to the customer or does not document it.
 	'collections.addField': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -2674,7 +2757,7 @@ export const zillizEndpointInputSchemas = {
 					'The name of the target collection. Setting this to a non-existing collection results in an error.',
 				),
 			schema: z
-				.looseObject({
+				.strictObject({
 					fieldName: z
 						.string()
 						.describe(
@@ -2751,7 +2834,7 @@ export const zillizEndpointInputSchemas = {
 						.describe('Type parameters of the field, such as mmap settings.'),
 					fields: z
 						.array(
-							z.looseObject({
+							z.strictObject({
 								fieldName: z
 									.string()
 									.describe(
@@ -2869,7 +2952,7 @@ export const zillizEndpointInputSchemas = {
 										'Whether elements of an Array or ArrayOfVector struct sub-field can be null. For an Array<Array<T>> sub-field this is the nullability of the inner array.',
 									),
 								typeSchema: z
-									.looseObject({
+									.strictObject({
 										leafType: z
 											.string()
 											.optional()
@@ -2920,7 +3003,7 @@ export const zillizEndpointInputSchemas = {
 							'Whether elements of an Array or ArrayOfVector struct sub-field can be null. For an Array<Array<T>> sub-field this is the nullability of the inner array.',
 						),
 					typeSchema: z
-						.looseObject({
+						.strictObject({
 							leafType: z
 								.string()
 								.optional()
@@ -2928,7 +3011,7 @@ export const zillizEndpointInputSchemas = {
 									'Leaf element type of the innermost array. Set exactly one of leafType and arrayElement on every node.',
 								),
 							arrayElement: z
-								.looseObject({
+								.strictObject({
 									leafType: z
 										.string()
 										.optional()
@@ -2975,13 +3058,17 @@ export const zillizEndpointInputSchemas = {
 				.describe('A field schema object.'),
 		}),
 	}),
-	// Open JSON in typeParams, fields, arrayElement: the API leaves the shape to the customer or does not document it.
+	// Open JSON in arrayElement, typeParams: the API leaves the shape to the customer or does not document it.
 	'collections.addStructField': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
+		body: z.strictObject({
+			dbName: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('The name of the database.'),
 			collectionName: z.string().describe('The name of the collection.'),
 			schema: z
-				.looseObject({
+				.strictObject({
 					fieldName: z.string().describe('The name of the StructArray field.'),
 					dataType: z
 						.enum(['ArrayOfStruct', 'Array'])
@@ -3052,156 +3139,18 @@ export const zillizEndpointInputSchemas = {
 						),
 					fields: z
 						.array(
-							z.looseObject({
-								fieldName: z
-									.string()
-									.describe(
-										'The name of the field to create in the target collection',
-									),
-								dataType: z
-									.enum([
-										'Bool',
-										'Int8',
-										'Int16',
-										'Int32',
-										'Int64',
-										'Float',
-										'Double',
-										'VarChar',
-										'Array',
-										'Json',
-										'Geometry',
-										'BinaryVector',
-										'FloatVector',
-										'Float16Vector',
-										'BFloat16Vector',
-										'SparseFloatVector',
-										'Int8Vector',
-									])
-									.describe('The data type of the field values.'),
-								elementDataType: z
-									.enum([
-										'Bool',
-										'Int8',
-										'Int16',
-										'Int32',
-										'Int64',
-										'Float',
-										'Double',
-										'VarChar',
-									])
-									.optional()
-									.describe(
-										'The data type of the elements in an array field. This is required if the current field is of the array type.',
-									),
-								externalField: z
-									.string()
-									.optional()
-									.describe(
-										'The name of the corresponding column in the external source. Required when creating an external collection.',
-									),
-								isPrimary: z
-									.boolean()
-									.optional()
-									.describe(
-										'Whether the current field is the primary field. Setting this to True makes the current field the primary field.',
-									),
-								isPartitionKey: z
-									.boolean()
-									.optional()
-									.describe(
-										'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
-									),
+							z.strictObject({
+								fieldName: z.string().optional(),
+								dataType: z.string().optional(),
+								elementDataType: z.string().optional(),
 								elementTypeParams: z
 									.looseObject({
-										max_length: z
-											.union([z.number().int(), z.string()])
-											.optional()
-											.describe(
-												'An optional parameter for VarChar values that determines the maximum length of the value in the current field.',
-											),
-										dim: z
-											.union([z.number().int(), z.string()])
-											.optional()
-											.describe(
-												'An optional parameter for FloatVector or BinaryVector fields that determines the vector dimension.',
-											),
-										max_capacity: z
-											.union([z.number().int(), z.string()])
-											.optional()
-											.describe(
-												'An optional parameter for Array field values that determines the maximum number of elements in the current array field.',
-											),
+										max_length: z.union([z.number(), z.string()]).optional(),
 									})
-									.optional()
-									.describe('Extra field parameters.'),
-								description: z
-									.string()
-									.optional()
-									.describe('A brief description of the field.'),
-								typeParams: z
-									.json()
-									.optional()
-									.describe(
-										'Type parameters of the field, such as mmap settings.',
-									),
-								fields: z
-									.array(z.json())
-									.optional()
-									.describe(
-										'Sub-fields of a struct array field declared inline.',
-									),
-								nullable: z
-									.boolean()
-									.optional()
-									.describe(
-										'Whether the field can be null. If set to `true`, the field can contain null values.',
-									),
-								defaultValue: z
-									.string()
-									.optional()
-									.describe(
-										'The default value of the field. This is required if the current field is of the `VarChar` type.',
-									),
-								elementNullable: z
-									.boolean()
-									.optional()
-									.describe(
-										'Whether elements of an Array or ArrayOfVector struct sub-field can be null. For an Array<Array<T>> sub-field this is the nullability of the inner array.',
-									),
-								typeSchema: z
-									.looseObject({
-										leafType: z
-											.string()
-											.optional()
-											.describe(
-												'Leaf element type of the innermost array. Set exactly one of leafType and arrayElement on every node.',
-											),
-										arrayElement: z
-											.json()
-											.optional()
-											.describe(
-												'The next nested array node. Set exactly one of leafType and arrayElement on every node.',
-											),
-										typeParams: z
-											.json()
-											.optional()
-											.describe(
-												'Node type parameters. Every array node must set max_capacity in typeParams.',
-											),
-										nullable: z
-											.boolean()
-											.optional()
-											.describe('Whether this array node can be null.'),
-									})
-									.optional()
-									.describe(
-										'The type schema of an Array<Array<T>> nested-array sub-field. Every node must set exactly one of leafType and arrayElement, and every array node must carry its own max_capacity in typeParams.',
-									),
+									.optional(),
 							}),
 						)
-						.optional()
-						.describe('Sub-fields of a struct array field declared inline.'),
+						.optional(),
 					nullable: z
 						.boolean()
 						.optional()
@@ -3221,7 +3170,7 @@ export const zillizEndpointInputSchemas = {
 							'Whether elements of an Array or ArrayOfVector struct sub-field can be null. For an Array<Array<T>> sub-field this is the nullability of the inner array.',
 						),
 					typeSchema: z
-						.looseObject({
+						.strictObject({
 							leafType: z
 								.string()
 								.optional()
@@ -3229,7 +3178,7 @@ export const zillizEndpointInputSchemas = {
 									'Leaf element type of the innermost array. Set exactly one of leafType and arrayElement on every node.',
 								),
 							arrayElement: z
-								.looseObject({
+								.strictObject({
 									leafType: z
 										.string()
 										.optional()
@@ -3279,9 +3228,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'collections.updateField': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -3320,23 +3270,41 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'collections.removeField': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
-			collectionName: z.string().describe('The name of the collection.'),
-			fieldName: z
-				.string()
-				.optional()
-				.describe('The name of the field to drop.'),
-			fieldId: identifier.optional().describe('The ID of the field to drop.'),
-		}),
+		body: z
+			.strictObject({
+				dbName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('The name of the database.'),
+				collectionName: z.string().describe('The name of the collection.'),
+				fieldName: z
+					.string()
+					.optional()
+					.describe('The name of the field to drop.'),
+				fieldId: identifier
+					.optional()
+					.describe(
+						'The ID of the field, as collections.get shows it. Give this or fieldName.',
+					),
+			})
+			.refine(
+				(body) =>
+					(body.fieldName === undefined) !== (body.fieldId === undefined),
+				'Give fieldName or fieldId, not both.',
+			),
 	}),
 	// Open JSON in params: the API leaves the shape to the customer or does not document it.
 	'collections.addFunction': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
+		body: z.strictObject({
+			dbName: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('The name of the database.'),
 			collectionName: z.string().describe('The name of the collection.'),
 			function: z
-				.looseObject({
+				.strictObject({
 					description: z
 						.string()
 						.optional()
@@ -3367,11 +3335,15 @@ export const zillizEndpointInputSchemas = {
 	}),
 	// Open JSON in params, typeParams, fields, arrayElement: the API leaves the shape to the customer or does not document it.
 	'collections.addFunctionField': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
+		body: z.strictObject({
+			dbName: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('The name of the database.'),
 			collectionName: z.string().describe('The name of the collection.'),
 			function: z
-				.looseObject({
+				.strictObject({
 					description: z
 						.string()
 						.optional()
@@ -3399,7 +3371,7 @@ export const zillizEndpointInputSchemas = {
 				})
 				.describe('The function definition to add to the collection.'),
 			outputField: z
-				.looseObject({
+				.strictObject({
 					fieldName: z
 						.string()
 						.describe(
@@ -3492,7 +3464,7 @@ export const zillizEndpointInputSchemas = {
 						.describe('Type parameters of the field, such as mmap settings.'),
 					fields: z
 						.array(
-							z.looseObject({
+							z.strictObject({
 								fieldName: z
 									.string()
 									.describe(
@@ -3610,7 +3582,7 @@ export const zillizEndpointInputSchemas = {
 										'Whether elements of an Array or ArrayOfVector struct sub-field can be null. For an Array<Array<T>> sub-field this is the nullability of the inner array.',
 									),
 								typeSchema: z
-									.looseObject({
+									.strictObject({
 										leafType: z
 											.string()
 											.optional()
@@ -3661,7 +3633,7 @@ export const zillizEndpointInputSchemas = {
 							'Whether elements of an Array or ArrayOfVector struct sub-field can be null. For an Array<Array<T>> sub-field this is the nullability of the inner array.',
 						),
 					typeSchema: z
-						.looseObject({
+						.strictObject({
 							leafType: z
 								.string()
 								.optional()
@@ -3669,7 +3641,7 @@ export const zillizEndpointInputSchemas = {
 									'Leaf element type of the innermost array. Set exactly one of leafType and arrayElement on every node.',
 								),
 							arrayElement: z
-								.looseObject({
+								.strictObject({
 									leafType: z
 										.string()
 										.optional()
@@ -3715,7 +3687,7 @@ export const zillizEndpointInputSchemas = {
 				})
 				.describe('The output field generated by the function.'),
 			indexParams: z
-				.looseObject({
+				.strictObject({
 					fieldName: z
 						.string()
 						.describe(
@@ -3745,12 +3717,16 @@ export const zillizEndpointInputSchemas = {
 	}),
 	// Open JSON in params: the API leaves the shape to the customer or does not document it.
 	'collections.updateFunction': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
+		body: z.strictObject({
+			dbName: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('The name of the database.'),
 			collectionName: z.string().describe('The name of the collection.'),
 			functionName: z.string().describe('The name of the function to alter.'),
 			function: z
-				.looseObject({
+				.strictObject({
 					description: z
 						.string()
 						.optional()
@@ -3782,15 +3758,23 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'collections.removeFunction': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
+		body: z.strictObject({
+			dbName: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('The name of the database.'),
 			collectionName: z.string().describe('The name of the collection.'),
 			FunctionName: z.string().describe('The name of the function to drop.'),
 		}),
 	}),
 	'collections.removeFunctionField': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
+		body: z.strictObject({
+			dbName: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('The name of the database.'),
 			collectionName: z.string().describe('The name of the collection.'),
 			functionName: z
 				.string()
@@ -3801,6 +3785,7 @@ export const zillizEndpointInputSchemas = {
 		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -3816,6 +3801,7 @@ export const zillizEndpointInputSchemas = {
 		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -3831,6 +3817,7 @@ export const zillizEndpointInputSchemas = {
 		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -3843,9 +3830,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'collections.flush': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -3858,9 +3846,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'collections.compact': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -3889,6 +3878,7 @@ export const zillizEndpointInputSchemas = {
 		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -3904,6 +3894,7 @@ export const zillizEndpointInputSchemas = {
 		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -3916,8 +3907,12 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'collections.analyzeText': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
+		body: z.strictObject({
+			dbName: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('The name of the database.'),
 			text: z.array(z.string()).describe('A list of text strings to analyze.'),
 			analyzerParams: z
 				.string()
@@ -3946,9 +3941,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'partitions.list': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe('The name of the target database.'),
 			collectionName: z
@@ -3959,21 +3955,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'partitions.exists': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
-				.optional()
-				.describe('The name of an existing database.'),
-			collectionName: z
-				.string()
-				.describe('The name of an existing collection.'),
-			partitionName: z.string().describe('The name of the partition to test.'),
-		}),
-	}),
-	'partitions.getStats': z.strictObject({
-		body: z.looseObject({
-			dbName: z
-				.string()
+				.min(1)
 				.optional()
 				.describe('The name of an existing database.'),
 			collectionName: z
@@ -3981,13 +3966,31 @@ export const zillizEndpointInputSchemas = {
 				.describe('The name of an existing collection.'),
 			partitionName: z
 				.string()
+				.min(1)
+				.describe('The name of the partition to test.'),
+		}),
+	}),
+	'partitions.getStats': z.strictObject({
+		body: z.strictObject({
+			dbName: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('The name of an existing database.'),
+			collectionName: z
+				.string()
+				.describe('The name of an existing collection.'),
+			partitionName: z
+				.string()
+				.min(1)
 				.describe('The name of the target partition of this operation.'),
 		}),
 	}),
 	'partitions.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
@@ -3997,13 +4000,17 @@ export const zillizEndpointInputSchemas = {
 				.describe(
 					'The name of the target collection. Setting this to a non-existing collection results in an error.',
 				),
-			partitionName: z.string().describe('The name of the target parition.'),
+			partitionName: z
+				.string()
+				.min(1)
+				.describe('The name of the target parition.'),
 		}),
 	}),
 	'partitions.load': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
@@ -4015,13 +4022,15 @@ export const zillizEndpointInputSchemas = {
 				),
 			partitionNames: z
 				.array(z.string())
+				.min(1)
 				.describe('The list of names of the target partitions.'),
 		}),
 	}),
 	'partitions.release': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
@@ -4033,13 +4042,15 @@ export const zillizEndpointInputSchemas = {
 				),
 			partitionNames: z
 				.array(z.string())
+				.min(1)
 				.describe('The list of names of the target partitions.'),
 		}),
 	}),
 	'partitions.remove': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
@@ -4049,13 +4060,17 @@ export const zillizEndpointInputSchemas = {
 				.describe(
 					'The name of the target collection. Setting this to a non-existing collection results in an error.',
 				),
-			partitionName: z.string().describe('The name of the target parition.'),
+			partitionName: z
+				.string()
+				.min(1)
+				.describe('The name of the target parition.'),
 		}),
 	}),
 	'indexes.list': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe('The name of the database to which the collection belongs.'),
 			collectionName: z
@@ -4066,9 +4081,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'indexes.get': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe('The name of the database to which the collection belongs.'),
 			collectionName: z
@@ -4085,9 +4101,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'indexes.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
@@ -4099,7 +4116,7 @@ export const zillizEndpointInputSchemas = {
 				),
 			indexParams: z
 				.array(
-					z.looseObject({
+					z.strictObject({
 						metricType: z
 							.string()
 							.optional()
@@ -4155,9 +4172,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'indexes.updateProperties': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database which the collection belongs to. Setting this to a non-existing database results in an error. If not specified, the default database applies.',
@@ -4192,9 +4210,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'indexes.removeProperties': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
@@ -4212,9 +4231,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'indexes.remove': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
@@ -4225,18 +4245,14 @@ export const zillizEndpointInputSchemas = {
 					'The name of the target collection. Setting this to a non-existing collection results in an error.',
 				),
 			indexName: z.string().describe('The name of the target index.'),
-			timestamp: z
-				.number()
-				.int()
-				.optional()
-				.describe('A timestamp for the drop request, given as an integer.'),
 		}),
 	}),
 	'aliases.list': z.strictObject({
 		body: z
-			.looseObject({
+			.strictObject({
 				dbName: z
 					.string()
+					.min(1)
 					.optional()
 					.describe('The name of an existing database.'),
 				collectionName: z
@@ -4249,9 +4265,10 @@ export const zillizEndpointInputSchemas = {
 			.default({}),
 	}),
 	'aliases.get': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe('The name of the database to which the alias belongs.'),
 			aliasName: z
@@ -4260,9 +4277,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'aliases.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe('The name of the database to which the collection belongs.'),
 			collectionName: z
@@ -4274,9 +4292,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'aliases.update': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe('The name of the database to which the collection belongs.'),
 			collectionName: z
@@ -4286,9 +4305,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'aliases.remove': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe('The name of the database to which the collection belongs.'),
 			aliasName: z
@@ -4303,16 +4323,18 @@ export const zillizEndpointInputSchemas = {
 		body: z.record(z.string(), z.json()).default({}),
 	}),
 	'databases.get': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.describe('The name of the new database to be created.'),
 		}),
 	}),
 	'databases.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.describe('The name of the new database to be created.'),
 			properties: z
 				.looseObject({
@@ -4409,9 +4431,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databases.updateProperties': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.describe('The name of the new database to be created.'),
 			properties: z
 				.looseObject({
@@ -4510,9 +4533,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databases.removeProperties': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.describe('The name of the new database to be created.'),
 			propertyKeys: z
 				.array(
@@ -4536,231 +4560,254 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databases.remove': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.describe('The name of the new database to be created.'),
 		}),
 	}),
 	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'imports.create': z.strictObject({
-		body: z.union([
-			z.looseObject({
-				clusterId: identifier
-					.optional()
-					.describe(
-						'The ID of the serving cluster to which the collection belongs. Setting this to a non-existing cluster results in an error. You can get the cluster ID by calling the `/v2/clusters` endpoint, or copy the cluster ID from the Zilliz Cloud console.',
-					),
-				dbName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
-					),
-				collectionName: z
-					.string()
-					.describe(
-						'The name of the target collection. Setting this to a non-existing collection results in an error.',
-					),
-				partitionName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the target partition. Setting this to a non-existing partition results in an error.',
-					),
-				volumeName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the volume from which the data files will be uploaded. The volume must be created beforehand. For details, refer to Create Volume',
-					),
-				dataPaths: z
-					.array(z.array(z.string()))
-					.optional()
-					.describe(
-						'The paths of the data files to be uploaded. The paths should be relative to the root of the specified volume.',
-					),
-			}),
-			z.looseObject({
-				projectId: identifier
-					.optional()
-					.describe(
-						'The ID of the project to which the database and collection belongs. Setting this to a non-existing project results in an error. You can get the project ID by calling the `/v2/projects` endpoint, or copy the project ID from the Zilliz Cloud console.',
-					),
-				regionId: identifier
-					.optional()
-					.describe(
-						'The ID of the region to which the database and collection belongs. Setting this to a non-existing region results in an error. You can get the region ID by calling the `/v2/regions` endpoint, or copy the region ID from the Zilliz Cloud console.',
-					),
-				dbName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
-					),
-				collectionName: z
-					.string()
-					.describe(
-						'The name of the target collection. Setting this to a non-existing collection results in an error.',
-					),
-				partitionName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the target partition. Setting this to a non-existing partition results in an error.',
-					),
-				volumeName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the volume from which the data files will be uploaded. The volume must be created beforehand. For details, refer to Create Volume',
-					),
-				dataPaths: z
-					.array(z.array(z.string()))
-					.optional()
-					.describe(
-						'The paths of the data files to be uploaded. The paths should be relative to the root of the specified volume.',
-					),
-			}),
-			z.looseObject({
-				clusterId: identifier
-					.optional()
-					.describe(
-						'The ID of the serving cluster to which the collection belongs. Setting this to a non-existing cluster results in an error. You can get the cluster ID by calling the `/v2/clusters` endpoint, or copy the cluster ID from the Zilliz Cloud console.',
-					),
-				dbName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
-					),
-				collectionName: z
-					.string()
-					.describe(
-						'The name of the target collection. Setting this to a non-existing collection results in an error.',
-					),
-				partitionName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the target partition. Setting this to a non-existing partition results in an error.',
-					),
-				options: z
-					.record(z.string(), z.record(z.string(), z.json()))
-					.optional()
-					.describe('Bulk-import options.'),
-				objectUrl: z
-					.string()
-					.optional()
-					.describe(
-						'The URL of the object to import. This URL should be accessible to the S3-compatible object storage service, such as AWS S3, GCS, Azure blob storage.',
-					),
-				objectUrls: z
-					.array(z.array(z.string()))
-					.optional()
-					.describe(
-						'The URLs of the objects to import. Applicable formats and how to import multiple objects in one job are as follows:<ul><li><a href="https://docs.zilliz.com/docs/data-import-parquet#import-data">Parquet</a></li><li><a href="https://docs.zilliz.com/docs/data-import-json#import-data">JSON</a></li><li><a href="https://docs.zilliz.com/docs/data-import-numpy#import-data">NumPy</a></li></ul>',
-					),
-				accessKey: z
-					.string()
-					.optional()
-					.describe('The access key of the object storage service.'),
-				secretKey: z
-					.string()
-					.optional()
-					.describe('The secret access key of the object storage service.'),
-				token: z
-					.string()
-					.optional()
-					.describe(
-						'A temporary token for you to access the object storage service. The token name and the way to obtain it may vary with cloud providers. For details, refer to the FAQ.',
-					),
-				stageName: z
-					.string()
-					.optional()
-					.describe('Name of the stage to import from.'),
-			}),
-			z.looseObject({
-				projectId: identifier
-					.optional()
-					.describe(
-						'The ID of the project to which the database and collection belongs. Setting this to a non-existing project results in an error. You can get the project ID by calling the `/v2/projects` endpoint, or copy the project ID from the Zilliz Cloud console.',
-					),
-				regionId: identifier
-					.optional()
-					.describe(
-						'The ID of the region to which the database and collection belongs. Setting this to a non-existing region results in an error. You can get the region ID by calling the `/v2/regions` endpoint, or copy the region ID from the Zilliz Cloud console.',
-					),
-				dbName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
-					),
-				collectionName: z
-					.string()
-					.describe(
-						'The name of the target collection. Setting this to a non-existing collection results in an error.',
-					),
-				partitionName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the target partition. Setting this to a non-existing partition results in an error.',
-					),
-				options: z
-					.record(z.string(), z.record(z.string(), z.json()))
-					.optional()
-					.describe('Bulk-import options.'),
-				objectUrl: z
-					.string()
-					.optional()
-					.describe(
-						'The URL of the object to import. This URL should be accessible to the S3-compatible object storage service, such as AWS S3, GCS, Azure blob storage.',
-					),
-				objectUrls: z
-					.array(z.array(z.string()))
-					.optional()
-					.describe(
-						'The URLs of the objects to import. Applicable formats and how to import multiple objects in one job are as follows:<ul><li><a href="https://docs.zilliz.com/docs/data-import-parquet#import-data">Parquet</a></li><li><a href="https://docs.zilliz.com/docs/data-import-json#import-data">JSON</a></li><li><a href="https://docs.zilliz.com/docs/data-import-numpy#import-data">NumPy</a></li></ul>',
-					),
-				accessKey: z
-					.string()
-					.optional()
-					.describe('The access key of the object storage service.'),
-				secretKey: z
-					.string()
-					.optional()
-					.describe('The secret access key of the object storage service.'),
-				token: z
-					.string()
-					.optional()
-					.describe(
-						'A temporary token for you to access the object storage service. The token name and the way to obtain it may vary with cloud providers. For details, refer to the FAQ.',
-					),
-				stageName: z
-					.string()
-					.optional()
-					.describe('Name of the stage to import from.'),
-			}),
-		]),
+		body: z
+			.union([
+				z.strictObject({
+					clusterId: identifier
+						.optional()
+						.describe(
+							'The ID of the serving cluster to which the collection belongs. Setting this to a non-existing cluster results in an error. You can get the cluster ID by calling the `/v2/clusters` endpoint, or copy the cluster ID from the Zilliz Cloud console.',
+						),
+					dbName: z
+						.string()
+						.optional()
+						.describe(
+							'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
+						),
+					collectionName: z
+						.string()
+						.describe(
+							'The name of the target collection. Setting this to a non-existing collection results in an error.',
+						),
+					partitionName: z
+						.string()
+						.optional()
+						.describe(
+							'The name of the target partition. Setting this to a non-existing partition results in an error.',
+						),
+					volumeName: z
+						.string()
+						.optional()
+						.describe(
+							'The name of the volume from which the data files will be uploaded. The volume must be created beforehand. For details, refer to Create Volume',
+						),
+					dataPaths: z
+						.array(z.array(z.string()))
+						.optional()
+						.describe(
+							'The paths of the data files to be uploaded. The paths should be relative to the root of the specified volume.',
+						),
+				}),
+				z.strictObject({
+					projectId: identifier
+						.optional()
+						.describe(
+							'The ID of the project to which the database and collection belongs. Setting this to a non-existing project results in an error. You can get the project ID by calling the `/v2/projects` endpoint, or copy the project ID from the Zilliz Cloud console.',
+						),
+					regionId: identifier
+						.optional()
+						.describe(
+							'The ID of the region to which the database and collection belongs. Setting this to a non-existing region results in an error. You can get the region ID by calling the `/v2/regions` endpoint, or copy the region ID from the Zilliz Cloud console.',
+						),
+					dbName: z
+						.string()
+						.optional()
+						.describe(
+							'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
+						),
+					collectionName: z
+						.string()
+						.describe(
+							'The name of the target collection. Setting this to a non-existing collection results in an error.',
+						),
+					partitionName: z
+						.string()
+						.optional()
+						.describe(
+							'The name of the target partition. Setting this to a non-existing partition results in an error.',
+						),
+					volumeName: z
+						.string()
+						.optional()
+						.describe(
+							'The name of the volume from which the data files will be uploaded. The volume must be created beforehand. For details, refer to Create Volume',
+						),
+					dataPaths: z
+						.array(z.array(z.string()))
+						.optional()
+						.describe(
+							'The paths of the data files to be uploaded. The paths should be relative to the root of the specified volume.',
+						),
+				}),
+				z.strictObject({
+					clusterId: identifier
+						.optional()
+						.describe(
+							'The ID of the serving cluster to which the collection belongs. Setting this to a non-existing cluster results in an error. You can get the cluster ID by calling the `/v2/clusters` endpoint, or copy the cluster ID from the Zilliz Cloud console.',
+						),
+					dbName: z
+						.string()
+						.optional()
+						.describe(
+							'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
+						),
+					collectionName: z
+						.string()
+						.describe(
+							'The name of the target collection. Setting this to a non-existing collection results in an error.',
+						),
+					partitionName: z
+						.string()
+						.optional()
+						.describe(
+							'The name of the target partition. Setting this to a non-existing partition results in an error.',
+						),
+					options: z
+						.record(z.string(), z.record(z.string(), z.json()))
+						.optional()
+						.describe('Bulk-import options.'),
+					objectUrl: z
+						.string()
+						.optional()
+						.describe(
+							'The URL of the object to import. This URL should be accessible to the S3-compatible object storage service, such as AWS S3, GCS, Azure blob storage.',
+						),
+					objectUrls: z
+						.array(z.array(z.string()))
+						.optional()
+						.describe(
+							'The URLs of the objects to import. Applicable formats and how to import multiple objects in one job are as follows:<ul><li><a href="https://docs.zilliz.com/docs/data-import-parquet#import-data">Parquet</a></li><li><a href="https://docs.zilliz.com/docs/data-import-json#import-data">JSON</a></li><li><a href="https://docs.zilliz.com/docs/data-import-numpy#import-data">NumPy</a></li></ul>',
+						),
+					accessKey: z
+						.string()
+						.optional()
+						.describe('The access key of the object storage service.'),
+					secretKey: z
+						.string()
+						.optional()
+						.describe('The secret access key of the object storage service.'),
+					token: z
+						.string()
+						.optional()
+						.describe(
+							'A temporary token for you to access the object storage service. The token name and the way to obtain it may vary with cloud providers. For details, refer to the FAQ.',
+						),
+					stageName: z
+						.string()
+						.optional()
+						.describe('Name of the stage to import from.'),
+				}),
+				z.strictObject({
+					projectId: identifier
+						.optional()
+						.describe(
+							'The ID of the project to which the database and collection belongs. Setting this to a non-existing project results in an error. You can get the project ID by calling the `/v2/projects` endpoint, or copy the project ID from the Zilliz Cloud console.',
+						),
+					regionId: identifier
+						.optional()
+						.describe(
+							'The ID of the region to which the database and collection belongs. Setting this to a non-existing region results in an error. You can get the region ID by calling the `/v2/regions` endpoint, or copy the region ID from the Zilliz Cloud console.',
+						),
+					dbName: z
+						.string()
+						.optional()
+						.describe(
+							'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
+						),
+					collectionName: z
+						.string()
+						.describe(
+							'The name of the target collection. Setting this to a non-existing collection results in an error.',
+						),
+					partitionName: z
+						.string()
+						.optional()
+						.describe(
+							'The name of the target partition. Setting this to a non-existing partition results in an error.',
+						),
+					options: z
+						.record(z.string(), z.record(z.string(), z.json()))
+						.optional()
+						.describe('Bulk-import options.'),
+					objectUrl: z
+						.string()
+						.optional()
+						.describe(
+							'The URL of the object to import. This URL should be accessible to the S3-compatible object storage service, such as AWS S3, GCS, Azure blob storage.',
+						),
+					objectUrls: z
+						.array(z.array(z.string()))
+						.optional()
+						.describe(
+							'The URLs of the objects to import. Applicable formats and how to import multiple objects in one job are as follows:<ul><li><a href="https://docs.zilliz.com/docs/data-import-parquet#import-data">Parquet</a></li><li><a href="https://docs.zilliz.com/docs/data-import-json#import-data">JSON</a></li><li><a href="https://docs.zilliz.com/docs/data-import-numpy#import-data">NumPy</a></li></ul>',
+						),
+					accessKey: z
+						.string()
+						.optional()
+						.describe('The access key of the object storage service.'),
+					secretKey: z
+						.string()
+						.optional()
+						.describe('The secret access key of the object storage service.'),
+					token: z
+						.string()
+						.optional()
+						.describe(
+							'A temporary token for you to access the object storage service. The token name and the way to obtain it may vary with cloud providers. For details, refer to the FAQ.',
+						),
+					stageName: z
+						.string()
+						.optional()
+						.describe('Name of the stage to import from.'),
+				}),
+			])
+			.refine(
+				(body) =>
+					('clusterId' in body && body.clusterId !== undefined) ||
+					('projectId' in body &&
+						body.projectId !== undefined &&
+						body.regionId !== undefined),
+				'Give clusterId, or projectId with regionId.',
+			)
+			.refine(
+				(body) =>
+					'dataPaths' in body
+						? Boolean(body.volumeName && body.dataPaths?.length)
+						: 'objectUrls' in body || 'objectUrl' in body || 'stageName' in body
+							? Boolean(
+									body.objectUrl || body.objectUrls?.length || body.stageName,
+								)
+							: false,
+				'Give the files: volumeName with dataPaths, or objectUrl or objectUrls.',
+			),
 		idempotencyKey: z
 			.string()
 			.min(1)
-			.max(200)
+			.max(256)
 			.regex(/^[ -~]+$/)
 			.optional()
-			.describe('The same key again does not start a second job.'),
+			.describe(
+				'Send the same key when you repeat this call. For 24 hours, Zilliz then returns the first job for this collection instead of starting a second one.',
+			),
 	}),
 	'imports.get': z.strictObject({
 		body: z.union([
-			z.looseObject({
+			z.strictObject({
 				jobId: identifier.describe('The ID of the import job in concern'),
 				clusterId: identifier
 					.optional()
 					.describe('The ID of a cluster to which this operation applies.'),
 			}),
-			z.looseObject({
+			z.strictObject({
 				jobId: identifier.describe('The ID of the import job in concern'),
 				projectId: identifier
 					.optional()
@@ -4773,7 +4820,7 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'imports.list': z.strictObject({
 		body: z
-			.looseObject({
+			.strictObject({
 				clusterId: identifier
 					.optional()
 					.describe(
@@ -4801,14 +4848,19 @@ export const zillizEndpointInputSchemas = {
 					.describe('Current page number.'),
 				dbName: z
 					.string()
+					.min(1)
 					.optional()
 					.describe('Name of the database to which the import job belongs.'),
 			})
 			.optional(),
 	}),
 	'externalCollections.refresh': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The name of the database.'),
+		body: z.strictObject({
+			dbName: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('The name of the database.'),
 			collectionName: z
 				.string()
 				.describe('The name of the collection to refresh.'),
@@ -4827,17 +4879,18 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'externalCollections.getJob': z.strictObject({
-		body: z.looseObject({
-			jobId: identifier.describe(
-				'ID of the refresh job to describe. Obtain this value from the response of the refresh endpoint.',
-			),
+		body: z.strictObject({
+			jobId: z
+				.union([z.string().regex(/^-?\d+$/), z.number().int()])
+				.describe('jobId from externalCollections.refresh.'),
 		}),
 	}),
 	'externalCollections.listJobs': z.strictObject({
 		body: z
-			.looseObject({
+			.strictObject({
 				dbName: z
 					.string()
+					.min(1)
 					.optional()
 					.describe('Name of the database to list refresh jobs from.'),
 				collectionName: z
@@ -4850,9 +4903,10 @@ export const zillizEndpointInputSchemas = {
 			.default({}),
 	}),
 	'snapshots.export': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe('The name of the database that contains the collection.'),
 			collectionName: z
@@ -4873,8 +4927,12 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'snapshots.restore': z.strictObject({
-		body: z.looseObject({
-			dbName: z.string().optional().describe('The target database name.'),
+		body: z.strictObject({
+			dbName: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('The target database name.'),
 			targetCollectionName: z
 				.string()
 				.describe('The name of the target collection.'),
@@ -4890,15 +4948,16 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'snapshots.getJob': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			jobId: identifier.describe('The ID of the restore snapshot job.'),
 		}),
 	}),
 	'snapshots.listJobs': z.strictObject({
 		body: z
-			.looseObject({
+			.strictObject({
 				dbName: z
 					.string()
+					.min(1)
 					.optional()
 					.describe('The name of the database to filter by.'),
 				collectionName: z
@@ -4910,16 +4969,17 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'databaseUsers.list': z.strictObject({
 		body: z
-			.looseObject({
+			.strictObject({
 				dbName: z
 					.string()
+					.min(1)
 					.optional()
 					.describe('The name of the database whose users you want to list.'),
 			})
 			.default({}),
 	}),
 	'databaseUsers.get': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			userName: z
 				.string()
 				.describe(
@@ -4928,7 +4988,7 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databaseUsers.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			userName: z
 				.string()
 				.describe(
@@ -4936,6 +4996,7 @@ export const zillizEndpointInputSchemas = {
 				),
 			password: z
 				.string()
+				.min(1)
 				.describe(
 					'The corresponding password to the user. The password must must include at least three of the following character types: uppercase letters, lowercase letters, numbers, and special characters.',
 				),
@@ -4946,7 +5007,7 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databaseUsers.setPassword': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			userName: z
 				.string()
 				.describe(
@@ -4954,12 +5015,14 @@ export const zillizEndpointInputSchemas = {
 				),
 			password: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The current password of the user. Provide this field together with `newPassword` when changing the password.',
 				),
 			newPassword: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The new password for the user. Provide this field together with `password` when changing the password.',
@@ -4973,7 +5036,7 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databaseUsers.grantRole': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			userName: z
 				.string()
 				.describe(
@@ -4983,7 +5046,7 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databaseUsers.revokeRole': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			userName: z
 				.string()
 				.describe(
@@ -4993,7 +5056,7 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databaseUsers.remove': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			userName: z
 				.string()
 				.describe(
@@ -5003,9 +5066,10 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'databaseRoles.list': z.strictObject({
 		body: z
-			.looseObject({
+			.strictObject({
 				dbName: z
 					.string()
+					.min(1)
 					.optional()
 					.describe(
 						'Name of the database. If not specified, the default database is used.',
@@ -5014,10 +5078,11 @@ export const zillizEndpointInputSchemas = {
 			.default({}),
 	}),
 	'databaseRoles.get': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			roleName: z.string().describe('The name of the role.'),
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'Name of the database. If not specified, the default database is used.',
@@ -5031,7 +5096,7 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databaseRoles.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			roleName: z.string().describe('The name of the role.'),
 			description: z
 				.string()
@@ -5039,6 +5104,7 @@ export const zillizEndpointInputSchemas = {
 				.describe('The description of the role.'),
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'Name of the database. If not specified, the default database is used.',
@@ -5046,7 +5112,7 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databaseRoles.update': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			roleName: z.string().describe('The name of the role.'),
 			description: z
 				.string()
@@ -5054,6 +5120,7 @@ export const zillizEndpointInputSchemas = {
 				.describe('The description of the role.'),
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'Name of the database. If not specified, the default database is used.',
@@ -5061,11 +5128,12 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databaseRoles.grant': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			roleName: z.string().describe('The name of the role.'),
 			privilege: z.string().describe('The privilege to grant or revoke.'),
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database to which the privilege applies. Use `*` for all databases.',
@@ -5079,11 +5147,12 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databaseRoles.revoke': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			roleName: z.string().describe('The name of the role.'),
 			privilege: z.string().describe('The privilege to grant or revoke.'),
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'The name of the database to which the privilege applies. Use `*` for all databases.',
@@ -5097,10 +5166,11 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'databaseRoles.remove': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			roleName: z.string().describe('The name of the role.'),
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe(
 					'Name of the database. If not specified, the default database is used.',
@@ -5113,24 +5183,24 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'privilegeGroups.list': z.strictObject({
 		body: z
-			.looseObject({
-				dbName: z.string().optional().describe('The name of the database.'),
+			.strictObject({
+				dbName: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('The name of the database.'),
 			})
 			.default({}),
 	}),
 	'privilegeGroups.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			privilegeGroupName: z
 				.string()
 				.describe('The name of the privilege group to create.'),
-			privileges: z
-				.array(z.string())
-				.optional()
-				.describe('A list of privilege names to include in the group.'),
 		}),
 	}),
 	'privilegeGroups.add': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			privilegeGroupName: z
 				.string()
 				.describe('The name of the privilege group.'),
@@ -5141,7 +5211,7 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'privilegeGroups.removePrivileges': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			privilegeGroupName: z
 				.string()
 				.describe('The name of the privilege group.'),
@@ -5152,16 +5222,10 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'privilegeGroups.remove': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			privilegeGroupName: z
 				.string()
 				.describe('The name of the privilege group to drop.'),
-			privileges: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'A list of privilege names associated with the privilege group.',
-				),
 		}),
 	}),
 	'projects.list': z.strictObject({}),
@@ -5169,7 +5233,7 @@ export const zillizEndpointInputSchemas = {
 		projectId: segment.describe('The ID of the project to describe.'),
 	}),
 	'projects.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			projectName: z
 				.string()
 				.describe('The name of the project to create. At most 50 characters.'),
@@ -5193,7 +5257,7 @@ export const zillizEndpointInputSchemas = {
 	'projects.update': z.strictObject({
 		projectId: segment.describe('The ID of the project to update.'),
 		body: z
-			.looseObject({
+			.strictObject({
 				projectName: z
 					.string()
 					.optional()
@@ -5207,11 +5271,15 @@ export const zillizEndpointInputSchemas = {
 						'The new description of the project. The value can be an empty string. At most 255 characters.',
 					),
 			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			)
 			.optional(),
 	}),
 	'projects.upgradePlan': z.strictObject({
 		projectId: segment.describe('The ID of the project to upgrade.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			plan: z
 				.enum(['Standard', 'Enterprise', 'BusinessCritical'])
 				.describe(
@@ -5221,7 +5289,7 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'projects.addRegions': z.strictObject({
 		projectId: segment.describe('The ID of the project to add projects to.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			regionIds: z
 				.array(z.string())
 				.describe('A region ID list. Must not be empty.'),
@@ -5289,7 +5357,7 @@ export const zillizEndpointInputSchemas = {
 			),
 	}),
 	'clusters.createFree': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			clusterName: z.string().describe('Name of the cluster to create.'),
 			description: z
 				.string()
@@ -5304,7 +5372,7 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'clusters.createServerless': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			clusterName: z.string().describe('Name of the cluster to create.'),
 			description: z
 				.string()
@@ -5319,175 +5387,192 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'clusters.createDedicated': z.strictObject({
-		body: z.looseObject({
-			clusterName: z.string().describe('Name of the cluster to create.'),
-			description: z
-				.string()
-				.optional()
-				.describe('Description of the cluster.'),
-			projectId: identifier.describe(
-				'ID of the project to which the cluster belongs.',
+		body: z
+			.strictObject({
+				clusterName: z.string().describe('Name of the cluster to create.'),
+				description: z
+					.string()
+					.optional()
+					.describe('Description of the cluster.'),
+				projectId: identifier.describe(
+					'ID of the project to which the cluster belongs.',
+				),
+				plan: z
+					.enum(['Standard', 'Enterprise', 'BusinessCritical'])
+					.optional()
+					.describe(
+						'Plan of the dedicated cluster. Possible values are `Standard`, `Enterprise`, and `BusinessCritical`. Defaults to the project plan when omitted.',
+					),
+				cuType: z
+					.enum([
+						'Performance-optimized',
+						'Capacity-optimized',
+						'Tiered-storage',
+					])
+					.describe(
+						'CU type of the cluster. For possible values, you can refer to the drop-down below or find them when you create cluster on Zilliz Cloud console.',
+					),
+				cuSize: z
+					.number()
+					.int()
+					.min(1)
+					.optional()
+					.describe(
+						'CU size of the cluster. For dedicated clusters in Standard plan, the value can be `1` to `32`, and possible values can be 1, 2, 4, 8, 12, 16, 20, 24, 28, 32. For dedicated clusters in Enterprise plan, the value can be `1` to `1,024`, and possible values can be 1, 2, 4, 8, 12, 16, 20, 24, 28, 32,...,64, 72, 80, 88,...,256, 272, 288, ...,1024.',
+					),
+				labels: z
+					.record(z.string(), z.string())
+					.optional()
+					.describe(
+						'Kubernetes labels applied to the cluster, used in BYOC scenarios.',
+					),
+				bucketInfo: z
+					.strictObject({
+						bucketName: z
+							.string()
+							.describe(
+								'Name of the bucket. Required. For Azure, use containerName/storageAccountName without angle brackets.',
+							),
+						prefix: z
+							.string()
+							.optional()
+							.describe(
+								'Custom prefix inside the bucket. At most 256 characters.',
+							),
+					})
+					.optional()
+					.describe('Custom bucket configuration.'),
+				keyIdentifier: z
+					.string()
+					.optional()
+					.describe(
+						'Identifier of the customer-managed encryption key (CMEK) used by the cluster.',
+					),
+				autoscaling: z
+					.strictObject({
+						cu: z
+							.strictObject({
+								min: z
+									.number()
+									.int()
+									.optional()
+									.describe('Minimum number of CUs.'),
+								max: z
+									.number()
+									.int()
+									.optional()
+									.describe('Maximum number of CUs.'),
+								schedules: z
+									.array(
+										z.strictObject({
+											cron: z
+												.string()
+												.optional()
+												.describe(
+													'Cron expression defining when the schedule applies.',
+												),
+											target: z
+												.number()
+												.int()
+												.optional()
+												.describe(
+													'Target value applied when the schedule fires.',
+												),
+											timezone: z
+												.string()
+												.optional()
+												.describe('Timezone of the cron schedule.'),
+										}),
+									)
+									.optional()
+									.describe('Scheduled CU scaling targets.'),
+							})
+							.optional()
+							.describe('CU autoscaling bounds and schedules.'),
+						replica: z
+							.strictObject({
+								min: z
+									.number()
+									.int()
+									.optional()
+									.describe('Minimum number of replicas.'),
+								max: z
+									.number()
+									.int()
+									.optional()
+									.describe('Maximum number of replicas.'),
+								schedules: z
+									.array(
+										z.strictObject({
+											cron: z
+												.string()
+												.optional()
+												.describe(
+													'Cron expression defining when the schedule applies.',
+												),
+											target: z
+												.number()
+												.int()
+												.optional()
+												.describe(
+													'Target value applied when the schedule fires.',
+												),
+											timezone: z
+												.string()
+												.optional()
+												.describe('Timezone of the cron schedule.'),
+										}),
+									)
+									.optional()
+									.describe('Scheduled replica scaling targets.'),
+							})
+							.optional()
+							.describe('Replica autoscaling bounds and schedules.'),
+					})
+					.optional()
+					.describe('Autoscaling configuration of the cluster.'),
+				regionId: identifier
+					.optional()
+					.describe(
+						'ID of the region where the cluster is created. Required for Free, Serverless, and non-BYOC Dedicated clusters; optional for BYOC Dedicated clusters.',
+					),
+				replica: z
+					.number()
+					.int()
+					.min(1)
+					.optional()
+					.describe('Number of replicas of the cluster. Defaults to 1.'),
+				version: z
+					.strictObject({
+						milvusVersion: z
+							.string()
+							.describe(
+								'Milvus version family with x as the patch placeholder.',
+							),
+						channel: z
+							.enum(['GA', 'PUBLIC_PREVIEW'])
+							.describe(
+								'Release stage. Selects the latest eligible patch in this major version and channel; PUBLIC_PREVIEW must be selected explicitly and never falls back to GA.',
+							),
+					})
+					.optional()
+					.describe(
+						'Version selection for a new empty dedicated cluster. When supplied, `regionId` is required. Omit it to use the existing default selection. For the eligible version options in each region, see [List Cluster Version Options](https://docs.zilliz.com/reference/restful/list-cluster-version-options-v2).',
+					),
+			})
+			.refine(
+				(body) =>
+					body.cuSize !== undefined ||
+					Boolean(
+						body.autoscaling?.cu && Object.keys(body.autoscaling.cu).length,
+					),
+				'Give cuSize or autoscaling.cu. It decides the bill.',
 			),
-			plan: z
-				.enum(['Standard', 'Enterprise', 'BusinessCritical'])
-				.optional()
-				.describe(
-					'Plan of the dedicated cluster. Possible values are `Standard`, `Enterprise`, and `BusinessCritical`. Defaults to the project plan when omitted.',
-				),
-			cuType: z
-				.enum(['Performance-optimized', 'Capacity-optimized', 'Tiered-storage'])
-				.describe(
-					'CU type of the cluster. For possible values, you can refer to the drop-down below or find them when you create cluster on Zilliz Cloud console.',
-				),
-			cuSize: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'CU size of the cluster. For dedicated clusters in Standard plan, the value can be `1` to `32`, and possible values can be 1, 2, 4, 8, 12, 16, 20, 24, 28, 32. For dedicated clusters in Enterprise plan, the value can be `1` to `1,024`, and possible values can be 1, 2, 4, 8, 12, 16, 20, 24, 28, 32,...,64, 72, 80, 88,...,256, 272, 288, ...,1024.',
-				),
-			labels: z
-				.record(z.string(), z.string())
-				.optional()
-				.describe(
-					'Kubernetes labels applied to the cluster, used in BYOC scenarios.',
-				),
-			bucketInfo: z
-				.looseObject({
-					bucketName: z
-						.string()
-						.describe(
-							'Name of the bucket. Required. For Azure, use containerName/storageAccountName without angle brackets.',
-						),
-					prefix: z
-						.string()
-						.optional()
-						.describe(
-							'Custom prefix inside the bucket. At most 256 characters.',
-						),
-				})
-				.optional()
-				.describe('Custom bucket configuration.'),
-			keyIdentifier: z
-				.string()
-				.optional()
-				.describe(
-					'Identifier of the customer-managed encryption key (CMEK) used by the cluster.',
-				),
-			autoscaling: z
-				.looseObject({
-					cu: z
-						.looseObject({
-							min: z
-								.number()
-								.int()
-								.optional()
-								.describe('Minimum number of CUs.'),
-							max: z
-								.number()
-								.int()
-								.optional()
-								.describe('Maximum number of CUs.'),
-							schedules: z
-								.array(
-									z.looseObject({
-										cron: z
-											.string()
-											.optional()
-											.describe(
-												'Cron expression defining when the schedule applies.',
-											),
-										target: z
-											.number()
-											.int()
-											.optional()
-											.describe(
-												'Target value applied when the schedule fires.',
-											),
-										timezone: z
-											.string()
-											.optional()
-											.describe('Timezone of the cron schedule.'),
-									}),
-								)
-								.optional()
-								.describe('Scheduled CU scaling targets.'),
-						})
-						.optional()
-						.describe('CU autoscaling bounds and schedules.'),
-					replica: z
-						.looseObject({
-							min: z
-								.number()
-								.int()
-								.optional()
-								.describe('Minimum number of replicas.'),
-							max: z
-								.number()
-								.int()
-								.optional()
-								.describe('Maximum number of replicas.'),
-							schedules: z
-								.array(
-									z.looseObject({
-										cron: z
-											.string()
-											.optional()
-											.describe(
-												'Cron expression defining when the schedule applies.',
-											),
-										target: z
-											.number()
-											.int()
-											.optional()
-											.describe(
-												'Target value applied when the schedule fires.',
-											),
-										timezone: z
-											.string()
-											.optional()
-											.describe('Timezone of the cron schedule.'),
-									}),
-								)
-								.optional()
-								.describe('Scheduled replica scaling targets.'),
-						})
-						.optional()
-						.describe('Replica autoscaling bounds and schedules.'),
-				})
-				.optional()
-				.describe('Autoscaling configuration of the cluster.'),
-			regionId: identifier
-				.optional()
-				.describe(
-					'ID of the region where the cluster is created. Required for Free, Serverless, and non-BYOC Dedicated clusters; optional for BYOC Dedicated clusters.',
-				),
-			replica: z
-				.number()
-				.int()
-				.optional()
-				.describe('Number of replicas of the cluster. Defaults to 1.'),
-			version: z
-				.looseObject({
-					milvusVersion: z
-						.string()
-						.describe('Milvus version family with x as the patch placeholder.'),
-					channel: z
-						.enum(['GA', 'PUBLIC_PREVIEW'])
-						.describe(
-							'Release stage. Selects the latest eligible patch in this major version and channel; PUBLIC_PREVIEW must be selected explicitly and never falls back to GA.',
-						),
-				})
-				.optional()
-				.describe(
-					'Version selection for a new empty dedicated cluster. When supplied, `regionId` is required. Omit it to use the existing default selection. For the eligible version options in each region, see [List Cluster Version Options](https://docs.zilliz.com/reference/restful/list-cluster-version-options-v2).',
-				),
-		}),
 	}),
 	'clusters.update': z.strictObject({
 		clusterId: segment.describe('The ID of the dedicated cluster to update.'),
 		body: z
-			.looseObject({
+			.strictObject({
 				clusterName: z
 					.string()
 					.optional()
@@ -5507,12 +5592,16 @@ export const zillizEndpointInputSchemas = {
 						"Whether the cluster's public address is enabled; null leaves it unchanged and the flag only applies to dedicated (non-BYOC) clusters.",
 					),
 			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			)
 			.optional(),
 	}),
 	'clusters.resize': z.strictObject({
 		clusterId: segment.describe('ID of the cluster to modify.'),
 		body: z
-			.looseObject({
+			.strictObject({
 				cuSize: z
 					.number()
 					.int()
@@ -5532,9 +5621,9 @@ export const zillizEndpointInputSchemas = {
 						'Number of replicas for this cluster after the modification. This parameter and `autoscaling.replica` are mutually exclusive; you can specify only one of them. The product of this parameter and `cuSize` should not exceed 1024.',
 					),
 				autoscaling: z
-					.looseObject({
+					.strictObject({
 						cu: z
-							.looseObject({
+							.strictObject({
 								min: z
 									.number()
 									.int()
@@ -5555,7 +5644,7 @@ export const zillizEndpointInputSchemas = {
 									),
 								schedules: z
 									.array(
-										z.looseObject({
+										z.strictObject({
 											cron: z
 												.string()
 												.optional()
@@ -5583,7 +5672,7 @@ export const zillizEndpointInputSchemas = {
 								'Auto-scaling configuration for CUs. This is unavailable if you have already set `cuSize`. The product of the maximum number of CUs and the maximum number of replicas should not exceed 1024.',
 							),
 						replica: z
-							.looseObject({
+							.strictObject({
 								min: z
 									.number()
 									.int()
@@ -5604,7 +5693,7 @@ export const zillizEndpointInputSchemas = {
 									),
 								schedules: z
 									.array(
-										z.looseObject({
+										z.strictObject({
 											cron: z
 												.string()
 												.optional()
@@ -5639,6 +5728,14 @@ export const zillizEndpointInputSchemas = {
 						'Auto-scaling configuration for the cluster. This parameter and `cuSize` or `replica` are mutually exclusive; you can specify only one of them. Only the supplied dimensions are updated and omitted dimensions are preserved; an empty `cu` or `replica` object clears that dimension.',
 					),
 			})
+			.refine(
+				(body) =>
+					body.cuSize !== undefined ||
+					body.replica !== undefined ||
+					body.autoscaling?.cu !== undefined ||
+					body.autoscaling?.replica !== undefined,
+				'Give cuSize, replica, autoscaling.cu or autoscaling.replica.',
+			)
 			.optional(),
 	}),
 	'clusters.suspend': z.strictObject({
@@ -5655,16 +5752,15 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'clusters.replaceLabels': z.strictObject({
 		clusterId: segment.describe('ID of the target dedicated cluster.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			labels: z
 				.record(z.string(), z.string())
-				.optional()
 				.describe('Complete replacement set of cluster labels.'),
 		}),
 	}),
 	'metrics.query': z.strictObject({
 		clusterId: segment.describe('ID of the target cluster.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			start: z
 				.string()
 				.optional()
@@ -5690,6 +5786,7 @@ export const zillizEndpointInputSchemas = {
 				),
 			dbName: z
 				.string()
+				.min(1)
 				.optional()
 				.describe('The name of the target database.'),
 			collectionName: z
@@ -5698,7 +5795,7 @@ export const zillizEndpointInputSchemas = {
 				.describe('The name of the target collection.'),
 			metricQueries: z
 				.array(
-					z.looseObject({
+					z.strictObject({
 						name: z
 							.enum([
 								'READ_VCU',
@@ -5860,58 +5957,69 @@ export const zillizEndpointInputSchemas = {
 		clusterId: segment.describe(
 			'The ID of the cluster that needs to be backed up.',
 		),
-		body: z.looseObject({
-			backupType: z
-				.enum(['CLUSTER', 'COLLECTION'])
-				.describe('The type of the resources to be backed up.'),
-			dbCollections: z
-				.array(
-					z.looseObject({
-						dbName: z
-							.string()
-							.optional()
-							.describe(
-								'The name of the database containing the collections listed in the `collectionNames` field.',
-							),
-						collectionNames: z
-							.array(z.string())
-							.optional()
-							.describe('The names of the collections to be backed up.'),
-					}),
-				)
-				.optional()
-				.describe(
-					'The collections that need to be backed up. This is mandatory when the `backupType` is set to `COLLECTION`. Note that all collections listed in this field must belong to the same database; supply exactly one database entry with a non-empty `collectionNames` array.',
-				),
-			crossRegionCopies: z
-				.array(
-					z.looseObject({
-						regionId: identifier
-							.optional()
-							.describe(
-								'The ID of the target cloud region to which the backup will be copied.',
-							),
-						retentionDays: z
-							.number()
-							.int()
-							.min(1)
-							.max(30)
-							.optional()
-							.describe('Number of days cross-region backups are retained.'),
-					}),
-				)
-				.optional()
-				.describe(
-					'The list of cloud regions to which the backup will be copied. Note that Zilliz Cloud will create a backup in the same region as the cluster by default, so you only need to specify the regions where you want to copy the backup to. Each entry in the list results in one copy of the permanent backup being created in the specified region.',
-				),
-		}),
+		body: z
+			.strictObject({
+				backupType: z
+					.enum(['CLUSTER', 'COLLECTION'])
+					.describe('The type of the resources to be backed up.'),
+				dbCollections: z
+					.array(
+						z.strictObject({
+							dbName: z
+								.string()
+								.min(1)
+								.optional()
+								.describe(
+									'The name of the database containing the collections listed in the `collectionNames` field.',
+								),
+							collectionNames: z
+								.array(z.string())
+								.optional()
+								.describe('The names of the collections to be backed up.'),
+						}),
+					)
+					.optional()
+					.describe(
+						'The collections that need to be backed up. This is mandatory when the `backupType` is set to `COLLECTION`. Note that all collections listed in this field must belong to the same database; supply exactly one database entry with a non-empty `collectionNames` array.',
+					),
+				crossRegionCopies: z
+					.array(
+						z.strictObject({
+							regionId: identifier
+								.optional()
+								.describe(
+									'The ID of the target cloud region to which the backup will be copied.',
+								),
+							retentionDays: z
+								.number()
+								.int()
+								.min(1)
+								.max(30)
+								.optional()
+								.describe('Number of days cross-region backups are retained.'),
+						}),
+					)
+					.optional()
+					.describe(
+						'The list of cloud regions to which the backup will be copied. Note that Zilliz Cloud will create a backup in the same region as the cluster by default, so you only need to specify the regions where you want to copy the backup to. Each entry in the list results in one copy of the permanent backup being created in the specified region.',
+					),
+			})
+			.refine(
+				(body) =>
+					(body.backupType === 'COLLECTION') ===
+						Boolean(
+							body.dbCollections?.some((db) => db.collectionNames?.length),
+						) &&
+					(body.dbCollections ?? []).every((db) => db.collectionNames?.length),
+				'COLLECTION needs dbCollections with collectionNames. CLUSTER backs up everything and takes no list.',
+			),
 	}),
 	'backups.restoreCluster': z.strictObject({
 		clusterId: segment.describe(
 			'The ID of the cluster that needs to be backed up.',
 		),
 		backupId: segment.describe('The ID of the backup in concern.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			projectId: identifier.describe(
 				'The ID of the project to which the restored cluster belongs. If the specified cluster in the path is not in the region bound to the project, the restoration will fail.',
 			),
@@ -5941,7 +6049,7 @@ export const zillizEndpointInputSchemas = {
 					'Description of the restored cluster. At most 255 characters.',
 				),
 			version: z
-				.looseObject({
+				.strictObject({
 					milvusVersion: z
 						.string()
 						.describe('Milvus version family with x as the patch placeholder.'),
@@ -5962,29 +6070,30 @@ export const zillizEndpointInputSchemas = {
 			'The ID of the cluster whose collection backup is in concern.',
 		),
 		backupId: segment.describe('The ID of the backup in concern.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			destClusterId: identifier.describe(
 				'The ID of the cluster to which the restored collection belongs.',
 			),
 			dbCollections: z
 				.array(
-					z.looseObject({
+					z.strictObject({
 						dbName: z
 							.string()
+							.min(1)
 							.optional()
 							.describe('The name of the source database.'),
 						destDbName: z
 							.string()
+							.min(1)
 							.optional()
 							.describe(
 								'The name of the destination database to which the specified collections will be restored.',
 							),
 						collections: z
 							.array(
-								z.looseObject({
+								z.strictObject({
 									collectionName: z
 										.string()
-										.optional()
 										.describe('The name of the source collection to restore.'),
 									destCollectionName: z
 										.string()
@@ -5996,13 +6105,11 @@ export const zillizEndpointInputSchemas = {
 										.describe('The status of the destination collection.'),
 								}),
 							)
-							.optional()
-							.describe(
-								'Currently, Zilliz Cloud restores only one collection at a time. Therefore, include only one collection name in the list. If this is left unspecified, all collections in the backup will be restored to the target cluster unloaded.',
-							),
+							.min(1)
+							.describe('The collections to restore, one at a time for now.'),
 					}),
 				)
-				.optional()
+				.min(1)
 				.describe('Databases and collections to restore.'),
 		}),
 	}),
@@ -6012,7 +6119,7 @@ export const zillizEndpointInputSchemas = {
 		),
 		backupId: segment.describe('The ID of the backup in concern.'),
 		body: z
-			.looseObject({
+			.strictObject({
 				integrationId: identifier
 					.optional()
 					.describe(
@@ -6025,6 +6132,10 @@ export const zillizEndpointInputSchemas = {
 						'The directory in the specified external storage where the backup files will be exported to.',
 					),
 			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			)
 			.optional(),
 	}),
 	'backups.remove': z.strictObject({
@@ -6042,7 +6153,7 @@ export const zillizEndpointInputSchemas = {
 		clusterId: segment.describe(
 			'The ID of the target cluster whose backup is in concern.',
 		),
-		body: z.looseObject({
+		body: z.strictObject({
 			frequency: z
 				.string()
 				.optional()
@@ -6067,7 +6178,7 @@ export const zillizEndpointInputSchemas = {
 				.describe('Whether automatic backup is enabled or not.'),
 			crossRegionCopies: z
 				.array(
-					z.looseObject({
+					z.strictObject({
 						regionId: identifier
 							.optional()
 							.describe(
@@ -6114,140 +6225,158 @@ export const zillizEndpointInputSchemas = {
 		globalClusterId: segment.describe('ID of the Global Cluster.'),
 	}),
 	'globalClusters.create': z.strictObject({
-		body: z.looseObject({
-			globalClusterName: z.string().describe('Name of the global cluster.'),
-			projectId: identifier.describe(
-				'ID of the project that the global cluster belongs to.',
-			),
-			cuType: z
-				.enum(['Performance-optimized', 'Capacity-optimized', 'Tiered-storage'])
-				.describe(
-					'Compute unit (CU) type of the global cluster. Members of a global cluster share the same CU type.',
+		body: z
+			.strictObject({
+				globalClusterName: z.string().describe('Name of the global cluster.'),
+				projectId: identifier.describe(
+					'ID of the project that the global cluster belongs to.',
 				),
-			cuSize: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'Compute unit (CU) size of the global cluster. Members of a global cluster share the same CU size. For members in a global cluster, the value can be `1` to `1,024`, and possible values can be 1, 2, 4, 8, 12, 16, 20, 24, 28, 32,...,64, 72, 80, 88,...,256, 272, 288, ...,1024.',
-				),
-			primaryCluster: z
-				.looseObject({
-					clusterName: z.string().describe('Name of the primary cluster.'),
-					regionId: identifier.describe(
-						'Region ID where the primary cluster is deployed. The region must be one of the applicable regions in the specified project.',
+				cuType: z
+					.enum([
+						'Performance-optimized',
+						'Capacity-optimized',
+						'Tiered-storage',
+					])
+					.describe(
+						'Compute unit (CU) type of the global cluster. Members of a global cluster share the same CU type.',
 					),
-					replica: z
-						.number()
-						.int()
-						.optional()
-						.describe('Number of replicas of the cluster.'),
-				})
-				.describe('Parameters for the primary cluster of the global cluster.'),
-			secondaryClusters: z
-				.array(
-					z.looseObject({
-						clusterName: z.string().describe('Name of a secondary cluster.'),
+				cuSize: z
+					.number()
+					.int()
+					.min(1)
+					.optional()
+					.describe(
+						'Compute unit (CU) size of the global cluster. Members of a global cluster share the same CU size. For members in a global cluster, the value can be `1` to `1,024`, and possible values can be 1, 2, 4, 8, 12, 16, 20, 24, 28, 32,...,64, 72, 80, 88,...,256, 272, 288, ...,1024.',
+					),
+				primaryCluster: z
+					.strictObject({
+						clusterName: z.string().describe('Name of the primary cluster.'),
 						regionId: identifier.describe(
-							'Region ID where the secondary cluster is deployed. The region must be one of the applicable regions in the specified project, and must be different from the region where the primary cluster is deployed.',
+							'Region ID where the primary cluster is deployed. The region must be one of the applicable regions in the specified project.',
 						),
 						replica: z
 							.number()
 							.int()
+							.min(1)
 							.optional()
 							.describe('Number of replicas of the cluster.'),
-					}),
-				)
-				.describe(
-					'Parameters for the secondary clusters of the global cluster. You can specify one or more secondary clusters.',
-				),
-			autoscaling: z
-				.looseObject({
-					cu: z
-						.looseObject({
-							min: z
+					})
+					.describe(
+						'Parameters for the primary cluster of the global cluster.',
+					),
+				secondaryClusters: z
+					.array(
+						z.strictObject({
+							clusterName: z.string().describe('Name of a secondary cluster.'),
+							regionId: identifier.describe(
+								'Region ID where the secondary cluster is deployed. The region must be one of the applicable regions in the specified project, and must be different from the region where the primary cluster is deployed.',
+							),
+							replica: z
 								.number()
 								.int()
+								.min(1)
 								.optional()
-								.describe('Minimum number of CUs.'),
-							max: z
-								.number()
-								.int()
-								.optional()
-								.describe('Maximum number of CUs.'),
-							schedules: z
-								.array(
-									z.looseObject({
-										cron: z
-											.string()
-											.optional()
-											.describe(
-												'Cron expression defining when the schedule applies.',
-											),
-										target: z
-											.number()
-											.int()
-											.optional()
-											.describe(
-												'Target value applied when the schedule fires.',
-											),
-										timezone: z
-											.string()
-											.optional()
-											.describe('Timezone of the cron schedule.'),
-									}),
-								)
-								.optional()
-								.describe('Scheduled CU scaling targets.'),
-						})
-						.optional()
-						.describe('CU autoscaling bounds and schedules.'),
-					replica: z
-						.looseObject({
-							min: z
-								.number()
-								.int()
-								.optional()
-								.describe('Minimum number of replicas.'),
-							max: z
-								.number()
-								.int()
-								.optional()
-								.describe('Maximum number of replicas.'),
-							schedules: z
-								.array(
-									z.looseObject({
-										cron: z
-											.string()
-											.optional()
-											.describe(
-												'Cron expression defining when the schedule applies.',
-											),
-										target: z
-											.number()
-											.int()
-											.optional()
-											.describe(
-												'Target value applied when the schedule fires.',
-											),
-										timezone: z
-											.string()
-											.optional()
-											.describe('Timezone of the cron schedule.'),
-									}),
-								)
-								.optional()
-								.describe('Scheduled replica scaling targets.'),
-						})
-						.optional()
-						.describe('Replica autoscaling bounds and schedules.'),
-				})
-				.optional()
-				.describe('Autoscaling configuration of the clusters.'),
-		}),
+								.describe('Number of replicas of the cluster.'),
+						}),
+					)
+					.describe(
+						'Parameters for the secondary clusters of the global cluster. You can specify one or more secondary clusters.',
+					),
+				autoscaling: z
+					.strictObject({
+						cu: z
+							.strictObject({
+								min: z
+									.number()
+									.int()
+									.optional()
+									.describe('Minimum number of CUs.'),
+								max: z
+									.number()
+									.int()
+									.optional()
+									.describe('Maximum number of CUs.'),
+								schedules: z
+									.array(
+										z.strictObject({
+											cron: z
+												.string()
+												.optional()
+												.describe(
+													'Cron expression defining when the schedule applies.',
+												),
+											target: z
+												.number()
+												.int()
+												.optional()
+												.describe(
+													'Target value applied when the schedule fires.',
+												),
+											timezone: z
+												.string()
+												.optional()
+												.describe('Timezone of the cron schedule.'),
+										}),
+									)
+									.optional()
+									.describe('Scheduled CU scaling targets.'),
+							})
+							.optional()
+							.describe('CU autoscaling bounds and schedules.'),
+						replica: z
+							.strictObject({
+								min: z
+									.number()
+									.int()
+									.optional()
+									.describe('Minimum number of replicas.'),
+								max: z
+									.number()
+									.int()
+									.optional()
+									.describe('Maximum number of replicas.'),
+								schedules: z
+									.array(
+										z.strictObject({
+											cron: z
+												.string()
+												.optional()
+												.describe(
+													'Cron expression defining when the schedule applies.',
+												),
+											target: z
+												.number()
+												.int()
+												.optional()
+												.describe(
+													'Target value applied when the schedule fires.',
+												),
+											timezone: z
+												.string()
+												.optional()
+												.describe('Timezone of the cron schedule.'),
+										}),
+									)
+									.optional()
+									.describe('Scheduled replica scaling targets.'),
+							})
+							.optional()
+							.describe('Replica autoscaling bounds and schedules.'),
+					})
+					.optional()
+					.describe('Autoscaling configuration of the clusters.'),
+			})
+			.refine(
+				(body) =>
+					body.cuSize !== undefined ||
+					Boolean(
+						body.autoscaling?.cu && Object.keys(body.autoscaling.cu).length,
+					),
+				'Give cuSize or autoscaling.cu. It decides the bill.',
+			),
 	}),
 	'globalClusters.convert': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			clusterId: identifier.describe(
 				'Existing dedicated cluster ID to convert into the primary Global Cluster member.',
 			),
@@ -6256,7 +6385,7 @@ export const zillizEndpointInputSchemas = {
 				.describe('New Global Cluster display name.'),
 			secondaryClusters: z
 				.array(
-					z.looseObject({
+					z.strictObject({
 						clusterName: z.string().describe('Secondary cluster display name.'),
 						regionId: identifier.describe('Secondary cluster region ID.'),
 					}),
@@ -6268,10 +6397,10 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'globalClusters.addSecondaries': z.strictObject({
 		globalClusterId: segment.describe('ID of the Global Cluster.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			secondaryClusters: z
 				.array(
-					z.looseObject({
+					z.strictObject({
 						clusterName: z.string().describe('Secondary cluster display name.'),
 						regionId: identifier.describe('Secondary cluster region ID.'),
 					}),
@@ -6281,61 +6410,67 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'globalClusters.resize': z.strictObject({
 		globalClusterId: segment.describe('ID of the Global Cluster.'),
-		body: z.looseObject({
-			cuSize: z
-				.number()
-				.int()
-				.optional()
-				.describe('Target CU size. Mutually exclusive with autoscaling.cu.'),
-			autoscaling: z
-				.looseObject({
-					cu: z
-						.looseObject({
-							min: z
-								.number()
-								.int()
-								.optional()
-								.describe(
-									'Minimum CU for dynamic scaling. Must be set together with max.',
-								),
-							max: z
-								.number()
-								.int()
-								.optional()
-								.describe(
-									'Maximum CU for dynamic scaling. Must be set together with min.',
-								),
-							schedules: z
-								.array(
-									z.looseObject({
-										cron: z
-											.string()
-											.describe('Cron expression for scheduled scaling.'),
-										target: z
-											.number()
-											.int()
-											.describe('Target CU size for the schedule.'),
-										timezone: z
-											.string()
-											.optional()
-											.describe('Time zone of the cron schedule.'),
-									}),
-								)
-								.optional()
-								.describe('Scheduled scaling rules.'),
-						})
-						.optional()
-						.describe(
-							'CU autoscaling policy. Configure either min and max for dynamic scaling, or schedules for scheduled scaling.',
-						),
-				})
-				.optional()
-				.describe('Autoscaling policy for the Global Cluster.'),
-		}),
+		body: z
+			.strictObject({
+				cuSize: z
+					.number()
+					.int()
+					.min(1)
+					.optional()
+					.describe('Target CU size. Mutually exclusive with autoscaling.cu.'),
+				autoscaling: z
+					.strictObject({
+						cu: z
+							.strictObject({
+								min: z
+									.number()
+									.int()
+									.optional()
+									.describe(
+										'Minimum CU for dynamic scaling. Must be set together with max.',
+									),
+								max: z
+									.number()
+									.int()
+									.optional()
+									.describe(
+										'Maximum CU for dynamic scaling. Must be set together with min.',
+									),
+								schedules: z
+									.array(
+										z.strictObject({
+											cron: z
+												.string()
+												.describe('Cron expression for scheduled scaling.'),
+											target: z
+												.number()
+												.int()
+												.describe('Target CU size for the schedule.'),
+											timezone: z
+												.string()
+												.optional()
+												.describe('Time zone of the cron schedule.'),
+										}),
+									)
+									.optional()
+									.describe('Scheduled scaling rules.'),
+							})
+							.optional()
+							.describe(
+								'CU autoscaling policy. Configure either min and max for dynamic scaling, or schedules for scheduled scaling.',
+							),
+					})
+					.optional()
+					.describe('Autoscaling policy for the Global Cluster.'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'globalClusters.switchover': z.strictObject({
 		globalClusterId: segment.describe('ID of the Global Cluster.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			newPrimaryClusterId: identifier.describe(
 				'ID of the secondary cluster to promote as the new primary cluster.',
 			),
@@ -6343,7 +6478,7 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'globalClusters.failover': z.strictObject({
 		globalClusterId: segment.describe('ID of the Global Cluster.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			newPrimaryClusterId: identifier.describe(
 				'ID of the secondary cluster to promote as the new primary cluster.',
 			),
@@ -6374,13 +6509,13 @@ export const zillizEndpointInputSchemas = {
 		regionId: identifier.describe('The ID of the region.'),
 	}),
 	'onDemand.enable': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			projectId: identifier.describe('The ID of the project.'),
 			regionId: identifier.describe('The ID of the region.'),
 		}),
 	}),
 	'onDemand.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			projectId: identifier.describe(
 				'The ID of the project to create the cluster in.',
 			),
@@ -6410,13 +6545,13 @@ export const zillizEndpointInputSchemas = {
 					'Auto-suspend idle window. The cluster will be automatically suspended if there is no request within the specified period. The value must be a duration string such as `60s`, `5m`, `1h`, or `10d`, and must be at least 60 seconds. Numeric JSON values are treated as seconds; for example, `300` means 5 minutes.',
 				),
 			keepWarm: z
-				.looseObject({
+				.strictObject({
 					enabled: z
 						.boolean()
 						.describe('Whether the keep-warm schedule is enabled.'),
 					schedules: z
 						.array(
-							z.looseObject({
+							z.strictObject({
 								cron: z
 									.string()
 									.optional()
@@ -6460,7 +6595,7 @@ export const zillizEndpointInputSchemas = {
 	'onDemand.update': z.strictObject({
 		clusterId: segment.describe('The ID of the Lake-Search cluster to update.'),
 		body: z
-			.looseObject({
+			.strictObject({
 				clusterName: z
 					.string()
 					.optional()
@@ -6488,13 +6623,13 @@ export const zillizEndpointInputSchemas = {
 						'New CU count of the Query Cluster. Must be a positive multiple of 8.',
 					),
 				keepWarm: z
-					.looseObject({
+					.strictObject({
 						enabled: z
 							.boolean()
 							.describe('Whether the keep-warm schedule is enabled.'),
 						schedules: z
 							.array(
-								z.looseObject({
+								z.strictObject({
 									cron: z
 										.string()
 										.optional()
@@ -6522,6 +6657,10 @@ export const zillizEndpointInputSchemas = {
 						'Optional keep-warm schedule replacement. Omit to leave the schedule unchanged; an empty schedules list removes it.',
 					),
 			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			)
 			.optional(),
 	}),
 	'onDemand.remove': z.strictObject({
@@ -6568,7 +6707,7 @@ export const zillizEndpointInputSchemas = {
 			),
 	}),
 	'volumes.getDownloadLink': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			volumeName: z
 				.string()
 				.describe('Name of the volume in the calling organization.'),
@@ -6585,7 +6724,7 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'volumes.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			projectId: identifier.describe(
 				'The ID of the project to which the volume belongs.',
 			),
@@ -6618,7 +6757,7 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'volumes.update': z.strictObject({
 		volumeName: segment.describe('The name of the volume to update.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			description: z
 				.string()
 				.describe(
@@ -6631,9 +6770,12 @@ export const zillizEndpointInputSchemas = {
 		prefix: z
 			.string()
 			.trim()
-			.min(1)
+			.refine(
+				(path) => /[^./*]/.test(path),
+				"Name a file or folder. The whole volume can't be emptied here.",
+			)
 			.describe(
-				'Delete the files whose path starts with this, such as samples/.',
+				'The path of one file, such as samples/a.json, or of a folder with dir true, such as samples/.',
 			),
 		dir: z
 			.boolean()
@@ -6666,7 +6808,7 @@ export const zillizEndpointInputSchemas = {
 	'storageIntegrations.create': z.strictObject({
 		body: z
 			.union([
-				z.looseObject({
+				z.strictObject({
 					projectId: identifier.optional().describe('The ID of the project.'),
 					name: z.string().describe('The name of the storage integration.'),
 					description: z
@@ -6684,7 +6826,7 @@ export const zillizEndpointInputSchemas = {
 							'The bucket, container, or storage name. For Azure Blob Storage, this is the container name.',
 						),
 					externalCred: z
-						.looseObject({
+						.strictObject({
 							roleArn: z.string().optional().describe('The AWS IAM role ARN.'),
 							externalId: identifier
 								.optional()
@@ -6710,7 +6852,7 @@ export const zillizEndpointInputSchemas = {
 						.optional()
 						.describe('Provider-specific credential fields.'),
 				}),
-				z.looseObject({
+				z.strictObject({
 					projectId: identifier.optional().describe('The ID of the project.'),
 					name: z.string().describe('The name of the storage integration.'),
 					description: z
@@ -6728,7 +6870,7 @@ export const zillizEndpointInputSchemas = {
 							'The bucket, container, or storage name. For Azure Blob Storage, this is the container name.',
 						),
 					externalCred: z
-						.looseObject({
+						.strictObject({
 							roleArn: z
 								.string()
 								.optional()
@@ -6761,7 +6903,7 @@ export const zillizEndpointInputSchemas = {
 						.optional()
 						.describe('Provider-specific credential fields.'),
 				}),
-				z.looseObject({
+				z.strictObject({
 					projectId: identifier.optional().describe('The ID of the project.'),
 					name: z.string().describe('The name of the storage integration.'),
 					description: z
@@ -6779,7 +6921,7 @@ export const zillizEndpointInputSchemas = {
 							'The bucket, container, or storage name. For Azure Blob Storage, this is the container name.',
 						),
 					externalCred: z
-						.looseObject({
+						.strictObject({
 							roleArn: z
 								.string()
 								.optional()
@@ -6818,7 +6960,7 @@ export const zillizEndpointInputSchemas = {
 			.optional(),
 	}),
 	'storageIntegrations.validate': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			projectId: identifier.describe('The ID of the project.'),
 			regionId: identifier.describe(
 				'The ID of the region. The server uses this field to derive the cloud provider.',
@@ -6827,7 +6969,7 @@ export const zillizEndpointInputSchemas = {
 				.string()
 				.describe('The bucket, container, or storage name to validate.'),
 			externalCred: z
-				.looseObject({
+				.strictObject({
 					roleArn: z
 						.string()
 						.optional()
@@ -6882,7 +7024,7 @@ export const zillizEndpointInputSchemas = {
 		integrationId: segment.describe('ID of the model integration.'),
 	}),
 	'modelIntegrations.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			projectId: identifier.describe('Target project ID.'),
 			name: z.string().describe('Display name of the model integration.'),
 			description: z
@@ -6908,7 +7050,7 @@ export const zillizEndpointInputSchemas = {
 					'Model provider identifier (openai, cohere, voyageai, siliconflow, or huggingface).',
 				),
 			config: z
-				.looseObject({
+				.strictObject({
 					apiKey: z
 						.string()
 						.optional()
@@ -6929,38 +7071,43 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'modelIntegrations.update': z.strictObject({
 		integrationId: segment.describe('ID of the model integration to update.'),
-		body: z.looseObject({
-			name: z
-				.string()
-				.optional()
-				.describe('Updated display name of the model integration.'),
-			description: z
-				.string()
-				.optional()
-				.describe('Updated description of the model integration.'),
-			config: z
-				.looseObject({
-					apiKey: z
-						.string()
-						.optional()
-						.describe(
-							'Provider API key or access token. Always masked in responses.',
-						),
-					hfProvider: z
-						.string()
-						.optional()
-						.describe(
-							'Hugging Face inference provider name (applicable only when provider is huggingface).',
-						),
-				})
-				.optional()
-				.describe(
-					'Provider-specific credentials and settings for a model integration.',
-				),
-		}),
+		body: z
+			.strictObject({
+				name: z
+					.string()
+					.optional()
+					.describe('Updated display name of the model integration.'),
+				description: z
+					.string()
+					.optional()
+					.describe('Updated description of the model integration.'),
+				config: z
+					.strictObject({
+						apiKey: z
+							.string()
+							.optional()
+							.describe(
+								'Provider API key or access token. Always masked in responses.',
+							),
+						hfProvider: z
+							.string()
+							.optional()
+							.describe(
+								'Hugging Face inference provider name (applicable only when provider is huggingface).',
+							),
+					})
+					.optional()
+					.describe(
+						'Provider-specific credentials and settings for a model integration.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'modelIntegrations.validate': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			projectId: identifier.describe('Target project ID.'),
 			provider: z
 				.enum([
@@ -6981,7 +7128,7 @@ export const zillizEndpointInputSchemas = {
 					'Model provider identifier (openai, cohere, voyageai, siliconflow, or huggingface).',
 				),
 			config: z
-				.looseObject({
+				.strictObject({
 					apiKey: z
 						.string()
 						.optional()
@@ -7024,7 +7171,7 @@ export const zillizEndpointInputSchemas = {
 		),
 	}),
 	'encryptionKeys.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			projectId: identifier.describe('Project ID.'),
 			regionId: identifier.describe(
 				'Region ID, for example aws-us-west-2, gcp-us-west1, or az-westus3.',
@@ -7035,7 +7182,7 @@ export const zillizEndpointInputSchemas = {
 					'Cloud KMS key identifier of the key to register. The key must belong to the request region: AWS — a key ARN whose region and partition match (alias ARNs are not supported); GCP — a versionless CryptoKey resource name in the same region; Azure — a versionless Key Vault Key URL.',
 				),
 			externalCred: z
-				.looseObject({
+				.strictObject({
 					roleArn: z
 						.string()
 						.optional()
@@ -7073,7 +7220,7 @@ export const zillizEndpointInputSchemas = {
 		}),
 	}),
 	'encryptionKeys.validate': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			projectId: identifier.describe('Project ID.'),
 			regionId: identifier.describe(
 				'Region ID, for example aws-us-west-2, gcp-us-west1, or az-westus3.',
@@ -7084,7 +7231,7 @@ export const zillizEndpointInputSchemas = {
 					'Cloud KMS key identifier of the key to register. The key must belong to the request region: AWS — a key ARN whose region and partition match (alias ARNs are not supported); GCP — a versionless CryptoKey resource name in the same region; Azure — a versionless Key Vault Key URL.',
 				),
 			externalCred: z
-				.looseObject({
+				.strictObject({
 					roleArn: z
 						.string()
 						.optional()
@@ -7146,163 +7293,182 @@ export const zillizEndpointInputSchemas = {
 	}),
 	// Open JSON in config: the API leaves the shape to the customer or does not document it.
 	'alertRules.create': z.strictObject({
-		body: z.looseObject({
-			projectId: identifier.describe(
-				'The ID of the project to which the alert rule belongs.',
+		body: z
+			.strictObject({
+				projectId: identifier.describe(
+					'The ID of the project to which the alert rule belongs.',
+				),
+				ruleName: z
+					.string()
+					.optional()
+					.describe(
+						'The name of the alert rule. Defaults to the metric display name when omitted.',
+					),
+				level: z
+					.enum(['WARNING', 'CRITICAL'])
+					.describe('The level of the alert rule.'),
+				metricName: z
+					.string()
+					.describe('The name of the metric that the alert rule monitors.'),
+				threshold: z
+					.string()
+					.optional()
+					.describe('The threshold value of the alert rule.'),
+				windowSize: z
+					.string()
+					.optional()
+					.describe('The time window for the alert rule in minutes.'),
+				enabled: z
+					.boolean()
+					.describe('Indicates whether the alert rule is enabled.'),
+				sendResolved: z
+					.boolean()
+					.describe(
+						'Indicates whether to send notifications when the alert rule is resolved.',
+					),
+				actions: z
+					.array(
+						z.strictObject({
+							type: z
+								.enum([
+									'NOTIFY_ORG',
+									'EMAIL',
+									'SMS',
+									'PAGERDUTY',
+									'OPSGENIE',
+									'SLACK',
+									'WECOM',
+									'DINGTALK',
+									'LARK',
+									'WEBHOOK',
+								])
+								.describe('The type of the action.'),
+							config: z
+								.record(z.string(), z.json())
+								.describe(
+									'Who or what gets the alert: recipients for EMAIL and SMS, url for WEBHOOK, webhookUrl for SLACK, LARK and WECOM, region and apiKey for PAGERDUTY and OPSGENIE.',
+								),
+						}),
+					)
+					.describe('The actions to take when the alert rule is triggered.'),
+				comparisonMethod: z
+					.enum([
+						'GREATER_THAN',
+						'LESS_THAN',
+						'GREATER_THAN_OR_EQUAL',
+						'LESS_THAN_OR_EQUAL',
+						'EQUAL',
+					])
+					.describe('The comparison operator used in the alert rule.'),
+				targetInstanceIds: z
+					.array(z.string())
+					.optional()
+					.describe('The IDs of the clusters to which the alert rule applies.'),
+				metricUnit: z
+					.string()
+					.optional()
+					.describe('The unit of the metric (e.g., "bytes", "percent").'),
+				repeatIntervalSeconds: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'The minimum interval in seconds between repeated alert notifications.',
+					),
+				id: identifier.optional(),
+				targetClusterIds: z.array(z.string()).optional(),
+			})
+			.refine(
+				(body) => !/[/]\*\*\*/.test(JSON.stringify(body.actions)),
+				'Replies hide the keys and webhook addresses of alert targets. Give the real ones again.',
 			),
-			ruleName: z
-				.string()
-				.optional()
-				.describe(
-					'The name of the alert rule. Defaults to the metric display name when omitted.',
-				),
-			level: z
-				.enum(['WARNING', 'CRITICAL'])
-				.describe('The level of the alert rule.'),
-			metricName: z
-				.string()
-				.describe('The name of the metric that the alert rule monitors.'),
-			threshold: z
-				.string()
-				.optional()
-				.describe('The threshold value of the alert rule.'),
-			windowSize: z
-				.string()
-				.optional()
-				.describe('The time window for the alert rule in minutes.'),
-			enabled: z
-				.boolean()
-				.describe('Indicates whether the alert rule is enabled.'),
-			sendResolved: z
-				.boolean()
-				.describe(
-					'Indicates whether to send notifications when the alert rule is resolved.',
-				),
-			actions: z
-				.array(
-					z.looseObject({
-						type: z
-							.enum([
-								'NOTIFY_ORG',
-								'EMAIL',
-								'SMS',
-								'PAGERDUTY',
-								'OPSGENIE',
-								'SLACK',
-								'WECOM',
-								'DINGTALK',
-								'LARK',
-								'WEBHOOK',
-							])
-							.describe('The type of the action.'),
-						config: z
-							.record(z.string(), z.json())
-							.describe('The configuration for the action.'),
-					}),
-				)
-				.describe('The actions to take when the alert rule is triggered.'),
-			comparisonMethod: z
-				.enum([
-					'GREATER_THAN',
-					'LESS_THAN',
-					'GREATER_THAN_OR_EQUAL',
-					'LESS_THAN_OR_EQUAL',
-					'EQUAL',
-				])
-				.describe('The comparison operator used in the alert rule.'),
-			targetInstanceIds: z
-				.array(z.string())
-				.optional()
-				.describe('The IDs of the clusters to which the alert rule applies.'),
-			metricUnit: z
-				.string()
-				.optional()
-				.describe('The unit of the metric (e.g., "bytes", "percent").'),
-			repeatIntervalSeconds: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'The minimum interval in seconds between repeated alert notifications.',
-				),
-		}),
 	}),
 	// Open JSON in config: the API leaves the shape to the customer or does not document it.
 	'alertRules.replace': z.strictObject({
 		alertRuleId: segment.describe('The ID of the alert rule to update.'),
-		body: z.looseObject({
-			ruleName: z
-				.string()
-				.optional()
-				.describe(
-					'The name of the alert rule. Defaults to the metric display name when omitted.',
-				),
-			level: z
-				.enum(['WARNING', 'CRITICAL'])
-				.describe('The level of the alert rule.'),
-			metricName: z
-				.string()
-				.describe('The name of the metric that the alert rule monitors.'),
-			threshold: z
-				.string()
-				.optional()
-				.describe('The threshold value of the alert rule.'),
-			windowSize: z
-				.string()
-				.optional()
-				.describe('The time window for the alert rule in minutes.'),
-			enabled: z
-				.boolean()
-				.describe('Indicates whether the alert rule is enabled.'),
-			sendResolved: z
-				.boolean()
-				.describe(
-					'Indicates whether to send notifications when the alert rule is resolved.',
-				),
-			actions: z
-				.array(
-					z.looseObject({
-						type: z
-							.enum([
-								'NOTIFY_ORG',
-								'EMAIL',
-								'SMS',
-								'PAGERDUTY',
-								'OPSGENIE',
-								'SLACK',
-								'WECOM',
-								'DINGTALK',
-								'LARK',
-								'WEBHOOK',
-							])
-							.describe('The type of the action.'),
-						config: z
-							.record(z.string(), z.json())
-							.describe('The configuration for the action.'),
-					}),
-				)
-				.describe('The actions to take when the alert rule is triggered.'),
-			comparisonMethod: z
-				.enum([
-					'GREATER_THAN',
-					'LESS_THAN',
-					'GREATER_THAN_OR_EQUAL',
-					'LESS_THAN_OR_EQUAL',
-					'EQUAL',
-				])
-				.describe('The comparison operator used in the alert rule.'),
-			targetInstanceIds: z
-				.array(z.string())
-				.optional()
-				.describe('The IDs of the clusters to which the alert rule applies.'),
-			repeatIntervalSeconds: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'The minimum interval in seconds between repeated alert notifications.',
-				),
-		}),
+		body: z
+			.strictObject({
+				ruleName: z
+					.string()
+					.optional()
+					.describe(
+						'The name of the alert rule. Defaults to the metric display name when omitted.',
+					),
+				level: z
+					.enum(['WARNING', 'CRITICAL'])
+					.describe('The level of the alert rule.'),
+				metricName: z
+					.string()
+					.describe('The name of the metric that the alert rule monitors.'),
+				threshold: z
+					.string()
+					.optional()
+					.describe('The threshold value of the alert rule.'),
+				windowSize: z
+					.string()
+					.optional()
+					.describe('The time window for the alert rule in minutes.'),
+				enabled: z
+					.boolean()
+					.describe('Indicates whether the alert rule is enabled.'),
+				sendResolved: z
+					.boolean()
+					.describe(
+						'Indicates whether to send notifications when the alert rule is resolved.',
+					),
+				actions: z
+					.array(
+						z.strictObject({
+							type: z
+								.enum([
+									'NOTIFY_ORG',
+									'EMAIL',
+									'SMS',
+									'PAGERDUTY',
+									'OPSGENIE',
+									'SLACK',
+									'WECOM',
+									'DINGTALK',
+									'LARK',
+									'WEBHOOK',
+								])
+								.describe('The type of the action.'),
+							config: z
+								.record(z.string(), z.json())
+								.describe(
+									'Who or what gets the alert: recipients for EMAIL and SMS, url for WEBHOOK, webhookUrl for SLACK, LARK and WECOM, region and apiKey for PAGERDUTY and OPSGENIE.',
+								),
+						}),
+					)
+					.describe('The actions to take when the alert rule is triggered.'),
+				comparisonMethod: z
+					.enum([
+						'GREATER_THAN',
+						'LESS_THAN',
+						'GREATER_THAN_OR_EQUAL',
+						'LESS_THAN_OR_EQUAL',
+						'EQUAL',
+					])
+					.describe('The comparison operator used in the alert rule.'),
+				targetInstanceIds: z
+					.array(z.string())
+					.optional()
+					.describe('The IDs of the clusters to which the alert rule applies.'),
+				repeatIntervalSeconds: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'The minimum interval in seconds between repeated alert notifications.',
+					),
+				id: identifier.optional(),
+				projectId: identifier.optional(),
+				targetClusterIds: z.array(z.string()).optional(),
+			})
+			.refine(
+				(body) => !/[/]\*\*\*/.test(JSON.stringify(body.actions)),
+				'Replies hide the keys and webhook addresses of alert targets. Give the real ones again.',
+			),
 	}),
 	'alertRules.remove': z.strictObject({
 		alertRuleId: segment.describe('The ID of the alert rule to delete.'),
@@ -7331,7 +7497,7 @@ export const zillizEndpointInputSchemas = {
 		),
 	}),
 	'invoices.queryUsage': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			start: dateTime
 				.optional()
 				.describe(
@@ -7387,7 +7553,7 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'privateEndpoints.create': z.strictObject({
 		projectId: segment.describe('The ID of the project.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			regionId: identifier.describe(
 				'The ID of the cloud region in which to create the private endpoint.',
 			),
@@ -7403,7 +7569,7 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'privateEndpoints.allowAccount': z.strictObject({
 		projectId: segment.describe('The ID of the project.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			regionId: identifier.describe('The cloud region ID.'),
 			outerUserId: identifier.describe(
 				'The external cloud account identifier, such as an Azure subscription ID or an Alibaba Cloud account ID.',
@@ -7534,12 +7700,8 @@ export const zillizEndpointInputSchemas = {
 			.describe('The number of items to return per page.'),
 	}),
 	'cloudRoles.create': z.strictObject({
-		body: z.looseObject({
-			projectId: identifier
-				.optional()
-				.describe(
-					'The project ID for a project-scoped role. Omit this field for an organization-scoped role.',
-				),
+		body: z.strictObject({
+			projectId: identifier.describe('The project the role is for.'),
 			roleName: z
 				.string()
 				.describe('The unique role display name within its scope.'),
@@ -7549,7 +7711,7 @@ export const zillizEndpointInputSchemas = {
 				.describe('The optional role description.'),
 			policies: z
 				.array(
-					z.looseObject({
+					z.strictObject({
 						resourceType: z
 							.string()
 							.optional()
@@ -7580,53 +7742,60 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'cloudRoles.replace': z.strictObject({
 		roleId: segment.describe('The role ID.'),
-		body: z.looseObject({
-			projectId: identifier
-				.optional()
-				.describe('The project boundary assertion for a project-scoped role.'),
-			roleName: z
-				.string()
-				.optional()
-				.describe('The replacement role display name.'),
-			description: z
-				.string()
-				.optional()
-				.describe(
-					'The replacement description. Send an empty string to clear it.',
-				),
-			policies: z
-				.array(
-					z.looseObject({
-						resourceType: z
-							.string()
-							.optional()
-							.describe(
-								'The second-level resource the statement targets. Organization-level types: `org_member`, `group`, `service_account`, `org_role`, `project_role`, `project`, `billing`, `authentication`, `org_control_ops`, `recovery`.',
-							),
-						scope: z
-							.record(z.string(), z.string())
-							.optional()
-							.describe('Reserved for future use. Omit this field.'),
-						resources: z
-							.array(z.string())
-							.optional()
-							.describe(
-								"Which instances the statement covers: `*` for all, or explicit ids (validated against the role's project). Required on `serving_cluster`, `on_demand_cluster`, `volume`, `serving_cluster_data`, `volume_data`, `storage_integration`, `model_provider_integration`, `kms_integration` and `datadog_integration`, unless the statement's only privilege is `create`.",
-							),
-						privileges: z
-							.array(z.string())
-							.optional()
-							.describe(
-								'Atomic privileges on that resource, e.g. `["view", "create"]`.',
-							),
-					}),
-				)
-				.min(1)
-				.optional()
-				.describe(
-					'The complete replacement policy set. An empty array is rejected.',
-				),
-		}),
+		body: z
+			.strictObject({
+				projectId: identifier
+					.optional()
+					.describe(
+						'The project boundary assertion for a project-scoped role.',
+					),
+				roleName: z
+					.string()
+					.optional()
+					.describe('The replacement role display name.'),
+				description: z
+					.string()
+					.optional()
+					.describe(
+						'The replacement description. Send an empty string to clear it.',
+					),
+				policies: z
+					.array(
+						z.strictObject({
+							resourceType: z
+								.string()
+								.optional()
+								.describe(
+									'The second-level resource the statement targets. Organization-level types: `org_member`, `group`, `service_account`, `org_role`, `project_role`, `project`, `billing`, `authentication`, `org_control_ops`, `recovery`.',
+								),
+							scope: z
+								.record(z.string(), z.string())
+								.optional()
+								.describe('Reserved for future use. Omit this field.'),
+							resources: z
+								.array(z.string())
+								.optional()
+								.describe(
+									"Which instances the statement covers: `*` for all, or explicit ids (validated against the role's project). Required on `serving_cluster`, `on_demand_cluster`, `volume`, `serving_cluster_data`, `volume_data`, `storage_integration`, `model_provider_integration`, `kms_integration` and `datadog_integration`, unless the statement's only privilege is `create`.",
+								),
+							privileges: z
+								.array(z.string())
+								.optional()
+								.describe(
+									'Atomic privileges on that resource, e.g. `["view", "create"]`.',
+								),
+						}),
+					)
+					.min(1)
+					.optional()
+					.describe(
+						'The complete replacement policy set. An empty array is rejected.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'cloudRoles.remove': z.strictObject({
 		roleId: segment.describe('The role ID.'),
@@ -7666,7 +7835,7 @@ export const zillizEndpointInputSchemas = {
 		serviceAccountId: segment.describe('Service account ID.'),
 	}),
 	'serviceAccounts.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			name: z
 				.string()
 				.describe('Service account name, unique within the organization.'),
@@ -7681,7 +7850,7 @@ export const zillizEndpointInputSchemas = {
 				),
 			projectAssignments: z
 				.array(
-					z.looseObject({
+					z.strictObject({
 						projectId: identifier.describe('Project ID.'),
 						projectRoleIds: z
 							.array(z.string())
@@ -7699,7 +7868,7 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'serviceAccounts.createInProject': z.strictObject({
 		projectId: segment.describe('Creation project ID.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			name: z.string().describe('Service account name.'),
 			description: z.string().optional().describe('Description.'),
 			projectRoleIds: z
@@ -7712,61 +7881,80 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'serviceAccounts.update': z.strictObject({
 		serviceAccountId: segment.describe('Service account ID.'),
-		body: z.looseObject({
-			name: z.string().optional().describe('Name. At most 128 characters.'),
-			description: z
-				.string()
-				.optional()
-				.describe('Description. At most 255 characters.'),
-			status: z
-				.enum(['active', 'disable'])
-				.optional()
-				.describe(
-					'Global SA status. Disabling makes all associated keys unusable; enabling restores only valid keys.',
-				),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().optional().describe('Name. At most 128 characters.'),
+				description: z
+					.string()
+					.optional()
+					.describe('Description. At most 255 characters.'),
+				status: z
+					.enum(['active', 'disable'])
+					.optional()
+					.describe(
+						'Global SA status. Disabling makes all associated keys unusable; enabling restores only valid keys.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'serviceAccounts.replaceAccess': z.strictObject({
 		serviceAccountId: segment.describe('Service account ID.'),
-		body: z.looseObject({
-			orgRoleId: identifier
-				.optional()
-				.describe(
-					'Predefined Billing Admin or Org Owner role ID. Clears all project access and roles.',
-				),
-			projectAssignments: z
-				.array(
-					z.looseObject({
-						projectRoleIds: z
-							.array(z.string())
-							.describe(
-								'Complete replacement project role IDs. Surrounding whitespace is trimmed before validation. [] clears roles and retains access.',
+		body: z
+			.strictObject({
+				orgRoleId: identifier
+					.optional()
+					.describe(
+						'Predefined Billing Admin or Org Owner role ID. Clears all project access and roles.',
+					),
+				projectAssignments: z
+					.array(
+						z.strictObject({
+							projectRoleIds: z
+								.array(z.string())
+								.describe(
+									'Complete replacement project role IDs. Surrounding whitespace is trimmed before validation. [] clears roles and retains access.',
+								),
+							projectId: identifier.describe(
+								'Project ID in the current organization; it need not already be assigned. Surrounding whitespace is trimmed before validation.',
 							),
-						projectId: identifier.describe(
-							'Project ID in the current organization; it need not already be assigned. Surrounding whitespace is trimmed before validation.',
-						),
-					}),
-				)
-				.optional()
-				.describe(
-					'Complete desired project assignments and roles. Clears all organization roles. [] clears all access.',
-				),
-		}),
+						}),
+					)
+					.optional()
+					.describe(
+						'Complete desired project assignments and roles. Clears all organization roles. [] clears all access.',
+					),
+			})
+			.refine(
+				(body) =>
+					(body.orgRoleId === undefined) !==
+					(body.projectAssignments === undefined),
+				'Give orgRoleId or projectAssignments, not both.',
+			),
 	}),
 	'serviceAccounts.assignProject': z.strictObject({
 		serviceAccountId: segment.describe('Service account ID.'),
 		projectId: segment.describe('Project ID.'),
-		body: z.looseObject({
-			projectRoleIds: z
-				.array(z.string())
-				.optional()
-				.describe('Role IDs for this project. An empty array grants no roles.'),
-		}),
+		body: z
+			.strictObject({
+				projectRoleIds: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'Role IDs for this project. An empty array grants no roles.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'serviceAccounts.updateProjectRoles': z.strictObject({
 		serviceAccountId: segment.describe('Service account ID.'),
 		projectId: segment.describe('Already assigned project ID.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			projectRoleIds: z
 				.array(z.string())
 				.describe(
@@ -7810,7 +7998,7 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'serviceAccounts.createKey': z.strictObject({
 		serviceAccountId: segment.describe('Service account ID.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			name: z.string().describe('Name. At most 128 characters.'),
 			description: z
 				.string()
@@ -7827,13 +8015,18 @@ export const zillizEndpointInputSchemas = {
 	'serviceAccounts.updateKey': z.strictObject({
 		serviceAccountId: segment.describe('Service account ID.'),
 		apiKeyId: segment.describe('API key ID.'),
-		body: z.looseObject({
-			name: z.string().optional().describe('Name. At most 128 characters.'),
-			description: z
-				.string()
-				.optional()
-				.describe('Description. At most 255 characters.'),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().optional().describe('Name. At most 128 characters.'),
+				description: z
+					.string()
+					.optional()
+					.describe('Description. At most 255 characters.'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'serviceAccounts.removeKey': z.strictObject({
 		serviceAccountId: segment.describe('Service account ID.'),
@@ -7909,11 +8102,11 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'batchJobs.dedupeByKey': z.strictObject({
 		projectId: segment.describe('The project ID.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			description: z.string().optional().describe('The job description.'),
 			regionId: identifier.describe('The cloud region ID.'),
 			input: z
-				.looseObject({
+				.strictObject({
 					type: z
 						.string()
 						.describe(
@@ -7938,7 +8131,7 @@ export const zillizEndpointInputSchemas = {
 					'A data resource (input or output) reference for a batch job.',
 				),
 			output: z
-				.looseObject({
+				.strictObject({
 					type: z
 						.string()
 						.describe(
@@ -7982,18 +8175,19 @@ export const zillizEndpointInputSchemas = {
 		idempotencyKey: z
 			.string()
 			.min(1)
-			.max(200)
 			.regex(/^[ -~]+$/)
 			.optional()
-			.describe('The same key again does not start a second job.'),
+			.describe(
+				'Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one.',
+			),
 	}),
 	'batchJobs.dedupeByVector': z.strictObject({
 		projectId: segment.describe('The project ID.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			description: z.string().optional().describe('The job description.'),
 			regionId: identifier.describe('The cloud region ID.'),
 			input: z
-				.looseObject({
+				.strictObject({
 					type: z
 						.string()
 						.describe(
@@ -8018,7 +8212,7 @@ export const zillizEndpointInputSchemas = {
 					'A data resource (input or output) reference for a batch job.',
 				),
 			output: z
-				.looseObject({
+				.strictObject({
 					type: z
 						.string()
 						.describe(
@@ -8077,18 +8271,19 @@ export const zillizEndpointInputSchemas = {
 		idempotencyKey: z
 			.string()
 			.min(1)
-			.max(200)
 			.regex(/^[ -~]+$/)
 			.optional()
-			.describe('The same key again does not start a second job.'),
+			.describe(
+				'Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one.',
+			),
 	}),
 	'batchJobs.cluster': z.strictObject({
 		projectId: segment.describe('The project ID.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			description: z.string().optional().describe('The job description.'),
 			regionId: identifier.describe('The cloud region ID.'),
 			input: z
-				.looseObject({
+				.strictObject({
 					type: z
 						.string()
 						.describe(
@@ -8113,7 +8308,7 @@ export const zillizEndpointInputSchemas = {
 					'A data resource (input or output) reference for a batch job.',
 				),
 			output: z
-				.looseObject({
+				.strictObject({
 					type: z
 						.string()
 						.describe(
@@ -8160,14 +8355,22 @@ export const zillizEndpointInputSchemas = {
 		idempotencyKey: z
 			.string()
 			.min(1)
-			.max(200)
 			.regex(/^[ -~]+$/)
 			.optional()
-			.describe('The same key again does not start a second job.'),
+			.describe(
+				'Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one.',
+			),
 	}),
 	'batchJobs.exactSearch': z.strictObject({
 		projectId: segment.describe('Project containing every input and output.'),
-		body: z.looseObject({
+		idempotencyKey: z
+			.string()
+			.min(1)
+			.regex(/^[ -~]+$/)
+			.describe(
+				'Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one.',
+			),
+		body: z.strictObject({
 			description: z
 				.string()
 				.optional()
@@ -8176,7 +8379,7 @@ export const zillizEndpointInputSchemas = {
 				'Region shared by all inputs, output and the job.',
 			),
 			input: z
-				.looseObject({
+				.strictObject({
 					type: z
 						.enum(['collection', 'volume'])
 						.describe(
@@ -8211,6 +8414,7 @@ export const zillizEndpointInputSchemas = {
 						),
 					dbName: z
 						.string()
+						.min(1)
 						.optional()
 						.describe(
 							'Required for collection input; pass default for the default database.',
@@ -8230,7 +8434,7 @@ export const zillizEndpointInputSchemas = {
 				})
 				.describe('Mutually exclusive Collection or Volume input.'),
 			output: z
-				.looseObject({
+				.strictObject({
 					type: z.enum(['volume']).describe('Output resource type.'),
 					volumeName: z
 						.string()
@@ -8253,7 +8457,7 @@ export const zillizEndpointInputSchemas = {
 					'Parquet result Volume. It must not overlap any input Volume directory.',
 				),
 			query: z
-				.looseObject({
+				.strictObject({
 					volumeName: z
 						.string()
 						.describe(
@@ -8309,21 +8513,14 @@ export const zillizEndpointInputSchemas = {
 					'Job timeout in seconds, following the existing Batch lifecycle.',
 				),
 		}),
-		idempotencyKey: z
-			.string()
-			.min(1)
-			.max(200)
-			.regex(/^[ -~]+$/)
-			.optional()
-			.describe('The same key again does not start a second job.'),
 	}),
 	'batchJobs.findAnomalies': z.strictObject({
 		projectId: segment.describe('The project ID.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			description: z.string().optional().describe('The job description.'),
 			regionId: identifier.describe('The cloud region ID.'),
 			input: z
-				.looseObject({
+				.strictObject({
 					type: z
 						.string()
 						.describe(
@@ -8348,7 +8545,7 @@ export const zillizEndpointInputSchemas = {
 					'A data resource (input or output) reference for a batch job.',
 				),
 			output: z
-				.looseObject({
+				.strictObject({
 					type: z
 						.string()
 						.describe(
@@ -8396,16 +8593,17 @@ export const zillizEndpointInputSchemas = {
 		idempotencyKey: z
 			.string()
 			.min(1)
-			.max(200)
 			.regex(/^[ -~]+$/)
 			.optional()
-			.describe('The same key again does not start a second job.'),
+			.describe(
+				'Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one.',
+			),
 	}),
 	'batchJobs.precheckBackfill': z.strictObject({
 		projectId: segment.describe('The project ID.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			clusterId: identifier.describe('The target cluster ID.'),
-			dbName: z.string().optional().describe('The database name.'),
+			dbName: z.string().min(1).optional().describe('The database name.'),
 			collectionName: z.string().optional().describe('The collection name.'),
 			fields: z.array(z.string()).optional().describe('The target fields.'),
 			columnMapping: z
@@ -8425,16 +8623,17 @@ export const zillizEndpointInputSchemas = {
 		idempotencyKey: z
 			.string()
 			.min(1)
-			.max(200)
 			.regex(/^[ -~]+$/)
 			.optional()
-			.describe('The same key again does not start a second job.'),
+			.describe(
+				'Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one.',
+			),
 	}),
 	'batchJobs.backfill': z.strictObject({
 		projectId: segment.describe('The project ID.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			clusterId: identifier.describe('The target cluster ID.'),
-			dbName: z.string().optional().describe('The database name.'),
+			dbName: z.string().min(1).optional().describe('The database name.'),
 			collectionName: z.string().optional().describe('The collection name.'),
 			fields: z.array(z.string()).optional().describe('The target fields.'),
 			columnMapping: z
@@ -8455,18 +8654,19 @@ export const zillizEndpointInputSchemas = {
 		idempotencyKey: z
 			.string()
 			.min(1)
-			.max(200)
 			.regex(/^[ -~]+$/)
 			.optional()
-			.describe('The same key again does not start a second job.'),
+			.describe(
+				'Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one.',
+			),
 	}),
 	'batchJobs.runPyspark': z.strictObject({
 		projectId: segment.describe('Target project ID.'),
-		body: z.looseObject({
+		body: z.strictObject({
 			description: z.string().optional().describe('The job description.'),
 			regionId: identifier.describe('The cloud region ID.'),
 			input: z
-				.looseObject({
+				.strictObject({
 					type: z.string().optional().describe('The data resource type.'),
 					volumeName: z.string().optional().describe('The volume name.'),
 					path: z
@@ -8481,7 +8681,7 @@ export const zillizEndpointInputSchemas = {
 					'A data resource (input or output) reference for a Spark job.',
 				),
 			output: z
-				.looseObject({
+				.strictObject({
 					type: z.string().optional().describe('The data resource type.'),
 					volumeName: z.string().optional().describe('The volume name.'),
 					path: z
@@ -8505,14 +8705,12 @@ export const zillizEndpointInputSchemas = {
 				.optional()
 				.describe('The timeout in seconds.'),
 			artifact: z
-				.looseObject({
+				.strictObject({
 					volumeName: z
 						.string()
-						.optional()
 						.describe('The volume name the artifact is stored in.'),
 					path: z
 						.string()
-						.optional()
 						.describe('The path of the artifact within the volume.'),
 				})
 				.describe(
@@ -8536,10 +8734,11 @@ export const zillizEndpointInputSchemas = {
 		idempotencyKey: z
 			.string()
 			.min(1)
-			.max(200)
 			.regex(/^[ -~]+$/)
 			.optional()
-			.describe('The same key again does not start a second job.'),
+			.describe(
+				'Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one.',
+			),
 	}),
 };
 export const zillizEndpointOutputSchemas = {
@@ -8685,7 +8884,16 @@ export const zillizEndpointOutputSchemas = {
 						type: z.string().nullish(),
 						id: anyId.nullish(),
 						params: z
-							.union([z.record(z.string(), z.json()), z.json()])
+							.union([
+								z.record(z.string(), z.json()),
+								z.json(),
+								z.array(
+									z.looseObject({
+										key: z.string().nullish(),
+										value: z.string().nullish(),
+									}),
+								),
+							])
 							.nullish(),
 						elementType: z.string().nullish(),
 					}),
@@ -8696,11 +8904,23 @@ export const zillizEndpointOutputSchemas = {
 					z.looseObject({
 						name: z.string().nullish(),
 						description: z.string().nullish(),
-						type: z.string().nullish(),
+						type: z
+							.union([z.string(), z.union([z.number(), z.string()])])
+							.nullish(),
 						id: anyId.nullish(),
 						inputFieldNames: z.array(z.string().nullable()).nullish(),
 						outputFieldNames: z.array(z.string().nullable()).nullish(),
-						params: z.record(z.string(), z.json()).nullish(),
+						params: z
+							.union([
+								z.record(z.string(), z.json()),
+								z.array(
+									z.looseObject({
+										key: z.string().nullish(),
+										value: z.string().nullish(),
+									}),
+								),
+							])
+							.nullish(),
 					}),
 				)
 				.nullish(),

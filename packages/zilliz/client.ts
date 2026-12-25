@@ -14,7 +14,7 @@ function address(raw: string) {
 		throw refuse();
 	}
 	const known =
-		/\.(?:vectordb\.zillizcloud\.com|vectordb\.zilliz\.com\.cn|serverless\.[a-z0-9-]+\.cloud\.zilliz\.com(?:\.cn)?)$/.test(
+		/^(?:in\d\d|glo)-[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:zillizcloud\.com|zilliz\.com\.cn|cloud\.zilliz\.com(?:\.cn)?)$/.test(
 			url.hostname,
 		);
 	if (
@@ -26,6 +26,23 @@ function address(raw: string) {
 	)
 		throw refuse();
 	return url.origin;
+}
+// Who gets an alert stays in the reply. Provider keys go, and an address keeps its host, because the rest of it is the secret.
+function maskTargets(node: object): void {
+	for (const [name, value] of Object.entries(node)) {
+		if (!value || typeof value !== 'object') continue;
+		if (name !== 'config' || Array.isArray(value)) {
+			maskTargets(value);
+			continue;
+		}
+		const kept = Object.entries(value).flatMap(([key, item]) => {
+			if (key === 'recipients' || key === 'region') return [[key, item]];
+			return /url$/i.test(key) && typeof item === 'string' && URL.canParse(item)
+				? [[key, 'https://' + new URL(item).host + '/***']]
+				: [];
+		});
+		Reflect.set(node, name, Object.fromEntries(kept));
+	}
 }
 // Takes one documented credential field out of a reply, through any lists on the way.
 function drop(node: object, [head, ...rest]: string[]): void {
@@ -143,12 +160,13 @@ export async function send(
 		args.body === undefined
 			? undefined
 			: JSON.stringify(args.body)
-					// A compaction ID is a number too large for JavaScript, and the server refuses it as text. So its digits go in as they are.
+					// A compaction or refresh job ID is a number too large for JavaScript, and the server refuses it as text. So its digits go in as they are.
 					.replace(
-						id === 'collections.getCompactionState'
-							? /^\{"jobID":"(-?\d+)"\}$/
+						id === 'collections.getCompactionState' ||
+							id === 'externalCollections.getJob'
+							? /^\{"(job(?:ID|Id))":"(-?\d+)"\}$/
 							: /^$/,
-						'{"jobID":$1}',
+						'{"$1":$2}',
 					);
 	// The reply is unknown until the schema of this operation has read it.
 	const run = async (): Promise<unknown> => {
@@ -239,6 +257,8 @@ export async function send(
 			if (data === undefined) throw new Error();
 			if ('hide' in route && data && typeof data === 'object')
 				for (const path of route.hide) drop(data, path.split('.'));
+			if (id.startsWith('alertRules.') && data && typeof data === 'object')
+				maskTargets(data);
 			if (
 				id === 'invoices.download' &&
 				data &&

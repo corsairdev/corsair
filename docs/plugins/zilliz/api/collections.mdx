@@ -369,28 +369,11 @@ await corsair.zilliz.api.collections.addStructField({
       max_capacity?: number | string
     },
     fields?: {
-      fieldName: string,
-      dataType: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar | Array | Json | Geometry | BinaryVector | FloatVector | Float16Vector | BFloat16Vector | SparseFloatVector | Int8Vector,
-      elementDataType?: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar,
-      externalField?: string,
-      isPrimary?: boolean,
-      isPartitionKey?: boolean,
+      fieldName?: string,
+      dataType?: string,
+      elementDataType?: string,
       elementTypeParams?: {
-        max_length?: number | string,
-        dim?: number | string,
-        max_capacity?: number | string
-      },
-      description?: string,
-      typeParams?: JsonValue,
-      fields?: JsonValue[],
-      nullable?: boolean,
-      defaultValue?: string,
-      elementNullable?: boolean,
-      typeSchema?: {
-        leafType?: string,
-        arrayElement?: JsonValue,
-        typeParams?: JsonValue,
-        nullable?: boolean
+        max_length?: number | string
       }
     }[],
     nullable?: boolean,
@@ -573,7 +556,7 @@ await corsair.zilliz.api.collections.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `object \| JsonValue` | No | Defaults to &#123;&#125;. |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -690,7 +673,18 @@ await corsair.zilliz.api.collections.create({
     }[],
     externalSource?: string,
     externalSpec?: string
-  } | JsonValue,
+  } | {
+    autoId?: boolean,
+    enableDynamicField?: boolean,
+    fields?: {
+      fieldName?: string,
+      dataType?: string,
+      isPrimary?: boolean,
+      elementTypeParams?: {
+        dim?: string
+      }
+    }[]
+  },
   indexParams?: {
     metricType?: string,
     fieldName: string,
@@ -830,7 +824,18 @@ await corsair.zilliz.api.collections.create({
   properties?: Record<string, JsonValue>,
   externalSource?: string,
   externalSpec?: string
-} | JsonValue
+} | {
+  collectionName?: string,
+  dimension?: number,
+  primaryFieldName?: string,
+  idType?: string,
+  vectorFieldName?: string,
+  metric_type?: string,
+  autoId?: boolean,
+  params?: {
+    max_length?: string
+  }
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1015,17 +1020,23 @@ await corsair.zilliz.api.collections.get({
     isFunctionOutput?: boolean | null,
     type?: string | null,
     id?: string | number | null,
-    params?: Record<string, JsonValue> | JsonValue | null,
+    params?: Record<string, JsonValue> | JsonValue | {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
     elementType?: string | null
   }[] | null,
   functions?: {
     name?: string | null,
     description?: string | null,
-    type?: string | null,
+    type?: string | number | string | null,
     id?: string | number | null,
     inputFieldNames?: (string | null)[] | null,
     outputFieldNames?: (string | null)[] | null,
-    params?: Record<string, JsonValue> | null
+    params?: Record<string, JsonValue> | {
+      key?: string | null,
+      value?: string | null
+    }[] | null
   }[] | null,
   indexes?: {
     indexName?: string | null,
@@ -1655,7 +1666,7 @@ await corsair.zilliz.api.collections.removeProperties({
 
 `collections.rename`
 
-Rename a collection or move it to another database. Clients that use the old name fail.
+Rename a collection or move it to another database. Clients that use the old name fail. For a collection outside the default database, give newDbName as well, or it could move.
 
 **Risk:** `destructive`
 

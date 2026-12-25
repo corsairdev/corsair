@@ -23,15 +23,15 @@ pnpm add @corsair-dev/zilliz
 | `access.revokeGroupRole` | `zilliz.api.access.revokeGroupRole` | `destructive` | Take a role from a group. |
 | `access.revokeMemberRole` | `zilliz.api.access.revokeMemberRole` | `destructive` | Take a role from a member. |
 | `alertRules.create` | `zilliz.api.alertRules.create` | `destructive` | Create an alert rule. Zilliz messages the people or channels in actions when it fires. |
-| `alertRules.list` | `zilliz.api.alertRules.list` | `read` | List alert rules of a project. |
+| `alertRules.list` | `zilliz.api.alertRules.list` | `read` | List alert rules of a project. Provider keys are left out and webhook addresses show only their host. |
 | `alertRules.remove` | `zilliz.api.alertRules.remove` | `destructive` | Delete an alert rule. |
-| `alertRules.replace` | `zilliz.api.alertRules.replace` | `destructive` | Replace an alert rule, including who is told. Send every field you want to keep. |
+| `alertRules.replace` | `zilliz.api.alertRules.replace` | `destructive` | Replace an alert rule, including who is told. Send every field you want to keep. alertRules.list hides the provider keys and webhook addresses in actions, so get those from the person who set them up and give them again. |
 | `aliases.create` | `zilliz.api.aliases.create` | `write` | Give a collection another name. |
 | `aliases.get` | `zilliz.api.aliases.get` | `read` | Get one alias with the collection it points to. |
 | `aliases.list` | `zilliz.api.aliases.list` | `read` | List aliases, other names for collections. |
 | `aliases.remove` | `zilliz.api.aliases.remove` | `destructive` | Delete an alias. Searches that use it fail. The collection stays. |
 | `aliases.update` | `zilliz.api.aliases.update` | `destructive` | Point an alias at another collection. Live searches move there at once. |
-| `backups.create` | `zilliz.api.backups.create` | `destructive` | Back up a cluster or some of its collections. Backup storage is billed. |
+| `backups.create` | `zilliz.api.backups.create` | `destructive` | Back up a whole cluster (CLUSTER) or the collections you name (COLLECTION). Backup storage is billed. |
 | `backups.export` | `zilliz.api.backups.export` | `destructive` | Copy a backup's files to your own storage. |
 | `backups.get` | `zilliz.api.backups.get` | `read` | Get one backup. |
 | `backups.getPolicy` | `zilliz.api.backups.getPolicy` | `read` | Read the schedule of a cluster's automatic backups. |
@@ -42,16 +42,16 @@ pnpm add @corsair-dev/zilliz
 | `backups.setPolicy` | `zilliz.api.backups.setPolicy` | `destructive` | Set the schedule of a cluster's automatic backups, or turn them off. Send the whole schedule. Zilliz does not document what happens to parts you leave out. |
 | `batchJobs.backfill` | `zilliz.api.batchJobs.backfill` | `destructive` | Fill new fields of a collection from files. It is billed. |
 | `batchJobs.cancel` | `zilliz.api.batchJobs.cancel` | `destructive` | Cancel a batch job. |
-| `batchJobs.cluster` | `zilliz.api.batchJobs.cluster` | `destructive` | Group the vectors in files into clusters. It is billed. |
-| `batchJobs.dedupeByKey` | `zilliz.api.batchJobs.dedupeByKey` | `destructive` | Remove rows with the same primary key from files. It is billed. |
-| `batchJobs.dedupeByVector` | `zilliz.api.batchJobs.dedupeByVector` | `destructive` | Remove rows with nearly the same vector from files. It is billed. |
-| `batchJobs.exactSearch` | `zilliz.api.batchJobs.exactSearch` | `destructive` | Run an exact search over the vectors in files. It is billed. |
-| `batchJobs.findAnomalies` | `zilliz.api.batchJobs.findAnomalies` | `destructive` | Find the rows in files whose vectors stand out. It is billed. |
+| `batchJobs.cluster` | `zilliz.api.batchJobs.cluster` | `destructive` | Group the vectors in files into clusters. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path. |
+| `batchJobs.dedupeByKey` | `zilliz.api.batchJobs.dedupeByKey` | `destructive` | Remove rows with the same primary key from files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path. |
+| `batchJobs.dedupeByVector` | `zilliz.api.batchJobs.dedupeByVector` | `destructive` | Remove rows with nearly the same vector from files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path. |
+| `batchJobs.exactSearch` | `zilliz.api.batchJobs.exactSearch` | `destructive` | Run an exact search over the vectors in files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path. |
+| `batchJobs.findAnomalies` | `zilliz.api.batchJobs.findAnomalies` | `destructive` | Find the rows in files whose vectors stand out. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path. |
 | `batchJobs.get` | `zilliz.api.batchJobs.get` | `read` | Get one batch job with its state and result. |
 | `batchJobs.list` | `zilliz.api.batchJobs.list` | `read` | List batch jobs. Batch jobs have to be turned on for your organization by Zilliz. |
 | `batchJobs.listLogs` | `zilliz.api.batchJobs.listLogs` | `read` | Read the log of a PySpark job. |
 | `batchJobs.precheckBackfill` | `zilliz.api.batchJobs.precheckBackfill` | `destructive` | Check whether files can fill new fields of a collection. It runs as a billed job. |
-| `batchJobs.runPyspark` | `zilliz.api.batchJobs.runPyspark` | `destructive` | Run your own PySpark code on Zilliz's compute. It is billed and can change the data it reaches. |
+| `batchJobs.runPyspark` | `zilliz.api.batchJobs.runPyspark` | `destructive` | Run your own PySpark code on Zilliz's compute. It is billed and can change the data it reaches. output.writeMode OVERWRITE replaces the files that are already at the output path. |
 | `cloudRoles.create` | `zilliz.api.cloudRoles.create` | `destructive` | Create a project role from policies. |
 | `cloudRoles.get` | `zilliz.api.cloudRoles.get` | `read` | Get one role with its policies. |
 | `cloudRoles.list` | `zilliz.api.cloudRoles.list` | `read` | List organization and project roles. |
@@ -67,7 +67,7 @@ pnpm add @corsair-dev/zilliz
 | `clusters.listVersions` | `zilliz.api.clusters.listVersions` | `read` | List the versions a new or restored cluster can run. |
 | `clusters.remove` | `zilliz.api.clusters.remove` | `destructive` | Delete a cluster with all its data. |
 | `clusters.replaceLabels` | `zilliz.api.clusters.replaceLabels` | `write` | Set a cluster's labels to exactly these. Labels you leave out are removed. |
-| `clusters.resize` | `zilliz.api.clusters.resize` | `destructive` | Change a cluster's size, replicas or autoscaling. This changes the bill. |
+| `clusters.resize` | `zilliz.api.clusters.resize` | `destructive` | Change a cluster's size, replicas or autoscaling. This changes the bill. An empty autoscaling.cu or autoscaling.replica turns that autoscaling off. |
 | `clusters.resume` | `zilliz.api.clusters.resume` | `destructive` | Start a suspended cluster. Billing for compute starts again. |
 | `clusters.suspend` | `zilliz.api.clusters.suspend` | `destructive` | Suspend a dedicated cluster. Clients can't reach it until clusters.resume. Storage is still billed. |
 | `clusters.update` | `zilliz.api.clusters.update` | `destructive` | Change a cluster's name, description or whether it can be reached from the internet. Turning public access off cuts clients off. |
@@ -93,7 +93,7 @@ pnpm add @corsair-dev/zilliz
 | `collections.removeFunction` | `zilliz.api.collections.removeFunction` | `destructive` | Delete a function from a collection. The field it filled stays. |
 | `collections.removeFunctionField` | `zilliz.api.collections.removeFunctionField` | `destructive` | Delete a function together with the field it filled. |
 | `collections.removeProperties` | `zilliz.api.collections.removeProperties` | `destructive` | Set settings of a collection back to their defaults. |
-| `collections.rename` | `zilliz.api.collections.rename` | `destructive` | Rename a collection or move it to another database. Clients that use the old name fail. |
+| `collections.rename` | `zilliz.api.collections.rename` | `destructive` | Rename a collection or move it to another database. Clients that use the old name fail. For a collection outside the default database, give newDbName as well, or it could move. |
 | `collections.truncate` | `zilliz.api.collections.truncate` | `destructive` | Delete every row of a collection, in all partitions, and keep its settings. This can't be undone. |
 | `collections.updateField` | `zilliz.api.collections.updateField` | `destructive` | Change settings of a field, such as its maximum length. |
 | `collections.updateFunction` | `zilliz.api.collections.updateFunction` | `destructive` | Change a function of a collection. |
@@ -138,7 +138,7 @@ pnpm add @corsair-dev/zilliz
 | `globalClusters.removeMember` | `zilliz.api.globalClusters.removeMember` | `destructive` | Delete one member of a global cluster. |
 | `globalClusters.resize` | `zilliz.api.globalClusters.resize` | `destructive` | Change the size of a global cluster. This changes the bill. |
 | `globalClusters.switchover` | `zilliz.api.globalClusters.switchover` | `destructive` | Make another region the primary one, after it has caught up. |
-| `imports.create` | `zilliz.api.imports.create` | `destructive` | Load files from a volume or your own cloud storage into a collection of the cluster you name. It doesn't check for primary keys that exist. Send idempotencyKey so a repeated call can't start a second job. |
+| `imports.create` | `zilliz.api.imports.create` | `destructive` | Load files from a volume or your own cloud storage into a collection of the cluster you name. It doesn't check for primary keys that exist. Send idempotencyKey, so repeating the call within a day can't start a second job. |
 | `imports.get` | `zilliz.api.imports.get` | `read` | See how far an import is and why it failed. Pass the clusterId it was started with. |
 | `imports.list` | `zilliz.api.imports.list` | `read` | List the import jobs of a cluster. Pass clusterId, or projectId with regionId for on-demand clusters. |
 | `indexes.create` | `zilliz.api.indexes.create` | `destructive` | Build an index on a field. It uses the cluster's compute. |
@@ -160,7 +160,7 @@ pnpm add @corsair-dev/zilliz
 | `modelIntegrations.remove` | `zilliz.api.modelIntegrations.remove` | `destructive` | Delete an AI model provider. Functions that use it fail. |
 | `modelIntegrations.update` | `zilliz.api.modelIntegrations.update` | `destructive` | Change an AI model provider's name, description or key. |
 | `modelIntegrations.validate` | `zilliz.api.modelIntegrations.validate` | `read` | Check that an AI model provider accepts a key. |
-| `onDemand.create` | `zilliz.api.onDemand.create` | `destructive` | Create an on-demand cluster, billed while it runs. |
+| `onDemand.create` | `zilliz.api.onDemand.create` | `destructive` | Create an on-demand cluster, billed while it runs. Its data can't be searched through this connection, which reaches the saved cluster only. |
 | `onDemand.enable` | `zilliz.api.onDemand.enable` | `destructive` | Turn on-demand compute on for a project and region. |
 | `onDemand.get` | `zilliz.api.onDemand.get` | `read` | Get one on-demand cluster. |
 | `onDemand.getStatus` | `zilliz.api.onDemand.getStatus` | `read` | See whether on-demand compute is on for a project and region. |
@@ -180,9 +180,9 @@ pnpm add @corsair-dev/zilliz
 | `privateEndpoints.listServices` | `zilliz.api.privateEndpoints.listServices` | `read` | List the services that private connections use. |
 | `privateEndpoints.remove` | `zilliz.api.privateEndpoints.remove` | `destructive` | Remove a private connection. Clients behind it lose their access. |
 | `privilegeGroups.add` | `zilliz.api.privilegeGroups.add` | `destructive` | Add privileges to a group. Every role that has the group gets them. |
-| `privilegeGroups.create` | `zilliz.api.privilegeGroups.create` | `write` | Create an empty privilege group. |
+| `privilegeGroups.create` | `zilliz.api.privilegeGroups.create` | `write` | Create an empty privilege group. Fill it with privilegeGroups.add. |
 | `privilegeGroups.list` | `zilliz.api.privilegeGroups.list` | `read` | List privilege groups of the connected cluster. |
-| `privilegeGroups.remove` | `zilliz.api.privilegeGroups.remove` | `destructive` | Delete a privilege group. |
+| `privilegeGroups.remove` | `zilliz.api.privilegeGroups.remove` | `destructive` | Delete a whole privilege group. To take out single privileges, use privilegeGroups.removePrivileges. |
 | `privilegeGroups.removePrivileges` | `zilliz.api.privilegeGroups.removePrivileges` | `destructive` | Take privileges out of a group. Every role that has the group loses them. |
 | `projects.addRegions` | `zilliz.api.projects.addRegions` | `destructive` | Let a project use more cloud regions. |
 | `projects.create` | `zilliz.api.projects.create` | `destructive` | Create a project on a plan, which decides what its clusters cost. |
@@ -222,7 +222,7 @@ pnpm add @corsair-dev/zilliz
 | `vectors.hybridSearch` | `zilliz.api.vectors.hybridSearch` | `read` | Search several vector fields at once and merge the results with a rerank strategy. |
 | `vectors.insert` | `zilliz.api.vectors.insert` | `write` | Add rows to a collection. It doesn't check for primary keys that exist: use vectors.upsert to replace rows. |
 | `vectors.query` | `zilliz.api.vectors.query` | `read` | Find rows by a filter, without vectors. Uses limit and offset. |
-| `vectors.remove` | `zilliz.api.vectors.remove` | `destructive` | Delete every row that matches a filter, such as `id in [1,2]`. This can't be undone. Check the match with vectors.query first. |
+| `vectors.remove` | `zilliz.api.vectors.remove` | `destructive` | Delete every row that matches a filter, such as `id in [1,2]`. It works on one partition when you give partitionName, and on all of them when you don't. This can't be undone. Check the match with vectors.query first. |
 | `vectors.search` | `zilliz.api.vectors.search` | `read` | Find the rows whose vectors are nearest to yours, with an optional filter. |
 | `vectors.upsert` | `zilliz.api.vectors.upsert` | `destructive` | Add rows, or replace the ones with the same primary key as a whole. With partialUpdate true, only the fields you send change. |
 | `volumes.create` | `zilliz.api.volumes.create` | `destructive` | Create a volume. Its storage is billed. |
@@ -231,7 +231,7 @@ pnpm add @corsair-dev/zilliz
 | `volumes.list` | `zilliz.api.volumes.list` | `read` | List volumes, storage for files to import. |
 | `volumes.listFiles` | `zilliz.api.volumes.listFiles` | `read` | List the files in a volume. Pass continuationToken for the next page. |
 | `volumes.remove` | `zilliz.api.volumes.remove` | `destructive` | Delete a volume. |
-| `volumes.removeFiles` | `zilliz.api.volumes.removeFiles` | `destructive` | Delete the files under a path in a volume. This can't be undone. |
+| `volumes.removeFiles` | `zilliz.api.volumes.removeFiles` | `destructive` | Delete one file of a volume (dir false), or a folder with everything in it (dir true). This can't be undone. |
 | `volumes.update` | `zilliz.api.volumes.update` | `write` | Change a volume's description. |
 
 ## Auth
