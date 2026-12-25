@@ -105,26 +105,19 @@ export function rocketchat<const T extends RocketchatPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			// Stored credentials are used together or not at all. Half of them is never completed from the options.
-			const stored = {
-				key: await storedValue(() => ctx.keys?.get_api_key?.()),
-				userId: await storedValue(() => ctx.keys?.get_user_id?.()),
-				baseUrl: await storedValue(() => ctx.keys?.get_base_url?.()),
-			};
-			const given: Partial<Record<keyof typeof stored, string>> = Object.values(
-				stored,
-			).some(Boolean)
-				? stored
-				: fallback
-					? options
-					: {};
-			const { key } = given;
+			const key =
+				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
+				(fallback ? options.key : undefined);
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('rocketchat', 'api_key');
-			const { userId } = given;
+			const userId =
+				(await storedValue(() => ctx.keys?.get_user_id?.())) ??
+				(fallback ? options.userId : undefined);
 			if (!userId || /[^!-~]/.test(userId))
 				throw new AuthMissingError('rocketchat', 'user_id');
-			const { baseUrl } = given;
+			const baseUrl =
+				(await storedValue(() => ctx.keys?.get_base_url?.())) ??
+				(fallback ? options.baseUrl : undefined);
 			if (!baseUrl || /[^!-~]/.test(baseUrl))
 				throw new AuthMissingError('rocketchat', 'base_url');
 			return JSON.stringify({ key, userId, baseUrl });

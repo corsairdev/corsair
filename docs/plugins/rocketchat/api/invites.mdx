@@ -13,12 +13,12 @@ Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists ev
 
 `invites.create`
 
-Get an invite link for a room. Anyone with the link can join.
+Get an invite link for a room, a new one or one with the same limits. Anyone with the link can join.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.rocketchat.api.invites.create({ rid: 'csFYrDeixJG7PnrAh', days: 10, maxUses: 0 });
+await corsair.rocketchat.api.invites.create({ rid: 'ByehQjC44FwMeiLbX', days: 7, maxUses: 10 });
 ```
 
 **Input**
@@ -26,8 +26,8 @@ await corsair.rocketchat.api.invites.create({ rid: 'csFYrDeixJG7PnrAh', days: 10
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `rid` | `string` | Yes | Room ID |
-| `days` | `number` | Yes | The number of days that the invite will be valid for. Send 0 for unlimited. |
-| `maxUses` | `number` | Yes | The number of times that the invite can be used. Send 0 for unlimited. |
+| `days` | `0 \| 1 \| 7 \| 15 \| 30` | Yes | For how many days the link works. 0 is without an end. |
+| `maxUses` | `0 \| 1 \| 5 \| 10 \| 25 \| 50 \| 100` | Yes | How many people can join with it. 0 is without a limit. |
 
 
 
@@ -53,7 +53,7 @@ await corsair.rocketchat.api.invites.create({ rid: 'csFYrDeixJG7PnrAh', days: 10
 
 `invites.list`
 
-List the invite links of the workspace.
+List the invite links of the workspace. The codes are left out, because anyone with one can join.
 
 **Risk:** `read`
 
@@ -71,7 +71,6 @@ await corsair.rocketchat.api.invites.list({});
 
 ```text
 {
-  _id?: string | null,
   days?: number | null,
   maxUses?: number | null,
   rid?: string | null,
@@ -92,7 +91,7 @@ await corsair.rocketchat.api.invites.list({});
 
 `invites.remove`
 
-Delete an invite link, so it stops working.
+Delete an invite link, so it stops working. It takes the code at the end of the link, which invites.list does not show.
 
 **Risk:** `destructive`
 

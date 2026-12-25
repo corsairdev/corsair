@@ -23,11 +23,13 @@ overviewNote: |
 
   Two operations send a file: `files.upload` puts it on the server, then `files.send` shows it in the room.
 
+  `channels.create` and `groups.create` only add you. Invite people, or add the room to a team, in a second call.
+
   Rocket.Chat allows about 10 calls a minute for each operation unless an admin raises the limit. Lists take `count` and `offset`.
 
   End-to-end encrypted rooms are not readable here. Sign-in codes, passwords, access tokens, private workspace settings and mass emails are left out. Outgoing webhooks of Rocket.Chat carry no signature, so this plugin has no events.
 
-  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. Approvals are kept in the `database` of `createCorsair`. Without one, a call that needs approval is refused.
+  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
 
   [API reference](https://developer.rocket.chat/apidocs)
 examples:
@@ -47,7 +49,17 @@ apiExamples:
   me.getPreferences:
     args: {}
   me.setPreferences:
-    args: {"userId": "rbAXPnMktTFbNpwtJ", "data": {"language": "en", "newRoomNotification": "door", "newMessageNotification": "chime", "muteFocusedConversations": true, "clockMode": 0, "useEmojis": true, "convertAsciiEmoji": true, "saveMobileBandwidth": true, "collapseMediaByDefault": true, "autoImageLoad": true, "emailNotificationMode": "mentions", "unreadAlert": true, "notificationsSoundVolume": 0, "desktopNotifications": "mentions", "pushNotifications": "mentions", "enableAutoAway": true, "highlights": ["[\"deploy\", \"docker\"]"], "messageViewMode": 0, "hideUsernames": true, "hideRoles": true, "displayAvatars": true, "hideFlexTab": true, "sendOnEnter": "sendOnEnter", "idleTimeLimit": 300, "sidebarShowFavorites": true, "sidebarShowUnread": true, "statusVisibilityDenied": ["bob", "rocket.cat"], "sidebarSortby": "sidebarSortby", "sidebarViewMode": "sidebarViewMode", "sidebarDisplayAvatar": true, "sidebarGroupByType": true, "sidebarCategories": [{"_id": "Favorites", "name": "Favorites", "default": true}, {"_id": "qT7bXk2mZ9wLpR4sD", "name": "Project Apollo", "showUnreads": true, "keepUnreadsOnTop": false}, {"_id": "Channels", "name": "Channels", "default": true}], "dontAskAgainList": [{}], "notifyCalendarEvents": false, "themeAppearence": "auto"}}
+    args: {"data": {"language": "en", "desktopNotifications": "mentions", "enableAutoAway": true}}
+  me.setPhones:
+    args: {"data": {"phones": [{"number": "+15550100", "label": "Work"}]}}
+  me.setPreferenceLists:
+    args: {"data": {"highlights": ["launch", "outage"]}}
+  me.setStatus:
+    args: {"message": "In a meeting", "status": "busy", "expiresAt": "2026-12-01T18:00:00.000Z"}
+  me.setAvatar:
+    args: {"avatarUrl": "https://example.com/me.png"}
+  me.resetAvatar:
+    args: {"userId": "BsNr28znDkG8aeo7W"}
   messages.post:
     args: {"roomId": "#general", "text": "The new version is out.", "attachments": [{"title": "Release notes", "title_link": "https://example.com/notes", "color": "#00aa55"}]}
   messages.send:
@@ -295,7 +307,7 @@ apiExamples:
   rooms.setFavorite:
     args: {"roomId": "GENERAL", "favorite": true}
   rooms.setNotifications:
-    args: {"roomId": "5of4weEXaH7yncxz9", "notifications": {"desktopNotifications": "all", "disableNotifications": 0, "emailNotifications": "nothing", "audioNotificationValue": "beep", "desktopNotificationDuration": "2", "audioNotifications": "all", "unreadAlert": "nothing", "hideUnreadStatus": 0, "mobilePushNotifications": "mentions"}}
+    args: {"roomId": "ByehQjC44FwMeiLbX", "notifications": {"desktopNotifications": "mentions", "hideUnreadStatus": "1"}}
   rooms.saveDraft:
     args: {"rid": "GENERAL", "draft": "Remember to share the report"}
   rooms.updateSettings:
@@ -365,7 +377,7 @@ apiExamples:
   invites.list:
     args: {}
   invites.create:
-    args: {"rid": "csFYrDeixJG7PnrAh", "days": 10, "maxUses": 0}
+    args: {"rid": "ByehQjC44FwMeiLbX", "days": 7, "maxUses": 10}
   invites.remove:
     args: {"_id": "a1b2c3d4"}
   directory.search:
@@ -389,9 +401,9 @@ apiExamples:
   users.checkUsername:
     args: {"username": "kim"}
   users.setStatus:
-    args: {"message": "In a meeting", "status": "busy", "expiresAt": "2026-12-01T18:00:00.000Z"}
+    args: {"message": "On holiday", "status": "away", "userId": "BsNr28znDkG8aeo7W"}
   users.setAvatar:
-    args: {"avatarUrl": "http://domain.tld/to/my/own/avatar.jpg"}
+    args: {"avatarUrl": "https://example.com/kim.png", "userId": "BsNr28znDkG8aeo7W"}
   users.resetAvatar:
     args: {"userId": "BsNr28znDkG8aeo7W"}
   users.create:
@@ -421,7 +433,7 @@ apiExamples:
   roles.create:
     args: {"name": "Test Role", "scope": "Users", "description": "Testing Role for API", "mandatory2fa": false}
   roles.update:
-    args: {"roleId": "646c431fa8c3a3ba32d0e1c4", "name": "Test Role", "scope": "Users", "description": "Testing Role for API", "mandatory2fa": false}
+    args: {"roleId": "support", "name": "support", "scope": "Users", "description": "Support team", "mandatory2fa": false}
   roles.addUser:
     args: {"roleId": "6579adcf2dd9f9d9514f6", "username": "test.fun", "roomId": "64adb09baa5ad4273bfc"}
   roles.removeUser:
@@ -461,7 +473,7 @@ apiExamples:
   integrations.createIncoming:
     args: {"username": "test.cat", "channel": "#general", "scriptEnabled": true, "name": "test.cat", "enabled": true}
   integrations.createOutgoing:
-    args: {"username": "test.cat", "channel": "#general", "scriptEnabled": true, "name": "test.cat", "enabled": true, "event": "event", "urls": ["https://example.com/page"]}
+    args: {"username": "orders.bot", "channel": "#orders", "scriptEnabled": false, "name": "Orders", "enabled": true, "event": "sendMessage", "urls": ["https://example.com/hook"], "triggerWords": ["order"]}
   integrations.updateIncoming:
     args: {"name": "Test", "enabled": false, "username": "rocket.cat", "scriptEnabled": false, "channel": "#test", "integrationId": "x3tPXa9XXRqW6Xp2M"}
   integrations.replay:

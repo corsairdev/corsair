@@ -131,11 +131,21 @@ it('prefers stored credentials and keeps options to the default connection', asy
 		userId: 'stored',
 		baseUrl: 'https://own.example',
 	});
-	// Half of a stored sign-in is never completed from the options.
-	for (const getter of getters)
-		await expect(
-			build({ hasExplicitAccount: false, keys: Object.fromEntries([getter]) }),
-		).rejects.toThrow();
+	const fieldOf: Record<string, string> = {
+		get_api_key: 'key',
+		get_user_id: 'userId',
+		get_base_url: 'baseUrl',
+	};
+	// Each field falls back on its own, and only on the default connection.
+	for (const [name, getter] of getters) {
+		const keys = { [name]: getter };
+		const mixed = JSON.parse(await build({ hasExplicitAccount: false, keys }));
+		expect(mixed).toMatchObject({
+			...options,
+			[fieldOf[name]!]: await getter(),
+		});
+		await expect(build({ hasExplicitAccount: true, keys })).rejects.toThrow();
+	}
 	for (const scope of [
 		{},
 		{ hasExplicitAccount: true },
@@ -257,21 +267,26 @@ it('hides keys in saved addresses and never saves a hidden one', async () => {
 	expect(reply).toContain('https://***@example.com/hook?token=***&***#part');
 	expect(reply).not.toMatch(/private|pass|other/);
 	mock.mockReset();
-	const kept = {
+	const kept = JSON.stringify({
 		...wire.find((c) => c.id === 'integrations.createOutgoing')!.args,
 		urls: ['https://example.com/a?token=***'],
-	};
-	await expect(call('integrations.createOutgoing', kept)).rejects.toThrow(
-		'whole address',
-	);
+	});
+	// Also when a client wrote the stars in their encoded form.
+	for (const hidden of ['***', '%2A%2A%2A', '%2a**'])
+		await expect(
+			call(
+				'integrations.createOutgoing',
+				JSON.parse(kept.replaceAll('***', hidden)),
+			),
+		).rejects.toThrow('whole address');
 	expect(mock).not.toHaveBeenCalled();
 });
 
 it('refuses a day that does not exist', async () => {
-	const { args } = wire.find((c) => c.id === 'messages.listDeleted')!;
+	const { args } = wire.find((c) => c.id === 'me.setStatus')!;
 	await expect(
-		call('messages.listDeleted', { ...args, since: '2027-02-30' }),
-	).rejects.toThrow('since');
+		call('me.setStatus', { ...args, expiresAt: '2027-02-30' }),
+	).rejects.toThrow('expiresAt');
 	expect(mock).not.toHaveBeenCalled();
 });
 

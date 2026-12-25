@@ -314,12 +314,6 @@ const cursorRecord = z.looseObject({
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 });
-const sidepanelInput = z.strictObject({
-	items: z
-		.array(z.string())
-		.optional()
-		.describe('The options are discussions and channels.'),
-});
 const fileRecord = z.looseObject({
 	_id: z.string().nullish(),
 	name: z.string().nullish(),
@@ -375,17 +369,6 @@ const roomRecord = z.looseObject({
 	lastMessage: lastMessageRecord.nullish(),
 	teamId: z.string().nullish(),
 	teamDefault: z.boolean().nullish(),
-});
-const invitesListRecord = z.looseObject({
-	_id: z.string().nullish(),
-	days: z.number().nullish(),
-	maxUses: z.number().nullish(),
-	rid: z.string().nullish(),
-	userId: z.string().nullish(),
-	createdAt: z.string().nullish(),
-	expires: z.string().nullish(),
-	uses: z.number().nullish(),
-	_updatedAt: z.string().nullish(),
 });
 const updateRecord = z.looseObject({
 	_id: z.string().nullish(),
@@ -734,6 +717,30 @@ const departmentInput = z.strictObject({
 		.string()
 		.optional()
 		.describe('A description of your department.'),
+	requestTagBeforeClosingChat: z
+		.boolean()
+		.optional()
+		.describe(
+			'Agents must add a tag before they end a conversation. It needs chatClosingTags.',
+		),
+	chatClosingTags: z
+		.array(z.string())
+		.optional()
+		.describe('The tags agents can choose then'),
+	fallbackForwardDepartment: z
+		.string()
+		.optional()
+		.describe(
+			'Department that gets the conversations when nobody is online here',
+		),
+	departmentsAllowedToForward: z
+		.array(z.string())
+		.optional()
+		.describe('Departments that conversations can be moved to'),
+	allowReceiveForwardOffline: z
+		.boolean()
+		.optional()
+		.describe('Take moved conversations while nobody is online'),
 });
 const unitDataInput = z.strictObject({
 	name: z.string().describe('The name of the unit that you are creating.'),
@@ -813,7 +820,7 @@ export const rocketchatEndpointInputSchemas = {
 				username: z.string().optional().describe('The username of the user.'),
 				name: z.string().optional().describe('Name of the user.'),
 				statusType: z
-					.string()
+					.enum(['online', 'away', 'busy', 'offline'])
 					.optional()
 					.describe(
 						'The status type of the user. It can be online, busy, away, or offline.',
@@ -822,12 +829,6 @@ export const rocketchatEndpointInputSchemas = {
 					.string()
 					.optional()
 					.describe('The status text of the user.'),
-				phones: z
-					.array(phoneInput)
-					.optional()
-					.describe(
-						"The user's phone numbers. Up to 10 numbers, each with an optional label.",
-					),
 			})
 			.describe('The fields to change'),
 		customFields: map
@@ -836,13 +837,6 @@ export const rocketchatEndpointInputSchemas = {
 	}),
 	'me.getPreferences': z.strictObject({}),
 	'me.setPreferences': z.strictObject({
-		userId: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'The user ID whose preferences you want to change. If an ID is not provided, the preferences will be set for the user who is sending the request.',
-			),
 		data: z
 			.strictObject({
 				language: z
@@ -926,19 +920,6 @@ export const rocketchatEndpointInputSchemas = {
 					.describe(
 						'Update the status as away after a certain amount of idle time.',
 					),
-				highlights: z
-					.array(z.string())
-					.optional()
-					.describe(
-						'The message highlights section. You will be notified when someone mentions a word or phrase that you add here. Highlight words are not case-sensitive.',
-					),
-				messageViewMode: z
-					.number()
-					.int()
-					.optional()
-					.describe(
-						'The preferred view mode for the messages i. The available options are: 0 - Normal 1 - Cozy 2 - Compact',
-					),
 				hideUsernames: z.boolean().optional().describe('Hide usernames.'),
 				hideRoles: z.boolean().optional().describe('Hide roles.'),
 				displayAvatars: z
@@ -972,12 +953,6 @@ export const rocketchatEndpointInputSchemas = {
 					.boolean()
 					.optional()
 					.describe('Show unread messages in the sidebar.'),
-				statusVisibilityDenied: z
-					.array(z.string())
-					.optional()
-					.describe(
-						'The usernames of users who cannot see your presence and status message. Send an empty array to clear the list.',
-					),
 				sidebarSortby: z
 					.string()
 					.optional()
@@ -998,49 +973,6 @@ export const rocketchatEndpointInputSchemas = {
 					.boolean()
 					.optional()
 					.describe('Show the grouped values in the sidebar.'),
-				sidebarCategories: z
-					.array(
-						z.strictObject({
-							_id: z
-								.string()
-								.min(1)
-								.describe(
-									'The category ID. For system groups, this is the group key, for example Favorites, Channels, Direct_Messages, Discussions, or Teams.',
-								),
-							name: z.string().min(1).max(30).describe('The category name.'),
-							default: z
-								.boolean()
-								.optional()
-								.describe(
-									'Whether the entry is a system group rather than a custom category.',
-								),
-							showUnreads: z
-								.boolean()
-								.optional()
-								.describe('Whether to show unread rooms in the category.'),
-							keepUnreadsOnTop: z
-								.boolean()
-								.optional()
-								.describe(
-									'Whether to keep unread rooms at the top of the category.',
-								),
-						}),
-					)
-					.optional()
-					.describe(
-						'The full, ordered list of sidebar categories for the user. The array replaces the stored list, so include every category you want to keep.',
-					),
-				dontAskAgainList: z
-					.array(
-						z.strictObject({
-							action: z.string().optional(),
-							label: z.string().optional(),
-						}),
-					)
-					.optional()
-					.describe(
-						'This field stores all the "warnings" a user opted not to be displayed again. An example where this works is when hiding a room. "dontAskAgainList\\":[{\\"action\\":\\"hideRoom\\",\\"label\\":\\"Hide\\"}]"',
-					),
 				notifyCalendarEvents: z
 					.boolean()
 					.optional()
@@ -1060,7 +992,7 @@ export const rocketchatEndpointInputSchemas = {
 						'Control the volume for all sounds coming from your workspace.',
 					),
 				alsoSendThreadToChannel: z
-					.string()
+					.enum(['default', 'always', 'never'])
 					.optional()
 					.describe(
 						'When replying to a thread, select how your replies should be sent to the room: never: Thread replies are not sent to the channel. always: Thread replies are sent to the channel. default: Defaults to the workspace settings set by the admin.',
@@ -1114,6 +1046,97 @@ export const rocketchatEndpointInputSchemas = {
 			})
 			.describe('The fields to change'),
 	}),
+	'me.setPhones': z.strictObject({
+		data: z
+			.strictObject({
+				phones: z
+					.array(phoneInput)
+					.describe(
+						'All phone numbers the profile should have, up to 10. An empty list removes them.',
+					),
+			})
+			.describe('The fields to change'),
+	}),
+	'me.setPreferenceLists': z.strictObject({
+		data: z
+			.strictObject({
+				highlights: z
+					.array(z.string())
+					.optional()
+					.describe('All words that notify you'),
+				statusVisibilityDenied: z
+					.array(z.string())
+					.optional()
+					.describe(
+						"Usernames of everyone who can't see your status. An empty list lets everyone see it.",
+					),
+				sidebarCategories: z
+					.array(
+						z.strictObject({
+							_id: z
+								.string()
+								.min(1)
+								.describe(
+									'The category ID. For system groups, this is the group key, for example Favorites, Channels, Direct_Messages, Discussions, or Teams.',
+								),
+							name: z.string().min(1).max(30).describe('The category name.'),
+							default: z
+								.boolean()
+								.optional()
+								.describe(
+									'Whether the entry is a system group rather than a custom category.',
+								),
+							showUnreads: z
+								.boolean()
+								.optional()
+								.describe('Whether to show unread rooms in the category.'),
+							keepUnreadsOnTop: z
+								.boolean()
+								.optional()
+								.describe(
+									'Whether to keep unread rooms at the top of the category.',
+								),
+						}),
+					)
+					.optional()
+					.describe('All categories of the sidebar, in order'),
+				dontAskAgainList: z
+					.array(
+						z.strictObject({
+							action: z.string().optional(),
+							label: z.string().optional(),
+						}),
+					)
+					.optional()
+					.describe('All warnings that stay hidden'),
+			})
+			.describe('The lists to replace. Lists you leave out stay.'),
+	}),
+	'me.setStatus': z.strictObject({
+		message: z
+			.string()
+			.optional()
+			.describe(
+				'Your status text. Leaving this out keeps the text, except with online.',
+			),
+		status: z
+			.enum(['online', 'away', 'busy', 'offline'])
+			.optional()
+			.describe(
+				'Your status. Setting online without a message clears the text and any status you set by hand.',
+			),
+		expiresAt: when
+			.optional()
+			.describe(
+				'When the status ends, in ISO 8601. It must be in the future. Your earlier status then comes back.',
+			),
+	}),
+	'me.setAvatar': z.strictObject({
+		avatarUrl: z
+			.string()
+			.describe('URL of the picture. Rocket.Chat downloads it.'),
+	}),
+	'me.resetAvatar': z.strictObject({ userId: z.string().min(1).optional() }),
 	'messages.post': z.strictObject({
 		alias: z
 			.string()
@@ -1391,18 +1414,6 @@ export const rocketchatEndpointInputSchemas = {
 		roomId: z.string().min(1).describe('Room ID'),
 	}),
 	'messages.listReadReceipts': z.strictObject({
-		offset: z
-			.number()
-			.int()
-			.min(0)
-			.optional()
-			.describe('How many to skip, from the start'),
-		count: z
-			.number()
-			.int()
-			.min(0)
-			.optional()
-			.describe('How many to return. The workspace can set a limit.'),
 		messageId: z.string().min(1).describe('The message id'),
 	}),
 	'messages.sync': z.strictObject({
@@ -1511,11 +1522,9 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
 		rid: z.string().describe('Room ID'),
 		type: z
-			.string()
+			.enum(['following', 'unread'])
 			.optional()
-			.describe(
-				'Filter the thread by type. It can either be: - unread: returns the threads you follow which has unread messages. - following: returns all the thread you follow.',
-			),
+			.describe('Only threads you follow, or only those with unread replies'),
 		text: z
 			.string()
 			.optional()
@@ -1548,10 +1557,6 @@ export const rocketchatEndpointInputSchemas = {
 			),
 	}),
 	'threads.syncList': z.strictObject({
-		sort: z
-			.record(z.string(), z.union([z.literal(1), z.literal(-1)]))
-			.optional()
-			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
 		rid: z.string().describe('Room ID'),
 		updatedSince: when.describe(
 			'Only what changed since this time, in ISO 8601',
@@ -1773,10 +1778,6 @@ export const rocketchatEndpointInputSchemas = {
 			.describe(
 				'Two or more usernames, separated by commas, for a group of people',
 			),
-		excludeSelf: z
-			.boolean()
-			.optional()
-			.describe('Open the room for the others, without you'),
 	}),
 	'directMessages.open': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
@@ -2002,7 +2003,6 @@ export const rocketchatEndpointInputSchemas = {
 					.boolean()
 					.optional()
 					.describe('Whether the channel should be encrypted.'),
-				teamId: z.string().min(1).optional().describe('Team ID'),
 				topic: z.string().optional().describe('The topic of the channel.'),
 				federated: z
 					.boolean()
@@ -2012,7 +2012,7 @@ export const rocketchatEndpointInputSchemas = {
 					),
 			})
 			.optional()
-			.describe('More settings, such as the topic or the team'),
+			.describe('More settings, such as the topic'),
 	}),
 	'channels.rename': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
@@ -2379,7 +2379,6 @@ export const rocketchatEndpointInputSchemas = {
 					.describe(
 						'Whether the private room should use end-to-end encryption. When Force end-to-end encryption on private rooms is enabled, omit this field or set it to true. Federated private rooms are exempt from this policy.',
 					),
-				teamId: z.string().min(1).optional().describe('Team ID'),
 				xmppFederated: z
 					.boolean()
 					.optional()
@@ -2389,7 +2388,7 @@ export const rocketchatEndpointInputSchemas = {
 				topic: z.string().optional(),
 			})
 			.optional()
-			.describe('More settings, such as the topic or the team'),
+			.describe('More settings, such as the topic'),
 	}),
 	'groups.rename': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
@@ -2652,7 +2651,7 @@ export const rocketchatEndpointInputSchemas = {
 	}),
 	'rooms.listAll': z.strictObject({
 		types: z
-			.array(z.string())
+			.array(z.enum(['c', 'd', 'p', 'l', 'discussions', 'teams']))
 			.optional()
 			.describe(
 				'Kinds of rooms: d direct messages, c channels, p private groups, l livechat, discussions, teams',
@@ -2696,7 +2695,7 @@ export const rocketchatEndpointInputSchemas = {
 		roomId: z.string().min(1).describe('Room ID'),
 	}),
 	'rooms.hide': z.strictObject({
-		roomId: z.string().min(1).optional().describe('Room ID'),
+		roomId: z.string().min(1).describe('Room ID'),
 	}),
 	'rooms.setFavorite': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
@@ -2709,55 +2708,45 @@ export const rocketchatEndpointInputSchemas = {
 		notifications: z
 			.strictObject({
 				desktopNotifications: z
-					.string()
+					.enum(['all', 'mentions', 'nothing', 'default'])
 					.optional()
-					.describe(
-						'The value for desktop notifications. The options are: - nothing - mentions - all - default',
-					),
-				disableNotifications: z
-					.union([z.string(), z.number().int()])
+					.describe('Desktop notifications'),
+				mobilePushNotifications: z
+					.enum(['all', 'mentions', 'nothing', 'default'])
 					.optional()
-					.describe(
-						"The value to disable/enable channel's notifications. The options are: - 0 - 1",
-					),
+					.describe('Push notifications on phones'),
 				emailNotifications: z
-					.string()
+					.enum(['all', 'mentions', 'nothing', 'default'])
+					.optional()
+					.describe('Email notifications'),
+				unreadAlert: z
+					.enum(['all', 'mentions', 'nothing', 'default'])
+					.optional()
+					.describe('Highlight the room when something is unread'),
+				disableNotifications: z
+					.enum(['1', '0'])
 					.optional()
 					.describe(
-						'The value for email notifications. The options are: - nothing - mentions - all - default',
+						'Turn all notifications of the room off. 1 is on, 0 is off.',
 					),
+				hideUnreadStatus: z
+					.enum(['1', '0'])
+					.optional()
+					.describe(
+						'Hide that the room has unread messages. 1 is on, 0 is off.',
+					),
+				hideMentionStatus: z
+					.enum(['1', '0'])
+					.optional()
+					.describe('Hide that the room has mentions. 1 is on, 0 is off.'),
+				muteGroupMentions: z
+					.enum(['1', '0'])
+					.optional()
+					.describe('Ignore @all and @here. 1 is on, 0 is off.'),
 				audioNotificationValue: z
 					.string()
 					.optional()
-					.describe('The value for audio notification sound.'),
-				desktopNotificationDuration: z
-					.string()
-					.optional()
-					.describe('The value for desktop notification duration.'),
-				audioNotifications: z
-					.string()
-					.optional()
-					.describe(
-						'The value for audio notifications. The options are: - nothing - mentions - all - default',
-					),
-				unreadAlert: z
-					.string()
-					.optional()
-					.describe(
-						'The value for unread alerts notifications. The options are: - nothing - mentions - all - default',
-					),
-				hideUnreadStatus: z
-					.union([z.string(), z.number().int()])
-					.optional()
-					.describe(
-						'The value to disable/enable number of unread messages. The options are: - 0 - 1',
-					),
-				mobilePushNotifications: z
-					.string()
-					.optional()
-					.describe(
-						'The value for mobile push notifications. The options are: - nothing - mentions - all - default',
-					),
+					.describe('Name of the sound'),
 			})
 			.describe('The settings to change'),
 	}),
@@ -2791,9 +2780,13 @@ export const rocketchatEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('The announcement of the room.'),
-		roomCustomFields: map.optional().describe('Custom fields by name'),
+		roomCustomFields: map
+			.optional()
+			.describe(
+				'All custom fields of the room. The ones you leave out are removed.',
+			),
 		roomType: z
-			.string()
+			.enum(['c', 'p'])
 			.optional()
 			.describe(
 				'The type of the room. It could be c for public rooms or p for private rooms.',
@@ -2809,45 +2802,36 @@ export const rocketchatEndpointInputSchemas = {
 		systemMessages: z
 			.array(z.string())
 			.optional()
-			.describe('The system messages that the room supports.'),
+			.describe('All kinds of notices to hide in the room'),
 		default: z.boolean().optional().describe('New users join it automatically'),
-		streamingOptions: map.optional().describe('Livestream settings'),
 		retentionEnabled: z
 			.boolean()
 			.optional()
-			.describe('Whether retention is enabled for the room or not.'),
+			.describe('Delete old messages automatically'),
 		retentionMaxAge: z
-			.string()
+			.number()
 			.optional()
 			.describe(
-				'The maximum age (in days) of messages to be retained in the room.',
+				'After how many days messages are deleted. Older messages go for everyone.',
 			),
 		retentionExcludePinned: z
 			.boolean()
 			.optional()
-			.describe('Whether to exclude pinned messages from retention or not.'),
+			.describe('Keep pinned messages'),
 		retentionFilesOnly: z
 			.boolean()
 			.optional()
-			.describe('Whether to retain only files in the room or not.'),
-		retentionIgnoreThreads: z
-			.boolean()
-			.optional()
-			.describe('Whether to ignore threads when retaining messages or not.'),
+			.describe('Delete only the files'),
+		retentionIgnoreThreads: z.boolean().optional().describe('Keep threads'),
 		retentionOverrideGlobal: z
 			.boolean()
 			.optional()
-			.describe(
-				'Whether to override the global retention settings for the room or not.',
-			),
+			.describe('Use these settings instead of the ones of the workspace'),
 		favorite: map
 			.optional()
 			.describe(
 				'The favorite settings of the room. Whether the room is marked as favorite and whether it is set as the default room.',
 			),
-		sidepanel: sidepanelInput
-			.optional()
-			.describe('What the side panel lists: channels, discussions or both'),
 	}),
 	'rooms.muteUser': z.strictObject({
 		userId: z.string().min(1).describe('User ID'),
@@ -3138,11 +3122,9 @@ export const rocketchatEndpointInputSchemas = {
 			.optional()
 			.describe('Filter the results using the text you want to find.'),
 		type: z
-			.string()
+			.enum(['channels', 'discussions'])
 			.optional()
-			.describe(
-				"You can choose the type of rooms you want in the response. Enter the value as channels or discussions. If you don't enter any value, both types are returned.",
-			),
+			.describe('Only channels or only discussions'),
 		roomId: z.string().min(1).optional().describe('Room ID'),
 	}),
 	'teams.create': z.strictObject({
@@ -3160,16 +3142,13 @@ export const rocketchatEndpointInputSchemas = {
 					.describe('Only owners and moderators can post'),
 			})
 			.optional(),
-		sidepanel: sidepanelInput
-			.optional()
-			.describe('What the side panel lists: channels, discussions or both'),
 	}),
 	'teams.update': z.strictObject({
 		teamId: z.string().min(1).describe('Team ID'),
 		data: z
 			.strictObject({
 				name: z.string().optional(),
-				type: z.number().int().optional(),
+				type: z.union([z.literal(0), z.literal(1)]).optional(),
 			})
 			.describe('The fields to change'),
 	}),
@@ -3178,7 +3157,7 @@ export const rocketchatEndpointInputSchemas = {
 		members: z
 			.array(
 				z.strictObject({
-					userId: z.string().min(1).optional(),
+					userId: z.string().min(1),
 					roles: z
 						.array(z.string())
 						.optional()
@@ -3193,7 +3172,7 @@ export const rocketchatEndpointInputSchemas = {
 		teamId: z.string().min(1).describe('Team ID'),
 		member: z
 			.strictObject({
-				userId: z.string().min(1).optional().describe('The user ID.'),
+				userId: z.string().min(1).describe('The user ID.'),
 				roles: z
 					.array(z.json())
 					.optional()
@@ -3230,7 +3209,7 @@ export const rocketchatEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe('Team ID. Give this or teamName.'),
-		roomId: z.string().min(1).optional().describe('Room ID'),
+		roomId: z.string().min(1).describe('Room ID'),
 	}),
 	'teams.leave': z.strictObject({
 		teamId: z.string().min(1).describe('Team ID'),
@@ -3257,17 +3236,25 @@ export const rocketchatEndpointInputSchemas = {
 	'invites.create': z.strictObject({
 		rid: z.string().describe('Room ID'),
 		days: z
-			.number()
-			.int()
-			.describe(
-				'The number of days that the invite will be valid for. Send 0 for unlimited.',
-			),
+			.union([
+				z.literal(0),
+				z.literal(1),
+				z.literal(7),
+				z.literal(15),
+				z.literal(30),
+			])
+			.describe('For how many days the link works. 0 is without an end.'),
 		maxUses: z
-			.number()
-			.int()
-			.describe(
-				'The number of times that the invite can be used. Send 0 for unlimited.',
-			),
+			.union([
+				z.literal(0),
+				z.literal(1),
+				z.literal(5),
+				z.literal(10),
+				z.literal(25),
+				z.literal(50),
+				z.literal(100),
+			])
+			.describe('How many people can join with it. 0 is without a limit.'),
 	}),
 	'invites.remove': z.strictObject({
 		_id: z.string().min(1).describe('The invite ID to be deleted.'),
@@ -3381,11 +3368,9 @@ export const rocketchatEndpointInputSchemas = {
 			.optional()
 			.describe('How many to return. The workspace can set a limit.'),
 		status: z
-			.string()
+			.enum(['active', 'deactivated'])
 			.optional()
-			.describe(
-				'Filter users based on their activation status. It can either be active or deactivated',
-			),
+			.describe('Whether the account is turned on'),
 		hasLoggedIn: z
 			.boolean()
 			.optional()
@@ -3407,11 +3392,9 @@ export const rocketchatEndpointInputSchemas = {
 			.optional()
 			.describe('Filter the list of users returned based on a search term'),
 		inactiveReason: z
-			.array(z.string())
+			.array(z.enum(['deactivated', 'pending_approval', 'idle_too_long']))
 			.optional()
-			.describe(
-				'Why the account is off: idle_too_long, deactivated or pending_approval',
-			),
+			.describe('Why the account is off'),
 	}),
 	'users.get': z.strictObject({
 		userId: z.string().min(1).optional().describe('The userId of the user.'),
@@ -3475,38 +3458,26 @@ export const rocketchatEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				"The user's status message. At least one of the message or status fields is required.",
+				'Their status text. Leaving this out keeps the text, except with online.',
 			),
 		status: z
-			.string()
+			.enum(['online', 'away', 'busy', 'offline'])
 			.optional()
 			.describe(
-				"The user's status like online, away, busy, or offline. At least one of the message or status fields is required.",
+				'Their status. Setting online without a message clears the text and any status they set by hand.',
 			),
 		expiresAt: when
 			.optional()
 			.describe(
-				"Date as an ISO 8601 string. Sets an expiration time for the status. When this time passes, the presence engine restores the user's previous status. Must be a future date. Omit this field to keep the status until it is changed again.",
+				'When the status ends, in ISO 8601. It must be in the future. The earlier status then comes back.',
 			),
-		userId: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				"The user ID for which you want to set the status. You don't need to add this if you are setting the status for yourself.",
-			),
+		userId: z.string().min(1).describe('User ID'),
 	}),
 	'users.setAvatar': z.strictObject({
 		avatarUrl: z
 			.string()
-			.describe('The image URL you want to set as the user avatar.'),
-		userId: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'The ID or username of the user. If not provided, the avatar of the user who is sending the request is updated.',
-			),
+			.describe('URL of the picture. Rocket.Chat downloads it.'),
+		userId: z.string().min(1).describe('User ID'),
 	}),
 	'users.resetAvatar': z.strictObject({
 		userId: z.string().min(1).describe('The user ID.'),
@@ -3683,10 +3654,10 @@ export const rocketchatEndpointInputSchemas = {
 	'roles.create': z.strictObject({
 		name: z.string().describe("The new role's name."),
 		scope: z
-			.string()
+			.enum(['Users', 'Subscriptions'])
 			.optional()
 			.describe(
-				"The new role's scope. The scope can either be Users (user level) or Subscriptions (room level). The default value is Users.",
+				'Where the role works: Users in the whole workspace, which is the default, or Subscriptions in single rooms',
 			),
 		description: z
 			.string()
@@ -3699,30 +3670,19 @@ export const rocketchatEndpointInputSchemas = {
 	}),
 	'roles.update': z.strictObject({
 		roleId: z.string().min(1).describe('The role ID that you want to update.'),
-		name: z.string().describe('The updated name of the role.'),
+		name: z.string().describe('Name'),
 		scope: z
-			.string()
-			.optional()
+			.enum(['Users', 'Subscriptions'])
 			.describe(
-				'The updated scope of the role. The scope can either be Users (user level) or Subscriptions (room level). The default value is Users.',
+				'Where the role works: Users in the whole workspace, Subscriptions in single rooms',
 			),
-		description: z
-			.string()
-			.optional()
-			.describe('Description. Leaving this out clears it.'),
+		description: z.string().describe('Description. An empty text clears it.'),
 		mandatory2fa: z
 			.boolean()
-			.optional()
-			.describe(
-				'Users with this role must sign in with two factors. Leaving this out can turn it off.',
-			),
+			.describe('Users with this role must sign in with two factors'),
 	}),
 	'roles.addUser': z.strictObject({
-		roleId: z
-			.string()
-			.min(1)
-			.optional()
-			.describe('The ID of an existing role.'),
+		roleId: z.string().min(1).describe('The ID of an existing role.'),
 		username: z.string().describe('The user name.'),
 		roomId: z.string().min(1).optional().describe('Room ID'),
 	}),
@@ -3750,11 +3710,13 @@ export const rocketchatEndpointInputSchemas = {
 		permissions: z
 			.array(
 				z.strictObject({
-					_id: z.string().min(1).optional().describe('The permission ID.'),
-					roles: z.array(z.string()).optional(),
+					_id: z.string().min(1).describe('The permission ID.'),
+					roles: z.array(z.string()),
 				}),
 			)
-			.describe('The array of roles to overwrite.'),
+			.describe(
+				'The permissions to change. The roles you give replace the ones a permission had.',
+			),
 	}),
 	'permissions.addRole': z.strictObject({
 		permissionId: z.string().min(1).describe('The permission ID.'),
@@ -3832,7 +3794,7 @@ export const rocketchatEndpointInputSchemas = {
 	'userStatuses.create': z.strictObject({
 		name: z.string().describe('The name of the custom status.'),
 		statusType: z
-			.string()
+			.enum(['online', 'away', 'busy', 'offline'])
 			.describe(
 				'The statusType of the custom status. Valid status type includes: Online, Busy, Away, Offline.',
 			),
@@ -3841,7 +3803,7 @@ export const rocketchatEndpointInputSchemas = {
 		_id: z.string().min(1).describe('The _id of the custom status.'),
 		name: z.string().describe('The updated name of the custom status.'),
 		statusType: z
-			.string()
+			.enum(['online', 'away', 'busy', 'offline'])
 			.describe('The updated statusType of the custom status'),
 	}),
 	'userStatuses.remove': z.strictObject({
@@ -3976,9 +3938,9 @@ export const rocketchatEndpointInputSchemas = {
 			),
 		urls: z.array(z.string()).describe('The addresses to call'),
 		triggerWords: z
-			.string()
+			.array(z.string())
 			.optional()
-			.describe('Words that start the webhook, separated by commas'),
+			.describe('Words that start the webhook'),
 	}),
 	'integrations.updateIncoming': z.strictObject({
 		name: z.string().describe('The name of the integration.'),
@@ -4093,7 +4055,9 @@ export const rocketchatEndpointInputSchemas = {
 		previewItem: z
 			.strictObject({
 				id: z.string().min(1).describe('The ID of the selected preview item'),
-				type: z.string().describe('The type of the selected preview item'),
+				type: z
+					.enum(['image', 'video', 'audio', 'text', 'other'])
+					.describe('The type of the selected preview item'),
 				value: z.string().describe('The value of the selected preview item'),
 			})
 			.describe('The data of the preview item to be executed by the command'),
@@ -4106,7 +4070,7 @@ export const rocketchatEndpointInputSchemas = {
 	'translation.setForRoom': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
 		field: z
-			.string()
+			.enum(['autoTranslate', 'autoTranslateLanguage'])
 			.describe(
 				'autoTranslate to turn it on or off, autoTranslateLanguage to choose the language',
 			),
@@ -4800,17 +4764,15 @@ export const rocketchatEndpointInputSchemas = {
 			.strictObject({
 				sendToVisitor: z
 					.boolean()
-					.optional()
 					.describe('Whether you want to send the transcript to the visitor.'),
 				requestData: z
 					.strictObject({
 						email: z
 							.string()
-							.optional()
 							.describe(
 								"The visitor's email ID to whom you want to send the transcript.",
 							),
-						subject: z.string().optional().describe('A subject for the email.'),
+						subject: z.string().describe('A subject for the email.'),
 					})
 					.optional(),
 			})
@@ -5393,19 +5355,20 @@ export const rocketchatEndpointInputSchemas = {
 		agents: z
 			.array(
 				z.strictObject({
-					agentId: z
-						.string()
-						.min(1)
+					agentId: z.string().min(1).describe('Agent ID'),
+					count: z
+						.number()
+						.int()
 						.optional()
 						.describe(
-							'The agent ID that you want to assign to the department.',
+							'How many conversations the agent already got here. New ones go to the lowest number. Leaving this out sets it to 0.',
 						),
 					order: z
 						.number()
 						.int()
 						.optional()
 						.describe(
-							'Determines agent priority when multiple agents have the same chat count. Agents with lower order values are assigned chats before others.',
+							'Who comes first when the counts are the same, lowest first. Leaving this out sets it to 0.',
 						),
 				}),
 			)
@@ -5428,16 +5391,22 @@ export const rocketchatEndpointInputSchemas = {
 		agents: z
 			.array(
 				z.strictObject({
-					agentId: z
-						.string()
-						.min(1)
+					agentId: z.string().min(1).describe('Agent ID'),
+					count: z
+						.number()
+						.int()
 						.optional()
 						.describe(
-							'The agent ID that you want to assign to the department.',
+							'How many conversations the agent already got here. New ones go to the lowest number. Leaving this out sets it to 0.',
 						),
-					count: z.string().optional(),
-					order: z.string().optional(),
-					username: z.string().optional(),
+					order: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'Who comes first when the counts are the same, lowest first. Leaving this out sets it to 0.',
+						),
+					username: z.string().optional().describe('Username of the agent'),
 				}),
 			)
 			.optional()
@@ -5460,18 +5429,35 @@ export const rocketchatEndpointInputSchemas = {
 		upsert: z
 			.array(
 				z.strictObject({
-					agentId: z.string().min(1).describe('The agent ID.'),
-					username: z.string().describe('The user name of the agent.'),
+					agentId: z.string().min(1).describe('Agent ID'),
+					count: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'How many conversations the agent already got here. New ones go to the lowest number. Leaving this out sets it to 0.',
+						),
+					order: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'Who comes first when the counts are the same, lowest first. Leaving this out sets it to 0.',
+						),
+					username: z.string().describe('Username of the agent'),
 				}),
 			)
 			.describe(
 				'Agents to add or change. An unknown agent is skipped without an error. Leaving out count or order sets it to 0.',
 			),
 		remove: z
-			.array(map)
-			.describe(
-				'The object containing the details of the agent that you want to remove.',
-			),
+			.array(
+				z.strictObject({
+					agentId: z.string().min(1).describe('Agent ID'),
+					username: z.string().describe('Username of the agent'),
+				}),
+			)
+			.describe('Agents to take out of the department'),
 	}),
 	'livechatDepartments.archive': z.strictObject({
 		_id: z
@@ -5708,17 +5694,15 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('ID of the custom field to change'),
 		customFieldData: z
 			.strictObject({
-				field: z.string().optional().describe('A value for the field.'),
-				label: z.string().optional().describe('A label for the field.'),
+				field: z.string().describe('A value for the field.'),
+				label: z.string().describe('A label for the field.'),
 				visibility: z
 					.union([z.string(), z.boolean()])
-					.optional()
 					.describe(
 						'The only options are hidden or visible. When visible, the custom field is displayed in the contact or room info for agents.',
 					),
 				scope: z
-					.string()
-					.optional()
+					.enum(['visitor', 'room'])
 					.describe(
 						'The scope of the custom field. The options are: visitor and room.',
 					),
@@ -5781,7 +5765,10 @@ export const rocketchatEndpointInputSchemas = {
 			.describe(
 				'The scope of the canned response. It can either be global, user, or department.',
 			),
-		tags: z.string().optional().describe('The tags for your canned response.'),
+		tags: z
+			.array(z.string())
+			.optional()
+			.describe('Only responses with these tags'),
 		departmentId: z
 			.string()
 			.min(1)
@@ -5945,16 +5932,18 @@ export const rocketchatEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z
-						.string()
-						.optional()
-						.describe(
-							'The condition that should take place for the trigger to execute. The possible values are: time-on-site: The amount of time a visitor is on the site. page-url: The site URL that a visitor visits.',
-						),
+						.enum([
+							'time-on-site',
+							'page-url',
+							'chat-opened-by-visitor',
+							'after-guest-registration',
+						])
+						.describe('When the message is sent'),
 					value: z
-						.union([z.number(), z.string()])
-						.optional()
+						.union([z.string(), z.number()])
+						.nullable()
 						.describe(
-							'The value of the page-url (string) or the time-on-site, in seconds (number). Otherwise, you can enter null.',
+							'The address for page-url, the seconds for time-on-site, null for the others',
 						),
 				}),
 			)
@@ -5963,18 +5952,17 @@ export const rocketchatEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					name: z
-						.string()
-						.optional()
+						.enum(['send-message', 'use-external-service'])
 						.describe(
-							'The name of the trigger action that takes place. The possible values are: send-message: A message is sent to the visitor. use-external-service: An external service is used for the trigger action.',
+							'send-message sends msg. use-external-service asks a server for the text and needs serviceUrl, serviceTimeout and serviceFallbackMessage.',
 						),
 					params: z
 						.strictObject({
 							sender: z
-								.string()
+								.enum(['queue', 'custom'])
 								.optional()
 								.describe(
-									'The sender of the trigger action. The possible values are: queue: Impersonate the next available agent in the queue. custom: Use a specific agent or bot.',
+									'Queue is the next free agent, custom is the one in name',
 								),
 							name: z
 								.string()
@@ -6007,8 +5995,7 @@ export const rocketchatEndpointInputSchemas = {
 									'A message when the service is not accessible, if the action name is use-external-service.',
 								),
 						})
-						.optional()
-						.describe('The field values for the trigger action.'),
+						.describe('What to send. send-message needs sender and msg.'),
 				}),
 			)
 			.describe('The actions that take place once the trigger is executed.'),
@@ -6565,6 +6552,82 @@ export const rocketchatEndpointOutputSchemas = {
 			.nullish(),
 		success: z.boolean(),
 	}),
+	'me.setPhones': z.looseObject({
+		user: z
+			.looseObject({
+				_id: z.string().nullish(),
+				createdAt: z.string().nullish(),
+				username: z.string().nullish(),
+				emails: z
+					.array(
+						z.looseObject({
+							address: z.string().nullish(),
+							verified: z.boolean().nullish(),
+						}),
+					)
+					.nullish(),
+				type: z.string().nullish(),
+				status: z.string().nullish(),
+				active: z.boolean().nullish(),
+				_updatedAt: z.string().nullish(),
+				__rooms: z.array(z.string()).nullish(),
+				roles: z.array(z.string()).nullish(),
+				name: z.string().nullish(),
+				settings: z.json().nullish(),
+				lastLogin: z.string().nullish(),
+				statusConnection: z.string().nullish(),
+				utcOffset: z.number().nullish(),
+				banners: z
+					.looseObject({
+						'versionUpdate-6_0_0': z
+							.looseObject({
+								id: z.string().nullish(),
+								priority: z.json().nullish(),
+								title: z.string().nullish(),
+								text: z.string().nullish(),
+								textArguments: z.array(z.string()).nullish(),
+								link: z.string().nullish(),
+								modifiers: z.array(map).nullish(),
+								read: z.boolean().nullish(),
+							})
+							.nullish(),
+						'versionUpdate-6_2_8': z
+							.looseObject({
+								id: z.string().nullish(),
+								priority: z.json().nullish(),
+								title: z.string().nullish(),
+								text: z.string().nullish(),
+								textArguments: z.array(z.string()).nullish(),
+								link: z.string().nullish(),
+								modifiers: z.array(map).nullish(),
+							})
+							.nullish(),
+					})
+					.nullish(),
+				statusDefault: z.string().nullish(),
+				statusText: z.string().nullish(),
+				operator: z.boolean().nullish(),
+				livechatStatusSystemModified: z.boolean().nullish(),
+				statusLivechat: z.string().nullish(),
+				livechatCount: z.number().nullish(),
+				livechat: z
+					.looseObject({ maxNumberSimultaneousChat: z.json().nullish() })
+					.nullish(),
+				bio: z.string().nullish(),
+				nickname: z.string().nullish(),
+			})
+			.nullish(),
+		success: z.boolean(),
+	}),
+	'me.setPreferenceLists': z.looseObject({
+		user: z
+			.looseObject({ _id: z.string().nullish(), settings: z.json().nullish() })
+			.nullish(),
+		success: z.boolean(),
+	}),
+	'me.setStatus': z.looseObject({ success: z.boolean() }),
+	'me.setAvatar': z.looseObject({ success: z.boolean() }),
+	'me.resetAvatar': z.looseObject({ success: z.boolean() }),
 	'messages.post': z.looseObject({
 		ts: z.number().nullish(),
 		channel: z.string().nullish(),
@@ -8745,7 +8808,18 @@ export const rocketchatEndpointOutputSchemas = {
 	'teams.leave': z.looseObject({ success: z.boolean() }),
 	'teams.convertToChannel': z.looseObject({ success: z.boolean() }),
 	'teams.remove': z.looseObject({ success: z.boolean() }),
-	'invites.list': z.array(invitesListRecord),
+	'invites.list': z.array(
+		z.looseObject({
+			days: z.number().nullish(),
+			maxUses: z.number().nullish(),
+			rid: z.string().nullish(),
+			userId: z.string().nullish(),
+			createdAt: z.string().nullish(),
+			expires: z.string().nullish(),
+			uses: z.number().nullish(),
+			_updatedAt: z.string().nullish(),
+		}),
+	),
 	'invites.create': z.looseObject({
 		_id: z.string().nullish(),
 		days: z.number().nullish(),

@@ -13,7 +13,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/users.updateOwnBasicInfo',
 		description:
-			'Change your own name, username, nickname, bio, status or phone numbers.',
+			'Change your own name, username, nickname, bio or status. Custom fields you leave out stay.',
 		riskLevel: 'write',
 		type: 'application/json',
 		hide: ['user.services'],
@@ -27,10 +27,51 @@ export const routes = {
 	'me.setPreferences': {
 		method: 'POST',
 		path: '/api/v1/users.setPreferences',
-		description: 'Change your preferences, such as notifications and language.',
+		description:
+			'Change your own preferences, such as notifications and language. Preferences you leave out stay.',
 		riskLevel: 'write',
 		type: 'application/json',
 		hide: ['user.services'],
+	},
+	'me.setPhones': {
+		method: 'POST',
+		path: '/api/v1/users.updateOwnBasicInfo',
+		description:
+			'Replace your phone numbers. Numbers you leave out are removed.',
+		riskLevel: 'destructive',
+		type: 'application/json',
+		hide: ['user.services'],
+	},
+	'me.setPreferenceLists': {
+		method: 'POST',
+		path: '/api/v1/users.setPreferences',
+		description:
+			"Replace your highlight words, the people who can't see your status, your sidebar categories or your hidden warnings. Each list you send replaces the whole list.",
+		riskLevel: 'destructive',
+		type: 'application/json',
+		hide: ['user.services'],
+	},
+	'me.setStatus': {
+		method: 'POST',
+		path: '/api/v1/users.setStatus',
+		description: 'Set your own status and status text.',
+		riskLevel: 'write',
+		type: 'application/json',
+	},
+	'me.setAvatar': {
+		method: 'POST',
+		path: '/api/v1/users.setAvatar',
+		description: 'Set your own profile picture from a URL.',
+		riskLevel: 'write',
+		type: 'application/json',
+	},
+	'me.resetAvatar': {
+		method: 'POST',
+		path: '/api/v1/users.resetAvatar',
+		description:
+			'Remove your own profile picture, so your initials show again.',
+		riskLevel: 'write',
+		type: 'application/json',
 	},
 	'messages.post': {
 		method: 'POST',
@@ -130,7 +171,7 @@ export const routes = {
 		description:
 			'List who read a message. It needs a paid plan and read receipts turned on.',
 		riskLevel: 'read',
-		query: ['offset', 'count', 'messageId'],
+		query: ['messageId'],
 	},
 	'messages.sync': {
 		method: 'GET',
@@ -160,7 +201,8 @@ export const routes = {
 	'messages.pin': {
 		method: 'POST',
 		path: '/api/v1/chat.pinMessage',
-		description: 'Pin a message. A notice shows in the room.',
+		description:
+			'Pin a message. A notice with a copy of the message shows in the room. Pinning a pinned message does nothing.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -174,28 +216,30 @@ export const routes = {
 	'messages.star': {
 		method: 'POST',
 		path: '/api/v1/chat.starMessage',
-		description: 'Star a message for yourself.',
+		description:
+			'Star a message for yourself. In a room you are not in, nothing changes and there is no error.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
 	'messages.unstar': {
 		method: 'POST',
 		path: '/api/v1/chat.unStarMessage',
-		description: 'Take your star off a message.',
+		description:
+			'Take your star off a message. In a room you are not in, nothing changes and there is no error.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
 	'messages.follow': {
 		method: 'POST',
 		path: '/api/v1/chat.followMessage',
-		description: 'Get notified about new replies to a message.',
+		description: 'Get notified about new replies in the thread of a message.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
 	'messages.unfollow': {
 		method: 'POST',
 		path: '/api/v1/chat.unfollowMessage',
-		description: 'Stop notifications about replies to a message.',
+		description: 'Stop notifications about replies in the thread of a message.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -236,7 +280,7 @@ export const routes = {
 		path: '/api/v1/chat.syncThreadsList',
 		description: 'Read which threads of a room changed since a time.',
 		riskLevel: 'read',
-		query: ['sort', 'rid', 'updatedSince'],
+		query: ['rid', 'updatedSince'],
 		hide: ['threads.update[].token', 'threads.remove[].token'],
 	},
 	'threads.syncMessages': {
@@ -250,7 +294,8 @@ export const routes = {
 	'threads.markRead': {
 		method: 'POST',
 		path: '/api/v1/chat.readThread',
-		description: 'Mark a thread as read for yourself.',
+		description:
+			'Mark a thread as read for yourself. With read receipts on, others can see it.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -345,7 +390,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/dm.create',
 		description:
-			'Open a direct message room with one or more people. It sends no message.',
+			'Open a direct message room with one or more people, or get the one you have. It sends no message.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -366,14 +411,16 @@ export const routes = {
 	'directMessages.setTopic': {
 		method: 'POST',
 		path: '/api/v1/dm.setTopic',
-		description: 'Set the topic of a direct message room.',
+		description:
+			'Set the topic of a direct message room. A notice shows in the room, and an empty text clears it.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
 	'directMessages.blockUser': {
 		method: 'POST',
 		path: '/api/v1/im.blockUser',
-		description: 'Block or unblock the other person in a direct message room.',
+		description:
+			"Block or unblock the other person in a direct message room, so they can't write there.",
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -493,7 +540,8 @@ export const routes = {
 	'channels.rename': {
 		method: 'POST',
 		path: '/api/v1/channels.rename',
-		description: 'Rename a channel.',
+		description:
+			'Rename a channel. A notice shows in the room, and webhooks move to the new name.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -507,7 +555,8 @@ export const routes = {
 	'channels.setDescription': {
 		method: 'POST',
 		path: '/api/v1/channels.setDescription',
-		description: 'Set the description of a channel.',
+		description:
+			'Set the description of a channel. A notice shows in the room.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -531,14 +580,15 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/channels.setReadOnly',
 		description:
-			'Set whether only owners and moderators can post in a channel.',
+			'Set whether only owners and moderators can post in a channel. A notice shows in the room.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'channels.setType': {
 		method: 'POST',
 		path: '/api/v1/channels.setType',
-		description: 'Make a channel public (c) or private (p).',
+		description:
+			'Make a channel public (c) or private (p). A notice shows in the room.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -560,35 +610,40 @@ export const routes = {
 	'channels.removeMember': {
 		method: 'POST',
 		path: '/api/v1/channels.kick',
-		description: 'Remove someone from a channel.',
+		description:
+			'Remove someone from a channel. In the main room of a team they leave the team too.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'channels.addOwner': {
 		method: 'POST',
 		path: '/api/v1/channels.addOwner',
-		description: 'Make a member an owner of a channel.',
+		description:
+			'Make a member an owner of a channel. In the main room of a team they own the team too.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'channels.removeOwner': {
 		method: 'POST',
 		path: '/api/v1/channels.removeOwner',
-		description: 'Take the owner role in a channel away from a member.',
+		description:
+			"Take the owner role in a channel away from a member. The last owner can't be removed.",
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'channels.addModerator': {
 		method: 'POST',
 		path: '/api/v1/channels.addModerator',
-		description: 'Make a member a moderator of a channel.',
+		description:
+			'Make a member a moderator of a channel, and of the team if it is its main room.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'channels.removeModerator': {
 		method: 'POST',
 		path: '/api/v1/channels.removeModerator',
-		description: 'Take the moderator role in a channel away from a member.',
+		description:
+			'Take the moderator role in a channel away from a member, and in the team if it is its main room.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -776,7 +831,8 @@ export const routes = {
 	'groups.rename': {
 		method: 'POST',
 		path: '/api/v1/groups.rename',
-		description: 'Rename a private group.',
+		description:
+			'Rename a private group. A notice shows in the room, and webhooks move to the new name.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -791,7 +847,8 @@ export const routes = {
 	'groups.setDescription': {
 		method: 'POST',
 		path: '/api/v1/groups.setDescription',
-		description: 'Set the description of a private group.',
+		description:
+			'Set the description of a private group. A notice shows in the room.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -815,14 +872,15 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/groups.setReadOnly',
 		description:
-			'Set whether only owners and moderators can post in a private group.',
+			'Set whether only owners and moderators can post in a private group. A notice shows in the room.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'groups.setType': {
 		method: 'POST',
 		path: '/api/v1/groups.setType',
-		description: 'Make a private group public (c) or private (p).',
+		description:
+			'Make a private group public (c) or private (p). A notice shows in the room.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -843,28 +901,32 @@ export const routes = {
 	'groups.removeMember': {
 		method: 'POST',
 		path: '/api/v1/groups.kick',
-		description: 'Remove someone from a private group.',
+		description:
+			'Remove someone from a private group. In the main room of a team they leave the team too.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'groups.addOwner': {
 		method: 'POST',
 		path: '/api/v1/groups.addOwner',
-		description: 'Make a member an owner of a private group.',
+		description:
+			'Make a member an owner of a private group. In the main room of a team they own the team too.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'groups.removeOwner': {
 		method: 'POST',
 		path: '/api/v1/groups.removeOwner',
-		description: 'Take the owner role in a private group away from a member.',
+		description:
+			"Take the owner role in a private group away from a member. The last owner can't be removed.",
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'groups.addModerator': {
 		method: 'POST',
 		path: '/api/v1/groups.addModerator',
-		description: 'Make a member a moderator of a private group.',
+		description:
+			'Make a member a moderator of a private group, and of the team if it is its main room.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -872,7 +934,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/groups.removeModerator',
 		description:
-			'Take the moderator role in a private group away from a member.',
+			'Take the moderator role in a private group away from a member, and in the team if it is its main room.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -1078,7 +1140,8 @@ export const routes = {
 	'rooms.setNotifications': {
 		method: 'POST',
 		path: '/api/v1/rooms.saveNotification',
-		description: 'Set your own notifications for a room.',
+		description:
+			'Set your own notifications for a room. Settings you leave out stay.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -1094,7 +1157,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/rooms.saveRoomSettings',
 		description:
-			'Change the settings of a room, such as its privacy, read-only mode or how long messages are kept.',
+			'Change the settings of a room, such as its privacy, read-only mode or how long messages are kept. Settings you leave out stay.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -1148,7 +1211,8 @@ export const routes = {
 	'files.upload': {
 		method: 'POST',
 		path: '/api/v1/rooms.media/{rid}',
-		description: 'Upload a file for a room. Nobody sees it until files.send.',
+		description:
+			'Upload a file for a room. Nobody sees it until files.send, and it is deleted after a day without it.',
 		riskLevel: 'write',
 		type: 'multipart/form-data',
 		file: 'file',
@@ -1251,6 +1315,7 @@ export const routes = {
 		description: 'List the rooms of a team.',
 		riskLevel: 'read',
 		query: ['teamId', 'teamName', 'type', 'count', 'offset'],
+		hide: ['rooms[].joinCode'],
 	},
 	'teams.listRoomsOfUser': {
 		method: 'GET',
@@ -1258,6 +1323,7 @@ export const routes = {
 		description: 'List the rooms of a team that one user is in.',
 		riskLevel: 'read',
 		query: ['teamName', 'teamId', 'userId', 'offset', 'count'],
+		hide: ['rooms[].joinCode'],
 	},
 	'teams.listChildren': {
 		method: 'GET',
@@ -1274,6 +1340,7 @@ export const routes = {
 			'type',
 			'roomId',
 		],
+		hide: ['data[].joinCode'],
 	},
 	'teams.create': {
 		method: 'POST',
@@ -1317,6 +1384,7 @@ export const routes = {
 		description: 'Move rooms into a team. Team members can then find them.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		hide: ['rooms[].joinCode'],
 	},
 	'teams.updateRoom': {
 		method: 'POST',
@@ -1324,6 +1392,7 @@ export const routes = {
 		description: 'Set whether team members join a room automatically.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		hide: ['room.joinCode'],
 	},
 	'teams.removeRoom': {
 		method: 'POST',
@@ -1331,6 +1400,7 @@ export const routes = {
 		description: 'Take a room out of a team. The room stays.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		hide: ['room.joinCode'],
 	},
 	'teams.leave': {
 		method: 'POST',
@@ -1357,21 +1427,24 @@ export const routes = {
 	'invites.list': {
 		method: 'GET',
 		path: '/api/v1/listInvites',
-		description: 'List the invite links of the workspace.',
+		description:
+			'List the invite links of the workspace. The codes are left out, because anyone with one can join.',
 		riskLevel: 'read',
+		hide: ['[]._id', '[].url'],
 	},
 	'invites.create': {
 		method: 'POST',
 		path: '/api/v1/findOrCreateInvite',
 		description:
-			'Get an invite link for a room. Anyone with the link can join.',
+			'Get an invite link for a room, a new one or one with the same limits. Anyone with the link can join.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'invites.remove': {
 		method: 'DELETE',
 		path: '/api/v1/removeInvite/{_id}',
-		description: 'Delete an invite link, so it stops working.',
+		description:
+			'Delete an invite link, so it stops working. It takes the code at the end of the link, which invites.list does not show.',
 		riskLevel: 'destructive',
 	},
 	'directory.search': {
@@ -1476,23 +1549,24 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/users.setStatus',
 		description:
-			"Set your status and status text, or someone else's if you may.",
-		riskLevel: 'write',
+			"Set someone else's status and status text. It needs an admin permission.",
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'users.setAvatar': {
 		method: 'POST',
 		path: '/api/v1/users.setAvatar',
 		description:
-			"Set your profile picture from a URL, or someone else's if you may.",
-		riskLevel: 'write',
+			"Set someone else's profile picture from a URL. It needs an admin permission.",
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'users.resetAvatar': {
 		method: 'POST',
 		path: '/api/v1/users.resetAvatar',
-		description: 'Remove a profile picture, so the initials show again.',
-		riskLevel: 'write',
+		description:
+			"Remove someone else's profile picture, so the initials show again. It needs an admin permission.",
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'users.create': {
@@ -1557,7 +1631,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/users.delete',
 		description:
-			'Delete a user and every direct message room with them. The reply lists other rooms deleted with them. What happens to their other messages depends on the workspace settings.',
+			'Delete a user and every direct message room with them. Webhooks that post as them are turned off. The reply lists other rooms deleted with them. What happens to their other messages depends on the workspace settings.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -1600,7 +1674,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/roles.update',
 		description:
-			'Change a role. Send every setting it should keep. It needs a paid plan.',
+			'Change a role. Every setting is replaced. It needs a paid plan.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -1643,14 +1717,16 @@ export const routes = {
 	'permissions.addRole': {
 		method: 'POST',
 		path: '/api/v1/permissions.addRole',
-		description: 'Give a role one permission.',
+		description:
+			'Give a role one permission. A permission group gives all permissions in it.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'permissions.removeRole': {
 		method: 'POST',
 		path: '/api/v1/permissions.removeRole',
-		description: 'Take one permission away from a role.',
+		description:
+			'Take one permission away from a role. A permission group takes all permissions in it.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -1664,7 +1740,8 @@ export const routes = {
 	'emoji.create': {
 		method: 'POST',
 		path: '/api/v1/emoji-custom.create',
-		description: 'Add a custom emoji from a picture.',
+		description:
+			'Add a custom emoji from a picture. Spaces in the name become underscores.',
 		riskLevel: 'write',
 		type: 'multipart/form-data',
 		file: 'emoji',
@@ -1672,7 +1749,7 @@ export const routes = {
 	'emoji.update': {
 		method: 'POST',
 		path: '/api/v1/emoji-custom.update',
-		description: 'Change a custom emoji.',
+		description: 'Change a custom emoji. A new picture replaces the old one.',
 		riskLevel: 'destructive',
 		type: 'multipart/form-data',
 		file: 'emoji',
@@ -1701,7 +1778,8 @@ export const routes = {
 	'userStatuses.update': {
 		method: 'POST',
 		path: '/api/v1/custom-user-status.update',
-		description: 'Change a custom status.',
+		description:
+			'Change a custom status. People who use it now keep the old text.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -1735,10 +1813,19 @@ export const routes = {
 	'integrations.listHistory': {
 		method: 'GET',
 		path: '/api/v1/integrations.history',
-		description: 'List the runs of an outgoing webhook.',
+		description:
+			'List the runs of an outgoing webhook. Its token and the codes of rooms are left out. Keys in an address show as ***.',
 		riskLevel: 'read',
 		query: ['id', 'offset', 'count', 'sort'],
 		mask: true,
+		hide: [
+			'history[].integration.token',
+			'history[].data.token',
+			'history[].httpCallData.token',
+			'history[].data.room.joinCode',
+			'history[].data.room.v.token',
+			'history[].data.room.lastMessage.token',
+		],
 	},
 	'integrations.createIncoming': {
 		method: 'POST',
@@ -2249,29 +2336,30 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/livechat/room/{rid}/priority',
 		description:
-			"Set the priority of a conversation. The account's automations may message the customer.",
+			"Set the priority of a conversation. Its history shows the change to agents. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
 	'livechat.clearPriority': {
 		method: 'DELETE',
 		path: '/api/v1/livechat/room/{rid}/priority',
-		description: 'Remove the priority of a conversation.',
+		description:
+			'Remove the priority of a conversation. Its history shows the change to agents.',
 		riskLevel: 'write',
 	},
 	'livechat.hold': {
 		method: 'POST',
 		path: '/api/v1/livechat/room.onHold',
 		description:
-			"Put a conversation on hold until the visitor writes again. The account's automations may message the customer.",
-		riskLevel: 'write',
+			"Put a conversation on hold until the visitor writes again. By default Rocket.Chat closes the conversation after an hour on hold. The account's automations may message the customer.",
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'livechat.resume': {
 		method: 'POST',
 		path: '/api/v1/livechat/room.resumeOnHold',
 		description:
-			"Take a conversation off hold. The account's automations may message the customer.",
+			"Take a conversation off hold. It is refused when its agent can't take another one. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -2309,8 +2397,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/omnichannel/{rid}/request-transcript',
 		description:
-			'Make a PDF of an ended conversation. Rocket.Chat sends it to you. It needs a paid plan.',
-		riskLevel: 'write',
+			'Make a PDF of an ended conversation. Rocket.Chat sends it to you and posts it in the conversation. If one exists, nothing new is made. It needs a paid plan.',
+		riskLevel: 'destructive',
 	},
 	'livechat.remove': {
 		method: 'POST',
@@ -2425,7 +2513,8 @@ export const routes = {
 	'livechatInquiries.setSla': {
 		method: 'PUT',
 		path: '/api/v1/livechat/inquiry.setSLA',
-		description: 'Set the SLA policy of a waiting conversation.',
+		description:
+			'Set the SLA policy of a waiting conversation. It is refused when an agent already has it.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -2503,7 +2592,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/omnichannel/contacts.block',
 		description:
-			'Block a contact on one channel. Their messages stop and open conversations end. It needs a paid plan.',
+			'Block a contact on one channel. Their messages stop and the open conversation there ends. It needs a paid plan.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -2545,7 +2634,8 @@ export const routes = {
 	'livechatAgents.remove': {
 		method: 'DELETE',
 		path: '/api/v1/livechat/users/agent/{_id}',
-		description: 'Take the livechat agent role away from a user.',
+		description:
+			'Take the livechat agent role away from a user, and take them out of their departments.',
 		riskLevel: 'destructive',
 	},
 	'livechatAgents.update': {
@@ -2702,20 +2792,22 @@ export const routes = {
 	'livechatDepartments.archive': {
 		method: 'POST',
 		path: '/api/v1/livechat/department/{_id}/archive',
-		description: 'Archive a department, so it takes no new conversations.',
+		description:
+			'Archive a department and turn it off, so it takes no new conversations.',
 		riskLevel: 'destructive',
 	},
 	'livechatDepartments.unarchive': {
 		method: 'POST',
 		path: '/api/v1/livechat/department/{_id}/unarchive',
-		description: 'Bring an archived department back.',
+		description:
+			'Bring an archived department back. It stays turned off until livechatDepartments.update turns it on.',
 		riskLevel: 'destructive',
 	},
 	'livechatDepartments.remove': {
 		method: 'DELETE',
 		path: '/api/v1/livechat/department/{_id}',
 		description:
-			'Delete a department. The workspace must allow it in its livechat settings.',
+			'Delete a department and take it off its agents and conversations. The workspace must allow it in its livechat settings.',
 		riskLevel: 'destructive',
 	},
 	'livechatUnits.list': {
@@ -2764,7 +2856,8 @@ export const routes = {
 	'livechatUnits.remove': {
 		method: 'DELETE',
 		path: '/api/v1/livechat/units/{id}',
-		description: 'Delete a business unit. It needs a paid plan.',
+		description:
+			'Delete a business unit and take it off its departments and conversations. It needs a paid plan.',
 		riskLevel: 'destructive',
 	},
 	'livechatTags.list': {
@@ -2838,7 +2931,8 @@ export const routes = {
 	'livechatSlas.create': {
 		method: 'POST',
 		path: '/api/v1/livechat/sla',
-		description: 'Create an SLA policy. It needs a paid plan.',
+		description:
+			'Create an SLA policy. Its name and due time must differ from the other policies. It needs a paid plan.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -2846,7 +2940,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/v1/livechat/sla/{slaId}',
 		description:
-			'Change an SLA policy. An unknown ID changes nothing and gives no error. It needs a paid plan.',
+			'Change an SLA policy. Open conversations with it get the new due time. An unknown ID changes nothing and gives no error. It needs a paid plan.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -2913,7 +3007,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/canned-responses',
 		description:
-			'Create a canned response, or replace one with its _id. It needs a paid plan.',
+			'Create a canned response, or replace one with its _id. The shortcut must be new. It needs a paid plan.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},

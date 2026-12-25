@@ -428,7 +428,7 @@ await corsair.rocketchat.api.rooms.hide({ roomId: '6759dea438288929cff551c' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `roomId` | `string` | No | Room ID |
+| `roomId` | `string` | Yes | Room ID |
 
 
 
@@ -636,7 +636,7 @@ await corsair.rocketchat.api.rooms.listAll({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `types` | `string[]` | No | Kinds of rooms: d direct messages, c channels, p private groups, l livechat, discussions, teams |
+| `types` | `(c \| d \| p \| l \| discussions \| teams)[]` | No | Kinds of rooms: d direct messages, c channels, p private groups, l livechat, discussions, teams |
 | `filter` | `string` | No | The rooms name |
 | `count` | `number` | No | How many to return. The workspace can set a limit. |
 | `offset` | `number` | No | How many to skip, from the start |
@@ -1134,24 +1134,14 @@ await corsair.rocketchat.api.rooms.setFavorite({ roomId: 'GENERAL', favorite: tr
 
 `rooms.setNotifications`
 
-Set your own notifications for a room.
+Set your own notifications for a room. Settings you leave out stay.
 
 **Risk:** `write`
 
 ```ts
 await corsair.rocketchat.api.rooms.setNotifications({
-	roomId: '5of4weEXaH7yncxz9',
-	notifications: {
-		desktopNotifications: 'all',
-		disableNotifications: 0,
-		emailNotifications: 'nothing',
-		audioNotificationValue: 'beep',
-		desktopNotificationDuration: '2',
-		audioNotifications: 'all',
-		unreadAlert: 'nothing',
-		hideUnreadStatus: 0,
-		mobilePushNotifications: 'mentions',
-	},
+	roomId: 'ByehQjC44FwMeiLbX',
+	notifications: { desktopNotifications: 'mentions', hideUnreadStatus: '1' },
 });
 ```
 
@@ -1167,15 +1157,15 @@ await corsair.rocketchat.api.rooms.setNotifications({
 
 ```text
 {
-  desktopNotifications?: string,
-  disableNotifications?: string | number,
-  emailNotifications?: string,
-  audioNotificationValue?: string,
-  desktopNotificationDuration?: string,
-  audioNotifications?: string,
-  unreadAlert?: string,
-  hideUnreadStatus?: string | number,
-  mobilePushNotifications?: string
+  desktopNotifications?: all | mentions | nothing | default,
+  mobilePushNotifications?: all | mentions | nothing | default,
+  emailNotifications?: all | mentions | nothing | default,
+  unreadAlert?: all | mentions | nothing | default,
+  disableNotifications?: 0 | 1,
+  hideUnreadStatus?: 0 | 1,
+  hideMentionStatus?: 0 | 1,
+  muteGroupMentions?: 0 | 1,
+  audioNotificationValue?: string
 }
 ```
 </Accordion>
@@ -1228,7 +1218,7 @@ await corsair.rocketchat.api.rooms.unmuteUser({ userId: 'BsNr28znDkG8aeo7W', roo
 
 `rooms.updateSettings`
 
-Change the settings of a room, such as its privacy, read-only mode or how long messages are kept.
+Change the settings of a room, such as its privacy, read-only mode or how long messages are kept. Settings you leave out stay.
 
 **Risk:** `destructive`
 
@@ -1247,32 +1237,19 @@ await corsair.rocketchat.api.rooms.updateSettings({ rid: 'JZ8Y2dLfYhsg323Rf', ro
 | `featured` | `boolean` | No | Whether the room is featured or not. |
 | `roomTopic` | `string` | No | The topic of the room. |
 | `roomAnnouncement` | `string` | No | The announcement of the room. |
-| `roomCustomFields` | `Record<string, JsonValue>` | No | Custom fields by name |
-| `roomType` | `string` | No | The type of the room. It could be c for public rooms or p for private rooms. |
+| `roomCustomFields` | `Record<string, JsonValue>` | No | All custom fields of the room. The ones you leave out are removed. |
+| `roomType` | `c \| p` | No | The type of the room. It could be c for public rooms or p for private rooms. |
 | `readOnly` | `boolean` | No | Only owners and moderators can post |
 | `reactWhenReadOnly` | `boolean` | No | Whether users can react when the room is read-only. |
-| `systemMessages` | `string[]` | No | The system messages that the room supports. |
+| `systemMessages` | `string[]` | No | All kinds of notices to hide in the room |
 | `default` | `boolean` | No | New users join it automatically |
-| `streamingOptions` | `Record<string, JsonValue>` | No | Livestream settings |
-| `retentionEnabled` | `boolean` | No | Whether retention is enabled for the room or not. |
-| `retentionMaxAge` | `string` | No | The maximum age (in days) of messages to be retained in the room. |
-| `retentionExcludePinned` | `boolean` | No | Whether to exclude pinned messages from retention or not. |
-| `retentionFilesOnly` | `boolean` | No | Whether to retain only files in the room or not. |
-| `retentionIgnoreThreads` | `boolean` | No | Whether to ignore threads when retaining messages or not. |
-| `retentionOverrideGlobal` | `boolean` | No | Whether to override the global retention settings for the room or not. |
+| `retentionEnabled` | `boolean` | No | Delete old messages automatically |
+| `retentionMaxAge` | `number` | No | After how many days messages are deleted. Older messages go for everyone. |
+| `retentionExcludePinned` | `boolean` | No | Keep pinned messages |
+| `retentionFilesOnly` | `boolean` | No | Delete only the files |
+| `retentionIgnoreThreads` | `boolean` | No | Keep threads |
+| `retentionOverrideGlobal` | `boolean` | No | Use these settings instead of the ones of the workspace |
 | `favorite` | `Record<string, JsonValue>` | No | The favorite settings of the room. Whether the room is marked as favorite and whether it is set as the default room. |
-| `sidepanel` | `object` | No | What the side panel lists: channels, discussions or both |
-
-<AccordionGroup>
-<Accordion title="sidepanel full type">
-
-```text
-{
-  items?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 

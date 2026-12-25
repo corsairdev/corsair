@@ -1,7 +1,7 @@
 ---
 title: "Rocket.Chat API: Me"
 sidebarTitle: "Me"
-description: "Rocket.Chat API reference for Me: 4 `rocketchat.api.*` operations with input and output types."
+description: "Rocket.Chat API reference for Me: 9 `rocketchat.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -118,58 +118,78 @@ await corsair.rocketchat.api.me.getPreferences({});
 
 ---
 
-## setPreferences
+## resetAvatar
 
-`me.setPreferences`
+`me.resetAvatar`
 
-Change your preferences, such as notifications and language.
+Remove your own profile picture, so your initials show again.
 
 **Risk:** `write`
 
 ```ts
-await corsair.rocketchat.api.me.setPreferences({
-	userId: 'rbAXPnMktTFbNpwtJ',
+await corsair.rocketchat.api.me.resetAvatar({ userId: 'BsNr28znDkG8aeo7W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setAvatar
+
+`me.setAvatar`
+
+Set your own profile picture from a URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.me.setAvatar({ avatarUrl: 'https://example.com/me.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatarUrl` | `string` | Yes | URL of the picture. Rocket.Chat downloads it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setPhones
+
+`me.setPhones`
+
+Replace your phone numbers. Numbers you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.me.setPhones({
 	data: {
-		language: 'en',
-		newRoomNotification: 'door',
-		newMessageNotification: 'chime',
-		muteFocusedConversations: true,
-		clockMode: 0,
-		useEmojis: true,
-		convertAsciiEmoji: true,
-		saveMobileBandwidth: true,
-		collapseMediaByDefault: true,
-		autoImageLoad: true,
-		emailNotificationMode: 'mentions',
-		unreadAlert: true,
-		notificationsSoundVolume: 0,
-		desktopNotifications: 'mentions',
-		pushNotifications: 'mentions',
-		enableAutoAway: true,
-		highlights: ['["deploy", "docker"]'],
-		messageViewMode: 0,
-		hideUsernames: true,
-		hideRoles: true,
-		displayAvatars: true,
-		hideFlexTab: true,
-		sendOnEnter: 'sendOnEnter',
-		idleTimeLimit: 300,
-		sidebarShowFavorites: true,
-		sidebarShowUnread: true,
-		statusVisibilityDenied: ['bob', 'rocket.cat'],
-		sidebarSortby: 'sidebarSortby',
-		sidebarViewMode: 'sidebarViewMode',
-		sidebarDisplayAvatar: true,
-		sidebarGroupByType: true,
-		sidebarCategories: [{ _id: 'Favorites', name: 'Favorites', default: true }, {
-			_id: 'qT7bXk2mZ9wLpR4sD',
-			name: 'Project Apollo',
-			showUnreads: true,
-			keepUnreadsOnTop: false,
-		}, { _id: 'Channels', name: 'Channels', default: true }],
-		dontAskAgainList: [{}],
-		notifyCalendarEvents: false,
-		themeAppearence: 'auto',
+		phones: [{ number: '+15550100', label: 'Work' }],
 	},
 });
 ```
@@ -178,7 +198,183 @@ await corsair.rocketchat.api.me.setPreferences({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `userId` | `string` | No | The user ID whose preferences you want to change. If an ID is not provided, the preferences will be set for the user who is sending the request. |
+| `data` | `object` | Yes | The fields to change |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phones: {
+    number: string,
+    label?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  username?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  type?: string | null,
+  status?: string | null,
+  active?: boolean | null,
+  _updatedAt?: string | null,
+  __rooms?: string[] | null,
+  roles?: string[] | null,
+  name?: string | null,
+  settings?: JsonValue | null,
+  lastLogin?: string | null,
+  statusConnection?: string | null,
+  utcOffset?: number | null,
+  banners?: {
+    versionUpdate-6_0_0?: {
+      id?: string | null,
+      priority?: JsonValue | null,
+      title?: string | null,
+      text?: string | null,
+      textArguments?: string[] | null,
+      link?: string | null,
+      modifiers?: Record<string, JsonValue>[] | null,
+      read?: boolean | null
+    } | null,
+    versionUpdate-6_2_8?: {
+      id?: string | null,
+      priority?: JsonValue | null,
+      title?: string | null,
+      text?: string | null,
+      textArguments?: string[] | null,
+      link?: string | null,
+      modifiers?: Record<string, JsonValue>[] | null
+    } | null
+  } | null,
+  statusDefault?: string | null,
+  statusText?: string | null,
+  operator?: boolean | null,
+  livechatStatusSystemModified?: boolean | null,
+  statusLivechat?: string | null,
+  livechatCount?: number | null,
+  livechat?: {
+    maxNumberSimultaneousChat?: JsonValue | null
+  } | null,
+  bio?: string | null,
+  nickname?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPreferenceLists
+
+`me.setPreferenceLists`
+
+Replace your highlight words, the people who can't see your status, your sidebar categories or your hidden warnings. Each list you send replaces the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.me.setPreferenceLists({
+	data: {
+		highlights: ['launch', 'outage'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The lists to replace. Lists you leave out stay. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  highlights?: string[],
+  statusVisibilityDenied?: string[],
+  sidebarCategories?: {
+    _id: string,
+    name: string,
+    default?: boolean,
+    showUnreads?: boolean,
+    keepUnreadsOnTop?: boolean
+  }[],
+  dontAskAgainList?: {
+    action?: string,
+    label?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  settings?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPreferences
+
+`me.setPreferences`
+
+Change your own preferences, such as notifications and language. Preferences you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.me.setPreferences({
+	data: { language: 'en', desktopNotifications: 'mentions', enableAutoAway: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
 | `data` | `object` | Yes | The fields to change |
 
 <AccordionGroup>
@@ -202,8 +398,6 @@ await corsair.rocketchat.api.me.setPreferences({
   desktopNotifications?: string,
   pushNotifications?: string,
   enableAutoAway?: boolean,
-  highlights?: string[],
-  messageViewMode?: number,
   hideUsernames?: boolean,
   hideRoles?: boolean,
   displayAvatars?: boolean,
@@ -212,26 +406,14 @@ await corsair.rocketchat.api.me.setPreferences({
   idleTimeLimit?: number,
   sidebarShowFavorites?: boolean,
   sidebarShowUnread?: boolean,
-  statusVisibilityDenied?: string[],
   sidebarSortby?: string,
   sidebarViewMode?: string,
   sidebarDisplayAvatar?: boolean,
   sidebarGroupByType?: boolean,
-  sidebarCategories?: {
-    _id: string,
-    name: string,
-    default?: boolean,
-    showUnreads?: boolean,
-    keepUnreadsOnTop?: boolean
-  }[],
-  dontAskAgainList?: {
-    action?: string,
-    label?: string
-  }[],
   notifyCalendarEvents?: boolean,
   themeAppearence?: string,
   masterVolume?: number,
-  alsoSendThreadToChannel?: string,
+  alsoSendThreadToChannel?: default | always | never,
   desktopNotificationRequireInteraction?: boolean,
   showThreadsInMainChannel?: boolean,
   fontSize?: string,
@@ -270,11 +452,43 @@ await corsair.rocketchat.api.me.setPreferences({
 
 ---
 
+## setStatus
+
+`me.setStatus`
+
+Set your own status and status text.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.me.setStatus({ message: 'In a meeting', status: 'busy', expiresAt: '2026-12-01T18:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | No | Your status text. Leaving this out keeps the text, except with online. |
+| `status` | `online \| away \| busy \| offline` | No | Your status. Setting online without a message clears the text and any status you set by hand. |
+| `expiresAt` | `string` | No | When the status ends, in ISO 8601. It must be in the future. Your earlier status then comes back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
 ## update
 
 `me.update`
 
-Change your own name, username, nickname, bio, status or phone numbers.
+Change your own name, username, nickname, bio or status. Custom fields you leave out stay.
 
 **Risk:** `write`
 
@@ -300,12 +514,8 @@ await corsair.rocketchat.api.me.update({
   bio?: string,
   username?: string,
   name?: string,
-  statusType?: string,
-  statusText?: string,
-  phones?: {
-    number: string,
-    label?: string
-  }[]
+  statusType?: online | away | busy | offline,
+  statusText?: string
 }
 ```
 </Accordion>

@@ -139,6 +139,11 @@ function resetAfter(response: Response) {
 
 // Only the listed places are cleared, so messages and custom fields stay as they are.
 function remove(value: unknown, [name, ...rest]: string[]): void {
+	if (name === '[]') {
+		// The reply itself is a list.
+		if (Array.isArray(value)) for (const item of value) remove(item, rest);
+		return;
+	}
 	if (!isRecord(value) || !name) return;
 	const key = name.replace('[]', '');
 	if (!rest.length) {
@@ -172,6 +177,20 @@ function maskAddress(address: string) {
 				)
 				.join('&'),
 	);
+}
+
+/** True when an input is an address that still carries the mark of a hidden part. */
+function hasHiddenAddress(value: unknown): boolean {
+	if (typeof value === 'string') {
+		const address = value.trim();
+		return (
+			/^https?:\/\//i.test(address) &&
+			!/\s/.test(address) &&
+			/(?:\*|%2a){3}/i.test(address)
+		);
+	}
+	if (Array.isArray(value)) return value.some(hasHiddenAddress);
+	return isRecord(value) && Object.values(value).some(hasHiddenAddress);
 }
 
 function maskAddresses(on: true | undefined, data: unknown): unknown {
@@ -232,7 +251,7 @@ export async function send(
 	args: Args,
 ): Promise<unknown> {
 	const route: Route = routes[id];
-	if (route.mask && /https?:\/\/[^\s"]*\*\*\*/i.test(JSON.stringify(args)))
+	if (route.mask && hasHiddenAddress(args))
 		throw new Error(
 			'Rocket.Chat ' +
 				id +

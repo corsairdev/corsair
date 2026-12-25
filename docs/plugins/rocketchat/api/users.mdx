@@ -420,12 +420,12 @@ await corsair.rocketchat.api.users.listByStatus({
 | `offset` | `number` | No | How many to skip, from the start |
 | `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
 | `count` | `number` | No | How many to return. The workspace can set a limit. |
-| `status` | `string` | No | Filter users based on their activation status. It can either be active or deactivated |
+| `status` | `active \| deactivated` | No | Whether the account is turned on |
 | `hasLoggedIn` | `boolean` | No | Filter the users who have logged into their accounts for the first time. |
 | `type` | `string` | No | Filter the type of users to be returned. For example, 'bot', 'user', 'app', etc. |
 | `roles` | `string[]` | No | Only users with these roles |
 | `searchTerm` | `string` | No | Filter the list of users returned based on a search term |
-| `inactiveReason` | `string[]` | No | Why the account is off: idle_too_long, deactivated or pending_approval |
+| `inactiveReason` | `(deactivated \| pending_approval \| idle_too_long)[]` | No | Why the account is off |
 
 
 
@@ -605,7 +605,7 @@ await corsair.rocketchat.api.users.logOut({ userId: 'BsNr28znDkG8aeo7W' });
 
 `users.remove`
 
-Delete a user and every direct message room with them. The reply lists other rooms deleted with them. What happens to their other messages depends on the workspace settings.
+Delete a user and every direct message room with them. Webhooks that post as them are turned off. The reply lists other rooms deleted with them. What happens to their other messages depends on the workspace settings.
 
 **Risk:** `destructive`
 
@@ -637,9 +637,9 @@ await corsair.rocketchat.api.users.remove({ userId: 'BsNr28znDkG8aeo7W', confirm
 
 `users.resetAvatar`
 
-Remove a profile picture, so the initials show again.
+Remove someone else's profile picture, so the initials show again. It needs an admin permission.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.rocketchat.api.users.resetAvatar({ userId: 'BsNr28znDkG8aeo7W' });
@@ -742,20 +742,20 @@ await corsair.rocketchat.api.users.setActive({ activeStatus: true, userId: 'BsNr
 
 `users.setAvatar`
 
-Set your profile picture from a URL, or someone else's if you may.
+Set someone else's profile picture from a URL. It needs an admin permission.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.rocketchat.api.users.setAvatar({ avatarUrl: 'http://domain.tld/to/my/own/avatar.jpg' });
+await corsair.rocketchat.api.users.setAvatar({ avatarUrl: 'https://example.com/kim.png', userId: 'BsNr28znDkG8aeo7W' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `avatarUrl` | `string` | Yes | The image URL you want to set as the user avatar. |
-| `userId` | `string` | No | The ID or username of the user. If not provided, the avatar of the user who is sending the request is updated. |
+| `avatarUrl` | `string` | Yes | URL of the picture. Rocket.Chat downloads it. |
+| `userId` | `string` | Yes | User ID |
 
 
 
@@ -773,22 +773,22 @@ await corsair.rocketchat.api.users.setAvatar({ avatarUrl: 'http://domain.tld/to/
 
 `users.setStatus`
 
-Set your status and status text, or someone else's if you may.
+Set someone else's status and status text. It needs an admin permission.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.rocketchat.api.users.setStatus({ message: 'In a meeting', status: 'busy', expiresAt: '2026-12-01T18:00:00.000Z' });
+await corsair.rocketchat.api.users.setStatus({ message: 'On holiday', status: 'away', userId: 'BsNr28znDkG8aeo7W' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | No | The user's status message. At least one of the message or status fields is required. |
-| `status` | `string` | No | The user's status like online, away, busy, or offline. At least one of the message or status fields is required. |
-| `expiresAt` | `string` | No | Date as an ISO 8601 string. Sets an expiration time for the status. When this time passes, the presence engine restores the user's previous status. Must be a future date. Omit this field to keep the status until it is changed again. |
-| `userId` | `string` | No | The user ID for which you want to set the status. You don't need to add this if you are setting the status for yourself. |
+| `message` | `string` | No | Their status text. Leaving this out keeps the text, except with online. |
+| `status` | `online \| away \| busy \| offline` | No | Their status. Setting online without a message clears the text and any status they set by hand. |
+| `expiresAt` | `string` | No | When the status ends, in ISO 8601. It must be in the future. The earlier status then comes back. |
+| `userId` | `string` | Yes | User ID |
 
 
 

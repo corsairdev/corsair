@@ -313,3 +313,171 @@ it('reads every page of a team', async () => {
 	await api.teams.listMembers({ teamId: 't1', count: 50, offset: 50 });
 	expect(sent().url.search).toBe('?teamId=t1&count=50&offset=50');
 });
+
+it('keeps webhook tokens and join codes out of every read', async () => {
+	const room = { _id: 'r1', name: 'plans', joinCode: 'secret' };
+	const entry = {
+		_id: 'h1',
+		event: 'sendMessage',
+		url: 'https://example.com/hook',
+		integration: { _id: 'i1', name: 'Orders', token: 'secret' },
+		data: {
+			token: 'secret',
+			text: 'order 7',
+			room: {
+				...room,
+				v: { token: 'secret' },
+				lastMessage: { msg: 'hi', token: 'secret' },
+			},
+		},
+		httpCallData: { token: 'secret', text: 'order 7' },
+		httpResult: 'token taken',
+	};
+	answer({ history: [entry], count: 1, offset: 0, total: 1 });
+	const history = await api.integrations.listHistory({ id: 'i1' });
+	expect(JSON.stringify(history)).not.toContain('secret');
+	expect(history.history?.[0]).toMatchObject({
+		integration: { _id: 'i1', name: 'Orders' },
+		httpResult: 'token taken',
+	});
+
+	// The ID of an invite is its code, and this reply is a bare list.
+	const invite = {
+		_id: 'secret',
+		url: 'https://go.rocket.chat/invite?secret',
+		rid: 'r1',
+		days: 1,
+		maxUses: 0,
+		uses: 2,
+	};
+	mock.mockImplementation(async () => Response.json([invite]));
+	expect(await api.invites.list({})).toEqual([
+		{ rid: 'r1', days: 1, maxUses: 0, uses: 2 },
+	]);
+
+	const teamId = 't1';
+	answer({ rooms: [room] });
+	const replies: unknown[] = [
+		await api.teams.listRooms({ teamId }),
+		await api.teams.listRoomsOfUser({ teamId, userId: 'u1' }),
+		await api.teams.addRooms({ teamId, rooms: ['r1'] }),
+	];
+	answer({ data: [room] });
+	replies.push(await api.teams.listChildren({ teamId }));
+	answer({ room });
+	replies.push(
+		await api.teams.updateRoom({ roomId: 'r1', isDefault: false }),
+		await api.teams.removeRoom({ teamId, roomId: 'r1' }),
+	);
+	for (const reply of replies) {
+		expect(JSON.stringify(reply)).toContain('plans');
+		expect(JSON.stringify(reply)).not.toContain('secret');
+	}
+});
+
+it('needs a yes to replace a list, change someone else or show something to a visitor', async () => {
+	for (const id of [
+		'livechat.hold',
+		'livechat.requestTranscriptPdf',
+		'invites.create',
+		'me.setPhones',
+		'me.setPreferenceLists',
+		'users.setStatus',
+		'users.setAvatar',
+		'users.resetAvatar',
+	] as const)
+		expect([id, endpointMeta[id].riskLevel]).toEqual([id, 'destructive']);
+	const phones = [{ number: '+15550100' }];
+	await expect(
+		api.me.update({ data: { phones } } as object as { data: { name: string } }),
+	).rejects.toThrow('phones');
+	for (const list of [
+		'highlights',
+		'statusVisibilityDenied',
+		'sidebarCategories',
+		'dontAskAgainList',
+	])
+		await expect(
+			api.me.setPreferences({ data: { [list]: [] } }),
+		).rejects.toThrow(list);
+	const other = { userId: 'u2' };
+	await expect(
+		api.me.setPreferences({ ...other, data: {} } as { data: object }),
+	).rejects.toThrow('userId');
+	await expect(
+		api.me.setStatus({ ...other, status: 'busy' } as { status: 'busy' }),
+	).rejects.toThrow('userId');
+	await expect(
+		api.me.setAvatar({ ...other, avatarUrl: 'https://example.com/a.png' } as {
+			avatarUrl: string;
+		}),
+	).rejects.toThrow('userId');
+	const inTeam = { name: 'x', extraData: { teamId: 't1' } as object };
+	await expect(api.channels.create(inTeam)).rejects.toThrow('teamId');
+	await expect(api.groups.create(inTeam)).rejects.toThrow('teamId');
+	expect(mock).not.toHaveBeenCalled();
+	answer({});
+	await api.me.resetAvatar({});
+	expect(sent().body).toBe('{}');
+	await api.me.setPhones({ data: { phones } });
+	expect(sent(1).url.pathname).toBe('/api/v1/users.updateOwnBasicInfo');
+});
+
+it('takes only values the server takes', async () => {
+	const role = { roleId: 'r1', name: 'Support' };
+	// Without the scope, the server turns a room role into one for the whole workspace.
+	await expect(
+		api.roles.update(role as Parameters<typeof api.roles.update>[0]),
+	).rejects.toThrow('scope');
+	await expect(
+		api.permissions.update({ permissions: [{ _id: 'edit-room' }] } as never),
+	).rejects.toThrow('roles');
+	const status = { name: 'Lunch', statusType: 'Away' as 'away' };
+	await expect(api.userStatuses.create(status)).rejects.toThrow('statusType');
+	const hook = {
+		name: 'x',
+		enabled: true,
+		username: 'bot',
+		channel: '#a',
+		scriptEnabled: false,
+		event: 'sendMessage',
+		urls: [],
+	};
+	const words = 'order,refund' as unknown as string[];
+	await expect(
+		api.integrations.createOutgoing({ ...hook, triggerWords: words }),
+	).rejects.toThrow('triggerWords');
+	expect(mock).not.toHaveBeenCalled();
+	answer({});
+	await api.integrations.createOutgoing({
+		name: 'Orders',
+		enabled: true,
+		username: 'orders.bot',
+		channel: '#orders',
+		scriptEnabled: false,
+		event: 'sendMessage',
+		urls: ['https://example.com/hook'],
+		triggerWords: ['order', 'refund'],
+	});
+	expect(JSON.parse(String(sent().body)).triggerWords).toEqual([
+		'order',
+		'refund',
+	]);
+	await api.rooms.setNotifications({
+		roomId: 'r1',
+		notifications: { desktopNotifications: 'mentions', hideUnreadStatus: '1' },
+	});
+	expect(JSON.parse(String(sent(1).body)).notifications).toEqual({
+		desktopNotifications: 'mentions',
+		hideUnreadStatus: '1',
+	});
+	await api.livechatTriggers.save({
+		name: 'Hello',
+		description: '',
+		enabled: true,
+		runOnce: true,
+		conditions: [{ name: 'chat-opened-by-visitor', value: null }],
+		actions: [{ name: 'send-message', params: { sender: 'queue', msg: 'Hi' } }],
+	});
+	expect(JSON.parse(String(sent(2).body)).conditions[0].value).toBeNull();
+});

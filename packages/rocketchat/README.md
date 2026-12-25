@@ -36,10 +36,12 @@ To answer a website visitor, take the conversation with `livechatInquiries.take`
 
 Two operations send a file: `files.upload` puts it on the server, then `files.send` shows it in the room.
 
+`channels.create` and `groups.create` only add you. Invite people, or add the room to a team, in a second call.
+
 Rocket.Chat allows about 10 calls a minute for each operation unless an admin raises the limit. Lists take `count` and `offset`.
 
 End-to-end encrypted rooms are not readable here. Sign-in codes, passwords, access tokens, private workspace settings and mass emails are left out. Outgoing webhooks of Rocket.Chat carry no signature, so this plugin has no events.
 
-In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. Approvals are kept in the `database` of `createCorsair`. Without one, a call that needs approval is refused.
+In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
 
 [API reference](https://developer.rocket.chat/apidocs)

@@ -78,6 +78,11 @@ export const endpoints = {
 		update: operation('me.update'),
 		getPreferences: operation('me.getPreferences'),
 		setPreferences: operation('me.setPreferences'),
+		setPhones: operation('me.setPhones'),
+		setPreferenceLists: operation('me.setPreferenceLists'),
+		setStatus: operation('me.setStatus'),
+		setAvatar: operation('me.setAvatar'),
+		resetAvatar: operation('me.resetAvatar'),
 	},
 	messages: {
 		post: operation('messages.post'),

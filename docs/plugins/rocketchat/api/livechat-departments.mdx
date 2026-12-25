@@ -13,7 +13,7 @@ Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists ev
 
 `livechatDepartments.archive`
 
-Archive a department, so it takes no new conversations.
+Archive a department and turn it off, so it takes no new conversations.
 
 **Risk:** `destructive`
 
@@ -79,7 +79,12 @@ await corsair.rocketchat.api.livechatDepartments.create({
   name: string,
   email: string,
   showOnOfflineForm: boolean,
-  description?: string
+  description?: string,
+  requestTagBeforeClosingChat?: boolean,
+  chatClosingTags?: string[],
+  fallbackForwardDepartment?: string,
+  departmentsAllowedToForward?: string[],
+  allowReceiveForwardOffline?: boolean
 }
 ```
 </Accordion>
@@ -88,7 +93,8 @@ await corsair.rocketchat.api.livechatDepartments.create({
 
 ```text
 {
-  agentId?: string,
+  agentId: string,
+  count?: number,
   order?: number
 }[]
 ```
@@ -469,7 +475,7 @@ await corsair.rocketchat.api.livechatDepartments.listArchived({});
 
 `livechatDepartments.remove`
 
-Delete a department. The workspace must allow it in its livechat settings.
+Delete a department and take it off its agents and conversations. The workspace must allow it in its livechat settings.
 
 **Risk:** `destructive`
 
@@ -499,7 +505,7 @@ await corsair.rocketchat.api.livechatDepartments.remove({ _id: 'a1b2c3d4' });
 
 `livechatDepartments.unarchive`
 
-Bring an archived department back.
+Bring an archived department back. It stays turned off until livechatDepartments.update turns it on.
 
 **Risk:** `destructive`
 
@@ -567,7 +573,12 @@ await corsair.rocketchat.api.livechatDepartments.update({
   name: string,
   email: string,
   showOnOfflineForm: boolean,
-  description?: string
+  description?: string,
+  requestTagBeforeClosingChat?: boolean,
+  chatClosingTags?: string[],
+  fallbackForwardDepartment?: string,
+  departmentsAllowedToForward?: string[],
+  allowReceiveForwardOffline?: boolean
 }
 ```
 </Accordion>
@@ -576,9 +587,9 @@ await corsair.rocketchat.api.livechatDepartments.update({
 
 ```text
 {
-  agentId?: string,
-  count?: string,
-  order?: string,
+  agentId: string,
+  count?: number,
+  order?: number,
   username?: string
 }[]
 ```
@@ -662,10 +673,22 @@ await corsair.rocketchat.api.livechatDepartments.updateAgents({
 |------|------|----------|-------------|
 | `_id` | `string` | Yes | The department ID. |
 | `upsert` | `object[]` | Yes | Agents to add or change. An unknown agent is skipped without an error. Leaving out count or order sets it to 0. |
-| `remove` | `Record<string, JsonValue>[]` | Yes | The object containing the details of the agent that you want to remove. |
+| `remove` | `object[]` | Yes | Agents to take out of the department |
 
 <AccordionGroup>
 <Accordion title="upsert full type">
+
+```text
+{
+  agentId: string,
+  count?: number,
+  order?: number,
+  username: string
+}[]
+```
+</Accordion>
+
+<Accordion title="remove full type">
 
 ```text
 {
