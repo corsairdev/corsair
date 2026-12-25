@@ -1757,6 +1757,7 @@ export const BaseProviders = [
 	'youcom',
 	'youtrack',
 	'youtube',
+	'zeffy',
 	'zendesk',
 	'zendesksell',
 	'zenefits',
@@ -3547,6 +3548,7 @@ export const ProviderDisplayNames = {
 	youcom: 'You.com',
 	youtrack: 'YouTrack',
 	youtube: 'YouTube',
+	zeffy: 'Zeffy',
 	zendesk: 'Zendesk',
 	zendesksell: 'Zendesk Sell',
 	zenefits: 'TriNet HR Platform',
@@ -5344,6 +5346,7 @@ export type AllProviders =
 	| 'youcom'
 	| 'youtrack'
 	| 'youtube'
+	| 'zeffy'
 	| 'zendesk'
 	| 'zendesksell'
 	| 'zenefits'
