@@ -892,15 +892,18 @@ export const theSportsDBEndpointSchemas = Object.fromEntries(
 		{ input, output },
 	]),
 ) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+// As above: each entry keeps its own ID.
 export const theSportsDBEndpointMeta = Object.fromEntries(
 	Object.entries(operations).map(([id, { description }]) => [
 		id,
 		{ riskLevel: 'read', description },
 	]),
 ) as { [Id in OperationId]: { riskLevel: 'read'; description: string } };
+// As above: each entry keeps its own ID.
 export const theSportsDBEndpointInputSchemas = Object.fromEntries(
 	Object.entries(operations).map(([id, { input }]) => [id, input]),
 ) as { [Id in OperationId]: Operations[Id]['input'] };
+// As above: each entry keeps its own ID.
 export const theSportsDBEndpointOutputSchemas = Object.fromEntries(
 	Object.entries(operations).map(([id, { output }]) => [id, output]),
 ) as { [Id in OperationId]: Operations[Id]['output'] };

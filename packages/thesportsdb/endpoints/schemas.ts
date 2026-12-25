@@ -85,23 +85,20 @@ export const Standing = z.looseObject({
 	dateUpdated: field,
 });
 export const TeamHit = z.looseObject({
-	idLeague: field,
-	strLeague: field,
-	strSport: field,
-	strBadge: field,
-	strCountry: field,
-	strCurrentSeason: field,
-	strGender: field,
 	idTeam: field,
 	strTeam: field,
 	strTeamShort: field,
 	strColour1: field,
 	strColour2: field,
 	strColour3: field,
+	idLeague: field,
+	strLeague: field,
+	strBadge: field,
 	strLogo: field,
 	strBanner: field,
 	strFanart1: field,
 	strEquipment: field,
+	strCountry: field,
 });
 export const Team = z.looseObject({
 	idTeam: field,
@@ -560,6 +557,7 @@ export const Country = z.looseObject({
 	flag_url_32: field,
 	flag_url_64: field,
 });
+/** A computed key widens to string. The assertion gives it its own name back. */
 export const listOf = <K extends string, T extends z.ZodType>(
 	name: K,
 	record: T,

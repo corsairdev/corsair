@@ -15,15 +15,17 @@ type Wire = {
 	/** Sent as JSON. Such a call is a POST that only reads. */
 	body?: object;
 	headers?: Record<string, string>;
+	/** `unknown`, because each operation has its own shape. */
 	reply: unknown;
 	/** Only where the plugin adds to the reply. */
 	result?: unknown;
 };
-// The example replies that TheSportsDB publishes for each address, with long lists cut short. `unknown` because each one has its operation's own shape.
+// The example replies that TheSportsDB publishes for each address, with long lists cut short.
 const wire: Record<Operation, Wire> = require('./wire.json');
 const docs: {
 	apiExamples: Record<string, { args: object }>;
 } = require('./plugin-docs.yaml');
+// Object.keys gives plain strings. These are the keys of the file whose type stands above.
 const operations = Object.keys(wire) as Operation[];
 
 const plugin = thesportsdb({
@@ -37,6 +39,7 @@ function call(id: Operation, args: object): Promise<unknown> {
 	const [group = '', action = ''] = id.split('.');
 	return Reflect.get(Reflect.get(api, group), action)(args);
 }
+// Tests send every reply through here, also wrong ones, so the value can have any shape.
 function reply(value: unknown, init?: ResponseInit) {
 	const body = typeof value === 'string' ? value : JSON.stringify(value);
 	return jest

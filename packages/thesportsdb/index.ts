@@ -60,6 +60,7 @@ export type TheSportsDBPlugin<T extends TheSportsDBPluginOptions> =
 	>;
 
 export function thesportsdb<const T extends TheSportsDBPluginOptions>(
+	// Without options T is inferred as {}, which every caller may pass. TypeScript cannot check a default against T.
 	incoming: TheSportsDBPluginOptions & T = {} as TheSportsDBPluginOptions & T,
 ): TheSportsDBPlugin<T> {
 	const options = { ...incoming, authType: 'api_key' as const };
