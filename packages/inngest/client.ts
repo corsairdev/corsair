@@ -96,6 +96,7 @@ export async function send(
 						String(args.path ?? '')
 							.split('/')
 							.at(-1) || undefined,
+					maxBytes: 25 * 1024 * 1024,
 				});
 			// Error replies and successful records have different envelopes.
 			const text = await read(res).catch((error) => {

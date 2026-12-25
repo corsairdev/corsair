@@ -2,21 +2,25 @@ import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
-const identifier = z.union([z.string().min(1), z.number()]);
+// JavaScript rounds whole numbers above 2^53, and a rounded ID is the ID of something else. Those have to come as text.
+const identifier = z.union([z.string().min(1), z.number().int()]);
+// An ID is one part of the address. It is checked here and encoded once, so nothing in it can lead to another address.
+const safePart = (value: string | number) =>
+	!/^\.{1,2}$|[/\\%?#]|[^\S ]|^ | $|[\x00-\x1f\x7f]/.test(String(value));
 const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
+	(value) => safePart(value) && !String(value).includes(' '),
 );
+// A name the customer chose can hold a space.
+const ownKey = identifier.refine(safePart);
+// This one can hold a slash, which goes out encoded.
+const pathKey = z
+	.string()
+	.min(1)
+	.refine((value) => value.split('/').every(safePart));
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
 const dateTime = z.iso.datetime({ offset: true });
-const name = z
-	.string()
-	.min(1)
-	.refine(
-		(value) => !['.', '..'].includes(value) && !/[\\\x00-\x1f\x7f]/.test(value),
-	);
+
 const v2AccountRecord = z.looseObject({
 	createdAt: z.string().nullish(),
 	email: z.string().nullish(),
@@ -246,9 +250,8 @@ const v2TraceSpanMetadataRecord = z.looseObject({
 	updatedAt: z.string().nullish(),
 	values: z.record(z.string(), z.string()).nullish(),
 });
-// Open JSON in children, input, output: the API leaves the shape to the customer or does not document it.
-const v2TraceSpanRecord = z.looseObject({
-	children: z.array(z.json()).nullish(),
+// Open JSON in input, output: the API leaves the shape to the customer or does not document it.
+const traceSpan = z.looseObject({
 	durationMs: z.string().nullish(),
 	endedAt: z.string().nullish(),
 	groupKind: z.string().nullish(),
@@ -264,6 +267,10 @@ const v2TraceSpanRecord = z.looseObject({
 	stepId: anyId.nullish(),
 	stepOp: z.string().nullish(),
 	stepType: z.string().nullish(),
+});
+type TraceSpan = z.infer<typeof traceSpan> & { children?: TraceSpan[] | null };
+const v2TraceSpanRecord: z.ZodType<TraceSpan> = traceSpan.extend({
+	children: z.array(z.lazy(() => v2TraceSpanRecord)).nullish(),
 });
 const v2FunctionTraceRecord = z.looseObject({
 	rootSpan: v2TraceSpanRecord.nullish(),
@@ -624,44 +631,43 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of apps to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of apps to return per page (min: 1, max: 100). Default 20.',
+			),
 		archived: z
 			.boolean()
 			.optional()
 			.describe('Whether to return archived apps instead of active apps'),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'apps.get': z.strictObject({
-		appId: name.describe('The user-defined app ID'),
+		appId: pathKey.describe('The user-defined app ID'),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'apps.remove': z.strictObject({
-		appId: name.describe('The user-defined app ID'),
+		appId: pathKey.describe('The user-defined app ID'),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'apps.listSyncs': z.strictObject({
-		appId: name.describe('The user-defined app ID'),
+		appId: pathKey.describe('The user-defined app ID'),
 		cursor: z
 			.string()
 			.optional()
@@ -673,38 +679,35 @@ export const inngestEndpointInputSchemas = {
 			.int()
 			.optional()
 			.describe(
-				'Number of syncs to return per page: 1-100; 0 or omitted uses 20',
+				'Number of syncs to return per page: 1-100; 0 or omitted uses 20. Default 20.',
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'apps.getSync': z.strictObject({
-		appId: name.describe('The user-defined app ID'),
+		appId: pathKey.describe('The user-defined app ID'),
 		syncId: segment.describe('Sync UUID'),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'apps.sync': z.strictObject({
-		appId: name.describe('App ID'),
+		appId: pathKey.describe('App ID'),
 		body: z.strictObject({
 			url: z.string().describe('URL for the Inngest endpoint in the app'),
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -721,7 +724,9 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of functions to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of functions to return per page (min: 1, max: 100). Default 20.',
+			),
 		metadataType: z
 			.string()
 			.optional()
@@ -736,15 +741,14 @@ export const inngestEndpointInputSchemas = {
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'functions.listByApp': z.strictObject({
-		appId: name,
+		appId: pathKey,
 		cursor: z
 			.string()
 			.optional()
@@ -753,23 +757,23 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of functions to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of functions to return per page (min: 1, max: 100). Default 20.',
+			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'functions.get': z.strictObject({
-		appId: name,
-		functionId: name,
+		appId: pathKey,
+		functionId: pathKey,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -777,8 +781,8 @@ export const inngestEndpointInputSchemas = {
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'functions.invoke': z.strictObject({
-		appId: name.describe('The ID of the app containing the function'),
-		functionId: name.describe('The ID of the function to invoke'),
+		appId: pathKey.describe('The ID of the app containing the function'),
+		functionId: pathKey.describe('The ID of the function to invoke'),
 		body: z.strictObject({
 			data: z
 				.record(z.string(), z.json())
@@ -793,39 +797,36 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'functions.pause': z.strictObject({
-		appId: name.describe('App ID.'),
-		functionId: name.describe('Function ID.'),
+		appId: pathKey.describe('App ID.'),
+		functionId: pathKey.describe('Function ID.'),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'functions.resume': z.strictObject({
-		appId: name.describe('App ID.'),
-		functionId: name.describe('Function ID.'),
+		appId: pathKey.describe('App ID.'),
+		functionId: pathKey.describe('Function ID.'),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'functions.pauseMany': z.strictObject({
-		appId: name,
+		appId: pathKey,
 		body: z.strictObject({
 			functionIds: z
 				.array(z.string())
@@ -837,15 +838,14 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'functions.resumeMany': z.strictObject({
-		appId: name,
+		appId: pathKey,
 		body: z.strictObject({
 			functionIds: z
 				.array(z.string())
@@ -857,40 +857,37 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'functions.archive': z.strictObject({
-		appId: name,
-		functionId: name,
+		appId: pathKey,
+		functionId: pathKey,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'functions.unarchive': z.strictObject({
-		appId: name,
-		functionId: name,
+		appId: pathKey,
+		functionId: pathKey,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'functions.getObjectState': z.strictObject({
-		appId: name.describe('App ID defined in user code'),
-		functionId: name.describe('User-defined ID of the object function'),
+		appId: pathKey.describe('App ID defined in user code'),
+		functionId: pathKey.describe('User-defined ID of the object function'),
 		key: z.string().describe('Key of the object instance'),
 		version: z
 			.string()
@@ -906,8 +903,7 @@ export const inngestEndpointInputSchemas = {
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -915,7 +911,7 @@ export const inngestEndpointInputSchemas = {
 	}),
 	'runs.listInboxEvents': z.strictObject({
 		runId: segment.describe('ULID of the object run'),
-		inbox: segment.describe('Subscribed inbox name'),
+		inbox: ownKey.describe('Subscribed inbox name'),
 		limit: z
 			.number()
 			.int()
@@ -923,8 +919,7 @@ export const inngestEndpointInputSchemas = {
 			.describe('Maximum number of events to return'),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -939,7 +934,9 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of runs to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of runs to return per page (min: 1, max: 100). Default 20.',
+			),
 		from: dateTime.optional().describe('Inclusive start of the run time range'),
 		until: dateTime.optional().describe('Inclusive end of the run time range'),
 		timeField: z
@@ -981,16 +978,15 @@ export const inngestEndpointInputSchemas = {
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'runs.listByFunction': z.strictObject({
-		appId: name,
-		functionId: name,
+		appId: pathKey,
+		functionId: pathKey,
 		cursor: z
 			.string()
 			.optional()
@@ -999,7 +995,9 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of runs to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of runs to return per page (min: 1, max: 100). Default 20.',
+			),
 		from: dateTime.optional().describe('Inclusive start of the run time range'),
 		until: dateTime.optional().describe('Inclusive end of the run time range'),
 		timeField: z
@@ -1036,8 +1034,7 @@ export const inngestEndpointInputSchemas = {
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1053,8 +1050,7 @@ export const inngestEndpointInputSchemas = {
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1070,8 +1066,7 @@ export const inngestEndpointInputSchemas = {
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1081,8 +1076,7 @@ export const inngestEndpointInputSchemas = {
 		runId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1093,8 +1087,7 @@ export const inngestEndpointInputSchemas = {
 		body: z.strictObject({ fromStep: v2RerunFromStepInput.optional() }),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1105,16 +1098,15 @@ export const inngestEndpointInputSchemas = {
 		body: z.array(v2CreateScoreInputInput),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'runs.cancelMany': z.strictObject({
-		appId: name.describe('SDK app ID containing the function'),
-		functionId: name.describe(
+		appId: pathKey.describe('SDK app ID containing the function'),
+		functionId: pathKey.describe(
 			'SDK function ID within the app. Legacy app-prefixed function IDs are also accepted (at most 256 bytes).',
 		),
 		body: z.strictObject({
@@ -1141,16 +1133,15 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'runs.replay': z.strictObject({
-		appId: name.describe('SDK app ID containing the function'),
-		functionId: name.describe(
+		appId: pathKey.describe('SDK app ID containing the function'),
+		functionId: pathKey.describe(
 			'SDK function ID within the app. Legacy app-prefixed function IDs are also accepted (at most 256 bytes).',
 		),
 		body: z.strictObject({
@@ -1170,8 +1161,7 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1215,8 +1205,7 @@ export const inngestEndpointInputSchemas = {
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1234,8 +1223,7 @@ export const inngestEndpointInputSchemas = {
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1251,7 +1239,9 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of runs to return per page (min: 1, max: 40)'),
+			.describe(
+				'Number of runs to return per page (min: 1, max: 40). Default 20.',
+			),
 		include: z
 			.array(z.enum(['output']))
 			.optional()
@@ -1260,8 +1250,7 @@ export const inngestEndpointInputSchemas = {
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1289,8 +1278,7 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1306,12 +1294,11 @@ export const inngestEndpointInputSchemas = {
 			.int()
 			.optional()
 			.describe(
-				'Number of event schemas to return per page (min: 1, max: 100)',
+				'Number of event schemas to return per page (min: 1, max: 100). Default 20.',
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1320,8 +1307,7 @@ export const inngestEndpointInputSchemas = {
 	'insights.listTables': z.strictObject({
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1338,8 +1324,7 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1354,23 +1339,24 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of experiments to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of experiments to return per page (min: 1, max: 100). Default 20.',
+			),
 		appId: identifier.optional(),
 		functionId: identifier.optional(),
 		from: dateTime.optional(),
 		until: dateTime.optional(),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'experiments.listByFunction': z.strictObject({
-		appId: name,
-		functionId: name,
+		appId: pathKey,
+		functionId: pathKey,
 		cursor: z
 			.string()
 			.optional()
@@ -1379,22 +1365,23 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of experiments to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of experiments to return per page (min: 1, max: 100). Default 20.',
+			),
 		from: dateTime.optional(),
 		until: dateTime.optional(),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'experiments.get': z.strictObject({
-		appId: name,
-		functionId: name,
-		experimentId: segment,
+		appId: pathKey,
+		functionId: pathKey,
+		experimentId: ownKey,
 		variant: z
 			.string()
 			.optional()
@@ -1403,8 +1390,7 @@ export const inngestEndpointInputSchemas = {
 		until: dateTime.optional(),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1420,18 +1406,19 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of sessions to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of sessions to return per page (min: 1, max: 100). Default 20.',
+			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'sessions.list': z.strictObject({
-		sessionKey: segment,
+		sessionKey: ownKey,
 		search: z.string().optional(),
 		cursor: z
 			.string()
@@ -1441,21 +1428,22 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of sessions to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of sessions to return per page (min: 1, max: 100). Default 20.',
+			),
 		from: dateTime.optional(),
 		until: dateTime.optional(),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
 			),
 	}),
 	'sessions.listRuns': z.strictObject({
-		sessionKey: segment,
-		sessionId: segment,
+		sessionKey: ownKey,
+		sessionId: ownKey,
 		cursor: z
 			.string()
 			.optional()
@@ -1464,13 +1452,14 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of session runs to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of session runs to return per page (min: 1, max: 100). Default 20.',
+			),
 		from: dateTime.optional(),
 		until: dateTime.optional(),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1485,7 +1474,9 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of environments to return per page (min: 1, max: 250)'),
+			.describe(
+				'Number of environments to return per page (min: 1, max: 250). Default 50.',
+			),
 	}),
 	'envs.create': z.strictObject({
 		body: z.strictObject({
@@ -1512,11 +1503,12 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of webhooks to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of webhooks to return per page (min: 1, max: 100). Default 20.',
+			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.describe(
 				'The environment or branch name, such as production or staging.',
 			),
@@ -1524,8 +1516,7 @@ export const inngestEndpointInputSchemas = {
 	'webhooks.create': z.strictObject({
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.describe(
 				'The environment or branch name, such as production or staging.',
 			),
@@ -1550,8 +1541,7 @@ export const inngestEndpointInputSchemas = {
 		id: segment.describe('The ID of the webhook to update'),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.describe(
 				'The environment or branch name, such as production or staging.',
 			),
@@ -1586,11 +1576,12 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of event keys to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of event keys to return per page (min: 1, max: 100). Default 20.',
+			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1605,11 +1596,12 @@ export const inngestEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Number of signing keys to return per page (min: 1, max: 100)'),
+			.describe(
+				'Number of signing keys to return per page (min: 1, max: 100). Default 20.',
+			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1627,7 +1619,7 @@ export const inngestEndpointInputSchemas = {
 			.int()
 			.optional()
 			.describe(
-				'Number of lines per page (min: 1, max: 1000). Zero uses the default.',
+				'Number of lines per page (min: 1, max: 1000). Zero uses the default. Default 200.',
 			),
 		from: dateTime.describe(
 			'Inclusive lower bound on the line timestamp. At most 7 days before until.',
@@ -1665,8 +1657,7 @@ export const inngestEndpointInputSchemas = {
 			),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1675,8 +1666,7 @@ export const inngestEndpointInputSchemas = {
 	'builds.list': z.strictObject({
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1686,8 +1676,7 @@ export const inngestEndpointInputSchemas = {
 		buildId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1697,8 +1686,7 @@ export const inngestEndpointInputSchemas = {
 		buildId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1707,8 +1695,7 @@ export const inngestEndpointInputSchemas = {
 	'deploys.list': z.strictObject({
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1718,8 +1705,7 @@ export const inngestEndpointInputSchemas = {
 		deployId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1729,8 +1715,7 @@ export const inngestEndpointInputSchemas = {
 		deployId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1741,8 +1726,7 @@ export const inngestEndpointInputSchemas = {
 		limit: z.number().int().optional(),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1752,8 +1736,7 @@ export const inngestEndpointInputSchemas = {
 		sandboxId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1781,8 +1764,7 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1792,8 +1774,7 @@ export const inngestEndpointInputSchemas = {
 		sandboxId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1803,8 +1784,7 @@ export const inngestEndpointInputSchemas = {
 		sandboxId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1814,8 +1794,7 @@ export const inngestEndpointInputSchemas = {
 		sandboxId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1840,8 +1819,7 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1852,8 +1830,7 @@ export const inngestEndpointInputSchemas = {
 		path: z.string(),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1865,8 +1842,7 @@ export const inngestEndpointInputSchemas = {
 		mode: z.string().optional(),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1879,8 +1855,7 @@ export const inngestEndpointInputSchemas = {
 		limit: z.number().int().optional(),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1891,8 +1866,7 @@ export const inngestEndpointInputSchemas = {
 		processId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1912,8 +1886,7 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1925,8 +1898,7 @@ export const inngestEndpointInputSchemas = {
 		tailBytes: z.number().int().optional(),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1944,8 +1916,7 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1961,8 +1932,7 @@ export const inngestEndpointInputSchemas = {
 			.describe('How long to wait, such as 20s or 5m. 5 minutes at most.'),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1977,8 +1947,7 @@ export const inngestEndpointInputSchemas = {
 			.describe('Only snapshots with exactly this name, newest first.'),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -1988,8 +1957,7 @@ export const inngestEndpointInputSchemas = {
 		snapshotId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -2007,8 +1975,7 @@ export const inngestEndpointInputSchemas = {
 		}),
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
@@ -2018,8 +1985,7 @@ export const inngestEndpointInputSchemas = {
 		snapshotId: segment,
 		env: z
 			.string()
-			.min(1)
-			.regex(/^[ -~]+$/)
+			.regex(/^[!-~](?:[ -~]*[!-~])?$/)
 			.optional()
 			.describe(
 				'The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key.',
