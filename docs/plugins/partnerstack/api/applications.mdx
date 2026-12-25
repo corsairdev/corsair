@@ -1,0 +1,370 @@
+---
+title: "PartnerStack API: Applications"
+sidebarTitle: "Applications"
+description: "PartnerStack API reference for Applications: 4 `partnerstack.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PartnerStack API reference](/plugins/partnerstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`applications.create`
+
+File an application to join the program on behalf of a partner. The program's own rules may reward or message the partner.
+
+**Risk:** `write`
+
+```ts
+await corsair.partnerstack.api.applications.create({
+	body: {
+		group_slug: 'affiliates',
+		meta: {
+			first_name: 'John',
+			last_name: 'Smith',
+			email: 'john@example.com',
+			business_name: 'Best Company',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  group_slug: string,
+  meta: {
+    first_name: string,
+    last_name: string,
+    email: string,
+    business_name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actioned_by?: string | null,
+  approved?: boolean | null,
+  content?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  decline_reason?: string | null,
+  fit_score?: Record<string, JsonValue> | null,
+  fit_score_v2?: Record<string, JsonValue> | null,
+  flag_reasons?: JsonValue[] | null,
+  fraud_flagged?: boolean | null,
+  group_name?: string | null,
+  linked_accounts?: {
+    name?: string | null,
+    partnership_key?: string | null,
+    removed_at?: number | string | null,
+    user_key?: string | null
+  }[] | null,
+  partnership_source?: string | null,
+  team_blocked?: boolean | null,
+  team_color?: string | null,
+  team_key?: string | null,
+  team_logo?: string | null,
+  team_name?: string | null,
+  top_flag_reason?: string | null,
+  with_profile?: boolean | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decide
+
+`applications.decide`
+
+Accept or decline an application. Accepting lets the partner into the program.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.applications.decide({
+	application_key: 'appl_12345abcde',
+	body: { approved: true, group_key_override: 'grup_12345aedfs' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_key` | `string \| number` | Yes | The key of the application we're applying a decision to |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  approved: boolean | null,
+  decline_reason?: string | null,
+  manager_email?: string | null,
+  tags?: string[] | null,
+  group_key_override?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actioned_by?: string | null,
+  approved?: boolean | null,
+  content?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  decline_reason?: string | null,
+  fit_score?: Record<string, JsonValue> | null,
+  fit_score_v2?: Record<string, JsonValue> | null,
+  flag_reasons?: JsonValue[] | null,
+  fraud_flagged?: boolean | null,
+  group_name?: string | null,
+  linked_accounts?: {
+    name?: string | null,
+    partnership_key?: string | null,
+    removed_at?: number | string | null,
+    user_key?: string | null
+  }[] | null,
+  partnership_source?: string | null,
+  team_blocked?: boolean | null,
+  team_color?: string | null,
+  team_key?: string | null,
+  team_logo?: string | null,
+  team_name?: string | null,
+  top_flag_reason?: string | null,
+  with_profile?: boolean | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decideMany
+
+`applications.decideMany`
+
+Accept or decline several applications at once. Accepting lets the partners into the program.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.applications.decideMany({
+	body: {
+		application_keys: ['appl_12345abcde', 'appl_67890fghij'],
+		approved: false,
+		decline_reason: 'Outside our region',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  application_keys: string[],
+  approved: boolean | null,
+  decline_reason?: string | null,
+  manager_email?: string | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    actioned_by?: string | null,
+    approved?: boolean | null,
+    content?: {
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    decline_reason?: string | null,
+    fit_score?: Record<string, JsonValue> | null,
+    fit_score_v2?: Record<string, JsonValue> | null,
+    flag_reasons?: JsonValue[] | null,
+    fraud_flagged?: boolean | null,
+    group_name?: string | null,
+    linked_accounts?: {
+      name?: string | null,
+      partnership_key?: string | null,
+      removed_at?: number | string | null,
+      user_key?: string | null
+    }[] | null,
+    partnership_source?: string | null,
+    team_blocked?: boolean | null,
+    team_color?: string | null,
+    team_key?: string | null,
+    team_logo?: string | null,
+    team_name?: string | null,
+    top_flag_reason?: string | null,
+    with_profile?: boolean | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`applications.list`
+
+List partner applications, newest first. Filter by status, email, group or date. For the next page, pass the key of the last record as starting_after.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.applications.list({
+	status: 'pending,flagged',
+	group_key: ['group_123', 'group_456'],
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | Comma-separated list of statuses to filter by. Accepted values: `pending`, `approved`, `declined`, `flagged`. `flagged` matches applications from partnerships flagged for fraudulent activity and may be combined with other values (e.g. `pending,flagged`). Omit to return applications of all statuses. |
+| `email` | `string` | No | Filter by applicant email address (case-insensitive, substring match). |
+| `group_key` | `string[]` | No | Group keys in which the results are filtered by |
+| `min_created` | `number` | No | Applies a minimum epoch timestamp (ms) filter to the response `created_at`. |
+| `max_created` | `number` | No | Applies a maximum epoch timestamp (ms) filter to the response `created_at`. |
+| `order_by` | `-created_at \| created_at` | No | Field to sort results by. A leading `-` denotes descending order. Defaults to `-created_at`. |
+| `limit` | `number` | No | A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`. |
+| `ending_before` | `string` | No | A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  has_more?: boolean | null,
+  items: {
+    actioned_by?: string | null,
+    approved?: boolean | null,
+    content?: Record<string, JsonValue> | null,
+    content_api?: Record<string, JsonValue> | null,
+    decline_reason?: string | null,
+    flagged?: boolean | null,
+    group_name?: string | null,
+    partnership_source?: string | null,
+    team_color?: string | null,
+    team_key?: string | null,
+    team_logo?: string | null,
+    team_name?: string | null,
+    with_profile?: boolean | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  }[],
+  total?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

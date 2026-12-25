@@ -1,0 +1,143 @@
+---
+title: "PartnerStack plugin"
+sidebarTitle: "Overview"
+description: "Look up PartnerStack partners, customers, leads, deals and rewards, record sales and approve applications."
+---
+
+Use **PartnerStack** through Corsair: one client, typed API calls.
+
+In your PartnerStack vendor dashboard, open Settings → Integrations → PartnerStack API Keys and copy the public key and the secret key. Test keys only see test partners and customers.
+
+Lists return 10 records unless you set `limit` (up to 250). While `data.has_more` is true, pass the `key` of the last record as `starting_after` for the next page.
+
+Amounts are in cents and times are Unix milliseconds. A partner has two keys: `partner_key` is the readable one, such as `bertramgilfoyle`, and `key` is the partnership key, which starts with `part_`. Each input says which one it takes.
+
+Transactions and actions can create rewards for the partner, following the triggers in your program. Test an amount with your test keys first. To file a lead or deal, read the form fields with `leads.listFormTemplates` or `deals.listFormTemplates`.
+
+This connects a company that runs a partner program. The separate API for partners uses another key and isn't covered. PartnerStack doesn't sign its webhooks, so events aren't received here, but you can manage webhooks to your own address.
+
+[API reference](https://docs.partnerstack.com/reference)
+
+**What you get:**
+
+- 78 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/partnerstack better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/partnerstack better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/partnerstack better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/partnerstack better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { partnerstack } from '@corsair-dev/partnerstack';
+
+export const corsair = createCorsair({
+	plugins: [
+		partnerstack({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the PartnerStack credentials for the selected tenant and account. Supply `api_key`, `secret_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+partnerstack({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'partnerstack',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the connection**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.partnerstack.api.groups.list({});
+```
+
+
+**`actions.archive`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.partnerstack.api.actions.archive({ action_key: 'actn_123' });
+```
+
+
+See the full list on the [API](/plugins/partnerstack/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/partnerstack/api">
+    Every `partnerstack.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

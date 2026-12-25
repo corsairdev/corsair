@@ -1,0 +1,796 @@
+---
+title: "PartnerStack API: Deals"
+sidebarTitle: "Deals"
+description: "PartnerStack API reference for Deals: 10 `partnerstack.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PartnerStack API reference](/plugins/partnerstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`deals.archive`
+
+Archive a deal. The API has no call to bring it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.deals.archive({ deal_key: 'deal_fLvIgE6Yb43CLO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_key` | `string \| number` | Yes | Unique identifier of deal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## assign
+
+`deals.assign`
+
+Give a deal to a partner, or to another one than before.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.deals.assign({ deal_key: 'deal_fLvIgE6Yb43CLO', partnership_key: 'part_PSpTisOITpSh8d', stack_key: 'stck_12345abcde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_key` | `string \| number` | Yes | Unique identifier of the deal |
+| `partnership_key` | `string \| number` | Yes | Unique identifier of the partnership |
+| `stack_key` | `string \| number` | Yes | Personal stack key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## convert
+
+`deals.convert`
+
+Turn a deal into a customer of the partner. The API has no call to undo it. The program's own rules may reward or message the partner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.deals.convert({
+	deal_key: 'deal_fLvIgE6Yb43CLO',
+	body: { email: 'stephanie@example.com', customer_key: 'acme-43' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_key` | `string \| number` | Yes | Unique identifier of deal. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  customer_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer_key?: string | null,
+  email?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  mdata?: Record<string, JsonValue> | null,
+  meta?: Record<string, JsonValue> | null,
+  name?: string | null,
+  partner_key?: string | null,
+  partnership_key?: string | null,
+  provider_key?: string | null,
+  shared_id?: string | number | null,
+  source_key?: string | null,
+  source_type?: string | null,
+  submitted_by?: string | null,
+  submitted_by_email?: string | null,
+  submitted_by_photo_url?: string | null,
+  team?: {
+    color?: string | null,
+    logo?: string | null,
+    member_count?: number | string | null,
+    name?: string | null
+  } | null,
+  test?: boolean | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`deals.create`
+
+Create a deal. With source partner it belongs to partner_key, who can see it. With source vendor it belongs to a group and has no partner yet. The program's own rules may reward or message the partner.
+
+**Risk:** `write`
+
+```ts
+await corsair.partnerstack.api.deals.create({
+	body: {
+		source: 'partner',
+		partner_key: 'bertramgilfoyle',
+		account_name: 'Robert Reilly Ltd',
+		amount: 875300,
+		close_date: '2026-12-31',
+		contact_first_name: 'Stephanie',
+		contact_last_name: 'Sullivan',
+		stage: 'Working',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account_name: string,
+  amount: number,
+  close_date: string | string,
+  contact_first_name: string,
+  contact_last_name: string,
+  stage: string,
+  source?: partner | vendor,
+  partner_key?: string,
+  group_key?: string,
+  customer_key?: string | null,
+  personal_stack_key?: string | null,
+  team_member_email?: string | null,
+  meta?: Record<string, JsonValue>,
+  fields?: {
+    api_name: string,
+    value?: JsonValue
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_name?: string | null,
+  amount?: number | string | null,
+  close_date?: string | null,
+  contact_first_name?: string | null,
+  contact_last_name?: string | null,
+  customer_key?: string | null,
+  external_key?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  group_key?: string | null,
+  lost_reason?: string | null,
+  meta?: Record<string, JsonValue> | null,
+  mold_key?: string | null,
+  partner_key?: string | null,
+  source?: string | null,
+  stage?: string | null,
+  team?: {
+    name?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  team_member?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    personal_stack_key?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`deals.get`
+
+Get one deal by its key or your external key.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.deals.get({ deal_key: 'deal_fLvIgE6Yb43CLO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_key` | `string \| number` | Yes | Unique identifier of deal. Can be `external_key`, if one configured for deal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_name?: string | null,
+  amount?: number | string | null,
+  close_date?: string | null,
+  contact_first_name?: string | null,
+  contact_last_name?: string | null,
+  customer_key?: string | null,
+  external_key?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  group_key?: string | null,
+  lost_reason?: string | null,
+  meta?: Record<string, JsonValue> | null,
+  mold_key?: string | null,
+  partner_key?: string | null,
+  source?: string | null,
+  stage?: string | null,
+  team?: {
+    name?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  team_member?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    personal_stack_key?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFile
+
+`deals.getFile`
+
+Get a download link for a file attached to a deal.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.deals.getFile({ deal_key: 'deal_fLvIgE6Yb43CLO', file_key: 'file_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_key` | `string \| number` | Yes | Unique identifier of the deal |
+| `file_key` | `string \| number` | Yes | Unique identifier of the file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deals.list`
+
+List deals, newest first. Filter by partner, group, customer, deal key or date. For the next page, pass the key of the last record as starting_after.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.deals.list({
+	customer_key: ['cus_123', 'cus_456'],
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `min_created` | `number` | No | Applies a minimum epoch timestamp (ms) filter to the response `created_at`. |
+| `max_created` | `number` | No | Applies a maximum epoch timestamp (ms) filter to the response `created_at`. |
+| `min_updated` | `number` | No | Applies a minimum epoch timestamp (ms) filter to the response `updated_at`. |
+| `max_updated` | `number` | No | Applies a maximum epoch timestamp (ms) filter to the response `updated_at`. |
+| `group` | `string` | No | Will filter for partnerships who are in a group with the specified name. Name must have spaces and special characters removed. |
+| `partner_key` | `string` | No | Will filter to a specific partnership's `partner_key`, which can be found using the partnership's get endpoint or from the partnership view in your PartnerStack dashboard. |
+| `customer_key` | `string[]` | No | Customer keys in which the results are filtered by |
+| `deal_key` | `string` | No | Deal key in which the results are filtered by. When provided, returns only the matching deal (or an empty list if not found). |
+| `limit` | `number` | No | A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`. |
+| `ending_before` | `string` | No | A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  has_more?: boolean | null,
+  items: {
+    account_name?: string | null,
+    amount?: number | string | null,
+    close_date?: string | null,
+    contact_first_name?: string | null,
+    contact_last_name?: string | null,
+    customer_key?: string | null,
+    external_key?: string | null,
+    field_data?: Record<string, JsonValue> | null,
+    fields?: {
+      api_name?: string | null,
+      description?: string | null,
+      external_type?: string | null,
+      field_key?: string | null,
+      help_text?: string | null,
+      hidden?: boolean | null,
+      internal_name?: string | null,
+      name?: string | null,
+      options?: Record<string, JsonValue> | null,
+      placeholder_text?: string | null,
+      position?: number | string | null,
+      read_only?: boolean | null,
+      required?: boolean | null,
+      type?: string | null,
+      value?: JsonValue | null
+    }[] | null,
+    group_key?: string | null,
+    lost_reason?: string | null,
+    meta?: Record<string, JsonValue> | null,
+    mold_key?: string | null,
+    partner_key?: string | null,
+    source?: string | null,
+    stage?: string | null,
+    team?: {
+      name?: string | null,
+      created_at?: number | string | null,
+      key?: string | null,
+      updated_at?: number | string | null
+    } | null,
+    team_member?: {
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      personal_stack_key?: string | null,
+      created_at?: number | string | null,
+      key?: string | null,
+      updated_at?: number | string | null
+    } | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  }[],
+  total?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`deals.listFiles`
+
+List the files attached to a deal.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.deals.listFiles({ deal_key: 'deal_fLvIgE6Yb43CLO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_key` | `string \| number` | Yes | Unique identifier of the deal |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deal_files?: {
+    field_key?: string | null,
+    key?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFormTemplates
+
+`deals.listFormTemplates`
+
+Get the form fields a deal needs, for a group or partner.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.deals.listFormTemplates({ group_key: 'grup_hs8kJ3YZJEoXl7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_key` | `string` | No | — |
+| `mold_key` | `string` | No | — |
+| `partner_key` | `string` | No | — |
+| `deduplicate` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  fields?: {
+    api_name?: string | null,
+    default_value?: JsonValue | null,
+    description?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    maps_to?: JsonValue[] | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    protected?: boolean | null,
+    required?: boolean | null,
+    type?: string | null
+  }[] | null,
+  groups?: {
+    archived?: boolean | null,
+    default?: boolean | null,
+    features?: Record<string, JsonValue> | null,
+    is_widget_group?: boolean | null,
+    name?: string | null,
+    slug?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  }[] | null,
+  name?: string | null,
+  title?: string | null,
+  type?: string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`deals.update`
+
+Change the stage, amount or details of a deal. Fields you leave out stay. The partner can see it. To change the partner, use deals.assign. The program's own rules may reward or message the partner.
+
+**Risk:** `write`
+
+```ts
+await corsair.partnerstack.api.deals.update({
+	deal_key: 'deal_fLvIgE6Yb43CLO',
+	body: { stage: 'Negotiation', amount: 900000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_key` | `string \| number` | Yes | Unique identifier of deal. Can be `external_key`, if one configured for deal. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account_name?: string,
+  amount?: number,
+  close_date?: string | string,
+  contact_first_name?: string,
+  contact_last_name?: string,
+  stage?: string,
+  external_key?: string | null,
+  lost_reason?: string | null,
+  customer_key?: string | null,
+  meta?: Record<string, JsonValue>,
+  fields?: {
+    api_name: string,
+    value?: JsonValue
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_name?: string | null,
+  amount?: number | string | null,
+  close_date?: string | null,
+  contact_first_name?: string | null,
+  contact_last_name?: string | null,
+  customer_key?: string | null,
+  external_key?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  group_key?: string | null,
+  lost_reason?: string | null,
+  meta?: Record<string, JsonValue> | null,
+  mold_key?: string | null,
+  partner_key?: string | null,
+  source?: string | null,
+  stage?: string | null,
+  team?: {
+    name?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  team_member?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    personal_stack_key?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

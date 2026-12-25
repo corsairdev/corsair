@@ -1,0 +1,213 @@
+---
+title: "PartnerStack API: Transactions"
+sidebarTitle: "Transactions"
+description: "PartnerStack API reference for Transactions: 3 `partnerstack.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PartnerStack API reference](/plugins/partnerstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transactions.create`
+
+Record a payment by a customer. The partner can earn a reward from it, following the triggers of the program. Name the customer in exactly one way.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.transactions.create({
+	body: {
+		customer_external_key: 'acme-42',
+		amount: 5000,
+		currency: 'USD',
+		product_key: 'premium',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_key?: string,
+  customer_external_key?: string,
+  customer_email?: string,
+  amount: number,
+  currency: string,
+  product_key?: string | null,
+  category_key?: string | null,
+  subscription_key?: string | null,
+  stack_key?: string | null,
+  created_at?: number,
+  metadata?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approved?: boolean | null,
+  archived?: boolean | null,
+  customer?: {
+    email?: string | null,
+    external_key?: string | null,
+    key?: string | null,
+    shared_id?: string | number | null
+  } | null,
+  extension?: Record<string, JsonValue> | null,
+  amount_usd?: number | string | null,
+  base_amount?: number | string | null,
+  base_currency?: string | null,
+  amount?: number | string | null,
+  category_key?: string | null,
+  currency?: string | null,
+  customer_key?: string | null,
+  key?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  product_key?: string | null,
+  test?: boolean | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List customer payments, newest first. Filter by customer, product, category or date. For the next page, pass the key of the last record as starting_after.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.transactions.list({ customer_key: 'cus_123', archived: false, limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_key` | `string` | No | Key of customer who made the transaction. |
+| `customer_external_key` | `string` | No | An external key that can be used to reference the customer. This is the same as the `customer_key` value used when creating the customer with PartnerStackJS. |
+| `customer_email` | `string` | No | Customer's email address. |
+| `product_key` | `string` | No | Transaction's product_key. |
+| `category_key` | `string` | No | Transaction's category_key. |
+| `archived` | `boolean` | No | Filters transactions by their archived state. Defaults to `false`, which returns only transactions that have not been archived. Set to `true` to return only archived transactions. Takes precedence over `include_archived` when both are supplied. |
+| `include_archived` | `boolean` | No | Set to `true` to return both archived and non-archived transactions. Ignored when `archived` is supplied. |
+| `transaction_key` | `string` | No | Transaction key in which the results are filtered by. When provided, returns only the matching transaction (or an empty list if not found). |
+| `limit` | `number` | No | A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`. |
+| `ending_before` | `string` | No | A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  has_more?: boolean | null,
+  items: {
+    approved?: boolean | null,
+    archived?: boolean | null,
+    customer?: {
+      email?: string | null,
+      external_key?: string | null,
+      key?: string | null,
+      shared_id?: string | number | null
+    } | null,
+    extension?: Record<string, JsonValue> | null,
+    amount_usd?: number | string | null,
+    base_amount?: number | string | null,
+    base_currency?: string | null,
+    amount?: number | string | null,
+    category_key?: string | null,
+    currency?: string | null,
+    customer_key?: string | null,
+    key?: string | null,
+    metadata?: Record<string, JsonValue> | null,
+    product_key?: string | null,
+    test?: boolean | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null
+  }[],
+  total?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`transactions.remove`
+
+Delete a transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.transactions.remove({ transaction_key: 'tran_SoaaRTEY7QFA1k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_key` | `string \| number` | Yes | Unique identifier for transactions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+

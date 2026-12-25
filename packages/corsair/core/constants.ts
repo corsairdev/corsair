@@ -771,6 +771,7 @@ export const BaseProviders = [
 	'onfleet',
 	'ontraport',
 	'ovhcloud',
+	'partnerstack',
 	'pipefy',
 	'plugandpay',
 	'rocketchat',
@@ -2601,6 +2602,7 @@ export const ProviderDisplayNames = {
 	onfleet: 'Onfleet',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
+	partnerstack: 'PartnerStack',
 	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
 	rocketchat: 'Rocket.Chat',
@@ -4438,6 +4440,7 @@ export type AllProviders =
 	| 'onfleet'
 	| 'ontraport'
 	| 'ovhcloud'
+	| 'partnerstack'
 	| 'pipefy'
 	| 'plugandpay'
 	| 'rocketchat'

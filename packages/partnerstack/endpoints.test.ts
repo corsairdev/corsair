@@ -1,0 +1,269 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { endpointMeta } from './endpoints';
+import { partnerstack, partnerstackEndpointSchemas as schemas } from './index';
+
+type Id = keyof typeof schemas;
+// The fixtures span different operations. Each uses its own schema below.
+type Sample = {
+	id: Id;
+	args: Record<string, unknown>;
+	response: unknown;
+	url: string;
+	method: string;
+	status: number;
+	risk: string;
+	expected?: unknown;
+	sent?: string;
+	type?: string | null;
+	accept?: string;
+	file?: string;
+};
+const wire: Sample[] = JSON.parse(
+	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
+);
+const opts = { key: 'fixture', secretKey: 'secret' };
+const plugin = partnerstack({ ...opts, permissions: { mode: 'open' } });
+const app = createCorsair({ plugins: [plugin] });
+// Each operation has a distinct signature. Dynamic lookup is limited to the test harness.
+const api = app.partnerstack.api as unknown as Record<
+	string,
+	Record<string, (args: object) => Promise<unknown>>
+>;
+function call(id: Id, args: object) {
+	const [g, v] = id.split('.');
+	return api[g!]![v!]!(args);
+}
+function intercept() {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('unexpected request'));
+
+	return mock;
+}
+it('covers each registered operation once', () =>
+	expect(wire.map((t) => t.id).sort()).toEqual(Object.keys(schemas).sort()));
+it.each(wire)('$id sends the documented request', async (t) => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		t.file
+			? new Response(Buffer.from(t.file, 'base64'), { status: t.status })
+			: t.response === null
+				? new Response(null, { status: t.status })
+				: Response.json(t.response, { status: t.status }),
+	);
+	const result = await call(t.id, t.args);
+	expect(result).toEqual(t.expected === undefined ? t.response : t.expected);
+	expect(endpointMeta[t.id].riskLevel).toBe(t.risk);
+	const [url, init] = mock.mock.calls.at(-1)!;
+	expect(String(url)).toBe(t.url);
+	expect(init).toMatchObject({ method: t.method, redirect: 'error' });
+	const headers = new Headers(init?.headers);
+	expect(headers.get('accept')).toBe(t.accept ?? 'application/json');
+	expect(headers.get('content-type')).toBe(
+		t.type !== undefined
+			? t.type
+			: t.args.body === undefined
+				? null
+				: 'application/json',
+	);
+	expect(headers.get('authorization')).toBe('Basic Zml4dHVyZTpzZWNyZXQ=');
+	if (t.sent !== undefined) expect(String(init?.body)).toBe(t.sent);
+	else
+		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+			t.args.body,
+		);
+});
+const first = wire.find((t) => t.id === 'groups.list')!;
+it('does not turn malformed lists into empty accounts', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(first.id, {})).rejects.toThrow();
+});
+it('keeps the status and retry delay without echoing the error body', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ message: 'private', status: 429, code: 'slow_down' },
+			{ status: 429, headers: { 'Retry-After': '90' } },
+		),
+	);
+	const e = await call(first.id, {}).catch((err) => err);
+	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
+	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
+	expect(e.message).toContain('slow_down');
+	expect(e.message).not.toContain('private');
+});
+it('does not replay or expose an ambiguous change', async () => {
+	const mock = intercept();
+	const t = wire.find((x) => x.risk !== 'read')!;
+	mock.mockRejectedValueOnce(new Error('private'));
+	await expect(call(t.id, t.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
+	expect(mock.mock.calls.filter(([url]) => String(url) === t.url)).toHaveLength(
+		1,
+	);
+});
+it('honors stored fields and permits per-field fallback only in confirmed default scope', async () => {
+	const build = plugin.keyBuilder!;
+	const keys = {
+		get_api_key: async () => 'stored',
+		get_secret_key: async () => null,
+	};
+	const ctx = {
+		tenantId: 'default',
+		hasExplicitAccount: false,
+		keys,
+		authType: 'api_key',
+	};
+	expect(JSON.parse(await build(ctx as never, 'endpoint'))).toMatchObject({
+		...opts,
+		key: 'stored',
+	});
+	for (const c of [
+		{ tenantId: 'default' },
+		{ tenantId: 'default', hasExplicitAccount: true },
+		{ tenantId: 'other', hasExplicitAccount: false },
+	]) {
+		await expect(build(c as never, 'endpoint')).rejects.toThrow();
+	}
+	for (const key of ['', '\nprivate', 'é', 'has space']) {
+		await expect(
+			build(
+				{ ...ctx, keys: { ...keys, get_api_key: async () => key } } as never,
+				'endpoint',
+			),
+		).rejects.toThrow();
+	}
+});
+
+it('pages with the key of the last record', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { has_more: false, items: [] },
+			message: 'OK',
+			status: 200,
+		}),
+	);
+	expect(
+		await call('customers.list', { starting_after: 'cus_9', limit: 250 }),
+	).toMatchObject({ data: { items: [], has_more: false } });
+	expect(String(mock.mock.calls.at(-1)![0])).toBe(
+		'https://api.partnerstack.com/api/v2/customers?limit=250&starting_after=cus_9',
+	);
+});
+it('never emails a partner from partnerships.create', async () => {
+	await expect(
+		call('partnerships.create', {
+			body: { email: 'jane@example.com', notify_by_email: true },
+		}),
+	).rejects.toThrow('Invalid PartnerStack');
+});
+it('wants exactly one way to name the customer of a transaction', async () => {
+	const body = { amount: 100, currency: 'USD' };
+	for (const who of [
+		{},
+		{ customer_key: 'c', customer_email: 'a@example.com' },
+	])
+		await expect(
+			call('transactions.create', { body: { ...body, ...who } }),
+		).rejects.toThrow('Invalid PartnerStack');
+});
+it('masks secrets in webhook addresses and refuses to save the mask', async () => {
+	const mock = intercept();
+	const hook = {
+		key: 'h1',
+		events: ['deal.created'],
+		target_url: 'https://me:pass@example.com/hook?token=abc',
+	};
+	mock
+		.mockResolvedValueOnce(Response.json({ data: hook, status: 200 }))
+		.mockResolvedValueOnce(
+			Response.json({ data: { has_more: false, items: [hook] }, status: 200 }),
+		);
+	const masked = 'https://me:***@example.com/hook?token=***';
+	expect(await call('webhooks.get', { webhook_key: 'h1' })).toMatchObject({
+		data: { target_url: masked },
+	});
+	expect(await call('webhooks.list', {})).toMatchObject({
+		data: { items: [{ target_url: masked }] },
+	});
+	await expect(
+		call('webhooks.update', {
+			webhook_key: 'h1',
+			body: { target_url: masked },
+		}),
+	).rejects.toThrow('target_url');
+});
+it('keeps custom data whole, whatever its keys are called', async () => {
+	const meta = {
+		secret: 's',
+		token: 't',
+		webhook_url: 'https://example.com/?token=1',
+	};
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({ data: { key: 'l1', meta }, status: 200 }),
+	);
+	expect(await call('leads.get', { lead_key: 'l1' })).toMatchObject({
+		data: { meta },
+	});
+});
+it('sees a refusal inside a success reply', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({ message: 'private', status: 400 }),
+	);
+	await expect(
+		call('rewards.create', {
+			body: {
+				amount: 100,
+				description: 'Bonus',
+				target: { type: 'customer', key: 'c1' },
+			},
+		}),
+	).rejects.toMatchObject({ status: 400 });
+});
+
+it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
+	const check = wire.find((t) => t.id === 'groups.list')!;
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ message: 'Missing Authentication', status: 401 },
+			{ status: 401 },
+		),
+	);
+	await expect(call(check.id, check.args)).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	const reply = async (t: Sample, body: string) => {
+		const mock = intercept();
+
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		return call(t.id, t.args).finally(() => mock.mockRestore());
+	};
+	const writes = wire.filter((t) => t.risk !== 'read');
+	// Cut off or not JSON: the change may have gone through.
+	for (const t of writes)
+		for (const body of ['<html>', '{"id":'])
+			await expect(reply(t, body)).rejects.toThrow(
+				/ accepted .+, but its reply couldn't be read\. Check the outcome before retrying/,
+			);
+	// Readable, but not what the reference describes.
+	for (const t of writes.filter(
+		(t) => !schemas[t.id].output.safeParse([[]]).success,
+	))
+		await expect(reply(t, '[[]]')).rejects.toThrow(
+			/ accepted .+Check the outcome before retrying/,
+		);
+});

@@ -1,0 +1,781 @@
+---
+title: "PartnerStack API: Leads"
+sidebarTitle: "Leads"
+description: "PartnerStack API reference for Leads: 8 `partnerstack.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PartnerStack API reference](/plugins/partnerstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`leads.archive`
+
+Archive a lead. The API has no call to bring it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.leads.archive({ lead_key: 'lead_KkGd8UAMVMAcWR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_key` | `string \| number` | Yes | A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## convert
+
+`leads.convert`
+
+Turn a lead into a customer of the partner. The API has no call to undo it. The program's own rules may reward or message the partner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.leads.convert({
+	lead_key: 'lead_KkGd8UAMVMAcWR',
+	body: { customer_key: 'acme-42', email: 'austen@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_key` | `string \| number` | Yes | A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_key?: string | null,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer_key?: string | null,
+  email?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  mdata?: Record<string, JsonValue> | null,
+  meta?: Record<string, JsonValue> | null,
+  name?: string | null,
+  partner_key?: string | null,
+  partnership_key?: string | null,
+  provider_key?: string | null,
+  shared_id?: string | number | null,
+  source_key?: string | null,
+  source_type?: string | null,
+  submitted_by?: string | null,
+  submitted_by_email?: string | null,
+  submitted_by_photo_url?: string | null,
+  team?: {
+    color?: string | null,
+    logo?: string | null,
+    member_count?: number | string | null,
+    name?: string | null
+  } | null,
+  test?: boolean | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`leads.create`
+
+Create a lead for a partner. The partner can see it. The program's own rules may reward or message the partner.
+
+**Risk:** `write`
+
+```ts
+await corsair.partnerstack.api.leads.create({
+	body: {
+		external_key: 'austen@example.com',
+		partner_key: 'bertramgilfoyle',
+		meta: {
+			first_name: 'Austen',
+			last_name: 'Boston',
+			company: 'Example Inc',
+			email: 'austen@example.com',
+		},
+		amount: 50000,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  external_key: string,
+  partner_key: string,
+  meta: {
+    first_name: string,
+    last_name: string,
+    company: string,
+    email?: string
+  },
+  amount?: number | null,
+  approved?: boolean | null,
+  status?: open | closed | dead | closed won | closed lost,
+  stage_api_name?: string,
+  group_key?: string | null,
+  mold_key?: string | null,
+  personal_stack_key?: string | null,
+  team_member_email?: string | null,
+  fields?: {
+    api_name: string,
+    value?: JsonValue
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team?: {
+    name?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  team_member?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    personal_stack_key?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  amount?: number | string | null,
+  approved?: boolean | null,
+  customer_key?: string | null,
+  external_key?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  group_key?: string | null,
+  meta?: {
+    company?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  mold_key?: string | null,
+  partner_key?: string | null,
+  stage_data?: {
+    api_name?: string | null,
+    description?: string | null,
+    internal_status?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  status?: string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`leads.get`
+
+Get one lead by its key or your external key.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.leads.get({ lead_key: 'lead_KkGd8UAMVMAcWR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_key` | `string \| number` | Yes | A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team?: {
+    name?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  team_member?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    personal_stack_key?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  amount?: number | string | null,
+  approved?: boolean | null,
+  customer_key?: string | null,
+  external_key?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  group_key?: string | null,
+  meta?: {
+    company?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  mold_key?: string | null,
+  partner_key?: string | null,
+  stage_data?: {
+    api_name?: string | null,
+    description?: string | null,
+    internal_status?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  status?: string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leads.list`
+
+List leads, newest first. Filter by partner, group, lead key or date. For the next page, pass the key of the last record as starting_after.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.leads.list({ partner_key: 'bertramgilfoyle', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `min_created` | `number` | No | Applies a minimum epoch timestamp (ms) filter to the response `created_at`. |
+| `max_created` | `number` | No | Applies a maximum epoch timestamp (ms) filter to the response `created_at`. |
+| `min_updated` | `number` | No | Applies a minimum epoch timestamp (ms) filter to the response `updated_at`. |
+| `max_updated` | `number` | No | Applies a maximum epoch timestamp (ms) filter to the response `updated_at`. |
+| `group` | `string` | No | Will filter for partnerships who are in a group with the specified name. Name must have spaces and special characters removed. |
+| `partner_key` | `string` | No | Will filter to a specific partnership's `partner_key`, which can be found using the partnership's get endpoint or from the partnership view in your PartnerStack dashboard. |
+| `lead_key` | `string` | No | Lead key in which the results are filtered by. When provided, returns only the matching lead (or an empty list if not found). |
+| `limit` | `number` | No | A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`. |
+| `ending_before` | `string` | No | A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  has_more?: boolean | null,
+  items: {
+    team?: {
+      name?: string | null,
+      created_at?: number | string | null,
+      key?: string | null,
+      updated_at?: number | string | null
+    } | null,
+    team_member?: {
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      personal_stack_key?: string | null,
+      created_at?: number | string | null,
+      key?: string | null,
+      updated_at?: number | string | null
+    } | null,
+    amount?: number | string | null,
+    approved?: boolean | null,
+    customer_key?: string | null,
+    external_key?: string | null,
+    field_data?: Record<string, JsonValue> | null,
+    fields?: {
+      api_name?: string | null,
+      description?: string | null,
+      external_type?: string | null,
+      field_key?: string | null,
+      help_text?: string | null,
+      hidden?: boolean | null,
+      internal_name?: string | null,
+      name?: string | null,
+      options?: Record<string, JsonValue> | null,
+      placeholder_text?: string | null,
+      position?: number | string | null,
+      read_only?: boolean | null,
+      required?: boolean | null,
+      type?: string | null,
+      value?: JsonValue | null
+    }[] | null,
+    group_key?: string | null,
+    meta?: {
+      company?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    mold_key?: string | null,
+    partner_key?: string | null,
+    stage_data?: {
+      api_name?: string | null,
+      description?: string | null,
+      internal_status?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    status?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  }[],
+  total?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFormTemplates
+
+`leads.listFormTemplates`
+
+Get the form fields a lead needs, for a group or partner.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.leads.listFormTemplates({ group_key: 'grup_hs8kJ3YZJEoXl7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_key` | `string` | No | — |
+| `mold_key` | `string` | No | — |
+| `partner_key` | `string` | No | — |
+| `company_key` | `string` | No | — |
+| `deduplicate` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  fields?: {
+    api_name?: string | null,
+    default_value?: JsonValue | null,
+    description?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    maps_to?: JsonValue[] | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    protected?: boolean | null,
+    required?: boolean | null,
+    type?: string | null
+  }[] | null,
+  groups?: {
+    archived?: boolean | null,
+    default?: boolean | null,
+    features?: Record<string, JsonValue> | null,
+    is_widget_group?: boolean | null,
+    name?: string | null,
+    slug?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  }[] | null,
+  name?: string | null,
+  title?: string | null,
+  type?: string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reassign
+
+`leads.reassign`
+
+Give a lead to another partner. The first partner loses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.leads.reassign({
+	lead_key: 'lead_KkGd8UAMVMAcWR',
+	body: { partner_key: 'janesmith2319' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_key` | `string \| number` | Yes | A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  partner_key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | string | null,
+  approved?: boolean | null,
+  customer_key?: string | null,
+  external_key?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  group_key?: string | null,
+  meta?: {
+    company?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  mold_key?: string | null,
+  partner_key?: string | null,
+  stage_data?: {
+    api_name?: string | null,
+    description?: string | null,
+    internal_status?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  status?: string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`leads.update`
+
+Change the status, amount or details of a lead. Fields you leave out stay. The partner can see it. The program's own rules may reward or message the partner.
+
+**Risk:** `write`
+
+```ts
+await corsair.partnerstack.api.leads.update({
+	lead_key: 'lead_KkGd8UAMVMAcWR',
+	body: { status: 'closed', amount: 75000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_key` | `string \| number` | Yes | A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: open | closed | dead | closed won | closed lost,
+  amount?: number | null,
+  approved?: boolean | null,
+  external_key?: string,
+  customer_key?: string | null,
+  meta?: Record<string, JsonValue>,
+  fields?: {
+    api_name: string,
+    value?: JsonValue
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | string | null,
+  approved?: boolean | null,
+  customer_key?: string | null,
+  external_key?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  group_key?: string | null,
+  meta?: {
+    company?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  mold_key?: string | null,
+  partner_key?: string | null,
+  stage_data?: {
+    api_name?: string | null,
+    description?: string | null,
+    internal_status?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  status?: string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

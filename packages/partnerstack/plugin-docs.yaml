@@ -1,0 +1,442 @@
+displayName: PartnerStack
+domain: partnerstack.com
+description: Look up PartnerStack partners, customers, leads, deals and rewards, record sales and approve applications.
+category: marketing
+readmeAuthLine: In your PartnerStack vendor dashboard, open Settings → Integrations → PartnerStack API Keys and copy the public
+  key and the secret key. Test keys only see test partners and customers.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Public key
+      required: true
+    secret_key:
+      label: Secret key
+      required: true
+  check:
+    op: groups.list
+overviewNote: 'In your PartnerStack vendor dashboard, open Settings → Integrations → PartnerStack API Keys and copy the public
+  key and the secret key. Test keys only see test partners and customers.
+
+
+  Lists return 10 records unless you set `limit` (up to 250). While `data.has_more` is true, pass the `key` of the last record
+  as `starting_after` for the next page.
+
+
+  Amounts are in cents and times are Unix milliseconds. A partner has two keys: `partner_key` is the readable one, such as
+  `bertramgilfoyle`, and `key` is the partnership key, which starts with `part_`. Each input says which one it takes.
+
+
+  Transactions and actions can create rewards for the partner, following the triggers in your program. Test an amount with
+  your test keys first. To file a lead or deal, read the form fields with `leads.listFormTemplates` or `deals.listFormTemplates`.
+
+
+  This connects a company that runs a partner program. The separate API for partners uses another key and isn''t covered.
+  PartnerStack doesn''t sign its webhooks, so events aren''t received here, but you can manage webhooks to your own address.
+
+
+  [API reference](https://docs.partnerstack.com/reference)'
+examples:
+  read:
+    path: groups.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  partnerships.list:
+    args:
+      email: jane@example.com
+      approved_status: approved
+      limit: 25
+  partnerships.get:
+    args:
+      unique_identifier: bertramgilfoyle
+  partnerships.create:
+    args:
+      body:
+        email: jane@example.com
+        first_name: Jane
+        last_name: Smith
+        group_key: grup_hs8kJ3YZJEoXl7
+        partner_key: janesmith2319
+  partnerships.invite:
+    args:
+      body:
+        email: jane@example.com
+        first_name: Jane
+        last_name: Smith
+        group_key: grup_hs8kJ3YZJEoXl7
+        partner_key: janesmith2319
+  partnerships.update:
+    args:
+      partnership_key: part_PSpTisOITpSh8d
+      body:
+        manager_email: sam@example.com
+        fields:
+        - api_name: region
+          value: EMEA
+  partnerships.changeProgram:
+    args:
+      partnership_key: part_PSpTisOITpSh8d
+      body:
+        group_key: grup_hs8kJ3YZJEoXl7
+  partnerships.moveToGroup:
+    args:
+      body:
+        partner_keys:
+        - bertramgilfoyle
+        - janesmith2319
+        group_slug: resellers
+  partnerships.changeTags:
+    args:
+      partnership_key: part_PSpTisOITpSh8d
+      body:
+        add:
+        - top-seller
+        remove:
+        - new
+  partnerships.addMember:
+    args:
+      partner_key: bertramgilfoyle
+      body:
+        email: ash@example.com
+        first_name: Ash
+        last_name: Ketchum
+        create_user: true
+  partnerships.archive:
+    args:
+      partnership_key: part_PSpTisOITpSh8d
+      body:
+        archived_reason: Left the program
+        delete_links: false
+  partnerTeams.get:
+    args:
+      team_key: stck_PHPFhrDgpNf468
+  links.list:
+    args:
+      identifier: bertramgilfoyle
+      limit: 25
+  groups.list:
+    args:
+      limit: 50
+  customers.list:
+    args:
+      partner_key: bertramgilfoyle
+      customer_key:
+      - cus_123
+      - cus_456
+      limit: 25
+  customers.get:
+    args:
+      customer_key: cus_123
+  customers.create:
+    args:
+      body:
+        customer_key: acme-42
+        email: roger@example.com
+        name: Roger Axel
+        partner_key: bertramgilfoyle
+  customers.update:
+    args:
+      customer_key: cus_123
+      body:
+        name: Roger A. Axel
+        email: roger@example.com
+  customers.relink:
+    args:
+      customer_key: cus_123
+      body:
+        provider_key: cus_NffrFeUfNV2Hib
+  customers.remove:
+    args:
+      customer_key: cus_123
+  leads.list:
+    args:
+      partner_key: bertramgilfoyle
+      limit: 25
+  leads.get:
+    args:
+      lead_key: lead_KkGd8UAMVMAcWR
+  leads.listFormTemplates:
+    args:
+      group_key: grup_hs8kJ3YZJEoXl7
+  leads.create:
+    args:
+      body:
+        external_key: austen@example.com
+        partner_key: bertramgilfoyle
+        meta:
+          first_name: Austen
+          last_name: Boston
+          company: Example Inc
+          email: austen@example.com
+        amount: 50000
+  leads.update:
+    args:
+      lead_key: lead_KkGd8UAMVMAcWR
+      body:
+        status: closed
+        amount: 75000
+  leads.reassign:
+    args:
+      lead_key: lead_KkGd8UAMVMAcWR
+      body:
+        partner_key: janesmith2319
+  leads.convert:
+    args:
+      lead_key: lead_KkGd8UAMVMAcWR
+      body:
+        customer_key: acme-42
+        email: austen@example.com
+  leads.archive:
+    args:
+      lead_key: lead_KkGd8UAMVMAcWR
+  deals.list:
+    args:
+      customer_key:
+      - cus_123
+      - cus_456
+      limit: 25
+  deals.get:
+    args:
+      deal_key: deal_fLvIgE6Yb43CLO
+  deals.listFormTemplates:
+    args:
+      group_key: grup_hs8kJ3YZJEoXl7
+  deals.listFiles:
+    args:
+      deal_key: deal_fLvIgE6Yb43CLO
+  deals.getFile:
+    args:
+      deal_key: deal_fLvIgE6Yb43CLO
+      file_key: file_123
+  deals.create:
+    args:
+      body:
+        source: partner
+        partner_key: bertramgilfoyle
+        account_name: Robert Reilly Ltd
+        amount: 875300
+        close_date: '2026-12-31'
+        contact_first_name: Stephanie
+        contact_last_name: Sullivan
+        stage: Working
+  deals.update:
+    args:
+      deal_key: deal_fLvIgE6Yb43CLO
+      body:
+        stage: Negotiation
+        amount: 900000
+  deals.assign:
+    args:
+      deal_key: deal_fLvIgE6Yb43CLO
+      partnership_key: part_PSpTisOITpSh8d
+      stack_key: stck_12345abcde
+  deals.convert:
+    args:
+      deal_key: deal_fLvIgE6Yb43CLO
+      body:
+        email: stephanie@example.com
+        customer_key: acme-43
+  deals.archive:
+    args:
+      deal_key: deal_fLvIgE6Yb43CLO
+  transactions.list:
+    args:
+      customer_key: cus_123
+      archived: false
+      limit: 25
+  transactions.create:
+    args:
+      body:
+        customer_external_key: acme-42
+        amount: 5000
+        currency: USD
+        product_key: premium
+  transactions.remove:
+    args:
+      transaction_key: tran_SoaaRTEY7QFA1k
+  actions.list:
+    args:
+      customer_key: cus_123
+      action_type: demo_booked
+      limit: 25
+  actions.create:
+    args:
+      body:
+        type: demo_booked
+        target_type: customer
+        target_key: cus_123
+        value: 1
+  actions.archive:
+    args:
+      action_key: actn_123
+  rewards.list:
+    args:
+      partnership_key: part_PSpTisOITpSh8d
+      order_by: -amount
+      limit: 25
+  rewards.create:
+    args:
+      body:
+        amount: 5000
+        description: Bonus for the spring campaign
+        target:
+          type: customer
+          key: cus_123
+  applications.list:
+    args:
+      status: pending,flagged
+      group_key:
+      - group_123
+      - group_456
+      limit: 25
+  applications.create:
+    args:
+      body:
+        group_slug: affiliates
+        meta:
+          first_name: John
+          last_name: Smith
+          email: john@example.com
+          business_name: Best Company
+  applications.decide:
+    args:
+      application_key: appl_12345abcde
+      body:
+        approved: true
+        group_key_override: grup_12345aedfs
+  applications.decideMany:
+    args:
+      body:
+        application_keys:
+        - appl_12345abcde
+        - appl_67890fghij
+        approved: false
+        decline_reason: Outside our region
+  formTemplates.list:
+    args:
+      limit: 50
+      target_type: application
+  salesCycles.listStages:
+    args:
+      object_type: deal
+      group_key: grup_hs8kJ3YZJEoXl7
+  productBooks.list:
+    args:
+      keywords: premium
+      limit: 25
+  productBooks.get:
+    args:
+      unique_identifier: pbook_abc123
+  productBooks.create:
+    args:
+      body:
+        name: Premium plan
+        external_key: prod_stripe_1
+        description: Yearly
+  productBooks.update:
+    args:
+      unique_identifier: pbook_abc123
+      body:
+        name: Premium plan, yearly
+  productBooks.remove:
+    args:
+      unique_identifier: pbook_abc123
+  products.list:
+    args:
+      customer_key: cus_123
+      limit: 25
+  products.get:
+    args:
+      unique_identifier: prod_abc123
+  products.create:
+    args:
+      body:
+        customer_key: cus_123
+        product_book_key: pbook_abc123
+        status: trial
+        amount: 9900
+        currency: USD
+  products.update:
+    args:
+      unique_identifier: prod_abc123
+      body:
+        status: active
+  products.remove:
+    args:
+      unique_identifier: prod_abc123
+  tiers.list:
+    args:
+      tier_collection_key: tcol_123
+  tiers.get:
+    args:
+      tier_key: tier_123
+  tiers.create:
+    args:
+      body:
+        name: Gold
+        tier_collection_key: tcol_123
+        benefits:
+        - name: Priority support
+          description: Answers within a day
+          order: 0
+        criteria:
+        - 10 sales a year
+  tiers.update:
+    args:
+      tier_key: tier_123
+      body:
+        name: Gold Plus
+  tiers.listCollections:
+    args: {}
+  tiers.getCollection:
+    args:
+      collection_key: tcol_123
+  tiers.createCollection:
+    args:
+      body:
+        name: Resellers 2027
+  webhooks.list:
+    args:
+      limit: 50
+  webhooks.get:
+    args:
+      webhook_key: hook_123
+  webhooks.create:
+    args:
+      body:
+        events:
+        - deal.created
+        - deal.updated
+        target_url: https://example.com/hook
+  webhooks.update:
+    args:
+      webhook_key: hook_123
+      body:
+        events:
+        - deal.created
+  webhooks.archive:
+    args:
+      webhook_key: hook_123
+  reports.list:
+    args: {}
+  reports.get:
+    args:
+      vendor_report_configuration_key: vrcf_123
+  reports.export:
+    args:
+      vendor_report_configuration_key: vrcf_123
+      body:
+        member_email: sam@example.com
+  reports.getExport:
+    args:
+      vendor_report_export_key: vrex_123
+  reports.exportRecords:
+    args:
+      body:
+        member_email: sam@example.com
+        export_options:
+        - partners
+        - customers
+        start_date: '2026-01-01'
+        end_date: '2026-06-30'
