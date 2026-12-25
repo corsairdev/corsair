@@ -1,0 +1,70 @@
+---
+title: "SurveySparrow API: Metrics"
+sidebarTitle: "Metrics"
+description: "SurveySparrow API reference for Metrics: 2 `surveysparrow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SurveySparrow API reference](/plugins/surveysparrow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`metrics.get`
+
+Get the NPS, CSAT or CES score of a survey, or of all such surveys if you name none.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.metrics.get({ type: 'NPS', survey_id: 1000, 'date.gte': '2026-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `CES \| CSAT \| NPS` | Yes | Value should be one of NPS |
+| `survey_id` | `string \| number` | No | If survey_id is not passed, metrics for all CX surveys in the account will be fetched |
+| `date.gte` | `string \| string` | No | — |
+| `date.lte` | `string \| string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## listResponses
+
+`metrics.listResponses`
+
+List the responses behind a score, such as the detractors of an NPS survey. For more, raise page while has_next_page is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.metrics.listResponses({ survey_id: 1000, type: 'NPS', category: 'Detractors' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date.gte` | `string \| string` | No | — |
+| `date.lte` | `string \| string` | No | — |
+| `limit` | `number` | No | Maximum results a page can have |
+| `page` | `number` | No | Page Number |
+| `survey_id` | `string \| number` | Yes | Id of the Survey |
+| `type` | `CES \| CSAT \| NPS` | Yes | Value should be one of CX metric type |
+| `category` | `Promoters \| Passives \| Detractors` | No | Metric category based survey type: NPS (detractors, passives, promoters), CES (lowEfforts, highEfforts, neutral), CSAT (satisfied, neutral, dissatisfied) |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+

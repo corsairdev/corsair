@@ -1,0 +1,298 @@
+---
+title: "SurveySparrow API: Sections"
+sidebarTitle: "Sections"
+description: "SurveySparrow API reference for Sections: 3 `surveysparrow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SurveySparrow API reference](/plugins/surveysparrow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sections.create`
+
+Add sections to a survey, with or without questions.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.sections.create({
+	body: {
+		survey_id: 1000,
+		sections: [{ name: 'About you', position: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number,
+  sections: {
+    name?: string,
+    description?: string,
+    position?: number,
+    properties?: {
+      label?: string,
+      section_randomise?: boolean,
+      single_page_view?: boolean,
+      skip_section?: boolean,
+      section_intro?: same | separate,
+      required?: boolean
+    },
+    display_logic?: {
+      logics?: {
+        join_condition?: and | or,
+        type: param,
+        comparator: isPassed | isNotPassed | startsWith | endsWith | contains | equalsString | doesNotContain | notEqualTo | lessThanForParam | greaterThanForParam,
+        variable_id?: string | number,
+        value?: string
+      }[]
+    },
+    questions?: {
+      text: string,
+      description?: string,
+      type: FileInput | TextInput | OpinionScale | MultiChoice | BipolarMatrix | CameraInput | Consent | ConstantSum | ContactForm | DateTime | Dropdown | EmailInput | GroupRating | Matrix | Message | NumberInput | PhoneNumber | RankOrder | Rating | Signature | Slider | URLInput | YesNo | GroupRank | AudioInput | PaymentQuestion | NPSFeedback | CESFeedback | CSATFeedback,
+      required?: boolean,
+      randomized?: boolean,
+      tags?: string[],
+      multiple_answers?: boolean,
+      choices?: {
+        text: string,
+        score?: number
+      }[],
+      hasScore?: boolean,
+      other?: boolean,
+      all_of_the_above?: boolean,
+      none_of_the_above?: boolean,
+      other_text?: {
+        text?: string,
+        score?: number
+      },
+      all_of_the_above_text?: {
+        text?: string
+      },
+      none_of_the_above_text?: {
+        text?: string,
+        score?: number
+      },
+      properties?: {
+        data?: {
+          min?: string,
+          max?: string,
+          mid?: string,
+          step?: 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12,
+          audio_transcription?: boolean,
+          analyze_sentiment?: boolean,
+          is_ranking_enabled?: boolean,
+          can_randomise_features_list?: boolean,
+          can_repeat_feature?: boolean,
+          wait?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15,
+          type?: SINGLE_LINE | MULTI_LINE | UNLIMITED | EXACT | RANGE | DATETIME | DATE_ONLY | SLIDER | TEXT | DROP_DOWN | MULTIPLE_ANSWER | RATING | SINGLE_ANSWER | TEXT_INPUT,
+          currency?: INR | USD | EUR | GBP | AUD | CAD | CHF | NOK | SEK | DKK | MXN | NZD | BRL | SGD | RON | CZK,
+          amount?: number,
+          expression_id?: string | number,
+          variable_id?: string | number,
+          discount?: {
+            active?: JsonValue,
+            discount_coupons?: JsonValue
+          },
+          icon_array_name?: RATING_STAR | RATING_CROWN | RATING_LIGHTNING | RATING_SMILEY | RATING_THUMBSUP | RATING_USER,
+          rating_scale?: number,
+          slider_type?: smileySlider | lineSlider | trafficLightSlider | thermometerSlider | gaugeSlider,
+          show_progress?: boolean,
+          show_total?: boolean,
+          total_sum?: number,
+          consent_text?: string,
+          show_terms_and_condition?: boolean,
+          symbol?: string,
+          symbol_position?: PREFIX | SUFFIX,
+          segments?: number,
+          decimals?: 0 | 1 | 2,
+          stack_fields?: boolean,
+          maximum_number_of_files?: number,
+          draw_signature?: boolean,
+          type_signature?: boolean,
+          upload_signature?: boolean,
+          date_format?: MMDDYYYY | DDMMYYYY | YYYYMMDD,
+          time_format?: TWENTY_FOUR_HOUR | TWELVE_HOUR,
+          show_calendar?: boolean,
+          yes_text?: string,
+          no_text?: string,
+          icon_shape?: YES_NO_ICON_TICK_CROSS | YES_NO_ICON_THUMBS,
+          start?: 0 | 1,
+          reverse_scale?: boolean,
+          fileTypes?: JsonValue[],
+          table_layout?: CONTENT_WIDTH | FULL_WIDTH,
+          minLimit?: number,
+          maxLimit?: number,
+          exactChoices?: number,
+          include_feedback_by_rating?: boolean,
+          promoter?: string,
+          passive?: string,
+          detractor?: string,
+          low_effort?: string,
+          neutral?: string,
+          high_effort?: string,
+          satisfied?: string,
+          dissatisfied?: string,
+          translate_answers?: boolean
+        },
+        recode?: {
+          enabled?: boolean,
+          value?: string,
+          label?: {
+            yes?: JsonValue,
+            no?: JsonValue
+          }
+        }
+      },
+      column?: {
+        name: string,
+        choices?: JsonValue[]
+      }[],
+      row?: {
+        left_text: string,
+        right_text?: string,
+        required?: boolean,
+        row_type?: string | number | email | date | dropdown | PhoneNumber,
+        choices?: JsonValue[]
+      }[],
+      display_logic?: {
+        logics?: {
+          join_condition?: JsonValue,
+          type: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+          comparator: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+          variable_id?: JsonValue,
+          value?: JsonValue
+        }[]
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## remove
+
+`sections.remove`
+
+Delete a section of a survey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.sections.remove({
+	section_id: 7,
+	body: { survey_id: 1000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section_id` | `string \| number` | Yes | Id of Section |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`sections.update`
+
+Change the name, position or settings of a section.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.sections.update({
+	section_id: 7,
+	body: {
+		survey_id: 1000,
+		section: { name: 'About your team' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section_id` | `string \| number` | Yes | Id of Section |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number,
+  section: {
+    name?: string,
+    description?: string,
+    position?: number,
+    properties?: {
+      label?: string,
+      section_randomise?: boolean,
+      single_page_view?: boolean,
+      skip_section?: boolean,
+      section_intro?: same | separate,
+      required?: boolean
+    },
+    display_logic?: {
+      logics?: {
+        join_condition?: and | or,
+        type: param,
+        comparator: isPassed | isNotPassed | startsWith | endsWith | contains | equalsString | doesNotContain | notEqualTo | lessThanForParam | greaterThanForParam,
+        variable_id?: string | number,
+        value?: string
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+

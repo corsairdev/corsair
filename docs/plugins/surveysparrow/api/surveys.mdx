@@ -1,0 +1,458 @@
+---
+title: "SurveySparrow API: Surveys"
+sidebarTitle: "Surveys"
+description: "SurveySparrow API reference for Surveys: 6 `surveysparrow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SurveySparrow API reference](/plugins/surveysparrow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`surveys.clone`
+
+Copy a survey. Nothing is sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.surveys.clone({
+	id: 1001,
+	body: { name: 'Customer satisfaction, copy' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of Survey |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_type?: Conversational | ClassicForm | NPS | NPSChat | CES | CESChat | CSAT | CSATChat | Employee360,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  archived?: boolean | null,
+  survey_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  survey_folder_id?: string | number | null,
+  survey_folder_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`surveys.create`
+
+Create an empty survey. Add questions with questions.create, then send it with channels.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.surveys.create({
+	body: { name: 'Customer satisfaction', survey_type: 'NPS', welcome_text: 'Hi there' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  survey_type: ClassicForm | NPS | NPSChat | Conversational | CES | CESChat | CSAT | CSATChat,
+  survey_folder_id?: string | number,
+  theme_id?: string | number,
+  primary_language?: string,
+  welcome_screen_button_text?: string,
+  welcome_text?: string,
+  welcome_description?: string,
+  thankyou_json?: {
+    preAdded?: boolean,
+    message?: string,
+    description?: string,
+    redirect_url?: string,
+    branding?: boolean
+  }[],
+  settings?: {
+    survey_randomize?: boolean,
+    submission_per_user?: {
+      active: boolean,
+      limit?: number,
+      limit_reset?: {
+        never: boolean,
+        frequency?: day | week | month | year,
+        value?: number
+      }
+    },
+    throttling?: {
+      active: boolean,
+      times?: number,
+      days?: number
+    },
+    track_ip?: boolean,
+    track_location?: boolean,
+    edit_response?: boolean,
+    copy_of_response?: boolean,
+    partial_submission?: boolean,
+    auto_submission?: boolean,
+    response_limit?: number,
+    cut_off_date?: string,
+    dynamic_cut_off?: {
+      enabled: boolean,
+      period?: days | weeks | months | years | hours,
+      value?: number
+    },
+    enable_offline_support?: boolean,
+    password?: string,
+    disable_scroll_back?: boolean,
+    disable_contact_tracking?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  archived?: boolean | null,
+  survey_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  survey_folder_id?: string | number | null,
+  survey_folder_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`surveys.get`
+
+Get one survey with its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.surveys.get({ id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of Survey |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  archived?: boolean | null,
+  survey_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  survey_folder_id?: string | number | null,
+  survey_folder_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`surveys.list`
+
+List surveys. Filter by type, folder, archived or date. For more, raise page while has_next_page is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.surveys.list({ archived: false, 'created_date.gte': '2026-01-01', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_type` | `Conversational \| ClassicForm \| Kiosk \| OfflineApp \| NPS \| NPSChat \| CES \| CESChat \| CSAT \| CSATChat \| Employee360` | No | Type of survey |
+| `archived` | `boolean` | No | Is the survey archived |
+| `survey_folder_id` | `string \| number` | No | Survey folder Id of the survey |
+| `created_date.gte` | `string \| string` | No | Survey created date greater than or equal to |
+| `created_date.lte` | `string \| string` | No | Survey created date less than or equal to |
+| `updated_date.gte` | `string \| string` | No | Survey updated date greater than or equal to |
+| `updated_date.lte` | `string \| string` | No | Survey updated date less than or equal to |
+| `limit` | `number` | No | Number of records you would like in a request |
+| `page` | `number` | No | Page of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_next_page` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  archived?: boolean | null,
+  survey_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  survey_folder_id?: string | number | null,
+  survey_folder_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`surveys.update`
+
+Change the name, theme, welcome text or thank-you pages of a survey. People who open it see the change at once. The thank-you list you send replaces the old one.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.surveys.update({
+	id: 1001,
+	body: { name: 'Customer satisfaction 2027' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  theme_id?: string | number,
+  welcome_text?: string,
+  thankyou_json?: {
+    preAdded?: boolean,
+    message?: string,
+    description?: string,
+    redirect_url?: string,
+    branding?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  archived?: boolean | null,
+  survey_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  survey_folder_id?: string | number | null,
+  survey_folder_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`surveys.updateSettings`
+
+Change how a live survey works, such as response limits, the closing date or who can answer again, or archive it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.surveys.updateSettings({
+	id: 1001,
+	body: { archived: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  archived?: boolean,
+  settings?: {
+    survey_randomize?: boolean,
+    submission_per_user?: {
+      active: boolean,
+      limit?: number,
+      limit_reset?: {
+        never: boolean,
+        frequency?: day | week | month | year,
+        value?: number
+      }
+    },
+    throttling?: {
+      active: boolean,
+      times?: number,
+      days?: number
+    },
+    track_ip?: boolean,
+    track_location?: boolean,
+    edit_response?: boolean,
+    copy_of_response?: boolean,
+    partial_submission?: boolean,
+    auto_submission?: boolean,
+    response_limit?: number,
+    cut_off_date?: string,
+    dynamic_cut_off?: {
+      enabled: boolean,
+      period?: days | weeks | months | years | hours,
+      value?: number
+    },
+    enable_offline_support?: boolean,
+    password?: string,
+    disable_scroll_back?: boolean,
+    disable_contact_tracking?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  archived?: boolean | null,
+  survey_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  survey_folder_id?: string | number | null,
+  survey_folder_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

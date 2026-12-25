@@ -1,0 +1,733 @@
+---
+title: "SurveySparrow API: Tickets"
+sidebarTitle: "Tickets"
+description: "SurveySparrow API reference for Tickets: 11 `surveysparrow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SurveySparrow API reference](/plugins/surveysparrow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`tickets.addNote`
+
+Add a private note to a ticket. The requester does not see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.tickets.addNote({
+	id: 1001,
+	body: 'We are on it.',
+	attachments: [{ base64: 'UEsDBA==', filename: 'log.csv', contentType: 'text/csv' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Ticket ID. |
+| `body` | `string` | Yes | Text of the comment. It may hold b, i, u, a and br tags. An @email mentions that contact. |
+| `attachments` | `object[]` | No | Files: pdf, png, jpeg, mp3, csv or wav, up to 15 MB. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  body?: string | null,
+  ticket_id?: string | number | null,
+  private?: boolean | null,
+  agent_id?: string | number | null,
+  requester_id?: string | number | null,
+  created_at?: string | null,
+  attachments?: {
+    id?: string | number | null,
+    name?: string | null,
+    url?: string | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeRequester
+
+`tickets.changeRequester`
+
+Move a ticket to another requester, who then gets its updates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.tickets.changeRequester({
+	id: 1001,
+	body: { email: 'sam@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Ticket ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requester_id?: string | number,
+  email?: string,
+  phone?: string,
+  mobile?: string,
+  unique_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  requester?: Record<string, JsonValue> | null,
+  subject?: string | null,
+  description?: string | null,
+  description_html?: string | null,
+  priority?: Record<string, JsonValue> | null,
+  status?: Record<string, JsonValue> | null,
+  template_id?: string | number | null,
+  custom_fields?: Record<string, JsonValue> | null,
+  source?: Record<string, JsonValue> | null,
+  agent?: Record<string, JsonValue> | null,
+  team?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null,
+  first_response_due?: string | null,
+  resolution_due?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tickets.create`
+
+Create a ticket. Name the requester by contact ID, email or phone. An @email in the description mentions that contact. The account's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.tickets.create({
+	subject: 'Refund not received',
+	priority: 1,
+	status: 1,
+	email: 'jane@example.com',
+	custom_fields: { order: '42' },
+	attachments: [{ base64: 'UEsDBA==', filename: 'receipt.pdf', contentType: 'application/pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requester_id` | `number` | No | Ticket requester's contact id |
+| `email` | `string` | No | Ticket requester's contact email |
+| `phone` | `string` | No | Ticket requester's contact phone |
+| `mobile` | `string` | No | Ticket requester's contact mobile |
+| `unique_id` | `string` | No | Ticket requester's contact unique id. Used to map the requester when the account keys contacts by unique id. |
+| `subject` | `string` | Yes | Ticket subject |
+| `description` | `string` | No | Ticket description. Supports mentioning contacts using @email format. |
+| `priority` | `number` | Yes | Ticket priority |
+| `status` | `number` | Yes | Ticket status |
+| `template_id` | `number` | No | Ticket template id |
+| `parent_ticket_id` | `number` | No | The ID of the parent ticket to which this ticket is related |
+| `child_ticket_ids` | `number[]` | No | An array of ticket IDs representing the child tickets associated with this ticket |
+| `source` | `number` | No | Ticket source |
+| `submission_id` | `number` | No | Response ID |
+| `nps_submission_id` | `number` | No | NPS Response ID |
+| `assignee_id` | `number` | No | Ticket agent's user id |
+| `team_id` | `number` | No | Ticket team's id |
+| `custom_fields` | `Record<string, JsonValue>` | No | — |
+| `attachments` | `object[]` | No | Files for the ticket. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  requester?: Record<string, JsonValue> | null,
+  subject?: string | null,
+  description?: string | null,
+  description_html?: string | null,
+  priority?: Record<string, JsonValue> | null,
+  status?: Record<string, JsonValue> | null,
+  template_id?: string | number | null,
+  custom_fields?: Record<string, JsonValue> | null,
+  source?: Record<string, JsonValue> | null,
+  agent?: Record<string, JsonValue> | null,
+  team?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null,
+  first_response_due?: string | null,
+  resolution_due?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`tickets.createMany`
+
+Create several tickets at once. Runs in the background: check tickets.getBatch with the returned token. The account's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.tickets.createMany({
+	body: [{
+		subject: 'Refund not received',
+		priority: 1,
+		status: 1,
+		email: 'jane@example.com',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requester_id?: string | number,
+  email?: string,
+  phone?: string,
+  mobile?: string,
+  unique_id?: string | number,
+  subject: string,
+  description?: string,
+  priority: number,
+  status: number,
+  source?: number,
+  submission_id?: string | number,
+  nps_submission_id?: string | number,
+  assignee_id?: string | number,
+  team_id?: string | number,
+  custom_fields?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `token` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tickets.get`
+
+Get one ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.tickets.get({ id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Ticket ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  requester?: Record<string, JsonValue> | null,
+  subject?: string | null,
+  description?: string | null,
+  description_html?: string | null,
+  priority?: Record<string, JsonValue> | null,
+  status?: Record<string, JsonValue> | null,
+  template_id?: string | number | null,
+  custom_fields?: Record<string, JsonValue> | null,
+  source?: Record<string, JsonValue> | null,
+  agent?: Record<string, JsonValue> | null,
+  team?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null,
+  first_response_due?: string | null,
+  resolution_due?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatch
+
+`tickets.getBatch`
+
+See how a batch of new tickets went.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.tickets.getBatch({ token: '9f8b7c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| number` | Yes | Token to get the batch ticket creation status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  result?: Record<string, JsonValue> | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+List tickets. Filter by requester, agent, team, priority, status or date. For more, raise page while has_next_page is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.tickets.list({ limit: 50, status: 1, 'created_date.gte': '2026-01-01T00:00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Record limit per request; default is 50, maximum is 100. |
+| `page` | `number` | No | Page of results |
+| `requester_id` | `string \| number` | No | Ticket requester's contact id |
+| `assignee_id` | `string \| number` | No | Ticket agent's user id |
+| `team_id` | `string \| number` | No | Ticket team's id |
+| `priority` | `number` | No | Ticket priority |
+| `status` | `number` | No | Ticket status |
+| `created_date.gte` | `string \| string` | No | Ticket created date greater than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS |
+| `created_date.lte` | `string \| string` | No | Ticket created date less than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS |
+| `updated_date.gte` | `string \| string` | No | Ticket updated date greater than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS |
+| `updated_date.lte` | `string \| string` | No | Ticket updated date less than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS |
+| `trash` | `true \| false \| null` | No | Filter tickets based on trash status. 'true' returns only trashed tickets; 'false', 'null', or an empty value returns only active tickets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_next_page` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  requester?: Record<string, JsonValue> | null,
+  subject?: string | null,
+  description?: string | null,
+  description_html?: string | null,
+  priority?: Record<string, JsonValue> | null,
+  status?: Record<string, JsonValue> | null,
+  template_id?: string | number | null,
+  custom_fields?: Record<string, JsonValue> | null,
+  source?: Record<string, JsonValue> | null,
+  agent?: Record<string, JsonValue> | null,
+  team?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null,
+  first_response_due?: string | null,
+  resolution_due?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`tickets.listComments`
+
+List the comments of a ticket, private notes included. For more, raise page while has_next_page is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.tickets.listComments({ id: 1001, private: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Ticket ID |
+| `private` | `boolean` | No | Comment visibility; true for private, false for public visibility. |
+| `limit` | `number` | No | Record limit per request; default is 50, maximum is 100. |
+| `page` | `number` | No | Page of results |
+| `created_date.gte` | `string \| string` | No | Comment created date greater than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS |
+| `created_date.lte` | `string \| string` | No | Comment created date less than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_next_page` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  body?: string | null,
+  ticket_id?: string | number | null,
+  private?: boolean | null,
+  agent_id?: string | number | null,
+  requester_id?: string | number | null,
+  created_at?: string | null,
+  attachments?: {
+    id?: string | number | null,
+    name?: string | null,
+    url?: string | null,
+    type?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`tickets.remove`
+
+Delete a ticket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.tickets.remove({ id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Ticket ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## reply
+
+`tickets.reply`
+
+Add a public comment to a ticket. The requester can see it and may get it by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.tickets.reply({
+	id: 1001,
+	body: 'We are on it.',
+	attachments: [{ base64: 'UEsDBA==', filename: 'log.csv', contentType: 'text/csv' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Ticket ID. |
+| `body` | `string` | Yes | Text of the comment. It may hold b, i, u, a and br tags. An @email mentions that contact. |
+| `attachments` | `object[]` | No | Files: pdf, png, jpeg, mp3, csv or wav, up to 15 MB. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  body?: string | null,
+  ticket_id?: string | number | null,
+  private?: boolean | null,
+  agent_id?: string | number | null,
+  requester_id?: string | number | null,
+  created_at?: string | null,
+  attachments?: {
+    id?: string | number | null,
+    name?: string | null,
+    url?: string | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tickets.update`
+
+Change the priority, status, agent, team, links or custom fields of a ticket. The child tickets you send replace the old ones, and an empty list removes them all. The account's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.tickets.update({
+	id: 1001,
+	body: { status: 2, assignee_id: 88 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Ticket ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  priority?: number,
+  status?: number,
+  assignee_id?: string | number,
+  team_id?: string | number,
+  parent_ticket_id?: string | number,
+  child_ticket_ids?: number[],
+  custom_fields?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  requester?: Record<string, JsonValue> | null,
+  subject?: string | null,
+  description?: string | null,
+  description_html?: string | null,
+  priority?: Record<string, JsonValue> | null,
+  status?: Record<string, JsonValue> | null,
+  template_id?: string | number | null,
+  custom_fields?: Record<string, JsonValue> | null,
+  source?: Record<string, JsonValue> | null,
+  agent?: Record<string, JsonValue> | null,
+  team?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null,
+  first_response_due?: string | null,
+  resolution_due?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

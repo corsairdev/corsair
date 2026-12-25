@@ -780,6 +780,7 @@ export const BaseProviders = [
 	'sierrainteractive',
 	'signoz',
 	'strapi',
+	'surveysparrow',
 	'systemeio',
 	'tawkto',
 	'tidio',
@@ -2613,6 +2614,7 @@ export const ProviderDisplayNames = {
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
+	surveysparrow: 'SurveySparrow',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
 	tidio: 'Tidio',
@@ -4453,6 +4455,7 @@ export type AllProviders =
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'strapi'
+	| 'surveysparrow'
 	| 'systemeio'
 	| 'tawkto'
 	| 'tidio'

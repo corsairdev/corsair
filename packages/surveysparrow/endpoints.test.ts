@@ -1,0 +1,351 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { endpointMeta } from './endpoints';
+import {
+	surveysparrowEndpointSchemas as schemas,
+	surveysparrow,
+} from './index';
+
+type Id = keyof typeof schemas;
+// The fixtures span different operations. Each uses its own schema below.
+type Sample = {
+	id: Id;
+	args: Record<string, unknown>;
+	response: unknown;
+	url: string;
+	method: string;
+	status: number;
+	risk: string;
+	expected?: unknown;
+	sent?: string;
+	type?: string | null;
+	accept?: string;
+	file?: string;
+	form?: Record<string, string>;
+};
+const wire: Sample[] = JSON.parse(
+	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
+);
+const opts = { key: 'fixture', region: 'us' };
+const plugin = surveysparrow({ ...opts, permissions: { mode: 'open' } });
+const app = createCorsair({ plugins: [plugin] });
+// Each operation has a distinct signature. Dynamic lookup is limited to the test harness.
+const api = app.surveysparrow.api as unknown as Record<
+	string,
+	Record<string, (args: object) => Promise<unknown>>
+>;
+function call(id: Id, args: object) {
+	const [g, v] = id.split('.');
+	return api[g!]![v!]!(args);
+}
+function intercept() {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('unexpected request'));
+
+	return mock;
+}
+it('covers each registered operation once', () =>
+	expect(wire.map((t) => t.id).sort()).toEqual(Object.keys(schemas).sort()));
+it.each(wire)('$id sends the documented request', async (t) => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		t.file
+			? new Response(Buffer.from(t.file, 'base64'), { status: t.status })
+			: t.response === null
+				? new Response(null, { status: t.status })
+				: Response.json(t.response, { status: t.status }),
+	);
+	const result = await call(t.id, t.args);
+	expect(result).toEqual(t.expected === undefined ? t.response : t.expected);
+	expect(endpointMeta[t.id].riskLevel).toBe(t.risk);
+	const [url, init] = mock.mock.calls.at(-1)!;
+	expect(String(url)).toBe(t.url);
+	expect(init).toMatchObject({ method: t.method, redirect: 'error' });
+	const headers = new Headers(init?.headers);
+	expect(headers.get('accept')).toBe(t.accept ?? 'application/json');
+	expect(headers.get('content-type')).toBe(
+		t.type !== undefined
+			? t.type
+			: t.args.body === undefined
+				? null
+				: 'application/json',
+	);
+	expect(headers.get('authorization')).toBe('Bearer fixture');
+	if (t.form) {
+		if (!(init?.body instanceof FormData)) throw new Error('Expected a form');
+		expect(
+			Object.fromEntries(
+				[...init.body].map(([k, v]) => [
+					k,
+					typeof v === 'string' ? v : v.name + ' ' + v.type + ' ' + v.size,
+				]),
+			),
+		).toEqual(t.form);
+	} else if (t.sent !== undefined) expect(String(init?.body)).toBe(t.sent);
+	else
+		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+			t.args.body,
+		);
+});
+const first = wire.find((t) => t.id === 'surveys.list')!;
+it('does not turn malformed lists into empty accounts', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(first.id, {})).rejects.toThrow();
+});
+it('keeps the status and retry delay without echoing the error body', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ error: 'slow_down', message: 'private' },
+			{ status: 429, headers: { 'Retry-After': '90' } },
+		),
+	);
+	const e = await call(first.id, {}).catch((err) => err);
+	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
+	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
+	expect(e.message).toContain('slow_down');
+	expect(e.message).not.toContain('private');
+});
+it('does not replay or expose an ambiguous change', async () => {
+	const mock = intercept();
+	const t = wire.find((x) => x.risk !== 'read')!;
+	mock.mockRejectedValueOnce(new Error('private'));
+	await expect(call(t.id, t.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
+	expect(mock.mock.calls.filter(([url]) => String(url) === t.url)).toHaveLength(
+		1,
+	);
+});
+it('honors stored fields and permits per-field fallback only in confirmed default scope', async () => {
+	const build = plugin.keyBuilder!;
+	const keys = {
+		get_api_key: async () => 'stored',
+		get_region: async () => null,
+	};
+	const ctx = {
+		tenantId: 'default',
+		hasExplicitAccount: false,
+		keys,
+		authType: 'api_key',
+	};
+	expect(JSON.parse(await build(ctx as never, 'endpoint'))).toMatchObject({
+		...opts,
+		key: 'stored',
+	});
+	for (const c of [
+		{ tenantId: 'default' },
+		{ tenantId: 'default', hasExplicitAccount: true },
+		{ tenantId: 'other', hasExplicitAccount: false },
+	]) {
+		await expect(build(c as never, 'endpoint')).rejects.toThrow();
+	}
+	for (const key of ['', '\nprivate', 'é', 'has space']) {
+		await expect(
+			build(
+				{ ...ctx, keys: { ...keys, get_api_key: async () => key } } as never,
+				'endpoint',
+			),
+		).rejects.toThrow();
+	}
+});
+
+it('uses the host of the data center, and takes a pasted API address', async () => {
+	const mock = intercept();
+	for (const [region, host] of [
+		['eu', 'eu-api'],
+		['uk', 'eu-ln-api'],
+		['Sydney', 'ap-sy-app'],
+		['https://me-api.surveysparrow.com/', 'me-api'],
+		['us', 'api'],
+	]) {
+		mock.mockResolvedValueOnce(Response.json({ data: [] }));
+		await createCorsair({
+			plugins: [surveysparrow({ key: 'fixture', region })],
+		}).surveysparrow.api.surveys.list({});
+		expect(String(mock.mock.calls.at(-1)![0])).toBe(
+			'https://' + host + '.surveysparrow.com/v3/surveys',
+		);
+	}
+	mock.mockResolvedValueOnce(Response.json({ data: [] }));
+	await createCorsair({
+		plugins: [surveysparrow({ key: 'fixture' })],
+	}).surveysparrow.api.surveys.list({});
+	expect(String(mock.mock.calls.at(-1)![0])).toBe(
+		'https://api.surveysparrow.com/v3/surveys',
+	);
+	await expect(
+		createCorsair({
+			plugins: [surveysparrow({ key: 'fixture', region: 'evil.example.org' })],
+		}).surveysparrow.api.surveys.list({}),
+	).rejects.toThrow('region');
+});
+it('masks webhook secrets and refuses to save the mask', async () => {
+	const mock = intercept();
+	const hook = {
+		id: 1,
+		url: 'https://me:pass@example.com/hook?token=abc',
+		headers: [{ key: 'Authorization', value: 'Bearer abc' }],
+		payload: { token: '{answer}' },
+	};
+	mock.mockResolvedValueOnce(Response.json({ data: [hook] }));
+	const url = 'https://me:***@example.com/hook?token=***';
+	expect(await call('webhooks.list', {})).toEqual({
+		data: [{ ...hook, url, headers: [{ key: 'Authorization', value: '***' }] }],
+	});
+	mock.mockResolvedValueOnce(
+		Response.json({
+			count: 1,
+			events: [
+				{
+					id: 1,
+					event: 'SURVEY_CREATED',
+					url: hook.url,
+					http_method: 'POST',
+					headers: { Authorization: 'Bearer abc' },
+				},
+			],
+		}),
+	);
+	expect(await call('auditLogs.listSubscriptions', {})).toMatchObject({
+		events: [{ url, headers: { Authorization: '***' } }],
+	});
+	await expect(
+		call('webhooks.update', { id: 1, body: { url } }),
+	).rejects.toThrow('url');
+	await expect(
+		call('webhooks.update', {
+			id: 1,
+			body: { headers: [{ key: 'Authorization', value: '***' }] },
+		}),
+	).rejects.toThrow('headers');
+});
+it('never starts workflows or shares from the quiet operations', async () => {
+	const answers = [{ question_id: 1, answer: '9' }];
+	await expect(
+		call('responses.create', {
+			body: { survey_id: 1, answers, trigger_workflow: true },
+		}),
+	).rejects.toThrow('Invalid SurveySparrow');
+	await expect(
+		call('responses.importMany', {
+			body: { survey_id: 1, responses: [{ answers, trigger_workflow: true }] },
+		}),
+	).rejects.toThrow('Invalid SurveySparrow');
+	await expect(
+		call('contacts.update', { id: 1, body: { unsubscribed: false } }),
+	).rejects.toThrow('Invalid SurveySparrow');
+	await expect(
+		call('folders.create', { body: { name: 'x', visibility: 'ALL' } }),
+	).rejects.toThrow('Invalid SurveySparrow');
+});
+it('keeps custom answers whole, whatever their keys are called', async () => {
+	const variables = {
+		secret: 's',
+		token: 't',
+		webhook_url: 'https://example.com/?a=b',
+	};
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ data: { id: 1, variables } }));
+	expect(await call('responses.get', { id: 1, survey_id: 2 })).toMatchObject({
+		data: { variables },
+	});
+});
+it('refuses dates that do not exist', async () => {
+	await expect(
+		call('responses.list', { survey_id: 1, 'date.gte': '2026-02-30' }),
+	).rejects.toThrow('Invalid SurveySparrow');
+});
+
+it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
+	const check = wire.find((t) => t.id === 'surveys.list')!;
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({ error: 'bad_token' }, { status: 401 }),
+	);
+	await expect(call(check.id, check.args)).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	const reply = async (t: Sample, body: string) => {
+		const mock = intercept();
+
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		return call(t.id, t.args).finally(() => mock.mockRestore());
+	};
+	const writes = wire.filter((t) => t.risk !== 'read');
+	// Cut off or not JSON: the change may have gone through.
+	for (const t of writes)
+		for (const body of ['<html>', '{"id":'])
+			await expect(reply(t, body)).rejects.toThrow(
+				/ accepted .+, but its reply couldn't be read\. Check the outcome before retrying/,
+			);
+	// Readable, but not what the reference describes.
+	for (const t of writes.filter(
+		(t) =>
+			!schemas[t.id].output.safeParse([[]]).success &&
+			![
+				'sections.remove',
+				'variables.remove',
+				'contacts.remove',
+				'contactLists.remove',
+				'channels.remove',
+				'reminders.remove',
+				'responses.remove',
+				'tickets.remove',
+				'users.remove',
+				'auditLogs.unsubscribe',
+			].includes(t.id),
+	))
+		await expect(reply(t, '[[]]')).rejects.toThrow(
+			/ accepted .+Check the outcome before retrying/,
+		);
+	// No documented reply: blank or any JSON is a finished change.
+	for (const t of writes.filter((t) =>
+		[
+			'sections.remove',
+			'variables.remove',
+			'contacts.remove',
+			'contactLists.remove',
+			'channels.remove',
+			'reminders.remove',
+			'responses.remove',
+			'tickets.remove',
+			'users.remove',
+			'auditLogs.unsubscribe',
+		].includes(t.id),
+	))
+		for (const body of ['', '{}', 'true', '{"id":"1"}'])
+			expect(await reply(t, body)).toBeNull();
+	// Outseta-style: a blank reply is fine, and JSON is passed on.
+	for (const t of writes.filter((t) =>
+		[
+			'questions.create',
+			'sections.create',
+			'sections.update',
+			'responses.addAnswers',
+			'responses.update',
+			'employee360.invite',
+			'employee360.updateEvaluators',
+			'users.create',
+		].includes(t.id),
+	))
+		expect(await reply(t, '')).toBeNull();
+});
+
+it('does not take an error in a success reply for a finished change', async () => {
+	const t = wire.find((x) => x.id === 'sections.remove')!;
+	for (const body of [{ error: 'private' }, { success: false }]) {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(Response.json(body));
+		await expect(call(t.id, t.args)).rejects.toThrow();
+	}
+});

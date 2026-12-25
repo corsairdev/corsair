@@ -1,0 +1,730 @@
+---
+title: "SurveySparrow API: Responses"
+sidebarTitle: "Responses"
+description: "SurveySparrow API reference for Responses: 12 `surveysparrow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SurveySparrow API reference](/plugins/surveysparrow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAnswers
+
+`responses.addAnswers`
+
+Add answers to an unfinished response.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.responses.addAnswers({
+	response_id: 900,
+	body: {
+		survey_id: 1000,
+		answers: [{ question_id: 5, answer: '9' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_id` | `string \| number` | Yes | ID of the response |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number,
+  answers: {
+    question_id: string | number,
+    parent_question_id?: string | number,
+    answer: string,
+    other_txt?: string,
+    matrix_txt?: string[],
+    matrix_int?: string[],
+    region_code?: string,
+    time?: string,
+    time_zone?: string
+  }[],
+  variables?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## complete
+
+`responses.complete`
+
+Finish a response. This can start the workflows of the survey, such as emails and webhooks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.responses.complete({
+	response_id: 900,
+	body: { survey_id: 1000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_id` | `string \| number` | Yes | ID of the response |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: string | null,
+  time_taken?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`responses.create`
+
+Store a finished response, for example from a phone call. No workflow of the survey starts.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.responses.create({
+	body: {
+		survey_id: 1000,
+		contact_id: 501,
+		answers: [{ question_id: 5, answer: '9' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number,
+  contact_id?: string | number,
+  channel_id?: string | number,
+  variables?: Record<string, JsonValue>,
+  meta_data?: {
+    os?: string,
+    browser?: string,
+    time_zone?: string,
+    browser_language?: string,
+    date_time?: string,
+    tags?: string[],
+    ip?: string,
+    device_type?: string,
+    language?: string
+  },
+  answers: {
+    question_id: string | number,
+    parent_question_id?: string | number,
+    answer: string,
+    other_txt?: string,
+    matrix_txt?: string[],
+    matrix_int?: string[],
+    region_code?: string,
+    time?: string,
+    time_zone?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | null,
+  time_taken?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`responses.get`
+
+Get one response with its answers.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.responses.get({ id: 1001, survey_id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of response |
+| `survey_id` | `string \| number` | Yes | — |
+| `preserve_format` | `boolean` | No | — |
+| `response_url` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  survey_id?: string | number | null,
+  contact_id?: string | number | null,
+  completed?: string | null,
+  channel_id?: string | number | null,
+  language?: string | null,
+  completed_time?: string | null,
+  answers?: {
+    question?: string | null,
+    question_tags?: (string | null)[] | null,
+    question_id?: string | number | null,
+    skipped?: boolean | null,
+    sentiment_value?: number | string | null,
+    sentiment_label?: string | null,
+    enrich_type?: string | null,
+    output_datatype?: string | null,
+    error?: boolean | null,
+    error_reason?: string | null,
+    credit_exhausted?: boolean | null
+  }[] | null,
+  channel?: {
+    name?: string | null,
+    type?: string | null,
+    status?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatch
+
+`responses.getBatch`
+
+See how an import of responses went.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.responses.getBatch({ token: '9f8b7c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| number` | Yes | The unique identifier of the job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `string` | Yes | — |
+
+
+
+---
+
+## importMany
+
+`responses.importMany`
+
+Import many responses at once. No workflow of the survey starts. Runs in the background: check responses.getBatch with the returned token.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.responses.importMany({
+	body: {
+		survey_id: 1000,
+		responses: [{
+			contact_id: 501,
+			answers: [{ question_id: 5, answer: '9' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number,
+  responses: {
+    contact_id?: string | number,
+    contact?: {
+      full_name?: string,
+      email?: string,
+      phone?: string,
+      mobile?: string,
+      job_title?: string,
+      contact_type?: contact | employee,
+      referenceId?: string | number
+    },
+    variables?: Record<string, JsonValue>,
+    channel_id?: string | number,
+    meta_data?: {
+      os?: string,
+      browser?: string,
+      time_zone?: string,
+      browser_language?: string,
+      date_time?: string,
+      tags?: string[],
+      ip?: string,
+      device_type?: string,
+      language?: string
+    },
+    answers: {
+      question_id: string | number,
+      parent_question_id?: string | number,
+      answer: string,
+      other_txt?: string,
+      matrix_txt?: string[],
+      matrix_int?: string[],
+      region_code?: string,
+      time?: string,
+      time_zone?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`responses.list`
+
+List the responses to a survey with their answers. Filter by contact, state or date. For more, raise page while has_next_page is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.responses.list({
+	survey_id: 1000,
+	'date.gte': '2026-01-01',
+	state: 'completed',
+	order: 'DESC',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `survey_id` | `string \| number` | Yes | — |
+| `contact_id` | `string \| number` | No | — |
+| `page` | `number` | No | — |
+| `date.gte` | `string \| string` | No | — |
+| `date.lte` | `string \| string` | No | — |
+| `created_date.gte` | `string \| string` | No | — |
+| `created_date.lte` | `string \| string` | No | — |
+| `state` | `started \| completed \| all` | No | — |
+| `order_by` | `startTime \| id \| completedTime` | No | — |
+| `order` | `ASC \| DESC` | No | — |
+| `preserve_format` | `boolean` | No | — |
+| `response_url` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| string \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  survey_id?: string | number | null,
+  contact_id?: string | number | null,
+  completed?: string | null,
+  channel_id?: string | number | null,
+  language?: string | null,
+  completed_time?: string | null,
+  answers?: {
+    question?: string | null,
+    question_tags?: (string | null)[] | null,
+    question_id?: string | number | null,
+    skipped?: boolean | null,
+    sentiment_value?: number | string | null,
+    sentiment_label?: string | null,
+    enrich_type?: string | null,
+    output_datatype?: string | null,
+    error?: boolean | null,
+    error_reason?: string | null,
+    credit_exhausted?: boolean | null
+  }[] | null,
+  channel?: {
+    name?: string | null,
+    type?: string | null,
+    status?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProperties
+
+`responses.listProperties`
+
+List the properties a response can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.responses.listProperties({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## remove
+
+`responses.remove`
+
+Delete a response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.responses.remove({ id: 1001, survey_id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `survey_id` | `string \| number` | Yes | — |
+| `delete_quota` | `boolean` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## start
+
+`responses.start`
+
+Start an unfinished response. The survey must allow partial submissions. Add answers with responses.addAnswers and end with responses.complete.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.responses.start({
+	body: { survey_id: 1000, contact_id: 501 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number,
+  contact_id?: string | number,
+  channel_id?: string | number,
+  meta_data?: {
+    os?: string,
+    browser?: string,
+    time_zone?: string,
+    browser_language?: string,
+    date_time?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | null,
+  start_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`responses.submit`
+
+Store a finished response and start the workflows of the survey, such as webhooks, survey rules, integrations and notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.responses.submit({
+	body: {
+		survey_id: 1000,
+		contact_id: 501,
+		answers: [{ question_id: 5, answer: '9' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number,
+  contact_id?: string | number,
+  channel_id?: string | number,
+  variables?: Record<string, JsonValue>,
+  meta_data?: {
+    os?: string,
+    browser?: string,
+    time_zone?: string,
+    browser_language?: string,
+    date_time?: string,
+    tags?: string[],
+    ip?: string,
+    device_type?: string,
+    language?: string
+  },
+  answers: {
+    question_id: string | number,
+    parent_question_id?: string | number,
+    answer: string,
+    other_txt?: string,
+    matrix_txt?: string[],
+    matrix_int?: string[],
+    region_code?: string,
+    time?: string,
+    time_zone?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | null,
+  time_taken?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`responses.update`
+
+Change the answers of a stored response.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.responses.update({
+	id: 1001,
+	body: {
+		survey_id: 1000,
+		answers: [{ question_id: 5, answer: '9' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the response |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number,
+  contact_id?: string | number,
+  answers: {
+    question_id: string | number,
+    parent_question_id?: string | number,
+    answer: string,
+    other_txt?: string,
+    matrix_txt?: string[],
+    matrix_int?: string[],
+    region_code?: string,
+    time?: string,
+    time_zone?: string
+  }[],
+  variables?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+

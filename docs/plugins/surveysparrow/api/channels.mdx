@@ -1,0 +1,602 @@
+---
+title: "SurveySparrow API: Channels"
+sidebarTitle: "Channels"
+description: "SurveySparrow API reference for Channels: 8 `surveysparrow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SurveySparrow API reference](/plugins/surveysparrow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`channels.clone`
+
+Copy a channel with its settings. A copied schedule may send the survey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.channels.clone({
+	id: 1001,
+	body: { survey_id: 1000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the channel |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  properties?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`channels.create`
+
+Share a survey. An email or SMS channel sends it to the contacts and lists you name, now or on the schedule you set. A link channel makes a public link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.channels.create({
+	body: {
+		type: 'EMAIL',
+		mode: 'BLAST',
+		name: 'December NPS',
+		survey_id: 1000,
+		contacts: [{ email: 'jane@example.com' }],
+		email: { subject: 'How are we doing?' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: EMAIL | SMS | LINK | OFFLINE,
+  mode?: BLAST | RECURRING | RELATIVE_RECURRING,
+  contacts?: {
+    email?: string,
+    mobile?: string,
+    uniqueId?: string | number,
+    referenceId?: string | number,
+    variables?: Record<string, JsonValue>
+  }[],
+  contact_list_ids?: number[],
+  variables?: Record<string, JsonValue>,
+  survey_id: string | number,
+  name: string,
+  send_after_date?: string,
+  send_after_days?: number,
+  schedule?: {
+    frequency?: WEEKLY | MONTHLY | YEARLY,
+    config?: {
+      h: number[],
+      m: number[],
+      d: (0 | 1 | 2 | 3 | 4 | 5 | 6 | 7)[]
+    }
+  },
+  relative_schedule?: {
+    first_nps?: {
+      delay: number,
+      unit: Days | Months | Hours,
+      contact_property_id: string | number
+    },
+    after_first_nps_schedule?: NONE | EVERY_45_DAYS | EVERY_3_MONTHS | EVERY_6_MONTHS | EVERY_1_YEAR
+  },
+  reminders?: {
+    subject?: string,
+    body?: string,
+    type: NOT_RESPONDED | PARTIALLY_RESPONDED,
+    frequency: Days | Weeks | Months,
+    interval?: number,
+    properties?: {
+      embed_first_question: boolean,
+      custom_footer: boolean,
+      custom_footer_value?: string,
+      preview_text?: string
+    }
+  }[],
+  sms?: {
+    message?: string,
+    twilio_consent_agreed?: boolean,
+    target_id?: string | number
+  },
+  email?: {
+    subject?: string,
+    properties?: {
+      body?: string,
+      from_address?: string,
+      embed_first_question: boolean,
+      custom_footer?: boolean,
+      custom_footer_value?: string,
+      show_surveysparrow_branding: boolean,
+      reply_to?: string,
+      preview_text?: string
+    },
+    theme_id?: string | number
+  },
+  link?: {
+    title?: string,
+    description?: string,
+    image_link?: string
+  },
+  offline?: {
+    animation_direction?: Horizontal | Vertical
+  },
+  ignore_throttled_contacts?: boolean,
+  accept_anonymous_response?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  properties?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUniqueLinks
+
+`channels.createUniqueLinks`
+
+Make a personal survey link for each contact. Nothing is sent. New people are added as contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.surveysparrow.api.channels.createUniqueLinks({
+	body: {
+		survey_id: 1000,
+		channel_id: 77,
+		contacts: [{ email: 'jane@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number,
+  channel_id: string | number,
+  contact_ids?: number[],
+  contacts?: {
+    full_name?: string,
+    email?: string,
+    phone?: string,
+    mobile?: string,
+    uniqueId?: string | number,
+    job_title?: string,
+    contact_type?: contact | employee,
+    variables?: Record<string, JsonValue>,
+    expires_at?: number
+  }[],
+  contact_list_ids?: number[],
+  short_url?: boolean,
+  expiry_type?: absolute | relative,
+  expires_at?: number,
+  variables?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contact_id?: string | number | null,
+  survey_link?: string | null,
+  short_url?: string | null,
+  variables?: Record<string, JsonValue> | null,
+  expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`channels.get`
+
+Get one channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.channels.get({ id: 1001, survey_id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the channel |
+| `survey_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  properties?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`channels.getSummary`
+
+Get how many people were sent, opened and answered a survey through one channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.channels.getSummary({
+	id: 1001,
+	body: { survey_id: 1000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the channel |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  survey_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## list
+
+`channels.list`
+
+List the channels a survey is shared through, such as email, SMS and links. For more, raise page while has_next_page is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.channels.list({ survey_id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `type` | `EMAIL \| LINK \| EMBED \| QR_CODE \| SMS \| WHATSAPP \| KIOSK \| SOCIAL_GOOGLE \| SOCIAL_TWITTER \| SOCIAL_FACEBOOK \| OFFLINE \| EMAIL_EMBED \| INAPP \| MOBILE_SDK \| SYSTEM \| TEST_EMAIL \| TEST_SMS \| SLACK \| TEAMS \| INTERCOM \| PORTAL \| SPOTCHECK \| SMART_REACH \| SFTP \| ECHO_PHONE_INBOUND \| ECHO_PHONE_OUTBOUND` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_next_page` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  properties?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`channels.remove`
+
+Delete a channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.channels.remove({ id: 1001, survey_id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the channel |
+| `survey_id` | `string \| number` | Yes | Id of the survey |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`channels.update`
+
+Change a channel, send it to more contacts or change its schedule. For link, SMS, email and offline channels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.channels.update({
+	id: 1001,
+	body: {
+		survey_id: 1000,
+		contacts: [{ email: 'sam@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the channel |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  mode?: BLAST | RECURRING | RELATIVE_RECURRING,
+  survey_id: string | number,
+  contacts?: {
+    email?: string,
+    mobile?: string,
+    uniqueId?: string | number,
+    referenceId?: string | number,
+    variables?: Record<string, JsonValue>
+  }[],
+  contact_list_ids?: number[],
+  variables?: Record<string, JsonValue>,
+  send_after_date?: string,
+  send_after_days?: number,
+  schedule?: {
+    frequency?: WEEKLY | MONTHLY | YEARLY,
+    config?: {
+      h: number[],
+      m: number[],
+      d: (0 | 1 | 2 | 3 | 4 | 5 | 6 | 7)[]
+    }
+  },
+  relative_schedule?: {
+    first_nps?: {
+      delay: number,
+      unit: Days | Months | Hours,
+      contact_property_id: string | number
+    },
+    after_first_nps_schedule?: NONE | EVERY_45_DAYS | EVERY_3_MONTHS | EVERY_6_MONTHS | EVERY_1_YEAR
+  },
+  reminders?: {
+    subject?: string,
+    body?: string,
+    type: NOT_RESPONDED | PARTIALLY_RESPONDED,
+    frequency: Days | Weeks | Months,
+    interval?: number,
+    properties?: {
+      embed_first_question: boolean,
+      custom_footer: boolean,
+      custom_footer_value?: string,
+      preview_text?: string
+    }
+  }[],
+  sms?: {
+    message?: string,
+    twilio_consent_agreed?: boolean,
+    target_id?: string | number,
+    triggerLanguage?: string
+  },
+  email?: {
+    subject?: string,
+    properties?: {
+      from_address?: string,
+      embed_first_question?: boolean,
+      custom_footer?: boolean,
+      custom_footer_value?: string,
+      show_surveysparrow_branding?: boolean,
+      reply_to?: string,
+      language?: string,
+      triggerLanguage?: string,
+      is_default?: boolean,
+      preview_text?: string
+    },
+    theme_id?: string | number
+  },
+  link?: {
+    title?: string,
+    description?: string,
+    image_link?: string
+  },
+  ignore_throttled_contacts?: boolean,
+  accept_anonymous_response?: boolean,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `warning` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  properties?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warning full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  fallback_language?: string | null,
+  unsupported_language_contact_count?: number | string | null,
+  unsupported_language_contacts?: (string | null)[] | null,
+  unsupported_language_contacts_truncated?: boolean | null,
+  contact_lists_evaluated_at_send?: boolean | null,
+  evaluated_at?: string | null,
+  may_change_before_send?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
