@@ -2277,7 +2277,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.describe(
 				"Determines ordering of requests. Valid columns are 'createdDate', and 'updatedDate' and valid directions are 'asc' and 'desc' seperated by a colon.",
 			),
-		limit: paging.limit,
+		limit: z.number().int().min(1).optional().describe('Results per page.'),
 	}),
 	'dataWarehouse.getRequest': z.strictObject({
 		UUID: segment.describe('The schedule request ID'),
@@ -2326,7 +2326,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.describe(
 				"Determines ordering of requests. Valid columns are 'createdDate', and 'updatedDate' and valid directions are 'asc' and 'desc' seperated by a colon.",
 			),
-		limit: paging.limit,
+		limit: z.number().int().min(1).optional().describe('Results per page.'),
 	}),
 	'dataWarehouse.getReport': z.strictObject({
 		UUID: segment.describe('The report ID'),

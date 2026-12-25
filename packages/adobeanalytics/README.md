@@ -43,8 +43,8 @@ pnpm add @corsair-dev/adobeanalytics
 | `dataSources.listJobs` | `adobeanalytics.api.dataSources.listJobs` | `read` | List the uploads to a Data Sources account with status and errors. |
 | `dataWarehouse.getReport` | `adobeanalytics.api.dataWarehouse.getReport` | `read` | Read one Data Warehouse report, with its delivery status. |
 | `dataWarehouse.getRequest` | `adobeanalytics.api.dataWarehouse.getRequest` | `read` | Read one Data Warehouse request. |
-| `dataWarehouse.listReports` | `adobeanalytics.api.dataWarehouse.listReports` | `read` | List the reports that Data Warehouse made or is making, with their status. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true. |
-| `dataWarehouse.listRequests` | `adobeanalytics.api.dataWarehouse.listRequests` | `read` | List the Data Warehouse requests of a report suite, with their schedule and status. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true. |
+| `dataWarehouse.listReports` | `adobeanalytics.api.dataWarehouse.listReports` | `read` | List the reports that Data Warehouse made or is making, with their status. Adobe does not say how many it returns by default, so set limit and read further pages. |
+| `dataWarehouse.listRequests` | `adobeanalytics.api.dataWarehouse.listRequests` | `read` | List the Data Warehouse requests of a report suite, with their schedule and status. Adobe does not say how many it returns by default, so set limit and read further pages. |
 | `dataWarehouse.resendReport` | `adobeanalytics.api.dataWarehouse.resendReport` | `destructive` | Send a finished Data Warehouse report to its destination once more, such as an email address or a storage bucket. |
 | `dateRanges.create` | `adobeanalytics.api.dateRanges.create` | `write` | Save a date range for use in reports. |
 | `dateRanges.delete` | `adobeanalytics.api.dateRanges.delete` | `destructive` | Delete a saved date range. |

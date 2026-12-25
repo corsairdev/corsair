@@ -27,6 +27,7 @@ function listed(reply: unknown): Company[] {
 export async function companyOf(
 	token: string,
 	wanted: string | undefined,
+	// The reply of the discovery call, checked by listed above.
 	discover: () => Promise<unknown>,
 ): Promise<Company> {
 	const name = createHash('sha256')

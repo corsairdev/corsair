@@ -680,7 +680,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List the Data Warehouse requests of a report suite, with their schedule and status. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.',
+			'List the Data Warehouse requests of a report suite, with their schedule and status. Adobe does not say how many it returns by default, so set limit and read further pages.',
 	},
 	'dataWarehouse.getRequest': {
 		method: 'GET',
@@ -704,7 +704,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List the reports that Data Warehouse made or is making, with their status. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.',
+			'List the reports that Data Warehouse made or is making, with their status. Adobe does not say how many it returns by default, so set limit and read further pages.',
 	},
 	'dataWarehouse.getReport': {
 		method: 'GET',
