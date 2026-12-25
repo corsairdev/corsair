@@ -222,6 +222,16 @@ test('takes an annotation back as ragDocuments.get gave it', async () => {
 		}),
 	).rejects.toThrow('Missing: locale, taxes, notes. Nothing was changed.');
 	expect(Object.keys(others)).toHaveLength(3);
+	mock.mockClear();
+	const part = {
+		fields: {
+			...annotation.fields,
+			locale: { ...annotation.fields.locale, fields: { tags: { items: [] } } },
+		},
+	};
+	await expect(
+		app().ragDocuments.update({ document_id, annotation: part } as never),
+	).rejects.toThrow('Missing: locale.country. Nothing was changed.');
 	expect(mock.mock.calls.map(([, init]) => init?.method)).toEqual(['GET']);
 });
 

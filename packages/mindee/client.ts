@@ -52,6 +52,17 @@ function hosts(reply: unknown) {
 const json = (value: unknown) =>
 	value === undefined ? undefined : JSON.stringify(value);
 
+/** The fields that `now` has no longer, also those inside another field. Rows of a list may go. */
+// Any part of an annotation.
+function lost(before: unknown, now: unknown, path = ''): string[] {
+	const given = Object(Object(now).fields);
+	return Object.entries(Object(Object(before).fields)).flatMap(([name, one]) =>
+		Object.hasOwn(given, name)
+			? lost(one, given[name], `${path}${name}.`)
+			: [path + name],
+	);
+}
+
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { key } = JSON.parse(resolved);
 	const target: Target = {
@@ -74,10 +85,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				problem,
 			),
 		);
-		const given = Object(Object(args.annotation).fields);
-		const missing = Object.keys(Object(Object(annotation).fields)).filter(
-			(name) => !Object.hasOwn(given, name),
-		);
+		const missing = lost(annotation, args.annotation);
 		if (missing.length)
 			throw new Error(
 				`Mindee ${id}: the annotation has to have all fields of the document. Missing: ${missing.slice(0, 20).join(', ')}. Nothing was changed.`,
