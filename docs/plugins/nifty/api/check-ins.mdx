@@ -1,0 +1,830 @@
+---
+title: "Nifty API: Check Ins"
+sidebarTitle: "Check Ins"
+description: "Nifty API reference for Check Ins: 10 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAssignees
+
+`checkIns.addAssignees`
+
+Add assignees to a check-in. Those already there stay. Nifty asks them to answer it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.checkIns.addAssignees({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Check-in. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+| `missingIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addSubscribers
+
+`checkIns.addSubscribers`
+
+Add subscribers to a check-in. Those already there stay. They hear when someone answers.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.checkIns.addSubscribers({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Check-in. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+| `missingIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`checkIns.create`
+
+Create a check-in. On its schedule Nifty asks the assignees by email, message or push notification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.checkIns.create({
+	name: 'Example',
+	notifyTypes: ['email'],
+	requestType: 'schedule',
+	formId: 'Jt0ByAIi',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the check-in. Capped at 100 characters. |
+| `notifyTypes` | `(email \| message \| notification)[]` | Yes | How assignees are reminded: email, message (an in-app message) or notification (a push notification). Every channel you list fires, and at least one is required. |
+| `requestType` | `schedule \| manual` | Yes | What triggers this check-in. schedule runs it on a recurrence and REQUIRES recurringRuleId; manual runs it on demand and must omit recurringRuleId. |
+| `formId` | `string \| number` | Yes | The form holding this check-in's questions. Set once when the check-in is created. |
+| `recurringRuleId` | `string \| number \| null` | No | Identifier of the recurrence rule that triggers this check-in, or null when requestType is manual. Create the rule first with recurringRules.create and pass its id here, or send an inline schedule object on the create body instead and one will be created for you. |
+| `schedule` | `Record<string, JsonValue>` | No | Define the recurrence inline instead of pre-creating a rule: send the same timetable object recurringRule.schedule carries and a recurringRule is created in the same transaction and linked, so a failure anywhere rolls both back. This is the one-call alternative to recurringRuleId and mutually exclusive with it. |
+| `assignees` | `string[]` | No | Team members who must answer this check-in. Replaces the whole set on update; use checkIns.addAssignees and checkIns.removeAssignees for a single add or remove. |
+| `subscribers` | `string[]` | No | Team members notified when someone answers, without being asked themselves. Replaces the whole set on update; use checkIns.addSubscribers and checkIns.removeSubscribers for a single add or remove. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `notifyTypes` | `(string \| number)[] \| null` | No | — |
+| `requestType` | `string \| number \| null` | No | — |
+| `formId` | `string \| number \| null` | No | — |
+| `recurringRuleId` | `string \| number \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `recurringRule` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `subscribers` | `object[] \| null` | No | — |
+| `requests` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurringRule full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscribers full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`checkIns.delete`
+
+Delete a check-in for good. This cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.checkIns.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Check-in. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`checkIns.get`
+
+Get one check-in.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.checkIns.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Check-in. |
+| `expand` | `(form \| recurringRule \| assignees \| subscribers \| requests)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `notifyTypes` | `(string \| number)[] \| null` | No | — |
+| `requestType` | `string \| number \| null` | No | — |
+| `formId` | `string \| number \| null` | No | — |
+| `recurringRuleId` | `string \| number \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `recurringRule` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `subscribers` | `object[] \| null` | No | — |
+| `requests` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurringRule full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscribers full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkIns.list`
+
+List check-ins, the questions a team answers regularly.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.checkIns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `name \| createdAt \| updatedAt \| -name \| -createdAt \| -updatedAt` | No | Field to sort by. Put - in front for the opposite order. Default: -createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(form \| recurringRule \| assignees \| subscribers \| requests)[]` | No | Related records to return inline instead of only their ids. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `requestType` | `schedule \| manual` | No | — |
+| `requestTypeIn` | `(schedule \| manual)[]` | No | One or more of these. |
+| `formId` | `string \| number` | No | — |
+| `formIdIn` | `string[]` | No | One or more of these. |
+| `recurringRuleId` | `string \| number` | No | — |
+| `recurringRuleIdIn` | `string[]` | No | One or more of these. |
+| `createdByActorId` | `string \| number` | No | — |
+| `createdByActorIdIn` | `string[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `updatedAtFrom` | `string` | No | At or after this. |
+| `updatedAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  notifyTypes?: (string | number)[] | null,
+  requestType?: string | number | null,
+  formId?: string | number | null,
+  recurringRuleId?: string | number | null,
+  form?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  recurringRule?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  subscribers?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  requests?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAssignees
+
+`checkIns.removeAssignees`
+
+Remove assignees from a check-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.checkIns.removeAssignees({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Check-in. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSubscribers
+
+`checkIns.removeSubscribers`
+
+Remove subscribers from a check-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.checkIns.removeSubscribers({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Check-in. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`checkIns.search`
+
+Search check-ins by text of 3 to 200 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.checkIns.search({ q: 'design' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Full-text search query. Trimmed before matching; URLs, e-mail addresses and HTML markup are rejected. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(form \| recurringRule \| assignees \| subscribers \| requests)[]` | No | Related records to return inline instead of only their ids. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `requestType` | `schedule \| manual` | No | — |
+| `requestTypeIn` | `(schedule \| manual)[]` | No | One or more of these. |
+| `formId` | `string \| number` | No | — |
+| `formIdIn` | `string[]` | No | One or more of these. |
+| `recurringRuleId` | `string \| number` | No | — |
+| `recurringRuleIdIn` | `string[]` | No | One or more of these. |
+| `createdByActorId` | `string \| number` | No | — |
+| `createdByActorIdIn` | `string[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `updatedAtFrom` | `string` | No | At or after this. |
+| `updatedAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  notifyTypes?: (string | number)[] | null,
+  requestType?: string | number | null,
+  formId?: string | number | null,
+  recurringRuleId?: string | number | null,
+  form?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  recurringRule?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  subscribers?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  requests?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`checkIns.update`
+
+Change a check-in: who is asked, how and when. The assignees and subscribers you send become the whole set. Only what you send changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.checkIns.update({ id: 'KfS0ha8P', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Check-in. |
+| `name` | `string` | No | Display name for the check-in. Capped at 100 characters. |
+| `notifyTypes` | `(email \| message \| notification)[]` | No | How assignees are reminded: email, message (an in-app message) or notification (a push notification). Every channel you list fires, and at least one is required. |
+| `requestType` | `schedule \| manual` | No | What triggers this check-in. schedule runs it on a recurrence and REQUIRES recurringRuleId; manual runs it on demand and must omit recurringRuleId. |
+| `recurringRuleId` | `string \| number \| null` | No | Identifier of the recurrence rule that triggers this check-in, or null when requestType is manual. Create the rule first with recurringRules.create and pass its id here, or send an inline schedule object on the create body instead and one will be created for you. |
+| `assignees` | `string[]` | No | Team members who must answer this check-in. Replaces the whole set on update; use checkIns.addAssignees and checkIns.removeAssignees for a single add or remove. |
+| `subscribers` | `string[]` | No | Team members notified when someone answers, without being asked themselves. Replaces the whole set on update; use checkIns.addSubscribers and checkIns.removeSubscribers for a single add or remove. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `notifyTypes` | `(string \| number)[] \| null` | No | — |
+| `requestType` | `string \| number \| null` | No | — |
+| `formId` | `string \| number \| null` | No | — |
+| `recurringRuleId` | `string \| number \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `recurringRule` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `subscribers` | `object[] \| null` | No | — |
+| `requests` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurringRule full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscribers full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

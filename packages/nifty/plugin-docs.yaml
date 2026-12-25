@@ -1,0 +1,945 @@
+displayName: Nifty
+domain: niftypm.com
+description: 'Run projects in Nifty: work with tasks, lists, statuses, documents, files, goals, time entries and
+  check-ins, post messages, ask teammates for answers and manage members.'
+category: projects
+readmeAuthLine: In Nifty, open your personal settings and create a personal access token with the scopes you need.
+  The open API comes with the two highest plans. A token reaches one workspace and does what your role allows.
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: In Nifty, open Settings > App Center > Integrate with API and choose Create app. Pick Confidential, add
+    your redirect address exactly as it is, and allow read, write and delete. The client secret is shown once.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for nifty. Until both are enabled,
+    use a personal access token or your own OAuth app.
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Personal access token
+      placeholder: nft_user_abc123
+  check:
+    op: members.me
+overviewNote: 'In Nifty, open your personal settings and create a personal access token with the scopes you need.
+  The open API comes with the two highest plans. A token reaches one workspace and does what your role allows.
+
+
+  Start with members.me to see the workspace, then projects.list. Lists hold up to 200 rows: pass nextCursor back
+  as cursor until hasMore is false.
+
+
+  Related records come back as ids. Name them in expand to get them inline, for example assignees and status on
+  tasks.list. Filters end in From and To for times, both inclusive, and in In for several values.
+
+
+  A change replaces only what you send. To add or remove a person or a label, use the add and remove operations,
+  so nobody else is dropped. Send expectedUpdatedAt with the updatedAt you read, and Nifty refuses the change when
+  someone else was faster. Send the same idempotencyKey again within 10 minutes to repeat a call without doing the
+  work twice.
+
+
+  An OAuth sign-in ends after 7 days without use. Nifty does not list the scopes for adding and removing people
+  and labels among those an app can ask for, so those calls may be refused there; a personal access token has them.
+  Goals can be changed only with a personal access token.
+
+
+  Events are signed. Corsair creates one webhook in the workspace, which needs the permission to manage webhooks.
+  Events carry ids: read the record for the rest. This plugin leaves out annotations, favorites, presence statuses,
+  report charts and project dashboards.
+
+
+  [Nifty API reference](https://developers.niftypm.com/docs/api/v3)'
+examples:
+  read:
+    path: tasks.list
+    title: List open tasks that are due this week
+    args:
+      completed: false
+      dueAtFrom: '2026-06-01T00:00:00Z'
+      dueAtTo: '2026-06-07T23:59:59Z'
+      expand:
+      - assignees
+      - status
+  write:
+    path: tasks.create
+    title: Create a task
+    args:
+      name: Ship the API quickstart
+      projectId: iV6vIU8N
+      dueAt: '2026-06-07T12:00:00Z'
+apiExamples:
+  activities.list:
+    args: {}
+  activities.get:
+    args:
+      id: KfS0ha8P
+  actors.list:
+    args: {}
+  actors.get:
+    args:
+      id: KfS0ha8P
+  chats.list:
+    args: {}
+  chats.create:
+    args:
+      name: Example
+  chats.get:
+    args:
+      id: KfS0ha8P
+  chats.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  chats.delete:
+    args:
+      id: KfS0ha8P
+  chats.search:
+    args:
+      q: design
+  checkIns.list:
+    args: {}
+  checkIns.create:
+    args:
+      name: Example
+      notifyTypes:
+      - email
+      requestType: schedule
+      formId: Jt0ByAIi
+  checkIns.get:
+    args:
+      id: KfS0ha8P
+  checkIns.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  checkIns.delete:
+    args:
+      id: KfS0ha8P
+  checkIns.search:
+    args:
+      q: design
+  checkIns.addAssignees:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  checkIns.removeAssignees:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  checkIns.addSubscribers:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  checkIns.removeSubscribers:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  checkInRequests.list:
+    args: {}
+  checkInRequests.create:
+    args:
+      checkInId: 8cQSsSK8
+  checkInRequests.get:
+    args:
+      id: KfS0ha8P
+  checkInRequests.delete:
+    args:
+      id: KfS0ha8P
+  checkInRequests.addAssignees:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  checkInRequests.removeAssignees:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  checklists.list:
+    args: {}
+  checklists.create:
+    args:
+      name: Example
+      taskId: KfS0ha8P
+  checklists.get:
+    args:
+      id: KfS0ha8P
+  checklists.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  checklists.delete:
+    args:
+      id: KfS0ha8P
+  checklistItems.list:
+    args: {}
+  checklistItems.create:
+    args:
+      name: Example
+      checklistId: NrmgIiU8
+  checklistItems.get:
+    args:
+      id: KfS0ha8P
+  checklistItems.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  checklistItems.delete:
+    args:
+      id: KfS0ha8P
+  customFields.list:
+    args: {}
+  customFields.get:
+    args:
+      id: KfS0ha8P
+  documents.list:
+    args: {}
+  documents.create:
+    args:
+      name: Example
+      projectId: iV6vIU8N
+  documents.get:
+    args:
+      id: KfS0ha8P
+  documents.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  documents.delete:
+    args:
+      id: KfS0ha8P
+  documents.search:
+    args:
+      q: design
+      projectId: iV6vIU8N
+  documents.addLabels:
+    args:
+      id: KfS0ha8P
+      ids:
+      - xbUMIqgS
+      - rXYsOME8
+  documents.removeLabels:
+    args:
+      id: KfS0ha8P
+      ids:
+      - xbUMIqgS
+      - rXYsOME8
+  documents.getContent:
+    args:
+      id: KfS0ha8P
+  documents.append:
+    args:
+      id: KfS0ha8P
+      content: Looks good — shipping this today.
+  documents.editText:
+    args:
+      id: KfS0ha8P
+      find: Example find
+      replace: Example replace
+  documents.restore:
+    args:
+      id: KfS0ha8P
+  files.list:
+    args: {}
+  files.upload:
+    args:
+      file:
+        url: https://example.com/plan.pdf
+      name: plan.pdf
+      taskId: KfS0ha8P
+  files.get:
+    args:
+      id: KfS0ha8P
+  files.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  files.delete:
+    args:
+      id: KfS0ha8P
+  files.search:
+    args:
+      q: design
+  files.addSubscribers:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  files.removeSubscribers:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  files.addLabels:
+    args:
+      id: KfS0ha8P
+      ids:
+      - xbUMIqgS
+      - rXYsOME8
+  files.removeLabels:
+    args:
+      id: KfS0ha8P
+      ids:
+      - xbUMIqgS
+      - rXYsOME8
+  files.uploadFromUrl:
+    args:
+      sourceUrl: https://example.com/plan.pdf
+      taskId: KfS0ha8P
+  files.restore:
+    args:
+      id: KfS0ha8P
+  forms.list:
+    args: {}
+  forms.get:
+    args:
+      id: KfS0ha8P
+  goals.list:
+    args: {}
+  goals.create:
+    args:
+      name: Example
+      endAt: '2026-06-14T12:00:00.000Z'
+  goals.get:
+    args:
+      id: KfS0ha8P
+  goals.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  goals.setAccess:
+    args:
+      id: KfS0ha8P
+      accessType: public
+  goals.delete:
+    args:
+      id: KfS0ha8P
+  goals.search:
+    args:
+      q: design
+  goalGroups.list:
+    args: {}
+  goalGroups.create:
+    args:
+      name: Example
+  goalGroups.get:
+    args:
+      id: KfS0ha8P
+  goalGroups.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  goalGroups.delete:
+    args:
+      id: KfS0ha8P
+  goalGroups.search:
+    args:
+      q: design
+  labels.list:
+    args: {}
+  labels.create:
+    args:
+      name: Urgent
+  labels.get:
+    args:
+      id: KfS0ha8P
+  labels.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  labels.delete:
+    args:
+      id: KfS0ha8P
+  labels.search:
+    args:
+      q: design
+  labels.restore:
+    args:
+      id: KfS0ha8P
+  lists.list:
+    args: {}
+  lists.create:
+    args:
+      name: Example
+      projectId: iV6vIU8N
+  lists.get:
+    args:
+      id: KfS0ha8P
+  lists.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  lists.delete:
+    args:
+      id: KfS0ha8P
+  lists.search:
+    args:
+      q: design
+      projectId: iV6vIU8N
+  lists.addAssignees:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  lists.removeAssignees:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  lists.hideFromRoles:
+    args:
+      id: KfS0ha8P
+      ids:
+      - zngY4nUy
+      - 50hcKom2
+  lists.showToRoles:
+    args:
+      id: KfS0ha8P
+      ids:
+      - zngY4nUy
+      - 50hcKom2
+  lists.addGoals:
+    args:
+      id: KfS0ha8P
+      ids:
+      - AdESgais
+      - ij4ZIqgm
+  lists.removeGoals:
+    args:
+      id: KfS0ha8P
+      ids:
+      - AdESgais
+      - ij4ZIqgm
+  members.list:
+    args: {}
+  members.invite:
+    args:
+      email: jane@acme.com
+  members.get:
+    args:
+      id: KfS0ha8P
+  members.update:
+    args:
+      id: KfS0ha8P
+      storyPointsCapacity: 100
+  members.setRole:
+    args:
+      id: KfS0ha8P
+      roleId: zngY4nUy
+  members.remove:
+    args:
+      id: KfS0ha8P
+  members.me:
+    args: {}
+  messages.list:
+    args: {}
+  messages.create:
+    args:
+      taskId: KfS0ha8P
+      text: Ready for review
+  messages.get:
+    args:
+      id: KfS0ha8P
+  messages.update:
+    args:
+      id: KfS0ha8P
+      text: Looks good — shipping this today.
+  messages.delete:
+    args:
+      id: KfS0ha8P
+  messages.search:
+    args:
+      q: design
+  messages.restore:
+    args:
+      id: KfS0ha8P
+  notifications.list:
+    args: {}
+  notifications.get:
+    args:
+      id: KfS0ha8P
+  notifications.countUnread:
+    args: {}
+  notifications.markRead:
+    args:
+      ids:
+      - KfS0ha8P
+  portfolios.list:
+    args: {}
+  portfolios.create:
+    args:
+      name: Example
+  portfolios.get:
+    args:
+      id: KfS0ha8P
+  portfolios.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  portfolios.setOwner:
+    args:
+      id: KfS0ha8P
+      ownerId: QpCuKyI2
+  portfolios.delete:
+    args:
+      id: KfS0ha8P
+  portfolios.search:
+    args:
+      q: design
+  portfolios.addMembers:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  portfolios.removeMembers:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  portfolios.restore:
+    args:
+      id: KfS0ha8P
+  projects.list:
+    args: {}
+  projects.create:
+    args:
+      name: Example
+  projects.get:
+    args:
+      id: KfS0ha8P
+  projects.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  projects.setAccess:
+    args:
+      id: KfS0ha8P
+      accessType: public
+  projects.delete:
+    args:
+      id: KfS0ha8P
+  projects.search:
+    args:
+      q: design
+  projects.transfer:
+    args:
+      id: KfS0ha8P
+      memberId: P3hYIKqK
+  projects.addMember:
+    args:
+      id: KfS0ha8P
+      memberId: P3hYIKqK
+  projects.removeMember:
+    args:
+      id: KfS0ha8P
+      memberId: P3hYIKqK
+  projects.listTemplates:
+    args: {}
+  projects.createFromTemplate:
+    args:
+      templateId: dbY8dsKY
+      name: Example
+      accessType: limited
+  projects.restore:
+    args:
+      id: KfS0ha8P
+  projectActivities.list:
+    args: {}
+  projectActivities.get:
+    args:
+      id: KfS0ha8P
+  projectFolders.list:
+    args: {}
+  projectFolders.create:
+    args:
+      name: Example
+      portfolioId: 1YEYsy2X
+  projectFolders.get:
+    args:
+      id: KfS0ha8P
+  projectFolders.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  projectFolders.delete:
+    args:
+      id: KfS0ha8P
+  recurringRules.list:
+    args: {}
+  recurringRules.create:
+    args:
+      type: date
+      sourceTaskId: 5MM8V0rW
+  recurringRules.get:
+    args:
+      id: KfS0ha8P
+  recurringRules.update:
+    args:
+      id: KfS0ha8P
+      end: '2026-06-14T12:00:00.000Z'
+  recurringRules.delete:
+    args:
+      id: KfS0ha8P
+  reminders.list:
+    args: {}
+  reminders.create:
+    args:
+      date: '2026-09-01T09:00:00.000Z'
+      taskId: KfS0ha8P
+  reminders.get:
+    args:
+      id: KfS0ha8P
+  reminders.update:
+    args:
+      id: KfS0ha8P
+      date: '2026-09-01T09:00:00.000Z'
+  reminders.delete:
+    args:
+      id: KfS0ha8P
+  roles.list:
+    args: {}
+  roles.create:
+    args:
+      name: Example
+  roles.get:
+    args:
+      id: KfS0ha8P
+  roles.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  roles.delete:
+    args:
+      id: KfS0ha8P
+  roles.search:
+    args:
+      q: design
+  statuses.list:
+    args: {}
+  statuses.create:
+    args:
+      name: Example
+      projectId: iV6vIU8N
+  statuses.get:
+    args:
+      id: KfS0ha8P
+  statuses.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  statuses.setRules:
+    args:
+      id: KfS0ha8P
+      requiresApproval: false
+  statuses.delete:
+    args:
+      id: KfS0ha8P
+  statuses.search:
+    args:
+      q: design
+      projectId: iV6vIU8N
+  statuses.addApprovers:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  statuses.removeApprovers:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  statuses.hideFromRoles:
+    args:
+      id: KfS0ha8P
+      ids:
+      - zngY4nUy
+      - 50hcKom2
+  statuses.showToRoles:
+    args:
+      id: KfS0ha8P
+      ids:
+      - zngY4nUy
+      - 50hcKom2
+  tasks.list:
+    args: {}
+  tasks.create:
+    args:
+      name: Example
+  tasks.get:
+    args:
+      id: KfS0ha8P
+  tasks.update:
+    args:
+      id: KfS0ha8P
+      name: Example
+  tasks.replaceLinks:
+    args:
+      id: KfS0ha8P
+      assignees:
+      - CNIgSuay
+  tasks.move:
+    args:
+      id: KfS0ha8P
+      projectId: iV6vIU8N
+  tasks.setClientVisible:
+    args:
+      id: KfS0ha8P
+      clientVisible: false
+  tasks.delete:
+    args:
+      id: KfS0ha8P
+  tasks.search:
+    args:
+      q: design
+      projectId: iV6vIU8N
+  tasks.addAssignees:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  tasks.removeAssignees:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  tasks.addLabels:
+    args:
+      id: KfS0ha8P
+      ids:
+      - xbUMIqgS
+      - rXYsOME8
+  tasks.removeLabels:
+    args:
+      id: KfS0ha8P
+      ids:
+      - xbUMIqgS
+      - rXYsOME8
+  tasks.addSubscribers:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  tasks.removeSubscribers:
+    args:
+      id: KfS0ha8P
+      ids:
+      - P3hYIKqK
+      - nvgG0jMq
+  tasks.hideFromRoles:
+    args:
+      id: KfS0ha8P
+      ids:
+      - zngY4nUy
+      - 50hcKom2
+  tasks.showToRoles:
+    args:
+      id: KfS0ha8P
+      ids:
+      - zngY4nUy
+      - 50hcKom2
+  tasks.addConnectedTasks:
+    args:
+      id: KfS0ha8P
+      ids:
+      - KfS0ha8P
+      - AfOKgoI8
+  tasks.removeConnectedTasks:
+    args:
+      id: KfS0ha8P
+      ids:
+      - KfS0ha8P
+      - AfOKgoI8
+  tasks.createTree:
+    args:
+      name: Example
+      projectId: iV6vIU8N
+  tasks.attachDocument:
+    args:
+      id: KfS0ha8P
+      documentId: ELe0nkum
+  tasks.detachDocument:
+    args:
+      id: KfS0ha8P
+      documentId: ELe0nkum
+  tasks.getInputSchema:
+    args:
+      projectId: iV6vIU8N
+  taskHandoffs.list:
+    args: {}
+  taskHandoffs.create:
+    args:
+      taskId: KfS0ha8P
+      summary: 'build → pass · next: open the PR against main'
+      body:
+        schema: nifty.checkpoint/1
+        requirements:
+          source: card description
+          acceptanceCriteria:
+          - the export downloads as CSV
+        invariantRegister:
+        - never write to the production replica
+        decisions:
+        - decision: stream the CSV instead of buffering it
+          reason: exports above 50k rows ran out of memory
+        hypothesesEvaluated:
+        - idea: raise the worker memory limit
+          result: rejected — hides the bug at 100k rows
+        deltaState:
+          filesModified:
+          - src/export/csv.service.ts
+          checksRun:
+          - cmd: npm test -- csv
+            revision: a1b2c3d
+            result: 12 passed
+        openQuestions:
+        - should the export include archived rows?
+        executionPointer:
+          nextAction: open the PR and request review
+          blockedBy: the streaming change must merge first
+        repos:
+        - name: api
+          sha: a1b2c3d
+          branch: feat/csv-export
+          pushed: true
+          dirty: false
+        writer:
+          tool: claude-code
+        precededBy: thNfB2k9
+  taskHandoffs.get:
+    args:
+      id: KfS0ha8P
+  taskHandoffs.delete:
+    args:
+      id: KfS0ha8P
+  taskRequests.list:
+    args: {}
+  taskRequests.get:
+    args:
+      id: KfS0ha8P
+  taskRequests.ask:
+    args:
+      kind: approve
+      ask: Approve the launch copy
+  taskRequests.edit:
+    args:
+      id: KfS0ha8P
+      revision: 100
+  taskRequests.respond:
+    args:
+      id: KfS0ha8P
+      revision: 100
+      round: 100
+      channel: inline
+      response: {}
+  taskRequests.askAgain:
+    args:
+      id: KfS0ha8P
+  taskRequests.decline:
+    args:
+      id: KfS0ha8P
+      round: 100
+  taskRequests.askForInfo:
+    args:
+      id: KfS0ha8P
+      round: 100
+  taskRequests.withdraw:
+    args:
+      id: KfS0ha8P
+  taskRequests.discard:
+    args:
+      id: KfS0ha8P
+  taskRequests.retryStep:
+    args:
+      id: KfS0ha8P
+      round: 100
+  taskRequests.stageUpload:
+    args:
+      id: KfS0ha8P
+      round: 1
+      slot: contract
+      file:
+        url: https://example.com/contract.pdf
+  taskRequests.listEligiblePeople:
+    args:
+      parentTaskId: 4KOocqYo
+      kind: approve
+  taskRequests.listReceived:
+    args: {}
+  taskRequests.listSent:
+    args: {}
+  timeEntries.list:
+    args: {}
+  timeEntries.create:
+    args:
+      start: '2026-06-01T12:00:00.000Z'
+      taskId: KfS0ha8P
+  timeEntries.get:
+    args:
+      id: KfS0ha8P
+  timeEntries.update:
+    args:
+      id: KfS0ha8P
+      description: A concise description.
+  timeEntries.delete:
+    args:
+      id: KfS0ha8P
+  timeEntries.search:
+    args:
+      q: design
+  timeEntries.start:
+    args:
+      taskId: KfS0ha8P
+  timeEntries.stop:
+    args: {}
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      name: Example
+      url: https://example.com/resource
+      events:
+      - task.created
+      - task.updated
+      - project.*
+  webhooks.get:
+    args:
+      id: KfS0ha8P
+  webhooks.update:
+    args:
+      id: KfS0ha8P
+      active: true
+  webhooks.delete:
+    args:
+      id: KfS0ha8P
+  webhooks.test:
+    args:
+      id: KfS0ha8P
+  webhooks.rotateSecret:
+    args:
+      id: KfS0ha8P
+  webhooks.listDeliveries:
+    args:
+      id: KfS0ha8P
+  webhooks.restore:
+    args:
+      id: KfS0ha8P

@@ -1,0 +1,1245 @@
+---
+title: "Nifty API: Lists"
+sidebarTitle: "Lists"
+description: "Nifty API reference for Lists: 12 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAssignees
+
+`lists.addAssignees`
+
+Add people to a list. Those already there stay. People on it may get a notification in Nifty.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.lists.addAssignees({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the List. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+| `missingIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addGoals
+
+`lists.addGoals`
+
+Add goals to a list. Those already there stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.lists.addGoals({
+	id: 'KfS0ha8P',
+	ids: ['AdESgais', 'ij4ZIqgm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the List. |
+| `ids` | `(string \| number)[]` | Yes | Goals to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+| `missingIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  accessType?: string | number | null,
+  goalSourceType?: string | number | null,
+  trackMetricType?: string | number | null,
+  targetType?: string | number | null,
+  goalSourceValue?: string | number | null,
+  goalSourceOption?: string | number | null,
+  trackMetricValue?: string | number | null,
+  targetValue?: number | string | null,
+  progressTotal?: number | string | null,
+  progressCompleted?: number | string | null,
+  endAt?: string | number | null,
+  completedAt?: string | number | null,
+  teamId?: string | number | null,
+  ownerId?: string | number | null,
+  goalGroupId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`lists.create`
+
+Create a list, or a milestone with isMilestone, start and end.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.lists.create({ name: 'Example', projectId: 'iV6vIU8N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | List name. Trimmed; obvious spam is rejected with 400. |
+| `description` | `string \| null` | No | List description |
+| `start` | `string \| null` | No | Start date (ISO 8601). Required together with end whenever isMilestone is true: including when flipping it true in a change. end must be at least 2 days after start; use a task with a due date for single-day work. Forced to null when isMilestone is false. |
+| `end` | `string \| null` | No | End date (ISO 8601). Required together with start whenever isMilestone is true: including when flipping it true in a change. Must be at least 2 days after start; use a task with a due date for single-day work. Forced to null when isMilestone is false. |
+| `order` | `number \| null` | No | Sort order within the project timeline. Server-defaulted to MAX(order)+100 when omitted on create. |
+| `color` | `string \| null` | No | Hex color, #RGB or #RRGGBB. Stored lowercase and expanded to 6 digits, so #0A9 reads back as #00aa99. Omitted on create: the server assigns a random palette color, so a list always has one. |
+| `archived` | `boolean` | No | Whether this list is archived (hidden from the active timeline but preserved). Regular field, NOT a soft-delete. |
+| `isMilestone` | `boolean` | No | false (the default) = a flat list of tasks. true = a date-spanning milestone shown on the roadmap; it requires start and end at least 2 days apart. |
+| `projectId` | `string \| number` | Yes | Project this list belongs to (scope). Immutable after creation. |
+| `dependencyId` | `string \| number \| null` | No | Id of the list that must finish before this one starts (timeline dependency). The target must belong to the same project, otherwise the request is rejected with 400. |
+| `statusId` | `string \| number \| null` | No | When set, this list also appears as a column on the project board, backed by the given status. Cannot be changed after creation. |
+| `assignees` | `string[]` | No | Team members assigned to this list. Replaces the whole set on update; use lists.addAssignees for a single add/remove. |
+| `goals` | `string[]` | No | Goals this list contributes toward. Replaces the whole set on update; use lists.addGoals for a single add/remove. |
+| `customFields` | `object[]` | No | Set custom-field values on this list. Each entry is &#123; customFieldId, value &#125; and value is always a string: send "" to clear one. Max 50 entries per request. Read them back with expand customFields. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: string | number,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `isMilestone` | `boolean \| number \| string \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `dependencyId` | `string \| number \| null` | No | — |
+| `statusId` | `string \| number \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `dependency` | `object \| null` | No | — |
+| `recurringRule` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `hiddenFor` | `object[] \| null` | No | — |
+| `goals` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependency full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurringRule full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hiddenFor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="goals full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Delete a list for good. This cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.lists.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the List. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`lists.get`
+
+Get one list.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.lists.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the List. |
+| `expand` | `(project \| dependency \| recurringRule \| status \| assignees \| hiddenFor \| goals \| customFields \| tasks)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `isMilestone` | `boolean \| number \| string \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `dependencyId` | `string \| number \| null` | No | — |
+| `statusId` | `string \| number \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `dependency` | `object \| null` | No | — |
+| `recurringRule` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `hiddenFor` | `object[] \| null` | No | — |
+| `goals` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependency full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurringRule full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hiddenFor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="goals full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hideFromRoles
+
+`lists.hideFromRoles`
+
+Hide a list from roles. The ids are roles, from roles.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.lists.hideFromRoles({
+	id: 'KfS0ha8P',
+	ids: ['zngY4nUy', '50hcKom2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the List. |
+| `ids` | `(string \| number)[]` | Yes | Roles to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+| `missingIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  editable?: boolean | number | string | null,
+  permissions?: (string | number)[] | null,
+  initialScreen?: string | number | null,
+  seePeopleFromOtherProjects?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lists.list`
+
+List lists and milestones.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | Restrict the list to one project. Omit to list lists across every project you can access. |
+| `sort` | `name \| start \| end \| order \| createdAt \| updatedAt \| -name \| -start \| -end \| -order \| -createdAt \| -updatedAt` | No | Field to sort by. Put - in front for the opposite order. Default: order. Listing without projectId orders by -updatedAt instead. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(project \| dependency \| recurringRule \| status \| assignees \| hiddenFor \| goals \| customFields \| tasks)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `archived` | `boolean` | No | — |
+| `isMilestone` | `boolean` | No | — |
+| `projectIdIn` | `string[]` | No | One or more of these. |
+| `dependencyId` | `string \| number` | No | — |
+| `dependencyIdIn` | `string[]` | No | One or more of these. |
+| `statusId` | `string \| number` | No | — |
+| `statusIdIn` | `string[]` | No | One or more of these. |
+| `ruleId` | `string \| number` | No | — |
+| `ruleIdIn` | `string[]` | No | One or more of these. |
+| `startFrom` | `string` | No | At or after this. |
+| `startTo` | `string` | No | At or before this. |
+| `endFrom` | `string` | No | At or after this. |
+| `endTo` | `string` | No | At or before this. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `updatedAtFrom` | `string` | No | At or after this. |
+| `updatedAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  archived?: boolean | number | string | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  order?: number | string | null,
+  color?: string | number | null,
+  isMilestone?: boolean | number | string | null,
+  projectId?: string | number | null,
+  dependencyId?: string | number | null,
+  statusId?: string | number | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  dependency?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  recurringRule?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  status?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  hiddenFor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  goals?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  customFields?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  tasks?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAssignees
+
+`lists.removeAssignees`
+
+Remove people from a list.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.lists.removeAssignees({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the List. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeGoals
+
+`lists.removeGoals`
+
+Remove goals from a list.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.lists.removeGoals({
+	id: 'KfS0ha8P',
+	ids: ['AdESgais', 'ij4ZIqgm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the List. |
+| `ids` | `(string \| number)[]` | Yes | Goals to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  accessType?: string | number | null,
+  goalSourceType?: string | number | null,
+  trackMetricType?: string | number | null,
+  targetType?: string | number | null,
+  goalSourceValue?: string | number | null,
+  goalSourceOption?: string | number | null,
+  trackMetricValue?: string | number | null,
+  targetValue?: number | string | null,
+  progressTotal?: number | string | null,
+  progressCompleted?: number | string | null,
+  endAt?: string | number | null,
+  completedAt?: string | number | null,
+  teamId?: string | number | null,
+  ownerId?: string | number | null,
+  goalGroupId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`lists.search`
+
+Search the lists of a project by text of 3 to 200 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.lists.search({ q: 'design', projectId: 'iV6vIU8N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Full-text search query. Trimmed before matching; URLs, e-mail addresses and HTML markup are rejected. |
+| `projectId` | `string \| number` | Yes | The project to search within. Required: lists are project-scoped and search has no workspace-wide mode. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(project \| dependency \| recurringRule \| status \| assignees \| hiddenFor \| goals \| customFields \| tasks)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `archived` | `boolean` | No | — |
+| `isMilestone` | `boolean` | No | — |
+| `projectIdIn` | `string[]` | No | One or more of these. |
+| `dependencyId` | `string \| number` | No | — |
+| `dependencyIdIn` | `string[]` | No | One or more of these. |
+| `statusId` | `string \| number` | No | — |
+| `statusIdIn` | `string[]` | No | One or more of these. |
+| `ruleId` | `string \| number` | No | — |
+| `ruleIdIn` | `string[]` | No | One or more of these. |
+| `startFrom` | `string` | No | At or after this. |
+| `startTo` | `string` | No | At or before this. |
+| `endFrom` | `string` | No | At or after this. |
+| `endTo` | `string` | No | At or before this. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `updatedAtFrom` | `string` | No | At or after this. |
+| `updatedAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  archived?: boolean | number | string | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  order?: number | string | null,
+  color?: string | number | null,
+  isMilestone?: boolean | number | string | null,
+  projectId?: string | number | null,
+  dependencyId?: string | number | null,
+  statusId?: string | number | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  dependency?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  recurringRule?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  status?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  hiddenFor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  goals?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  customFields?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  tasks?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## showToRoles
+
+`lists.showToRoles`
+
+Show a list again to roles it was hidden from. The ids are roles, from roles.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.lists.showToRoles({
+	id: 'KfS0ha8P',
+	ids: ['zngY4nUy', '50hcKom2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the List. |
+| `ids` | `(string \| number)[]` | Yes | Roles to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  editable?: boolean | number | string | null,
+  permissions?: (string | number)[] | null,
+  initialScreen?: string | number | null,
+  seePeopleFromOtherProjects?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Change a list or milestone. Only what you send changes. For its people, goals and hidden roles use the add and remove operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.lists.update({ id: 'KfS0ha8P', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the List. |
+| `name` | `string` | No | List name. Trimmed; obvious spam is rejected with 400. |
+| `description` | `string \| null` | No | List description |
+| `start` | `string \| null` | No | Start date (ISO 8601). Required together with end whenever isMilestone is true: including when flipping it true in a change. end must be at least 2 days after start; use a task with a due date for single-day work. Forced to null when isMilestone is false. |
+| `end` | `string \| null` | No | End date (ISO 8601). Required together with start whenever isMilestone is true: including when flipping it true in a change. Must be at least 2 days after start; use a task with a due date for single-day work. Forced to null when isMilestone is false. |
+| `order` | `number \| null` | No | Sort order within the project timeline. Server-defaulted to MAX(order)+100 when omitted on create. |
+| `color` | `string \| null` | No | Hex color, #RGB or #RRGGBB. Stored lowercase and expanded to 6 digits, so #0A9 reads back as #00aa99. Omitted on create: the server assigns a random palette color, so a list always has one. |
+| `archived` | `boolean` | No | Whether this list is archived (hidden from the active timeline but preserved). Regular field, NOT a soft-delete. |
+| `isMilestone` | `boolean` | No | false (the default) = a flat list of tasks. true = a date-spanning milestone shown on the roadmap; it requires start and end at least 2 days apart. |
+| `dependencyId` | `string \| number \| null` | No | Id of the list that must finish before this one starts (timeline dependency). The target must belong to the same project, otherwise the request is rejected with 400. |
+| `customFields` | `object[]` | No | Set custom-field values on this list. Each entry is &#123; customFieldId, value &#125; and value is always a string: send "" to clear one. Max 50 entries per request. Read them back with expand customFields. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: string | number,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `isMilestone` | `boolean \| number \| string \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `dependencyId` | `string \| number \| null` | No | — |
+| `statusId` | `string \| number \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `dependency` | `object \| null` | No | — |
+| `recurringRule` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `hiddenFor` | `object[] \| null` | No | — |
+| `goals` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependency full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurringRule full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hiddenFor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="goals full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
