@@ -14,7 +14,7 @@ export const routes = {
 		method: 'POST',
 		path: '/activities',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Comment on or like an album or an item in it. A comment needs its text. Members of the album can see it. A second like changes nothing, a second comment is added.',
 	},
@@ -230,7 +230,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/albums/assets',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add items to several albums. Everyone those albums are shared with can see them, and so can anyone with a public link to them. Members may get a notification or an email. Albums and items you have no right to are left out without a message.',
 	},
@@ -267,7 +267,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/albums/{id}/assets',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add items to an album. Everyone the album is shared with can see them, and so can anyone with a public link to it. Members may get a notification or an email. Each item gets its own result.',
 	},
@@ -1339,7 +1339,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the password, end date, slug or rights of a shared link. Only the fields sent are changed. Without a slug the link is read first to keep the one it has, which needs the sharedLink.read permission. A slug that someone changes at that same moment is lost. Without a password it keeps the one it has. With password null anyone who has the link can open it, and with expiresAt null it never ends.',
+			'Change the password, end date, slug or rights of a shared link. Only the fields sent are changed. Without a slug the link is read first to keep the one it has, which needs the sharedLink.read permission. Give the slug, or null when it has none, and nothing is read. A slug that someone changes at that same moment is lost. Without a password it keeps the one it has. With password null anyone who has the link can open it, and with expiresAt null it never ends.',
 	},
 	'sharedLinks.delete': {
 		method: 'DELETE',

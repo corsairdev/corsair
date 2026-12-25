@@ -202,6 +202,15 @@ test('changes nothing when the shared link cannot be read first', async () => {
 		send(options, 'sharedLinks.update', { id, allowDownload: false }),
 	).rejects.toThrow('(400)');
 	expect(calls).toHaveLength(1);
+	// Without the slug in the answer the change would clear it.
+	for (const link of [{ id }, { id, slug: 7 }, [], 'link']) {
+		calls = [];
+		replies = [json(link as object)];
+		await expect(
+			send(options, 'sharedLinks.update', { id, allowDownload: false }),
+		).rejects.toThrow('nothing was changed');
+		expect(calls).toHaveLength(1);
+	}
 });
 
 test('asks for an answer with a cursor', async () => {
@@ -253,10 +262,13 @@ test('deletes for good only when asked to', async () => {
 });
 
 test('does not call a new key done without its secret', async () => {
-	replies = [json({ id, secret: '' }, 201), json({ id, secret: 'new' }, 201)];
 	const output = immichEndpointOutputSchemas['apiKeys.rotate'];
-	const blank = await send(options, 'apiKeys.rotate', { id });
-	expect(output.safeParse(blank).success).toBe(false);
+	for (const secret of ['', ' ', 7, null, undefined]) {
+		replies = [json({ id, secret }, 201)];
+		const blank = await send(options, 'apiKeys.rotate', { id });
+		expect(output.safeParse(blank).success).toBe(false);
+	}
+	replies = [json({ id, secret: 'new' }, 201)];
 	await expect(send(options, 'apiKeys.rotate', { id })).resolves.toEqual({
 		id,
 		secret: 'new',
@@ -340,6 +352,13 @@ test('never saves the mark as the password of a shared link', async () => {
 		password: 'new',
 	});
 	expect(calls[0]?.init.body).toBe('{"slug":null,"password":"new"}');
+	// Any other password is taken as it is, also when the mark is part of it.
+	for (const password of ['a[set]b', '%5Bset%5D']) {
+		await send(options, 'sharedLinks.update', { id, slug: null, password });
+		expect(calls.at(-1)?.init.body).toBe(
+			JSON.stringify({ slug: null, password }),
+		);
+	}
 });
 
 test('keeps the supporter keys of people to itself', async () => {
@@ -381,4 +400,16 @@ test.each([
 	await expect(
 		send(options, 'albums.addAssetsToMany', { albumIds: [id], assetIds: [id] }),
 	).rejects.toThrow(words);
+});
+
+test('asks before others get a message', () => {
+	const { endpointMeta } = immich({});
+	for (const id of [
+		'activities.create',
+		'albums.addAssets',
+		'albums.addAssetsToMany',
+		'albums.addUsers',
+		'clusterGroups.invite',
+	] as const)
+		expect(endpointMeta?.[id]?.riskLevel).toBe('destructive');
 });

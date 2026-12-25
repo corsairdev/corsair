@@ -72,7 +72,9 @@ export async function send(
 	// Replies show these with [set], which must not be saved as the value.
 	if (/^workflows\.(create|update)$/.test(id))
 		refuseHidden(((args.steps ?? []) as Loose[]).map(({ config }) => config));
-	if (/^sharedLinks\.(create|update)$/.test(id)) refuseHidden(args.password);
+	// A password can hold anything else, so only the mark itself is refused.
+	if (/^sharedLinks\.(create|update)$/.test(id) && args.password === '[set]')
+		refuseHidden(args.password);
 	const target = {
 		base: `${server(baseUrl)}/api`,
 		headers: { 'x-api-key': key },
@@ -90,7 +92,12 @@ export async function send(
 			{ id: values.id },
 			problem,
 		);
-		values.slug = Object(link).slug ?? null;
+		const { slug } = Object(link);
+		if (slug !== null && typeof slug !== 'string')
+			throw new Error(
+				`Immich ${id}: the slug of the link could not be read first, so nothing was changed. Give the slug, or null when it has none.`,
+			);
+		values.slug = slug;
 	}
 	let old = false;
 	try {
@@ -181,8 +188,11 @@ function clean(id: string, reply: unknown) {
 			if (license) user.license = { activatedAt: license.activatedAt };
 		}
 	// A key without its secret is of no use, so the reply must not pass as complete.
-	if (/^apiKeys\.(create|rotate)$/.test(id) && !Object(reply).secret)
-		return { ...Object(reply), secret: undefined };
+	if (/^apiKeys\.(create|rotate)$/.test(id)) {
+		const { secret } = Object(reply);
+		if (typeof secret !== 'string' || !secret.trim())
+			return { ...Object(reply), secret: undefined };
+	}
 	// Addresses of notification services hold their tokens.
 	if (/^(users|adminUsers)\.(get|update)Preferences$/.test(id))
 		hide(appriseNotifications, 'urls');
