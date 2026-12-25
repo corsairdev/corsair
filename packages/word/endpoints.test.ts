@@ -943,4 +943,71 @@ describe('errors from Graph', () => {
 			client().documents.read({ itemId: 'nope' }),
 		).rejects.toMatchObject({ status: 404 });
 	});
+
+	// unknown in the catch callbacks below: a rejected promise can hold any value.
+	const refuse = (status: number, code: string, message: string) =>
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+			respond(status, {
+				error: { code, message, innerError: { 'request-id': 'r1' } },
+			}),
+		);
+
+	const everyFirstCall = [
+		['list', () => client().documents.list({})],
+		['read', () => client().documents.read({ path: 'Q3.docx' })],
+		[
+			'create',
+			() => client().documents.create({ path: 'Q3.docx', markdown: 'Hi' }),
+		],
+		['comments', () => client().comments.list({ itemId: 'item1' })],
+	] as const;
+
+	it.each(everyFirstCall)(
+		'says a work account has no OneDrive (%s)',
+		async (_name, call) => {
+			refuse(400, 'BadRequest', 'Tenant does not have a SPO license.');
+			const error = await call().catch((e: unknown) => e);
+			expect(error).toMatchObject({
+				status: 400,
+				message: expect.stringContaining('This work account has no OneDrive'),
+				body: {
+					error: {
+						code: 'BadRequest',
+						message: expect.stringContaining('personal Microsoft account'),
+						innerError: { 'request-id': 'r1' },
+					},
+				},
+				cause: { body: { error: { message: expect.stringContaining('SPO') } } },
+			});
+		},
+	);
+
+	it('says a OneDrive was never set up', async () => {
+		refuse(404, 'ResourceNotFound', "User's mysite not found.");
+		await expect(client().documents.list({})).rejects.toMatchObject({
+			status: 404,
+			message: expect.stringContaining('This OneDrive is not set up yet'),
+		});
+	});
+
+	it('keeps both within the 200 characters Hub shows', async () => {
+		for (const [status, message] of [
+			[400, 'Tenant does not have a SPO license.'],
+			[404, "User's mysite not found."],
+		] as const) {
+			refuse(status, 'x', message);
+			const error = await client()
+				.documents.list({})
+				.catch((e: unknown) => e);
+			expect((error as Error).message.length).toBeLessThanOrEqual(200);
+		}
+	});
+
+	it('leaves any other refusal as Graph wrote it', async () => {
+		refuse(400, 'BadRequest', 'The request is malformed.');
+		await expect(client().documents.list({})).rejects.toMatchObject({
+			status: 400,
+			body: { error: { message: 'The request is malformed.' } },
+		});
+	});
 });
