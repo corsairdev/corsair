@@ -226,6 +226,10 @@ test('gives what failed in a task as its result, and no other error', async () =
 			{ data: [], errors: [{ code: 'x', taskUUID: other }] },
 			'the answer has no result',
 		],
+		[
+			{ data: [{ taskUUID: other, status: 'success', cost: 1 }] },
+			'the answer has no result',
+		],
 		[{}, 'the answer has no result'],
 		[
 			{ errors: [{ code: 'taskNotFound' }] },
@@ -319,6 +323,12 @@ test.each([
 		{ name: 'a', air: 'acme:1@1' },
 		[{ status: 'validated' }],
 		[[], [{}], [{ air: 'acme:2@1' }]],
+	],
+	[
+		'models.upload',
+		{ name: 'a' },
+		[{ status: 'validated', air: 'acme:7@1' }],
+		[[], [{}]],
 	],
 ] as const)(
 	'%s is done only when the answer names it',
@@ -629,6 +639,12 @@ test('gives the failure of a finished task of an app', async () => {
 	expect(
 		await send(options, 'appTasks.get', { appId: 'tagger', taskId: id }),
 	).toEqual(task);
+	for (const strange of [{ ...task, id: other }, {}]) {
+		replies = { [`GET ${APPS}/apps/tagger/tasks/${id}`]: () => json(strange) };
+		await expect(
+			send(options, 'appTasks.get', { appId: 'tagger', taskId: id }),
+		).rejects.toThrow('the answer is about another task');
+	}
 });
 test('makes an id for a removal of files', async () => {
 	replies = {
@@ -667,6 +683,17 @@ test('shows the value of one variable, and only the names in the list', async ()
 	expect(
 		await send(options, 'environmentVariables.list', { appId: 'tagger' }),
 	).toEqual({ data: [{ key: 'A' }, { key: 'TOKEN' }] });
+	// Not a list, so it must not look like an app without variables.
+	for (const odd of [{ data: b }, { data: null }, {}]) {
+		replies = { [at]: () => json(odd) };
+		await expect(
+			send(options, 'environmentVariables.list', { appId: 'tagger' }),
+		).rejects.toThrow('the answer has no list');
+		replies = { [MODELS]: () => json(odd) };
+		await expect(
+			send(options, 'tasks.getDetails', { taskUUID: id }),
+		).rejects.toThrow('the answer has no list');
+	}
 	const pages = {
 		[`${at}?environment=staging&limit=100`]: () =>
 			json({ data: [a], nextCursor: 'n' }),

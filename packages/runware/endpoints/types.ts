@@ -3194,7 +3194,9 @@ export const runwareEndpointInputSchemas = {
 			.array(filePath)
 			.min(1)
 			.max(1000)
-			.describe('Paths from volumes.listFiles. The root and are refused.'),
+			.describe(
+				'Paths from volumes.listFiles. The root, a path of only dots, slashes or asterisks, and a path with .. are refused.',
+			),
 		recursive: z
 			.boolean()
 			.optional()

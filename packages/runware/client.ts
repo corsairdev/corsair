@@ -252,6 +252,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				return fits(id, answer, taskId, [Object(answer).id]);
 			});
 		}
+		case 'appTasks.get': {
+			const reply = await ask();
+			if (!same(Object(reply).id, args.taskId))
+				throw new Error(`Runware ${id}: the answer is about another task.`);
+			return reply;
+		}
 		case 'environmentVariables.list':
 			return names(await ask());
 		case 'environmentVariables.getValue': {
@@ -327,6 +333,9 @@ async function fill(
 	};
 }
 
+/** An odd answer must not look like an empty list. */
+const listless = (id: Id) =>
+	new Error(`Runware ${id}: the answer has no list.`);
 const unclear = (id: Id) =>
 	new Error(
 		`Runware ${id}: the answer does not show whether it was done. Check the outcome before retrying.`,
@@ -344,7 +353,11 @@ function stored(id: Id, reply: unknown, { mediaUUID, air }: Loose) {
 			: id === 'media.delete'
 				? same(first?.mediaUUID, mediaUUID) && !more.length
 				: id === 'models.upload'
-					? first && (first.air ? same(first.air, air) : first.status)
+					? // Without an air of your own the reply may name the one it was given.
+						first &&
+						(first.air && air
+							? same(first.air, air)
+							: first.air || first.status)
 					: true;
 	if (!done) throw unclear(id);
 	return reply;
@@ -381,10 +394,10 @@ async function known(
 function result(reply: unknown, taskUUID: unknown) {
 	const { data, errors } = Object(reply);
 	const failed = list(errors);
-	if (
-		failed.some((one) => !same(one.taskUUID, taskUUID)) ||
-		(!failed.length && !Array.isArray(data))
-	) {
+	const strange = [...failed, ...list(data).filter((one) => one.taskUUID)].some(
+		(one) => !same(one.taskUUID, taskUUID),
+	);
+	if (strange || (!failed.length && !Array.isArray(data))) {
 		const { code, text } = problem(200, reply);
 		const safe = /^[\w-]{1,64}$/.test(String(code ?? '')) ? ` (${code})` : '';
 		throw new Error(
@@ -398,6 +411,7 @@ function result(reply: unknown, taskUUID: unknown) {
 // The reply has passed no schema.
 function masked(reply: unknown) {
 	const { data } = Object(reply);
+	if (!Array.isArray(data)) throw listless('tasks.getDetails');
 	return {
 		...Object(reply),
 		data: list(data).map((one) => ({
@@ -427,6 +441,8 @@ function unmarked(value: unknown): unknown {
 /** People put keys in environment variables, so lists show only the names. */
 // The reply has passed no schema.
 function names(reply: unknown) {
+	if (!Array.isArray(Object(reply).data))
+		throw listless('environmentVariables.list');
 	return {
 		...Object(reply),
 		data: list(Object(reply).data).map(({ value: _, ...rest }) => rest),
