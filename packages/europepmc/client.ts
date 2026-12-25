@@ -26,8 +26,8 @@ export function segment(value: string | number) {
 
 function retryDelay(value: string | null) {
 	if (!value) return undefined;
-	const ms = /^\d+$/.test(value)
-		? Number(value) * 1000
+	const ms = /^\d+(?:\.\d+)?$/.test(value)
+		? Math.ceil(Number(value) * 1000)
 		: Date.parse(value) - Date.now();
 	return Number.isSafeInteger(ms) ? Math.max(ms, 0) : undefined;
 }
@@ -106,6 +106,11 @@ export async function request({
 		);
 	if (!response.ok) throw refused(response.status);
 	if (file && isRefusal(bytes)) throw refused(404);
+	// A file is XML. Anything else is not the document, even in a 200.
+	if (file && !/^\uFEFF?\s*</.test(bytes.subarray(0, 100).toString('utf8')))
+		throw new Error(
+			'Europe PMC did not send an XML document. Try again later.',
+		);
 	if (file)
 		return toFileOutput(bytes, response.headers.get('content-type'), {
 			filename: file,

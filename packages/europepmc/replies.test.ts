@@ -36,6 +36,23 @@ it('never returns the note about a closed book as its text', async () => {
 	);
 });
 
+it('refuses a page that is not XML instead of saving it as a paper', async () => {
+	for (const page of ['', 'Temporarily unavailable']) {
+		reply(page);
+		await expect(articles.getFullText({ pmcid: 'PMC2231364' })).rejects.toThrow(
+			'did not send an XML document',
+		);
+	}
+});
+
+it('sends the cursor of the annotations back as it came', async () => {
+	reply('{"cursorMark":0,"nextCursorMark":-1,"articles":[]}');
+	await annotations.findByEntity({ entity: 'BRCA1', cursor: 426.719765269 });
+	const url = new URL(String(jest.mocked(fetch).mock.lastCall?.[0]));
+	expect(url.searchParams.get('cursorMark')).toBe('426.719765269');
+	expect(url.searchParams.get('filter')).toBe('1');
+});
+
 it('explains a wrong cursor, which looks like an outage', async () => {
 	reply('{"errCode":503,"errMsg":"Search service is unavailable."}', 503);
 	await expect(

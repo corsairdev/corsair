@@ -27,7 +27,7 @@ await corsair.europepmc.api.annotations.findByEntity({ entity: 'p53', only_match
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `entity` | `string` | Yes | Its name, such as p53. |
-| `only_matching` | `boolean` | No | true returns only the matching mentions of each paper. The default is false, which returns every mention in it. |
+| `only_matching` | `boolean` | No | false returns everything that text mining found in each paper, not only the matching mentions. Defaults to true. |
 | `cursor` | `number` | No | nextCursorMark of the page before. A page is the last one when it comes back as -1. |
 | `page_size` | `number` | No | Papers a page, up to 8. The default is 4. |
 
@@ -97,7 +97,7 @@ await corsair.europepmc.api.annotations.findByRelationship({
 |------|------|----------|-------------|
 | `first` | `string` | Yes | The first of the two, such as p53. |
 | `second` | `string` | Yes | The second, such as cancer. |
-| `only_matching` | `boolean` | No | true returns only the matching mentions of each paper. The default is false, which returns every mention in it. |
+| `only_matching` | `boolean` | No | false returns everything that text mining found in each paper, not only the matching mentions. Defaults to true. |
 | `cursor` | `number` | No | nextCursorMark of the page before. A page is the last one when it comes back as -1. |
 | `page_size` | `number` | No | Papers a page, up to 8. The default is 4. |
 
@@ -164,7 +164,7 @@ await corsair.europepmc.api.annotations.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `articles` | `object[]` | Yes | The papers, by source and ID. |
-| `type` | `Accession Numbers \| Cell \| Cell Line \| Chemicals \| Clinical Drug \| Diseases \| Experimental Methods \| Gene Disease OpenTargets \| Gene Function \| Gene Mutations \| Gene Ontology \| Gene_Proteins \| Molecular Process \| Organ Tissue \| Organisms \| Protein Interaction \| Resources \| Sample-Material \| Transcription factor - Target gene` | No | Only this kind of thing. |
+| `type` | `Accession Numbers \| Cell \| Cell Line \| Chemicals \| Clinical Drug \| Diseases \| Experimental Methods \| Gene Disease OpenTargets \| Gene Function \| Gene Mutations \| Gene Ontology \| Gene_Proteins \| Molecular Process \| Organ Tissue \| Organisms \| Protein Interaction \| Resources \| Sample-Material \| Transcription factor - Target gene` | No | Only this kind of thing. Relationships between a gene and a disease or drug come only without it. |
 | `section` | `string` | No | Only this part of the paper, such as Abstract, Results or Methods. |
 | `provider` | `string` | No | Only what this group found, such as Europe PMC. |
 
@@ -899,7 +899,7 @@ List links that outside providers added to a paper, such as Altmetric or a unive
 **Risk:** `read`
 
 ```ts
-await corsair.europepmc.api.articles.listExternalLinks({ source: 'MED', id: '33301246', page_size: 2 });
+await corsair.europepmc.api.articles.listExternalLinks({ source: 'MED', id: '33301246' });
 ```
 
 **Input**
@@ -909,8 +909,7 @@ await corsair.europepmc.api.articles.listExternalLinks({ source: 'MED', id: '333
 | `source` | `AGR \| CBA \| CTX \| ETH \| HIR \| MED \| PAT \| PMC \| PPR` | Yes | Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines. |
 | `id` | `string` | Yes | ID of the record in that source, as `id` in articles.search, such as 33301246. |
 | `provider_ids` | `number[]` | No | Only these providers, by `id` in the reply. |
-| `page` | `number` | No | Page number, from 1. |
-| `page_size` | `number` | No | Results a page, up to 1000. The default is 25. |
+| `page` | `number` | No | Page number, from 1. A page holds 10 providers. |
 
 
 

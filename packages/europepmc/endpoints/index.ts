@@ -260,14 +260,12 @@ const operations = {
 				.min(1)
 				.optional()
 				.describe('Only these providers, by `id` in the reply.'),
-			page: z.number().int().min(1).optional().describe('Page number, from 1.'),
-			page_size: z
+			page: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
 				.optional()
-				.describe('Results a page, up to 1000. The default is 25.'),
+				.describe('Page number, from 1. A page holds 10 providers.'),
 		}),
 		ExternalLinkPage,
 		(a) => ({
@@ -275,7 +273,6 @@ const operations = {
 			query: {
 				providerIds: a.provider_ids?.join(','),
 				page: a.page,
-				pageSize: a.page_size,
 				format: 'json',
 			},
 		}),
@@ -391,7 +388,11 @@ const operations = {
 				.min(1)
 				.max(8)
 				.describe('The papers, by source and ID.'),
-			type: annotationType.optional().describe('Only this kind of thing.'),
+			type: annotationType
+				.optional()
+				.describe(
+					'Only this kind of thing. Relationships between a gene and a disease or drug come only without it.',
+				),
 			section: words
 				.optional()
 				.describe(
@@ -419,13 +420,12 @@ const operations = {
 			entity: words.describe('Its name, such as p53.'),
 			only_matching: z
 				.boolean()
-				.optional()
+				.default(true)
 				.describe(
-					'true returns only the matching mentions of each paper. The default is false, which returns every mention in it.',
+					'false returns everything that text mining found in each paper, not only the matching mentions.',
 				),
 			cursor: z
 				.number()
-				.int()
 				.optional()
 				.describe(
 					'nextCursorMark of the page before. A page is the last one when it comes back as -1.',
@@ -443,12 +443,7 @@ const operations = {
 			path: '/annotations_api/annotationsByEntity',
 			query: {
 				entity: a.entity,
-				filter:
-					a.only_matching === undefined
-						? undefined
-						: a.only_matching
-							? '1'
-							: '0',
+				filter: a.only_matching ? '1' : '0',
 				cursorMark: a.cursor,
 				pageSize: a.page_size,
 				format: 'JSON',
@@ -462,13 +457,12 @@ const operations = {
 			second: words.describe('The second, such as cancer.'),
 			only_matching: z
 				.boolean()
-				.optional()
+				.default(true)
 				.describe(
-					'true returns only the matching mentions of each paper. The default is false, which returns every mention in it.',
+					'false returns everything that text mining found in each paper, not only the matching mentions.',
 				),
 			cursor: z
 				.number()
-				.int()
 				.optional()
 				.describe(
 					'nextCursorMark of the page before. A page is the last one when it comes back as -1.',
@@ -487,12 +481,7 @@ const operations = {
 			query: {
 				firstEntity: a.first,
 				secondEntity: a.second,
-				filter:
-					a.only_matching === undefined
-						? undefined
-						: a.only_matching
-							? '1'
-							: '0',
+				filter: a.only_matching ? '1' : '0',
 				cursorMark: a.cursor,
 				pageSize: a.page_size,
 				format: 'JSON',
