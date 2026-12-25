@@ -1,0 +1,157 @@
+---
+title: "Rocket.Chat plugin"
+sidebarTitle: "Overview"
+description: "Send and read messages, run channels, teams and users, and handle customer conversations on your Rocket.Chat server."
+---
+
+Use **Rocket.Chat** through Corsair: one client, typed API calls.
+
+In Rocket.Chat, open your avatar, then **Profile &gt; Personal Access Tokens**. Turn on **Ignore Two Factor Authentication**, add a token, and copy the token and the user ID. They are shown once. Without that option, admin operations ask for a second factor and fail with `totp-required`. If the page is missing, an admin has to give your role the `create-personal-access-tokens` permission.
+
+For the workspace address, use the address you open Rocket.Chat with. It needs `https`. This plugin follows the API of Rocket.Chat 9. An older server can answer `not found` for the newest operations.
+
+Everything runs as the user of the token, with that user's permissions. For a bot, create a user with the `bot` role and make the token there.
+
+`messages.post` takes `#channel`, `@username` or a room ID. Everything that sends a message to people, rings them, changes what a website visitor sees or replaces a whole list is destructive. Reactions, pins, drafts and your own settings are not.
+
+To answer a website visitor, take the conversation with `livechatInquiries.take` and write with `messages.send` to its room ID.
+
+Two operations send a file: `files.upload` puts it on the server, then `files.send` shows it in the room.
+
+`channels.create` and `groups.create` only add you. Invite people, or add the room to a team, in a second call.
+
+Rocket.Chat allows about 10 calls a minute for each operation unless an admin raises the limit. Lists take `count` and `offset`.
+
+End-to-end encrypted rooms are not readable here. Sign-in codes, passwords, access tokens, private workspace settings and mass emails are left out. Outgoing webhooks of Rocket.Chat carry no signature, so this plugin has no events.
+
+In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
+
+[API reference](https://developer.rocket.chat/apidocs)
+
+**What you get:**
+
+- 404 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/rocketchat better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/rocketchat better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/rocketchat better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/rocketchat better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { rocketchat } from '@corsair-dev/rocketchat';
+
+export const corsair = createCorsair({
+	plugins: [
+		rocketchat({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Rocket.Chat credentials for the selected tenant and account. Supply `api_key`, `base_url`, `user_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+rocketchat({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'rocketchat',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search the messages of a room**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.rocketchat.api.messages.search({ roomId: 'ByehQjC44FwMeiLbX', searchText: 'refund' });
+```
+
+
+**Post in a channel**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.rocketchat.api.messages.post({
+	roomId: '#general',
+	text: 'The new version is out.',
+	attachments: [{ title: 'Release notes', title_link: 'https://example.com/notes', color: '#00aa55' }],
+});
+```
+
+
+See the full list on the [API](/plugins/rocketchat/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/rocketchat/api">
+    Every `rocketchat.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

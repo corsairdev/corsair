@@ -816,7 +816,7 @@ describe('fourth review fixes', () => {
 			docx(`<w:p><w:r><w:t>${'a '.repeat(3000)}</w:t></w:r></w:p>`),
 		);
 		expect(() => doc.replaceText('a', 'x'.repeat(1000))).toThrow(
-			/more than the 2000000/,
+			/One call may add 2000000/,
 		);
 		expect(texts(doc)[0]?.startsWith('a a')).toBe(true);
 	});

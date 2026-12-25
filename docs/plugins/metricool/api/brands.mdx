@@ -1,0 +1,1540 @@
+---
+title: "Metricool API: Brands"
+sidebarTitle: "Brands"
+description: "Metricool API reference for Brands: 17 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`brands.create`
+
+Create a brand, with a name and picture. It counts toward the brand limit of the plan. Connect its networks in Metricool.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.brands.create({
+	blogId: 123456,
+	brandLabel: 'example',
+	picture: { base64: 'iVBORw0KGgo=', filename: 'logo.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `brandLabel` | `string` | Yes | Name of the brand. |
+| `organizationId` | `string \| number` | No | Organization to create the brand in, from organizations.list. |
+| `picture` | `string \| object` | No | PNG, JPEG or WebP, up to 1 MB and 2000 pixels a side. |
+
+<AccordionGroup>
+<Accordion title="picture full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  ownerUserId?: string | number | null,
+  label?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  image?: string | number | null,
+  ownerUsername?: string | number | null,
+  hash?: string | number | null,
+  joinDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  firstConnectionDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  timezone?: string | number | null,
+  brandRole?: {
+    id?: string | number | null,
+    userId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null,
+    assignable?: boolean | number | string | null,
+    teamMemberOnly?: boolean | number | string | null,
+    deletedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    deleted?: boolean | number | string | null,
+    actions?: {
+      viewAnalytics?: boolean | number | string | null,
+      viewInbox?: boolean | number | string | null,
+      viewPlanner?: boolean | number | string | null,
+      viewAds?: boolean | number | string | null,
+      viewSmartlinks?: boolean | number | string | null,
+      fullAccessReports?: boolean | number | string | null,
+      fullAccessInbox?: boolean | number | string | null,
+      fullAccessPlanner?: boolean | number | string | null,
+      fullAccessAds?: boolean | number | string | null,
+      fullAccessSmartlinks?: boolean | number | string | null,
+      fullAccessHashtagTracker?: boolean | number | string | null,
+      editBrand?: boolean | number | string | null,
+      schedulePosts?: boolean | number | string | null,
+      publishPosts?: boolean | number | string | null,
+      approvePosts?: boolean | number | string | null,
+      viewCondensedAnalytics?: boolean | number | string | null,
+      fullAccessDashboards?: boolean | number | string | null,
+      viewDashboards?: boolean | number | string | null,
+      editFlow?: boolean | number | string | null,
+      viewFlow?: boolean | number | string | null,
+      fullAccessStudio?: boolean | number | string | null
+    } | null,
+    organizationActions?: {
+      manageBrands?: boolean | number | string | null,
+      manageRoles?: boolean | number | string | null,
+      manageTeamMembers?: boolean | number | string | null,
+      manageAgencyConfig?: boolean | number | string | null,
+      manageAgencyClients?: boolean | number | string | null
+    } | null,
+    assignedUsersCount?: number | string | null,
+    assignedEnabledCount?: number | string | null,
+    assignedDisabledCount?: number | string | null,
+    assignedCollaboratorsCount?: number | string | null,
+    assignedTeamMembersCount?: number | string | null,
+    assignedAgencyClientsCount?: number | string | null,
+    assignedAgencyClientsEnabledCount?: number | string | null,
+    assignedAgencyClientsDisabledCount?: number | string | null
+  } | null,
+  engagementRatio?: number | string | null,
+  networksData?: {
+    webData?: string | number | null,
+    facebookData?: string | number | null,
+    instagramData?: string | number | null,
+    threadsData?: string | number | null,
+    blueskyData?: string | number | null,
+    twitterData?: string | number | null,
+    linkedinData?: string | number | null,
+    pinterestData?: string | number | null,
+    tiktokData?: string | number | null,
+    gbpData?: string | number | null,
+    youtubeData?: string | number | null,
+    twitchData?: string | number | null,
+    facebookAdsData?: string | number | null,
+    googleAdsData?: string | number | null,
+    tiktokAdsData?: string | number | null
+  } | null,
+  isShared?: boolean | number | string | null,
+  imageVariantsEnabled?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConnectLink
+
+`brands.createConnectLink`
+
+Create a link with which anyone who has it can connect networks to a brand.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.brands.createConnectLink({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | number | null,
+  expiresAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`brands.delete`
+
+Delete a brand with its scheduled posts and connections. brands.restore brings it back within the recovery days, 45 at most.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.brands.delete({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `maxRecoveryDays` | `number` | No | Max recovery days for the deleted brand (max 45 days) |
+| `agencyId` | `string \| number` | No | Brand agency id (if the brand belongs to an agency) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteConnectLink
+
+`brands.deleteConnectLink`
+
+End the link with which outsiders connect networks to a brand.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.brands.deleteConnectLink({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePicture
+
+`brands.deletePicture`
+
+Delete the custom picture of a brand.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.brands.deletePicture({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disconnectNetwork
+
+`brands.disconnectNetwork`
+
+Disconnect a network from a brand. Posts planned for it no longer go out, and only a person can connect it again in Metricool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.brands.disconnectNetwork({ provider: 'instagram', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| number` | Yes | Network in lower case, such as instagram or facebook. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`brands.get`
+
+Get one brand with its connected networks and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.brands.get({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  ownerUserId?: string | number | null,
+  label?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  image?: string | number | null,
+  imageSource?: string | number | null,
+  networksData?: {
+    webData?: string | number | null,
+    facebookData?: string | number | null,
+    instagramData?: string | number | null,
+    threadsData?: string | number | null,
+    blueskyData?: string | number | null,
+    twitterData?: string | number | null,
+    linkedinData?: string | number | null,
+    pinterestData?: string | number | null,
+    tiktokData?: string | number | null,
+    gbpData?: string | number | null,
+    youtubeData?: string | number | null,
+    twitchData?: string | number | null,
+    facebookAdsData?: string | number | null,
+    googleAdsData?: string | number | null,
+    tiktokAdsData?: string | number | null
+  } | null,
+  isShared?: boolean | number | string | null,
+  ownerUsername?: string | number | null,
+  whiteLabelData?: {
+    whiteLabelLink?: string | number | null,
+    analyticModeWhitelabelLink?: string | number | null,
+    whiteLabelAlias?: string | number | null,
+    isWhiteLabel?: boolean | number | string | null,
+    isWhiteLabelOnlyRead?: boolean | number | string | null
+  } | null,
+  hash?: string | number | null,
+  version?: number | string | null,
+  deleteDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  joinDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  firstConnectionDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  lastResolvedInboxMessageTimestamp?: number | string | null,
+  lastReadInboxMessageTimestamp?: number | string | null,
+  timezone?: string | number | null,
+  availableConnectors?: (string | number)[] | null,
+  brandRole?: {
+    id?: string | number | null,
+    userId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null,
+    assignable?: boolean | number | string | null,
+    teamMemberOnly?: boolean | number | string | null,
+    deletedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    deleted?: boolean | number | string | null,
+    actions?: {
+      viewAnalytics?: boolean | number | string | null,
+      viewInbox?: boolean | number | string | null,
+      viewPlanner?: boolean | number | string | null,
+      viewAds?: boolean | number | string | null,
+      viewSmartlinks?: boolean | number | string | null,
+      fullAccessReports?: boolean | number | string | null,
+      fullAccessInbox?: boolean | number | string | null,
+      fullAccessPlanner?: boolean | number | string | null,
+      fullAccessAds?: boolean | number | string | null,
+      fullAccessSmartlinks?: boolean | number | string | null,
+      fullAccessHashtagTracker?: boolean | number | string | null,
+      editBrand?: boolean | number | string | null,
+      schedulePosts?: boolean | number | string | null,
+      publishPosts?: boolean | number | string | null,
+      approvePosts?: boolean | number | string | null,
+      viewCondensedAnalytics?: boolean | number | string | null,
+      fullAccessDashboards?: boolean | number | string | null,
+      viewDashboards?: boolean | number | string | null,
+      editFlow?: boolean | number | string | null,
+      viewFlow?: boolean | number | string | null,
+      fullAccessStudio?: boolean | number | string | null
+    } | null,
+    organizationActions?: {
+      manageBrands?: boolean | number | string | null,
+      manageRoles?: boolean | number | string | null,
+      manageTeamMembers?: boolean | number | string | null,
+      manageAgencyConfig?: boolean | number | string | null,
+      manageAgencyClients?: boolean | number | string | null
+    } | null,
+    assignedUsersCount?: number | string | null,
+    assignedEnabledCount?: number | string | null,
+    assignedDisabledCount?: number | string | null,
+    assignedCollaboratorsCount?: number | string | null,
+    assignedTeamMembersCount?: number | string | null,
+    assignedAgencyClientsCount?: number | string | null,
+    assignedAgencyClientsEnabledCount?: number | string | null,
+    assignedAgencyClientsDisabledCount?: number | string | null
+  } | null,
+  isDemo?: boolean | number | string | null,
+  properties?: {
+    customEmail?: string | number | null,
+    additionalNotificationAddresses?: (string | number)[] | null,
+    colors?: {
+      blue?: string | number | null,
+      teal?: string | number | null,
+      pink?: string | number | null,
+      yellow?: string | number | null,
+      purple?: string | number | null,
+      cyan?: string | number | null,
+      red?: string | number | null,
+      green?: string | number | null,
+      slate?: string | number | null,
+      charcoal?: string | number | null,
+      lightYellow?: string | number | null,
+      darkYellow?: string | number | null,
+      cobalt?: string | number | null
+    } | null,
+    trialExcluded?: string | number | null,
+    engagementRatio?: number | string | null,
+    defaultSchedulingTime?: {
+      time?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    defaultLocation?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      link?: string | number | null,
+      location?: {
+        street?: string | number | null,
+        zip?: string | number | null,
+        city?: string | number | null,
+        state?: string | number | null,
+        country?: string | number | null,
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      } | null
+    } | null
+  } | null,
+  imageVariantsEnabled?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectLink
+
+`brands.getConnectLink`
+
+Get the link with which anyone who has it can connect networks to a brand, without a Metricool login. Give it only to someone who may do that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.brands.getConnectLink({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | number | null,
+  expiresAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeed
+
+`brands.getFeed`
+
+Get the RSS feed address of a brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.brands.getFeed({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  feedUrl?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brands.list`
+
+List the brands this account can see, with their ids, connected networks and time zones. Start here.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.brands.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  ownerUserId?: string | number | null,
+  label?: string | number | null,
+  url?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  picture?: string | number | null,
+  twitter?: string | number | null,
+  facebook?: string | number | null,
+  facebookPageId?: string | number | null,
+  facebookGroup?: string | number | null,
+  facebookGroupId?: string | number | null,
+  instagram?: string | number | null,
+  fbBusinessId?: string | number | null,
+  googlePlus?: string | number | null,
+  linkedinCompany?: string | number | null,
+  facebookAds?: string | number | null,
+  adwords?: string | number | null,
+  gmb?: string | number | null,
+  youtube?: string | number | null,
+  twitch?: string | number | null,
+  tiktokads?: string | number | null,
+  pinterest?: string | number | null,
+  tiktok?: string | number | null,
+  threads?: string | number | null,
+  bluesky?: string | number | null,
+  feedRss?: string | number | null,
+  tiktokAccountType?: string | number | null,
+  instagramConnectionType?: string | number | null,
+  instagramFollowsUnfollowsAvailable?: boolean | number | string | null,
+  imageVariantsEnabled?: boolean | number | string | null,
+  twitterPicture?: string | number | null,
+  twitterSubscriptionType?: string | number | null,
+  facebookPicture?: string | number | null,
+  facebookGroupPicture?: string | number | null,
+  instagramPicture?: string | number | null,
+  linkedInPicture?: string | number | null,
+  facebookAdsPicture?: string | number | null,
+  facebookAdsName?: string | number | null,
+  pinterestPicture?: string | number | null,
+  pinterestBusiness?: boolean | number | string | null,
+  tiktokPicture?: string | number | null,
+  tiktokBusinessTokenExpiration?: string | number | null,
+  threadsPicture?: string | number | null,
+  threadsAccountName?: string | number | null,
+  blueskyPicture?: string | number | null,
+  blueskyHandle?: string | number | null,
+  fbUserId?: string | number | null,
+  inUserId?: string | number | null,
+  adwordsUserId?: string | number | null,
+  adwordsAccountName?: string | number | null,
+  gmbUserId?: string | number | null,
+  gmbAccountName?: string | number | null,
+  gmbAddress?: string | number | null,
+  gmbUrl?: string | number | null,
+  tiktokadsUserId?: string | number | null,
+  linkedInCompanyPicture?: string | number | null,
+  linkedInCompanyName?: string | number | null,
+  linkedInTokenExpiration?: string | number | null,
+  linkedInUserProfileURL?: string | number | null,
+  youtubeChannelName?: string | number | null,
+  youtubeChannelPicture?: string | number | null,
+  twitchName?: string | number | null,
+  twitchPicture?: string | number | null,
+  twitchChannelId?: string | number | null,
+  tiktokadsDisplayName?: string | number | null,
+  tiktokadsPicture?: string | number | null,
+  tiktokUserProfileUrl?: string | number | null,
+  isShared?: boolean | number | string | null,
+  ownerUsername?: string | number | null,
+  whiteLabelLink?: string | number | null,
+  analyticModeWhitelabelLink?: string | number | null,
+  whiteLabelAlias?: string | number | null,
+  hash?: string | number | null,
+  version?: number | string | null,
+  frontendVersion?: string | number | null,
+  role?: string | number | null,
+  deleteDate?: string | number | null,
+  deleted?: boolean | number | string | null,
+  joinDate?: string | number | null,
+  firstConnectionDate?: string | number | null,
+  lastResolvedInboxMessageTimestamp?: number | string | null,
+  lastReadInboxMessageTimestamp?: number | string | null,
+  timezone?: string | number | null,
+  availableConnectors?: (string | number)[] | null,
+  brandRole?: {
+    id?: string | number | null,
+    userId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null,
+    assignable?: boolean | number | string | null,
+    teamMemberOnly?: boolean | number | string | null,
+    deletedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    deleted?: boolean | number | string | null,
+    actions?: {
+      viewAnalytics?: boolean | number | string | null,
+      viewInbox?: boolean | number | string | null,
+      viewPlanner?: boolean | number | string | null,
+      viewAds?: boolean | number | string | null,
+      viewSmartlinks?: boolean | number | string | null,
+      fullAccessReports?: boolean | number | string | null,
+      fullAccessInbox?: boolean | number | string | null,
+      fullAccessPlanner?: boolean | number | string | null,
+      fullAccessAds?: boolean | number | string | null,
+      fullAccessSmartlinks?: boolean | number | string | null,
+      fullAccessHashtagTracker?: boolean | number | string | null,
+      editBrand?: boolean | number | string | null,
+      schedulePosts?: boolean | number | string | null,
+      publishPosts?: boolean | number | string | null,
+      approvePosts?: boolean | number | string | null,
+      viewCondensedAnalytics?: boolean | number | string | null,
+      fullAccessDashboards?: boolean | number | string | null,
+      viewDashboards?: boolean | number | string | null,
+      editFlow?: boolean | number | string | null,
+      viewFlow?: boolean | number | string | null,
+      fullAccessStudio?: boolean | number | string | null
+    } | null,
+    organizationActions?: {
+      manageBrands?: boolean | number | string | null,
+      manageRoles?: boolean | number | string | null,
+      manageTeamMembers?: boolean | number | string | null,
+      manageAgencyConfig?: boolean | number | string | null,
+      manageAgencyClients?: boolean | number | string | null
+    } | null,
+    assignedUsersCount?: number | string | null,
+    assignedEnabledCount?: number | string | null,
+    assignedDisabledCount?: number | string | null,
+    assignedCollaboratorsCount?: number | string | null,
+    assignedTeamMembersCount?: number | string | null,
+    assignedAgencyClientsCount?: number | string | null,
+    assignedAgencyClientsEnabledCount?: number | string | null,
+    assignedAgencyClientsDisabledCount?: number | string | null
+  } | null,
+  isWhiteLabel?: boolean | number | string | null,
+  isWhiteLabelOnlyRead?: boolean | number | string | null,
+  engagementRatio?: number | string | null,
+  hasXOAuth2Token?: boolean | number | string | null,
+  isDemo?: boolean | number | string | null,
+  allWhiteLabelLinks?: Record<string, string | number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInstagramFeed
+
+`brands.listInstagramFeed`
+
+List the newest media of the connected Instagram account.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.brands.listInstagramFeed({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  blogId?: string | number | null,
+  username?: string | number | null,
+  fbPostId?: string | number | null,
+  type?: string | number | null,
+  publishedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  content?: string | number | null,
+  imageUrl?: string | number | null,
+  mediaUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSyncTimes
+
+`brands.listSyncTimes`
+
+See when each network of a brand was last synced.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.brands.listSyncTimes({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+
+## listYoutubeFeed
+
+`brands.listYoutubeFeed`
+
+List the newest videos of the connected YouTube channel, or of one playlist.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.brands.listYoutubeFeed({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `playlistId` | `string \| number` | No | Playlist ID (optional). If not provided, videos are fetched from the connected YouTube channel |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  feedUrl?: string | number | null,
+  videos?: {
+    videoId?: string | number | null,
+    thumbnailUrl?: string | number | null,
+    videoUrl?: string | number | null,
+    publishedAt?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`brands.restore`
+
+Bring back a deleted brand with its settings and planner. Planned posts whose date is still to come are published again. Needs a free brand slot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.brands.restore({ blogId: 123456, blogidtorestore: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `blogidtorestore` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## setFeed
+
+`brands.setFeed`
+
+Replace the RSS feed address of a brand.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.brands.setFeed({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `feedUrl` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  feedUrl?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPicture
+
+`brands.setPicture`
+
+Replace the picture of a brand. The old one is deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.brands.setPicture({
+	blogId: 123456,
+	picture: { base64: 'iVBORw0KGgo=', filename: 'logo.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `picture` | `string \| object` | Yes | PNG, JPEG or WebP, up to 1 MB and 2000 pixels a side. |
+
+<AccordionGroup>
+<Accordion title="picture full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  ownerUserId?: string | number | null,
+  label?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  image?: string | number | null,
+  imageSource?: string | number | null,
+  networksData?: {
+    webData?: string | number | null,
+    facebookData?: string | number | null,
+    instagramData?: string | number | null,
+    threadsData?: string | number | null,
+    blueskyData?: string | number | null,
+    twitterData?: string | number | null,
+    linkedinData?: string | number | null,
+    pinterestData?: string | number | null,
+    tiktokData?: string | number | null,
+    gbpData?: string | number | null,
+    youtubeData?: string | number | null,
+    twitchData?: string | number | null,
+    facebookAdsData?: string | number | null,
+    googleAdsData?: string | number | null,
+    tiktokAdsData?: string | number | null
+  } | null,
+  isShared?: boolean | number | string | null,
+  ownerUsername?: string | number | null,
+  whiteLabelData?: {
+    whiteLabelLink?: string | number | null,
+    analyticModeWhitelabelLink?: string | number | null,
+    whiteLabelAlias?: string | number | null,
+    isWhiteLabel?: boolean | number | string | null,
+    isWhiteLabelOnlyRead?: boolean | number | string | null
+  } | null,
+  hash?: string | number | null,
+  version?: number | string | null,
+  deleteDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  joinDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  firstConnectionDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  lastResolvedInboxMessageTimestamp?: number | string | null,
+  lastReadInboxMessageTimestamp?: number | string | null,
+  timezone?: string | number | null,
+  availableConnectors?: (string | number)[] | null,
+  brandRole?: {
+    id?: string | number | null,
+    userId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null,
+    assignable?: boolean | number | string | null,
+    teamMemberOnly?: boolean | number | string | null,
+    deletedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    deleted?: boolean | number | string | null,
+    actions?: {
+      viewAnalytics?: boolean | number | string | null,
+      viewInbox?: boolean | number | string | null,
+      viewPlanner?: boolean | number | string | null,
+      viewAds?: boolean | number | string | null,
+      viewSmartlinks?: boolean | number | string | null,
+      fullAccessReports?: boolean | number | string | null,
+      fullAccessInbox?: boolean | number | string | null,
+      fullAccessPlanner?: boolean | number | string | null,
+      fullAccessAds?: boolean | number | string | null,
+      fullAccessSmartlinks?: boolean | number | string | null,
+      fullAccessHashtagTracker?: boolean | number | string | null,
+      editBrand?: boolean | number | string | null,
+      schedulePosts?: boolean | number | string | null,
+      publishPosts?: boolean | number | string | null,
+      approvePosts?: boolean | number | string | null,
+      viewCondensedAnalytics?: boolean | number | string | null,
+      fullAccessDashboards?: boolean | number | string | null,
+      viewDashboards?: boolean | number | string | null,
+      editFlow?: boolean | number | string | null,
+      viewFlow?: boolean | number | string | null,
+      fullAccessStudio?: boolean | number | string | null
+    } | null,
+    organizationActions?: {
+      manageBrands?: boolean | number | string | null,
+      manageRoles?: boolean | number | string | null,
+      manageTeamMembers?: boolean | number | string | null,
+      manageAgencyConfig?: boolean | number | string | null,
+      manageAgencyClients?: boolean | number | string | null
+    } | null,
+    assignedUsersCount?: number | string | null,
+    assignedEnabledCount?: number | string | null,
+    assignedDisabledCount?: number | string | null,
+    assignedCollaboratorsCount?: number | string | null,
+    assignedTeamMembersCount?: number | string | null,
+    assignedAgencyClientsCount?: number | string | null,
+    assignedAgencyClientsEnabledCount?: number | string | null,
+    assignedAgencyClientsDisabledCount?: number | string | null
+  } | null,
+  isDemo?: boolean | number | string | null,
+  properties?: {
+    customEmail?: string | number | null,
+    additionalNotificationAddresses?: (string | number)[] | null,
+    colors?: {
+      blue?: string | number | null,
+      teal?: string | number | null,
+      pink?: string | number | null,
+      yellow?: string | number | null,
+      purple?: string | number | null,
+      cyan?: string | number | null,
+      red?: string | number | null,
+      green?: string | number | null,
+      slate?: string | number | null,
+      charcoal?: string | number | null,
+      lightYellow?: string | number | null,
+      darkYellow?: string | number | null,
+      cobalt?: string | number | null
+    } | null,
+    trialExcluded?: string | number | null,
+    engagementRatio?: number | string | null,
+    defaultSchedulingTime?: {
+      time?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    defaultLocation?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      link?: string | number | null,
+      location?: {
+        street?: string | number | null,
+        zip?: string | number | null,
+        city?: string | number | null,
+        state?: string | number | null,
+        country?: string | number | null,
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      } | null
+    } | null
+  } | null,
+  imageVariantsEnabled?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`brands.update`
+
+Change the name, title, description or time zone of a brand. Only the fields sent are changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.brands.update({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `label` | `string` | No | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `timezone` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  ownerUserId?: string | number | null,
+  label?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  image?: string | number | null,
+  imageSource?: string | number | null,
+  networksData?: {
+    webData?: string | number | null,
+    facebookData?: string | number | null,
+    instagramData?: string | number | null,
+    threadsData?: string | number | null,
+    blueskyData?: string | number | null,
+    twitterData?: string | number | null,
+    linkedinData?: string | number | null,
+    pinterestData?: string | number | null,
+    tiktokData?: string | number | null,
+    gbpData?: string | number | null,
+    youtubeData?: string | number | null,
+    twitchData?: string | number | null,
+    facebookAdsData?: string | number | null,
+    googleAdsData?: string | number | null,
+    tiktokAdsData?: string | number | null
+  } | null,
+  isShared?: boolean | number | string | null,
+  ownerUsername?: string | number | null,
+  whiteLabelData?: {
+    whiteLabelLink?: string | number | null,
+    analyticModeWhitelabelLink?: string | number | null,
+    whiteLabelAlias?: string | number | null,
+    isWhiteLabel?: boolean | number | string | null,
+    isWhiteLabelOnlyRead?: boolean | number | string | null
+  } | null,
+  hash?: string | number | null,
+  version?: number | string | null,
+  deleteDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  joinDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  firstConnectionDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  lastResolvedInboxMessageTimestamp?: number | string | null,
+  lastReadInboxMessageTimestamp?: number | string | null,
+  timezone?: string | number | null,
+  availableConnectors?: (string | number)[] | null,
+  brandRole?: {
+    id?: string | number | null,
+    userId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null,
+    assignable?: boolean | number | string | null,
+    teamMemberOnly?: boolean | number | string | null,
+    deletedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    deleted?: boolean | number | string | null,
+    actions?: {
+      viewAnalytics?: boolean | number | string | null,
+      viewInbox?: boolean | number | string | null,
+      viewPlanner?: boolean | number | string | null,
+      viewAds?: boolean | number | string | null,
+      viewSmartlinks?: boolean | number | string | null,
+      fullAccessReports?: boolean | number | string | null,
+      fullAccessInbox?: boolean | number | string | null,
+      fullAccessPlanner?: boolean | number | string | null,
+      fullAccessAds?: boolean | number | string | null,
+      fullAccessSmartlinks?: boolean | number | string | null,
+      fullAccessHashtagTracker?: boolean | number | string | null,
+      editBrand?: boolean | number | string | null,
+      schedulePosts?: boolean | number | string | null,
+      publishPosts?: boolean | number | string | null,
+      approvePosts?: boolean | number | string | null,
+      viewCondensedAnalytics?: boolean | number | string | null,
+      fullAccessDashboards?: boolean | number | string | null,
+      viewDashboards?: boolean | number | string | null,
+      editFlow?: boolean | number | string | null,
+      viewFlow?: boolean | number | string | null,
+      fullAccessStudio?: boolean | number | string | null
+    } | null,
+    organizationActions?: {
+      manageBrands?: boolean | number | string | null,
+      manageRoles?: boolean | number | string | null,
+      manageTeamMembers?: boolean | number | string | null,
+      manageAgencyConfig?: boolean | number | string | null,
+      manageAgencyClients?: boolean | number | string | null
+    } | null,
+    assignedUsersCount?: number | string | null,
+    assignedEnabledCount?: number | string | null,
+    assignedDisabledCount?: number | string | null,
+    assignedCollaboratorsCount?: number | string | null,
+    assignedTeamMembersCount?: number | string | null,
+    assignedAgencyClientsCount?: number | string | null,
+    assignedAgencyClientsEnabledCount?: number | string | null,
+    assignedAgencyClientsDisabledCount?: number | string | null
+  } | null,
+  isDemo?: boolean | number | string | null,
+  properties?: {
+    customEmail?: string | number | null,
+    additionalNotificationAddresses?: (string | number)[] | null,
+    colors?: {
+      blue?: string | number | null,
+      teal?: string | number | null,
+      pink?: string | number | null,
+      yellow?: string | number | null,
+      purple?: string | number | null,
+      cyan?: string | number | null,
+      red?: string | number | null,
+      green?: string | number | null,
+      slate?: string | number | null,
+      charcoal?: string | number | null,
+      lightYellow?: string | number | null,
+      darkYellow?: string | number | null,
+      cobalt?: string | number | null
+    } | null,
+    trialExcluded?: string | number | null,
+    engagementRatio?: number | string | null,
+    defaultSchedulingTime?: {
+      time?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    defaultLocation?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      link?: string | number | null,
+      location?: {
+        street?: string | number | null,
+        zip?: string | number | null,
+        city?: string | number | null,
+        state?: string | number | null,
+        country?: string | number | null,
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      } | null
+    } | null
+  } | null,
+  imageVariantsEnabled?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

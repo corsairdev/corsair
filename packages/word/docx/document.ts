@@ -27,7 +27,7 @@ import {
 	wText,
 } from './xml';
 
-/** Most text one replace or fill may add to a document, in characters. */
+/** Most text a call may add to a document, in characters, all its edits together. */
 export const MAX_TEXT_GROWTH = 2_000_000;
 
 function previousElement(node: Node): Element | null {
@@ -234,6 +234,22 @@ export class WordDocument {
 		);
 	}
 
+	private room = MAX_TEXT_GROWTH;
+
+	/**
+	 * Takes `characters` from what may still be added, before they are. Every
+	 * edit asks here first, so neither one that multiplies text nor many small
+	 * ones can fill the memory before the document is saved.
+	 */
+	reserve(characters: number): void {
+		if (characters > this.room) {
+			throw new DocxFormatError(
+				`That would add ${characters} characters. One call may add ${MAX_TEXT_GROWTH} in all, and ${this.room} are left. Split it over several calls.`,
+			);
+		}
+		this.room -= characters;
+	}
+
 	/**
 	 * Replaces every match of `find` with `replacement`. A match may span
 	 * several runs; the replacement takes the formatting of the run the match
@@ -253,11 +269,7 @@ export class WordDocument {
 				this.count(find, options),
 				options.limit ?? Number.POSITIVE_INFINITY,
 			);
-			if (n * grows > MAX_TEXT_GROWTH) {
-				throw new DocxFormatError(
-					`That replacement would add ${n * grows} characters (${n} matches), more than the ${MAX_TEXT_GROWTH} one edit may add.`,
-				);
-			}
+			this.reserve(n * grows);
 		}
 		const pattern = matcher(find, options);
 		const parts = this.textParts(options.headersAndFooters !== false);
@@ -570,7 +582,7 @@ export class WordDocument {
 		const holds = paragraphHolds(p).filter((h) => h !== 'sectionBreak');
 		if (holds.length > 0) {
 			throw new DocxFormatError(
-				`That paragraph also holds ${holds.join(', ')}, which rewriting it would remove. Change its words with documents.replaceText instead.`,
+				`That paragraph also holds ${holds.join(', ')}, which rewriting it would remove. Change its words with replaceText instead.`,
 			);
 		}
 		const startMarkers: Node[] = [];
@@ -646,7 +658,7 @@ export class WordDocument {
 			const holds = paragraphHolds(p).filter((h) => h !== 'sectionBreak');
 			if (holds.length > 0) {
 				throw new DocxFormatError(
-					`That cell also holds ${holds.join(', ')}, which setting its text would remove. Change its words with documents.replaceText instead.`,
+					`That cell also holds ${holds.join(', ')}, which setting its text would remove. Change its words with replaceText instead.`,
 				);
 			}
 		}
