@@ -1,0 +1,465 @@
+---
+title: "OpenObserve API: Streams"
+sidebarTitle: "Streams"
+description: "OpenObserve API reference for Streams: 8 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`streams.create`
+
+Makes an empty stream. Adding records to a new name does so as well.
+
+**Risk:** `write`
+
+```ts
+await corsair.openobserve.api.streams.create({
+	stream_name: 'orders',
+	fields: [{ name: 'order', type: 'Int64' }, { name: 'shop', type: 'Utf8' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Name of the new stream |
+| `type` | `logs \| metrics \| traces` | No | Kind of stream. Left out, logs |
+| `fields` | `JsonValue[]` | Yes | Fields it starts with. _timestamp comes on its own |
+| `data_retention` | `number` | No | Days to keep the data. 0 follows the setting of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`streams.delete`
+
+Deletes a stream with all its data for good, and with delete_all also every alert and pipeline that uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.streams.delete({ stream_name: 'shop', type: 'logs', delete_all: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Stream, from streams.list |
+| `type` | `logs \| metrics \| traces \| enrichment_tables` | Yes | Kind of stream |
+| `delete_all` | `boolean` | Yes | true also deletes every alert and pipeline that uses the stream |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deleteData
+
+`streams.deleteData`
+
+Deletes all data of a stream in a time range for good. It works in the background: see streams.getDeletion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.streams.deleteData({
+	stream_name: 'shop',
+	type: 'logs',
+	start: '2026-12-24T08:00:00Z',
+	end: '2026-12-24T09:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Stream, from streams.list |
+| `type` | `logs \| metrics \| traces` | Yes | Kind of stream |
+| `start` | `string` | Yes | Delete from this time, on a full hour in UTC. Some streams keep whole days: then 00:00 UTC |
+| `end` | `string` | Yes | Delete up to this time, on a full hour in UTC |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## deleteFields
+
+`streams.deleteFields`
+
+Takes fields out of a stream. Queries, alerts and dashboards that use them fail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.streams.deleteFields({
+	stream_name: 'shop',
+	fields: ['old_field'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Stream, from streams.list |
+| `type` | `logs \| metrics \| traces` | No | Kind of stream. Left out, logs |
+| `fields` | `string[]` | Yes | Fields to take out of the stream |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`streams.get`
+
+Gives a stream with its fields and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.streams.get({ stream_name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Stream, from streams.list |
+| `type` | `logs \| metrics \| traces \| enrichment_tables` | No | Kind of stream. Left out, logs |
+| `keyword` | `string` | No | Only fields with this text |
+| `offset` | `number` | No | How many to leave out from the start, for the next page |
+| `limit` | `number` | No | Most to give, up to 10000. Left out, 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `storage_type` | `string \| number \| null` | No | — |
+| `stream_type` | `string \| number \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `schema` | `object[] \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `total_fields` | `number \| string \| null` | No | — |
+| `inherited_retention_days` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  created_at?: number | string | null,
+  doc_time_min?: number | string | null,
+  doc_time_max?: number | string | null,
+  doc_num?: number | string | null,
+  file_num?: number | string | null,
+  storage_size?: number | string | null,
+  compressed_size?: number | string | null,
+  index_size?: number | string | null,
+  mindex_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  partition_keys?: Record<string, JsonValue> | null,
+  full_text_search_keys?: (string | number)[] | null,
+  index_fields?: JsonValue[] | null,
+  bloom_filter_fields?: JsonValue[] | null,
+  distinct_value_fields?: JsonValue[] | null,
+  data_retention?: number | string | null,
+  max_query_range?: number | string | null,
+  store_original_data?: boolean | number | string | null,
+  approx_partition?: boolean | number | string | null,
+  partition_time_level?: {
+    dynamic?: boolean | number | string | null
+  } | null,
+  index_updated_at?: number | string | null,
+  index_fields_updated_at?: {
+    message?: number | string | null
+  } | null,
+  extended_retention_days?: JsonValue[] | null,
+  index_original_data?: boolean | number | string | null,
+  index_all_values?: boolean | number | string | null,
+  enable_distinct_fields?: boolean | number | string | null,
+  enable_log_patterns_extraction?: boolean | number | string | null,
+  is_llm_stream?: boolean | number | string | null,
+  storage_type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeletion
+
+`streams.getDeletion`
+
+Tells how far a deletion of data is.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.streams.getDeletion({ stream_name: 'shop', id: '3Nxgy7qfQJuMf4my95CMldFUQPb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Stream, from streams.list |
+| `id` | `string` | Yes | Id from streams.deleteData |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`streams.list`
+
+Lists streams with their size and number of records, without their fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.streams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `logs \| metrics \| traces \| enrichment_tables` | No | Kind of stream. Left out, logs, metrics and traces |
+| `keyword` | `string` | No | Text in the name |
+| `offset` | `number` | No | How many to leave out from the start, for the next page |
+| `limit` | `number` | No | Most to give, up to 1000. Left out, 100 |
+| `sort` | `name \| doc_num \| storage_size \| compressed_size` | No | What to sort by. Left out, name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  name?: string | number | null,
+  storage_type?: string | number | null,
+  stream_type?: string | number | null,
+  stats?: {
+    created_at?: number | string | null,
+    doc_time_min?: number | string | null,
+    doc_time_max?: number | string | null,
+    doc_num?: number | string | null,
+    file_num?: number | string | null,
+    storage_size?: number | string | null,
+    compressed_size?: number | string | null,
+    index_size?: number | string | null,
+    mindex_size?: number | string | null
+  } | null,
+  schema?: JsonValue[] | null,
+  settings?: {
+    partition_keys?: Record<string, JsonValue> | null,
+    full_text_search_keys?: (string | number)[] | null,
+    index_fields?: (string | number)[] | null,
+    bloom_filter_fields?: (string | number)[] | null,
+    distinct_value_fields?: JsonValue[] | null,
+    data_retention?: number | string | null,
+    max_query_range?: number | string | null,
+    store_original_data?: boolean | number | string | null,
+    approx_partition?: boolean | number | string | null,
+    partition_time_level?: {
+      dynamic?: boolean | number | string | null
+    } | null,
+    index_updated_at?: number | string | null,
+    extended_retention_days?: JsonValue[] | null,
+    index_original_data?: boolean | number | string | null,
+    index_all_values?: boolean | number | string | null,
+    enable_distinct_fields?: boolean | number | string | null,
+    enable_log_patterns_extraction?: boolean | number | string | null,
+    is_llm_stream?: boolean | number | string | null,
+    storage_type?: string | number | null,
+    index_fields_updated_at?: {
+      message?: number | string | null
+    } | null
+  } | null,
+  total_fields?: number | string | null,
+  metrics_meta?: {
+    metric_type?: string | number | null,
+    metric_family_name?: string | number | null,
+    help?: string | number | null,
+    unit?: string | number | null
+  } | null,
+  is_derived?: boolean | number | string | null,
+  is_internal?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`streams.updateSettings`
+
+Changes settings of a stream and keeps the others. A shorter data_retention deletes older data for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.streams.updateSettings({ stream_name: 'shop', data_retention: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Stream, from streams.list |
+| `type` | `logs \| metrics \| traces` | No | Kind of stream. Left out, logs |
+| `data_retention` | `number` | No | Days to keep the data. 0 follows the setting of the organization |
+| `max_query_range` | `number` | No | Longest time range of a query in hours. 0 for no limit |
+| `full_text_search_keys` | `object` | No | Fields that a full text search looks in |
+| `index_fields` | `object` | No | Fields with an index for exact values |
+| `bloom_filter_fields` | `object` | No | Fields with a bloom filter |
+| `defined_schema_fields` | `object` | No | Fields that are columns of their own when a stream has very many |
+| `store_original_data` | `boolean` | No | true also keeps each record as it came in |
+| `flatten_level` | `number` | No | How deep nested records are made flat |
+
+<AccordionGroup>
+<Accordion title="full_text_search_keys full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="index_fields full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="bloom_filter_fields full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="defined_schema_fields full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

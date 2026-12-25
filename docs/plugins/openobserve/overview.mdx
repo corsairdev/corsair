@@ -1,0 +1,137 @@
+---
+title: "OpenObserve plugin"
+sidebarTitle: "Overview"
+description: "Search logs with SQL, query metrics with PromQL and look at traces in your OpenObserve, and manage its streams, alerts, dashboards, reports, pipelines, functions and members."
+---
+
+Use **OpenObserve** through Corsair: one client, typed API calls.
+
+Use the email and password you sign in to OpenObserve with, or a service account: IAM &gt; Service Accounts gives an email and a token, and the token goes in as the password. A user of its own with only the rights the agent needs is best. The organization is its identifier, shown as org_identifier in the address bar, such as default. The server address is the one you open OpenObserve at, such as https://openobserve.example.org; for OpenObserve Cloud it is https://api.openobserve.ai. Corsair has to reach it over HTTPS from the internet.
+
+Tested with OpenObserve 1.3.0, open source edition. One connection works in one organization. Start and end times are given as dates with a timezone; times in replies are microseconds since 1970 in UTC, and nanoseconds in traces. A stream holds logs, metrics or traces; when type is left out, it is logs. Secrets in alert destinations, such as header values and the path of a webhook address, are hidden.
+
+[OpenObserve API reference](https://openobserve.ai/docs/api/)
+
+**What you get:**
+
+- 112 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/openobserve better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/openobserve better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/openobserve better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/openobserve better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { openobserve } from '@corsair-dev/openobserve';
+
+export const corsair = createCorsair({
+	plugins: [
+		openobserve({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the OpenObserve credentials for the selected tenant and account. Supply `api_key`, `base_url`, `organization`, `email`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+openobserve({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'openobserve',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Count errors per service**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openobserve.api.search.run({ sql: 'SELECT service, count(*) AS errors FROM shop WHERE level = \'error\' GROUP BY service ORDER BY errors DESC', start_time: '2026-12-24T08:00:00Z', end_time: '2026-12-24T09:00:00Z' });
+```
+
+
+**Switch an alert off**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openobserve.api.alerts.setEnabled({ alert_id: '3Nxgy7qfQJuMf4my95CMldFUQPb', enabled: false });
+```
+
+
+See the full list on the [API](/plugins/openobserve/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/openobserve/api">
+    Every `openobserve.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

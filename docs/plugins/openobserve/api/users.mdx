@@ -1,0 +1,206 @@
+---
+title: "OpenObserve API: Users"
+sidebarTitle: "Users"
+description: "OpenObserve API reference for Users: 6 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addExisting
+
+`users.addExisting`
+
+Gives a user of the server access to this organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.users.addExisting({ email: 'lee@example.org', role: 'admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the user |
+| `role` | `admin \| editor \| viewer \| user` | Yes | What the person can do. The open source edition has admin only |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`users.create`
+
+Makes a new user in the organization, who can sign in at once. It sends no mail. Someone who has a user on this server already keeps the old password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.users.create({
+	email: 'lee@example.org',
+	first_name: 'Lee',
+	last_name: 'Ma',
+	password: 'Example-Pass-42',
+	role: 'admin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address |
+| `first_name` | `string` | Yes | First name |
+| `last_name` | `string` | Yes | Last name |
+| `password` | `string` | Yes | First password. Give it to the person in a safe way |
+| `role` | `admin \| editor \| viewer \| user` | Yes | What the person can do. The open source edition has admin only |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists the members of the organization with their role.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## listRoles
+
+`users.listRoles`
+
+Lists the roles a member can have on this server.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.users.listRoles({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  label?: string | number | null,
+  value?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`users.remove`
+
+Takes a member out of the organization. A user without another organization is deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.users.remove({ email: 'lee@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Member, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Changes the name or role of a member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.users.update({ email: 'lee@example.org', first_name: 'Lee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Member, from users.list |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `role` | `admin \| editor \| viewer \| user` | No | What the person can do. The open source edition has admin only |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

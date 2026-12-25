@@ -1,0 +1,231 @@
+---
+title: "OpenObserve API: Alert Destinations"
+sidebarTitle: "Alert Destinations"
+description: "OpenObserve API reference for Alert Destinations: 6 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alertDestinations.create`
+
+Makes a destination: a web address or people to mail. Alerts that use it send data there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.alertDestinations.create({
+	name: 'shop-webhook',
+	type: 'http',
+	template: 'plain',
+	url: 'https://hooks.example.org/shop',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, without spaces |
+| `type` | `http \| email` | Yes | http calls an address, email sends a mail |
+| `url` | `string` | No | Address that gets a request for each alert, over HTTPS |
+| `method` | `post \| put \| get` | No | HTTP method. Left out, post |
+| `headers` | `Record<string, JsonValue>` | No | Headers to send along. Their values are never shown again |
+| `emails` | `string[]` | No | People to mail. They have to be members of the organization |
+| `template` | `string` | Yes | Template of the message, from alertTemplates.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`alertDestinations.delete`
+
+Deletes a destination for good. The server refuses it while an alert uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.alertDestinations.delete({ destination_name: 'shop-webhook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_name` | `string` | Yes | Destination, from alertDestinations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`alertDestinations.get`
+
+Gives one destination, without its secrets.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.alertDestinations.get({ destination_name: 'shop-webhook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_name` | `string` | Yes | Destination, from alertDestinations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `method` | `string \| number \| null` | No | — |
+| `skip_tls_verify` | `boolean \| number \| string \| null` | No | — |
+| `template` | `string \| number \| null` | No | — |
+| `emails` | `JsonValue[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `headers` | `Record<string, JsonValue> \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`alertDestinations.list`
+
+Lists the addresses and people that alerts can tell, without their secrets.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.alertDestinations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  method?: string | number | null,
+  skip_tls_verify?: boolean | number | string | null,
+  template?: string | number | null,
+  emails?: (string | number)[] | null,
+  type?: string | number | null,
+  url?: string | number | null,
+  headers?: Record<string, JsonValue> | null,
+  metadata?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendTest
+
+`alertDestinations.sendTest`
+
+Sends a message with sample data to a destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.alertDestinations.sendTest({ destination_name: 'shop-webhook', template_name: 'prebuilt_default' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_name` | `string` | Yes | Destination, from alertDestinations.list |
+| `template_name` | `string` | Yes | Template to fill with sample data, from alertTemplates.list. Only templates of kind content can be used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`alertDestinations.update`
+
+Changes a destination and keeps what is left out. Alerts that use it send to the new one at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.alertDestinations.update({ destination_name: 'shop-webhook', url: 'https://hooks.example.org/shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_name` | `string` | Yes | Destination, from alertDestinations.list |
+| `url` | `string` | No | Address that gets a request for each alert, over HTTPS |
+| `method` | `post \| put \| get` | No | HTTP method. Left out, post |
+| `headers` | `Record<string, JsonValue>` | No | Headers to send along. Their values are never shown again |
+| `emails` | `string[]` | No | People to mail. They have to be members of the organization |
+| `template` | `string` | No | Template of the message, from alertTemplates.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

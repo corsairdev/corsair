@@ -1,0 +1,500 @@
+---
+title: "OpenObserve API: Reports"
+sidebarTitle: "Reports"
+description: "OpenObserve API reference for Reports: 9 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Makes a report that mails a dashboard as a PDF on a schedule. The server needs mail and a report server set up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.reports.create({
+	name: 'weekly_orders',
+	enabled: true,
+	title: 'Orders of the week',
+	dashboards: [{
+		dashboard: '7542173895365754880',
+		folder: 'default',
+		tabs: ['default'],
+		period: '7d',
+	}],
+	emails: ['kim@example.org'],
+	frequency: { type: 'weeks', interval: 1 },
+	start: '2027-01-04T08:00:00Z',
+	timezone: 'Europe/Paris',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `string` | No | Folder to put it in, by its id. Left out, default |
+| `name` | `string` | Yes | Name, without spaces |
+| `enabled` | `boolean` | Yes | Whether it starts right away |
+| `title` | `string` | Yes | Subject of the mail |
+| `message` | `string` | No | Text of the mail |
+| `description` | `string` | No | More about it, for people |
+| `dashboards` | `Record<string, JsonValue>[]` | Yes | The dashboard to send |
+| `emails` | `string[]` | Yes | People to mail |
+| `frequency` | `object` | Yes | How often it goes out |
+| `start` | `string` | Yes | First time it goes out |
+| `timezone` | `string` | Yes | Timezone of the schedule, such as Europe/Paris |
+
+<AccordionGroup>
+<Accordion title="frequency full type">
+
+```text
+{
+  type: days | hours | weeks | months | cron,
+  interval?: number,
+  cron?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`reports.delete`
+
+Deletes a report for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.reports.delete({ report_id: '3Nxgy7qfQJuMf4my95CMldFUQPb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | Report, from reports.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Gives one report with its people and schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.reports.get({ report_id: '3Nxgy7qfQJuMf4my95CMldFUQPb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | Report, from reports.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `orgId` | `string \| number \| null` | No | — |
+| `frequency` | `object \| null` | No | — |
+| `start` | `number \| string \| null` | No | — |
+| `dashboards` | `object[] \| null` | No | — |
+| `destinations` | `object[] \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `imagePreview` | `boolean \| number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `timezoneOffset` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `lastEditedBy` | `string \| number \| null` | No | — |
+| `next_run_at` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="frequency full type">
+
+```text
+{
+  interval?: number | string | null,
+  cron?: string | number | null,
+  type?: string | number | null,
+  align_time?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dashboards full type">
+
+```text
+{
+  dashboard?: string | number | null,
+  folder?: string | number | null,
+  tabs?: (string | number)[] | null,
+  variables?: JsonValue | null,
+  timerange?: {
+    type?: string | number | null,
+    period?: string | number | null,
+    from?: number | string | null,
+    to?: number | string | null
+  } | null,
+  report_type?: string | number | null,
+  email_attachment_type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="destinations full type">
+
+```text
+{
+  email?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+Lists the reports that mail dashboards on a schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.reports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `string` | No | Only reports in this folder, by its id |
+| `dashboard_id` | `string` | No | Only reports of this dashboard |
+| `report_name_substring` | `string` | No | Text in the name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  report_id?: string | number | null,
+  folder_id?: string | number | null,
+  folder_name?: string | number | null,
+  name?: string | number | null,
+  owner?: string | number | null,
+  created_at?: number | string | null,
+  dashboards?: {
+    dashboard?: string | number | null,
+    folder?: string | number | null,
+    tabs?: (string | number)[] | null,
+    timerange?: {
+      type?: string | number | null,
+      period?: string | number | null,
+      from?: number | string | null,
+      to?: number | string | null
+    } | null
+  }[] | null,
+  frequency?: {
+    interval?: number | string | null,
+    cron?: string | number | null,
+    type?: string | number | null,
+    align_time?: boolean | number | string | null
+  } | null,
+  enabled?: boolean | number | string | null,
+  org_id?: string | number | null,
+  is_cached?: boolean | number | string | null,
+  last_triggered_at?: number | string | null,
+  last_run_at?: number | string | null,
+  last_run_status?: string | number | null,
+  next_run_at?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHistory
+
+`reports.listHistory`
+
+Lists the times reports went out or failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.reports.listHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | No | Only this report, from reports.list |
+| `start_time` | `string` | No | Only after this time. Left out, 7 days ago |
+| `end_time` | `string` | No | Only before this time. Left out, now |
+| `status` | `succeeded \| error \| skipped` | No | How the run ended |
+| `from` | `number` | No | How many to leave out from the start, for the next page |
+| `size` | `number` | No | Most to give, up to 1000. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `counts` | `object \| null` | No | — |
+| `hits` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  succeeded?: number | string | null,
+  cached?: number | string | null,
+  error?: number | string | null,
+  skipped?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`reports.move`
+
+Moves reports to another folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.openobserve.api.reports.move({
+	report_ids: ['3Nxgy7qfQJuMf4my95CMldFUQPb'],
+	dst_folder_id: 'default',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_ids` | `string[]` | Yes | Reports, from reports.list |
+| `dst_folder_id` | `string` | Yes | Folder to move them to, by its id, from folders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## sendNow
+
+`reports.sendNow`
+
+Mails a report to its people now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.reports.sendNow({ report_id: '3Nxgy7qfQJuMf4my95CMldFUQPb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | Report, from reports.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `run` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  timestamp?: number | string | null,
+  report_id?: string | number | null,
+  report_name?: string | number | null,
+  status?: string | number | null,
+  is_cached?: boolean | number | string | null,
+  trigger_source?: string | number | null,
+  triggered_by?: string | number | null,
+  finished_at?: number | string | null,
+  duration_ms?: number | string | null,
+  is_partial?: boolean | number | string | null,
+  retries?: number | string | null,
+  recipient_count?: number | string | null,
+  delivery_attempted?: boolean | number | string | null,
+  attachment_type?: string | number | null,
+  dashboard_count?: number | string | null,
+  source_node?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEnabled
+
+`reports.setEnabled`
+
+Switches a report on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.reports.setEnabled({ report_id: '3Nxgy7qfQJuMf4my95CMldFUQPb', enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | Report, from reports.list |
+| `enabled` | `boolean` | Yes | true switches it on, false off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`reports.update`
+
+Changes a report and keeps what is left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.reports.update({
+	report_id: '3Nxgy7qfQJuMf4my95CMldFUQPb',
+	frequency: { type: 'weeks', interval: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | Report, from reports.list |
+| `title` | `string` | No | Subject of the mail |
+| `message` | `string` | No | Text of the mail |
+| `description` | `string` | No | More about it, for people |
+| `dashboards` | `Record<string, JsonValue>[]` | No | The dashboard to send |
+| `emails` | `string[]` | No | People to mail |
+| `frequency` | `object` | No | How often it goes out |
+| `start` | `string` | No | First time it goes out |
+| `timezone` | `string` | No | Timezone of the schedule, such as Europe/Paris |
+
+<AccordionGroup>
+<Accordion title="frequency full type">
+
+```text
+{
+  type: days | hours | weeks | months | cron,
+  interval?: number,
+  cron?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

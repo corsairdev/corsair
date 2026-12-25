@@ -1,0 +1,556 @@
+---
+title: "OpenObserve API: Dashboards"
+sidebarTitle: "Dashboards"
+description: "OpenObserve API reference for Dashboards: 12 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAnnotations
+
+`dashboards.addAnnotations`
+
+Adds notes to the time axis of panels, such as a release.
+
+**Risk:** `write`
+
+```ts
+await corsair.openobserve.api.dashboards.addAnnotations({
+	dashboard_id: '7542173895365754880',
+	annotations: [{
+		title: 'Release 42',
+		start_time: '2026-12-24T08:00:00Z',
+		panels: ['7542174101121531904'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string` | Yes | Dashboard, from dashboards.list |
+| `annotations` | `JsonValue[]` | Yes | Notes on the time axis |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  annotation_id?: string | number | null,
+  start_time?: number | string | null,
+  title?: string | number | null,
+  tags?: (string | number)[] | null,
+  panels?: (string | number)[] | null,
+  end_time?: number | string | null,
+  text?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addPanel
+
+`dashboards.addPanel`
+
+Adds a panel with a chart, table, number or text to a dashboard.
+
+**Risk:** `write`
+
+```ts
+await corsair.openobserve.api.dashboards.addPanel({
+	dashboard_id: '7542173895365754880',
+	title: 'Orders per hour',
+	type: 'line',
+	queries: [{
+		query: 'SELECT histogram(_timestamp) AS time, count(*) AS orders FROM shop GROUP BY time',
+		stream: 'shop',
+		x: ['time'],
+		y: ['orders'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string` | Yes | Dashboard, from dashboards.list |
+| `title` | `string` | Yes | Title |
+| `type` | `line \| bar \| area \| table \| metric \| pie \| donut \| stacked \| h-bar \| scatter \| markdown` | Yes | Kind of panel |
+| `tab_id` | `string` | No | Tab to put it on, by its tabId. Left out, the first |
+| `queries` | `Record<string, JsonValue>[]` | No | Queries of the panel |
+| `query_type` | `sql \| promql` | No | Language of the queries. Left out, sql |
+| `description` | `string` | No | More about it |
+| `markdown` | `string` | No | Text of a panel of type markdown |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `tabId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`dashboards.create`
+
+Makes a dashboard without panels. Add them with dashboards.addPanel.
+
+**Risk:** `write`
+
+```ts
+await corsair.openobserve.api.dashboards.create({ title: 'Shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `string` | No | Folder to put it in, by its id. Left out, default |
+| `title` | `string` | Yes | Title |
+| `description` | `string` | No | More about it |
+| `tabs` | `string[]` | No | Names of the tabs. Left out, one tab named Default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string \| number \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `tabs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tabs full type">
+
+```text
+{
+  tabId?: string | number | null,
+  name?: string | number | null,
+  panels?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dashboards.delete`
+
+Deletes a dashboard with its panels for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.dashboards.delete({ dashboard_id: '7542173895365754880' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string` | Yes | Dashboard, from dashboards.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deleteAnnotations
+
+`dashboards.deleteAnnotations`
+
+Deletes notes from the time axis for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.dashboards.deleteAnnotations({
+	dashboard_id: '7542173895365754880',
+	annotation_ids: ['3Nxgy7qfQJuMf4my95CMldFUQPb'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string` | Yes | Dashboard, from dashboards.list |
+| `annotation_ids` | `string[]` | Yes | Annotations, from dashboards.listAnnotations |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## deletePanel
+
+`dashboards.deletePanel`
+
+Deletes one panel for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.dashboards.deletePanel({ dashboard_id: '7542173895365754880', panel_id: '7542174101121531904' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string` | Yes | Dashboard, from dashboards.list |
+| `panel_id` | `string` | Yes | Panel, from dashboards.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`dashboards.get`
+
+Gives one dashboard with its tabs, panels and queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.dashboards.get({ dashboard_id: '7542173895365754880' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string` | Yes | Dashboard, from dashboards.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string \| number \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `defaultRefreshInterval` | `number \| string \| null` | No | — |
+| `tabs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tabs full type">
+
+```text
+{
+  tabId?: string | number | null,
+  name?: string | number | null,
+  panels?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    config?: JsonValue | null,
+    queryType?: string | number | null,
+    queries?: Record<string, JsonValue>[] | null,
+    layout?: JsonValue | null,
+    markdownContent?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dashboards.list`
+
+Lists dashboards with their tabs and panels.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.dashboards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `string` | No | Only dashboards in this folder, by its id. Left out, all, or default when there is no title either |
+| `title` | `string` | No | Text in the title |
+| `pageSize` | `number` | No | Most to give, up to 1000. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboards` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dashboards full type">
+
+```text
+{
+  dashboard_id?: string | number | null,
+  folder_id?: string | number | null,
+  folder_name?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  owner?: string | number | null,
+  created?: string | number | null,
+  tabs?: {
+    tabId?: string | number | null,
+    name?: string | number | null,
+    panels?: Record<string, JsonValue>[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAnnotations
+
+`dashboards.listAnnotations`
+
+Lists the notes on the time axis of a dashboard in a time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.dashboards.listAnnotations({ dashboard_id: '7542173895365754880', start_time: '2026-12-24T08:00:00Z', end_time: '2026-12-24T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string` | Yes | Dashboard, from dashboards.list |
+| `start_time` | `string` | Yes | Look from this time |
+| `end_time` | `string` | Yes | Look up to this time |
+| `panels` | `string[]` | No | Only for these panels, by id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  annotation_id?: string | number | null,
+  start_time?: number | string | null,
+  title?: string | number | null,
+  tags?: (string | number)[] | null,
+  panels?: (string | number)[] | null,
+  end_time?: number | string | null,
+  text?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`dashboards.move`
+
+Moves dashboards to another folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.openobserve.api.dashboards.move({
+	dashboard_ids: ['7542173895365754880'],
+	dst_folder_id: 'default',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_ids` | `string[]` | Yes | Dashboards, from dashboards.list |
+| `dst_folder_id` | `string` | Yes | Folder to move them to, by its id, from folders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`dashboards.update`
+
+Changes the title, description or refresh of a dashboard and keeps the rest.
+
+**Risk:** `write`
+
+```ts
+await corsair.openobserve.api.dashboards.update({ dashboard_id: '7542173895365754880', title: 'Shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string` | Yes | Dashboard, from dashboards.list |
+| `title` | `string` | No | New title |
+| `description` | `string` | No | More about it |
+| `refresh_seconds` | `number` | No | Load it again every so many seconds when it is opened. 0 for never |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string \| number \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `defaultRefreshInterval` | `number \| string \| null` | No | — |
+| `tabs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tabs full type">
+
+```text
+{
+  tabId?: string | number | null,
+  name?: string | number | null,
+  panels?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    config?: JsonValue | null,
+    queryType?: string | number | null,
+    queries?: Record<string, JsonValue>[] | null,
+    layout?: JsonValue | null,
+    markdownContent?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePanel
+
+`dashboards.updatePanel`
+
+Changes a panel and keeps what is left out. queries replaces all its queries and their settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.dashboards.updatePanel({ dashboard_id: '7542173895365754880', panel_id: '7542174101121531904', title: 'Orders per hour' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string` | Yes | Dashboard, from dashboards.list |
+| `panel_id` | `string` | Yes | Panel, from dashboards.get |
+| `title` | `string` | No | Title |
+| `type` | `line \| bar \| area \| table \| metric \| pie \| donut \| stacked \| h-bar \| scatter \| markdown` | No | Kind of panel |
+| `queries` | `Record<string, JsonValue>[]` | No | Queries of the panel |
+| `query_type` | `sql \| promql` | No | Language of the queries. Left out, sql |
+| `description` | `string` | No | More about it |
+| `markdown` | `string` | No | Text of a panel of type markdown |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

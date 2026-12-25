@@ -1,0 +1,237 @@
+---
+title: "OpenObserve API: Functions"
+sidebarTitle: "Functions"
+description: "OpenObserve API reference for Functions: 6 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`functions.create`
+
+Makes a function in VRL that a pipeline or query can use on each record.
+
+**Risk:** `write`
+
+```ts
+await corsair.openobserve.api.functions.create({ name: 'upper_level', function: '.level = upcase!(.level)\n.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `function` | `string` | Yes | Code in VRL. The record is ., and what the last line gives is stored |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`functions.delete`
+
+Deletes a function for good. The server refuses it while a pipeline uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.functions.delete({ name: 'upper_level' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Function, from functions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`functions.list`
+
+Lists functions with their code.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.functions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  function?: string | number | null,
+  name?: string | number | null,
+  params?: string | number | null,
+  numArgs?: number | string | null,
+  transType?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPipelines
+
+`functions.listPipelines`
+
+Lists the pipelines that use a function.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.functions.listPipelines({ name: 'upper_level' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Function, from functions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`functions.test`
+
+Runs VRL code on sample records and gives the outcome. Nothing is saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.functions.test({
+	function: '.level = upcase!(.level)\n.',
+	events: [{ level: 'error' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function` | `string` | Yes | Code in VRL. The record is ., and what the last line gives is stored |
+| `events` | `JsonValue[]` | Yes | Records to try it on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  message?: string | number | null,
+  event?: {
+    a?: number | string | null,
+    b?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`functions.update`
+
+Changes the code of a function. Pipelines that use it run the new code at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.functions.update({ name: 'upper_level', function: '.level = upcase!(.level)\n.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Function, from functions.list |
+| `function` | `string` | Yes | Code in VRL. The record is ., and what the last line gives is stored |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

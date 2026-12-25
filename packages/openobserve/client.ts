@@ -1,0 +1,1008 @@
+import type { routes } from './endpoints/routes';
+import { routes as table } from './endpoints/routes';
+import type { Problem, Route } from './transport';
+import { run } from './transport';
+
+/** Accepts the address as people copy it, and returns it without the page they were on. */
+export function server(raw: string) {
+	let url: URL;
+	try {
+		url = new URL(raw.includes('://') ? raw : `https://${raw}`);
+	} catch {
+		throw new Error('Invalid server URL');
+	}
+	const local =
+		url.protocol === 'http:' &&
+		['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+	if (
+		url.username ||
+		url.password ||
+		raw.includes('\\') ||
+		(url.protocol !== 'https:' && !local)
+	)
+		throw new Error('Invalid server URL');
+	// Some servers live under a path; what follows it is a page.
+	return (
+		url.origin +
+		(/^((?:\/(?!(?:web|api)(?:\/|$))[\w.-]+)*)(?:\/(?:web|api)(?:\/|$)|\/?$)/.exec(
+			url.pathname,
+		)?.[1] ?? '')
+	);
+}
+
+// Arguments and replies differ per operation; both are checked by its schemas.
+type Loose = Record<string, unknown>;
+type Id = keyof typeof routes;
+
+// What the server says in words, and what it means here.
+const SAYS: readonly [says: RegExp, meaning: string][] = [
+	[
+		/^Organization not found/i,
+		'there is no such organization, or this version of OpenObserve does not have this',
+	],
+	[
+		/stream name is empty|only select/i,
+		'the SQL has to be a SELECT from a stream',
+	],
+	[
+		/stream not found|^Stream \S+ not found/i,
+		'there is no such stream, see streams.list',
+	],
+	[
+		/must include _timestamp/,
+		'the SQL of a scheduled pipeline has to give _timestamp, such as MAX(_timestamp) AS _timestamp',
+	],
+	[
+		/SELECT \*/,
+		'the SQL of an alert has to name its columns, SELECT * is refused',
+	],
+	[/^Error# SQL error|ParserError|sql parse/i, 'the SQL is not right'],
+	[
+		/parenthesis|promql|unexpected (token|character)|invalid (label|expression)/i,
+		'the PromQL query is not right',
+	],
+	[
+		/destination \S+ not found/i,
+		'there is no such destination, see alertDestinations.list',
+	],
+	[
+		/template \S+ (not found|does not exist)/i,
+		'there is no such template, see alertTemplates.list',
+	],
+	[
+		/prebuilt template/i,
+		'a template that comes with OpenObserve cannot be changed, make one of your own',
+	],
+	[
+		/not a valid content template/i,
+		'only a template of kind content can be tested, such as prebuilt_default',
+	],
+	[
+		/folder that cannot be found|folder not found/i,
+		'there is no such folder, see folders.list',
+	],
+	[/folder contains/i, 'there is still something in this folder'],
+	[/is used by|is in use|referenced by|dependenc/i, 'something still uses it'],
+	[/already exists?/i, 'there is one with this name already'],
+	[/no changes to update/i, 'it is like this already'],
+	[/not_firing|not firing/i, 'this alert does not fire at the moment'],
+	[
+		/custom roles not allowed/i,
+		'this edition of OpenObserve has the role admin only',
+	],
+	[
+		/changed since|conflict/i,
+		'someone else changed it at the same moment, read it again',
+	],
+	[
+		/zero (minute|hour)|full hour|whole day/i,
+		'the times have to be on a full hour, or on 00:00 UTC for streams that keep whole days',
+	],
+	[
+		/cron/i,
+		'the schedule is not right, write six fields that start with seconds',
+	],
+	[/smtp/i, 'the server has no mail set up'],
+	[
+		/chrome|report server/i,
+		'the server has nothing set up to make reports with',
+	],
+	[
+		/not found|does not exist/i,
+		'there is no such record, or this user cannot see it',
+	],
+];
+
+// The body has passed no schema. Only names of fields are repeated from it.
+function problem(_status: number, body: unknown): Problem {
+	const { message, error, hint, code } = Object(body) as Loose;
+	const says = String(message || error || code || '').slice(0, 2000);
+	const unknown = /^unknown (field|function) '([\w.]{1,64})'/.exec(says);
+	if (unknown) {
+		const known = /^valid fields: ([\w.]{1,64}(?:, [\w.]{1,64})*)/.exec(
+			String(hint ?? ''),
+		)?.[1];
+		return {
+			text:
+				`the query names an unknown ${unknown[1]}` +
+				(known
+					? `, the fields are ${known.split(', ').slice(0, 40).join(', ')}`
+					: ''),
+			fields: [unknown[2]],
+		};
+	}
+	const vrl = /error\[E\d+\][\s\S]{0,200}?:(\d{1,6}):(\d{1,6})\n/.exec(says);
+	if (vrl)
+		return {
+			text: `the VRL code is not right at line ${vrl[1]}, column ${vrl[2]}`,
+		};
+	return {
+		text: SAYS.find(([words]) => words.test(says))?.[1],
+		...(Number(code) > 1000 && { code }),
+	};
+}
+
+const HIDDEN = '[hidden]';
+const hideAll = (value: unknown) =>
+	Object.fromEntries(Object.keys(Object(value)).map((name) => [name, HIDDEN]));
+
+/** The address of a webhook is often its password, so only the server is shown. */
+function hideUrl(value: unknown) {
+	if (!value) return value;
+	try {
+		const url = new URL(String(value));
+		return (
+			url.origin + (url.pathname === '/' && !url.search ? '' : `/${HIDDEN}`)
+		);
+	} catch {
+		return HIDDEN;
+	}
+}
+
+/** Only the named fields of a record. */
+// Replies have passed no schema yet, so anything can come in.
+function pick(value: unknown, fields: readonly string[]): Loose {
+	return Object.fromEntries(
+		Object.entries(Object(value)).filter(
+			([name, item]) => fields.includes(name) && item !== null,
+		),
+	);
+}
+
+const list = (value: unknown, what: string): Loose[] => {
+	if (!Array.isArray(value)) throw new Error(`The ${what} could not be read.`);
+	return value.map((item) => Object(item));
+};
+
+/** A dashboard comes in a field that is named after its version. */
+function content(reply: unknown): Loose {
+	const { version } = Object(reply);
+	const inner = Object(reply)[`v${version}`];
+	if (!inner || typeof inner !== 'object')
+		throw new Error('The dashboard could not be read.');
+	return inner;
+}
+
+const PLACE = ['folder_id', 'folder_name'];
+
+function dashboard(reply: unknown, short = false): Loose {
+	const { dashboardId, tabs, ...rest } = content(reply);
+	return {
+		dashboard_id: dashboardId,
+		...pick(reply, PLACE),
+		...(short
+			? pick(rest, ['title', 'description', 'owner', 'created'])
+			: rest),
+		tabs: short
+			? list(tabs ?? [], 'tabs').map((tab) => ({
+					...pick(tab, ['tabId', 'name']),
+					panels: list(tab.panels ?? [], 'panels').map((panel) =>
+						pick(panel, ['id', 'title', 'type']),
+					),
+				}))
+			: tabs,
+	};
+}
+
+const destination = (value: unknown): Loose => {
+	const { url, headers, metadata, ...rest } = Object(value);
+	return {
+		...rest,
+		...(url && { url: hideUrl(url) }),
+		...(headers && { headers: hideAll(headers) }),
+		...(metadata && { metadata: hideAll(metadata) }),
+	};
+};
+
+const alert = (value: unknown): Loose => {
+	const { id, ...rest } = Object(value);
+	return { alert_id: id, ...rest };
+};
+
+// What the settings of the server hold beyond these is for its own pages, tokens among them.
+const CONFIG = [
+	'version',
+	'commit_hash',
+	'build_date',
+	'build_type',
+	'timestamp_column',
+	'sql_mode_manual_trigger',
+	'data_retention_days',
+	'extended_data_retention_days',
+	'default_functions',
+	'max_query_range',
+	'min_auto_refresh_interval',
+	'default_fts_keys',
+	'default_secondary_index_fields',
+	'rbac_enabled',
+	'sso_enabled',
+	'ingestion_url',
+	'quota_page_enabled',
+	'telemetry_enabled',
+	'report_server_enabled',
+	'smtp_enabled',
+];
+
+const SETTINGS = [
+	'scrape_interval',
+	'trace_id_field_name',
+	'span_id_field_name',
+	'enable_streaming_search',
+	'min_auto_refresh_interval',
+	'max_series_per_query',
+	'usage_stream_enabled',
+	'data_retention',
+];
+
+// The reply has passed no schema yet.
+function show(id: Id, reply: unknown): unknown {
+	switch (id) {
+		case 'keyValues.get':
+			return { value: reply };
+		case 'keyValues.set':
+			return { message: 'Saved' };
+		case 'keyValues.delete':
+		case 'dashboards.deleteAnnotations':
+			return { message: 'Deleted' };
+		case 'search.run':
+		case 'search.listValues':
+		case 'search.around':
+		case 'traces.list':
+		case 'traces.get':
+			return pick(reply, [
+				'hits',
+				'total',
+				'from',
+				'size',
+				'is_partial',
+				'function_error',
+				'took',
+				'scan_records',
+				'new_start_time',
+				'new_end_time',
+				'has_more',
+				'next_after',
+			]);
+		case 'alertDestinations.list':
+			return list(reply, 'destinations').map(destination);
+		case 'alertDestinations.get':
+			return destination(reply);
+		case 'alerts.get':
+		case 'alerts.copy':
+			return alert(reply);
+		case 'dashboards.list':
+			return {
+				dashboards: list(Object(reply).dashboards, 'dashboards').map((item) =>
+					dashboard(item, true),
+				),
+			};
+		case 'dashboards.get':
+		case 'dashboards.create':
+		case 'dashboards.update':
+			return dashboard(reply);
+		case 'organizations.getSettings':
+			return {
+				data: pick(Object(reply).data, SETTINGS),
+				...pick(reply, ['resolved_data_retention']),
+			};
+		case 'serviceAccounts.list':
+			return {
+				// The first letters of the token are of no use to anyone.
+				data: list(Object(reply).data, 'service accounts').map(
+					({ token: _, ...rest }) => rest,
+				),
+			};
+		case 'enrichmentTables.listImports':
+			return Object.fromEntries(
+				Object.entries(Object(reply)).map(([table_name, jobs]) => [
+					table_name,
+					list(jobs, 'imports').map((job) => ({
+						...job,
+						url: hideUrl(job.url),
+					})),
+				]),
+			);
+		case 'organizations.getServerConfig':
+			return pick(reply, CONFIG);
+		case 'logs.add':
+		case 'metrics.add': {
+			const all = list(Object(reply).status, 'outcome');
+			const count = (name: string) =>
+				all.reduce((sum, item) => sum + (Number(item[name]) || 0), 0);
+			if (!count('successful') || count('failed'))
+				throw new Error(
+					`OpenObserve took ${count('successful')} and refused ${count('failed')}. Those it took are saved: check them with search.run before you send the others again.`,
+				);
+			return { successful: count('successful') };
+		}
+	}
+	return reply;
+}
+
+const micro = (time: unknown) => Date.parse(String(time)) * 1000;
+const TIMES = ['start_time', 'end_time', 'start', 'end', 'ran_from', 'ran_to'];
+const MORE: Partial<Record<Id, Loose>> = {
+	'search.listValues': { size: 10 },
+	'search.around': { size: 10 },
+	'search.listHistory': { limit: 50 },
+	'metrics.list': { limit: 100 },
+	'traces.list': { size: 20 },
+	'traces.get': { size: 200 },
+	'streams.list': { limit: 100 },
+	'streams.get': { limit: 1000 },
+	'alerts.list': { page_size: 100 },
+	'alerts.listHistory': { size: 100 },
+	'dashboards.list': { pageSize: 100 },
+	'reports.listHistory': { size: 100 },
+	'pipelines.listHistory': { size: 100 },
+	// Without this the server also takes the function out of the pipelines that use it.
+	'functions.delete': { force: false },
+};
+// Names on the server that differ from the ones here.
+const RENAMED: Partial<Record<Id, Loose>> = {
+	'alerts.setEnabled': { enabled: 'value' },
+	'reports.setEnabled': { enabled: 'value' },
+	'pipelines.setEnabled': { enabled: 'value' },
+	'metrics.listSeries': { match: 'match[]' },
+	'metrics.listLabels': { match: 'match[]' },
+	'metrics.listLabelValues': { match: 'match[]' },
+};
+
+/** Simple conditions in the form the server keeps them in. */
+const group = (conditions: unknown) => ({
+	version: 2,
+	conditions: {
+		filterType: 'group',
+		logicalOperator: 'AND',
+		conditions: (conditions as Loose[]).map((item) => ({
+			filterType: 'condition',
+			...item,
+			logicalOperator: 'AND',
+		})),
+	},
+});
+
+/** What an alert looks for. Parts of another kind of query do not stay behind. */
+function lookFor(given: unknown, now: unknown = {}) {
+	const { conditions, promql_condition, ...rest } = Object(given) as Loose;
+	return {
+		...Object(now),
+		...rest,
+		...(rest.type !== undefined &&
+			rest.type !== Object(now).type && {
+				sql: null,
+				promql: null,
+				promql_condition: null,
+				conditions: null,
+				aggregation: null,
+				vrl_function: null,
+				multi_time_range: null,
+				...rest,
+			}),
+		...(conditions !== undefined && { conditions: group(conditions) }),
+		...(promql_condition !== undefined && {
+			promql_condition: {
+				column: 'value',
+				ignore_case: false,
+				...Object(promql_condition),
+			},
+		}),
+	};
+}
+
+function schedule(given: unknown, now: unknown = {}) {
+	const when = Object(given) as Loose;
+	return {
+		...Object(now),
+		...when,
+		...(when.cron !== undefined && { frequency_type: 'cron' }),
+		...(when.frequency !== undefined && {
+			frequency_type: 'minutes',
+			cron: '',
+		}),
+	};
+}
+
+const column = (name: string) => ({
+	label: name,
+	alias: name,
+	column: name,
+	color: null,
+});
+
+function queries(given: unknown) {
+	return (given as Loose[]).map((item) => ({
+		query: item.query,
+		vrlFunctionQuery: '',
+		customQuery: true,
+		fields: {
+			stream: item.stream,
+			stream_type: item.stream_type ?? 'logs',
+			x: ((item.x ?? []) as string[]).map(column),
+			y: ((item.y ?? []) as string[]).map(column),
+			z: [],
+			breakdown: [],
+			filter: { filterType: 'group', logicalOperator: 'AND', conditions: [] },
+		},
+		config: { promql_legend: item.legend ?? '' },
+	}));
+}
+
+/** The fields of a panel, as the server names them. */
+const panel = ({
+	title,
+	type,
+	description,
+	query_type,
+	queries: asked,
+	markdown,
+}: Loose) =>
+	filled({
+		title,
+		type,
+		description,
+		queryType: query_type,
+		queries: asked === undefined ? undefined : queries(asked),
+		markdownContent: markdown,
+	});
+
+const every = ({ type, interval, cron }: Loose) => ({
+	type,
+	interval: interval ?? 1,
+	cron: cron ?? '',
+	align_time: true,
+});
+
+/** The fields of a report, as the server names them. */
+const report = ({ dashboards, emails, frequency, start, ...rest }: Loose) =>
+	filled({
+		...rest,
+		dashboards: (dashboards as Loose[] | undefined)?.map(
+			({ period, ...item }) => ({
+				...item,
+				variables: [],
+				timerange: { type: 'relative', period, from: 0, to: 0 },
+			}),
+		),
+		destinations: (emails as string[] | undefined)?.map((email) => ({ email })),
+		frequency: frequency === undefined ? undefined : every(Object(frequency)),
+		start: start === undefined ? undefined : micro(start),
+	});
+
+const filled = (args: Loose) =>
+	Object.fromEntries(
+		Object.entries(args).filter(([, value]) => value !== undefined),
+	);
+
+export async function send(resolved: string, id: Id, args: Loose) {
+	const { baseUrl, organization, email, key } = JSON.parse(resolved);
+	if (JSON.stringify(args).includes(HIDDEN))
+		throw new Error(
+			`${HIDDEN} stands for a value this plugin does not show, so it cannot be saved.`,
+		);
+	if (!/^[\w-]+$/.test(organization) || organization === 'v2')
+		throw new Error(
+			'The organization is its identifier: letters, digits, _ and -.',
+		);
+	const login = Buffer.from(`${email}:${key}`).toString('base64');
+	const target = {
+		base: `${server(baseUrl)}/api`,
+		headers: { Authorization: `Basic ${login}` },
+		secrets: [key, login, args.password].filter(
+			(value) => typeof value === 'string',
+		),
+	};
+	const call = (
+		name: Id,
+		sent: Loose,
+		headers: Record<string, string> = {},
+	) => {
+		const route: Route = table[name];
+		const renamed = Object(RENAMED[name]) as Record<string, string>;
+		const all: Loose = { ...MORE[name], ...sent };
+		for (const field of route.query ?? [])
+			if (
+				TIMES.includes(field) &&
+				all[field] !== undefined &&
+				!name.startsWith('metrics.')
+			)
+				all[field] = micro(all[field]);
+		for (const [mine, its] of Object.entries(renamed))
+			all[its.replace('[]', '')] = all[mine];
+		return run(
+			id,
+			{
+				...route,
+				path: route.path.replace('{org_id}', organization),
+				query: [
+					...(route.query ?? []).map((field) => renamed[field] ?? field),
+					...Object.keys({
+						...MORE[name],
+						...pick(sent, ['hash', 'tabId', 'folder', 'type']),
+					}).filter((field) => !route.query?.includes(field)),
+				],
+				// The server wants a body here, though nothing has to be in it.
+				// It answers with nothing at all.
+				...(name === 'dashboards.deleteAnnotations' && { empty: true }),
+				...(name === 'alerts.unacknowledge' && {
+					body: 'json' as const,
+					whole: true,
+				}),
+			},
+			{ ...target, headers: { ...target.headers, ...headers } },
+			all,
+			problem,
+		);
+	};
+	const finish = async (sent: Loose, headers?: Record<string, string>) =>
+		show(id, await call(id, sent, headers));
+	/** Reads what is about to change, and makes sure that it is the right one. */
+	const current = async (
+		name: Id,
+		sent: Loose,
+		field: string,
+		value: unknown,
+	) => {
+		const record = Object(await call(name, sent)) as Loose;
+		if (record[field] !== value)
+			throw new Error('It could not be read, so nothing was changed.');
+		return record;
+	};
+	const board = async () => {
+		const now = await call('dashboards.get', {
+			dashboard_id: args.dashboard_id,
+		});
+		const { hash } = Object(now);
+		const inner = content(now);
+		if (inner.dashboardId !== args.dashboard_id || typeof hash !== 'string')
+			throw new Error(
+				'The dashboard could not be read, so nothing was changed.',
+			);
+		return { hash, inner, version: Object(now).version };
+	};
+	/** A change needs the folder, and only the list names it. */
+	const place = async (inner: Loose) => {
+		const found = list(
+			Object(
+				await call('dashboards.list', { title: inner.title, pageSize: 1000 }),
+			).dashboards,
+			'dashboards',
+		).find((item) => content(item).dashboardId === args.dashboard_id);
+		if (typeof found?.folder_id !== 'string')
+			throw new Error(
+				'The folder of the dashboard was not found, so nothing was changed.',
+			);
+		return found.folder_id;
+	};
+	const fieldsOf = async () => {
+		const { schema } = await current(
+			'streams.get',
+			{ stream_name: args.stream_name, type: args.type, limit: 10000 },
+			'name',
+			args.stream_name,
+		);
+		return list(schema ?? [], 'fields').map(({ name }) => name);
+	};
+	const own = (nodes: unknown) =>
+		(nodes as Loose[]).map((node) => ({
+			...node,
+			// Data and queries stay within the organization of this connection.
+			...(['stream', 'query'].includes(Object(node.data).node_type) && {
+				data: { ...Object(node.data), org_id: organization },
+			}),
+		}));
+	const source = (given: unknown) => ({
+		...Object(given),
+		org_id: organization,
+	});
+	switch (id) {
+		case 'search.run':
+		case 'search.describe': {
+			const { type, start_time, end_time, ...query } = args;
+			return finish({
+				type: type ?? 'logs',
+				body: {
+					query: {
+						...(id === 'search.run' && { from: 0, size: 100 }),
+						...query,
+						start_time: micro(start_time),
+						end_time: micro(end_time),
+					},
+				},
+			});
+		}
+		case 'logs.add':
+			return finish({ stream_name: args.stream_name, body: args.records });
+		case 'metrics.add':
+			return finish({
+				body: (args.points as Loose[]).map(
+					({ name, type, value, time, labels }) => ({
+						...Object(labels),
+						__name__: name,
+						__type__: type,
+						value,
+						...(time !== undefined && { _timestamp: micro(time) }),
+					}),
+				),
+			});
+		case 'streams.create': {
+			const { stream_name, type, fields, data_retention } = args;
+			return finish({
+				stream_name,
+				type,
+				body: { fields, settings: filled({ data_retention }) },
+			});
+		}
+		case 'streams.deleteFields': {
+			// The server says yes, too, for a stream or field that is not there.
+			const known = await fieldsOf();
+			const missing = (args.fields as string[]).find(
+				(name) => !known.includes(name),
+			);
+			if (missing !== undefined)
+				throw new Error(
+					`The stream has no field ${missing}, so nothing was changed.`,
+				);
+			break;
+		}
+		case 'streams.deleteData':
+			if (micro(args.start) >= micro(args.end))
+				throw new Error('start has to be before end.');
+			await fieldsOf();
+			break;
+		case 'alerts.create': {
+			const { folder, query_condition, trigger_condition, ...rest } = args;
+			const {
+				id: alert_id,
+				name,
+				message,
+			} = Object(
+				await call(id, {
+					folder,
+					body: {
+						...rest,
+						query_condition: lookFor(query_condition),
+						trigger_condition: schedule(trigger_condition),
+					},
+				}),
+			) as Loose;
+			return { alert_id, name, message };
+		}
+		case 'alerts.update': {
+			const { alert_id, query_condition, trigger_condition, ...rest } = args;
+			const now = await current('alerts.get', { alert_id }, 'id', alert_id);
+			if (
+				now.is_real_time === true &&
+				Object(query_condition).type !== undefined &&
+				Object(query_condition).type !== 'custom'
+			)
+				throw new Error(
+					'An alert that checks each record needs type custom, so nothing was changed.',
+				);
+			const { version } = now;
+			return finish(
+				{
+					alert_id,
+					body: {
+						...now,
+						...filled(rest),
+						query_condition: lookFor(query_condition, now.query_condition),
+						trigger_condition: schedule(
+							trigger_condition,
+							now.trigger_condition,
+						),
+					},
+				},
+				// When someone else saved it in between, the server refuses this one.
+				version === undefined || version === null
+					? {}
+					: { 'If-Match': `"${version}"` },
+			);
+		}
+		case 'alerts.previewSql': {
+			const { conditions, ...rest } = args;
+			return finish({
+				body: {
+					...rest,
+					query_condition: { type: 'custom', conditions: group(conditions) },
+				},
+			});
+		}
+		case 'alerts.copy': {
+			const copy = Object(await call(id, args)) as Loose;
+			return pick(alert(copy), [
+				'alert_id',
+				'name',
+				'enabled',
+				'stream_name',
+				'destinations',
+			]);
+		}
+		case 'alertDestinations.create':
+			return finish({
+				body: { method: 'post', ...args, skip_tls_verify: false },
+			});
+		case 'alertDestinations.update': {
+			const { destination_name, ...rest } = args;
+			const now = await current(
+				'alertDestinations.get',
+				{ destination_name },
+				'name',
+				destination_name,
+			);
+			const mail = now.type === 'email';
+			if (mail ? args.url || args.headers || args.method : args.emails)
+				throw new Error(
+					`This destination is of type ${mail ? 'email' : 'http'}, so nothing was changed. Make a new one for the other type.`,
+				);
+			const moved =
+				args.url !== undefined &&
+				new URL(String(args.url)).origin !== new URL(String(now.url)).origin;
+			if (
+				moved &&
+				args.headers === undefined &&
+				Object.keys(Object(now.headers)).length
+			)
+				throw new Error(
+					'The address is on another server, which would get the headers of the old one. Give headers as well, {} for none.',
+				);
+			return finish({ destination_name, body: { ...now, ...filled(rest) } });
+		}
+		case 'alertTemplates.create':
+			return finish({ body: { title: '', ...args } });
+		case 'alertTemplates.update': {
+			const { template_name, ...rest } = args;
+			const now = await current(
+				'alertTemplates.get',
+				{ template_name },
+				'name',
+				template_name,
+			);
+			if (args.title !== undefined && now.type !== 'email')
+				throw new Error(
+					'Only a template of type email has a title, so nothing was changed.',
+				);
+			return finish({ template_name, body: { ...now, ...filled(rest) } });
+		}
+		case 'dashboards.create': {
+			const { folder, title, description, tabs } = args;
+			return finish({
+				folder: folder ?? 'default',
+				body: {
+					version: 8,
+					title,
+					description: description ?? '',
+					tabs: ((tabs ?? ['Default']) as string[]).map((name, n) => ({
+						tabId: n ? `tab_${n + 1}` : 'default',
+						name,
+						panels: [],
+					})),
+				},
+			});
+		}
+		case 'dashboards.update': {
+			const { dashboard_id, title, description, refresh_seconds } = args;
+			const { hash, inner, version } = await board();
+			return finish({
+				dashboard_id,
+				hash,
+				folder: await place(inner),
+				body: {
+					...inner,
+					version,
+					...filled({
+						title,
+						description,
+						defaultRefreshInterval: refresh_seconds,
+					}),
+				},
+			});
+		}
+		case 'dashboards.addPanel': {
+			const { dashboard_id, tab_id, ...rest } = args;
+			const { hash, inner } = await board();
+			const reply = Object(
+				await call(id, {
+					dashboard_id,
+					hash,
+					folder: await place(inner),
+					body: filled({
+						tabId: tab_id,
+						panel: {
+							id: '',
+							description: '',
+							queryType: 'sql',
+							queries: [],
+							config: { show_legends: true },
+							...panel(rest),
+						},
+					}),
+				}),
+			) as Loose;
+			return {
+				...pick(Object(reply.panel), ['id', 'title', 'type']),
+				tabId: reply.tabId,
+			};
+		}
+		case 'dashboards.updatePanel':
+		case 'dashboards.deletePanel': {
+			const { dashboard_id, panel_id, ...rest } = args;
+			const { hash, inner } = await board();
+			const tab = list(inner.tabs, 'tabs').find((item) =>
+				list(item.panels ?? [], 'panels').some((one) => one.id === panel_id),
+			);
+			if (!tab)
+				throw new Error(
+					'The dashboard has no such panel. Nothing was changed.',
+				);
+			const now = list(tab.panels, 'panels').find((one) => one.id === panel_id);
+			const at = { dashboard_id, panel_id, hash, folder: await place(inner) };
+			if (id === 'dashboards.deletePanel') {
+				await call(id, { ...at, tabId: tab.tabId });
+				return { message: 'Deleted' };
+			}
+			await call(id, {
+				...at,
+				body: { tabId: tab.tabId, panel: { ...now, ...panel(rest) } },
+			});
+			return { message: 'Saved' };
+		}
+		case 'dashboards.addAnnotations':
+			return finish({
+				dashboard_id: args.dashboard_id,
+				body: {
+					timed_annotations: (args.annotations as Loose[]).map(
+						({ start_time, end_time, ...rest }) => ({
+							tags: [],
+							...rest,
+							start_time: micro(start_time),
+							...(end_time !== undefined && { end_time: micro(end_time) }),
+						}),
+					),
+				},
+			});
+		case 'dashboards.deleteAnnotations': {
+			// The server says yes, too, for a note that is not there.
+			const known = list(
+				await call('dashboards.listAnnotations', {
+					dashboard_id: args.dashboard_id,
+					start_time: '1970-01-01T00:00:01Z',
+					end_time: '2200-01-01T00:00:00Z',
+				}),
+				'annotations',
+			).map(({ annotation_id }) => annotation_id);
+			if (
+				!(args.annotation_ids as string[]).every((one) => known.includes(one))
+			)
+				throw new Error(
+					'The dashboard does not have all of these annotations. Nothing was deleted.',
+				);
+			break;
+		}
+		case 'folders.create':
+			return finish({ description: '', ...args });
+		case 'folders.update': {
+			const { folder_type, folder_id } = args;
+			const now = await current(
+				'folders.get',
+				{ folder_type, folder_id },
+				'folderId',
+				folder_id,
+			);
+			return finish({ ...pick(now, ['name', 'description']), ...filled(args) });
+		}
+		case 'reports.create': {
+			const { folder, ...rest } = args;
+			return finish({
+				folder,
+				body: {
+					message: '',
+					description: '',
+					...report(rest),
+					orgId: organization,
+					timezoneOffset: 0,
+				},
+			});
+		}
+		case 'reports.update': {
+			const { report_id, ...rest } = args;
+			const now = Object(await call('reports.get', { report_id })) as Loose;
+			if (typeof now.name !== 'string' || !Array.isArray(now.dashboards))
+				throw new Error(
+					'The report could not be read, so nothing was changed.',
+				);
+			const next = report(rest);
+			return finish({
+				report_id,
+				body: {
+					...now,
+					...next,
+					// How the dashboard is attached to the mail, and its variables, stay.
+					...(Array.isArray(next.dashboards) && {
+						dashboards: next.dashboards.map((item, n) => ({
+							...Object(Object(now.dashboards)[n]),
+							...item,
+							...(Object(Object(now.dashboards)[n]).dashboard ===
+								item.dashboard &&
+								pick(Object(now.dashboards)[n], ['variables'])),
+						})),
+					}),
+				},
+			});
+		}
+		case 'pipelines.create': {
+			const { nodes, source: from, ...rest } = args;
+			return finish({
+				body: {
+					description: '',
+					...rest,
+					source: source(from),
+					nodes: own(nodes),
+				},
+			});
+		}
+		case 'pipelines.update': {
+			const { pipeline_id, nodes, source: from, ...rest } = args;
+			const now = await current(
+				'pipelines.get',
+				{ pipeline_id },
+				'pipeline_id',
+				pipeline_id,
+			);
+			return finish({
+				body: {
+					...now,
+					...filled(rest),
+					...(from !== undefined && { source: source(from) }),
+					...(nodes !== undefined && { nodes: own(nodes) }),
+				},
+			});
+		}
+		case 'functions.create':
+			return finish({ body: { ...args, params: 'row', transType: 0 } });
+		case 'functions.update':
+		case 'functions.listPipelines': {
+			const all = list(
+				Object(await call('functions.list', {})).list,
+				'functions',
+			);
+			const now = all.find((item) => item.name === args.name);
+			if (!now)
+				throw new Error('There is no such function, see functions.list.');
+			if (id === 'functions.listPipelines') break;
+			return finish({
+				name: args.name,
+				body: { ...now, function: args.function },
+			});
+		}
+		case 'functions.test':
+			return finish({ ...args, trans_type: 0 });
+		case 'keyValues.set':
+			return finish({ key: args.key, body: args.value });
+		case 'keyValues.delete':
+			// The server says yes, too, for a key that is not there.
+			await call('keyValues.get', { key: args.key });
+			break;
+	}
+	return finish(args);
+}

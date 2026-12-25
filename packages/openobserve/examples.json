@@ -1,0 +1,539 @@
+[
+  { "id": "organizations.list", "input": {} },
+  { "id": "alerts.list", "input": {} },
+  {
+    "id": "alerts.create",
+    "input": {
+      "name": "card_errors",
+      "stream_name": "shop",
+      "stream_type": "logs",
+      "is_real_time": false,
+      "enabled": true,
+      "query_condition": {
+        "type": "sql",
+        "sql": "SELECT count(*) AS errors FROM shop WHERE level = 'error'"
+      },
+      "trigger_condition": {
+        "period": 10,
+        "frequency": 5,
+        "operator": ">=",
+        "threshold": 1,
+        "silence": 60
+      },
+      "destinations": ["shop-webhook"]
+    }
+  },
+  {
+    "id": "alerts.previewSql",
+    "input": {
+      "stream_name": "shop",
+      "stream_type": "logs",
+      "conditions": [{ "column": "level", "operator": "=", "value": "error" }]
+    }
+  },
+  { "id": "alerts.listHistory", "input": {} },
+  {
+    "id": "alerts.move",
+    "input": {
+      "alert_ids": ["3Nxgy7qfQJuMf4my95CMldFUQPb"],
+      "dst_folder_id": "default"
+    }
+  },
+  { "id": "alerts.listTags", "input": {} },
+  {
+    "id": "alerts.get",
+    "input": { "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb" }
+  },
+  {
+    "id": "alerts.update",
+    "input": {
+      "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb",
+      "trigger_condition": { "threshold": 5 },
+      "query_condition": {
+        "type": "sql",
+        "sql": "SELECT count(*) AS errors FROM shop WHERE level = 'error'"
+      }
+    }
+  },
+  {
+    "id": "alerts.delete",
+    "input": { "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb" }
+  },
+  {
+    "id": "alerts.acknowledge",
+    "input": { "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb", "all_groups": true }
+  },
+  {
+    "id": "alerts.listAcknowledgements",
+    "input": { "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb" }
+  },
+  {
+    "id": "alerts.copy",
+    "input": {
+      "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb",
+      "name": "card_errors_copy"
+    }
+  },
+  {
+    "id": "alerts.setEnabled",
+    "input": { "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb", "enabled": false }
+  },
+  {
+    "id": "alerts.sendNow",
+    "input": { "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb" }
+  },
+  {
+    "id": "alerts.unacknowledge",
+    "input": { "alert_id": "3Nxgy7qfQJuMf4my95CMldFUQPb" }
+  },
+  { "id": "folders.list", "input": { "folder_type": "dashboards" } },
+  {
+    "id": "folders.create",
+    "input": { "folder_type": "dashboards", "name": "Sales" }
+  },
+  {
+    "id": "folders.get",
+    "input": { "folder_type": "dashboards", "folder_id": "default" }
+  },
+  {
+    "id": "folders.update",
+    "input": {
+      "folder_type": "dashboards",
+      "folder_id": "default",
+      "name": "Sales"
+    }
+  },
+  {
+    "id": "folders.delete",
+    "input": { "folder_type": "dashboards", "folder_id": "default" }
+  },
+  { "id": "reports.list", "input": {} },
+  {
+    "id": "reports.create",
+    "input": {
+      "name": "weekly_orders",
+      "enabled": true,
+      "title": "Orders of the week",
+      "dashboards": [
+        {
+          "dashboard": "7542173895365754880",
+          "folder": "default",
+          "tabs": ["default"],
+          "period": "7d"
+        }
+      ],
+      "emails": ["kim@example.org"],
+      "frequency": { "type": "weeks", "interval": 1 },
+      "start": "2027-01-04T08:00:00Z",
+      "timezone": "Europe/Paris"
+    }
+  },
+  { "id": "reports.listHistory", "input": {} },
+  {
+    "id": "reports.move",
+    "input": {
+      "report_ids": ["3Nxgy7qfQJuMf4my95CMldFUQPb"],
+      "dst_folder_id": "default"
+    }
+  },
+  {
+    "id": "reports.get",
+    "input": { "report_id": "3Nxgy7qfQJuMf4my95CMldFUQPb" }
+  },
+  {
+    "id": "reports.update",
+    "input": {
+      "report_id": "3Nxgy7qfQJuMf4my95CMldFUQPb",
+      "frequency": { "type": "weeks", "interval": 1 }
+    }
+  },
+  {
+    "id": "reports.delete",
+    "input": { "report_id": "3Nxgy7qfQJuMf4my95CMldFUQPb" }
+  },
+  {
+    "id": "reports.setEnabled",
+    "input": { "report_id": "3Nxgy7qfQJuMf4my95CMldFUQPb", "enabled": false }
+  },
+  {
+    "id": "reports.sendNow",
+    "input": { "report_id": "3Nxgy7qfQJuMf4my95CMldFUQPb" }
+  },
+  {
+    "id": "search.run",
+    "input": {
+      "sql": "SELECT service, count(*) AS errors FROM shop WHERE level = 'error' GROUP BY service ORDER BY errors DESC",
+      "start_time": "2026-12-24T08:00:00Z",
+      "end_time": "2026-12-24T09:00:00Z"
+    }
+  },
+  { "id": "alertDestinations.list", "input": {} },
+  {
+    "id": "alertDestinations.create",
+    "input": {
+      "name": "shop-webhook",
+      "type": "http",
+      "template": "plain",
+      "url": "https://hooks.example.org/shop"
+    }
+  },
+  {
+    "id": "alertDestinations.get",
+    "input": { "destination_name": "shop-webhook" }
+  },
+  {
+    "id": "alertDestinations.update",
+    "input": {
+      "destination_name": "shop-webhook",
+      "url": "https://hooks.example.org/shop"
+    }
+  },
+  {
+    "id": "alertDestinations.delete",
+    "input": { "destination_name": "shop-webhook" }
+  },
+  {
+    "id": "alertDestinations.sendTest",
+    "input": {
+      "destination_name": "shop-webhook",
+      "template_name": "prebuilt_default"
+    }
+  },
+  { "id": "alertTemplates.list", "input": {} },
+  {
+    "id": "alertTemplates.create",
+    "input": {
+      "name": "plain",
+      "type": "email",
+      "body": "{alert_name} fires: {alert_count} rows"
+    }
+  },
+  { "id": "alertTemplates.get", "input": { "template_name": "plain" } },
+  {
+    "id": "alertTemplates.update",
+    "input": {
+      "template_name": "plain",
+      "body": "{\"text\": \"{alert_name}: {alert_count}\"}"
+    }
+  },
+  { "id": "alertTemplates.delete", "input": { "template_name": "plain" } },
+  { "id": "organizations.getServerConfig", "input": {} },
+  { "id": "dashboards.list", "input": {} },
+  { "id": "dashboards.create", "input": { "title": "Shop" } },
+  {
+    "id": "dashboards.move",
+    "input": {
+      "dashboard_ids": ["7542173895365754880"],
+      "dst_folder_id": "default"
+    }
+  },
+  {
+    "id": "dashboards.get",
+    "input": { "dashboard_id": "7542173895365754880" }
+  },
+  {
+    "id": "dashboards.update",
+    "input": { "dashboard_id": "7542173895365754880", "title": "Shop" }
+  },
+  {
+    "id": "dashboards.delete",
+    "input": { "dashboard_id": "7542173895365754880" }
+  },
+  {
+    "id": "dashboards.listAnnotations",
+    "input": {
+      "dashboard_id": "7542173895365754880",
+      "start_time": "2026-12-24T08:00:00Z",
+      "end_time": "2026-12-24T09:00:00Z"
+    }
+  },
+  {
+    "id": "dashboards.addAnnotations",
+    "input": {
+      "dashboard_id": "7542173895365754880",
+      "annotations": [
+        {
+          "title": "Release 42",
+          "start_time": "2026-12-24T08:00:00Z",
+          "panels": ["7542174101121531904"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "dashboards.deleteAnnotations",
+    "input": {
+      "dashboard_id": "7542173895365754880",
+      "annotation_ids": ["3Nxgy7qfQJuMf4my95CMldFUQPb"]
+    }
+  },
+  {
+    "id": "dashboards.addPanel",
+    "input": {
+      "dashboard_id": "7542173895365754880",
+      "title": "Orders per hour",
+      "type": "line",
+      "queries": [
+        {
+          "query": "SELECT histogram(_timestamp) AS time, count(*) AS orders FROM shop GROUP BY time",
+          "stream": "shop",
+          "x": ["time"],
+          "y": ["orders"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "dashboards.updatePanel",
+    "input": {
+      "dashboard_id": "7542173895365754880",
+      "panel_id": "7542174101121531904",
+      "title": "Orders per hour"
+    }
+  },
+  {
+    "id": "dashboards.deletePanel",
+    "input": {
+      "dashboard_id": "7542173895365754880",
+      "panel_id": "7542174101121531904"
+    }
+  },
+  { "id": "enrichmentTables.listImports", "input": {} },
+  {
+    "id": "enrichmentTables.importFromUrl",
+    "input": {
+      "table_name": "shops",
+      "append": true,
+      "url": "https://files.example.org/shops.csv"
+    }
+  },
+  { "id": "functions.list", "input": {} },
+  {
+    "id": "functions.create",
+    "input": {
+      "name": "upper_level",
+      "function": ".level = upcase!(.level)\n."
+    }
+  },
+  {
+    "id": "functions.test",
+    "input": {
+      "function": ".level = upcase!(.level)\n.",
+      "events": [{ "level": "error" }]
+    }
+  },
+  { "id": "functions.listPipelines", "input": { "name": "upper_level" } },
+  {
+    "id": "functions.update",
+    "input": {
+      "name": "upper_level",
+      "function": ".level = upcase!(.level)\n."
+    }
+  },
+  { "id": "functions.delete", "input": { "name": "upper_level" } },
+  {
+    "id": "metrics.add",
+    "input": {
+      "points": [
+        {
+          "name": "orders_total",
+          "type": "counter",
+          "value": 12,
+          "labels": { "shop": "paris" }
+        }
+      ]
+    }
+  },
+  { "id": "keyValues.list", "input": {} },
+  { "id": "keyValues.get", "input": { "key": "theme" } },
+  { "id": "keyValues.set", "input": { "key": "theme", "value": "blue" } },
+  { "id": "keyValues.delete", "input": { "key": "theme" } },
+  { "id": "metrics.getUsage", "input": {} },
+  { "id": "organizations.getOverview", "input": {} },
+  { "id": "pipelines.list", "input": {} },
+  {
+    "id": "pipelines.create",
+    "input": {
+      "name": "Mark errors",
+      "source": {
+        "source_type": "realtime",
+        "stream_name": "shop",
+        "stream_type": "logs"
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "io_type": "input",
+          "position": { "x": 0, "y": 0 },
+          "data": {
+            "node_type": "stream",
+            "stream_name": "shop",
+            "stream_type": "logs"
+          }
+        },
+        {
+          "id": "out",
+          "io_type": "output",
+          "position": { "x": 0, "y": 200 },
+          "data": {
+            "node_type": "stream",
+            "stream_name": "shop",
+            "stream_type": "logs"
+          }
+        }
+      ],
+      "edges": [{ "id": "e1", "source": "in", "target": "out" }]
+    }
+  },
+  {
+    "id": "pipelines.update",
+    "input": { "pipeline_id": "7542173895365754880", "name": "Mark errors" }
+  },
+  { "id": "pipelines.listHistory", "input": {} },
+  { "id": "pipelines.listStreams", "input": {} },
+  { "id": "pipelines.get", "input": { "pipeline_id": "7542173895365754880" } },
+  {
+    "id": "pipelines.delete",
+    "input": { "pipeline_id": "7542173895365754880" }
+  },
+  {
+    "id": "pipelines.setEnabled",
+    "input": { "pipeline_id": "7542173895365754880", "enabled": false }
+  },
+  {
+    "id": "metrics.listLabelValues",
+    "input": { "label_name": "shop", "match": "orders_total{shop=\"paris\"}" }
+  },
+  { "id": "metrics.listLabels", "input": {} },
+  { "id": "metrics.list", "input": {} },
+  {
+    "id": "metrics.query",
+    "input": { "query": "sum(rate(orders_total[5m])) by (shop)" }
+  },
+  {
+    "id": "metrics.queryRange",
+    "input": {
+      "query": "sum(rate(orders_total[5m])) by (shop)",
+      "start": "2026-12-24T08:00:00Z",
+      "end": "2026-12-24T09:00:00Z",
+      "step": "5m"
+    }
+  },
+  {
+    "id": "metrics.listSeries",
+    "input": { "match": "orders_total{shop=\"paris\"}" }
+  },
+  { "id": "search.listFunctions", "input": {} },
+  { "id": "search.listHistory", "input": {} },
+  { "id": "organizations.rename", "input": { "new_name": "Shop" } },
+  {
+    "id": "search.describe",
+    "input": {
+      "sql": "SELECT service, count(*) AS errors FROM shop WHERE level = 'error' GROUP BY service ORDER BY errors DESC",
+      "start_time": "2026-12-24T08:00:00Z",
+      "end_time": "2026-12-24T09:00:00Z"
+    }
+  },
+  { "id": "serviceAccounts.list", "input": {} },
+  { "id": "serviceAccounts.delete", "input": { "email": "bot@example.org" } },
+  { "id": "organizations.getSettings", "input": {} },
+  { "id": "organizations.updateSettings", "input": { "scrape_interval": 15 } },
+  { "id": "streams.list", "input": {} },
+  {
+    "id": "streams.create",
+    "input": {
+      "stream_name": "orders",
+      "fields": [
+        { "name": "order", "type": "Int64" },
+        { "name": "shop", "type": "Utf8" }
+      ]
+    }
+  },
+  {
+    "id": "streams.delete",
+    "input": { "stream_name": "shop", "type": "logs", "delete_all": false }
+  },
+  {
+    "id": "streams.deleteData",
+    "input": {
+      "stream_name": "shop",
+      "type": "logs",
+      "start": "2026-12-24T08:00:00Z",
+      "end": "2026-12-24T09:00:00Z"
+    }
+  },
+  {
+    "id": "streams.getDeletion",
+    "input": { "stream_name": "shop", "id": "3Nxgy7qfQJuMf4my95CMldFUQPb" }
+  },
+  {
+    "id": "streams.deleteFields",
+    "input": { "stream_name": "shop", "fields": ["old_field"] }
+  },
+  { "id": "streams.get", "input": { "stream_name": "shop" } },
+  {
+    "id": "streams.updateSettings",
+    "input": { "stream_name": "shop", "data_retention": 30 }
+  },
+  { "id": "organizations.getSummary", "input": {} },
+  { "id": "users.list", "input": {} },
+  {
+    "id": "users.create",
+    "input": {
+      "email": "lee@example.org",
+      "first_name": "Lee",
+      "last_name": "Ma",
+      "password": "Example-Pass-42",
+      "role": "admin"
+    }
+  },
+  { "id": "users.listRoles", "input": {} },
+  {
+    "id": "users.addExisting",
+    "input": { "email": "lee@example.org", "role": "admin" }
+  },
+  {
+    "id": "users.update",
+    "input": { "email": "lee@example.org", "first_name": "Lee" }
+  },
+  { "id": "users.remove", "input": { "email": "lee@example.org" } },
+  {
+    "id": "search.around",
+    "input": { "stream_name": "shop", "key": 1798194369881754 }
+  },
+  {
+    "id": "logs.add",
+    "input": {
+      "stream_name": "shop",
+      "records": [
+        { "level": "error", "message": "Card refused", "order": 1042 }
+      ]
+    }
+  },
+  {
+    "id": "search.listValues",
+    "input": {
+      "stream_name": "shop",
+      "fields": ["level", "service"],
+      "start_time": "2026-12-24T08:00:00Z",
+      "end_time": "2026-12-24T09:00:00Z"
+    }
+  },
+  {
+    "id": "traces.list",
+    "input": {
+      "stream_name": "shop",
+      "start_time": "2026-12-24T08:00:00Z",
+      "end_time": "2026-12-24T09:00:00Z"
+    }
+  },
+  {
+    "id": "traces.get",
+    "input": {
+      "stream_name": "shop",
+      "trace_id": "5b8efff798038103d269b633813fc60c",
+      "start_time": "2026-12-24T08:00:00Z",
+      "end_time": "2026-12-24T09:00:00Z"
+    }
+  }
+]

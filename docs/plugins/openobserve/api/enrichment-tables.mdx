@@ -1,0 +1,90 @@
+---
+title: "OpenObserve API: Enrichment Tables"
+sidebarTitle: "Enrichment Tables"
+description: "OpenObserve API reference for Enrichment Tables: 2 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## importFromUrl
+
+`enrichmentTables.importFromUrl`
+
+Loads a CSV file from an address into a lookup table, in the background. With append false it replaces the whole table.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.enrichmentTables.importFromUrl({ table_name: 'shops', append: true, url: 'https://files.example.org/shops.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_name` | `string` | Yes | Name of the table |
+| `append` | `boolean` | Yes | true adds the rows to the table, false replaces everything in it |
+| `url` | `string` | Yes | Address of a CSV file with a header line |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `org_id` | `string \| number \| null` | No | — |
+| `table_name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listImports
+
+`enrichmentTables.listImports`
+
+Lists the imports of lookup tables with their state.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.enrichmentTables.listImports({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  org_id?: string | number | null,
+  table_name?: string | number | null,
+  url?: string | number | null,
+  status?: string | number | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  total_bytes_fetched?: number | string | null,
+  total_records_processed?: number | string | null,
+  retry_count?: number | string | null,
+  append_data?: boolean | number | string | null,
+  last_byte_position?: number | string | null,
+  supports_range?: boolean | number | string | null,
+  error_message?: string | number | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

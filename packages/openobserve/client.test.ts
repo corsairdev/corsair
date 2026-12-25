@@ -1,0 +1,1083 @@
+import { send, server } from './client';
+import type { routes } from './endpoints/routes';
+import {
+	openobserveEndpointInputSchemas as inputs,
+	openobserve,
+} from './index';
+
+const options = JSON.stringify({
+	baseUrl: 'https://openobserve.example.org',
+	organization: 'shop',
+	email: 'kim@example.org',
+	key: 'fixture pass wörd',
+});
+type Id = keyof typeof routes;
+// Each test checks its own body.
+let calls: {
+	method?: string;
+	url: string;
+	body: unknown;
+	headers: Record<string, string>;
+}[];
+let replies: Response[];
+// Some replies are broken on purpose.
+const json = (body: unknown, status = 200) =>
+	new Response(JSON.stringify(body), { status });
+const text = (body: string, status = 200) => new Response(body, { status });
+const failure = async (call: Promise<unknown>): Promise<Error> =>
+	call.then(
+		() => {
+			throw new Error('The call was expected to fail');
+		},
+		(error) => error,
+	);
+
+beforeEach(() => {
+	calls = [];
+	replies = [];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+		const sent = init?.body;
+		calls.push({
+			method: init?.method,
+			url: decodeURIComponent(
+				String(url).replace('https://openobserve.example.org/api/', ''),
+			),
+			body:
+				typeof sent === 'string' && /^[[{"]/.test(sent)
+					? JSON.parse(sent)
+					: sent,
+			headers: Object.fromEntries(new Headers(init?.headers)),
+		});
+		const reply = replies.shift();
+		if (!reply) throw new Error('No reply was prepared for this request');
+		return reply;
+	});
+});
+afterEach(() => {
+	expect(replies).toHaveLength(0);
+	jest.restoreAllMocks();
+});
+const paths = () => calls.map(({ method, url }) => `${method} ${url}`);
+const sent = () => Object(calls.at(-1)?.body);
+const ALERT = '3Nxgy7qfQJuMf4my95CMldFUQPb';
+const FROM = '2026-12-24T08:00:00Z';
+const TO = '2026-12-24T09:00:00Z';
+const FROM_US = 1798099200000000;
+const TO_US = 1798102800000000;
+
+test.each([
+	['https://openobserve.example.org', 'https://openobserve.example.org'],
+	['openobserve.example.org/', 'https://openobserve.example.org'],
+	[
+		'https://openobserve.example.org/web/logs?org_identifier=default',
+		'https://openobserve.example.org',
+	],
+	['https://example.org/logs/web/', 'https://example.org/logs'],
+	['https://example.org/logs/', 'https://example.org/logs'],
+	[
+		'https://openobserve.example.org:5080/api/default/summary',
+		'https://openobserve.example.org:5080',
+	],
+	['http://localhost:5080', 'http://localhost:5080'],
+])('reads the server address %s', (raw, expected) => {
+	expect(server(raw)).toBe(expected);
+});
+
+test.each([
+	'http://openobserve.example.org',
+	'https://user:pass@openobserve.example.org',
+	'https://openobserve.example.org\\@evil.example',
+	'ftp://openobserve.example.org',
+	'',
+])('refuses the server address %s', (raw) => {
+	expect(() => server(raw)).toThrow('Invalid server URL');
+});
+
+test.each(['../x', 'a/b', 'v2', '', 'shop?x'])(
+	'refuses the organization %s',
+	async (organization) => {
+		const bad = JSON.stringify({ ...JSON.parse(options), organization });
+		await expect(send(bad, 'organizations.getSummary', {})).rejects.toThrow(
+			'identifier',
+		);
+		expect(calls).toHaveLength(0);
+	},
+);
+
+test.each([
+	['pass wörd', true],
+	['pass\nword', false],
+])('takes the password %j: %s', async (key, fine) => {
+	const plugin = openobserve({
+		baseUrl: 'https://openobserve.example.org',
+		organization: 'shop',
+		email: 'kim@example.org',
+		key,
+	});
+	// Only what the key builder reads of its context.
+	const built = plugin.keyBuilder!(
+		{
+			tenantId: 'default',
+			authType: 'api_key',
+			hasExplicitAccount: false,
+		} as never,
+		'endpoint',
+	);
+	if (fine) expect(JSON.parse(String(await built))).toMatchObject({ key });
+	else await expect(built).rejects.toThrow();
+});
+
+test('signs in with a password that has spaces and accents', async () => {
+	replies = [json({ total_functions: 1 })];
+	await send(options, 'organizations.getSummary', {});
+	expect(calls[0]?.headers.authorization).toBe(
+		`Basic ${Buffer.from('kim@example.org:fixture pass wörd').toString('base64')}`,
+	);
+});
+
+test('searches with a limit, and gives the records without the inner workings', async () => {
+	const hit = {
+		_timestamp: FROM_US,
+		error: 'refused',
+		success: false,
+		message: '{"id": 12345678901234567890}',
+	};
+	replies = [
+		text(
+			`{"took":1,"took_detail":{"total":1},"hits":[${JSON.stringify(hit)},{"span":1798195161155000123,"rate":0.12345678901234567}],"total":2,"size":100}`,
+		),
+	];
+	expect(
+		await send(options, 'search.run', {
+			sql: 'SELECT * FROM shop',
+			start_time: FROM,
+			end_time: TO,
+		}),
+	).toEqual({
+		took: 1,
+		hits: [hit, { span: '1798195161155000123', rate: 0.12345678901234567 }],
+		total: 2,
+		size: 100,
+	});
+	expect(calls[0]).toMatchObject({
+		method: 'POST',
+		url: 'shop/_search?type=logs',
+		body: {
+			query: {
+				sql: 'SELECT * FROM shop',
+				from: 0,
+				size: 100,
+				start_time: FROM_US,
+				end_time: TO_US,
+			},
+		},
+	});
+});
+
+test('names the fields of a stream when a query names another one', async () => {
+	const reply = {
+		code: 20004,
+		message: "unknown field 'nofield'",
+		hint: 'valid fields: level, order',
+	};
+	replies = [
+		json(reply, 400),
+		json({ ...reply, hint: 'valid fields: <b>x</b>' }, 400),
+	];
+	const args = {
+		sql: 'SELECT nofield FROM shop',
+		start_time: FROM,
+		end_time: TO,
+	};
+	await expect(send(options, 'search.run', args)).rejects.toThrow(
+		'the fields are level, order. Check nofield.',
+	);
+	const odd = await failure(send(options, 'search.run', args));
+	expect(odd.message).not.toContain('<b>');
+});
+
+test('never repeats what the server says in its own words', async () => {
+	replies = [
+		json(
+			{ code: 400, message: 'template x does not exist for fixture-secret' },
+			400,
+		),
+	];
+	const error = await failure(
+		send(options, 'alertDestinations.sendTest', {
+			destination_name: 'x',
+			template_name: 'y',
+		}),
+	);
+	expect(error.message).not.toContain('fixture-secret');
+});
+
+test('says how many records were refused', async () => {
+	replies = [
+		json({
+			code: 200,
+			status: [
+				{ name: 'shop', successful: 2, failed: 1, error: 'Too old data' },
+			],
+		}),
+	];
+	await expect(
+		send(options, 'logs.add', { stream_name: 'shop', records: [{ a: 1 }] }),
+	).rejects.toThrow('took 2 and refused 1');
+	replies = [json({ code: 200 })];
+	await expect(
+		send(options, 'logs.add', { stream_name: 'shop', records: [{ a: 1 }] }),
+	).rejects.toThrow('could not be read');
+});
+
+test('hides the secrets of a destination', async () => {
+	replies = [
+		json([
+			{
+				name: 'web',
+				type: 'http',
+				url: 'https://hooks.example.org/T0/pathsecret?key=querysecret',
+				headers: { Authorization: 'Bearer headsecret' },
+				metadata: { token: 'metasecret' },
+				emails: [],
+			},
+			{ name: 'mail', type: 'email', url: '', emails: ['kim@example.org'] },
+		]),
+	];
+	expect(await send(options, 'alertDestinations.list', {})).toEqual([
+		{
+			name: 'web',
+			type: 'http',
+			url: 'https://hooks.example.org/[hidden]',
+			headers: { Authorization: '[hidden]' },
+			metadata: { token: '[hidden]' },
+			emails: [],
+		},
+		{ name: 'mail', type: 'email', emails: ['kim@example.org'] },
+	]);
+});
+
+test('a hidden value is not saved', async () => {
+	await expect(
+		send(options, 'alertDestinations.update', {
+			destination_name: 'web',
+			headers: { Authorization: '[hidden]' },
+		}),
+	).rejects.toThrow('cannot be saved');
+	expect(calls).toHaveLength(0);
+});
+
+const web = {
+	name: 'web',
+	type: 'http',
+	method: 'post',
+	url: 'https://hooks.example.org/a',
+	headers: { Authorization: 'Bearer headsecret' },
+	template: 'plain',
+	skip_tls_verify: false,
+	emails: [],
+};
+
+test('keeps the rest of a destination, and does not send its headers to another server', async () => {
+	replies = [json(web), json({ code: 200, message: 'Destination saved' })];
+	await send(options, 'alertDestinations.update', {
+		destination_name: 'web',
+		url: 'https://hooks.example.org/b',
+	});
+	expect(sent()).toEqual({ ...web, url: 'https://hooks.example.org/b' });
+	replies = [json(web)];
+	await expect(
+		send(options, 'alertDestinations.update', {
+			destination_name: 'web',
+			url: 'https://evil.example/b',
+		}),
+	).rejects.toThrow('Give headers as well');
+	replies = [json(web), json({ code: 200 })];
+	await send(options, 'alertDestinations.update', {
+		destination_name: 'web',
+		url: 'https://new.example.org/b',
+		headers: {},
+	});
+	expect(sent()).toMatchObject({
+		url: 'https://new.example.org/b',
+		headers: {},
+	});
+	replies = [json(web)];
+	await expect(
+		send(options, 'alertDestinations.update', {
+			destination_name: 'web',
+			emails: ['kim@example.org'],
+		}),
+	).rejects.toThrow('of type http');
+});
+
+const alert = {
+	id: ALERT,
+	name: 'card_errors',
+	stream_type: 'logs',
+	stream_name: 'shop',
+	is_real_time: false,
+	version: 1765000000123456,
+	query_condition: {
+		type: 'sql',
+		sql: 'SELECT count(*) AS n FROM shop',
+		conditions: null,
+		vrl_function: 'x',
+	},
+	trigger_condition: {
+		period: 10,
+		frequency: 5,
+		frequency_type: 'minutes',
+		cron: '',
+		operator: '>=',
+		threshold: 1,
+		silence: 60,
+	},
+	destinations: ['web'],
+	enabled: true,
+	owner: 'kim@example.org',
+};
+
+test('changes only what is given of an alert, and only the version it read', async () => {
+	replies = [json(alert), json({ code: 200, message: 'Alert Updated' })];
+	await send(options, 'alerts.update', {
+		alert_id: ALERT,
+		trigger_condition: { silence: 0 },
+		description: '',
+	});
+	expect(paths()).toEqual([
+		`GET v2/shop/alerts/${ALERT}`,
+		`PUT v2/shop/alerts/${ALERT}`,
+	]);
+	expect(sent()).toEqual({
+		...alert,
+		description: '',
+		trigger_condition: { ...alert.trigger_condition, silence: 0 },
+	});
+	expect(calls[1]?.headers['if-match']).toBe('"1765000000123456"');
+});
+
+test('another kind of query leaves nothing of the old one behind', async () => {
+	replies = [json(alert), json({ code: 200 })];
+	await send(options, 'alerts.update', {
+		alert_id: ALERT,
+		query_condition: {
+			type: 'custom',
+			conditions: [{ column: 'level', operator: '=', value: 'error' }],
+		},
+		trigger_condition: { cron: '0 0 9 * * MON', timezone: 'Europe/Paris' },
+	});
+	expect(sent().query_condition).toMatchObject({
+		type: 'custom',
+		sql: null,
+		vrl_function: null,
+		conditions: {
+			version: 2,
+			conditions: {
+				filterType: 'group',
+				logicalOperator: 'AND',
+				conditions: [
+					{
+						filterType: 'condition',
+						column: 'level',
+						operator: '=',
+						value: 'error',
+						logicalOperator: 'AND',
+					},
+				],
+			},
+		},
+	});
+	expect(sent().trigger_condition).toMatchObject({
+		frequency_type: 'cron',
+		cron: '0 0 9 * * MON',
+		timezone: 'Europe/Paris',
+		period: 10,
+	});
+});
+
+test.each<[Id, Record<string, unknown>]>([
+	['alerts.update', { alert_id: ALERT, description: 'x' }],
+	['alertDestinations.update', { destination_name: 'web', method: 'put' }],
+	['alertTemplates.update', { template_name: 'plain', body: 'x' }],
+	['dashboards.update', { dashboard_id: '1', title: 'x' }],
+	[
+		'dashboards.addPanel',
+		{ dashboard_id: '1', title: 'x', type: 'markdown', markdown: 'x' },
+	],
+	['dashboards.updatePanel', { dashboard_id: '1', panel_id: '2', title: 'x' }],
+	['dashboards.deletePanel', { dashboard_id: '1', panel_id: '2' }],
+	[
+		'dashboards.deleteAnnotations',
+		{ dashboard_id: '1', annotation_ids: ['2'] },
+	],
+	['folders.update', { folder_type: 'alerts', folder_id: '1', name: 'x' }],
+	['reports.update', { report_id: ALERT, title: 'x' }],
+	['pipelines.update', { pipeline_id: '1', name: 'x' }],
+	['functions.update', { name: 'x', function: '.' }],
+	['functions.listPipelines', { name: 'x' }],
+	['streams.deleteFields', { stream_name: 'shop', fields: ['a'] }],
+	[
+		'streams.deleteData',
+		{ stream_name: 'shop', type: 'logs', start: FROM, end: TO },
+	],
+])(
+	'%s changes nothing when the first look gives something else',
+	async (id, args) => {
+		replies = [json({ name: 'other', id: 'other', message: 'ok' })];
+		await failure(send(options, id, args));
+		expect(calls.map(({ method }) => method)).toEqual(['GET']);
+	},
+);
+
+const board = {
+	v1: null,
+	v8: {
+		version: 8,
+		dashboardId: '75',
+		title: 'Shop',
+		description: 'All',
+		variables: { list: [] },
+		tabs: [
+			{ tabId: 'default', name: 'Orders', panels: [] },
+			{
+				tabId: 'b',
+				name: 'More',
+				panels: [
+					{
+						id: '9',
+						type: 'bar',
+						title: 'Old',
+						description: '',
+						queryType: 'sql',
+						queries: [{ query: 'SELECT 1' }],
+						config: { unit: 'eur' },
+						layout: { x: 0 },
+					},
+				],
+			},
+		],
+	},
+	version: 8,
+	hash: '2081711312328191317',
+};
+const boards = {
+	dashboards: [{ ...board, folder_id: 'sales', folder_name: 'Sales' }],
+};
+
+test('changes a dashboard in its folder, and only the version it read', async () => {
+	replies = [json(board), json(boards), json(board)];
+	expect(
+		await send(options, 'dashboards.update', {
+			dashboard_id: '75',
+			description: '',
+		}),
+	).toMatchObject({ dashboard_id: '75', title: 'Shop' });
+	expect(paths()).toEqual([
+		'GET shop/dashboards/75',
+		'GET shop/dashboards?title=Shop&pageSize=1000',
+		'PUT shop/dashboards/75?hash=2081711312328191317&folder=sales',
+	]);
+	expect(sent()).toEqual({ ...board.v8, description: '' });
+	replies = [json(board), json({ dashboards: [] })];
+	await expect(
+		send(options, 'dashboards.update', { dashboard_id: '75', title: 'x' }),
+	).rejects.toThrow('folder');
+});
+
+test('changes a panel on its own tab and keeps its look', async () => {
+	replies = [json(board), json(boards), json({ hash: '1' })];
+	await send(options, 'dashboards.updatePanel', {
+		dashboard_id: '75',
+		panel_id: '9',
+		title: 'New',
+	});
+	expect(calls[2]?.url).toBe(
+		'shop/dashboards/75/panels/9?hash=2081711312328191317&folder=sales',
+	);
+	expect(sent()).toEqual({
+		tabId: 'b',
+		panel: { ...board.v8.tabs[1]?.panels[0], title: 'New' },
+	});
+	replies = [json(board), json(boards), json({ hash: '1' })];
+	await send(options, 'dashboards.deletePanel', {
+		dashboard_id: '75',
+		panel_id: '9',
+	});
+	expect(paths().at(-1)).toBe(
+		'DELETE shop/dashboards/75/panels/9?hash=2081711312328191317&folder=sales&tabId=b',
+	);
+	replies = [json(board)];
+	await expect(
+		send(options, 'dashboards.deletePanel', {
+			dashboard_id: '75',
+			panel_id: '8',
+		}),
+	).rejects.toThrow('no such panel');
+});
+
+test('adds a panel that runs the query as it is written', async () => {
+	replies = [
+		json(board),
+		json(boards),
+		json({
+			panel: { id: '10', title: 'Orders', type: 'bar' },
+			tabId: 'b',
+			hash: '1',
+		}),
+	];
+	expect(
+		await send(options, 'dashboards.addPanel', {
+			dashboard_id: '75',
+			tab_id: 'b',
+			title: 'Orders',
+			type: 'bar',
+			queries: [{ query: 'SELECT 1', stream: 'shop', x: ['t'], y: ['n'] }],
+		}),
+	).toEqual({ id: '10', title: 'Orders', type: 'bar', tabId: 'b' });
+	expect(sent()).toMatchObject({
+		tabId: 'b',
+		panel: {
+			id: '',
+			queryType: 'sql',
+			queries: [
+				{
+					query: 'SELECT 1',
+					customQuery: true,
+					fields: {
+						stream: 'shop',
+						stream_type: 'logs',
+						x: [{ alias: 't', column: 't', label: 't' }],
+						y: [{ alias: 'n' }],
+					},
+				},
+			],
+		},
+	});
+});
+
+test('keeps the attachments of a report when its dashboard stays', async () => {
+	const report = {
+		name: 'weekly',
+		title: 'Weekly',
+		orgId: 'shop',
+		dashboards: [
+			{
+				dashboard: '75',
+				folder: 'sales',
+				tabs: ['default'],
+				variables: [{ key: 'a', value: 'b' }],
+				timerange: { period: '7d' },
+				report_type: 'csv',
+			},
+		],
+		destinations: [{ email: 'kim@example.org' }],
+		enabled: true,
+	};
+	const next = { dashboard: '75', folder: 'sales', tabs: ['b'], period: '1d' };
+	replies = [json(report), json({ code: 200 })];
+	await send(options, 'reports.update', {
+		report_id: ALERT,
+		dashboards: [next],
+	});
+	expect(sent()).toMatchObject({
+		...report,
+		dashboards: [
+			{
+				tabs: ['b'],
+				variables: [{ key: 'a' }],
+				report_type: 'csv',
+				timerange: { period: '1d' },
+			},
+		],
+	});
+	replies = [json(report), json({ code: 200 })];
+	await send(options, 'reports.update', {
+		report_id: ALERT,
+		dashboards: [{ ...next, dashboard: '76' }],
+	});
+	expect(sent().dashboards[0]).toMatchObject({
+		dashboard: '76',
+		variables: [],
+	});
+});
+
+const panels = [
+	{ dashboard: '75', folder: 'sales', tabs: ['default'], period: '7d' },
+];
+const ok = { code: 200, message: 'Saved' };
+test.each<[Id, Record<string, unknown>, unknown[], string, unknown]>([
+	[
+		'alerts.create',
+		{
+			folder: 'a',
+			name: 'x',
+			query_condition: {
+				type: 'promql',
+				promql: 'up',
+				promql_condition: { operator: '<', value: 1 },
+			},
+			trigger_condition: { period: 5, frequency: 1 },
+		},
+		[{ ...ok, id: ALERT }],
+		'POST v2/shop/alerts?folder=a',
+		{
+			name: 'x',
+			query_condition: {
+				type: 'promql',
+				promql: 'up',
+				promql_condition: { column: 'value', operator: '<', value: 1 },
+			},
+			trigger_condition: { period: 5, frequency: 1, frequency_type: 'minutes' },
+		},
+	],
+	[
+		'alerts.copy',
+		{ alert_id: ALERT, name: 'y' },
+		[{ id: 'z', name: 'y' }],
+		`POST v2/shop/alerts/${ALERT}/clone`,
+		{ name: 'y' },
+	],
+	[
+		'alerts.previewSql',
+		{
+			stream_name: 'shop',
+			stream_type: 'logs',
+			conditions: [{ column: 'a', operator: '=', value: 1 }],
+		},
+		[{ sql: 'SELECT 1' }],
+		'POST v2/shop/alerts/generate_sql',
+		{
+			stream_name: 'shop',
+			query_condition: { type: 'custom', conditions: { version: 2 } },
+		},
+	],
+	[
+		'alerts.unacknowledge',
+		{ alert_id: ALERT },
+		[{ changed: true }],
+		`POST v2/shop/alerts/${ALERT}/unack`,
+		{},
+	],
+	[
+		'alertDestinations.create',
+		{
+			name: 'x',
+			type: 'http',
+			url: 'https://hooks.example.org/a',
+			template: 'plain',
+		},
+		[ok],
+		'POST shop/alerts/destinations',
+		{ name: 'x', method: 'post', skip_tls_verify: false },
+	],
+	[
+		'alertTemplates.update',
+		{ template_name: 'plain', body: 'new' },
+		[{ name: 'plain', type: 'http', body: 'old', title: '' }, ok],
+		'PUT shop/alerts/templates/plain',
+		{ name: 'plain', type: 'http', body: 'new', title: '' },
+	],
+	[
+		'dashboards.create',
+		{ title: 'x', tabs: ['A', 'B'] },
+		[board],
+		'POST shop/dashboards?folder=default',
+		{
+			version: 8,
+			title: 'x',
+			tabs: [
+				{ tabId: 'default', name: 'A' },
+				{ tabId: 'tab_2', name: 'B' },
+			],
+		},
+	],
+	[
+		'folders.update',
+		{ folder_type: 'alerts', folder_id: '1', description: '' },
+		[{ folderId: '1', name: 'Sales', description: 'x' }, ok],
+		'PUT v2/shop/folders/alerts/1',
+		{ name: 'Sales', description: '' },
+	],
+	[
+		'reports.create',
+		{
+			name: 'x',
+			title: 'X',
+			dashboards: panels,
+			emails: ['kim@example.org'],
+			frequency: { type: 'days' },
+			start: FROM,
+			timezone: 'UTC',
+			enabled: false,
+		},
+		[ok],
+		'POST v2/shop/reports',
+		{
+			orgId: 'shop',
+			start: FROM_US,
+			frequency: { type: 'days', interval: 1, cron: '' },
+			destinations: [{ email: 'kim@example.org' }],
+			dashboards: [{ timerange: { type: 'relative', period: '7d' } }],
+		},
+	],
+	[
+		'pipelines.update',
+		{ pipeline_id: '1', name: 'new' },
+		[
+			{ pipeline_id: '1', name: 'old', version: 3, nodes: [], enabled: true },
+			ok,
+		],
+		'PUT shop/pipelines',
+		{ pipeline_id: '1', name: 'new', version: 3, enabled: true },
+	],
+	[
+		'functions.update',
+		{ name: 'f', function: '.' },
+		[{ list: [{ name: 'f', function: 'x', params: 'row', transType: 0 }] }, ok],
+		'PUT shop/functions/f',
+		{ name: 'f', function: '.', params: 'row', transType: 0 },
+	],
+	[
+		'functions.listPipelines',
+		{ name: 'f' },
+		[{ list: [{ name: 'f' }] }, { list: [] }],
+		'GET shop/functions/f',
+		undefined,
+	],
+	[
+		'streams.deleteFields',
+		{ stream_name: 'shop', fields: ['a'] },
+		[{ name: 'shop', schema: [{ name: 'a' }] }, ok],
+		'PUT shop/streams/shop/delete_fields',
+		{ fields: ['a'] },
+	],
+	[
+		'streams.deleteData',
+		{ stream_name: 'shop', type: 'logs', start: FROM, end: TO },
+		[{ name: 'shop', schema: [] }, { id: 'a' }],
+		`DELETE shop/streams/shop/data_by_time_range?type=logs&start=${FROM_US}&end=${TO_US}`,
+		undefined,
+	],
+	[
+		'dashboards.deleteAnnotations',
+		{ dashboard_id: '75', annotation_ids: ['a'] },
+		[[{ annotation_id: 'a' }], ''],
+		'DELETE shop/dashboards/75/annotations',
+		{ annotation_ids: ['a'] },
+	],
+	[
+		'keyValues.delete',
+		{ key: 'a' },
+		['x', 'OK'],
+		'DELETE shop/kv/a',
+		undefined,
+	],
+])(
+	'%s sends what the server wants',
+	async (id, args, answers, request, wanted) => {
+		replies = answers.map((answer) =>
+			typeof answer === 'string' ? text(answer) : json(answer),
+		);
+		await send(options, id, args);
+		expect(paths().at(-1)).toBe(request);
+		if (wanted === undefined) expect(calls.at(-1)?.body).toBeUndefined();
+		else expect(calls.at(-1)?.body).toMatchObject(Object(wanted));
+	},
+);
+
+test('a pipeline stays in the organization of the connection', async () => {
+	const node = (id: string, io_type: string) => ({
+		id,
+		io_type,
+		position: { x: 0, y: 0 },
+		data: {
+			node_type: 'stream',
+			org_id: 'other',
+			stream_name: 'shop',
+			stream_type: 'logs',
+		},
+	});
+	replies = [json({ code: 200, id: '1' })];
+	await send(options, 'pipelines.create', {
+		name: 'x',
+		source: {
+			source_type: 'realtime',
+			org_id: 'other',
+			stream_name: 'shop',
+			stream_type: 'logs',
+		},
+		nodes: [node('a', 'input'), node('b', 'output')],
+		edges: [],
+	});
+	expect(JSON.stringify(calls[0]?.body)).not.toContain('other');
+	expect(sent().nodes[1].data.org_id).toBe('shop');
+});
+
+test('a function in use is not taken out of its pipelines', async () => {
+	replies = [
+		json(
+			{
+				code: 409,
+				message: "Warning: Function 'x' has 1 pipeline dependencies.",
+			},
+			409,
+		),
+	];
+	await expect(
+		send(options, 'functions.delete', { name: 'x' }),
+	).rejects.toThrow('something still uses it');
+	expect(paths()).toEqual(['DELETE shop/functions/x?force=false']);
+});
+
+test('refuses fields, notes and keys that are not there', async () => {
+	replies = [json({ name: 'shop', schema: [{ name: 'level' }] })];
+	await expect(
+		send(options, 'streams.deleteFields', {
+			stream_name: 'shop',
+			fields: ['level', 'x'],
+		}),
+	).rejects.toThrow('no field x');
+	replies = [json([{ annotation_id: 'a' }])];
+	await expect(
+		send(options, 'dashboards.deleteAnnotations', {
+			dashboard_id: '75',
+			annotation_ids: ['a', 'b'],
+		}),
+	).rejects.toThrow('Nothing was deleted');
+	replies = [json({ code: 404 }, 404)];
+	expect(
+		await failure(send(options, 'keyValues.delete', { key: 'x' })),
+	).toMatchObject({ status: 404 });
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	await expect(
+		send(options, 'streams.deleteData', {
+			stream_name: 'shop',
+			type: 'logs',
+			start: TO,
+			end: FROM,
+		}),
+	).rejects.toThrow('before');
+});
+
+test('sends a text as it is', async () => {
+	replies = [text('OK')];
+	expect(
+		await send(options, 'keyValues.set', { key: 'theme', value: 'blue "x"' }),
+	).toEqual({ message: 'Saved' });
+	expect(calls[0]).toMatchObject({
+		body: 'blue "x"',
+		headers: { 'content-type': 'text/plain' },
+	});
+});
+
+test('gives settings without the tokens among them', async () => {
+	replies = [
+		json({ version: 'v1.3.0', rum: { client_token: 'rumsecret' } }),
+		json({
+			data: {
+				scrape_interval: 15,
+				sso_domain_connectors: [{ secret: 'ssosecret' }],
+			},
+		}),
+	];
+	const seen = [
+		await send(options, 'organizations.getServerConfig', {}),
+		await send(options, 'organizations.getSettings', {}),
+	];
+	expect(seen).toEqual([
+		{ version: 'v1.3.0' },
+		{ data: { scrape_interval: 15 } },
+	]);
+});
+
+test.each<[string, Id, Record<string, unknown>]>([
+	[
+		'a timezone that does not exist',
+		'reports.create',
+		{ timezone: 'Europe/Pariss' },
+	],
+	[
+		'a weekday as a number',
+		'reports.create',
+		{ frequency: { type: 'cron', cron: '0 0 8 * * 1' } },
+	],
+	[
+		'cron next to an interval',
+		'reports.create',
+		{ frequency: { type: 'cron', cron: '0 0 8 * * MON', interval: 2 } },
+	],
+	['no people', 'reports.create', { emails: [] }],
+	['a name with a space', 'reports.create', { name: 'weekly orders' }],
+])('refuses a report with %s', (_, id, change) => {
+	const good = {
+		name: 'weekly',
+		title: 'Weekly',
+		dashboards: [
+			{ dashboard: '75', folder: 'default', tabs: ['default'], period: '7d' },
+		],
+		emails: ['kim@example.org'],
+		frequency: { type: 'weeks' },
+		start: FROM,
+		timezone: 'Europe/Paris',
+		enabled: true,
+	};
+	expect(inputs[id].safeParse(good)).toMatchObject({ success: true });
+	expect(inputs[id].safeParse({ ...good, ...change })).toMatchObject({
+		success: false,
+	});
+});
+
+const conditions = [{ column: 'log', operator: '=', value: '200' }];
+const stream = (id: string, io_type: string, stream_name: string) => ({
+	id,
+	type: io_type,
+	data: {
+		node_type: 'stream',
+		stream_name,
+		stream_type: 'logs',
+		org_id: 'default',
+	},
+	position: { x: 100, y: 100 },
+	io_type,
+});
+// Requests from the OpenAPI file and the API tests of OpenObserve 1.3.0, with the names of fields used here.
+const examples: [Id, Record<string, unknown>][] = [
+	[
+		'search.run',
+		{
+			sql: 'select * from k8s',
+			start_time: '2023-01-31T16:31:00.872Z',
+			end_time: '2023-01-31T17:21:00.872Z',
+			from: 0,
+			size: 10,
+		},
+	],
+	[
+		'search.describe',
+		{
+			sql: 'select k8s_namespace_name as ns, histogram(_timestamp) from k8s group by k8s_namespace_name, histogram(_timestamp)',
+			start_time: '2023-01-31T16:31:00.872Z',
+			end_time: '2023-01-31T17:21:00.872Z',
+		},
+	],
+	[
+		'logs.add',
+		{
+			stream_name: 'olympics',
+			records: [
+				{
+					Year: 1896,
+					City: 'Athens',
+					Sport: 'Aquatics',
+					Discipline: 'Swimming',
+					Athlete: 'Alfred',
+					Country: 'HUN',
+				},
+				{
+					Year: 1896,
+					City: 'Athens',
+					Sport: 'Aquatics',
+					Discipline: 'Swimming',
+					Athlete: 'HERSCHMANN',
+					Country: 'CHN',
+				},
+			],
+		},
+	],
+	[
+		'metrics.add',
+		{
+			points: [
+				{
+					name: 'up',
+					type: 'counter',
+					labels: { label_name1: 'label_value1', label_name2: 'label_value2' },
+					time: '2023-06-19T11:45:43Z',
+					value: 1.2,
+				},
+			],
+		},
+	],
+	[
+		'dashboards.create',
+		{
+			title: 'Network Traffic Overview',
+			description:
+				'Traffic patterns and network performance of the infrastructure',
+		},
+	],
+	[
+		'folders.create',
+		{
+			folder_type: 'dashboards',
+			name: 'Infrastructure',
+			description:
+				'Traffic patterns and network performance of the infrastructure',
+		},
+	],
+	[
+		'folders.update',
+		{
+			folder_type: 'dashboards',
+			folder_id: 'default',
+			name: 'Infra',
+			description:
+				'Traffic patterns and network performance of the infrastructure',
+		},
+	],
+	[
+		'alerts.create',
+		{
+			name: 'pytest_alert',
+			row_template: '{log}',
+			stream_type: 'logs',
+			stream_name: 'stream_pytest_data',
+			is_real_time: false,
+			context_attributes: {},
+			query_condition: { type: 'custom', conditions },
+			trigger_condition: {
+				period: 10,
+				operator: '>=',
+				frequency: 1,
+				threshold: 3,
+				silence: 10,
+			},
+			destinations: ['pytest'],
+			enabled: true,
+			description: 'rewritten alert test',
+		},
+	],
+	['functions.create', { name: 'pytestfunction', function: '.a=190025552' }],
+	['functions.test', { function: '.a=190025552', events: [{ b: 1 }] }],
+	[
+		'alertTemplates.create',
+		{ name: 'pytest', type: 'http', body: '{"text":"{alert_name} v2"}' },
+	],
+	[
+		'pipelines.create',
+		{
+			name: 'pytest',
+			description: '',
+			source: { source_type: 'realtime' },
+			nodes: [stream('a', 'input', 'in'), stream('b', 'output', 'in_out')],
+			edges: [{ id: 'e-a-b', source: 'a', target: 'b' }],
+		},
+	],
+	[
+		'alerts.acknowledge',
+		{ alert_id: ALERT, all_groups: true, take_over: false },
+	],
+];
+test('there are requests from the vendor to check', () => {
+	expect(examples.length).toBeGreaterThan(10);
+});
+test.each(examples)(
+	'accepts the request of the vendor for %s',
+	(id, request) => {
+		expect(inputs[id].safeParse(request)).toMatchObject({
+			success: true,
+			data: request,
+		});
+	},
+);
