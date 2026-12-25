@@ -1277,6 +1277,7 @@ export const BaseProviders = [
 	'perplexityai',
 	'personio',
 	'phantombuster',
+	'phoneburner',
 	'photoroom',
 	'phrase',
 	'piapi',
@@ -3160,6 +3161,7 @@ export const ProviderDisplayNames = {
 	perplexityai: 'Perplexity AI',
 	personio: 'Personio',
 	phantombuster: 'PhantomBuster',
+	phoneburner: 'PhoneBurner',
 	photoroom: 'Photoroom',
 	phrase: 'Phrase Strings',
 	piapi: 'Piapi',
@@ -5050,6 +5052,7 @@ export type AllProviders =
 	| 'perplexityai'
 	| 'personio'
 	| 'phantombuster'
+	| 'phoneburner'
 	| 'photoroom'
 	| 'phrase'
 	| 'piapi'
