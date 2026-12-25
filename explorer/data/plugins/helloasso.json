@@ -1,0 +1,3375 @@
+{
+  "id": "helloasso",
+  "displayName": "HelloAsso",
+  "description": "Use HelloAsso, the free payment platform of French associations: campaigns (events, memberships, donations, shops), orders, tickets, payments, refunds, payouts, checkouts and the public directory.",
+  "npmPackageName": "@corsair-dev/helloasso",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 38,
+    "webhooks": 5,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "client_secret",
+        "environment"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "client_id": {
+        "required": true,
+        "label": "Client ID",
+        "placeholder": "abc123"
+      },
+      "client_secret": {
+        "required": true,
+        "label": "Client secret"
+      },
+      "environment": {
+        "label": "Environment",
+        "placeholder": "production",
+        "needed_for": "Keys from helloasso-sandbox.com: enter sandbox"
+      }
+    },
+    "instead_of_key": ["client_id", "client_secret"],
+    "check": {
+      "op": "organizations.listMine"
+    }
+  },
+  "api": [
+    {
+      "path": "helloasso.api.checkouts.create",
+      "shortPath": "checkouts.create",
+      "description": "Make a payment page for an amount and get its redirectUrl. Nobody is charged until the payer pays there. A payment counts only once checkouts.get shows its order. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "totalAmount",
+            "optional": false,
+            "type": "number",
+            "description": "What the payer pays in all, in cents. It is initialAmount plus all terms."
+          },
+          {
+            "key": "initialAmount",
+            "optional": false,
+            "type": "number",
+            "description": "What is paid now, in cents."
+          },
+          {
+            "key": "itemName",
+            "optional": false,
+            "type": "string",
+            "description": "What the payment is for, such as Adhésion 2027."
+          },
+          {
+            "key": "backUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Where the payer goes when they turn back. https only."
+          },
+          {
+            "key": "errorUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Where the payer goes after an error. https only."
+          },
+          {
+            "key": "returnUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Where the payer goes after paying. https only. Its code is no proof of payment: use checkouts.get."
+          },
+          {
+            "key": "containsDonation",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether a part of it is a donation."
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "{ amount: number, date: string }[] | null",
+            "description": "Later payments, each with an amount in cents and a date. At most one a month, none after the 27th, none in the month of the first payment and none more than 12 months later."
+          },
+          {
+            "key": "payer",
+            "optional": true,
+            "type": "{ firstName?: string | null, lastName?: string | null, email?: string | null, dateOfBirth?: string | string | null, address?: string | null, city?: string | null, zipCode?: string | null, country?: string | null, companyName?: string | null }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null",
+            "description": "Your own values as a JSON object, up to 20,000 characters. Notifications carry them back."
+          },
+          {
+            "key": "paymentOptions",
+            "optional": true,
+            "type": "{ enableSepa?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "redirectUrl",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.checkouts.get",
+      "shortPath": "checkouts.get",
+      "description": "Get a payment page, with its order once the payment is authorized. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "checkoutIntentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id checkouts.create returned."
+          },
+          {
+            "key": "withFailedRefundOperation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return refunds that failed too. This plugin asks for them unless you say false. Left out, HelloAsso uses false. Defaults to true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "{ payer?: { email?: string | number | null, address?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, company?: string | number | null, dateOfBirth?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null, items?: { payments?: { id?: string | number | null, shareAmount?: number | string | null }[] | null, name?: string | number | null, user?: { firstName?: string | number | null, lastName?: string | number | null } | null, priceCategory?: string | number | null, minAmount?: number | string | null, discount?: { code?: string | number | null, amount?: number | string | null } | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, options?: { name?: string | number | null, amount?: number | string | null, priceCategory?: string | number | null, isRequired?: boolean | number | string | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, optionId?: string | number | null }[] | null, ticketUrl?: string | number | null, qrCode?: string | number | null, membershipCardUrl?: string | number | null, isScanned?: boolean | number | string | null, ticketValidationDate?: string | number | null, dayOfLevy?: number | string | null, tierDescription?: string | number | null, activityLabel?: string | number | null, activityId?: string | number | null, activityCategoryLabel?: string | number | null, activityCategoryId?: string | number | null, tierId?: string | number | null, comment?: string | number | null, id?: string | number | null, amount?: number | string | null, type?: string | number | null, initialAmount?: number | string | null, state?: string | number | null }[] | null, payments?: { items?: { id?: string | number | null, shareAmount?: number | string | null, shareItemAmount?: number | string | null, shareOptionsAmount?: number | string | null }[] | null, isRefundable?: boolean | number | string | null, cashOutDate?: string | number | null, idCashOut?: string | number | null, cashOutState?: string | number | null, paymentReceiptUrl?: string | number | null, fiscalReceiptUrl?: string | number | null, id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, date?: string | number | null, paymentMeans?: string | number | null, installmentNumber?: number | string | null, state?: string | number | null, type?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, paymentOffLineMean?: string | number | null, refundOperations?: { id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, status?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null }[] | null }[] | null, amount?: { total?: number | string | null, vat?: number | string | null, discount?: number | string | null } | null, id?: string | number | null, date?: string | number | null, formSlug?: string | number | null, formType?: string | number | null, organizationName?: string | number | null, organizationSlug?: string | number | null, organizationType?: string | number | null, organizationIsUnderColucheLaw?: boolean | number | string | null, checkoutIntentId?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, isAnonymous?: boolean | number | string | null, isAmountHidden?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "redirectUrl",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.directory.searchForms",
+      "shortPath": "directory.searchForms",
+      "description": "Search the public campaigns of all associations by name, place, type, date or tag. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Default: 20."
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.continuationToken of the page before."
+          },
+          {
+            "key": "formName",
+            "optional": true,
+            "type": "string | null",
+            "description": "Textual search for form name"
+          },
+          {
+            "key": "formDescription",
+            "optional": true,
+            "type": "string | null",
+            "description": "Textual search for form description"
+          },
+          {
+            "key": "formZipCodes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The zip codes where the forms are located"
+          },
+          {
+            "key": "formCities",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The cities where the forms are located"
+          },
+          {
+            "key": "formRegions",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The regions where the forms are located"
+          },
+          {
+            "key": "formDepartments",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The departments where the forms are located"
+          },
+          {
+            "key": "formCountries",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The countries where the forms are located"
+          },
+          {
+            "key": "formTypes",
+            "optional": true,
+            "type": "(CrowdFunding | Membership | Event | Donation | PaymentForm | Checkout | Shop)[] | null",
+            "description": "The form types : CrowdFunding, Membership, Event, Donation, PaymentForm ..."
+          },
+          {
+            "key": "formActivityType",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The Activity Type of the form"
+          },
+          {
+            "key": "formPublicationStartDateMin",
+            "optional": true,
+            "type": "string | null",
+            "description": "The inclusive minimum publication date of the forms, format \"yyyy-MM-ddTHH:mm:ss.fffK\""
+          },
+          {
+            "key": "formPublicationStartDateMax",
+            "optional": true,
+            "type": "string | null",
+            "description": "The exclusive maximum publication date of the forms, format \"yyyy-MM-ddTHH:mm:ss.fffK\""
+          },
+          {
+            "key": "formStartDateMin",
+            "optional": true,
+            "type": "string | null",
+            "description": "The inclusive minimum start date of the forms, format \"yyyy-MM-ddTHH:mm:ss.fffK\""
+          },
+          {
+            "key": "formStartDateMax",
+            "optional": true,
+            "type": "string | null",
+            "description": "The exclusive maximum start date of the forms, format \"yyyy-MM-ddTHH:mm:ss.fffK\""
+          },
+          {
+            "key": "formEndDateMax",
+            "optional": true,
+            "type": "string | null",
+            "description": "The exclusive maximum end date of the forms, format \"yyyy-MM-ddTHH:mm:ss.fffK\""
+          },
+          {
+            "key": "formEndDateMin",
+            "optional": true,
+            "type": "string | null",
+            "description": "The inclusive minimum end date of the forms, format \"yyyy-MM-ddTHH:mm:ss.fffK\""
+          },
+          {
+            "key": "formIsFree",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Allow only free forms if true"
+          },
+          {
+            "key": "formHasRemainingEntries",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Allow only forms with remaning entries if true"
+          },
+          {
+            "key": "formInternalTags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Allow only forms with internal tags this filter is for special operations only"
+          },
+          {
+            "key": "formPublicTags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Allow only forms with public tags"
+          },
+          {
+            "key": "organizationName",
+            "optional": true,
+            "type": "string | null",
+            "description": "Textual search for organization name"
+          },
+          {
+            "key": "organizationDescription",
+            "optional": true,
+            "type": "string | null",
+            "description": "Textual search for organization description"
+          },
+          {
+            "key": "organizationCategories",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The categories of the forms"
+          },
+          {
+            "key": "organizationTypes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The organization types"
+          },
+          {
+            "key": "organizationZipCodes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The zip codes where the organizations are located"
+          },
+          {
+            "key": "organizationCities",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The cities where the organizations are located"
+          },
+          {
+            "key": "organizationRegions",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The regions where the organizations are located"
+          },
+          {
+            "key": "organizationDepartments",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The departments where the organizations are located"
+          },
+          {
+            "key": "organizationFiscalReceiptEligibility",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Allow only organization with a fiscal receipt eligibility"
+          },
+          {
+            "key": "organizationLinkedPartners",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Organization linked partners"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ action?: string | number | null, record?: { formSlug?: string | number | null, formType?: string | number | null, url?: string | number | null, organizationSlug?: string | number | null } | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, totalCount?: number | string | null, pageIndex?: number | string | null, totalPages?: number | string | null, continuationToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.directory.searchOrganizations",
+      "shortPath": "directory.searchOrganizations",
+      "description": "Search all associations in the public directory by name, place, category or tag. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Default: 20."
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.continuationToken of the page before."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Textual search for organization name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Textual search for organization description"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The categories of the organizations"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The organization types"
+          },
+          {
+            "key": "zipCodes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The zip codes where the organizations are located"
+          },
+          {
+            "key": "cities",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The cities where the organizations are located"
+          },
+          {
+            "key": "regions",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The regions where the organizations are located"
+          },
+          {
+            "key": "departments",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The departments where the organizations are located"
+          },
+          {
+            "key": "fiscalReceiptEligibility",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Allow only organization with a fiscal receipt eligibility"
+          },
+          {
+            "key": "internalTags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Allow only Organization with internal tags this filter is for special operations only"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Allow only Organization with public tags"
+          },
+          {
+            "key": "linkedPartners",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Allow only Organization with linked partners"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ action?: string | number | null, record?: { url?: string | number | null, organizationSlug?: string | number | null } | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, totalCount?: number | string | null, pageIndex?: number | string | null, totalPages?: number | string | null, continuationToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.files.getAnswer",
+      "shortPath": "files.getAnswer",
+      "description": "Get the file someone uploaded as an answer on a form. The id is in the custom fields of an item. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the answer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.forms.createEvent",
+      "shortPath": "forms.createEvent",
+      "description": "Create an event with its prices. Only the type Event works. The web address is made from the title and cannot change. HelloAsso does not say whether the event is public at once: look at its state in forms.list. generateTickets, generateMembershipCards and remindAbandonedCart decide who gets emails. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "formType",
+            "optional": false,
+            "type": "Event",
+            "description": "Only Event works."
+          },
+          {
+            "key": "tierList",
+            "optional": true,
+            "type": "{ label?: string | null, price?: number }[] | null",
+            "description": "The prices, each with a label and a price in cents. 0 is free."
+          },
+          {
+            "key": "banner",
+            "optional": true,
+            "type": "string | null",
+            "description": "The banner of the form"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "The description of form"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "The datetime of the activity end"
+          },
+          {
+            "key": "logo",
+            "optional": true,
+            "type": "string | null",
+            "description": "The logo of the form"
+          },
+          {
+            "key": "privateTitle",
+            "optional": true,
+            "type": "string | null",
+            "description": "Private Title : displayed only in the organization back office"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "The datetime of the activity start"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "The title. The web address is made from it and cannot change."
+          },
+          {
+            "key": "activityTypeId",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "From forms.listActivityTypes."
+          },
+          {
+            "key": "place",
+            "optional": true,
+            "type": "{ address?: string | null, name?: string | null, city?: string | null, zipCode?: string | null, country?: string | null, geoLocation?: { latitude?: number, longitude?: number } }",
+            "description": "PlaceModel class"
+          },
+          {
+            "key": "saleEndDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "The datetime (Inclusive) at which the sales end. If null the orders will be available until the end of the campaign."
+          },
+          {
+            "key": "saleStartDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "The datetime (Inclusive) at which the users can start placing orders. If null the orders will be available as soon as the campaign is published."
+          },
+          {
+            "key": "validityType",
+            "optional": true,
+            "type": "MovingYear | Custom | Illimited",
+            "description": "Enum which represents the membership validity type"
+          },
+          {
+            "key": "acceptOpenDonation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the user will be allowed to make a single open donation with an order. The amount of the donation is open, but 3 presets can be set in OpenDonationPresetAmount"
+          },
+          {
+            "key": "acceptOpenMonthlyDonation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the user will be allowed to make a monthly open donation for donation forms"
+          },
+          {
+            "key": "allowComment",
+            "optional": true,
+            "type": "boolean",
+            "description": "allowComment"
+          },
+          {
+            "key": "amountVisible",
+            "optional": true,
+            "type": "boolean",
+            "description": "amountVisible"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null",
+            "description": "The color of the form"
+          },
+          {
+            "key": "widgetButtonText",
+            "optional": true,
+            "type": "string | null",
+            "description": "The text displayed in the widget button"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ email?: string | null, phoneNumber?: string | null }",
+            "description": "Contact class"
+          },
+          {
+            "key": "displayContributorName",
+            "optional": true,
+            "type": "boolean",
+            "description": "Display contributor name for fundraiser and donation forms."
+          },
+          {
+            "key": "displayParticipantsCount",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates that the members count must be displayed on the form."
+          },
+          {
+            "key": "displayRemainingEntries",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates that the remaining entries must be displayed on the form."
+          },
+          {
+            "key": "financialGoal",
+            "optional": true,
+            "type": "number | null",
+            "description": "The amount to raise, in cents. null means no goal."
+          },
+          {
+            "key": "generateMembershipCards",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether HelloAsso emails membership cards to members."
+          },
+          {
+            "key": "generateTickets",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether HelloAsso emails tickets to participants."
+          },
+          {
+            "key": "invertDescriptions",
+            "optional": true,
+            "type": "boolean",
+            "description": "Allows you to add the long description above the store catalog."
+          },
+          {
+            "key": "labelConditionsAndTermsFile",
+            "optional": true,
+            "type": "string | null",
+            "description": "Label conditions and terms file"
+          },
+          {
+            "key": "longDescription",
+            "optional": true,
+            "type": "string | null",
+            "description": "The long description of the form (rich Html)"
+          },
+          {
+            "key": "openDonationPresetAmounts",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "Up to 3 amounts to propose, in cents."
+          },
+          {
+            "key": "personalizedMessage",
+            "optional": true,
+            "type": "string | null",
+            "description": "Personalized message for participants"
+          },
+          {
+            "key": "projectBeneficiaries",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project beneficiaries of the form (rich Html)"
+          },
+          {
+            "key": "projectExpensesDetails",
+            "optional": true,
+            "type": "string | null",
+            "description": "Details of the project expenses (rich Html)"
+          },
+          {
+            "key": "projectOwners",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the project owners (rich Html)"
+          },
+          {
+            "key": "suggestMonthlyDonation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Suggest monthly donation for donation forms."
+          },
+          {
+            "key": "displayMonthlyDonationsFirst",
+            "optional": true,
+            "type": "boolean",
+            "description": "The monthly donation option should be displayed or selected by default for donation forms."
+          },
+          {
+            "key": "projectTargetCountry",
+            "optional": true,
+            "type": "string | null",
+            "description": "3 letter country code"
+          },
+          {
+            "key": "allowOrganismPayer",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether users are allowed to contribute to this form through an organism (only for donation and crowdfunding)."
+          },
+          {
+            "key": "allowIndividualPayer",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether user are allowed to personally contribute to this form (only for donation and crowdfunding)."
+          },
+          {
+            "key": "remindAbandonedCart",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether HelloAsso emails people who leave without paying."
+          },
+          {
+            "key": "displayVersion",
+            "optional": true,
+            "type": "number | null",
+            "description": "The form display version (only for membership and event)."
+          },
+          {
+            "key": "maxEntries",
+            "optional": true,
+            "type": "number | null",
+            "description": "How many places there are in all. null means no limit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formSlug",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationSlug",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "publicUrl",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Get the public details of a campaign with its prices. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "formType",
+            "optional": false,
+            "type": "CrowdFunding | Membership | Event | Donation | PaymentForm | Checkout | Shop",
+            "description": "The type of the campaign."
+          },
+          {
+            "key": "formSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the campaign in web addresses, from forms.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationLogo",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tiers",
+            "optional": true,
+            "type": "{ customFields?: { id?: string | number | null, values?: (string | number)[] | null, isRequired?: boolean | number | string | null, type?: string | number | null, label?: string | number | null }[] | null, extraOptions?: { customFields?: { id?: string | number | null, values?: (string | number)[] | null, isRequired?: boolean | number | string | null, type?: string | number | null, label?: string | number | null }[] | null, id?: string | number | null, price?: number | string | null, vatRate?: number | string | null, label?: string | number | null, description?: string | number | null, isRequired?: boolean | number | string | null }[] | null, id?: string | number | null, label?: string | number | null, description?: string | number | null, tierType?: string | number | null, price?: number | string | null, vatRate?: number | string | null, minAmount?: number | string | null, paymentFrequency?: string | number | null, maxPerUser?: number | string | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, saleStartDate?: string | number | null, saleEndDate?: string | number | null, isEligibleTaxReceipt?: boolean | number | string | null, terms?: { date?: string | number | null, amount?: number | string | null }[] | null, picture?: { id?: string | number | null, fileName?: string | number | null, publicUrl?: string | number | null, state?: string | number | null } | null, isExcludedFromFormPaymentTerms?: boolean | number | string | null, isFavorite?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "activities",
+            "optional": true,
+            "type": "{ categoryId?: string | number | null, tiers?: { customFields?: { id?: string | number | null, values?: (string | number)[] | null, isRequired?: boolean | number | string | null, type?: string | number | null, label?: string | number | null }[] | null, extraOptions?: { customFields?: { id?: string | number | null, values?: (string | number)[] | null, isRequired?: boolean | number | string | null, type?: string | number | null, label?: string | number | null }[] | null, id?: string | number | null, price?: number | string | null, vatRate?: number | string | null, label?: string | number | null, description?: string | number | null, isRequired?: boolean | number | string | null }[] | null, id?: string | number | null, label?: string | number | null, description?: string | number | null, tierType?: string | number | null, price?: number | string | null, vatRate?: number | string | null, minAmount?: number | string | null, paymentFrequency?: string | number | null, maxPerUser?: number | string | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, saleStartDate?: string | number | null, saleEndDate?: string | number | null, isEligibleTaxReceipt?: boolean | number | string | null, terms?: { date?: string | number | null, amount?: number | string | null }[] | null, picture?: { id?: string | number | null, fileName?: string | number | null, publicUrl?: string | number | null, state?: string | number | null } | null, isExcludedFromFormPaymentTerms?: boolean | number | string | null, isFavorite?: boolean | number | string | null }[] | null, id?: string | number | null, label?: string | number | null, description?: string | number | null, picture?: { id?: string | number | null, fileName?: string | number | null, publicUrl?: string | number | null, state?: string | number | null } | null, state?: string | number | null, validityType?: string | number | null, validityStartDate?: string | number | null, validityEndDate?: string | number | null, maxEntries?: number | string | null, maxEntriesPerCart?: number | string | null, showMaxEntries?: boolean | number | string | null, usePriceGrid?: boolean | number | string | null, isEligibleTaxReceipt?: boolean | number | string | null, allowInstallmentPayment?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "activityCategories",
+            "optional": true,
+            "type": "{ id?: string | number | null, label?: string | number | null, description?: string | number | null, picture?: { id?: string | number | null, fileName?: string | number | null, publicUrl?: string | number | null, state?: string | number | null } | null }[] | null"
+          },
+          {
+            "key": "activityType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "activityTypeId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "place",
+            "optional": true,
+            "type": "{ address?: string | number | null, name?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, geoLocation?: { latitude?: number | string | null, longitude?: number | string | null } | null } | null"
+          },
+          {
+            "key": "saleEndDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "saleStartDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "validityType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "personalizedMessage",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "banner",
+            "optional": true,
+            "type": "{ id?: string | number | null, fileName?: string | number | null, publicUrl?: string | number | null, state?: string | number | null } | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logo",
+            "optional": true,
+            "type": "{ id?: string | number | null, fileName?: string | number | null, publicUrl?: string | number | null, state?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "privateTitle",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "widgetButtonUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "widgetFullUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "widgetVignetteHorizontalUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "widgetVignetteVerticalUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "widgetCounterUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "formSlug",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "formType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationSlug",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.forms.getStats",
+      "shortPath": "forms.getStats",
+      "description": "Get the totals of a campaign. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "formSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the campaign in web addresses, from forms.list."
+          },
+          {
+            "key": "formType",
+            "optional": false,
+            "type": "CrowdFunding | Membership | Event | Donation | PaymentForm | Checkout | Shop",
+            "description": "The type of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalParticipant",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unGroupedTiers",
+            "optional": true,
+            "type": "{ id?: string | number | null, label?: string | number | null, description?: string | number | null, entriesTaken?: number | string | null, maxEntries?: number | string | null, price?: number | string | null, minAmount?: number | string | null, priceCategory?: string | number | null, tierType?: string | number | null, isEnabled?: boolean | number | string | null, activityId?: string | number | null, activityLabel?: string | number | null, categoryId?: string | number | null, categoryLabel?: string | number | null }[] | null"
+          },
+          {
+            "key": "additionalOptions",
+            "optional": true,
+            "type": "{ id?: string | number | null, label?: string | number | null, description?: string | number | null, entriesTaken?: number | string | null, maxEntries?: number | string | null, price?: number | string | null, minAmount?: number | string | null, priceCategory?: string | number | null, tierType?: string | number | null, isEnabled?: boolean | number | string | null, activityId?: string | number | null, activityLabel?: string | number | null, categoryId?: string | number | null, categoryLabel?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List the campaigns of an association, newest first. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "(Public | Private | Draft | Deleted | Disabled)[]",
+            "description": "States to filter Available values: Public: The form is publicly visible and findable on search engines Private: The form is visible only with the URL, you cannot find it on search engines Draft: The form is not yet published but visible if you have admin rights Disabled: The form is disabled and can be reenabled by changing state to public or private"
+          },
+          {
+            "key": "formTypes",
+            "optional": true,
+            "type": "(CrowdFunding | Membership | Event | Donation | PaymentForm | Checkout | Shop)[]",
+            "description": "Types to filter"
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. Left out, HelloAsso uses 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Default: 20."
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.continuationToken of the page before."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ banner?: { id?: string | number | null, fileName?: string | number | null, publicUrl?: string | number | null, state?: string | number | null } | null, currency?: string | number | null, description?: string | number | null, startDate?: string | number | null, endDate?: string | number | null, logo?: { id?: string | number | null, fileName?: string | number | null, publicUrl?: string | number | null, state?: string | number | null } | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, state?: string | number | null, title?: string | number | null, privateTitle?: string | number | null, widgetButtonUrl?: string | number | null, widgetFullUrl?: string | number | null, widgetVignetteHorizontalUrl?: string | number | null, widgetVignetteVerticalUrl?: string | number | null, widgetCounterUrl?: string | number | null, formSlug?: string | number | null, formType?: string | number | null, url?: string | number | null, organizationSlug?: string | number | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, totalCount?: number | string | null, pageIndex?: number | string | null, totalPages?: number | string | null, continuationToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.forms.listActivityTypes",
+      "shortPath": "forms.listActivityTypes",
+      "description": "List the activity types a type of campaign can have. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formType",
+            "optional": false,
+            "type": "CrowdFunding | Membership | Event | Donation | PaymentForm | Checkout | Shop",
+            "description": "The type of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, label?: string | number | null, shortLabel?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "helloasso.api.forms.listTypes",
+      "shortPath": "forms.listTypes",
+      "description": "List which types of campaign an association has. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "(Public | Private | Draft | Deleted | Disabled)[]",
+            "description": "List of Form States to filter with. If none specified, it won't filter results. Available values: Public: The form is publicly visible and findable on search engines Private: The form is visible only with the URL, you cannot find it on search engines Draft: The form is not yet published but visible if you have admin rights Disabled: The form is disabled and can be reenabled by changing state to public or private"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | number)[]"
+      }
+    },
+    {
+      "path": "helloasso.api.forms.setState",
+      "shortPath": "forms.setState",
+      "description": "Publish, hide or close a campaign: Public is found by search engines, Private works only with its link, Draft and Disabled are closed to payers. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "formSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the campaign in web addresses, from forms.list."
+          },
+          {
+            "key": "formType",
+            "optional": false,
+            "type": "CrowdFunding | Membership | Event | Donation | PaymentForm | Checkout | Shop",
+            "description": "The type of the campaign."
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "Public | Private | Draft | Disabled",
+            "description": "Public, Private, Draft or Disabled."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "helloasso.api.items.get",
+      "shortPath": "items.get",
+      "description": "Get one sold item. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The item ID"
+          },
+          {
+            "key": "withDetails",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return the custom fields and options. Left out, HelloAsso uses false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order",
+            "optional": true,
+            "type": "{ id?: string | number | null, date?: string | number | null, formSlug?: string | number | null, formType?: string | number | null, organizationName?: string | number | null, organizationSlug?: string | number | null, organizationType?: string | number | null, organizationIsUnderColucheLaw?: boolean | number | string | null, checkoutIntentId?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, isAnonymous?: boolean | number | string | null, isAmountHidden?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "payer",
+            "optional": true,
+            "type": "{ email?: string | number | null, address?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, company?: string | number | null, dateOfBirth?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null"
+          },
+          {
+            "key": "payments",
+            "optional": true,
+            "type": "{ cashOutState?: string | number | null, shareAmount?: number | string | null, id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, date?: string | number | null, paymentMeans?: string | number | null, installmentNumber?: number | string | null, state?: string | number | null, type?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, paymentOffLineMean?: string | number | null, refundOperations?: { id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, status?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null }[] | null }[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ firstName?: string | number | null, lastName?: string | number | null } | null"
+          },
+          {
+            "key": "priceCategory",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "minAmount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "discount",
+            "optional": true,
+            "type": "{ code?: string | number | null, amount?: number | string | null } | null"
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ name?: string | number | null, amount?: number | string | null, priceCategory?: string | number | null, isRequired?: boolean | number | string | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, optionId?: string | number | null }[] | null"
+          },
+          {
+            "key": "ticketUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "qrCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "membershipCardUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isScanned",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ticketValidationDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dayOfLevy",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tierDescription",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "activityLabel",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "activityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "activityCategoryLabel",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "activityCategoryId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tierId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "initialAmount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.items.listByForm",
+      "shortPath": "items.listByForm",
+      "description": "List what was sold in a campaign, with the person each item is for. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "formSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the campaign in web addresses, from forms.list."
+          },
+          {
+            "key": "formType",
+            "optional": false,
+            "type": "CrowdFunding | Membership | Event | Donation | PaymentForm | Checkout | Shop",
+            "description": "The type of the campaign."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Only from this moment on."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Only before this moment."
+          },
+          {
+            "key": "userSearchKey",
+            "optional": true,
+            "type": "string",
+            "description": "First name, last name or email address of the person or payer."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. Left out, HelloAsso uses 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Default: 20."
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.continuationToken of the page before."
+          },
+          {
+            "key": "tierTypes",
+            "optional": true,
+            "type": "(Donation | Payment | Registration | Membership | MonthlyDonation | MonthlyPayment | OfflineDonation | Contribution | Bonus | Product | Insurance)[]",
+            "description": "The type of tiers"
+          },
+          {
+            "key": "itemStates",
+            "optional": true,
+            "type": "(Waiting | Processed | Registered | Deleted | Unknown | Canceled | Refused | Abandoned)[]",
+            "description": "The item states Available values: Processed: The item is paid and is valid Registered: The item has been registered manually by the organization and is valid Unknown. Canceled: The item has been canceled, and is no longer valid"
+          },
+          {
+            "key": "tierName",
+            "optional": true,
+            "type": "string",
+            "description": "The name of a tier"
+          },
+          {
+            "key": "withDetails",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return the custom fields and options. Left out, HelloAsso uses false."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "Asc | Desc",
+            "description": "Order of the list. Default: Desc."
+          },
+          {
+            "key": "sortField",
+            "optional": true,
+            "type": "Date | UpdateDate | CreationDate",
+            "description": "What to sort by. Default: Date."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ order?: { id?: string | number | null, date?: string | number | null, formSlug?: string | number | null, formType?: string | number | null, organizationName?: string | number | null, organizationSlug?: string | number | null, organizationType?: string | number | null, organizationIsUnderColucheLaw?: boolean | number | string | null, checkoutIntentId?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, isAnonymous?: boolean | number | string | null, isAmountHidden?: boolean | number | string | null } | null, payer?: { email?: string | number | null, address?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, company?: string | number | null, dateOfBirth?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null, payments?: { cashOutState?: string | number | null, shareAmount?: number | string | null, id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, date?: string | number | null, paymentMeans?: string | number | null, installmentNumber?: number | string | null, state?: string | number | null, type?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, paymentOffLineMean?: string | number | null, refundOperations?: { id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, status?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null }[] | null }[] | null, name?: string | number | null, user?: { firstName?: string | number | null, lastName?: string | number | null } | null, priceCategory?: string | number | null, minAmount?: number | string | null, discount?: { code?: string | number | null, amount?: number | string | null } | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, options?: { name?: string | number | null, amount?: number | string | null, priceCategory?: string | number | null, isRequired?: boolean | number | string | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, optionId?: string | number | null }[] | null, ticketUrl?: string | number | null, qrCode?: string | number | null, membershipCardUrl?: string | number | null, isScanned?: boolean | number | string | null, ticketValidationDate?: string | number | null, dayOfLevy?: number | string | null, tierDescription?: string | number | null, activityLabel?: string | number | null, activityId?: string | number | null, activityCategoryLabel?: string | number | null, activityCategoryId?: string | number | null, tierId?: string | number | null, comment?: string | number | null, id?: string | number | null, amount?: number | string | Record<string, number | string> | null, type?: string | number | null, initialAmount?: number | string | null, state?: string | number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, totalCount?: number | string | null, pageIndex?: number | string | null, totalPages?: number | string | null, continuationToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.items.listByOrganization",
+      "shortPath": "items.listByOrganization",
+      "description": "List what an association sold: tickets, memberships, donations and shop items, with the person each is for. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Only from this moment on."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Only before this moment."
+          },
+          {
+            "key": "userSearchKey",
+            "optional": true,
+            "type": "string",
+            "description": "First name, last name or email address of the person or payer."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. Left out, HelloAsso uses 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Default: 20."
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.continuationToken of the page before."
+          },
+          {
+            "key": "tierTypes",
+            "optional": true,
+            "type": "(Donation | Payment | Registration | Membership | MonthlyDonation | MonthlyPayment | OfflineDonation | Contribution | Bonus | Product | Insurance)[]",
+            "description": "The type of tiers Donation, Payment, Registration, Membership, MonthlyDonation, MonthlyPayment, OfflineDonation, Contribution, Bonus"
+          },
+          {
+            "key": "itemStates",
+            "optional": true,
+            "type": "(Waiting | Processed | Registered | Deleted | Unknown | Canceled | Refused | Abandoned)[]",
+            "description": "The item states Available values: Processed: The item is paid and is valid Registered: The item has been registered manually by the organization and is valid Unknown. Canceled: The item has been canceled, and is no longer valid"
+          },
+          {
+            "key": "tierName",
+            "optional": true,
+            "type": "string",
+            "description": "The name of a tier"
+          },
+          {
+            "key": "withDetails",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return the custom fields and options. Left out, HelloAsso uses false."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "Asc | Desc",
+            "description": "Order of the list. Default: Desc."
+          },
+          {
+            "key": "sortField",
+            "optional": true,
+            "type": "Date | UpdateDate | CreationDate",
+            "description": "What to sort by. Default: Date."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ order?: { id?: string | number | null, date?: string | number | null, formSlug?: string | number | null, formType?: string | number | null, organizationName?: string | number | null, organizationSlug?: string | number | null, organizationType?: string | number | null, organizationIsUnderColucheLaw?: boolean | number | string | null, checkoutIntentId?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, isAnonymous?: boolean | number | string | null, isAmountHidden?: boolean | number | string | null } | null, payer?: { email?: string | number | null, address?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, company?: string | number | null, dateOfBirth?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null, payments?: { cashOutState?: string | number | null, shareAmount?: number | string | null, id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, date?: string | number | null, paymentMeans?: string | number | null, installmentNumber?: number | string | null, state?: string | number | null, type?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, paymentOffLineMean?: string | number | null, refundOperations?: { id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, status?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null }[] | null }[] | null, name?: string | number | null, user?: { firstName?: string | number | null, lastName?: string | number | null } | null, priceCategory?: string | number | null, minAmount?: number | string | null, discount?: { code?: string | number | null, amount?: number | string | null } | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, options?: { name?: string | number | null, amount?: number | string | null, priceCategory?: string | number | null, isRequired?: boolean | number | string | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, optionId?: string | number | null }[] | null, ticketUrl?: string | number | null, qrCode?: string | number | null, membershipCardUrl?: string | number | null, isScanned?: boolean | number | string | null, ticketValidationDate?: string | number | null, dayOfLevy?: number | string | null, tierDescription?: string | number | null, activityLabel?: string | number | null, activityId?: string | number | null, activityCategoryLabel?: string | number | null, activityCategoryId?: string | number | null, tierId?: string | number | null, comment?: string | number | null, id?: string | number | null, amount?: number | string | Record<string, number | string> | null, type?: string | number | null, initialAmount?: number | string | null, state?: string | number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, totalCount?: number | string | null, pageIndex?: number | string | null, totalPages?: number | string | null, continuationToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.orders.cancelFuturePayments",
+      "shortPath": "orders.cancelFuturePayments",
+      "description": "Cancel the payments of an order that are still to come. Nothing is refunded. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The order identifier."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "helloasso.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Get one order with its items, payer and payments. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The order ID"
+          },
+          {
+            "key": "withFormData",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to include form data in the response. Left out, HelloAsso uses false."
+          },
+          {
+            "key": "checkPaymentsRefundEligibility",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to check if payments are eligible to refund or not. Left out, HelloAsso uses false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payer",
+            "optional": true,
+            "type": "{ email?: string | number | null, address?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, company?: string | number | null, dateOfBirth?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ payments?: { id?: string | number | null, shareAmount?: number | string | null }[] | null, name?: string | number | null, user?: { firstName?: string | number | null, lastName?: string | number | null } | null, priceCategory?: string | number | null, minAmount?: number | string | null, discount?: { code?: string | number | null, amount?: number | string | null } | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, options?: { name?: string | number | null, amount?: number | string | null, priceCategory?: string | number | null, isRequired?: boolean | number | string | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, optionId?: string | number | null }[] | null, ticketUrl?: string | number | null, qrCode?: string | number | null, membershipCardUrl?: string | number | null, isScanned?: boolean | number | string | null, ticketValidationDate?: string | number | null, dayOfLevy?: number | string | null, tierDescription?: string | number | null, activityLabel?: string | number | null, activityId?: string | number | null, activityCategoryLabel?: string | number | null, activityCategoryId?: string | number | null, tierId?: string | number | null, comment?: string | number | null, id?: string | number | null, amount?: number | string | null, type?: string | number | null, initialAmount?: number | string | null, state?: string | number | null }[] | null"
+          },
+          {
+            "key": "payments",
+            "optional": true,
+            "type": "{ items?: { id?: string | number | null, shareAmount?: number | string | null, shareItemAmount?: number | string | null, shareOptionsAmount?: number | string | null }[] | null, isRefundable?: boolean | number | string | null, cashOutDate?: string | number | null, idCashOut?: string | number | null, cashOutState?: string | number | null, paymentReceiptUrl?: string | number | null, fiscalReceiptUrl?: string | number | null, id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, date?: string | number | null, paymentMeans?: string | number | null, installmentNumber?: number | string | null, state?: string | number | null, type?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, paymentOffLineMean?: string | number | null, refundOperations?: { id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, status?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null }[] | null }[] | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "{ total?: number | string | null, vat?: number | string | null, discount?: number | string | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "formSlug",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "formType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationSlug",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationIsUnderColucheLaw",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "checkoutIntentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null"
+          },
+          {
+            "key": "isAnonymous",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "isAmountHidden",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.orders.getLinks",
+      "shortPath": "orders.getLinks",
+      "description": "Get an order with the links and QR codes of its tickets, membership cards and receipts. Whoever has one can open it, or enter with it, so give them only to the payer or the person on the ticket. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The order ID"
+          },
+          {
+            "key": "withFormData",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to include form data in the response. Left out, HelloAsso uses false."
+          },
+          {
+            "key": "checkPaymentsRefundEligibility",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to check if payments are eligible to refund or not. Left out, HelloAsso uses false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payer",
+            "optional": true,
+            "type": "{ email?: string | number | null, address?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, company?: string | number | null, dateOfBirth?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ payments?: { id?: string | number | null, shareAmount?: number | string | null }[] | null, name?: string | number | null, user?: { firstName?: string | number | null, lastName?: string | number | null } | null, priceCategory?: string | number | null, minAmount?: number | string | null, discount?: { code?: string | number | null, amount?: number | string | null } | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, options?: { name?: string | number | null, amount?: number | string | null, priceCategory?: string | number | null, isRequired?: boolean | number | string | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, optionId?: string | number | null }[] | null, ticketUrl?: string | number | null, qrCode?: string | number | null, membershipCardUrl?: string | number | null, isScanned?: boolean | number | string | null, ticketValidationDate?: string | number | null, dayOfLevy?: number | string | null, tierDescription?: string | number | null, activityLabel?: string | number | null, activityId?: string | number | null, activityCategoryLabel?: string | number | null, activityCategoryId?: string | number | null, tierId?: string | number | null, comment?: string | number | null, id?: string | number | null, amount?: number | string | null, type?: string | number | null, initialAmount?: number | string | null, state?: string | number | null }[] | null"
+          },
+          {
+            "key": "payments",
+            "optional": true,
+            "type": "{ items?: { id?: string | number | null, shareAmount?: number | string | null, shareItemAmount?: number | string | null, shareOptionsAmount?: number | string | null }[] | null, isRefundable?: boolean | number | string | null, cashOutDate?: string | number | null, idCashOut?: string | number | null, cashOutState?: string | number | null, paymentReceiptUrl?: string | number | null, fiscalReceiptUrl?: string | number | null, id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, date?: string | number | null, paymentMeans?: string | number | null, installmentNumber?: number | string | null, state?: string | number | null, type?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, paymentOffLineMean?: string | number | null, refundOperations?: { id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, status?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null }[] | null }[] | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "{ total?: number | string | null, vat?: number | string | null, discount?: number | string | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "formSlug",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "formType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationSlug",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationIsUnderColucheLaw",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "checkoutIntentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null"
+          },
+          {
+            "key": "isAnonymous",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "isAmountHidden",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.orders.listByForm",
+      "shortPath": "orders.listByForm",
+      "description": "List the orders of a campaign. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "formSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the campaign in web addresses, from forms.list."
+          },
+          {
+            "key": "formType",
+            "optional": false,
+            "type": "CrowdFunding | Membership | Event | Donation | PaymentForm | Checkout | Shop",
+            "description": "The type of the campaign."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Only from this moment on."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Only before this moment."
+          },
+          {
+            "key": "userSearchKey",
+            "optional": true,
+            "type": "string",
+            "description": "First name, last name or email address of the person or payer."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. Left out, HelloAsso uses 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Default: 20."
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.continuationToken of the page before."
+          },
+          {
+            "key": "withDetails",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return the custom fields and options. Left out, HelloAsso uses false."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "Asc | Desc",
+            "description": "Order of the list. Default: Desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ payer?: { email?: string | number | null, address?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, company?: string | number | null, dateOfBirth?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null, items?: { payments?: { id?: string | number | null, shareAmount?: number | string | null }[] | null, name?: string | number | null, user?: { firstName?: string | number | null, lastName?: string | number | null } | null, priceCategory?: string | number | null, minAmount?: number | string | null, discount?: { code?: string | number | null, amount?: number | string | null } | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, options?: { name?: string | number | null, amount?: number | string | null, priceCategory?: string | number | null, isRequired?: boolean | number | string | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, optionId?: string | number | null }[] | null, ticketUrl?: string | number | null, qrCode?: string | number | null, membershipCardUrl?: string | number | null, isScanned?: boolean | number | string | null, ticketValidationDate?: string | number | null, dayOfLevy?: number | string | null, tierDescription?: string | number | null, activityLabel?: string | number | null, activityId?: string | number | null, activityCategoryLabel?: string | number | null, activityCategoryId?: string | number | null, tierId?: string | number | null, comment?: string | number | null, id?: string | number | null, amount?: number | string | null, type?: string | number | null, initialAmount?: number | string | null, state?: string | number | null }[] | null, payments?: { items?: { id?: string | number | null, shareAmount?: number | string | null, shareItemAmount?: number | string | null, shareOptionsAmount?: number | string | null }[] | null, isRefundable?: boolean | number | string | null, cashOutDate?: string | number | null, idCashOut?: string | number | null, cashOutState?: string | number | null, paymentReceiptUrl?: string | number | null, fiscalReceiptUrl?: string | number | null, id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, date?: string | number | null, paymentMeans?: string | number | null, installmentNumber?: number | string | null, state?: string | number | null, type?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, paymentOffLineMean?: string | number | null, refundOperations?: { id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, status?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null }[] | null }[] | null, amount?: { total?: number | string | null, vat?: number | string | null, discount?: number | string | null } | null, id?: string | number | null, date?: string | number | null, formSlug?: string | number | null, formType?: string | number | null, organizationName?: string | number | null, organizationSlug?: string | number | null, organizationType?: string | number | null, organizationIsUnderColucheLaw?: boolean | number | string | null, checkoutIntentId?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, isAnonymous?: boolean | number | string | null, isAmountHidden?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, totalCount?: number | string | null, pageIndex?: number | string | null, totalPages?: number | string | null, continuationToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.orders.listByOrganization",
+      "shortPath": "orders.listByOrganization",
+      "description": "List the orders of an association. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Only from this moment on."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Only before this moment."
+          },
+          {
+            "key": "userSearchKey",
+            "optional": true,
+            "type": "string",
+            "description": "First name, last name or email address of the person or payer."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. Left out, HelloAsso uses 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Default: 20."
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.continuationToken of the page before."
+          },
+          {
+            "key": "formTypes",
+            "optional": true,
+            "type": "(CrowdFunding | Membership | Event | Donation | PaymentForm | Checkout | Shop)[]",
+            "description": "The type of the form CrowdFunding, Membership, Event, Donation, PaymentForm, Checkout, Shop"
+          },
+          {
+            "key": "withDetails",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return the custom fields and options. Left out, HelloAsso uses false."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "Asc | Desc",
+            "description": "Order of the list. Default: Desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ payer?: { email?: string | number | null, address?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, company?: string | number | null, dateOfBirth?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null, items?: { payments?: { id?: string | number | null, shareAmount?: number | string | null }[] | null, name?: string | number | null, user?: { firstName?: string | number | null, lastName?: string | number | null } | null, priceCategory?: string | number | null, minAmount?: number | string | null, discount?: { code?: string | number | null, amount?: number | string | null } | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, options?: { name?: string | number | null, amount?: number | string | null, priceCategory?: string | number | null, isRequired?: boolean | number | string | null, customFields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, answer?: string | number | null }[] | null, optionId?: string | number | null }[] | null, ticketUrl?: string | number | null, qrCode?: string | number | null, membershipCardUrl?: string | number | null, isScanned?: boolean | number | string | null, ticketValidationDate?: string | number | null, dayOfLevy?: number | string | null, tierDescription?: string | number | null, activityLabel?: string | number | null, activityId?: string | number | null, activityCategoryLabel?: string | number | null, activityCategoryId?: string | number | null, tierId?: string | number | null, comment?: string | number | null, id?: string | number | null, amount?: number | string | null, type?: string | number | null, initialAmount?: number | string | null, state?: string | number | null }[] | null, payments?: { items?: { id?: string | number | null, shareAmount?: number | string | null, shareItemAmount?: number | string | null, shareOptionsAmount?: number | string | null }[] | null, isRefundable?: boolean | number | string | null, cashOutDate?: string | number | null, idCashOut?: string | number | null, cashOutState?: string | number | null, paymentReceiptUrl?: string | number | null, fiscalReceiptUrl?: string | number | null, id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, date?: string | number | null, paymentMeans?: string | number | null, installmentNumber?: number | string | null, state?: string | number | null, type?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, paymentOffLineMean?: string | number | null, refundOperations?: { id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, status?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null }[] | null }[] | null, amount?: { total?: number | string | null, vat?: number | string | null, discount?: number | string | null } | null, id?: string | number | null, date?: string | number | null, formSlug?: string | number | null, formType?: string | number | null, organizationName?: string | number | null, organizationSlug?: string | number | null, organizationType?: string | number | null, organizationIsUnderColucheLaw?: boolean | number | string | null, checkoutIntentId?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, isAnonymous?: boolean | number | string | null, isAmountHidden?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, totalCount?: number | string | null, pageIndex?: number | string | null, totalPages?: number | string | null, continuationToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Get the public details of an association. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "facebookPage",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "galleryImages",
+            "optional": true,
+            "type": "{ caption?: string | number | null, id?: string | number | null, url?: string | number | null }[] | null"
+          },
+          {
+            "key": "longDescription",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "twitterPage",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "videos",
+            "optional": true,
+            "type": "{ id?: string | number | null, url?: string | number | null }[] | null"
+          },
+          {
+            "key": "webSite",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isAuthenticated",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "displayCoordinates",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "isCashInCompliant",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "banner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fiscalReceiptEligibility",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "fiscalReceiptIssuanceEnabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "geolocation",
+            "optional": true,
+            "type": "{ latitude?: number | string | null, longitude?: number | string | null } | null"
+          },
+          {
+            "key": "rnaNumber",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logo",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "zipCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "categoryJoId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationSlug",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.organizations.listCategories",
+      "shortPath": "organizations.listCategories",
+      "description": "List the official categories of associations. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, label?: string | number | null, shortLabel?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "helloasso.api.organizations.listLegalStatuses",
+      "shortPath": "organizations.listLegalStatuses",
+      "description": "List the legal forms an association can have. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, label?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "helloasso.api.organizations.listMine",
+      "shortPath": "organizations.listMine",
+      "description": "List the associations this connection may manage, with the organizationSlug other operations take. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ logo?: string | number | null, name?: string | number | null, role?: string | number | null, city?: string | number | null, zipCode?: string | number | null, description?: string | number | null, updateDate?: string | number | null, categoryJoId?: string | number | null, url?: string | number | null, organizationSlug?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "helloasso.api.partner.deleteNotifications",
+      "shortPath": "partner.deleteNotifications",
+      "description": "Stop sending notifications of all linked associations to the partner address. Only with the key of a partner.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notificationType",
+            "optional": true,
+            "type": "Payment | Order | Form | Organization",
+            "description": "The type whose address goes. Leave it out for the address of all types."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "helloasso.api.partner.deleteOrganizationNotifications",
+      "shortPath": "partner.deleteOrganizationNotifications",
+      "description": "Stop sending notifications of one association to its address. Only with a partner app, through the sign-in of the association.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "notificationType",
+            "optional": true,
+            "type": "Payment | Order | Form | Organization",
+            "description": "The type whose address goes. Leave it out for the address of all types."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "helloasso.api.partner.get",
+      "shortPath": "partner.get",
+      "description": "Get the partner account of this key, with its rights. Of its notification addresses only the server is shown. Only with the key of a partner.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logo",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logoRectangle",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "apiClient",
+            "optional": true,
+            "type": "{ id?: string | number | null, secret?: string | number | null, partnerName?: string | number | null, privileges?: (string | number)[] | null, domain?: string | number | null } | null"
+          },
+          {
+            "key": "urlNotificationList",
+            "optional": true,
+            "type": "{ url?: string | number | null, apiNotificationType?: string | number | null, signatureKey?: string | number | null }[] | null"
+          },
+          {
+            "key": "partnerStatistics",
+            "optional": true,
+            "type": "{ linkedOrganizationsCount?: number | string | null, linkedOrganizationsCollectedAmount?: number | string | null, checkoutCollectedAmount?: number | string | null, organizationsUsingCheckout?: number | string | null, availableOrganizationsAccessTokenCount?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.partner.listOrganizations",
+      "shortPath": "partner.listOrganizations",
+      "description": "List the associations linked to this partner. The totals are always -1. Only with the key of a partner.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Default: 20."
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.continuationToken of the page before."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ organization?: { tags?: (string | number)[] | null, linkedPartners?: (string | number)[] | null, isAuthenticated?: boolean | number | string | null, displayCoordinates?: boolean | number | string | null, isCashInCompliant?: boolean | number | string | null, banner?: string | number | null, fiscalReceiptEligibility?: boolean | number | string | null, fiscalReceiptIssuanceEnabled?: boolean | number | string | null, type?: string | number | null, category?: string | number | null, address?: string | number | null, geolocation?: { latitude?: number | string | null, longitude?: number | string | null } | null, rnaNumber?: string | number | null, logo?: string | number | null, name?: string | number | null, role?: string | number | null, city?: string | number | null, zipCode?: string | number | null, description?: string | number | null, updateDate?: string | number | null, categoryJoId?: string | number | null, url?: string | number | null, organizationSlug?: string | number | null } | null, availableAccessToken?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, totalCount?: number | string | null, pageIndex?: number | string | null, totalPages?: number | string | null, continuationToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.partner.setDomain",
+      "shortPath": "partner.setDomain",
+      "description": "Set the domain sign-ins may return to. Sign-ins that return to another domain stop working. Only with the key of a partner.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Such as example.org."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "helloasso.api.partner.setNotifications",
+      "shortPath": "partner.setNotifications",
+      "description": "Send the notifications of all linked associations to an address. It replaces the one that is set for that type, also one that Corsair set: its events stop then. The reply has the signing key. Only with the key of a partner.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "An https address."
+          },
+          {
+            "key": "notificationType",
+            "optional": true,
+            "type": "Payment | Order | Form | Organization",
+            "description": "Only this type. Leave it out for every type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "apiNotificationType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "signatureKey",
+            "optional": false,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.partner.setOrganizationNotifications",
+      "shortPath": "partner.setOrganizationNotifications",
+      "description": "Send the notifications of one association to an address. It replaces the one that is set for that type, also one that Corsair set: its events stop then. The reply has the signing key. Only with a partner app, through the sign-in of the association.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "An https address."
+          },
+          {
+            "key": "notificationType",
+            "optional": true,
+            "type": "Payment | Order | Form | Organization",
+            "description": "Only this type. Leave it out for every type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "apiNotificationType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "signatureKey",
+            "optional": false,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.payments.get",
+      "shortPath": "payments.get",
+      "description": "Get one payment with its refunds, also those that failed: a refund in refundOperations with the status Refused, Error, Aborted or Canceled gave no money back. The amount of a refund leaves out tip and insurance. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paymentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The payment identifier."
+          },
+          {
+            "key": "withFailedRefundOperation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return refunds that failed too. This plugin asks for them unless you say false. Left out, HelloAsso uses false. Defaults to true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardExpirationDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "disputes",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | number | null, date?: string | number | null }[] | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "{ id?: string | number | null, date?: string | number | null, formSlug?: string | number | null, formType?: string | number | null, organizationName?: string | number | null, organizationSlug?: string | number | null, organizationType?: string | number | null, organizationIsUnderColucheLaw?: boolean | number | string | null, checkoutIntentId?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, isAnonymous?: boolean | number | string | null, isAmountHidden?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "payer",
+            "optional": true,
+            "type": "{ email?: string | number | null, address?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, company?: string | number | null, dateOfBirth?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ shareAmount?: number | string | null, shareItemAmount?: number | string | null, shareOptionsAmount?: number | string | null, activityLabel?: string | number | null, activityId?: string | number | null, id?: string | number | null, amount?: number | string | null, type?: string | number | null, initialAmount?: number | string | null, state?: string | number | null, name?: string | number | null }[] | null"
+          },
+          {
+            "key": "displayData",
+            "optional": true,
+            "type": "{ formDisplayType?: string | number | null, isTapToPay?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "cashOutDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "idCashOut",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "cashOutState",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paymentReceiptUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fiscalReceiptUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "amountTip",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "amountInsurance",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paymentMeans",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "installmentNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null"
+          },
+          {
+            "key": "paymentOffLineMean",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "refundOperations",
+            "optional": true,
+            "type": "{ id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, status?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.payments.listByForm",
+      "shortPath": "payments.listByForm",
+      "description": "List the payments of a campaign. A payment taken with Tap to Pay has N/A as name and email. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "formSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the campaign in web addresses, from forms.list."
+          },
+          {
+            "key": "formType",
+            "optional": false,
+            "type": "CrowdFunding | Membership | Event | Donation | PaymentForm | Checkout | Shop",
+            "description": "The type of the campaign."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Only from this moment on."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Only before this moment."
+          },
+          {
+            "key": "userSearchKey",
+            "optional": true,
+            "type": "string",
+            "description": "First name, last name or email address of the person or payer."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. Left out, HelloAsso uses 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Default: 20."
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.continuationToken of the page before."
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "(Pending | Authorized | Refused | Unknown | Registered | Error | Refunded | Refunding | Waiting | Canceled | Contested | WaitingBankValidation | WaitingBankWithdraw | Abandoned | WaitingAuthentication | AuthorizedPreprod | Corrected | Deleted | Inconsistent | NoDonation | Init)[]",
+            "description": "Filter results by states of payments Available values: Pending: A payment scheduled at a later date, not yet processed. Authorized: The payment has been authorized, validated, processed. Refused: The payment has been refused by the bank. Unknown. Registered: Represents a payment made offline. Probably for an item of type Refunded: The payment has been refunded. Refunding: The payment is being refunded."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "Asc | Desc",
+            "description": "Order of the list. Default: Desc."
+          },
+          {
+            "key": "sortField",
+            "optional": true,
+            "type": "Date | UpdateDate | CreationDate",
+            "description": "What to sort by. Default: Date."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ order?: { id?: string | number | null, date?: string | number | null, formSlug?: string | number | null, formType?: string | number | null, organizationName?: string | number | null, organizationSlug?: string | number | null, organizationType?: string | number | null, organizationIsUnderColucheLaw?: boolean | number | string | null, checkoutIntentId?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, isAnonymous?: boolean | number | string | null, isAmountHidden?: boolean | number | string | null } | null, payer?: { email?: string | number | null, address?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, company?: string | number | null, dateOfBirth?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null, items?: { shareAmount?: number | string | null, shareItemAmount?: number | string | null, shareOptionsAmount?: number | string | null, activityLabel?: string | number | null, activityId?: string | number | null, id?: string | number | null, amount?: number | string | null, type?: string | number | null, initialAmount?: number | string | null, state?: string | number | null, name?: string | number | null }[] | null, displayData?: { formDisplayType?: string | number | null, isTapToPay?: boolean | number | string | null } | null, cashOutDate?: string | number | null, idCashOut?: string | number | null, cashOutState?: string | number | null, paymentReceiptUrl?: string | number | null, fiscalReceiptUrl?: string | number | null, id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, date?: string | number | null, paymentMeans?: string | number | null, installmentNumber?: number | string | null, state?: string | number | null, type?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, paymentOffLineMean?: string | number | null, refundOperations?: { id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, status?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null }[] | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, totalCount?: number | string | null, pageIndex?: number | string | null, totalPages?: number | string | null, continuationToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.payments.listByOrganization",
+      "shortPath": "payments.listByOrganization",
+      "description": "List the payments to an association. A payment taken with Tap to Pay has N/A as name and email. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Only from this moment on."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Only before this moment."
+          },
+          {
+            "key": "userSearchKey",
+            "optional": true,
+            "type": "string",
+            "description": "First name, last name or email address of the person or payer."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. Left out, HelloAsso uses 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page. Default: 20."
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.continuationToken of the page before."
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "(Pending | Authorized | Refused | Unknown | Registered | Error | Refunded | Refunding | Waiting | Canceled | Contested | WaitingBankValidation | WaitingBankWithdraw | Abandoned | WaitingAuthentication | AuthorizedPreprod | Corrected | Deleted | Inconsistent | NoDonation | Init)[]",
+            "description": "The payment states Available values: Pending: A payment scheduled at a later date, not yet processed. Authorized: The payment has been authorized, validated, processed. Refused: The payment has been refused by the bank. Unknown. Registered: Represents a payment made offline. Probably for an item of type Refunded: The payment has been refunded. Refunding: The payment is being refunded."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "Asc | Desc",
+            "description": "Order of the list. Default: Desc."
+          },
+          {
+            "key": "sortField",
+            "optional": true,
+            "type": "Date | UpdateDate | CreationDate",
+            "description": "What to sort by. Default: Date."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ order?: { id?: string | number | null, date?: string | number | null, formSlug?: string | number | null, formType?: string | number | null, organizationName?: string | number | null, organizationSlug?: string | number | null, organizationType?: string | number | null, organizationIsUnderColucheLaw?: boolean | number | string | null, checkoutIntentId?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, isAnonymous?: boolean | number | string | null, isAmountHidden?: boolean | number | string | null } | null, payer?: { email?: string | number | null, address?: string | number | null, city?: string | number | null, zipCode?: string | number | null, country?: string | number | null, company?: string | number | null, dateOfBirth?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null, items?: { shareAmount?: number | string | null, shareItemAmount?: number | string | null, shareOptionsAmount?: number | string | null, activityLabel?: string | number | null, activityId?: string | number | null, id?: string | number | null, amount?: number | string | null, type?: string | number | null, initialAmount?: number | string | null, state?: string | number | null, name?: string | number | null }[] | null, displayData?: { formDisplayType?: string | number | null, isTapToPay?: boolean | number | string | null } | null, cashOutDate?: string | number | null, idCashOut?: string | number | null, cashOutState?: string | number | null, paymentReceiptUrl?: string | number | null, fiscalReceiptUrl?: string | number | null, id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, date?: string | number | null, paymentMeans?: string | number | null, installmentNumber?: number | string | null, state?: string | number | null, type?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null, paymentOffLineMean?: string | number | null, refundOperations?: { id?: string | number | null, amount?: number | string | null, amountTip?: number | string | null, amountInsurance?: number | string | null, status?: string | number | null, meta?: { createdAt?: string | number | null, updatedAt?: string | number | null, authorEmail?: string | number | null, expiresAt?: string | number | null } | null }[] | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, totalCount?: number | string | null, pageIndex?: number | string | null, totalPages?: number | string | null, continuationToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.payments.refund",
+      "shortPath": "payments.refund",
+      "description": "Refund a payment. Without amount the whole payment is refunded. Read state in the reply: Refused, Error, Aborted or Canceled means that no money went back. A refund can also fail later. Then payments.get shows the payment as Authorized again and the failed refund in refundOperations, while its items can stay Canceled. Payments taken with Tap to Pay cannot be refunded. HelloAsso may ask for a confirmation code of the administrator, and then the refund has to be made in HelloAsso itself. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it. HelloAsso closed refunds for those keys in May 2026, so without one refund in HelloAsso itself.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paymentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The payment identifier."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "The comment about this refund."
+          },
+          {
+            "key": "cancelOrder",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether to cancel the payments still to come and the items of the order too. Only with a full refund."
+          },
+          {
+            "key": "sendRefundMail",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether HelloAsso emails the payer about the refund."
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number",
+            "description": "The part to refund, in cents, for a payment that went through Stripe. Leave it out to refund the whole payment. 0 is refused, because HelloAsso reads it as the whole payment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cancelOrder",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "creationDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sendRefundMail",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.payouts.get",
+      "shortPath": "payouts.get",
+      "description": "List the payments in one payout to the bank account of an association. payments.get gives the payout id as idCashOut. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationSlug",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the association in web addresses, from organizations.listMine."
+          },
+          {
+            "key": "cashOutId",
+            "optional": false,
+            "type": "string | number",
+            "description": "idCashOut of a payment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ campaignType?: string | number | null, campaignName?: string | number | null, operationType?: string | number | null, credit?: number | string | null, debit?: number | string | null, orderId?: string | number | null, paymentId?: string | number | null, paymentDate?: string | number | null, paymentMethod?: string | number | null, paymentStatus?: string | number | null, cashOutDate?: string | number | null, cashOutId?: string | number | null, designation?: string | number | null, payerCompany?: string | number | null, payerLastName?: string | number | null, payerFirstName?: string | number | null, payerEmail?: string | number | null, payerSiren?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "helloasso.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "Get one internal tag, with how often it is used and what its campaigns collected when asked. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagName",
+            "optional": false,
+            "type": "string | number",
+            "description": "The name of the tag."
+          },
+          {
+            "key": "withCount",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true : Count of times Tag is used. Left out, HelloAsso uses false."
+          },
+          {
+            "key": "withAmount",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true : Amount collected by all forms linked to this Tag. Left out, HelloAsso uses false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "formCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organizationCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tagType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tagParent",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, formCount?: number | string | null, organizationCount?: number | string | null, tagType?: string | number | null, tagParent?: JsonValue | null, amountCollected?: number | string | null } | null"
+          },
+          {
+            "key": "amountCollected",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helloasso.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List the public tags. Works with the key of an association or a partner sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | number | null, score?: number | string | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "helloasso.webhooks.form.created",
+      "shortPath": "form.created",
+      "description": "A campaign was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "Form"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organizationSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "oldOrganizationSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "formType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "formSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "compliant",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "responseType": "{ event: Order | Payment | Form | Organization | Organization.IsCashinCompliant, id?: string, state?: string, orderId?: string, organizationSlug?: string, oldOrganizationSlug?: string, formType?: string, formSlug?: string, compliant?: boolean }",
+      "usageExample": "helloasso({\n    webhookHooks: {\n        form: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "helloasso.webhooks.order.created",
+      "shortPath": "order.created",
+      "description": "An order was placed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "Order"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organizationSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "oldOrganizationSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "formType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "formSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "compliant",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "responseType": "{ event: Order | Payment | Form | Organization | Organization.IsCashinCompliant, id?: string, state?: string, orderId?: string, organizationSlug?: string, oldOrganizationSlug?: string, formType?: string, formSlug?: string, compliant?: boolean }",
+      "usageExample": "helloasso({\n    webhookHooks: {\n        order: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "helloasso.webhooks.organization.complianceChanged",
+      "shortPath": "organization.complianceChanged",
+      "description": "An association may take payments now, or no longer.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "Organization.IsCashinCompliant"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organizationSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "oldOrganizationSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "formType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "formSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "compliant",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "responseType": "{ event: Order | Payment | Form | Organization | Organization.IsCashinCompliant, id?: string, state?: string, orderId?: string, organizationSlug?: string, oldOrganizationSlug?: string, formType?: string, formSlug?: string, compliant?: boolean }",
+      "usageExample": "helloasso({\n    webhookHooks: {\n        organization: {\n            complianceChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "helloasso.webhooks.organization.renamed",
+      "shortPath": "organization.renamed",
+      "description": "An association changed its name, and its organizationSlug with it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "Organization"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organizationSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "oldOrganizationSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "formType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "formSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "compliant",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "responseType": "{ event: Order | Payment | Form | Organization | Organization.IsCashinCompliant, id?: string, state?: string, orderId?: string, organizationSlug?: string, oldOrganizationSlug?: string, formType?: string, formSlug?: string, compliant?: boolean }",
+      "usageExample": "helloasso({\n    webhookHooks: {\n        organization: {\n            renamed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "helloasso.webhooks.payment.updated",
+      "shortPath": "payment.updated",
+      "description": "A payment was authorized, refused, refunded, contested or canceled. state says which.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "Payment"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organizationSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "oldOrganizationSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "formType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "formSlug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "compliant",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "responseType": "{ event: Order | Payment | Form | Organization | Organization.IsCashinCompliant, id?: string, state?: string, orderId?: string, organizationSlug?: string, oldOrganizationSlug?: string, formType?: string, formSlug?: string, compliant?: boolean }",
+      "usageExample": "helloasso({\n    webhookHooks: {\n        payment: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
