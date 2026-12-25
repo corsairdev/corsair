@@ -69,7 +69,10 @@ export async function send(
 	args: Loose,
 ) {
 	const { baseUrl, key } = JSON.parse(resolved);
-	if (id.startsWith('workflows.')) refuseHidden(args);
+	// Replies show these with [set], which must not be saved as the value.
+	if (/^workflows\.(create|update)$/.test(id))
+		refuseHidden(((args.steps ?? []) as Loose[]).map(({ config }) => config));
+	if (/^sharedLinks\.(create|update)$/.test(id)) refuseHidden(args.password);
 	const target = {
 		base: `${server(baseUrl)}/api`,
 		headers: { 'x-api-key': key },
@@ -127,6 +130,20 @@ function prepare(id: string, args: Loose): Loose {
 	return { ...args };
 }
 
+/** Where Apprise runs. The rest of its address can hold a token, so it is not shown. */
+// Settings have passed no schema yet, so anything can come in.
+function origin(raw: unknown) {
+	if (typeof raw !== 'string' || !raw) return raw;
+	try {
+		const url = new URL(raw);
+		if (!/^https?:$/.test(url.protocol)) return '[set]';
+		const rest = url.username || url.password || url.pathname + url.search;
+		return rest === '/' ? url.origin : `${url.origin}/[set]`;
+	} catch {
+		return '[set]';
+	}
+}
+
 // Passwords the server sends back with its settings and links, by their exact place.
 function hide(place: unknown, field: string) {
 	const record = Object(place);
@@ -142,7 +159,7 @@ function clean(id: string, reply: unknown) {
 		hide(oauth, 'clientSecret');
 		hide(notifications?.apprise, 'password');
 		if (notifications?.apprise)
-			notifications.apprise.url = hidden(notifications.apprise.url);
+			notifications.apprise.url = origin(notifications.apprise.url);
 		hide(notifications?.smtp?.transport, 'password');
 	}
 	if (id === 'adminConfig.listFields' && Array.isArray(reply))
@@ -151,28 +168,38 @@ function clean(id: string, reply: unknown) {
 			const address = /apprise\.url$/i.test(key);
 			if (!address && !/(secret|password)$/i.test(key)) continue;
 			for (const place of [entry, ...(Array.isArray(sources) ? sources : [])])
-				if (address) Object(place).value = hidden(Object(place).value);
+				if (address) Object(place).value = origin(Object(place).value);
 				else hide(place, 'value');
 		}
 	if (/^sharedLinks\.(list|get|create|update)$/.test(id))
 		for (const link of Array.isArray(reply) ? reply : [reply])
 			hide(link, 'password');
+	// The supporter key of a person can be used by others.
+	if (/^(users|adminUsers)\./.test(id))
+		for (const user of Array.isArray(reply) ? reply : [reply]) {
+			const { license } = Object(user);
+			if (license) user.license = { activatedAt: license.activatedAt };
+		}
 	// A key without its secret is of no use, so the reply must not pass as complete.
 	if (/^apiKeys\.(create|rotate)$/.test(id) && !Object(reply).secret)
 		return { ...Object(reply), secret: undefined };
 	// Addresses of notification services hold their tokens.
 	if (/^(users|adminUsers)\.(get|update)Preferences$/.test(id))
 		hide(appriseNotifications, 'urls');
-	return id.startsWith('workflows.') ? steps(reply) : reply;
+	if (id.startsWith('workflows.'))
+		for (const workflow of Array.isArray(reply) ? reply : [reply])
+			for (const step of Object(workflow).steps ?? [])
+				step.config = settings(step.config);
+	return reply;
 }
 
 /** Settings of a workflow step can hold an address with a token. */
-function steps(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(steps);
+function settings(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(settings);
 	if (typeof value === 'string')
-		return /^https?:\/\//.test(value) ? hidden(value) : value;
+		return /^https?:\/\//i.test(value) ? hidden(value) : value;
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
-		Object.entries(value).map(([name, item]) => [name, steps(item)]),
+		Object.entries(value).map(([name, item]) => [name, settings(item)]),
 	);
 }

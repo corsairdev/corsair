@@ -16,7 +16,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Comment on or like an album or an item in it. Members of the album can see it. A second like changes nothing, a second comment is added.',
+			'Comment on or like an album or an item in it. A comment needs its text. Members of the album can see it. A second like changes nothing, a second comment is added.',
 	},
 	'activities.getStatistics': {
 		method: 'GET',
@@ -1339,7 +1339,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the password, end date, slug or rights of a shared link. Only the fields sent are changed. Without a slug the link is read first to keep the one it has, which needs the sharedLink.read permission. With password null anyone who has the link can open it, and with expiresAt null it never ends.',
+			'Change the password, end date, slug or rights of a shared link. Only the fields sent are changed. Without a slug the link is read first to keep the one it has, which needs the sharedLink.read permission. A slug that someone changes at that same moment is lost. Without a password it keeps the one it has. With password null anyone who has the link can open it, and with expiresAt null it never ends.',
 	},
 	'sharedLinks.delete': {
 		method: 'DELETE',
@@ -1640,7 +1640,8 @@ export const routes = {
 		method: 'GET',
 		path: '/workflows/{id}',
 		riskLevel: 'read',
-		description: 'Get one workflow with its steps.',
+		description:
+			'Get one workflow with its steps. In the addresses its steps use, [set] stands for values that may be secret.',
 	},
 	'workflows.update': {
 		method: 'PATCH',
@@ -1648,7 +1649,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a workflow, or turn it on or off. Steps sent here replace all steps.',
+			'Change a workflow, or turn it on or off. Steps sent here replace all steps. Where workflows.get shows [set] in an address, give the real one again.',
 	},
 	'workflows.delete': {
 		method: 'DELETE',

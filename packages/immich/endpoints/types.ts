@@ -719,11 +719,7 @@ const integrityReportSummaryResponseReply = z.looseObject({
 	missing_file: count.nullish(),
 	untracked_file: count.nullish(),
 });
-const userLicenseReply = z.looseObject({
-	activatedAt: text.nullish(),
-	activationKey: text.nullish(),
-	licenseKey: text.nullish(),
-});
+const userLicenseReply = z.looseObject({ activatedAt: text.nullish() });
 const userAdminResponseReply = z.looseObject({
 	avatarColor: text.nullish(),
 	clusterGroupId: id.nullish(),
@@ -1430,15 +1426,20 @@ export const immichEndpointInputSchemas = {
 		type: z.enum(['comment', 'like']).optional().describe('Reaction type'),
 		userId: id.optional().describe('Filter by user ID'),
 	}),
-	'activities.create': z.strictObject({
-		albumId: id.describe('Album ID'),
-		assetId: id.optional().describe('Asset ID (if activity is for an asset)'),
-		comment: z
-			.string()
-			.optional()
-			.describe('Comment text (required if type is comment)'),
-		type: z.enum(['comment', 'like']).describe('Reaction type'),
-	}),
+	'activities.create': z
+		.strictObject({
+			albumId: id.describe('Album ID'),
+			assetId: id.optional().describe('Asset ID (if activity is for an asset)'),
+			comment: z
+				.string()
+				.optional()
+				.describe('Comment text (required if type is comment)'),
+			type: z.enum(['comment', 'like']).describe('Reaction type'),
+		})
+		.refine(
+			(value) => value.type !== 'comment' || Boolean(value.comment),
+			'A comment needs its text in comment',
+		),
 	'activities.getStatistics': z.strictObject({
 		albumId: id.describe('Album ID'),
 		assetId: id.optional().describe('Asset ID (if activity is for an asset)'),
@@ -2987,7 +2988,7 @@ export const immichEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Password visitors need, or null to open the link without one.',
+					'Password visitors need, or null to open the link without one. Leave it out to keep the one it has.',
 				),
 			showMetadata: z.boolean().optional().describe('Show metadata'),
 			slug: z

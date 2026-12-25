@@ -1,5 +1,8 @@
 import { send, server } from './client';
-import { immichEndpointOutputSchemas } from './endpoints/types';
+import {
+	immichEndpointInputSchemas,
+	immichEndpointOutputSchemas,
+} from './endpoints/types';
 import { immich } from './index';
 
 const options = JSON.stringify({
@@ -260,26 +263,114 @@ test('does not call a new key done without its secret', async () => {
 	});
 });
 
-test('hides the values in the addresses a workflow or Apprise uses', async () => {
-	const url = 'https://example.org/hook?token=private';
-	const shown = 'https://example.org/hook?token=[set]';
-	replies = [
-		json({ id, steps: [{ config: { url, note: 'a?b' } }] }),
-		json({ notifications: { apprise: { url } } }),
-	];
-	await expect(send(options, 'workflows.get', { id })).resolves.toEqual({
+test('hides the values in the addresses of workflow steps, and nothing else', async () => {
+	const url = 'HTTPS://example.org/hook?token=private';
+	const shown = 'HTTPS://example.org/hook?token=[set]';
+	const workflow = (address: string) => ({
 		id,
-		steps: [{ config: { url: shown, note: 'a?b' } }],
+		name: 'https://example.org/?album=Italy',
+		description: 'https://example.org/?a=b',
+		steps: [{ config: { url: address, note: 'a?b' } }],
 	});
+	replies = [json(workflow(url)), json([workflow(url)])];
+	await expect(send(options, 'workflows.get', { id })).resolves.toEqual(
+		workflow(shown),
+	);
+	await expect(send(options, 'workflows.list', {})).resolves.toEqual([
+		workflow(shown),
+	]);
+	calls = [];
+	for (const name of ['workflows.update', 'workflows.create'] as const)
+		await expect(send(options, name, workflow(shown))).rejects.toThrow(
+			'stands for a value',
+		);
+	expect(calls).toEqual([]);
+	// A name can hold the mark, and so can what someone looks for.
+	await send(options, 'workflows.update', { id, name: 'Album [set]' });
+	await send(options, 'workflows.list', { name: 'Album [set]' });
+	expect(calls).toHaveLength(2);
+});
+
+test.each([
+	['https://apprise.example.org/', 'https://apprise.example.org'],
+	['https://apprise.example.org', 'https://apprise.example.org'],
+	[
+		'https://apprise.example.org/notify/private',
+		'https://apprise.example.org/[set]',
+	],
+	[
+		'https://private:private@apprise.example.org',
+		'https://apprise.example.org/[set]',
+	],
+	['tgram://private/1', '[set]'],
+	['private', '[set]'],
+	['', ''],
+])('shows of the Apprise address %s only %s', async (url, shown) => {
+	const field = { key: 'notifications.apprise.url', value: url };
+	replies = [
+		json({ notifications: { apprise: { url } } }),
+		json([{ ...field, sources: [{ source: 'database', value: url }] }]),
+	];
 	await expect(send(options, 'adminConfig.get', {})).resolves.toEqual({
 		notifications: { apprise: { url: shown } },
 	});
+	await expect(send(options, 'adminConfig.listFields', {})).resolves.toEqual([
+		{
+			...field,
+			value: shown,
+			sources: [{ source: 'database', value: shown }],
+		},
+	]);
+});
+
+test('never saves the mark as the password of a shared link', async () => {
+	replies = [json({ id, slug: null, password: 'private' })];
+	const link = await send(options, 'sharedLinks.get', { id });
+	expect(link).toMatchObject({ password: '[set]' });
+	calls = [];
+	const { password } = Object(link);
+	for (const name of ['sharedLinks.update', 'sharedLinks.create'] as const)
+		await expect(
+			send(options, name, { id, password, description: 'Italy' }),
+		).rejects.toThrow('or leave it out');
+	expect(calls).toEqual([]);
+	await send(options, 'sharedLinks.update', {
+		id,
+		slug: null,
+		password: 'new',
+	});
+	expect(calls[0]?.init.body).toBe('{"slug":null,"password":"new"}');
+});
+
+test('keeps the supporter keys of people to itself', async () => {
+	const user = (license: object | null) => ({ id, name: 'Anna', license });
+	const activatedAt = '2026-01-01T00:00:00.000Z';
+	const full = user({
+		activatedAt,
+		licenseKey: 'private',
+		activationKey: 'private',
+	});
+	replies = [json(full), json([full, user(null)]), json(full)];
+	await expect(send(options, 'users.getMe', {})).resolves.toEqual(
+		user({ activatedAt }),
+	);
+	await expect(send(options, 'adminUsers.list', {})).resolves.toEqual([
+		user({ activatedAt }),
+		user(null),
+	]);
 	await expect(
-		send(options, 'workflows.update', {
-			id,
-			steps: [{ config: { url: shown } }],
-		}),
-	).rejects.toThrow('stands for a value');
+		send(options, 'adminUsers.update', { id, name: 'Anna' }),
+	).resolves.toEqual(user({ activatedAt }));
+});
+
+test('a comment needs its text, a like does not', () => {
+	const input = immichEndpointInputSchemas['activities.create'];
+	const base = { albumId: id };
+	expect(input.safeParse({ ...base, type: 'comment' }).success).toBe(false);
+	expect(
+		input.safeParse({ ...base, type: 'comment', comment: 'Nice' }).success,
+	).toBe(true);
+	expect(input.safeParse({ ...base, type: 'like' }).success).toBe(true);
 });
 
 test.each([
