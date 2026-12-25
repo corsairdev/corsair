@@ -1,0 +1,793 @@
+---
+title: "Fathom Analytics API reference"
+sidebarTitle: "API"
+description: "API reference for Fathom Analytics: every `fathomanalytics.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the name and email address of the account the token belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.fathomanalytics.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `object` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getToken
+
+`account.getToken`
+
+Get the name, permissions and expiry date of the API token in use. The token itself is not in the reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.fathomanalytics.api.account.getToken({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `abilities` | `(string \| number)[]` | Yes | — |
+| `last_used_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Events
+
+### list
+
+`events.list`
+
+List the events a site has tracked, by name, up to 1000 a page. currency is null when the event uses the default of the site.
+
+**Risk:** `read`
+
+```ts
+await corsair.fathomanalytics.api.events.list({ site_id: 'CDBUGS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+| `starting_after` | `string` | No | The name of the last item of a page, for the page after it. |
+| `ending_before` | `string` | No | The name of the first item of a page, for the page before it. Not together with starting_after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `has_more` | `boolean \| number \| string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | number | null,
+  name?: string | number | null,
+  currency?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resetCurrency
+
+`events.resetCurrency`
+
+Remove the currency set for an event, so it has the default of the site again. The data of the event stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fathomanalytics.api.events.resetCurrency({ site_id: 'CDBUGS', name: 'Purchase early access' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+| `name` | `string` | Yes | Name of the event, as in events.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### setCurrency
+
+`events.setCurrency`
+
+Set the currency for the values of an event. It can be set before the event is tracked for the first time.
+
+**Risk:** `write`
+
+```ts
+await corsair.fathomanalytics.api.events.setCurrency({ site_id: 'CDBUGS', name: 'Purchase early access', currency: 'pound' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+| `name` | `string` | Yes | Name of the event, as in events.list. |
+| `currency` | `dollar \| pound \| euro \| yuan \| peso \| shekel \| yen \| won \| hryvnia \| franc \| rupee \| integer \| none` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `updated` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Milestones
+
+### create
+
+`milestones.create`
+
+Mark a date in the reports of a site.
+
+**Risk:** `write`
+
+```ts
+await corsair.fathomanalytics.api.milestones.create({ site_id: 'CDBUGS', name: 'Website Redesign Launch', milestone_date: '2024-01-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+| `name` | `string` | Yes | Name of the milestone. |
+| `milestone_date` | `string` | Yes | The day, such as 2024-01-15. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `object` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `milestone_date` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`milestones.delete`
+
+Delete a milestone. Fathom cannot undo this.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fathomanalytics.api.milestones.delete({ site_id: 'CDBUGS', milestone_id: 'ddc9cdff-ab83-41fa-96c6-dfb276a862e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+| `milestone_id` | `string \| number` | Yes | Id of the milestone, from milestones.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### get
+
+`milestones.get`
+
+Get one milestone.
+
+**Risk:** `read`
+
+```ts
+await corsair.fathomanalytics.api.milestones.get({ site_id: 'CDBUGS', milestone_id: 'ddc9cdff-ab83-41fa-96c6-dfb276a862e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+| `milestone_id` | `string \| number` | Yes | Id of the milestone, from milestones.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `object` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `milestone_date` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`milestones.list`
+
+List the milestones of a site, the dates marked in its reports. The oldest comes first.
+
+**Risk:** `read`
+
+```ts
+await corsair.fathomanalytics.api.milestones.list({ site_id: 'CDBUGS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+| `limit` | `number` | No | How many, 10 without it. |
+| `starting_after` | `string` | No | The id of the last item of a page, for the page after it. |
+| `ending_before` | `string` | No | The id of the first item of a page, for the page before it. Not together with starting_after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `has_more` | `boolean \| number \| string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | number | null,
+  name?: string | number | null,
+  milestone_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`milestones.update`
+
+Change a milestone. Fathom needs both the name and the date, so give the one that stays as well.
+
+**Risk:** `write`
+
+```ts
+await corsair.fathomanalytics.api.milestones.update({
+	site_id: 'CDBUGS',
+	milestone_id: 'ddc9cdff-ab83-41fa-96c6-dfb276a862e7',
+	name: 'Website Redesign Launch v2',
+	milestone_date: '2024-01-20',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+| `milestone_id` | `string \| number` | Yes | Id of the milestone, from milestones.list. |
+| `name` | `string` | Yes | Name of the milestone. |
+| `milestone_date` | `string` | Yes | The day, such as 2024-01-15. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `object` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `milestone_date` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Reports
+
+### currentVisitors
+
+`reports.currentVisitors`
+
+Count the people on a site right now. detailed also gives the top 150 pages and the top 150 sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.fathomanalytics.api.reports.currentVisitors({ site_id: 'CDBUGS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. |
+| `detailed` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string` | Yes | — |
+| `content` | `object[] \| null` | No | — |
+| `referrers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  hostname?: string | number | null,
+  pathname?: string | number | null,
+  total?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="referrers full type">
+
+```text
+{
+  referrer_hostname?: string | number | null,
+  referrer_pathname?: string | number | null,
+  total?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### events
+
+`reports.events`
+
+Report how often an event happened on a site, in total or grouped by page, source, campaign, country, device or date. Numbers come as texts, and value is in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.fathomanalytics.api.reports.events({
+	site_id: 'CDBUGS',
+	entity_name: 'Purchase',
+	aggregates: ['conversions', 'value'],
+	date_grouping: 'day',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. |
+| `entity_name` | `string` | Yes | Name of the event, from events.list. |
+| `aggregates` | `(conversions \| unique_conversions \| value)[]` | Yes | What to count. |
+| `field_grouping` | `(hostname \| pathname \| entry_page \| exit_page \| referrer_hostname \| referrer_pathname \| referrer_source \| ai_source \| ref \| utm_campaign \| utm_source \| utm_medium \| utm_content \| utm_term \| browser \| country_code \| city \| state \| region \| device_type \| operating_system \| keyword)[]` | No | One row for each value of these fields. With ai_source alone, visits that did not come from an AI tool are left out. |
+| `date_grouping` | `hour \| day \| month \| year` | No | One row for each of these periods. hour works for up to 7 days. |
+| `sort_by` | `string` | No | A field of the report and a direction, such as pageviews:desc. With date_grouping also timestamp:asc. |
+| `date_from` | `string` | No | Start, as 2022-04-01 15:31:00, in the timezone of the site. |
+| `date_to` | `string` | No | End, now without it, as 2022-04-01 15:31:00, in the timezone of the site. |
+| `limit` | `number` | No | How many rows. With field_grouping it is 500 without it. There are no further pages, so narrow the dates or filters when a report is full. |
+| `filters` | `object[]` | No | Conditions that rows have to meet. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  property: domain | hostname | pathname | entry_page | exit_page | referrer_hostname | referrer_pathname | referrer_source | ai_source | ref | utm_campaign | utm_source | utm_medium | utm_content | utm_term | browser | country_code | city | state | region | device_type | operating_system,
+  operator: is | is not | is like | is not like | matching | not matching,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, string \| number \| null>[]`
+
+
+---
+
+### traffic
+
+`reports.traffic`
+
+Report the visits of a site, in total or grouped by page, source, campaign, country, device or date. Numbers come as texts. visits and uniques are the same number, the unique visitors. Right for dates from March 2021.
+
+**Risk:** `read`
+
+```ts
+await corsair.fathomanalytics.api.reports.traffic({
+	site_id: 'CDBUGS',
+	aggregates: ['pageviews'],
+	field_grouping: ['browser', 'device_type'],
+	date_from: '2026-11-01 00:00:00',
+	date_to: '2026-11-30 23:59:59',
+	limit: 100,
+	sort_by: 'pageviews:desc',
+	filters: [{ property: 'country_code', operator: 'is', value: 'GB' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. |
+| `aggregates` | `(visits \| uniques \| pageviews \| avg_duration \| bounce_rate)[]` | Yes | What to count. |
+| `field_grouping` | `(hostname \| pathname \| entry_page \| exit_page \| referrer_hostname \| referrer_pathname \| referrer_source \| ai_source \| ref \| utm_campaign \| utm_source \| utm_medium \| utm_content \| utm_term \| browser \| country_code \| city \| state \| region \| device_type \| operating_system \| keyword)[]` | No | One row for each value of these fields. With ai_source alone, visits that did not come from an AI tool are left out. |
+| `date_grouping` | `hour \| day \| month \| year` | No | One row for each of these periods. hour works for up to 7 days. |
+| `sort_by` | `string` | No | A field of the report and a direction, such as pageviews:desc. With date_grouping also timestamp:asc. |
+| `date_from` | `string` | No | Start, as 2022-04-01 15:31:00, in the timezone of the site. |
+| `date_to` | `string` | No | End, now without it, as 2022-04-01 15:31:00, in the timezone of the site. |
+| `limit` | `number` | No | How many rows. With field_grouping it is 500 without it. There are no further pages, so narrow the dates or filters when a report is full. |
+| `filters` | `object[]` | No | Conditions that rows have to meet. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  property: domain | hostname | pathname | entry_page | exit_page | referrer_hostname | referrer_pathname | referrer_source | ai_source | ref | utm_campaign | utm_source | utm_medium | utm_content | utm_term | browser | country_code | city | state | region | device_type | operating_system,
+  operator: is | is not | is like | is not like | matching | not matching,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, string \| number \| null>[]`
+
+
+---
+
+## Sites
+
+### create
+
+`sites.create`
+
+Create a site. Its dashboard is private to the account, see sites.setSharing. Without a timezone it gets the one of the account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fathomanalytics.api.sites.create({ name: 'Acme Inc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the site. It does not have to match its address. |
+| `timezone` | `string` | No | Timezone of its reports, such as America/New_York. |
+| `multi_domain` | `boolean` | No | Whether the site tracks several domains. true needs multi_domain_option. |
+| `multi_domain_option` | `combined \| separate` | No | Whether reports show all domains together or each one by itself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `object` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `sharing` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`sites.delete`
+
+Delete a site. Fathom cannot undo this.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fathomanalytics.api.sites.delete({ site_id: 'CDBUGS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### get
+
+`sites.get`
+
+Get one site.
+
+**Risk:** `read`
+
+```ts
+await corsair.fathomanalytics.api.sites.get({ site_id: 'CDBUGS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `object` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `sharing` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`sites.list`
+
+List the sites of the account, oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.fathomanalytics.api.sites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many, 10 without it. |
+| `starting_after` | `string` | No | The id of the last item of a page, for the page after it. |
+| `ending_before` | `string` | No | The id of the first item of a page, for the page before it. Not together with starting_after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `has_more` | `boolean \| number \| string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | number | null,
+  name?: string | number | null,
+  sharing?: string | number | null,
+  created_at?: string | number | null,
+  timezone?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setSharing
+
+`sites.setSharing`
+
+Set who can see the dashboard of a site: only the account (none), anyone with the password (private) or everyone (public).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fathomanalytics.api.sites.setSharing({ site_id: 'CDBUGS', sharing: 'private', share_password: 'a-long-password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+| `sharing` | `none \| private \| public` | Yes | — |
+| `share_password` | `string` | No | Password for the dashboard. private needs it, and it replaces the one before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `object` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `sharing` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### update
+
+`sites.update`
+
+Change the name, the timezone or the domains of a site. What is not given stays. A new timezone moves the hours and days in its reports.
+
+**Risk:** `write`
+
+```ts
+await corsair.fathomanalytics.api.sites.update({ site_id: 'CDBUGS', name: 'Acme Holdings Inc', timezone: 'America/New_York' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string \| number` | Yes | Id of the site, from sites.list. It is the one in your tracking code. |
+| `name` | `string` | No | Name of the site. It does not have to match its address. |
+| `timezone` | `string` | No | Timezone of its reports, such as America/New_York. |
+| `multi_domain` | `boolean` | No | Whether the site tracks several domains. true needs multi_domain_option. |
+| `multi_domain_option` | `combined \| separate` | No | Whether reports show all domains together or each one by itself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `object` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `sharing` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+
+
+
+---
+
