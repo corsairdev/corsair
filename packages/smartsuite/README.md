@@ -48,14 +48,14 @@ pnpm add @corsair-dev/smartsuite
 | `teams.create` | `smartsuite.api.teams.create` | `destructive` | Create a team. Its members get the access that solutions give the team. |
 | `teams.list` | `smartsuite.api.teams.list` | `read` | List the teams of the workspace with their members. |
 | `views.create` | `smartsuite.api.views.create` | `write` | Create a view of a table. is_private keeps it to yourself. |
-| `views.createShared` | `smartsuite.api.views.createShared` | `destructive` | Create a view of a table and share it by a public link. |
+| `views.createShared` | `smartsuite.api.views.createShared` | `destructive` | Create a view of a table and share it by a public link without a password. Set a password in SmartSuite itself, so it is not kept with the approval. |
 | `views.listRecords` | `smartsuite.api.views.listRecords` | `read` | Read the records that a view shows, with its filter and sort. |
 | `webhooks.create` | `smartsuite.api.webhooks.create` | `destructive` | Collect record changes of a solution, and ping an address of yours. The ping only says that something changed: read it with webhooks.listEvents. |
 | `webhooks.delete` | `smartsuite.api.webhooks.delete` | `destructive` | Delete a webhook with all events it collected. |
 | `webhooks.get` | `smartsuite.api.webhooks.get` | `read` | Read one webhook with its state. |
 | `webhooks.list` | `smartsuite.api.webhooks.list` | `read` | List the webhooks of a solution. SmartSuite does not sign them. |
 | `webhooks.listEvents` | `smartsuite.api.webhooks.listEvents` | `read` | Read the record changes a webhook collected, with new and old values. Read them once every 7 days, or SmartSuite switches the webhook off and later deletes it. |
-| `webhooks.update` | `smartsuite.api.webhooks.update` | `destructive` | Change a webhook. Send it whole: SmartSuite refuses a part. |
+| `webhooks.update` | `smartsuite.api.webhooks.update` | `destructive` | Change a webhook. Send it whole, with its address: SmartSuite refuses a part, and replies show only the host of the address. |
 
 ## Auth
 

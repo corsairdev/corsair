@@ -11,6 +11,8 @@ const segment = identifier.refine(
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
+// Below, z.json() and open records stand where the reference gives no fixed shape,
+// or where the keys are the customer's own.
 // A record holds the columns of the customer's own table, by field slug.
 const record = z.record(z.string(), z.json());
 const slug = z.string().min(1);
@@ -72,8 +74,9 @@ const field = z.strictObject({
 	icon: z.string().optional(),
 	params: record.describe('Settings of this field type, such as choices.'),
 });
+// With `fields`, SmartSuite returns only those, so even the ID can be missing.
 const table = z.looseObject({
-	id: z.string(),
+	id: z.string().nullish(),
 	name: z.string().nullish(),
 	solution: z.string().nullish(),
 	structure: z
@@ -132,7 +135,11 @@ const scope = z
 const status = z
 	.union([
 		z.strictObject({
-			enabled: z.strictObject({ url: z.url({ protocol: /^https$/ }) }),
+			enabled: z.strictObject({
+				url: z
+					.url({ protocol: /^https$/ })
+					.refine((v) => !v.includes('***'), 'Send the real address'),
+			}),
 		}),
 		z.strictObject({ disabled: z.strictObject({}) }),
 	])
@@ -369,6 +376,11 @@ export const smartsuiteEndpointInputSchemas = {
 		record: slug.optional(),
 		application: slug.optional().describe('The table ID.'),
 		solution: slug.optional(),
+		next: z
+			.string()
+			.regex(/^https:\/\/app\.smartsuite\.com\/api\/v1\/comments\/\?/)
+			.optional()
+			.describe('next of the page before. Send it alone.'),
 	}),
 	'comments.create': z.strictObject({
 		body: z.strictObject({
@@ -405,39 +417,26 @@ export const smartsuiteEndpointInputSchemas = {
 		}),
 	}),
 	'views.createShared': z.strictObject({
-		body: z
-			.strictObject({
-				application: slug.describe('The table ID.'),
-				solution: slug,
-				label: z.string().min(1).describe('The name of the view.'),
-				view_mode: z
-					.string()
-					.min(1)
-					.describe('The kind of view, such as grid.'),
-				description: z.string().optional(),
-				autosave: z.boolean().optional(),
-				is_locked: z.boolean().optional(),
-				order: z.number().optional(),
-				map_state: record.optional(),
-				state: record
-					.optional()
-					.describe('Filter, sort, grouping and visible fields.'),
-				sharing_enabled: z.literal(true),
-				sharing_password: z
-					.string()
-					.min(1)
-					.optional()
-					.describe('People need it to open the link.'),
-				sharing_allow_copy: z.boolean().optional(),
-				sharing_allow_export: z.boolean().optional(),
-				sharing_allow_open_record: z.boolean().optional(),
-				sharing_allow_all_fields: z.boolean().optional(),
-				sharing_show_toolbar: z.boolean().optional(),
-			})
-			.transform((v) => ({
-				...v,
-				is_password_protected: v.sharing_password !== undefined,
-			})),
+		body: z.strictObject({
+			application: slug.describe('The table ID.'),
+			solution: slug,
+			label: z.string().min(1).describe('The name of the view.'),
+			view_mode: z.string().min(1).describe('The kind of view, such as grid.'),
+			description: z.string().optional(),
+			autosave: z.boolean().optional(),
+			is_locked: z.boolean().optional(),
+			order: z.number().optional(),
+			map_state: record.optional(),
+			state: record
+				.optional()
+				.describe('Filter, sort, grouping and visible fields.'),
+			sharing_enabled: z.literal(true),
+			sharing_allow_copy: z.boolean().optional(),
+			sharing_allow_export: z.boolean().optional(),
+			sharing_allow_open_record: z.boolean().optional(),
+			sharing_allow_all_fields: z.boolean().optional(),
+			sharing_show_toolbar: z.boolean().optional(),
+		}),
 	}),
 	'views.listRecords': z.strictObject({
 		tableId: segment.describe('The table ID.'),

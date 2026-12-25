@@ -233,6 +233,25 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'comments.list',
+		{ next: 'https://example.org/api/v1/comments/?page=2' },
+		'next',
+	],
+	[
+		'views.createShared',
+		{
+			body: {
+				application: '6451093119bcf22befaed847',
+				solution: '645570f23f026ab0fbd0f60c',
+				label: 'Open work',
+				view_mode: 'grid',
+				sharing_enabled: true,
+				sharing_password: 'a',
+			},
+		},
+		'body',
+	],
 	['records.update', { tableId: '1', recordId: '2', body: {} }, 'body'],
 	[
 		'records.updateMany',
@@ -386,4 +405,61 @@ it('reads empty lists', async () => {
 	expect(await call('webhooks.listEvents', { body })).toMatchObject({
 		events: [],
 	});
+});
+it('reads a table without an ID when only some fields were asked for', async () => {
+	mock()
+		.mockResolvedValueOnce(Response.json([{ name: 'Tasks' }]))
+		.mockResolvedValueOnce(Response.json({ name: 'Tasks' }));
+	const fields = ['name'];
+	expect(await call('tables.list', { fields })).toEqual([{ name: 'Tasks' }]);
+	expect(await call('tables.get', { tableId: '1', fields })).toEqual({
+		name: 'Tasks',
+	});
+});
+it('follows the address of the next page of comments', async () => {
+	const next =
+		'https://app.smartsuite.com/api/v1/comments/?record=1&cursor=abc%3D';
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json({ count: null, next, results: [] }))
+		.mockResolvedValueOnce(
+			Response.json({ count: null, next: null, results: [] }),
+		);
+	const page = (await call('comments.list', { record: '1' })) as {
+		next: string;
+	};
+	await call('comments.list', { next: page.next });
+	expect(String(spy.mock.calls[1]![0])).toBe(next);
+});
+it('shows only the host of a webhook address, and refuses that form back', async () => {
+	const url = 'https://example.org/hook/key-in-path?token=1';
+	const webhook = {
+		webhook_id: '1',
+		notification_status: { enabled: { url } },
+	};
+	const seen = { enabled: { url: 'https://example.org/***' } };
+	mock()
+		.mockResolvedValueOnce(Response.json({ webhooks: [webhook] }))
+		.mockResolvedValueOnce(Response.json({ webhook }));
+	expect(
+		await call('webhooks.list', { body: { solution_id: '1' } }),
+	).toMatchObject({
+		webhooks: [{ notification_status: seen }],
+	});
+	expect(
+		await call('webhooks.get', { body: { webhook_id: '1' } }),
+	).toMatchObject({
+		webhook: { notification_status: seen },
+	});
+	await expect(
+		call('webhooks.create', {
+			body: {
+				webhook: {
+					locator: { solution_id: '1' },
+					kinds: ['RECORD_CREATED'],
+					filter: { solution: {} },
+					notification_status: seen,
+				},
+			},
+		}),
+	).rejects.toThrow('input at body.webhook.notification_status');
 });

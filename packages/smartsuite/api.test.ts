@@ -3,7 +3,7 @@ import { smartsuite } from './index';
 
 const key = process.env.SMARTSUITE_API_KEY;
 const workspaceId = process.env.SMARTSUITE_WORKSPACE_ID;
-if (!key && workspaceId)
+if (!(key && workspaceId))
 	process.stderr.write(
 		'Skipping live SmartSuite check. Set SMARTSUITE_API_KEY and SMARTSUITE_WORKSPACE_ID to enable it.\n',
 	);

@@ -153,6 +153,7 @@ await corsair.smartsuite.api.comments.list({ record: '640a385d0a86e2924f8dd382' 
 | `record` | `string` | No | — |
 | `application` | `string` | No | The table ID. |
 | `solution` | `string` | No | — |
+| `next` | `string` | No | next of the page before. Send it alone. |
 
 
 
@@ -335,7 +336,7 @@ await corsair.smartsuite.api.fields.delete({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `solution` | `string \| null` | No | — |
 | `structure` | `object[] \| null` | No | — |
@@ -1401,7 +1402,7 @@ await corsair.smartsuite.api.tables.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `solution` | `string \| null` | No | — |
 | `structure` | `object[] \| null` | No | — |
@@ -1451,7 +1452,7 @@ await corsair.smartsuite.api.tables.get({ tableId: '6451093119bcf22befaed847' })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `solution` | `string \| null` | No | — |
 | `structure` | `object[] \| null` | No | — |
@@ -1507,7 +1508,7 @@ await corsair.smartsuite.api.tables.list({
 
 ```text
 {
-  id: string,
+  id?: string | null,
   name?: string | null,
   solution?: string | null,
   structure?: {
@@ -1701,7 +1702,7 @@ await corsair.smartsuite.api.views.create({
 
 `views.createShared`
 
-Create a view of a table and share it by a public link.
+Create a view of a table and share it by a public link without a password. Set a password in SmartSuite itself, so it is not kept with the approval.
 
 **Risk:** `destructive`
 
@@ -1713,7 +1714,6 @@ await corsair.smartsuite.api.views.createShared({
 		label: 'Open work',
 		view_mode: 'grid',
 		sharing_enabled: true,
-		sharing_password: 'example',
 	},
 });
 ```
@@ -1740,7 +1740,6 @@ await corsair.smartsuite.api.views.createShared({
   map_state?: Record<string, JsonValue>,
   state?: Record<string, JsonValue>,
   sharing_enabled: true,
-  sharing_password?: string,
   sharing_allow_copy?: boolean,
   sharing_allow_export?: boolean,
   sharing_allow_open_record?: boolean,
@@ -2120,7 +2119,7 @@ await corsair.smartsuite.api.webhooks.listEvents({
 
 `webhooks.update`
 
-Change a webhook. Send it whole: SmartSuite refuses a part.
+Change a webhook. Send it whole, with its address: SmartSuite refuses a part, and replies show only the host of the address.
 
 **Risk:** `destructive`
 

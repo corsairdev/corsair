@@ -178,6 +178,8 @@ export async function send(
 					String(item),
 				);
 	}
+	// The address of the next page of comments. Its schema allows no other place.
+	if (typeof args.next === 'string') url.search = new URL(args.next).search;
 	const headers = new Headers({
 		Authorization: 'Token ' + key,
 		'ACCOUNT-ID': workspace,
@@ -285,6 +287,7 @@ export async function send(
 
 // The password and the key of a public link let anyone in, so they stay here.
 function withoutShareSecrets(id: string, value: Unchecked) {
+	if (id.startsWith('webhooks.')) hideAddresses(value);
 	if (!/^(solutions|views\.create)/.test(id)) return value;
 	for (const item of Array.isArray(value) ? value : [value])
 		if (item && typeof item === 'object') {
@@ -298,3 +301,22 @@ function withoutShareSecrets(id: string, value: Unchecked) {
 
 export const sendAuthorized = (ctx: { key: string }, id: Id, args: Fields) =>
 	send(ctx.key, id, args, routes[id]);
+
+// The path and the query of a saved address can hold a key, so replies show only
+// its host. Every input refuses that form.
+function hideAddress(record: object, field: string) {
+	const address: Unchecked = Reflect.get(record, field);
+	if (typeof address !== 'string' || !address) return;
+	const host = /^\w+:\/\/[^/?#@]+/.exec(address)?.[0] ?? '';
+	Reflect.set(record, field, host + '/***');
+}
+// Every webhook in a reply, wherever it sits.
+function hideAddresses(value: Unchecked) {
+	if (Array.isArray(value)) value.forEach(hideAddresses);
+	else if (value && typeof value === 'object')
+		for (const [name, item] of Object.entries(value))
+			if (name === 'enabled' && item && typeof item === 'object')
+				hideAddress(item, 'url');
+			else if (['webhooks', 'webhook', 'notification_status'].includes(name))
+				hideAddresses(item);
+}

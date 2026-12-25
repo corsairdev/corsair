@@ -267,13 +267,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a view of a table. is_private keeps it to yourself.',
+		fixed: { sharing_enabled: false },
 	},
 	'views.createShared': {
 		method: 'POST',
 		path: '/reports/',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Create a view of a table and share it by a public link.',
+		description:
+			'Create a view of a table and share it by a public link without a password. Set a password in SmartSuite itself, so it is not kept with the approval.',
 	},
 	'views.listRecords': {
 		method: 'GET',
@@ -361,7 +363,8 @@ export const routes = {
 		path: '/UpdateWebhook',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Change a webhook. Send it whole: SmartSuite refuses a part.',
+		description:
+			'Change a webhook. Send it whole, with its address: SmartSuite refuses a part, and replies show only the host of the address.',
 		host: 'https://webhooks.smartsuite.com/smartsuite.webhooks.engine.Webhooks',
 	},
 	'webhooks.delete': {
