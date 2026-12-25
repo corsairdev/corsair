@@ -6,6 +6,8 @@ export type Request = {
 	path: string;
 	/** A list is sent as one parameter for each value. */
 	query?: Record<string, QueryValue | string[] | number[]>;
+	/** Names to parse go as JSON, because the address would split them at a comma. */
+	body?: string[];
 	/** `file` returns the bytes as a file with this name. */
 	file?: string;
 	/** Text instead of JSON. */
@@ -52,6 +54,7 @@ async function read(response: Response) {
 export async function request({
 	path,
 	query = {},
+	body,
 	file,
 	accept = file ? '*/*' : 'application/json',
 }: Request): Promise<unknown> {
@@ -59,14 +62,16 @@ export async function request({
 	for (const [name, value] of Object.entries(query))
 		for (const one of Array.isArray(value) ? value : [value])
 			if (one !== undefined) url.searchParams.append(name, String(one));
-	const method = 'GET';
+	const method = body ? 'POST' : 'GET';
 	let response: Response;
 	let bytes: Buffer;
 	try {
 		response = await fetch(url, {
 			method,
+			body: body && JSON.stringify(body),
 			headers: {
 				Accept: accept,
+				...(body && { 'Content-Type': 'application/json' }),
 				'User-Agent': 'Corsair-GBIF/0.1.0 (+https://corsair.dev)',
 			},
 			credentials: 'omit',

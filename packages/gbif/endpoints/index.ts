@@ -53,6 +53,38 @@ const country = z
 	.regex(/^[A-Z]{2}$/, 'use a two-letter country code such as DK');
 /** The Catalogue of Life, the list of names that gbif.org shows. */
 const catalogueOfLife = '7ddf754f-d193-4cc9-b351-99906754a03b';
+// GBIF ignores capitals in names and joins both values, so COUNTRY next to country would find more, not less.
+const ownInputs = new Set([
+	'q',
+	'scientificname',
+	'taxonkey',
+	'checklistkey',
+	'country',
+	'continent',
+	'gadmgid',
+	'geodistance',
+	'geometry',
+	'year',
+	'month',
+	'eventdate',
+	'basisofrecord',
+	'mediatype',
+	'license',
+	'iucnredlistcategory',
+	'hascoordinate',
+	'hasgeospatialissue',
+	'occurrencestatus',
+	'datasetkey',
+	'publishingorg',
+	'institutioncode',
+	'collectioncode',
+	'catalognumber',
+	'recordedby',
+	'limit',
+	'offset',
+	'facet',
+	'facetlimit',
+]);
 const occurrenceFilters = {
 	text: words.optional().describe('Words to look for anywhere in the record.'),
 	scientific_name: words
@@ -214,15 +246,19 @@ const occurrenceFilters = {
 		.optional()
 		.describe('Names of the people who recorded it, as written in the record.'),
 	more: z
-		.record(
-			z
-				.string()
-				.regex(/^[A-Za-z.]+$/, 'use a parameter name such as lifeStage'),
-			z.string().array().min(1),
+		.record(z.string(), z.string().array().min(1))
+		.refine(
+			(more) => Object.keys(more).every((name) => /^[A-Za-z.]+$/.test(name)),
+			'use parameter names such as lifeStage',
+		)
+		.refine(
+			(more) =>
+				!Object.keys(more).some((name) => ownInputs.has(name.toLowerCase())),
+			'one of these filters has an input of its own',
 		)
 		.optional()
 		.describe(
-			'Any other filter of the GBIF occurrence search, by its name there, such as {"lifeStage": ["Juvenile"]}.',
+			'Any other filter of the GBIF occurrence search, by its name there, such as {"lifeStage": ["Juvenile"]}. Filters that have an input here are refused.',
 		),
 };
 function filters(a: z.output<z.ZodObject<typeof occurrenceFilters>>) {
@@ -604,7 +640,7 @@ const operations = {
 			names: words.array().min(1).max(100).describe('Scientific names.'),
 		}),
 		ParsedName.array(),
-		(a) => ({ path: '/v1/parser/name', query: { name: a.names } }),
+		({ names }) => ({ path: '/v1/parser/name', body: names }),
 	),
 	'checklists.list': operation(
 		'List the lists of names that the taxa operations can use.',

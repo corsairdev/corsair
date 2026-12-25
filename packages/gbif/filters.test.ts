@@ -39,17 +39,22 @@ it('sends every filter under the name GBIF gives it', async () => {
 		['limit', '5'],
 	]);
 });
-it('never lets "more" replace a filter that has its own input', async () => {
+it.each(['country', 'COUNTRY', 'checklistKey', 'Limit'])(
+	'refuses %s in "more", as it has its own input',
+	async (name) => {
+		const sent = reply('{"results":[]}');
+		await expect(
+			api.occurrences.search({ country: ['DK'], more: { [name]: ['US'] } }),
+		).rejects.toThrow('has an input of its own');
+		expect(sent).not.toHaveBeenCalled();
+	},
+);
+it('refuses a name in "more" that is not a parameter', async () => {
 	const sent = reply('{"results":[]}');
-	await api.occurrences.search({
-		country: ['DK'],
-		more: { country: ['SE'], checklistKey: ['x'] },
-	});
-	const { searchParams } = new URL(String(sent.mock.calls[0]?.[0]));
-	expect(searchParams.getAll('country')).toEqual(['DK']);
-	expect(searchParams.getAll('checklistKey')).toEqual([
-		'7ddf754f-d193-4cc9-b351-99906754a03b',
-	]);
+	await expect(
+		api.occurrences.search({ more: { 'a&b': ['1'] } }),
+	).rejects.toThrow('use parameter names such as lifeStage');
+	expect(sent).not.toHaveBeenCalled();
 });
 it.each([
 	['Cannot parse XX into a known Country', 'two letters such as DK'],
