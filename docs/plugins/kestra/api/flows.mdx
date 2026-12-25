@@ -26,7 +26,7 @@ await corsair.kestra.api.flows.create({ source: 'id: release\nnamespace: shop.or
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `source` | `string` | Yes | The whole flow in YAML, with id and namespace. Check it with flows.validate first |
-| `draft` | `boolean` | No | true saves a draft, which may have mistakes. Triggers keep to the last revision that is no draft |
+| `draft` | `boolean` | No | true saves a draft, which may have mistakes. Triggers keep to the last revision that is no draft. Left out, false |
 
 
 
@@ -41,35 +41,12 @@ await corsair.kestra.api.flows.create({ source: 'id: release\nnamespace: shop.or
 | `disabled` | `boolean \| number \| string \| null` | No | — |
 | `deleted` | `boolean \| number \| string \| null` | No | — |
 | `draft` | `boolean \| number \| string \| null` | No | — |
-| `labels` | `object[] \| null` | No | — |
-| `concurrency` | `object \| null` | No | — |
 | `inputs` | `JsonValue \| null` | No | — |
-| `outputs` | `JsonValue \| null` | No | — |
 | `variables` | `JsonValue \| null` | No | — |
 | `tasks` | `object[] \| null` | No | — |
 | `triggers` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="labels full type">
-
-```text
-{
-  key?: string | number | null,
-  value?: JsonValue | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="concurrency full type">
-
-```text
-{
-  limit?: number | string | null,
-  behavior?: string | number | null
-} | null
-```
-</Accordion>
-
 <Accordion title="tasks full type">
 
 ```text
@@ -100,7 +77,7 @@ await corsair.kestra.api.flows.create({ source: 'id: release\nnamespace: shop.or
 
 `flows.delete`
 
-Deletes a flow and stops its triggers. Its executions stay, and executions that run now go on.
+Deletes a flow and stops its triggers. Its executions stay, and executions that run now go on. To bring it back later, save its source in Kestra first: this plugin shows passwords in it as marks only.
 
 **Risk:** `destructive`
 
@@ -167,7 +144,7 @@ await corsair.kestra.api.flows.deleteRevisions({
 
 `flows.get`
 
-Gives a flow with its source in YAML. Webhook keys, passwords and the like in it are shown as __hidden_1_1__, which flows.update puts back.
+Gives a flow with its source in YAML. Webhook keys, passwords, tokens and the like in it are shown as __hidden_1_1__, which flows.update puts back. Secrets are found by their names and forms, so one that stands bare in a script can still be shown.
 
 **Risk:** `read`
 
@@ -197,36 +174,13 @@ await corsair.kestra.api.flows.get({ namespace: 'shop.orders', flow_id: 'release
 | `disabled` | `boolean \| number \| string \| null` | No | — |
 | `deleted` | `boolean \| number \| string \| null` | No | — |
 | `draft` | `boolean \| number \| string \| null` | No | — |
-| `labels` | `object[] \| null` | No | — |
-| `concurrency` | `object \| null` | No | — |
 | `inputs` | `JsonValue \| null` | No | — |
-| `outputs` | `JsonValue \| null` | No | — |
 | `variables` | `JsonValue \| null` | No | — |
 | `tasks` | `object[] \| null` | No | — |
 | `triggers` | `object[] \| null` | No | — |
 | `source` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="labels full type">
-
-```text
-{
-  key?: string | number | null,
-  value?: JsonValue | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="concurrency full type">
-
-```text
-{
-  limit?: number | string | null,
-  behavior?: string | number | null
-} | null
-```
-</Accordion>
-
 <Accordion title="tasks full type">
 
 ```text
@@ -432,7 +386,7 @@ await corsair.kestra.api.flows.listRevisions({ namespace: 'shop.orders', flow_id
 
 `flows.restoreRevision`
 
-Saves the source of an older revision again as the newest one. Triggers use it right away. For a flow that is off, a revision in which it was on is refused.
+Saves the source of an older revision again as the newest one. Triggers use it right away, unless it is saved as a draft. For a flow that is off, a revision in which it was on is refused.
 
 **Risk:** `destructive`
 
@@ -447,6 +401,7 @@ await corsair.kestra.api.flows.restoreRevision({ namespace: 'shop.orders', flow_
 | `namespace` | `string` | Yes | Namespace |
 | `flow_id` | `string` | Yes | Flow, from flows.search |
 | `revision` | `number` | Yes | The old revision, from flows.listRevisions |
+| `draft` | `boolean` | No | Needed when the newest revision is a draft: false publishes this one, and its triggers start. true saves a draft, and triggers keep to the last revision that is none. Left out otherwise, as the old revision was |
 
 
 
@@ -461,35 +416,12 @@ await corsair.kestra.api.flows.restoreRevision({ namespace: 'shop.orders', flow_
 | `disabled` | `boolean \| number \| string \| null` | No | — |
 | `deleted` | `boolean \| number \| string \| null` | No | — |
 | `draft` | `boolean \| number \| string \| null` | No | — |
-| `labels` | `object[] \| null` | No | — |
-| `concurrency` | `object \| null` | No | — |
 | `inputs` | `JsonValue \| null` | No | — |
-| `outputs` | `JsonValue \| null` | No | — |
 | `variables` | `JsonValue \| null` | No | — |
 | `tasks` | `object[] \| null` | No | — |
 | `triggers` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="labels full type">
-
-```text
-{
-  key?: string | number | null,
-  value?: JsonValue | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="concurrency full type">
-
-```text
-{
-  limit?: number | string | null,
-  behavior?: string | number | null
-} | null
-```
-</Accordion>
-
 <Accordion title="tasks full type">
 
 ```text
@@ -520,7 +452,7 @@ await corsair.kestra.api.flows.restoreRevision({ namespace: 'shop.orders', flow_
 
 `flows.search`
 
-Lists flows with their labels, inputs, tasks and triggers.
+Lists flows with their labels, inputs, tasks and triggers. Variables and the source are in flows.get.
 
 **Risk:** `read`
 
@@ -591,8 +523,7 @@ await corsair.kestra.api.flows.search({});
     id?: string | number | null,
     type?: string | number | null,
     cron?: string | number | null
-  }[] | null,
-  variables?: JsonValue | null
+  }[] | null
 }[]
 ```
 </Accordion>
@@ -606,7 +537,7 @@ await corsair.kestra.api.flows.search({});
 
 `flows.searchSource`
 
-Finds text in the source of flows and gives the lines, with secrets hidden. It reads each flow it finds.
+Finds text in the source of flows and gives the lines. Text inside a hidden password or key is not found, and a flow whose source flows.get leaves out is not either. Kestra looks through 1,000 flows at most, so on a large server give a namespace: nothing found is no proof there.
 
 **Risk:** `read`
 
@@ -618,11 +549,10 @@ await corsair.kestra.api.flows.searchSource({ q: 'kv(' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `q` | `string` | Yes | Text to find |
+| `q` | `string` | Yes | Text to find, on one line |
 | `namespace` | `string` | No | Only this namespace and those below it |
 | `case_sensitive` | `boolean` | No | true tells capitals and small letters apart |
 | `whole_word` | `boolean` | No | true finds whole words only |
-| `regex` | `boolean` | No | true reads q as a regular expression |
 | `scope` | `ALL \| TASKS \| TRIGGERS \| INPUTS` | No | Part of the flow to look in. Left out, all of it |
 | `page` | `number` | No | Page, from 1. Left out, 1 |
 | `size` | `number` | No | Flows on one page, up to 25. Left out, 10 |
@@ -633,24 +563,7 @@ await corsair.kestra.api.flows.searchSource({ q: 'kv(' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | Yes | — |
-| `total` | `number \| string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```text
-{
-  namespace?: string | number | null,
-  id?: string | number | null,
-  matches?: {
-    line?: number | string | null,
-    text?: string | number | null
-  }[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
+| `results` | `JsonValue[]` | Yes | — |
 
 
 
@@ -693,7 +606,7 @@ await corsair.kestra.api.flows.setEnabled({ namespace: 'shop.orders', flow_id: '
 
 `flows.update`
 
-Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away. A flow that is off stays off.
+Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away, unless it is saved as a draft. A flow that is off stays off: a source without disabled: true is refused then.
 
 **Risk:** `destructive`
 
@@ -714,7 +627,7 @@ await corsair.kestra.api.flows.update({
 | `flow_id` | `string` | Yes | Flow, from flows.search |
 | `revision` | `number` | Yes | The revision this change starts from, from flows.get. When there is a newer one by now, nothing is changed |
 | `source` | `string` | Yes | The whole flow in YAML, with the same id and namespace |
-| `draft` | `boolean` | No | true saves a draft, which may have mistakes. Triggers keep to the last revision that is no draft |
+| `draft` | `boolean` | No | Needed when the newest revision is a draft: false publishes this one, and its triggers start. true saves a draft, and triggers keep to the last revision that is none. Left out otherwise, false |
 
 
 
@@ -729,35 +642,12 @@ await corsair.kestra.api.flows.update({
 | `disabled` | `boolean \| number \| string \| null` | No | — |
 | `deleted` | `boolean \| number \| string \| null` | No | — |
 | `draft` | `boolean \| number \| string \| null` | No | — |
-| `labels` | `object[] \| null` | No | — |
-| `concurrency` | `object \| null` | No | — |
 | `inputs` | `JsonValue \| null` | No | — |
-| `outputs` | `JsonValue \| null` | No | — |
 | `variables` | `JsonValue \| null` | No | — |
 | `tasks` | `object[] \| null` | No | — |
 | `triggers` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="labels full type">
-
-```text
-{
-  key?: string | number | null,
-  value?: JsonValue | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="concurrency full type">
-
-```text
-{
-  limit?: number | string | null,
-  behavior?: string | number | null
-} | null
-```
-</Accordion>
-
 <Accordion title="tasks full type">
 
 ```text

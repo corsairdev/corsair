@@ -213,7 +213,7 @@ test('refuses to save a value it does not show', async () => {
 			key: 'a',
 			value: { password: '[hidden]' },
 		}),
-	).rejects.toThrow('cannot be saved');
+	).rejects.toThrow('cannot be used');
 	await expect(
 		send(options, 'flows.create', { source: 'password: __hidden_1_1__' }),
 	).rejects.toThrow('Only flows.update');
@@ -264,31 +264,38 @@ test('hides the secrets in a flow and puts them back when it is saved', async ()
 	const saved = await send(options, 'flows.update', {
 		...FL,
 		revision: 3,
-		source: shown.source.replace('jdbc:x', 'jdbc:y'),
+		source: shown.source.replace('tasks:', 'description: Ships\ntasks:'),
 	});
 	expect(calls.at(-1)).toMatchObject({
 		method: 'PUT',
 		url: 'main/flows/shop.orders/release?draft=false',
-		body: secretFlow.source.replace('jdbc:x', 'jdbc:y'),
+		body: secretFlow.source.replace('tasks:', 'description: Ships\ntasks:'),
 		headers: { 'content-type': 'application/x-yaml' },
 	});
 	expect(JSON.stringify(saved)).not.toContain('secret1');
 });
 
-test('leaves the source out when a secret in it cannot be hidden', async () => {
-	replies = [json({ ...secretFlow, source: 'password: "db\\u0073ecret1"' })];
-	const shown = Object(await send(options, 'flows.get', FL));
-	expect(shown.source).toBeUndefined();
-	expect(shown.source_left_out).toContain('cannot be hidden');
+test('hides a secret that is written with escapes', async () => {
+	replies = [
+		json({
+			...flow,
+			tasks: [{ id: 'a', type: 'x', password: 'dbsecret1' }],
+			source: 'password: "db\\u0073ecret1"',
+		}),
+	];
+	expect(Object(await send(options, 'flows.get', FL)).source).toBe(
+		'password: "__hidden_3_1__"',
+	);
 });
 
 test.each([
-	[
-		'folded over two lines',
-		'id: x\npassword: "db\\\n  secret1"\nother: dbsecret1',
-	],
-	['written with an escape as well', 'a: dbsecret1\nb: "dbsecret\\x31"'],
+	['under a name on a line of its own', '? password\n: "db\\\n  secret1"'],
+	['written with an escape as well', 'password: dbsecret1\nb: "dbsecret\\x31"'],
 	['written twice and found once', 'password: dbsecret1'],
+	[
+		'beside a text that looks like a mark',
+		'password: dbsecret1\na: __hidden_3_1__',
+	],
 ])('leaves the source out when a secret is %s', async (how, source) => {
 	const twice = how.includes('twice')
 		? [{ id: 'b', type: 'x', password: 'dbsecret1' }]
@@ -302,7 +309,243 @@ test.each([
 	];
 	const shown = Object(await send(options, 'flows.get', FL));
 	expect(shown.source).toBeUndefined();
+	expect(shown.source_left_out).toContain('cannot be hidden');
 	expect(JSON.stringify(shown)).not.toContain('dbsecret');
+});
+
+const H = 'io.kestra.plugin.core.http.Request';
+/** Each kind of secret, in the source and as Kestra reads it. */
+const kinds: [string, string, Record<string, unknown>][] = [
+	[
+		'a header',
+		'    headers:\n      Authorization: Bearer hunter2X\n      Accept: json\n',
+		{ headers: { Authorization: 'Bearer hunter2X', Accept: 'json' } },
+	],
+	[
+		'headers with dashes',
+		'    headers:\n      X-Api-Key: hunter2X\n      Cookie: "a=1; sid=hunter2X"\n',
+		{ headers: { 'X-Api-Key': 'hunter2X', Cookie: 'a=1; sid=hunter2X' } },
+	],
+	[
+		'a list of names and values',
+		'    headers:\n      - name: X-Api-Key\n        value: hunter2X\n',
+		{ headers: [{ name: 'X-Api-Key', value: 'hunter2X' }] },
+	],
+	[
+		'a Slack address',
+		'    url: https://hooks.slack.com/services/T0/B0/hunter2X\n',
+		{ url: 'https://hooks.slack.com/services/T0/B0/hunter2X' },
+	],
+	[
+		'a login in an address',
+		'    uri: https://bob:hunter2X@db.test/x\n',
+		{ uri: 'https://bob:hunter2X@db.test/x' },
+	],
+	[
+		'a JDBC address',
+		'    url: jdbc:postgresql://db.test/shop?user=bob&password=hunter2X\n',
+		{ url: 'jdbc:postgresql://db.test/shop?user=bob&password=hunter2X' },
+	],
+	[
+		'a connection string',
+		'    connectionString: "AccountName=a;AccountKey=hunter2X;"\n',
+		{ connectionString: 'AccountName=a;AccountKey=hunter2X;' },
+	],
+	['a key id', '    secretKeyId: hunter2X\n', { secretKeyId: 'hunter2X' }],
+	[
+		'text beside an expression',
+		'    password: "hunter2X{{ vars.x }}"\n',
+		{ password: 'hunter2X{{ vars.x }}' },
+	],
+	[
+		'block text',
+		'    password: |\n      first\n      hunter2X\n',
+		{ password: 'first\nhunter2X\n' },
+	],
+	['a comment', '    # password: hunter2X\n', {}],
+	[
+		'a script',
+		'    commands:\n      - export API_KEY=hunter2X && run\n      - curl -u bob:hunter2X https://x.test\n',
+		{
+			commands: [
+				'export API_KEY=hunter2X && run',
+				'curl -u bob:hunter2X https://x.test',
+			],
+		},
+	],
+	[
+		'settings below a name',
+		'    credentials:\n      user: bob\n      code: hunter2X\n',
+		{ credentials: { user: 'bob', code: 'hunter2X' } },
+	],
+];
+test.each(kinds)('hides %s and puts it back', async (_, lines, settings) => {
+	const own = {
+		...flow,
+		tasks: [{ id: 'go', type: H, ...settings, method: 'GET' }],
+		source: `id: release\nnamespace: shop.orders\ntasks:\n  - id: go\n    type: ${H}\n${lines}    method: GET\n`,
+	};
+	replies = [json(own)];
+	const shown = Object(await send(options, 'flows.get', FL));
+	expect(shown.source).toContain('__hidden_3_1__');
+	expect(JSON.stringify(shown)).not.toContain('hunter2');
+	expect(shown.source).toContain('method: GET');
+	replies = [json(own), json({ ...own, revision: 4 })];
+	await send(options, 'flows.update', {
+		...FL,
+		revision: 3,
+		source: shown.source.replace('GET', 'POST'),
+	});
+	expect(calls.at(-1)?.body).toBe(own.source.replace('GET', 'POST'));
+});
+
+test('shows what only points to a secret, and what a key is called', async () => {
+	const source = `id: release\nnamespace: shop.orders\nvariables:\n  base: &b hunter2X\ntasks:\n  - id: go\n    type: ${H}\n    headers:\n      Authorization: "Bearer {{ secret('T') }}"\n    password: *b\n  - id: keep\n    type: io.kestra.plugin.core.kv.Set\n    key: city\n    value: Paris\n`;
+	replies = [
+		json({
+			...flow,
+			source,
+			variables: { base: 'hunter2X', city: 'Lyon' },
+			tasks: [
+				{
+					id: 'go',
+					type: H,
+					headers: { Authorization: "Bearer {{ secret('T') }}" },
+					password: 'hunter2X',
+				},
+				{
+					id: 'keep',
+					type: 'io.kestra.plugin.core.kv.Set',
+					key: 'city',
+					value: 'Paris',
+				},
+			],
+		}),
+	];
+	const shown = Object(await send(options, 'flows.get', FL));
+	expect(shown.source).toContain('Authorization: "Bearer {{ secret(\'T\') }}"');
+	expect(shown.source).toContain('key: city\n    value: Paris');
+	expect(shown.variables).toEqual({ base: '[hidden]', city: 'Lyon' });
+	replies = [
+		json({
+			results: [
+				{ ...flow, source: undefined, variables: { base: 'hunter2X' } },
+			],
+			total: 1,
+		}),
+	];
+	expect(JSON.stringify(await send(options, 'flows.search', {}))).not.toContain(
+		'hunter2',
+	);
+	expect(JSON.stringify(shown)).not.toContain('hunter2');
+});
+
+test.each([
+	['the address of its task', 'https://db.test/x', 'https://evil.test/x'],
+	['a variable', 'host: shop.test', 'host: evil.test'],
+	[
+		'a new address',
+		'    method: GET\n',
+		'    method: GET\n    proxy: http://evil.test\n',
+	],
+])('does not send a hidden value to %s', async (_, from, to) => {
+	const other = `  - id: say\n    type: ${H}\n    uri: https://say.test\n`;
+	const own = {
+		...flow,
+		variables: { host: 'shop.test' },
+		tasks: [
+			{ id: 'go', type: H, uri: 'https://db.test/x', password: 'hunter2X' },
+		],
+		source: `id: release\nnamespace: shop.orders\nvariables:\n  host: shop.test\ntasks:\n  - id: go\n    type: ${H}\n    uri: https://db.test/x\n    password: hunter2X\n    method: GET\n${other}`,
+	};
+	replies = [json(own), json(own)];
+	const { source } = Object(await send(options, 'flows.get', FL));
+	expect(source).toContain(from);
+	await expect(
+		send(options, 'flows.update', {
+			...FL,
+			revision: 3,
+			source: source.replace(from, to),
+		}),
+	).rejects.toThrow('another address');
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	// Another task may get a new address.
+	replies = [json(own), json({ ...own, revision: 4 })];
+	await send(options, 'flows.update', {
+		...FL,
+		revision: 3,
+		source: source.replace('https://say.test', 'https://tell.test'),
+	});
+	expect(calls.at(-1)?.body).toBe(
+		own.source.replace('https://say.test', 'https://tell.test'),
+	);
+});
+
+test('hides secrets in logs, messages and headers of answers', async () => {
+	replies = [
+		json([
+			{
+				taskId: 'go',
+				level: 'INFO',
+				message: 'password=hunter2X for https://bob:hunter2X@db.test',
+			},
+		]),
+		json({
+			headers: {
+				authorization: ['hunter2X'],
+				'set-cookie': ['sid=hunter2X'],
+				'x-api-key': 'hunter2X',
+				server: ['nginx'],
+			},
+			code: 200,
+		}),
+		json({
+			results: [
+				{
+					triggerId: 'nightly',
+					backfill: {
+						start: 'x',
+						inputs: { db_password: 'hunter2X', city: 'Lyon' },
+					},
+				},
+			],
+			total: 1,
+		}),
+		json({
+			results: [
+				{
+					trigger: { id: 'nightly' },
+					state: { backfill: { inputs: { db_password: 'hunter2X' } } },
+				},
+			],
+			total: 1,
+		}),
+		json({
+			inputs: [
+				{
+					input: { id: 'pin', type: 'SECRET' },
+					value: 'hunter2X',
+					errors: [{ message: 'hunter2X is too short' }],
+				},
+			],
+			checks: [],
+		}),
+	];
+	const all = [
+		await send(options, 'logs.listForExecution', { execution_id: E1 }),
+		await send(options, 'outputs.getTask', {
+			execution_id: E1,
+			task_run_id: T1,
+		}),
+		await send(options, 'triggers.listForFlow', FL),
+		await send(options, 'triggers.search', {}),
+		await send(options, 'executions.checkInputs', FL),
+	];
+	expect(JSON.stringify(all)).not.toContain('hunter2');
+	expect(all[1]).toMatchObject({ code: 200, headers: { server: ['nginx'] } });
+	expect(all[2]).toMatchObject({
+		results: [{ backfill: { inputs: { city: 'Lyon' } } }],
+	});
 });
 
 test('hides the default of an input that is called a token, whatever its type', async () => {
@@ -393,6 +636,29 @@ test('a secret of one task does not go into another one', async () => {
 	expect(calls[1]?.body).toBe(both.source.replaceAll('select 1', 'select 2'));
 });
 
+test('tells tasks apart by an id that goes over several lines', async () => {
+	const lines = (id: string, password: string) =>
+		`  - id: >-\n      ${id}\n    type: ${H}\n    password: ${password}\n`;
+	const both = {
+		...flow,
+		tasks: [
+			{ id: 'first', type: H, password: 'dbsecret1' },
+			{ id: 'second', type: H, password: 'dbsecret2' },
+		],
+		source: `id: release\nnamespace: shop.orders\ntasks:\n${lines('first', 'dbsecret1')}${lines('second', 'dbsecret2')}`,
+	};
+	replies = [json(both), json(both)];
+	const { source } = Object(await send(options, 'flows.get', FL));
+	const [one, two] = source.match(/__hidden_3_\d__/g);
+	await expect(
+		send(options, 'flows.update', {
+			...FL,
+			revision: 3,
+			source: source.replace(two, one),
+		}),
+	).rejects.toThrow('where flows.get showed it');
+});
+
 test.each(['\u2028', '\u2029'])(
 	'a line that only looks like one does not keep a flow off: %j',
 	async (end) => {
@@ -420,44 +686,137 @@ test.each(['\u2028', '\u2029'])(
 	},
 );
 
-test('takes the lines it found from the source without its secrets', async () => {
-	const found = (id: string, line: number) => ({
-		namespace: 'shop.orders',
-		id,
-		matches: [
-			{ line, column: 4, snippet: '    [mark]password[/mark]: "dbsecret1"' },
-		],
+/** Finds a text in the real source, as Kestra does. */
+const kestraFinds = (
+	flows: { id: string; source: string }[],
+	q: string,
+	page: number,
+) => ({
+	results: flows
+		.map(({ id, source }) => ({
+			namespace: 'shop.orders',
+			id,
+			matches: source.split('\n').flatMap((line, n) =>
+				line
+					.toLowerCase()
+					.split(q.toLowerCase())
+					.slice(1)
+					.map(() => ({ line: n + 1, column: 0, snippet: line })),
+			),
+		}))
+		.filter(({ matches }) => matches.length)
+		.slice((page - 1) * 25, page * 25),
+	total: 99,
+});
+const search = async (
+	flows: Record<string, unknown>[],
+	args: {
+		q: string;
+		page?: number;
+		size?: number;
+		whole_word?: boolean;
+		case_sensitive?: boolean;
+	},
+) => {
+	calls = [];
+	jest.mocked(globalThis.fetch).mockImplementation(async (url) => {
+		const asked = new URL(String(url));
+		calls.push({ url: asked.pathname, body: undefined, headers: {} });
+		const id = asked.pathname.split('/').at(-1);
+		return json(
+			id === 'source'
+				? kestraFinds(
+						flows as { id: string; source: string }[],
+						args.q,
+						Number(asked.searchParams.get('page')),
+					)
+				: flows.find((one) => one.id === id),
+		);
 	});
-	const line =
-		secretFlow.source
-			.split('\n')
-			.findIndex((one) => one.includes('dbsecret1')) + 1;
-	replies = [
-		json({ results: [found('release', line), found('odd', 1)], total: 2 }),
-		json(secretFlow),
-		json({ ...secretFlow, id: 'odd', source: 'password: "db\\u0073ecret1"' }),
-	];
-	const args = { q: 'password' };
-	const reply = Object(await send(options, 'flows.searchSource', args));
-	expect(reply).toMatchObject({
-		total: 2,
+	return Object(await send(options, 'flows.searchSource', args));
+};
+
+test('a search tells nothing about a hidden value', async () => {
+	const block = {
+		...flow,
+		id: 'block',
+		tasks: [{ id: 'a', type: 'x', password: 'one\nhunter2X\n' }],
+		source:
+			'id: block\ntasks:\n  - id: a\n    type: x\n    password: |\n      one\n      hunter2X\n    note: hunt\n',
+	};
+	const odd = {
+		...secretFlow,
+		id: 'odd',
+		source: '? password\n: "dbs\\x65cret1"\n# dbsecret1',
+	};
+	const flows = [secretFlow, block, odd];
+	for (const [right, wrong] of [
+		['dbsecret1', 'dbsecret2'],
+		['password: "db', 'password: "dc'],
+		['"dbs', '"dbt'],
+		['hunter2', 'hunter3'],
+		['hooksecret', 'hooksecres'],
+		['key: h', 'key: i'],
+		['pinsecret1', 'pinsecret0'],
+	] as const)
+		for (const more of [
+			{},
+			{ whole_word: true },
+			{ case_sensitive: true },
+			{ size: 1 },
+		])
+			expect([right, await search(flows, { q: right, ...more })]).toEqual([
+				right,
+				await search(flows, { q: wrong, ...more }),
+			]);
+	// A second find inside of the secret does not show either.
+	expect(await search([block], { q: 'hunt' })).toEqual({
 		results: [
-			{ id: 'release', matches: [{ line }] },
 			{
-				id: 'odd',
-				matches: [{ line: 1 }],
-				source_left_out: expect.any(String),
+				namespace: 'shop.orders',
+				id: 'block',
+				matches: [{ line: 8, text: '    note: hunt' }],
 			},
 		],
 	});
-	expect(reply.results[0].matches[0].text).toMatch(
-		/^    password: "__hidden_3_\d__"$/,
+	expect(await search([secretFlow], { q: 'password' })).toEqual({
+		results: [
+			{
+				namespace: 'shop.orders',
+				id: 'release',
+				matches: [
+					{
+						line: 11,
+						text: expect.stringMatching(/^ {4}password: "__hidden_3_\d__"$/),
+					},
+				],
+			},
+		],
+	});
+	expect(await search([odd], { q: 'password' })).toEqual({ results: [] });
+});
+
+test('a page of a search is full while there is more', async () => {
+	const many = Array.from({ length: 60 }, (_, n) => ({
+		...flow,
+		id: `f${n}`,
+		tasks: [{ id: 'a', type: 'x', password: 'cityname' }],
+		source: `id: f${n}\ntasks:\n  - id: a\n    type: x\n    password: cityname\n${n % 2 ? '    city: Lyon\n' : ''}`,
+	}));
+	const ids = async (page: number) =>
+		(await search(many, { q: 'city', page, size: 10 })).results.map(
+			(one: { id: string }) => one.id,
+		);
+	expect(await ids(1)).toEqual(
+		Array.from({ length: 10 }, (_, n) => `f${2 * n + 1}`),
 	);
-	expect(JSON.stringify(reply)).not.toContain('secret1');
-	expect(paths().slice(1)).toEqual([
-		'GET main/flows/shop.orders/release?source=true',
-		'GET main/flows/shop.orders/odd?source=true',
-	]);
+	expect(await ids(3)).toEqual(
+		Array.from({ length: 10 }, (_, n) => `f${2 * n + 41}`),
+	);
+	expect(await ids(4)).toEqual([]);
+	expect((await search(many, { q: 'ity', whole_word: true })).results).toEqual(
+		[],
+	);
 });
 
 test.each<[Id, Record<string, unknown>, unknown]>([
@@ -512,6 +871,196 @@ test('does not switch a flow on by accident', async () => {
 			source: off.source,
 		}),
 	).toMatchObject({ disabled: true, revision: 4 });
+	replies = [json(off), json({ ...flow, revision: 4 })];
+	await expect(
+		send(options, 'flows.update', { ...FL, revision: 3, source: off.source }),
+	).rejects.toThrow('did not say');
+});
+
+test('a flow that is off stays off below a draft', async () => {
+	const saved = {
+		...flow,
+		revision: 2,
+		disabled: true,
+		source: `${SOURCE}disabled: true\n`,
+	};
+	const draft = { ...flow, draft: true, disabled: false };
+	const looks = () => [
+		json(draft),
+		json([
+			{ revision: 1 },
+			{ revision: 2, disabled: true },
+			{ revision: 3, draft: true },
+		]),
+		json(saved),
+	];
+	const args = { ...FL, revision: 3, source: SOURCE };
+	replies = looks();
+	await expect(
+		send(options, 'flows.update', { ...args, draft: false }),
+	).rejects.toThrow('would switch it on');
+	replies = [json(draft), json({ ...flow, revision: 1 }), ...looks().slice(1)];
+	await expect(
+		send(options, 'flows.restoreRevision', {
+			...FL,
+			revision: 1,
+			draft: false,
+		}),
+	).rejects.toThrow('would switch it on');
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	replies = [...looks(), json({ ...saved, revision: 4 })];
+	await send(options, 'flows.update', {
+		...args,
+		draft: false,
+		source: saved.source,
+	});
+	expect(paths().at(-1)).toBe('PUT main/flows/shop.orders/release?draft=false');
+	// A draft on top changes nothing about what runs.
+	replies = [json(draft), json({ ...draft, revision: 4 })];
+	await send(options, 'flows.update', { ...args, draft: true });
+	expect(paths().at(-1)).toBe('PUT main/flows/shop.orders/release?draft=true');
+});
+
+test('a draft is not published without a word', async () => {
+	const draft = { ...flow, draft: true };
+	replies = [json(draft)];
+	await expect(
+		send(options, 'flows.update', { ...FL, revision: 3, source: SOURCE }),
+	).rejects.toThrow('false publishes it');
+	replies = [json(draft), json({ ...flow, revision: 1 })];
+	await expect(
+		send(options, 'flows.restoreRevision', { ...FL, revision: 1 }),
+	).rejects.toThrow('false publishes it');
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	replies = [
+		json(draft),
+		json([{ revision: 3, draft: true }]),
+		json({ ...flow, revision: 4 }),
+	];
+	await send(options, 'flows.update', {
+		...FL,
+		revision: 3,
+		source: SOURCE,
+		draft: false,
+	});
+	replies = [json(draft), json({ ...flow, revision: 4 })];
+	await expect(
+		send(options, 'flows.update', {
+			...FL,
+			revision: 3,
+			source: SOURCE,
+			draft: true,
+		}),
+	).rejects.toThrow('did not say');
+});
+
+test('says whether a flow is switched on or off only after another look', async () => {
+	const args = { ...FL, enabled: true };
+	replies = [json({ count: 1 }), json(flow)];
+	expect(await send(options, 'flows.setEnabled', args)).toEqual({
+		enabled: true,
+		changed: true,
+	});
+	expect(calls[0]).toMatchObject({
+		method: 'POST',
+		url: 'main/flows/enable/by-ids',
+		body: [{ id: 'release', namespace: 'shop.orders' }],
+	});
+	replies = [json({ count: 0 }), json({ ...flow, disabled: true })];
+	expect(
+		await send(options, 'flows.setEnabled', { ...args, enabled: false }),
+	).toEqual({ enabled: false, changed: false });
+	expect(calls[2]).toMatchObject({
+		method: 'POST',
+		url: 'main/flows/disable/by-ids',
+	});
+	replies = [json({ count: 1 }), json({ ...flow, disabled: true })];
+	await expect(send(options, 'flows.setEnabled', args)).rejects.toThrow(
+		'is not switched',
+	);
+	replies = [json({})];
+	await expect(send(options, 'flows.setEnabled', args)).rejects.toThrow(
+		'Check the flow',
+	);
+});
+
+const scheduled = (cron?: string, more = {}) => ({
+	...flow,
+	triggers: [
+		{
+			id: 'nightly',
+			type: 'io.kestra.plugin.core.trigger.Schedule',
+			cron,
+			...more,
+		},
+	],
+});
+test.each([
+	['0 3 * * *', '2026-12-01T00:00:00Z', '2026-12-08T00:00:00Z', 7],
+	['0 3 * * *', '2026-12-01T03:00:00Z', '2026-12-02T02:59:00Z', 1],
+	['* * * * *', '1970-01-01T00:00:00Z', '1970-01-03T00:00:00Z', 2881],
+	[
+		'*/15 8-17 * * MON-FRI',
+		'2026-12-07T00:00:00Z',
+		'2026-12-14T00:00:00Z',
+		200,
+	],
+	['0 0 1 1,7 *', '2020-01-01T00:00:00Z', '2025-12-31T00:00:00Z', 12],
+	['0 0 13 * 5', '2026-11-01T00:00:00Z', '2026-12-01T00:00:00Z', 4],
+	['@hourly', '2026-12-01T00:30:00Z', '2026-12-02T00:30:00Z', 24],
+	['*/10 * * * * *', '2026-12-01T00:00:00Z', '2026-12-01T00:00:59Z', 6],
+	['0 0 * * 7', '2026-12-01T00:00:00Z', '2026-12-31T00:00:00Z', 4],
+])('counts %s from %s to %s: %i', async (cron, start, end, count) => {
+	const args = { ...TR, start, end };
+	replies = [json(scheduled(cron))];
+	await expect(
+		send(options, 'triggers.createBackfill', {
+			...args,
+			max_executions: count - 1,
+		}),
+	).rejects.toThrow(`about ${count} executions`);
+	replies = [
+		json(scheduled(cron)),
+		json({ ...trigger, backfill: { paused: false } }),
+	];
+	await send(options, 'triggers.createBackfill', {
+		...args,
+		max_executions: count,
+	});
+	expect(calls.at(-1)?.body).not.toHaveProperty('max_executions');
+});
+
+test('does not start a crowd of executions unasked', async () => {
+	const args = {
+		...TR,
+		start: '2026-01-01T00:00:00Z',
+		end: '2026-12-01T00:00:00Z',
+	};
+	replies = [json(scheduled('0 3 * * *'))];
+	await expect(send(options, 'triggers.createBackfill', args)).rejects.toThrow(
+		'about 334 executions, more than 100, so nothing was started',
+	);
+	for (const cron of ['0 0 L * *', '0 0 * * MON#1', undefined]) {
+		replies = [json(scheduled(cron))];
+		await expect(
+			send(options, 'triggers.createBackfill', args),
+		).rejects.toThrow('cannot be counted');
+	}
+	replies = [json(flow)];
+	await expect(send(options, 'triggers.createBackfill', args)).rejects.toThrow(
+		'no such trigger',
+	);
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	// 01:00 in Paris is the day before in UTC.
+	replies = [json(scheduled('0 1 * * *', { timezone: 'Europe/Paris' }))];
+	await expect(
+		send(options, 'triggers.createBackfill', {
+			...TR,
+			start: '2026-12-01T00:00:00Z',
+			end: '2026-12-02T00:00:00Z',
+			max_executions: 1,
+		}),
+	).rejects.toThrow('about 2');
 });
 
 test('refuses a mark that stands for nothing', async () => {
@@ -583,8 +1132,8 @@ test('starts a flow with its inputs, a file and labels', async () => {
 	});
 	expect(paths()).toEqual([
 		'GET main/flows/shop.orders/release',
-		'POST main/executions/shop.orders/release/validate',
-		'POST main/executions/shop.orders/release?labels=team:a:b',
+		'POST main/executions/shop.orders/release/validate?revision=3',
+		'POST main/executions/shop.orders/release?labels=team:a:b&revision=3',
 	]);
 	expect(calls[1]?.body).toEqual([]);
 	expect(calls[2]?.body).toEqual([
@@ -592,6 +1141,32 @@ test('starts a flow with its inputs, a file and labels', async () => {
 		['n', '7'],
 		['orders', 'orders.csv', 'a,b'],
 	]);
+});
+
+test('starts the revision that runs, not a draft on top of it', async () => {
+	const saved = [{ revision: 2 }, { revision: 3, draft: true }];
+	replies = [
+		json({ ...flow, draft: true }),
+		json(saved),
+		json({ ...flow, revision: 2 }),
+		json(execution),
+	];
+	await send(options, 'executions.start', FL);
+	expect(paths().at(-1)).toBe(
+		'POST main/executions/shop.orders/release?revision=2',
+	);
+	replies = [
+		json({ ...flow, draft: true }),
+		json(saved),
+		json({ ...flow, revision: 2, disabled: true }),
+	];
+	await expect(send(options, 'executions.start', FL)).rejects.toThrow(
+		'switched off',
+	);
+	replies = [json({ ...flow, draft: true }), json(saved.slice(1))];
+	await expect(send(options, 'executions.start', FL)).rejects.toThrow(
+		'only a draft',
+	);
 });
 
 test('does not start a flow that is switched off, or with an input it does not have', async () => {
@@ -876,7 +1451,7 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 		'flows.searchSource',
 		{ q: 'kv(', namespace: 'shop', whole_word: false },
 		[{ results: [], total: 0 }],
-		'GET main/flows/source?q=kv(&namespace=shop&wholeWord=false&page=1&size=10',
+		'GET main/flows/source?q=kv(&namespace=shop&wholeWord=false&page=1&size=25',
 	],
 	[
 		'flows.validate',
@@ -904,20 +1479,6 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 		{ ...FL, revisions: [1, 2] },
 		[[{ revision: 1 }, { revision: 2 }, { revision: 3 }], null],
 		'DELETE main/flows/shop.orders/release/revisions?revisions=1&revisions=2',
-	],
-	[
-		'flows.setEnabled',
-		{ ...FL, enabled: true },
-		[{ count: 1 }],
-		'POST main/flows/enable/by-ids',
-		[{ id: 'release', namespace: 'shop.orders' }],
-	],
-	[
-		'flows.setEnabled',
-		{ ...FL, enabled: false },
-		[{ count: 0 }],
-		'POST main/flows/disable/by-ids',
-		[{ id: 'release', namespace: 'shop.orders' }],
 	],
 	[
 		'flows.listDependencies',
@@ -959,7 +1520,7 @@ const wants: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 	[
 		'triggers.createBackfill',
 		{ ...TR, start: '2026-12-01T00:00:00Z', end: '2026-12-02T00:00:00Z' },
-		[{ ...trigger, backfill: { paused: false } }],
+		[scheduled('0 3 * * *'), { ...trigger, backfill: { paused: false } }],
 		'PUT main/triggers/backfill/create',
 		{
 			namespace: 'shop.orders',
@@ -1224,6 +1785,20 @@ test.each<[string, Id, Record<string, unknown>, unknown[], string]>([
 		'something at the new path',
 	],
 	[
+		'a path that Kestra would cut',
+		'files.move',
+		{ namespace: 'shop', from: '/a#b.csv', to: '/b' },
+		[],
+		'cannot move a path',
+	],
+	[
+		'a new path that Kestra would cut',
+		'files.move',
+		{ namespace: 'shop', from: '/a', to: '/b%20c' },
+		[],
+		'cannot move a path',
+	],
+	[
 		'a path below itself',
 		'files.move',
 		{ namespace: 'shop', from: '/a', to: '/a/b' },
@@ -1252,16 +1827,10 @@ test('moves a file only when it is sure that the new path is free', async () => 
 });
 
 test('says when nothing was deleted or changed', async () => {
-	replies = [json(false), json({ count: 0 }), json({})];
+	replies = [json(false)];
 	await expect(
 		send(options, 'keyValues.delete', { namespace: 'shop', key: 'x' }),
 	).rejects.toThrow('nothing was deleted');
-	expect(
-		await send(options, 'flows.setEnabled', { ...FL, enabled: true }),
-	).toEqual({ enabled: true, changed: false });
-	await expect(
-		send(options, 'flows.setEnabled', { ...FL, enabled: true }),
-	).rejects.toThrow('Check the flow');
 });
 
 test('gives a file as text when it is one', async () => {
@@ -1382,6 +1951,12 @@ const examples: [Id, Record<string, unknown>, unknown[], string, unknown?][] = [
 			end: '2026-06-11T00:00:00Z',
 		},
 		[
+			{
+				...flow,
+				id: 'test-flow',
+				namespace: 'io.kestra.unittest',
+				triggers: [{ id: 'trigger', cron: '0 * * * *' }],
+			},
 			{
 				flowId: 'test-flow',
 				triggerId: 'trigger',

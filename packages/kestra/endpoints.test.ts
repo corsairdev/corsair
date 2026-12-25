@@ -260,6 +260,19 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 	expect(mock).not.toHaveBeenCalled();
 });
 
+it('refuses a list reply without its list', async () => {
+	const lists = requests.filter((c) =>
+		(LISTS as readonly string[]).includes(c.id),
+	);
+	expect(lists.map((c) => c.id).sort()).toEqual([...LISTS].sort());
+	for (const c of lists) {
+		mock.mockReset().mockRejectedValue(new Error('offline'));
+		if ('looks' in c) answer({ ...c, looks: c.looks.slice(0, c.at) });
+		mock.mockResolvedValueOnce(Response.json({}));
+		await expect(call(c.id, c.args)).rejects.toThrow(/shape|could not be read/);
+	}
+});
+
 it('takes a change without an answer as done, and says when it cannot read one', async () => {
 	const quiet = wire.filter(
 		(c) => c.risk !== 'read' && (routes[c.id] as Route).empty,
@@ -411,5 +424,6 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'triggers.restart': ['namespace', 'flow_id', 'trigger_id'],
 	'triggers.unlock': ['namespace', 'flow_id', 'trigger_id'],
 };
+const LISTS: readonly Id[] = ['flows.searchSource'];
 // These show a value of the customer, which can be anything.
 const ANY_VALUE: readonly string[] = [];

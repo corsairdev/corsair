@@ -320,7 +320,9 @@ export const kestraEndpointInputSchemas = {
 			.min(1)
 			.max(20)
 			.optional()
-			.describe('Files for inputs of type FILE'),
+			.describe(
+				'Files for inputs of type FILE, up to 25 MB each and 50 MB together',
+			),
 	}),
 	'executions.reschedule': z.strictObject({
 		execution_id: runId.describe('Execution, from executions.search'),
@@ -403,7 +405,9 @@ export const kestraEndpointInputSchemas = {
 			.min(1)
 			.max(20)
 			.optional()
-			.describe('Files for inputs of type FILE'),
+			.describe(
+				'Files for inputs of type FILE, up to 25 MB each and 50 MB together',
+			),
 		labels: z
 			.array(label)
 			.min(1)
@@ -447,7 +451,7 @@ export const kestraEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'true saves a draft, which may have mistakes. Triggers keep to the last revision that is no draft',
+				'true saves a draft, which may have mistakes. Triggers keep to the last revision that is no draft. Left out, false',
 			),
 	}),
 	'flows.listDeprecated': z.strictObject({}),
@@ -489,7 +493,12 @@ export const kestraEndpointInputSchemas = {
 			'include_children needs namespace',
 		),
 	'flows.searchSource': z.strictObject({
-		q: z.string().min(1).describe('Text to find'),
+		q: z
+			.string()
+			.min(1)
+			.max(1000)
+			.regex(/^[^\r\n]+$/, 'Text on one line')
+			.describe('Text to find, on one line'),
 		namespace: namespace
 			.optional()
 			.describe('Only this namespace and those below it'),
@@ -498,10 +507,6 @@ export const kestraEndpointInputSchemas = {
 			.optional()
 			.describe('true tells capitals and small letters apart'),
 		whole_word: z.boolean().optional().describe('true finds whole words only'),
-		regex: z
-			.boolean()
-			.optional()
-			.describe('true reads q as a regular expression'),
 		scope: z
 			.enum(['ALL', 'TASKS', 'TRIGGERS', 'INPUTS'])
 			.optional()
@@ -554,7 +559,7 @@ export const kestraEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'true saves a draft, which may have mistakes. Triggers keep to the last revision that is no draft',
+				'Needed when the newest revision is a draft: false publishes this one, and its triggers start. true saves a draft, and triggers keep to the last revision that is none. Left out otherwise, false',
 			),
 	}),
 	'flows.restoreRevision': z.strictObject({
@@ -565,6 +570,12 @@ export const kestraEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.describe('The old revision, from flows.listRevisions'),
+		draft: z
+			.boolean()
+			.optional()
+			.describe(
+				'Needed when the newest revision is a draft: false publishes this one, and its triggers start. true saves a draft, and triggers keep to the last revision that is none. Left out otherwise, as the old revision was',
+			),
 	}),
 	'flows.delete': z.strictObject({
 		namespace: namespace.describe('Namespace'),
@@ -796,7 +807,7 @@ export const kestraEndpointInputSchemas = {
 				.optional()
 				.describe('The text to put in the file'),
 			file: FileInputSchema.optional().describe(
-				'The file, in place of text. An archive is stored as it is',
+				'The file, up to 25 MB, in place of text. An archive is stored as it is',
 			),
 		})
 		.refine(
@@ -933,6 +944,15 @@ export const kestraEndpointInputSchemas = {
 				.max(50)
 				.optional()
 				.describe('Labels for every execution'),
+			max_executions: z
+				.number()
+				.int()
+				.min(1)
+				.max(100000)
+				.optional()
+				.describe(
+					'The most executions this may start. When the schedule would start more, nothing is started. Left out, 100',
+				),
 		})
 		.refine(
 			(v) => !v.start || !v.end || Date.parse(v.start) < Date.parse(v.end),
@@ -1611,9 +1631,7 @@ export const kestraEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		trigger: z
-			.looseObject({ id: text.nullish(), type: text.nullish() })
-			.nullish(),
+		parentId: text.nullish(),
 	}),
 	'executions.updateLabels': z.looseObject({
 		id: text,
@@ -1923,14 +1941,7 @@ export const kestraEndpointOutputSchemas = {
 		disabled: flag.nullish(),
 		deleted: flag.nullish(),
 		draft: flag.nullish(),
-		labels: z
-			.array(z.looseObject({ key: text.nullish(), value: open.nullish() }))
-			.nullish(),
-		concurrency: z
-			.looseObject({ limit: count.nullish(), behavior: text.nullish() })
-			.nullish(),
 		inputs: open.nullish(),
-		outputs: open.nullish(),
 		variables: open.nullish(),
 		tasks: z
 			.array(z.looseObject({ id: text.nullish(), type: text.nullish() }))
@@ -1981,23 +1992,11 @@ export const kestraEndpointOutputSchemas = {
 						}),
 					)
 					.nullish(),
-				variables: open.nullish(),
 			}),
 		),
 		total: count.nullish(),
 	}),
-	'flows.searchSource': z.looseObject({
-		results: z.array(
-			z.looseObject({
-				namespace: text.nullish(),
-				id: text.nullish(),
-				matches: z
-					.array(z.looseObject({ line: count.nullish(), text: text.nullish() }))
-					.nullish(),
-			}),
-		),
-		total: count.nullish(),
-	}),
+	'flows.searchSource': z.looseObject({ results: z.array(open) }),
 	'flows.validate': z.array(
 		z.looseObject({
 			index: count.nullish(),
@@ -2024,14 +2023,7 @@ export const kestraEndpointOutputSchemas = {
 		disabled: flag.nullish(),
 		deleted: flag.nullish(),
 		draft: flag.nullish(),
-		labels: z
-			.array(z.looseObject({ key: text.nullish(), value: open.nullish() }))
-			.nullish(),
-		concurrency: z
-			.looseObject({ limit: count.nullish(), behavior: text.nullish() })
-			.nullish(),
 		inputs: open.nullish(),
-		outputs: open.nullish(),
 		variables: open.nullish(),
 		tasks: z
 			.array(z.looseObject({ id: text.nullish(), type: text.nullish() }))
@@ -2055,14 +2047,7 @@ export const kestraEndpointOutputSchemas = {
 		disabled: flag.nullish(),
 		deleted: flag.nullish(),
 		draft: flag.nullish(),
-		labels: z
-			.array(z.looseObject({ key: text.nullish(), value: open.nullish() }))
-			.nullish(),
-		concurrency: z
-			.looseObject({ limit: count.nullish(), behavior: text.nullish() })
-			.nullish(),
 		inputs: open.nullish(),
-		outputs: open.nullish(),
 		variables: open.nullish(),
 		tasks: z
 			.array(z.looseObject({ id: text.nullish(), type: text.nullish() }))
@@ -2085,14 +2070,7 @@ export const kestraEndpointOutputSchemas = {
 		disabled: flag.nullish(),
 		deleted: flag.nullish(),
 		draft: flag.nullish(),
-		labels: z
-			.array(z.looseObject({ key: text.nullish(), value: open.nullish() }))
-			.nullish(),
-		concurrency: z
-			.looseObject({ limit: count.nullish(), behavior: text.nullish() })
-			.nullish(),
 		inputs: open.nullish(),
-		outputs: open.nullish(),
 		variables: open.nullish(),
 		tasks: z
 			.array(z.looseObject({ id: text.nullish(), type: text.nullish() }))

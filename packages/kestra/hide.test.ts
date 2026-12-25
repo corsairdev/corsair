@@ -1,0 +1,270 @@
+import {
+	HIDDEN,
+	hide,
+	hideAddress,
+	hideText,
+	refuseMarks,
+	secretName,
+	servers,
+} from './hide';
+
+// Made-up values. None of them may be left in what comes out.
+const S = 'hunter2X';
+
+it.each([
+	`password: ${S}`,
+	`DB_PASSWORD=${S}`,
+	`db-password = "${S}"`,
+	`{"tokens":["${S}"]}`,
+	`x {"password":{"value":"${S}"}} y`,
+	`Password: my long ${S} phrase`,
+	`password: &pw ${S}`,
+	`password: !!str ${S}`,
+	`base: &pw ${S}\npassword: *pw`,
+	`password: |\n  first\n  ${S}\nuser: bob`,
+	`password: >-\n  ${S}\nuser: bob`,
+	`- password:\n    value: ${S}\n  user: bob`,
+	`password: """a "quoted"\n${S}"""`,
+	`password = 'one\ntwo ${S}'`,
+	`password = "a\\"b ${S}"`,
+	`cmd: "run --token=\\"a ${S}\\""`,
+	`[password] = '${S}'`,
+	`password LIKE '${S}'`,
+	`password = N'${S}'`,
+	`ALTER USER bob WITH PASSWORD E'${S}'`,
+	`secret => '${S}'`,
+	`password := $x$${S}$x$`,
+	`# password: ${S}`,
+	`export API_KEY=${S}`,
+	`ENV DB_PASS ${S}`,
+	`MYSQL_PWD=${S} mysql`,
+	`mysql -u bob -p${S} shop`,
+	`redis-cli -h db -a ${S} ping`,
+	`curl -s -u bob:${S} https://shop.test/x`,
+	`sshpass -p ${S} ssh bob@shop.test`,
+	`redis-server --requirepass ${S}`,
+	`run --api-key "${S}"`,
+	`Server=db;Password=a b ${S};User=bob`,
+	`Authorization: Basic ${S}Zz==`,
+	`Authorization: Digest user="bob", response="${S}"`,
+	`header Bearer ${S}`,
+	`-H "X-Api-Key: ${S}"`,
+	`Cookie: a=1; sid=${S}`,
+	`Set-Cookie: sid=${S}; Path=/`,
+	`postgres://bob:${S}@db.test/shop`,
+	`postgres://bob:a@b/${S}@db.test/shop`,
+	`postgres://bob:a/${S}@db.test/shop`,
+	`jdbc:postgresql://db.test/shop?user=bob&password=${S}`,
+	`https://${S}@api.shop.test/v1`,
+	`https://hooks.slack.com/services/T0/B0/${S}`,
+	`https://api.telegram.org/bot123:${S}/sendMessage`,
+	`https://shop.test/run?code=${S}`,
+	`https://shop.test/hook/${S}`,
+	`-----BEGIN PRIVATE KEY-----\n${S}\n-----END PRIVATE KEY-----`,
+	`AccountKey=${S};EndpointSuffix=core.test`,
+])('leaves no secret in a text: %s', (text) => {
+	const safe = hideText(text);
+	expect(safe).not.toContain(S);
+	expect(safe).toContain(HIDDEN);
+	// Nothing is left to hide the second time.
+	expect(hideText(safe)).not.toContain(S);
+});
+
+it.each([
+	'max_tokens=4096',
+	'prompt_tokens: 12, completion_tokens: 30',
+	'tokens: 512',
+	'pass: 12 tests',
+	'bypass=true',
+	'is_secret: true',
+	'token_type: bearer_x',
+	'user: bob',
+	'GET https://shop.test/orders?page=2&state=FAILED 200',
+	'2026-12-01T10:00:00Z INFO 3 rows',
+	'primary_key: id',
+	'PWD=/srv/app',
+	'Basic plan, 3 seats',
+	'sam@example.org wrote',
+	'the password was changed',
+	'compass: north',
+	`SyntaxError: Unexpected token '<', "<!DOCTYPE " is not valid JSON`,
+	'{"token": null, "city": "Lyon"} was sent',
+	'docker run -p 8080:80 shop',
+])('keeps a text without a secret: %s', (text) => {
+	expect(hideText(text)).toBe(text);
+});
+
+it.each([
+	[
+		`auth:\n  type: BASIC\n  user: bob\n  code: |\n    a\n    ${S}\ncity: Lyon`,
+		`auth:\n  type: BASIC\n  user: ${HIDDEN}\n  code: ${HIDDEN}\ncity: Lyon`,
+	],
+	[
+		`- {id: a, password: ${S}, city: Lyon}`,
+		`- {id: a, password: ${HIDDEN}, city: Lyon}`,
+	],
+	[
+		`credentials: {user: bob, more: {x: "${S}"}}\ncity: Lyon`,
+		`credentials: {user: ${HIDDEN}, more: {x: "${HIDDEN}"}}\ncity: Lyon`,
+	],
+	[`tokens:\n  - ${S}\n  - b\ncity: Lyon`, `tokens:\n  ${HIDDEN}\ncity: Lyon`],
+	[`password: ab: ${S}\ncity: Lyon`, `password: ${HIDDEN}\ncity: Lyon`],
+	[
+		`curl -H "X-Api-Key: ${S}" https://shop.test`,
+		`curl -H "X-Api-Key: ${HIDDEN}" https://shop.test`,
+	],
+	[
+		`{"password":null,"token":"${S}","city":"Lyon"} sent`,
+		`{"password":null,"token":"${HIDDEN}","city":"Lyon"} sent`,
+	],
+])('hides only the secret: %s', (text, safe) => {
+	expect(hideText(text)).toBe(safe);
+});
+
+it.each([
+	['password', S],
+	['tokens', [S]],
+	['api_keys', { shop: S }],
+	['X-Api-Key', S],
+	['authorization', S],
+	['set-cookie', [S]],
+	['credentials', { user: 'bob', more: { deep: S } }],
+	['connectionString', `AccountKey=${S}`],
+	['secretKeyId', S],
+	['private_key_pem', S],
+	['consumerKey', S],
+	['pwd', S],
+	['jwt', S],
+	['env', [{ name: 'API_KEY', value: S }]],
+	['env', { DB_PASS: S }],
+	['headers', [{ key: 'Authorization', value: S }]],
+	['args', ['--requirepass', S]],
+	['args', ['--user', 'bob', `--password=${S}`]],
+	['pair', ['password', S]],
+	[
+		'Test',
+		['CMD-SHELL', `curl -H "Authorization: Bearer ${S}" http://localhost`],
+	],
+	['body', `{"password":"${S}","city":"Lyon"}`],
+	['log', `start\n{"level":"info","token":"${S}"}\nend`],
+	['command', ['curl', '-u', `bob:${S}`, 'https://shop.test']],
+	['Test', ['CMD', 'redis-cli', '-a', S, 'ping']],
+	['Cmd', ['mysql', `-p${S}`]],
+	['previewLabels', [`traefik.http.middlewares.a.basicauth.users=bob:${S}`]],
+	['labels', { 'traefik.http.middlewares.a.basicauth.users': `bob:${S}` }],
+	['users', `bob:$2y$05$${S}abcdefgh`],
+	['webhookUrl', `https://shop.test/a/${S}`],
+	['input', { id: 'db_password', type: 'STRING', defaults: S }],
+	['input', { id: 'x', type: 'SECRET', defaults: S }],
+])('leaves no secret in a record: %s %j', (name, value) => {
+	const safe = JSON.stringify(hide({ [name]: value }));
+	expect(safe).not.toContain(S);
+	expect(safe).toContain(HIDDEN);
+});
+
+it('keeps what is no secret in a record', () => {
+	const record = {
+		max_tokens: 4096,
+		usage: { prompt_tokens: 12, total_tokens: 40 },
+		tokens: 512,
+		labels: [{ key: 'team', value: 'shop' }],
+		has_password: true,
+		password: null,
+		token: '',
+		authentication_method: 'none',
+		schema: { required: ['password', 'city'] },
+		secret_name: 'shop-db',
+		public_key: 'ssh-ed25519 AAAA',
+		text: 'two\nlines',
+	};
+	expect(hide(record)).toEqual(record);
+});
+
+it('shows only the server of a webhook, and hides a login', () => {
+	expect(hideAddress('https://bob:pw@hooks.shop.test:8443/a/b?c=d')).toBe(
+		`https://${HIDDEN}@hooks.shop.test:8443/${HIDDEN}`,
+	);
+	expect(hideAddress('https://shop.test/a?b=1', true)).toBe(
+		`https://shop.test/${HIDDEN}`,
+	);
+	expect(hideAddress('https://shop.test/a?b=1')).toBe(
+		'https://shop.test/a?b=1',
+	);
+});
+
+it('knows a secret by its name in any spelling', () => {
+	for (const name of [
+		'dbPassword',
+		'DB-PASSWORD',
+		'x.api.key',
+		'APIKey',
+		'access_token_value',
+		'PGPASSWORD',
+		'refreshTokens',
+		'awsSecretAccessKey',
+		'routing_key',
+	])
+		expect([name, secretName(name)]).toEqual([name, true]);
+	for (const name of [
+		'maxTokens',
+		'total_tokens',
+		'sshKeyId',
+		'token_count',
+		'primaryKey',
+		'author',
+		'keyboard',
+		'monkey',
+		'compass',
+		'PWD',
+		'passed',
+		'auth_type',
+	])
+		expect([name, secretName(name)]).toEqual([name, false]);
+});
+
+it('refuses the mark for a hidden value', () => {
+	expect(() => refuseMarks({ a: [{ b: `x${HIDDEN}` }] })).toThrow(
+		'Nothing was changed',
+	);
+	expect(() => refuseMarks({ a: 'hidden' })).not.toThrow();
+});
+
+it('names the servers of a record and of a text', () => {
+	expect(
+		servers({ url: 'jdbc:postgresql://bob:pw@db.test:5432/shop', user: 'bob' }),
+	).toEqual(['jdbc:postgresql://db.test:5432']);
+	expect(servers('uri: https://shop.test/a?b=1\nuser: bob')).toEqual([
+		'https://shop.test',
+	]);
+	expect(servers({ host: 'db.test', port: 5432 })).toEqual([
+		'host=db.test',
+		'port=5432',
+	]);
+	expect(servers('  host: db.test\n  user: bob')).toEqual(['host=db.test']);
+});
+
+it('takes no longer than the length of a text', () => {
+	const started = Date.now();
+	for (const text of [
+		'a'.repeat(400_000),
+		'a-'.repeat(200_000),
+		'password '.repeat(50_000),
+		'password:'.repeat(50_000),
+		'"'.repeat(400_000),
+		'https://'.repeat(50_000),
+		`password="${'x'.repeat(400_000)}`,
+		'curl -u '.repeat(50_000),
+		'mysql '.repeat(60_000),
+		'docker login '.repeat(40_000),
+		'password=x '.repeat(100_000),
+		'password=x;'.repeat(40_000),
+		'password=$a$ '.repeat(40_000),
+		'password: """a'.repeat(30_000),
+		"password='".repeat(40_000),
+		'key: [{('.repeat(50_000),
+		'password:\n'.repeat(40_000),
+		' '.repeat(400_000),
+	])
+		hideText(text);
+	expect(Date.now() - started).toBeLessThan(8000);
+});

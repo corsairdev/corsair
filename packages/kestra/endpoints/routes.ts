@@ -220,7 +220,8 @@ export const routes = {
 		reply: 'file',
 		accept: '*/*',
 		riskLevel: 'read',
-		description: 'Downloads a file an execution made.',
+		description:
+			'Downloads a file an execution made. It comes as it is, with any password in it.',
 	},
 	'outputs.previewFile': {
 		method: 'GET',
@@ -273,7 +274,8 @@ export const routes = {
 		path: '/{tenant}/flows/search',
 		query: ['namespace', 'include_children', 'q', 'labels', 'page', 'size'],
 		riskLevel: 'read',
-		description: 'Lists flows with their labels, inputs, tasks and triggers.',
+		description:
+			'Lists flows with their labels, inputs, tasks and triggers. Variables and the source are in flows.get.',
 	},
 	'flows.searchSource': {
 		method: 'GET',
@@ -283,14 +285,13 @@ export const routes = {
 			'namespace',
 			'case_sensitive',
 			'whole_word',
-			'regex',
 			'scope',
 			'page',
 			'size',
 		],
 		riskLevel: 'read',
 		description:
-			'Finds text in the source of flows and gives the lines, with secrets hidden. It reads each flow it finds.',
+			'Finds text in the source of flows and gives the lines. Text inside a hidden password or key is not found, and a flow whose source flows.get leaves out is not either. Kestra looks through 1,000 flows at most, so on a large server give a namespace: nothing found is no proof there.',
 	},
 	'flows.validate': {
 		method: 'POST',
@@ -306,7 +307,7 @@ export const routes = {
 		query: ['revision'],
 		riskLevel: 'read',
 		description:
-			'Gives a flow with its source in YAML. Webhook keys, passwords and the like in it are shown as __hidden_1_1__, which flows.update puts back.',
+			'Gives a flow with its source in YAML. Webhook keys, passwords, tokens and the like in it are shown as __hidden_1_1__, which flows.update puts back. Secrets are found by their names and forms, so one that stands bare in a script can still be shown.',
 	},
 	'flows.update': {
 		method: 'PUT',
@@ -314,7 +315,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away. A flow that is off stays off.',
+			'Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away, unless it is saved as a draft. A flow that is off stays off: a source without disabled: true is refused then.',
 	},
 	'flows.restoreRevision': {
 		method: 'PUT',
@@ -322,7 +323,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Saves the source of an older revision again as the newest one. Triggers use it right away. For a flow that is off, a revision in which it was on is refused.',
+			'Saves the source of an older revision again as the newest one. Triggers use it right away, unless it is saved as a draft. For a flow that is off, a revision in which it was on is refused.',
 	},
 	'flows.delete': {
 		method: 'DELETE',
@@ -330,7 +331,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Deletes a flow and stops its triggers. Its executions stay, and executions that run now go on.',
+			'Deletes a flow and stops its triggers. Its executions stay, and executions that run now go on. To bring it back later, save its source in Kestra first: this plugin shows passwords in it as marks only.',
 	},
 	'flows.listDependencies': {
 		method: 'GET',
@@ -450,7 +451,8 @@ export const routes = {
 		reply: 'file',
 		accept: '*/*',
 		riskLevel: 'read',
-		description: 'Reads a file of a namespace.',
+		description:
+			'Reads a file of a namespace. It comes as it is, with any password in it.',
 	},
 	'files.write': {
 		method: 'POST',
@@ -469,7 +471,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Moves or renames a file or folder. Flows that use the old path no longer find it.',
+			'Moves or renames a file or folder. A path with #, ? or % is refused. Flows that use the old path no longer find it.',
 	},
 	'files.delete': {
 		method: 'DELETE',
@@ -599,7 +601,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Runs a schedule for past dates: one execution for every time it would have started. A long range starts many. While the trigger is off, they wait until it is on.',
+			'Runs a schedule for past dates: one execution for every time it would have started. They are counted first, and more than 100 need max_executions. While the trigger is off, they wait until it is on.',
 	},
 	'triggers.deleteBackfill': {
 		method: 'POST',

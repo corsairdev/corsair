@@ -1,0 +1,584 @@
+/**
+ * Keeps secrets out of replies. A secret is known by its name, by its form, or by the place it stands in.
+ * When it is not clear whether a value is one, it is hidden.
+ */
+export const HIDDEN = '[hidden]';
+
+/** What stands in place of a hidden value. */
+export type Cover = (value: string) => string;
+const plainly: Cover = () => HIDDEN;
+
+// Settings of this plugin: names that are no secrets here, values that only point to a secret,
+// and links that act without a sign-in.
+const HARMLESS: RegExp = /^key$/;
+export const REFERENCE: RegExp =
+	/^(?:(?:Bearer|Basic|Token)\s+)?\{\{-?\s*(?:(?:secret|kv)\(\s*(['"])[\w.-]+\1\s*\)|(?:inputs|vars|outputs|trigger|envs|globals|labels|task|taskrun|parent)\.[\w.[\]'"-]+|[a-z]\w*)\s*-?\}\}$/;
+const LINKS: readonly RegExp[] = [];
+
+/** A name as words: dbPassword, DB-PASSWORD and db.password are all db_password. */
+const wordsOf = (name: string) =>
+	name
+		.slice(0, 200)
+		.replace(/([a-z\d])([A-Z])/g, '$1_$2')
+		.replace(/([A-Z])([A-Z][a-z])/g, '$1_$2')
+		.toLowerCase()
+		.replace(/[^a-z\d]+/g, '_')
+		.replace(/^_|_$/g, '');
+
+const SECRET = new RegExp(
+	[
+		'passw|passphrase|passcode|passkey|secret|token|credential|authorization|cookie|bearer|signature|hmac|basic_?auth',
+		'(?:api|app|access|private|encryption|signing|secret|ssh|master|account|auth|license|service|consumer|webhook)_?keys?(?:_|$)',
+		'(?:^|_)keys?$',
+		'(?:access|secret)_?key_?ids?$',
+		'(?:^|_)(?:auth|jwt|pwd|sig|dsn|otp|totp|salt|pat|psk|creds?|pin_?code)(?:_|$)',
+		'pwd$|connection_?(?:string|ur[il])|conn_?str|(?:web)?hook_?ur[il]',
+		'(?:auth|access|backup|recovery|verification)_?codes?$',
+		'(?<!by|com|tres|sur|encom|under|over)pass$|(?:^|_)pass_(?!rate|through|fail|if|on|count)',
+	].join('|'),
+);
+// Names that say something about a secret, or that only sound like one.
+const ABOUT =
+	/_(?:ids?|names?|types?|methods?|counts?|limits?|length|size|usage|used|budget|at|expiry|expires|expires_(?:in|at)|expiration|ttl|policy|version|status|enabled|required|label|prefix|ur[il]|endpoint)$|(?:^|_)(?:public|primary|foreign|sort|partition|unique|composite|object|idempotency|cache|group|grouping|dedup|translation)_keys?$/;
+const EVEN_SO =
+	/(?:access|secret)_?key_?ids?$|hook_?ur[il]$|connection_?ur[il]$/;
+const COUNTER =
+	/(?:^|_)(?:max|min|total|prompt|completion|input|output|cached|reasoning|used|remaining|num|n|new|avg)_(?:\w+_)?tokens?$/;
+
+/** Whether a value with this name is a secret. */
+export function secretName(name: string): boolean {
+	// PWD is the working folder of a shell.
+	if (HARMLESS.test(name) || /^(?:OLD)?PWD$/.test(name)) return false;
+	const words = wordsOf(name);
+	if (!SECRET.test(words)) return false;
+	return EVEN_SO.test(words) || !(ABOUT.test(words) || COUNTER.test(words));
+}
+
+/** A number under a name such as tokens is a count. */
+const isCount = (name: string, value: unknown) =>
+	/tokens$/i.test(name) && /^\d{1,9}$/.test(String(value));
+
+const EMPTY = /^(?:true|false|null|none|nil|undefined|~)$/i;
+
+// ---- addresses
+
+const HOOK_HOST =
+	/(?:^|\.)hooks?\.|webhook|(?:^|\.)(?:logic\.azure\.com|powerplatform\.com|maker\.ifttt\.com|chat\.googleapis\.com|api\.telegram\.org|ntfy\.sh)$/i;
+const HOOK_PATH = /hook|\/services\/T|\/bot\d+:|\/triggers?\//i;
+const QUERY = /^(?:code|key|sig|sv|session|sid|pw|pass|x-amz-.*|x-goog-.*)$/i;
+
+/** Hides the login of an address, the rest of a webhook address, and secrets in its query. */
+export function hideAddress(
+	address: string,
+	whole = false,
+	show: Cover = plainly,
+): string {
+	const cover: Cover = (value) =>
+		value.split(':').every((part) => REFERENCE.test(part))
+			? value
+			: show(value);
+	const parts = /^([a-z][a-z\d+.:-]{0,80}:\/\/|\/\/)([\s\S]*)$/i.exec(address);
+	if (!parts) return whole && address ? cover(address) : address;
+	const start = parts[1]!;
+	let rest = parts[2]!;
+	let login = '';
+	const at = rest.lastIndexOf('@');
+	const first = rest.search(/[/?#]/);
+	// A password can hold / and @ itself. What follows a colon and is no port belongs to a login.
+	if (
+		at >= 0 &&
+		(first < 0 || at < first || /^[^/?#:@]*:(?!\d{1,5}[/?#])/.test(rest))
+	) {
+		login = `${cover(rest.slice(0, at))}@`;
+		rest = rest.slice(at + 1);
+	}
+	const end = rest.search(/[/?#]/);
+	const host = end < 0 ? rest : rest.slice(0, end);
+	const tail = end < 0 ? '' : rest.slice(end);
+	const path = tail.split(/[?#]/, 1)[0]!;
+	if (
+		whole ||
+		HOOK_HOST.test(host.replace(/:\d+$/, '')) ||
+		HOOK_PATH.test(path)
+	)
+		return (
+			start +
+			login +
+			host +
+			(tail.length > 1 ? `/${cover(tail.slice(1))}` : tail)
+		);
+	return (
+		start +
+		login +
+		host +
+		path +
+		tail
+			.slice(path.length)
+			.replace(
+				/([?&;#])([^=&;#\s]{1,200})=([^&;#\s]*)/g,
+				(all, sign: string, name: string, value: string) =>
+					value && (secretName(name) || QUERY.test(name))
+						? `${sign}${name}=${cover(value)}`
+						: all,
+			)
+	);
+}
+
+// ---- text
+
+const PEM =
+	/-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]{0,40}PRIVATE KEY-----|$)/g;
+/** Tokens and hashes that show what they are. */
+const KNOWN =
+	/\beyJ[\w-]{8,}\.[\w-]{8,}(?:\.[\w-]*)?|\b(?:sk|pk|rk|whsec)[-_](?:live|test|proj|ant|or)?[-_]?[A-Za-z\d][\w-]{14,}|\bgh[opsur]_\w{20,}|\bgithub_pat_\w{20,}|\bglpat-[\w-]{16,}|\bxox[a-z]-[\w-]{10,}|\bAKIA[A-Z\d]{16}\b|\bAIza[\w-]{30,}|\b(?:npm|hf|dop_v1|shpat|shpss)_\w{20,}|\$(?:2[abxy]?|apr1|[156])\$[\w./$=-]{8,}/g;
+const ADDRESS =
+	/(?<![a-z\d+.-])(?:jdbc:)?[a-z][a-z\d+.-]{0,30}:\/\/(?:\{\{[^{}\n]{0,200}\}\}|[^\s"'`<>\\])+/gi;
+const BASIC = /(\b(?:Basic|Digest|ApiKey|Negotiate)\s+)([\w+/=.~-]{6,})/gi;
+const BEARER = /(\bBearer\s+)(?!\{\{)([^\s"'`,;<>]+)/gi;
+/** Options of common programs that take a password. */
+const FLAGS =
+	/((?:\bcurl\s(?:[^\n|;&]{0,300}?\s)?(?:-u|--user|--proxy-user|-U)|\bredis-cli\s(?:[^\n|;&]{0,300}?\s)?-a|\bsshpass\s{1,9}-p|\blogin\s(?:[^\n|;&]{0,300}?\s)?-p)\s{0,9})("[^"]*"|'[^']*'|\S+)/g;
+const GLUED =
+	/(\b(?:mysql|mysqldump|mysqladmin|mariadb|mariadb-dump)\s(?:[^\n|;&]{0,300}?\s)?-p)("[^"]*"|'[^']*'|[^\s"']+)/g;
+// A name with a value behind it: password: x, --password=x, "password" => x, ['password'] = x, PASSWORD 'x'.
+const NAMED =
+	/(?<![\w$-])(-{0,2})([A-Za-z_$][\w$.-]{0,199})((?:\\{0,3}["'`]|\]){0,3})([ \t]{0,20}(?:=>|:=|={1,3}|!=|<>|:(?![:/]))[ \t]{0,20}|[ \t]{1,20}(?:(?:I?LIKE|IS|AS|TO|BY)[ \t]{1,20})?)/g;
+
+/** The column of a name that starts its line, behind dashes, quotes and # of a comment. */
+function column(text: string, at: number) {
+	const back = text.slice(Math.max(0, at - 200), at);
+	const line = back.lastIndexOf('\n');
+	const before = back.slice(line + 1);
+	if ((line < 0 && at > 200) || !/^[\s-]*(?:#\s*)?["']?$/.test(before))
+		return undefined;
+	return before.replace(/["']$/, '').length;
+}
+/** The end of the lines that stand further in than this column. */
+function blockEnd(text: string, from: number, own: number) {
+	let end = from;
+	while (end < text.length) {
+		const next = text.indexOf('\n', end + 1);
+		const stop = next < 0 ? text.length : next;
+		const line = text.slice(end + 1, stop);
+		if (line.trim() && line.length - line.trimStart().length <= own) break;
+		end = stop;
+	}
+	return end;
+}
+const lineEnd = (text: string, from: number) => {
+	const end = text.indexOf('\n', from);
+	return end < 0 ? text.length : end;
+};
+/** The place of a closing quote, or the end of the text when there is none. */
+function quoteEnd(text: string, from: number, quote: string, escapes = true) {
+	let at = from;
+	while (at < text.length) {
+		if (text.startsWith(quote, at)) {
+			if (quote.length > 1 || text[at + 1] !== quote) return at;
+			// Two quotes in a row stand for one inside the value.
+			at += 2;
+		} else at += escapes && text[at] === '\\' ? 2 : 1;
+	}
+	return text.length;
+}
+/** The place behind the bracket that closes this one. */
+function bracketEnd(text: string, from: number) {
+	let depth = 0;
+	let at = from;
+	while (at < text.length) {
+		const sign = text[at]!;
+		if (sign === '"' || sign === "'") at = quoteEnd(text, at + 1, sign);
+		else if ('{[('.includes(sign)) depth += 1;
+		else if ('}])'.includes(sign)) depth -= 1;
+		at += 1;
+		if (depth <= 0) break;
+	}
+	return Math.min(at, text.length);
+}
+
+type Name = { at: number; quoted: boolean; sign: string };
+/** Where the value behind a secret name starts and ends; undefined when there is none. */
+function valueAt(text: string, from: number, name: Name) {
+	// YAML can put an anchor or a type in front of the value.
+	const start =
+		from +
+		/^(?:(?:&[\w-]+|!{1,2}[\w:.-]*)[ \t]+){0,3}/.exec(
+			text.slice(from, from + 400),
+		)![0].length;
+	const rest = text.slice(start, start + 400);
+	const own = column(text, name.at);
+	const mapped = name.sign.trim() === ':';
+	if (
+		!rest ||
+		/^\r?\n/.test(rest) ||
+		/^[|>][+-]?\d?[+-]?[ \t]*(?:#[^\n]*)?\r?\n/.test(rest)
+	) {
+		if (!mapped || own === undefined) return undefined;
+		const line = lineEnd(text, start);
+		const end = blockEnd(text, line, own);
+		if (end <= line + 1) return undefined;
+		// Below its name, the value starts at its first word; | and > belong to it.
+		return {
+			start:
+				rest.trim() && !/^\r?\n/.test(rest)
+					? start
+					: end - text.slice(line, end).trimStart().length,
+			end,
+		};
+	}
+	// "password": null, "user": "bob"
+	const bare = /^(?:null|None|true|false|-?\d[\d.]*)(?=\s*[,}\]])/.exec(
+		rest,
+	)?.[0];
+	if (bare && name.quoted) return { start, end: start + bare.length };
+	const three = /^[a-z]{0,2}("""|''')/i.exec(rest);
+	if (three) {
+		const inner = start + three[0].length;
+		return { start: inner, end: quoteEnd(text, inner, three[1]!) };
+	}
+	const dollar = /^\$[A-Za-z_]{0,60}\$/.exec(rest)?.[0];
+	if (dollar)
+		return { start, end: quoteEnd(text, start + dollar.length, dollar, false) };
+	// N'x', E'x' and f"x" are quoted, too.
+	const quoted = /^(?:[A-Za-z]{1,2}&?)?(\\{0,3})(["'`])/.exec(rest);
+	if (quoted) {
+		const inner = start + quoted[0].length;
+		return {
+			start: inner,
+			end: quoteEnd(text, inner, quoted[1]! + quoted[2]!, !quoted[1]),
+		};
+	}
+	if (!name.sign.trim()) return undefined;
+	if (/^[{[(]/.test(rest)) return { start, end: bracketEnd(text, start) };
+	// curl -H "X-Api-Key: x" and "password=a b"
+	const around = /(\\{0,3}["'`])-{0,2}$/.exec(
+		text.slice(Math.max(0, name.at - 6), name.at),
+	)?.[1];
+	if (around && !name.quoted) {
+		const end = text.slice(start, start + 4000).indexOf(around);
+		if (end >= 0 && start + end < lineEnd(text, start))
+			return { start, end: start + end };
+	}
+	if (
+		mapped &&
+		/\{[^{}]*$/.test(text.slice(Math.max(0, name.at - 200), name.at))
+	) {
+		// {user: bob, password: x, city: Lyon}
+		const part =
+			/^[^{}\n]{0,390}?(?=\s{0,9}(?:,\s{0,9}["']?[\w.-]{1,99}["']?\s{0,9}:|\}))/.exec(
+				rest,
+			)?.[0];
+		if (part) return { start, end: start + part.length };
+	}
+	if (mapped) {
+		const line = lineEnd(text, start);
+		// Text without quotes goes on in lines that stand further in.
+		return { start, end: own === undefined ? line : blockEnd(text, line, own) };
+	}
+	// Server=a;Password=b c;User=d
+	const listed =
+		/;\s*$/.test(text.slice(Math.max(0, name.at - 6), name.at)) ||
+		/^[^\n;]{0,300};\s*[\w ]{1,40}=/.test(rest);
+	const part = listed ? /^[^\n;]*;/.exec(rest)?.[0] : undefined;
+	if (part) return { start, end: start + part.length - 1 };
+	const space = /\s|$/g;
+	space.lastIndex = start;
+	return { start, end: space.exec(text)!.index };
+}
+
+/** The first setting below a name, or behind a bracket. */
+const SETTING =
+	/^\{?\s*(?:-[ \t]+)?(["']?)([A-Za-z_][\w.-]{0,99})\1[ \t]*:(?=\s|["'{[])/;
+// These describe a value and are no part of it.
+const DESCRIBES =
+	/^(?:type|kind|format|title|label|description|required|nullable|name|id)$/i;
+
+/** Hides what stands behind a secret name. */
+function named(text: string, take: Cover) {
+	const seek = new RegExp(NAMED);
+	const anchors: string[] = [];
+	let out = '';
+	let done = 0;
+	// Up to here, every setting belongs to a secret name.
+	let inner = 0;
+	for (let found = seek.exec(text); found; found = seek.exec(text)) {
+		const all = found[0]!;
+		const name = found[2]!.replace(/[.$-]+$/, '');
+		const sign = found[4]!;
+		const alone = !sign.trim();
+		const before = text.slice(Math.max(0, found.index - 40), found.index);
+		const from = found.index + all.length;
+		// Behind a name without a sign, the next word can be a name of its own.
+		seek.lastIndex = alone ? found.index + all.trimEnd().length : from;
+		if (
+			!secretName(name) &&
+			(found.index >= inner || alone || DESCRIBES.test(name))
+		)
+			continue;
+		// What a parser says about its own tokens.
+		if (/^tokens?$/i.test(name) && /\bunexpected\s$/i.test(before)) continue;
+		// --password x, and in a Dockerfile: ENV DB_PASSWORD x
+		const option =
+			alone && (Boolean(found[1]) || /(?:^|\n)\s*(?:ENV|ARG)\s+$/.test(before));
+		if (alone && found[3] && !option) continue;
+		const place = valueAt(text, from, {
+			at: found.index,
+			quoted: Boolean(found[3]),
+			sign: option ? '=' : sign,
+		});
+		if (!place) continue;
+		// Hidden already, as part of an address.
+		if (
+			/^\uE000\d+\uE001(?!\w)/.test(text.slice(place.start, place.start + 20))
+		)
+			continue;
+		const value = text.slice(place.start, place.end).replace(/\s+$/, '');
+		const nested =
+			value.startsWith('{') || text.slice(from, place.start).includes('\n');
+		if (nested && sign.trim() === ':' && SETTING.test(value.slice(0, 200))) {
+			// Settings stay as they are written, without their values.
+			inner = Math.max(inner, place.start + value.length);
+			seek.lastIndex = place.start;
+			continue;
+		}
+		if (
+			!value ||
+			EMPTY.test(value.replace(/[\s,;})\]]+$/, '')) ||
+			REFERENCE.test(value.replace(/[,;]+$/, '')) ||
+			isCount(name, /^\d+(?![\w.-])/.exec(value)?.[0]) ||
+			(/^pass$/i.test(name) && /^\d+ [a-z]/i.test(value)) ||
+			(option && value.startsWith('-'))
+		)
+			continue;
+		const alias = /^\*([\w-]+)$/.exec(value);
+		if (alias) anchors.push(alias[1]!);
+		out += text.slice(done, place.start) + take(value);
+		done = place.start + value.length;
+		seek.lastIndex = done;
+	}
+	out += text.slice(done);
+	// password: *base shows its value where &base stands.
+	for (const name of anchors)
+		out = out.replace(
+			new RegExp(`(&${name}[ \\t]+)([^\\s\\uE000][^\\n]*)`, 'g'),
+			(_, start: string, value: string) => start + take(value),
+		);
+	return out;
+}
+
+/** Hides the secrets in a text: a log, a command, a source or a message. */
+export function hideText(text: string, cover: Cover = plainly): string {
+	// What is hidden waits outside of the text, so that no later rule takes it apart.
+	const kept: string[] = [];
+	const back = (value: string, show: Cover) =>
+		value.replace(/\uE000(\d+)\uE001/g, (_, n: string) =>
+			show(kept[Number(n)]!),
+		);
+	const take: Cover = (value) => {
+		if (!value || value === HIDDEN || /^\uE000\d+\uE001$/.test(value))
+			return value;
+		kept.push(back(value, (one) => one));
+		return `\uE000${kept.length - 1}\uE001`;
+	};
+	const pair = (_: string, start: string, value: string) => start + take(value);
+	let now = text.replace(/[\uE000\uE001]/g, '').replace(PEM, take);
+	for (const link of LINKS) now = now.replace(link, pair);
+	now = now
+		.replace(ADDRESS, (found) => {
+			const end = /[.,;:)\]}]*$/.exec(found)![0];
+			return (
+				hideAddress(found.slice(0, found.length - end.length), false, take) +
+				end
+			);
+		})
+		.replace(FLAGS, pair)
+		.replace(GLUED, pair);
+	now = named(now, take)
+		.replace(BEARER, pair)
+		.replace(BASIC, (all, start: string, value: string) =>
+			/[\d=+/]|[a-z][A-Z]/.test(value) ? start + take(value) : all,
+		)
+		.replace(KNOWN, take);
+	return back(now, cover);
+}
+
+// ---- records
+
+/** The object or list in a text, if that is what it holds. */
+function parsed(value: string): object | undefined {
+	if (!/^\s*(?:\{\s*["}]|\[)/.test(value)) return undefined;
+	try {
+		return JSON.parse(value);
+	} catch {
+		return undefined;
+	}
+}
+const repeat = (text: string, value: object) => {
+	const safe = JSON.stringify(hide(value));
+	return safe === JSON.stringify(value) ? text : safe;
+};
+/** A text that can hold JSON, whole or line by line, as logs do. */
+function hideString(text: string) {
+	const whole = parsed(text);
+	if (whole) return repeat(text, whole);
+	if (!/(?:^|\n)\s*\{\s*"/.test(text)) return hideText(text);
+	const out: string[] = [];
+	let open = '';
+	for (const line of text.split(/(?<=\n)/)) {
+		const one = parsed(line);
+		if (!one) {
+			open += line;
+			continue;
+		}
+		out.push(
+			hideText(open),
+			repeat(line.trimEnd(), one),
+			/\s*$/.exec(line)![0],
+		);
+		open = '';
+	}
+	return out.join('') + hideText(open);
+}
+
+const NAMES = [
+	'name',
+	'key',
+	'id',
+	'header',
+	'field',
+	'variable',
+	'parameter',
+	'option',
+];
+const VALUE =
+	/^(?:values?|defaults?|content|text|data|examples?|enum|secret)$/i;
+/** Lists of names, not of values. */
+const LISTED =
+	/^(?:required|order|enum|keys|names|columns|fields|tags|scopes)$/i;
+const PROGRAM =
+	/(?:^|\/)(curl|redis-cli|sshpass|login|mysql\w*|mariadb[\w-]*)$/;
+const PASSES: Record<string, RegExp | undefined> = {
+	curl: /^(?:-u|--user|--proxy-user|-U)$/,
+	'redis-cli': /^-a$/,
+	sshpass: /^-p$/,
+	login: /^-p$/,
+};
+
+const nothing = (value: unknown) =>
+	value === null ||
+	value === undefined ||
+	value === '' ||
+	typeof value === 'boolean';
+
+/** Everything in a record that is called a secret, except what only describes it. */
+// Replies have passed no schema yet, so anything can come in.
+function hideAll(value: unknown): unknown {
+	if (nothing(value) || value === HIDDEN) return value;
+	if (typeof value === 'string' && REFERENCE.test(value)) return value;
+	if (Array.isArray(value)) return value.map(hideAll);
+	if (typeof value !== 'object') return HIDDEN;
+	return Object.fromEntries(
+		Object.entries(Object(value)).map(([name, item]) => [
+			name,
+			DESCRIBES.test(name) ? hide(item, name) : hideAll(item),
+		]),
+	);
+}
+
+/** A list can be a command: ['--password', 'x'], ['redis-cli', '-a', 'x'], or a pair: ['password', 'x']. */
+function hideList(list: readonly unknown[], name: string) {
+	const program = list
+		.map((item) =>
+			typeof item === 'string' ? PROGRAM.exec(item)?.[1] : undefined,
+		)
+		.find(Boolean);
+	return list.map((item, n) => {
+		const before = list[n - 1];
+		if (typeof item === 'object' || typeof before !== 'string' || nothing(item))
+			return hide(item, name);
+		if (program && PASSES[program]?.test(before)) return HIDDEN;
+		if (program && /^m/.test(program) && /^-p./.test(String(item)))
+			return `-p${HIDDEN}`;
+		const named =
+			/^-{0,2}[\w.-]{1,200}$/.test(before) &&
+			!String(item).startsWith('--') &&
+			!LISTED.test(name) &&
+			(before.startsWith('-') || list.length === 2) &&
+			secretName(before.replace(/^-+/, ''));
+		return named ? hideAll(item) : hide(item, name);
+	});
+}
+
+/** Leaves the secrets out of a reply. */
+// Replies have passed no schema yet, so anything can come in.
+export function hide(value: unknown, name = ''): unknown {
+	if (nothing(value)) return value;
+	if (secretName(name) && !isCount(name, value))
+		return typeof value === 'string' && /hook_?ur[il]$/.test(wordsOf(name))
+			? hideAddress(value, true)
+			: hideAll(value);
+	if (typeof value === 'string') return hideString(value);
+	if (Array.isArray(value)) return hideList(value, name);
+	if (typeof value !== 'object') return value;
+	const row = Object(value) as Record<string, unknown>;
+	const keys = Object.keys(row);
+	// { name: 'API_KEY', value: 'x' }
+	const called = keys
+		.filter(
+			(key) =>
+				NAMES.includes(key.toLowerCase()) && typeof row[key] === 'string',
+		)
+		.map((key) => String(row[key]));
+	const secret =
+		row.is_secret === true ||
+		row.secret === true ||
+		/^(?:secret|password)$/i.test(String(row.type)) ||
+		called.some(secretName);
+	const paired = keys.some((key) => VALUE.test(key));
+	return Object.fromEntries(
+		keys.map((key) => {
+			const item = row[key];
+			if (
+				secret &&
+				VALUE.test(key) &&
+				!called.some((one) => isCount(one, item))
+			)
+				return [key, hideAll(item)];
+			// In { key: 'team', value: 'shop' } the key is a name.
+			if (paired && key.toLowerCase() === 'key' && typeof item === 'string')
+				return [key, item];
+			return [key, hide(item, key)];
+		}),
+	);
+}
+
+/** Refuses the mark for a hidden value, or it would be saved in place of the value. */
+export function refuseMarks(args: unknown) {
+	if (/\[hidden\]|%5Bhidden%5D/i.test(JSON.stringify(args)))
+		throw new Error(
+			`${HIDDEN} stands for a value this plugin does not show, so it cannot be used as one. Nothing was changed.`,
+		);
+}
+
+const PLACE =
+	/(?:^|_)(?:host(?:name)?s?|servers?|endpoint|address(?:es)?|ur[il]s?|domain|brokers?|proxy|port|site|region)$/;
+/** The servers a record or text sends to. A secret may stay in it only while these stay the same. */
+export function servers(value: unknown, name = ''): string[] {
+	if (Array.isArray(value)) return value.flatMap((item) => servers(item, name));
+	if (value && typeof value === 'object')
+		return Object.entries(value).flatMap(([key, item]) => servers(item, key));
+	if (typeof value !== 'string' && typeof value !== 'number') return [];
+	const text = String(value);
+	const found = [...text.matchAll(ADDRESS)].map(([one]) => {
+		const [, start, rest] = /^([^/]*\/\/)([\s\S]*)$/.exec(one)!;
+		return `${start}${rest!.replace(/^[^/?#]*@/, '').split(/[/?#,;)\]}]/, 1)[0]}`.toLowerCase();
+	});
+	for (const [, key, item] of text.matchAll(
+		/(?:^|\n)[ \t-]*["']?([\w-]{1,80})["']?[ \t]*[:=][ \t]*([^\n#]{1,300})/g,
+	))
+		if (PLACE.test(wordsOf(key!)) && !item!.includes('://'))
+			found.push(`${wordsOf(key!)}=${item!.trim()}`);
+	if (!found.length && PLACE.test(wordsOf(name)))
+		found.push(`${wordsOf(name)}=${text}`);
+	return found;
+}
