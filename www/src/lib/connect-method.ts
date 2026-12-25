@@ -14,7 +14,7 @@ export type ConnectMethod =
 	| 'corsair_account'
 	/** Runs on Corsair's own account and costs no credits, with a limit on calls (Pexels). */
 	| 'corsair_account_free'
-	/** Its public data needs no key and no sign-in (Wikipedia). A key only adds to it. */
+	/** Its public data needs no key and no sign-in (Wikipedia). */
 	| 'no_key'
 	/** Runs without a key, though people mostly want their own things in it (Zotero). */
 	| 'key_optional'
@@ -134,7 +134,7 @@ export function connectStep(
 		case 'corsair_account_free':
 			return `Nothing to bring: ${name} runs on Corsair's own account and costs no credits, with a limit on calls. If you have a ${name} API key, you can add it instead.`;
 		case 'no_key':
-			return `Add ${name} in Corsair. There is no sign-in and no key to paste. If you want what only an account can do, add your ${name} key later.`;
+			return `Add ${name} in Corsair. There is no sign-in and no key to paste.`;
 		case 'key_optional':
 			return `Add ${name} in Corsair and choose "Use without a key" for its public data, or paste your ${name} key for your account's own data. ${stored}`;
 		case 'api_key':
@@ -163,7 +163,7 @@ export function permissionsAnswer(
 		case 'corsair_account_free':
 			return `No. ${name} runs on Corsair's own account, so you don't need a ${name} account or key, and calls cost no credits. Each workspace has a limit on calls; with your own ${name} API key, yours apply instead.`;
 		case 'no_key':
-			return `No. ${name}'s public data needs no account and no key, and calls cost no credits. You only need your own ${name} key for what an account does, such as making changes.`;
+			return `No. ${name}'s public data needs no account and no key, and calls cost no credits.`;
 		case 'key_optional':
 			return `Not for public data: ${name} works without a key, and calls cost no credits. To use your own ${name} account, paste your key when you connect. Corsair stores it encrypted and your agent never sees it.`;
 		case 'api_key':
