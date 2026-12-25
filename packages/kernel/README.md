@@ -10,8 +10,9 @@ pnpm add @corsair-dev/kernel
 
 ## Options
 
-- `authType`: `api_key` (your own Kernel key) or `managed_pricing` (Corsair
-  Hub supplies the key and charges credits).
+- `authType`: `api_key` (your own Kernel key), `managed` (sign in with Kernel
+  through Corsair Hub, on your own account) or `managed_pricing` (Corsair Hub
+  supplies the key and charges credits).
 - `projectId`: a Kernel project id (`proj_…`). Every call carries it as
   `X-Kernel-Project-Id`, so an org-wide key only sees and creates browsers,
   profiles and logins inside that project. Leave it out for the org's default
@@ -75,8 +76,8 @@ Left out on purpose:
   `projects.*` uses `/org/projects`.
 - Workload identity (17 routes: issuers, federation rules, service accounts,
   sign-in events). It sets up keyless sign-in for outside workloads, an org
-  admin task. Kernel's spec says API keys can't read any of it, and this plugin
-  signs in with an API key.
+  admin task. Kernel's spec says API keys can't read any of it, and its sign-in
+  has no permission for it.
 
 ## Endpoints
 
@@ -268,7 +269,9 @@ Left out on purpose:
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: an API key (`api_key`, the default) or a sign-in with Kernel through Corsair Hub (`managed`). Set `authType` on the plugin factory to pick one. A connection uses one of the two, never both.
+
+A sign-in reaches the organization you choose. It can't manage API keys: the `apiKeys.*` operations are refused with an error that says to use an API key.
 
 ## Webhooks
 

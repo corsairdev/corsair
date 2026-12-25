@@ -5,6 +5,7 @@ import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { KernelRequest } from '../client';
 import { makeKernelPagedRequest, makeKernelRequest } from '../client';
 import type { KernelContext } from '../index';
+import { assertReachable, explainRefusal, withRenewal } from '../signin';
 import type { KernelOperationDefinition } from './manifest';
 import {
 	getKernelInputSchema,
@@ -286,6 +287,7 @@ export function createKernelOperation<Id extends KernelOperationId>(
 	id: Id,
 ): KernelOperationEndpoint<Id> {
 	return async (ctx, input) => {
+		assertReachable(ctx, id);
 		const operation = kernelOperationFor(id);
 		const parsedInput = getKernelInputSchema(id).safeParse(input ?? {});
 		if (!parsedInput.success) {
@@ -343,12 +345,21 @@ export function createKernelOperation<Id extends KernelOperationId>(
 			});
 		}
 
+		// Reads `request` when it sends, so a renewed token repeats the same request.
+		const send = async <T>(run: (sent: KernelRequest) => Promise<T>) => {
+			try {
+				return await withRenewal(ctx, (apiKey) => run({ ...request, apiKey }));
+			} catch (error) {
+				throw explainRefusal(ctx, error);
+			}
+		};
+
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		const pagingField = kernelPagingField(operation);
 		if (operation.paging) {
 			if (operation.response === 'file') request.responseType = 'binary';
-			const page = await makeKernelPagedRequest(request);
+			const page = await send(makeKernelPagedRequest);
 			const hasMore = page.headers.get('x-has-more') === 'true';
 			const nextHeader =
 				operation.paging === 'offset'
@@ -382,7 +393,7 @@ export function createKernelOperation<Id extends KernelOperationId>(
 			}
 		} else if (operation.response === 'file') {
 			request.responseType = 'binary';
-			const binary = await makeKernelRequest(request);
+			const binary = await send(makeKernelRequest);
 			if (!isBinaryResponse(binary)) throw new Error('Kernel returned no file');
 			if (binary.bytes.byteLength === 0 && PREPARED_DOWNLOADS.has(id)) {
 				throw new Error(
@@ -393,7 +404,7 @@ export function createKernelOperation<Id extends KernelOperationId>(
 				filename: fileNameFor(id, parsedInput.data, binary.contentType),
 			});
 		} else {
-			const body = await makeKernelRequest(request);
+			const body = await send(makeKernelRequest);
 			if (operation.response === 'empty') {
 				response = { success: true };
 			} else if (
