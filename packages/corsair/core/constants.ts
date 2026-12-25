@@ -315,6 +315,7 @@ export const BaseProviders = [
 	'cloudsmith',
 	'cloudtalk',
 	'clover',
+	'cloze',
 	'coassemble',
 	'coda',
 	'codacy',
@@ -2113,6 +2114,7 @@ export const ProviderDisplayNames = {
 	cloudsmith: 'Cloudsmith',
 	cloudtalk: 'CloudTalk',
 	clover: 'Clover',
+	cloze: 'Cloze',
 	coassemble: 'Coassemble',
 	coda: 'Coda',
 	codacy: 'Codacy',
@@ -3918,6 +3920,7 @@ export type AllProviders =
 	| 'cloudsmith'
 	| 'cloudtalk'
 	| 'clover'
+	| 'cloze'
 	| 'coassemble'
 	| 'coda'
 	| 'codacy'
