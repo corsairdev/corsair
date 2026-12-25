@@ -1,0 +1,418 @@
+---
+title: "Birdeye API: Reviews"
+sidebarTitle: "Reviews"
+description: "Birdeye API reference for Reviews: 5 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSummary
+
+`reviews.getSummary`
+
+Get the number of reviews and the average rating for each source.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reviews.getSummary({ businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the business. |
+| `statuses` | `string[]` | No | List of review status. Status “published” refers to featured reviews, while “parked” refers to non-featured reviews. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sources` | `object[] \| null` | No | — |
+| `ratings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  sourceName?: string | null,
+  sourceAlias?: string | null,
+  avgRating?: number | string | null,
+  reviewCount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ratings full type">
+
+```text
+{
+  rating?: number | string | null,
+  reviewCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reviews.list`
+
+List reviews with their rating, text, reviewer, source and reply. Without statuses you get published reviews only. Add parked for the others.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reviews.list({
+	businessId: 12345678,
+	startIndex: 10,
+	count: 30,
+	body: {
+		fromTimestamp: 1712986782000,
+		toTimestamp: 1715578782000,
+		updateFromDate: '04/01/2013',
+		updateToDate: '05/3/2015',
+		sources: ['google', 'citysearch'],
+		ratings: [1, 2, 3, 4, 5, 0],
+		searchStr: 'test string',
+		subBusinessIds: [12345678, 1232111, 1231231321],
+		statuses: ['all'],
+		allChild: true,
+		tags: ['positive', 'negative'],
+		fetchAssitedByDetails: true,
+		messageOptions: {
+			reviewFilterOptions: ['Updated-Reviews'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `startIndex` | `number` | Yes | Start index of the reviews. Refer API note for max permissible value. |
+| `count` | `number` | Yes | Number of reviews to query. Refer API note for max permissible value. |
+| `includeNonAggregatedReviews` | `boolean` | No | Include Reviews whose auto-crawling is blocked e.g. PressGaney |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromDate?: string,
+  toDate?: string,
+  fromTimestamp?: number,
+  toTimestamp?: number,
+  updateFromDate?: string,
+  updateToDate?: string,
+  sources?: string[],
+  ratings?: number[],
+  searchStr?: string,
+  subBusinessIds?: (string | number)[],
+  statuses?: string[],
+  allChild?: boolean,
+  tags?: string[],
+  fetchAssitedByDetails?: boolean,
+  messageOptions?: {
+    reviewFilterOptions?: (Updated-Reviews | Non-Updated-Reviews)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reviewId?: string | number | null,
+  rating?: number | string | null,
+  comments?: string | null,
+  reviewer?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    nickName?: string | null,
+    thumbnailUrl?: string | null,
+    facebookId?: string | number | null,
+    emailId?: string | null,
+    city?: string | null,
+    state?: string | null
+  } | null,
+  sourceType?: string | null,
+  reviewURL?: string | null,
+  reviewDate?: string | null,
+  response?: string | null,
+  responseDate?: string | null,
+  inlineReplyEnabled?: boolean | null,
+  enableReply?: boolean | null,
+  customerId?: string | number | null,
+  extraParams?: Record<string, JsonValue> | null,
+  assitedByUser?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    emailId?: string | null,
+    phoneNum?: string | null
+  }[] | null,
+  extReferenceId?: string | number | null,
+  reviewOperationalStatus?: string | null,
+  title?: JsonValue | null,
+  recommended?: number | string | null,
+  reviewUrl?: string | null,
+  featured?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listArchived
+
+`reviews.listArchived`
+
+List reviews that were archived because their source removed them.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reviews.listArchived({
+	body: {
+		businessNumbers: [],
+		startDate: 1712986782000,
+		endDate: 1715578782000,
+		sourceAlias: ['google', 'facebook'],
+		deleteStartDate: 1712986782000,
+		deleteEndDate: 1715578782000,
+		ratings: [4, 5],
+		statuses: ['published', 'parked'],
+		searchStr: 'great service',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `includeNonAggregatedReviews` | `boolean` | No | Include reviews whose auto-crawling is blocked. Default is false. |
+| `startIndex` | `number` | No | Start index of the reviews. Default is 0. |
+| `count` | `number` | No | Number of reviews to fetch. Default is 10000. |
+| `sortBy` | `number` | No | Sort field identifier. Default is 7. |
+| `sortOrder` | `number` | No | Sort order identifier. Default is 1. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers?: (string | number)[],
+  startDate?: number,
+  endDate?: number,
+  sourceAlias?: string[],
+  deleteStartDate?: number,
+  deleteEndDate?: number,
+  ratings?: number[],
+  statuses?: string[],
+  searchStr?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reviewId?: string | number | null,
+  rating?: number | string | null,
+  comments?: string | null,
+  recommended?: number | string | null,
+  status?: string | null,
+  reviewer?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    nickName?: string | null,
+    thumbnailUrl?: string | null
+  } | null,
+  sourceType?: string | null,
+  reviewDate?: string | null,
+  rDate?: number | string | null,
+  archiveDate?: string | null,
+  deleteDate?: string | null,
+  response?: string | null,
+  responseDate?: string | null,
+  businessId?: string | number | null,
+  businessName?: string | null,
+  businessType?: string | null,
+  customerId?: string | number | null,
+  medias?: {
+    url?: string | null,
+    thumbnailUrl?: string | null,
+    type?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listResponses
+
+`reviews.listResponses`
+
+List only the replies to reviews: review ID, text and date. Without statuses you get published reviews only. Add parked for the others.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reviews.listResponses({
+	startIndex: 10,
+	count: 30,
+	body: {
+		fromTimestamp: 1712986782000,
+		toTimestamp: 1715578782000,
+		sources: ['google', 'citysearch'],
+		ratings: [1, 2, 3, 4, 5, 0],
+		searchStr: 'test string',
+		subBusinessIds: [12345678, 1232111, 1231231321],
+		statuses: ['all'],
+		allChild: true,
+		tags: ['positive', 'negative'],
+		messageOptions: {
+			reviewFilterOptions: ['responded', 'non-responded'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `startIndex` | `number` | Yes | Start index of the reviews. Refer API note for max permissible value. |
+| `count` | `number` | Yes | Number of reviews to query. Refer API note for max permissible value. |
+| `includeNonAggregatedReviews` | `boolean` | No | Include Reviews whose auto-crawling is blocked e.g. PressGaney |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromTimestamp?: number,
+  toTimestamp?: number,
+  sources?: string[],
+  ratings?: number[],
+  searchStr?: string,
+  subBusinessIds?: (string | number)[],
+  statuses?: string[],
+  allChild?: boolean,
+  tags?: string[],
+  messageOptions?: {
+    reviewFilterOptions?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reviewId?: string | number | null,
+  response?: string | null,
+  responseDate?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reply
+
+`reviews.reply`
+
+Reply to a review. The reply is public, except on sources such as Facebook that take a private one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.reviews.reply({
+	businessNumber: 169744180007807,
+	reviewId: '3943351204239963055',
+	body: { response: 'Thank you for your visit.', isPrivateResponse: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+| `reviewId` | `string \| number` | Yes | Review Id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  response: string,
+  isPrivateResponse?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `string \| null` | No | — |
+| `responseBy` | `string \| null` | No | — |
+| `responseDate` | `number \| string \| null` | No | — |
+
+
+
+---
+

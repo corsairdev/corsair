@@ -1,0 +1,459 @@
+---
+title: "Saleor API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Saleor API reference for Webhooks: 7 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook: Saleor then sends records of the shop to targetUrl. Without app it belongs to this app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.webhooks.create({
+	input: {
+		name: 'New orders',
+		targetUrl: 'https://hooks.example.org/saleor',
+		asyncEvents: ['ORDER_CREATED'],
+		query: 'subscription { event { ... on OrderCreated { order { id } } } }',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create a webhook. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name: string,
+  identifier?: string,
+  targetUrl: string,
+  asyncEvents?: string[],
+  syncEvents?: string[],
+  app?: string,
+  isActive?: boolean,
+  secretKey?: string,
+  query?: string,
+  customHeaders?: string,
+  payloadGeneration?: DEFERRED | IMMEDIATE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null,
+  targetUrl?: string | number | null,
+  customHeaders?: string | number | null,
+  subscriptionQuery?: string | number | null,
+  asyncEvents?: {
+    eventType?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  syncEvents?: {
+    eventType?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  app?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. The receiver gets nothing more. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.webhooks.delete({ id: 'V2ViaG9vazo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of a webhook to delete. Cannot be used together with identifier. |
+| `identifier` | `string` | No | App-provided identifier of a webhook to delete. Identifiers are unique per app only, so this argument is available exclusively to an app referencing its own webhook; staff users must use id. Cannot be used together with id. Needs Saleor 3.23 or newer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook. The query values of its address and its headers are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.webhooks.get({ id: 'V2ViaG9vazo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `targetUrl` | `string \| number \| null` | No | — |
+| `customHeaders` | `string \| number \| null` | No | — |
+| `subscriptionQuery` | `string \| number \| null` | No | — |
+| `asyncEvents` | `object[] \| null` | No | — |
+| `syncEvents` | `object[] \| null` | No | — |
+| `app` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncEvents full type">
+
+```text
+{
+  eventType?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="syncEvents full type">
+
+```text
+{
+  eventType?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSamplePayload
+
+`webhooks.getSamplePayload`
+
+Get an example of what Saleor sends for an event, made from a real record of the shop, as JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.webhooks.getSamplePayload({ eventType: 'ORDER_CREATED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventType` | `string` | Yes | The event, such as ORDER_CREATED. |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## listDeliveries
+
+`webhooks.listDeliveries`
+
+List what a webhook sent lately and how the receiver answered.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.webhooks.listDeliveries({ id: 'V2ViaG9vazo3Mg==', first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the webhook. |
+| `sortBy` | `object` | No | The order. |
+| `filter` | `object` | No | Conditions that must all hold. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: CREATED_AT
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  status?: PENDING | SUCCESS | FAILED,
+  eventType?: ANY_EVENTS | ACCOUNT_CONFIRMATION_REQUESTED | ACCOUNT_CHANGE_EMAIL_REQUESTED | ACCOUNT_EMAIL_CHANGED | ACCOUNT_SET_PASSWORD_REQUESTED | ACCOUNT_CONFIRMED | ACCOUNT_DELETE_REQUESTED | ACCOUNT_DELETED | ADDRESS_CREATED | ADDRESS_UPDATED | ADDRESS_DELETED | APP_INSTALLED | APP_UPDATED | APP_DELETED | APP_STATUS_CHANGED | ATTRIBUTE_CREATED | ATTRIBUTE_UPDATED | ATTRIBUTE_DELETED | ATTRIBUTE_VALUE_CREATED | ATTRIBUTE_VALUE_UPDATED | ATTRIBUTE_VALUE_DELETED | CATEGORY_CREATED | CATEGORY_UPDATED | CATEGORY_DELETED | CHANNEL_CREATED | CHANNEL_UPDATED | CHANNEL_DELETED | CHANNEL_STATUS_CHANGED | CHANNEL_METADATA_UPDATED | GIFT_CARD_CREATED | GIFT_CARD_UPDATED | GIFT_CARD_DELETED | GIFT_CARD_SENT | GIFT_CARD_STATUS_CHANGED | GIFT_CARD_METADATA_UPDATED | MENU_CREATED | MENU_UPDATED | MENU_DELETED | MENU_ITEM_CREATED | MENU_ITEM_UPDATED | MENU_ITEM_DELETED | ORDER_CREATED | ORDER_CONFIRMED | ORDER_PAID | ORDER_FULLY_PAID | ORDER_REFUNDED | ORDER_FULLY_REFUNDED | ORDER_UPDATED | ORDER_CANCELLED | ORDER_EXPIRED | ORDER_FULFILLED | ORDER_METADATA_UPDATED | ORDER_BULK_CREATED | FULFILLMENT_CREATED | FULFILLMENT_CANCELED | FULFILLMENT_APPROVED | FULFILLMENT_METADATA_UPDATED | FULFILLMENT_TRACKING_NUMBER_UPDATED | DRAFT_ORDER_CREATED | DRAFT_ORDER_UPDATED | DRAFT_ORDER_DELETED | SALE_CREATED | SALE_UPDATED | SALE_DELETED | SALE_TOGGLE | PROMOTION_CREATED | PROMOTION_UPDATED | PROMOTION_DELETED | PROMOTION_STARTED | PROMOTION_ENDED | PROMOTION_RULE_CREATED | PROMOTION_RULE_UPDATED | PROMOTION_RULE_DELETED | INVOICE_REQUESTED | INVOICE_DELETED | INVOICE_SENT | CUSTOMER_CREATED | CUSTOMER_UPDATED | CUSTOMER_DELETED | CUSTOMER_METADATA_UPDATED | CUSTOMER_TYPE_CREATED | CUSTOMER_TYPE_UPDATED | CUSTOMER_TYPE_DELETED | COLLECTION_CREATED | COLLECTION_UPDATED | COLLECTION_DELETED | COLLECTION_METADATA_UPDATED | PRODUCT_CREATED | PRODUCT_UPDATED | PRODUCT_DELETED | PRODUCT_METADATA_UPDATED | PRODUCT_EXPORT_COMPLETED | PRODUCT_TYPE_CREATED | PRODUCT_TYPE_UPDATED | PRODUCT_TYPE_DELETED | PRODUCT_MEDIA_CREATED | PRODUCT_MEDIA_UPDATED | PRODUCT_MEDIA_DELETED | PRODUCT_VARIANT_CREATED | PRODUCT_VARIANT_UPDATED | PRODUCT_VARIANT_DELETED | PRODUCT_VARIANT_METADATA_UPDATED | PRODUCT_VARIANT_OUT_OF_STOCK | PRODUCT_VARIANT_BACK_IN_STOCK | PRODUCT_VARIANT_STOCK_UPDATED | PRODUCT_VARIANT_OUT_OF_STOCK_IN_CHANNEL | PRODUCT_VARIANT_BACK_IN_STOCK_IN_CHANNEL | PRODUCT_VARIANT_OUT_OF_STOCK_FOR_CLICK_AND_COLLECT | PRODUCT_VARIANT_BACK_IN_STOCK_FOR_CLICK_AND_COLLECT | PRODUCT_VARIANT_DISCOUNTED_PRICE_UPDATED | CHECKOUT_CREATED | CHECKOUT_UPDATED | CHECKOUT_FULLY_AUTHORIZED | CHECKOUT_FULLY_PAID | CHECKOUT_METADATA_UPDATED | NOTIFY_USER | PAGE_CREATED | PAGE_UPDATED | PAGE_DELETED | PAGE_TYPE_CREATED | PAGE_TYPE_UPDATED | PAGE_TYPE_DELETED | PERMISSION_GROUP_CREATED | PERMISSION_GROUP_UPDATED | PERMISSION_GROUP_DELETED | SHIPPING_PRICE_CREATED | SHIPPING_PRICE_UPDATED | SHIPPING_PRICE_DELETED | SHIPPING_ZONE_CREATED | SHIPPING_ZONE_UPDATED | SHIPPING_ZONE_DELETED | SHIPPING_ZONE_METADATA_UPDATED | STAFF_CREATED | STAFF_UPDATED | STAFF_DELETED | STAFF_SET_PASSWORD_REQUESTED | TRANSACTION_ITEM_METADATA_UPDATED | TRANSLATION_CREATED | TRANSLATION_UPDATED | WAREHOUSE_CREATED | WAREHOUSE_UPDATED | WAREHOUSE_DELETED | WAREHOUSE_METADATA_UPDATED | VOUCHER_CREATED | VOUCHER_UPDATED | VOUCHER_DELETED | VOUCHER_CODES_CREATED | VOUCHER_CODES_DELETED | VOUCHER_METADATA_UPDATED | OBSERVABILITY | THUMBNAIL_CREATED | SHOP_METADATA_UPDATED | PAYMENT_LIST_GATEWAYS | PAYMENT_AUTHORIZE | PAYMENT_CAPTURE | PAYMENT_REFUND | PAYMENT_VOID | PAYMENT_CONFIRM | PAYMENT_PROCESS | CHECKOUT_CALCULATE_TAXES | ORDER_CALCULATE_TAXES | TRANSACTION_CHARGE_REQUESTED | TRANSACTION_REFUND_REQUESTED | TRANSACTION_CANCELATION_REQUESTED | SHIPPING_LIST_METHODS_FOR_CHECKOUT | CHECKOUT_FILTER_SHIPPING_METHODS | ORDER_FILTER_SHIPPING_METHODS | PAYMENT_GATEWAY_INITIALIZE_SESSION | TRANSACTION_INITIALIZE_SESSION | TRANSACTION_PROCESS_SESSION | LIST_STORED_PAYMENT_METHODS | STORED_PAYMENT_METHOD_DELETE_REQUESTED | PAYMENT_GATEWAY_INITIALIZE_TOKENIZATION_SESSION | PAYMENT_METHOD_INITIALIZE_TOKENIZATION_SESSION | PAYMENT_METHOD_PROCESS_TOKENIZATION_SESSION
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  status?: string | number | null,
+  eventType?: string | number | null,
+  attempts?: {
+    nodes?: {
+      id?: string | number | null,
+      createdAt?: string | number | null,
+      status?: string | number | null,
+      responseStatusCode?: number | string | null,
+      duration?: number | string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retryDelivery
+
+`webhooks.retryDelivery`
+
+Send a webhook delivery again. The receiver may act on it a second time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.webhooks.retryDelivery({ id: 'RXZlbnREZWxpdmVyeTo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the event delivery to retry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  eventType?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook, or turn it on or off. asyncEvents and syncEvents replace all its events, so give both lists in full. To stop deliveries set isActive to false, as empty lists change nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.webhooks.update({
+	input: { isActive: false },
+	id: 'V2ViaG9vazo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of a webhook to update. Cannot be used together with identifier. |
+| `identifier` | `string` | No | App-provided identifier of a webhook to update. Identifiers are unique per app only, so this argument is available exclusively to an app referencing its own webhook; staff users must use id. Cannot be used together with id. Needs Saleor 3.23 or newer. |
+| `input` | `object` | Yes | Fields required to update a webhook. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name?: string,
+  identifier?: string,
+  targetUrl?: string,
+  asyncEvents?: string[],
+  syncEvents?: string[],
+  app?: string,
+  isActive?: boolean,
+  secretKey?: string,
+  query?: string,
+  customHeaders?: string,
+  payloadGeneration?: DEFERRED | IMMEDIATE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null,
+  targetUrl?: string | number | null,
+  customHeaders?: string | number | null,
+  subscriptionQuery?: string | number | null,
+  asyncEvents?: {
+    eventType?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  syncEvents?: {
+    eventType?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  app?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

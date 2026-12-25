@@ -1,0 +1,673 @@
+---
+title: "Saleor API: Pages"
+sidebarTitle: "Pages"
+description: "Saleor API reference for Pages: 8 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`pages.bulkDelete`
+
+Delete several pages. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.pages.bulkDelete({
+	ids: ['UGFnZTo3Mg=='],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of page IDs to delete. The number of items is limited to 100 by default. Exceeding the limit returns an INVALID error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  field?: string | number | null,
+  path?: string | number | null,
+  message?: string | number | null,
+  code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`pages.create`
+
+Create a page. Customers don't see it until pages.setPublished publishes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.pages.create({
+	input: { title: 'About us', pageType: 'UGFnZVR5cGU6NzI=', content: '{"blocks":[{"type":"paragraph","data":{"text":"Soft linen."}}]}' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create a page. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  slug?: string,
+  title: string,
+  content?: string,
+  attributes?: {
+    id?: string,
+    externalReference?: string,
+    dropdown?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    swatch?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    multiselect?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    }[],
+    numeric?: string,
+    file?: string,
+    contentType?: string,
+    reference?: string,
+    references?: string[],
+    richText?: string,
+    plainText?: string,
+    boolean?: boolean,
+    date?: string,
+    dateTime?: string
+  }[],
+  seo?: {
+    title?: string,
+    description?: string
+  },
+  pageType: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  slug?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  publishedAt?: string | number | null,
+  created?: string | number | null,
+  pageType?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pages.delete`
+
+Delete a page. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.pages.delete({ id: 'UGFnZTo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a page to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`pages.get`
+
+Get a page with its content and attributes. Give id or slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.pages.get({ id: 'UGFnZTo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the page. |
+| `slug` | `string` | No | The slug of the page. |
+| `slugLanguageCode` | `string` | No | The language the slug is in, such as NL. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `isPublished` | `boolean \| number \| string \| null` | No | — |
+| `publishedAt` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `seoTitle` | `string \| number \| null` | No | — |
+| `seoDescription` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `pageType` | `object \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageType full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  attribute?: {
+    id?: string | number | null,
+    slug?: string | number | null,
+    name?: string | number | null,
+    inputType?: string | number | null
+  } | null,
+  values?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null,
+    value?: string | number | null,
+    reference?: string | number | null,
+    plainText?: string | number | null,
+    boolean?: boolean | number | string | null,
+    date?: string | number | null,
+    dateTime?: string | number | null,
+    file?: {
+      url?: string | number | null,
+      contentType?: string | number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pages.list`
+
+List content pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.pages.list({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortBy` | `object` | No | The order. |
+| `search` | `string` | No | Words to look for. |
+| `where` | `object` | No | Conditions that must all hold. AND and OR hold lists of more. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: TITLE | SLUG | VISIBILITY | CREATION_DATE | PUBLICATION_DATE | PUBLISHED_AT | CREATED_AT | RANK
+}
+```
+</Accordion>
+
+<Accordion title="where full type">
+
+```text
+{
+  metadata?: {
+    key: string,
+    value?: {
+      eq?: string,
+      oneOf?: string[]
+    }
+  },
+  ids?: string[],
+  slug?: {
+    eq?: string,
+    oneOf?: string[]
+  },
+  pageType?: {
+    eq?: string,
+    oneOf?: string[]
+  },
+  attributes?: {
+    slug?: string,
+    value?: {
+      slug?: {
+        eq?: string,
+        oneOf?: string[]
+      },
+      name?: {
+        eq?: string,
+        oneOf?: string[]
+      },
+      numeric?: {
+        eq?: number,
+        oneOf?: number[],
+        range?: {
+          gte?: number,
+          lte?: number
+        }
+      },
+      date?: {
+        gte?: string,
+        lte?: string
+      },
+      dateTime?: {
+        gte?: string,
+        lte?: string
+      },
+      boolean?: boolean,
+      reference?: {
+        referencedIds?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        },
+        pageSlugs?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        },
+        productSlugs?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        },
+        productVariantSkus?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        },
+        categorySlugs?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        },
+        collectionSlugs?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        }
+      }
+    }
+  }[],
+  AND?: JsonValue[],
+  OR?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  slug?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  publishedAt?: string | number | null,
+  created?: string | number | null,
+  pageType?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorderAttributeValues
+
+`pages.reorderAttributeValues`
+
+Change the order of the values a page has for one attribute.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.pages.reorderAttributeValues({
+	attributeId: 'QXR0cmlidXRlOjcy',
+	moves: [{ id: 'QXR0cmlidXRlVmFsdWU6NzI=', sortOrder: 1 }],
+	pageId: 'UGFnZTo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `string` | Yes | ID of an attribute. |
+| `moves` | `object[]` | Yes | The list of reordering operations for given attribute values. |
+| `pageId` | `string` | Yes | ID of a page. |
+
+<AccordionGroup>
+<Accordion title="moves full type">
+
+```text
+{
+  id: string,
+  sortOrder?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPublished
+
+`pages.setPublished`
+
+Publish or hide several pages in the store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.pages.setPublished({
+	ids: ['UGFnZTo3Mg=='],
+	isPublished: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of page IDs to (un)publish. |
+| `isPublished` | `boolean` | Yes | Determine if pages will be published or not. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  field?: string | number | null,
+  path?: string | number | null,
+  message?: string | number | null,
+  code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pages.update`
+
+Change a page. A published page changes in the store at once. Attributes left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.pages.update({
+	id: 'UGFnZTo3Mg==',
+	input: { title: 'About our shop' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a page to update. |
+| `input` | `object` | Yes | Fields required to update a page. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  slug?: string,
+  title?: string,
+  content?: string,
+  attributes?: {
+    id?: string,
+    externalReference?: string,
+    dropdown?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    swatch?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    multiselect?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    }[],
+    numeric?: string,
+    file?: string,
+    contentType?: string,
+    reference?: string,
+    references?: string[],
+    richText?: string,
+    plainText?: string,
+    boolean?: boolean,
+    date?: string,
+    dateTime?: string
+  }[],
+  seo?: {
+    title?: string,
+    description?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  slug?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  publishedAt?: string | number | null,
+  created?: string | number | null,
+  pageType?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
